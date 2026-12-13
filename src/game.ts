@@ -1,3 +1,5 @@
+import { restore } from './profile'
+import { name as royalName, text } from './i18n/court'
 import { cameraInput } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
 import { cartographer, chartPoint } from './render/chart'
@@ -42,6 +44,7 @@ export function play(canvas: HTMLCanvasElement) {
   view.world.add(hero.group, hero.marker)
   const state = start(),
     orders: Order[] = []
+  restore(state.court.profile)
   const old = { ...state.position },
     pos = { ...old }
   const target = center.clone(),
@@ -64,10 +67,11 @@ export function play(canvas: HTMLCanvasElement) {
     frameCount = 0
   let drag:
     { x: number; y: number; tx: number; tz: number; rot: number; id: number; moved: boolean } | undefined
-  const desk = commandDesk(state, view, orders, say, (p, wide) => {
+  const desk = commandDesk(state, view, orders, say, (p, wide, height) => {
     follow = false
     target.set(p.x, 1.18, p.z).applyAxisAngle(vec(0, 1, 0), cam.angle)
     if (wide) strategyView()
+    if (height) zoom.value = height
   })
   function strategyView() {
     lowView.value = false
@@ -398,6 +402,14 @@ export function play(canvas: HTMLCanvasElement) {
   window.onkeydown = (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return
     const k = e.key.toLowerCase()
+    if (e.target instanceof HTMLInputElement) {
+      if (k === 'escape' || k === 'enter') e.target.blur()
+      return
+    }
+    if (desk.council.value) {
+      if (k === 'escape' || k === 'c') desk.council.value = false
+      return
+    }
     if (regional.value) {
       if (k === 'escape' || k === 'm') regional.value = false
       if (k === 'home') home()
@@ -411,7 +423,11 @@ export function play(canvas: HTMLCanvasElement) {
     }
     if (guide.value) return
     const a = ages[Number(k) - 1]
-    if (a !== undefined) outfit(a)
+    if (a !== undefined && inspect.value) outfit(a)
+    if (k === 'c' && !e.repeat && !inspect.value) {
+      keys.clear()
+      desk.council.value = true
+    }
     if (k === 'f') centre()
     if (k === 'm' && !e.repeat) map()
     if (k === 'k' && !e.repeat) local()
@@ -437,7 +453,9 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === '-') lens(2)
     if (k === '?') guide.value = true
   }
-  let seen = 0
+  let seen = 0,
+    lastLook = '',
+    lastEra = state.court.era
   function frame(now: number) {
     const dt = Math.min(0.12, (now - last) * 0.001)
     last = now
@@ -466,9 +484,18 @@ export function play(canvas: HTMLCanvasElement) {
       dz = state.position.z - old.z
     pos.x = old.x + (dx * accum) / period
     pos.z = old.z + (dz * accum) / period
-    if (state.age !== currentAge) {
-      currentAge = age.value = state.age
-      hero.outfit(currentAge)
+    const wanted = inspect.value ? state.age : state.court.era
+    const profile = state.court.profile
+    const look = profile.gown + profile.wig + profile.beard
+    if (lastEra !== state.court.era) {
+      lastEra = state.court.era
+      say(en.ages[lastEra] + ' · ' + text.chapters[lastEra])
+      chime(lastEra)
+    }
+    if (wanted !== currentAge || lastLook !== look) {
+      currentAge = age.value = wanted
+      hero.outfit(currentAge, profile)
+      lastLook = look
       reveal = clock
     }
     if (speech.value && clock > talkUntil) speech.value = ''
@@ -548,6 +575,7 @@ export function play(canvas: HTMLCanvasElement) {
       view.aim(focus, zoomHeight, display ? 0.119 : pitch)
       updateCamera = false
     }
+    desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
@@ -566,7 +594,8 @@ export function play(canvas: HTMLCanvasElement) {
     if (cursor && !display && !guide.value && !hidden.value && !desk.plan.value && !regional.value) {
       const what = desk.hit(cursor.x, cursor.y)
       const who = view.life.pick(cursor.x, cursor.y, view.camera)
-      if (overQueen(cursor.x, cursor.y)) name = desk.queenSelected.value ? en.queen : en.selectQueen
+      if (overQueen(cursor.x, cursor.y))
+        name = (desk.queenSelected.value ? '' : ui.select + ' ') + royalName(profile.name)
       else if (what?.type === 'worker') name = desk.label(what)
       else if (who) name = town[who][0]
       else if (what) name = desk.label(what)

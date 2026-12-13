@@ -1,3 +1,4 @@
+import { decree, courtTick, type Decree } from './court'
 import { battleTick, skirmish, type MilitaryOrder } from './battle'
 import { expedition, scout } from './scouting'
 import { harbourDay } from './life'
@@ -7,6 +8,7 @@ import { settlement, economyTick, type Command } from './settlement'
 export { landing } from './paths'
 
 export type Order =
+  | { type: 'court'; decree: Decree }
   | Command
   | MilitaryOrder
   | { type: 'assist' }
@@ -29,11 +31,14 @@ export function start() {
 }
 export type State = ReturnType<typeof start>
 export function step(s: State, orders: Order[] = []) {
+  if (!s.war.homeHP) return
+  courtTick(s)
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
     if (cmd.type === 'assist') continue
-    if (cmd.type === 'age') s.age = cmd.age
+    if (cmd.type === 'court') decree(s, cmd.decree)
+    else if (cmd.type === 'age') s.age = cmd.age
     else if (cmd.type === 'stopQueen') {
       s.path = []
       s.waypoints = []

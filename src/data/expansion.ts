@@ -1,0 +1,81 @@
+import { plots, troops, type Troop } from './battle'
+import type { Age, Point } from './harbour'
+import type { Plan, Resource, Stock } from './settlement'
+
+export const east = [33, 39, 45].flatMap((x) => [
+  { x, z: -18 },
+  { x, z: -12 },
+  ...(x < 45 ? [{ x, z: 0 }] : []),
+])
+export const north = [
+  ...plots.map(({ x, z }) => ({ x, z })),
+  ...[45, 51, 57, 63, 69].map((x) => ({ x, z: -56 })),
+  ...[-54, -48, -42].map((z) => ({ x: 75, z })),
+]
+export const berths = [
+  { x: 16.5, z: 1.5 },
+  { x: 23, z: 1.5 },
+]
+export const lots: Point[] = [...east, ...north]
+export const areas = {
+  meadow: { x: 19, z: -7 },
+  east: { x: 39, z: -9 },
+  north: { x: 59, z: -46 },
+  berths: { x: 20, z: 1.5 },
+}
+export const industry: Partial<Record<Plan, Resource>> = { farm: 'grain', mine: 'ore', yard: 'timber' }
+export const recruits: Partial<Record<Plan, Troop[]>> = {
+  barracks: ['guard', 'seer', 'berserker'],
+  range: ['archer'],
+  workshop: ['catapult'],
+}
+export const requires: Partial<Record<Plan | Troop, Age>> = {
+  range: 1,
+  workshop: 2,
+  archer: 1,
+  catapult: 2,
+  berserker: 3,
+}
+export const studies = ['worker', 'boat', 'queen', ...troops] as const
+export type Study = (typeof studies)[number]
+export const powers = ['rally', 'return', 'frost'] as const
+export type Power = (typeof powers)[number]
+export const spells = {
+  rally: { era: 1, duration: 15, cooldown: 45 },
+  return: { era: 2, duration: 0, cooldown: 25 },
+  frost: { era: 3, duration: 9, cooldown: 55 },
+} as const
+export const rites = [
+  { cost: { grain: 35, timber: 25, ore: 10 }, seconds: 12 },
+  { cost: { grain: 60, timber: 45, ore: 25 }, seconds: 18 },
+  { cost: { grain: 100, timber: 80, ore: 45 }, seconds: 24 },
+]
+export const upgrades: Stock[] = [
+  { grain: 0, timber: 20, ore: 5 },
+  { grain: 0, timber: 35, ore: 15 },
+]
+export const tech: Stock = { grain: 15, timber: 10, ore: 10 }
+export const boat = { cost: { grain: 0, timber: 20, ore: 0 }, seconds: 7, trip: 23, cargo: 14, improved: 22 }
+export const prizes = { build: 5, post: 15, hall: 60, era: 20, guard: 3 }
+export const gowns = { fjord: 0, wine: 25, aurora: 60 }
+export const wigs = ['copper', 'silver', 'raven'] as const
+export const styles = ['host', 'seer', 'warrior'] as const
+export const rules = {
+  snap: 2.55,
+  storeBonus: 2,
+  workerBonus: 4,
+  production: 0.5,
+  research: 1.35,
+  rally: 1.5,
+  warrior: 1.5,
+  siege: 3,
+  vision: 7,
+  raidSeconds: 90,
+  wave: 3,
+  homeId: -3,
+  homeHP: 480,
+  northernBeds: 2,
+  northernLimit: 6,
+  salvage: 0.5,
+  nameLength: 26,
+}

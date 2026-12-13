@@ -1,3 +1,5 @@
+import { prizes, recruits, requires, rules } from '../data/expansion'
+import type { State } from './harbour'
 import { battle as b, ranks, defences, sentrySpots, inCourt, type Troop } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import { resources, meadow, type Stock } from '../data/settlement'
@@ -10,6 +12,7 @@ import { rivalTown, grow } from './rival'
 type Rank = Troop | 'queen'
 type Manoeuvre = { action: 'move' | 'return' | 'attack'; target: Point; focus?: number }
 export type Fighter = {
+  raid?: boolean
   pending: Manoeuvre[]
   id: number
   kind: Rank
@@ -34,7 +37,8 @@ export type MilitaryOrder =
   | { type: 'recall'; append?: boolean; ids: number[] }
   | { type: 'halt'; ids: number[] }
 export type Barracks = { site: number; queue: Troop[]; time: number }
-export type WarEvent = 'arrived' | 'contact' | 'fallen' | 'victory' | 'queenFalls' | 'queenBack' | 'routed'
+export type WarEvent =
+  'raid' | 'defeat' | 'arrived' | 'contact' | 'fallen' | 'victory' | 'queenFalls' | 'queenBack' | 'routed'
 function fighter(kind: Rank, id: number, p: Point): Fighter {
   return {
     id,
@@ -54,6 +58,9 @@ function fighter(kind: Rank, id: number, p: Point): Fighter {
 }
 export function skirmish() {
   return {
+    aggressive: false,
+    raidTimer: 0,
+    homeHP: rules.homeHP as number,
     town: rivalTown(),
     camp: [] as Barracks[],
     army: [] as Fighter[],
@@ -73,24 +80,17 @@ export function skirmish() {
   }
 }
 export type War = ReturnType<typeof skirmish>
-type World = {
-  tick: number
-  stock: Stock
-  war: War
-  sites: Site[]
-  position: Point
-  path: Point[]
-  waypoints: Point[]
-  escort: number[]
-}
+type World = State
 const close = (a: Point, p: Point, r: number) => sq(a, p) <= r * r
 const valid = (p: Point) => Number.isFinite(p.x) && Number.isFinite(p.z)
 export const capacity = (s: World) =>
-  Math.min(b.limit, s.sites.filter((v) => v.kind === 'barracks' && complete(v)).length * b.capacity)
+  Math.min(b.limit, s.sites.filter((v) => recruits[v.kind] && complete(v)).length * b.capacity)
 export const reserved = (war: War) => war.army.length + war.camp.reduce((n, c) => n + c.queue.length, 0)
 export function trainError(s: World, site: number, kind: Troop) {
   const camp = s.war.camp.find((c) => c.site === site)
-  if (!camp) return 'incomplete'
+  const siteData = s.sites.find((v) => v.id === site)
+  if (!camp || !siteData || !recruits[siteData.kind]?.includes(kind)) return 'incomplete'
+  if ((requires[kind] ?? 0) > s.court.era) return 'age'
   if (camp.queue.length >= b.queue) return 'busy'
   if (reserved(s.war) >= capacity(s)) return 'limit'
   return resources.find((k) => s.stock[k] < ranks[kind].cost[k])
@@ -100,7 +100,9 @@ function pay(stock: Stock, kind: Troop, direction = -1) {
 }
 function spawn(s: World, camp: Barracks, site: Site) {
   const kind = camp.queue[0]
-  if (!kind || ++camp.time < cfg.tick * ranks[kind].seconds) return
+  if (!kind) return
+  camp.time += 1 + ((site.level ?? 1) - 1) * rules.production
+  if (camp.time < cfg.tick * ranks[kind].seconds) return
   camp.queue.shift()
   camp.time = 0
   const p = { x: site.x, z: site.z + meadow.clearance }
@@ -123,7 +125,8 @@ function spawn(s: World, camp: Barracks, site: Site) {
     sq(p, q) +
     (q.z <= p.z ? 100 : 0) +
     s.war.army.filter((u) => u !== a && close(u.path.at(-1) ?? u.position, q, b.gap)).length * 1000
-  const dest = places.sort((x, y) => score(x) - score(y))[0]!
+  const spots = homeTerritory(site) ? places : places.map((q) => landing(q, s.sites).target)
+  const dest = spots.sort((x, y) => score(x) - score(y))[0]!
   a.path = route(a.position, dest, s.sites)
   a.home = dest
   s.war.events.push('arrived')
@@ -209,6 +212,30 @@ function defend(s: World) {
   }
 }
 
+function raids(s: World) {
+  const w = s.war
+  if (!w.aggressive) {
+    for (const u of w.guards)
+      if (u.raid) {
+        u.raid = false
+        u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
+      }
+    return
+  }
+  w.raidTimer++
+  if (
+    w.raidTimer < rules.raidSeconds * cfg.tick ||
+    w.guards.length < b.guardLimit ||
+    w.guards.some((u) => u.raid)
+  )
+    return
+  w.raidTimer = 0
+  for (const u of w.guards.slice(0, rules.wave)) {
+    u.raid = true
+    u.path = route(u.position, meadow.drop, s.sites)
+  }
+  w.events.push('raid')
+}
 function approach(u: Fighter, p: Point, range: number) {
   const gap = Math.sqrt(sq(u.position, p))
   if (gap <= range) return
@@ -222,7 +249,12 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
   u.moving = false
   u.target = undefined
   if (u.cool > 0) u.cool--
-  if (u.hp <= 0) return
+  if (u.hp <= 0 || (!attacker && s.court.active.frost > s.tick)) return
+  if (!attacker && !u.raid && u.path.length) {
+    walk(u.position, u.path, ranks[u.kind].speed / cfg.tick)
+    u.moving = true
+    return
+  }
   const queen = u.kind === 'queen'
   if (!w.town.hall && u.action === 'attack') {
     u.action = 'hold'
@@ -235,16 +267,19 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
     if (!u.path.length && u.action !== 'attack') nextManoeuvre(s, u)
     return
   }
-  if (attacker && (!inCourt(u.position) || !w.town.hall)) return
-  const assault = attacker && u.action === 'attack'
+  if (attacker && (!inCourt(u.position) || !w.town.hall) && !w.guards.some((v) => v.raid)) return
+  const assault = attacker && u.action === 'attack' && inCourt(u.position)
   if (assault && u.path.length) u.path = []
   const rank = ranks[u.kind]
   let enemy: Fighter | undefined,
     distance = Infinity
   for (const v of enemies) {
-    if (v.hp <= 0 || !inCourt(v.position)) continue
+    if (v.hp <= 0) continue
+    if (!u.raid && !v.raid && (!inCourt(v.position) || (attacker && !inCourt(u.position)))) continue
+
+    if ((u.raid || v.raid) && !close(v.position, u.position, rank.range)) continue
     const d = sq(u.position, v.position)
-    if (!attacker && !close(v.position, b.clash, b.alarm) && !v.target) continue
+    if (!attacker && !u.raid && !close(v.position, b.clash, b.alarm) && !v.target) continue
     if (attacker && !assault && d > rank.range ** 2) continue
     if (assault && v.id === u.focus) {
       enemy = v
@@ -255,8 +290,14 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
       distance = d
     }
   }
+  if (u.raid && !enemy && u.path.length) {
+    walk(u.position, u.path, rank.speed / cfg.tick)
+    u.moving = true
+    return
+  }
+  const hitHome = u.raid && !enemy
   const hitHall = assault && (!enemy || u.focus === b.hallId)
-  const target = hitHall ? b.door : enemy?.position
+  const target = hitHome ? meadow.drop : hitHall ? b.door : enemy?.position
   if (!target || w.town.hall <= 0) {
     if (!attacker && w.town.hall > 0) approach(u, u.home, 0.12)
     return
@@ -273,8 +314,15 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
   u.attack = s.tick
   u.aim = { ...target }
   u.cool = rank.cooldown
-  const id = hitHall ? b.hallId : enemy!.id
-  damage.set(id, (damage.get(id) ?? 0) + rank.damage)
+  const id = hitHome ? rules.homeId : hitHall ? b.hallId : enemy!.id
+  let amount: number = rank.damage
+  if (attacker) {
+    if (s.court.studied.includes(u.kind)) amount *= rules.research
+    if (queen && s.court.profile.style === 'warrior') amount *= rules.warrior
+    if (s.court.active.rally > s.tick) amount *= rules.rally
+    if (hitHall && u.kind === 'catapult') amount *= rules.siege
+  }
+  damage.set(id, (damage.get(id) ?? 0) + Math.round(amount))
   if (!w.contact) {
     w.contact = true
     w.events.push('contact')
@@ -348,11 +396,24 @@ function combat(s: World) {
   const count = w.guards.length
   w.guards = w.guards.filter((u) => u.hp)
   w.defeated += count - w.guards.length
+  s.court.profile.renown += (count - w.guards.length) * prizes.guard
+  if (damage.has(rules.homeId)) {
+    w.homeHP = Math.max(0, w.homeHP - damage.get(rules.homeId)!)
+    if (!w.homeHP) {
+      w.events.push('defeat')
+      return
+    }
+  }
   if (damage.has(b.hallId)) {
     w.lastHit = s.tick
     w.town.hall = Math.max(0, w.town.hall - damage.get(b.hallId)!)
     if (!w.town.hall) {
       w.defeatedAt = s.tick
+      s.captured = true
+      s.court.profile.renown += prizes.hall
+      for (const site of w.town.sites) if (complete(site)) s.sites.push({ ...site, id: s.nextSite++ })
+      w.town.sites = []
+      w.aggressive = false
       w.events.push('victory')
       w.guards = []
       w.hildaReturn = 0
@@ -365,7 +426,7 @@ function combat(s: World) {
 export function battleTick(s: World, commands: MilitaryOrder[]) {
   const w = s.war
   for (const site of s.sites) {
-    if (site.kind !== 'barracks' || !complete(site)) continue
+    if (!recruits[site.kind] || !complete(site)) continue
     if (!w.camp.some((c) => c.site === site.id)) w.camp.push({ site: site.id, queue: [], time: 0 })
   }
   for (const cmd of commands) command(s, cmd)
@@ -378,6 +439,7 @@ export function battleTick(s: World, commands: MilitaryOrder[]) {
   if (w.town.hall > 0) {
     grow(w.town)
     defend(s)
+    raids(s)
   }
   combat(s)
 }

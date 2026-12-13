@@ -268,7 +268,8 @@ export function cartographer() {
       g.stroke()
       g.setLineDash([])
     }
-    if (expanded) for (const u of s.war.guards) dot(u.position, 4, '#ff553a')
+    if (expanded) for (const site of s.sites) dot(site, 3.8, '#e1c077')
+    for (const u of s.war.guards) if (expanded || u.raid) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
     flag(r.home, '#36c1ae')
     label(r.home, coast.local, '#fff1c8', -52)

@@ -7,18 +7,23 @@ fights on the field.
 
 **Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
 and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
-Ore, place houses, farms, storehouses and barracks and train up to twelve workers and sixteen troops.
-The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
-Hold each with Yrsa and two villagers to claim it.
+Ore to fund nine building types and three age ceremonies. The Royal Court manages research,
+raids and age advancement. The queen's name, look, personality and Renown persist locally. The wardrobe
+previews all four ages. Match progress, including powers and building levels, resets on reload.
 
-Hilda Grudge has a separate economy at Frostholm, visible from the start. Her workers gather and
-build in a fixed order. Her army replaces losses as long as she has supplies and holds the hall.
-She defends her courtyard and sends no raiding parties. Players can select and command Shieldmaidens
-and Rune Seers, focus on a defender, support the fight with Yrsa or order a withdrawal. Defeating
-Hilda gives a one-minute opening. Taking her hall wins the battle. The watchposts remain separate.
-Workers can queue construction, movement and gathering with Shift-click. Yrsa and troops can
-queue waypoints. The player starts with no units selected. On Mac, two-finger scrolling pans and
-pinching zooms. Earned age changes and saving are still to come. Yrsa’s four outfits remain available in the wardrobe.
+The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
+Hold each with the queen and two villagers to claim it. Villagers build and gather across the meadow
+and eight eastern plots. Harbours on either of two berths run automated fishing and timber routes.
+Buildings can be upgraded twice or dismantled for salvage. Orders accept Shift-click to queue jobs.
+
+Hilda Grudge has a separate economy at Frostholm. Her workers build in a fixed order. She replaces
+lost guards as long as she has supplies and holds the hall. Hilda defends her courtyard by default.
+Optional raids send three guards towards Ravenfjord when her garrison is full. Shieldmaidens, Rune
+Seers, Archers, Rune catapults and Berserkers can march on her hall. A fallen queen recovers after
+one minute. Taking Frostholm Hall transfers finished buildings, local training, gathering and construction
+rights. The worker limit rises from twelve to eighteen. The army limit is sixteen.
+
+The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
 
 The 300-unit performance target remains untested. See the [Viking creative brief](VIKINGS.md)
 for the proposed cast, art, dialogue and first match. Sections 2 to 9 describe the wider game.

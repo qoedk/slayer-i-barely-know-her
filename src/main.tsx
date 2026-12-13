@@ -1,3 +1,5 @@
+import { Court, Dress } from './court'
+import { text, name } from './i18n/court'
 import { scrollMode, setScrollMode } from './cameraInput'
 import { battle, defences } from './data/battle'
 import { warText as war } from './i18n/battle'
@@ -73,7 +75,7 @@ function Help() {
 function MapView() {
   const big = regional.value,
     d = game.desk
-  if (big) void d.revision.value
+  void d.revision.value
   const score = d.state.forts.filter((f) => f.banner).length
   const surveyed = big
     ? Math.round((100 * d.state.chart.reduce((n, k) => n + Number(k > 0), 0)) / d.state.chart.length)
@@ -99,7 +101,7 @@ function MapView() {
         )}
         {!big && (
           <button
-            class={'rival-toggle' + (rivalView.value ? ' home' : '')}
+            class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
             title={rivalView.value ? war.back : war.view}
             onClick={game.visit}
           >
@@ -134,11 +136,11 @@ function MapView() {
                     : d.ids.value.length
                       ? d.ids.value.length + ' ' + ui.workers
                       : d.queenSelected.value
-                        ? coast.solo
+                        ? name(d.state.court.profile.name)
                         : en.noSelection}
               </strong>
               <div>{d.hasUnits.value ? coast.guide : coast.look}</div>
-              <div>{d.soldiers.value.length ? war.hint : coast.hint}</div>
+              <div>{d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
             </div>
             {d.soldiers.value.length && d.state.war.town.hall ? (
               <button
@@ -177,7 +179,9 @@ function Report() {
         ? war.building + ' · ' + ui[site.kind]
         : t.training
           ? ui.training + ' · ' + war[training]
-          : war.peaceful
+          : w.aggressive
+            ? text.aggressive
+            : war.peaceful
   return (
     <div class="war-report">
       {t.hall ? (
@@ -198,11 +202,22 @@ function Report() {
 function QueenStatus() {
   void game.desk.revision.value
   const rest = game.desk.state.war.yrsaReturn
-  return <small>{rest ? war.recover + ' · ' + Math.ceil(rest / settings.tick) + 's' : en.personality}</small>
+  const p = game.desk.state.court.profile
+  return (
+    <small>
+      {rest
+        ? war.recover + ' · ' + Math.ceil(rest / settings.tick) + 's'
+        : text.persona[p.style] + ' · ' + text[p.pronouns]}
+    </small>
+  )
 }
 function Sovereign() {
   void game.desk.revision.value
-  return <small>{game.desk.state.war.town.hall ? war.name : en.queen}</small>
+  return <small>{game.desk.state.war.town.hall ? war.name : name(game.desk.state.court.profile.name)}</small>
+}
+function RoyalName() {
+  void game.desk.revision.value
+  return <>{name(game.desk.state.court.profile.name)}</>
 }
 function Hud() {
   const current = age.value
@@ -220,6 +235,7 @@ function Hud() {
               {rivalView.value && <Report />}
             </>
           )}
+          {studio ? <Dress d={game.desk} /> : <Court d={game.desk} dress={() => game.portrait(true)} />}
           <div class="top-left">
             {studio ? (
               <button class="back" onClick={() => game.portrait(false)}>
@@ -273,13 +289,14 @@ function Hud() {
                 </span>
               </span>
               <span class="name">
-                {en.queen}
+                <RoyalName />
                 <QueenStatus />
               </span>
             </button>
           )}
           {studio ? (
             <nav class="ages" aria-label={en.agesLabel}>
+              <small>{text.preview}</small>
               {ages.map((i) => (
                 <button
                   key={i}

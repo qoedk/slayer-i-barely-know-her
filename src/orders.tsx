@@ -1,16 +1,23 @@
+import { useState } from 'preact/hooks'
+import { Powers } from './court'
+import { industry, recruits, requires, boat, upgrades } from './data/expansion'
+import { refusal } from './sim/court'
+import { salvage, type Site } from './sim/settlement'
+import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
-import { troops, ranks, type Troop } from './data/battle'
+import { ranks, type Troop } from './data/battle'
 import { capacity, reserved, trainError } from './sim/battle'
 import { warText as war, price } from './i18n/battle'
 import { coast } from './i18n/coast'
-import { economy, resources, blueprints, plans, type Plan } from './data/settlement'
+import { economy, resources, blueprints, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import { beds, complete, shortage, recruitError } from './sim/settlement'
 import { cost, ui, nameOf, task } from './i18n/strategy'
-import { Icon } from './icons'
+import { Icon, Crest } from './icons'
 
 type Art =
+  | Plan
   | Troop
   | 'barracks'
   | 'attack'
@@ -26,6 +33,8 @@ type Art =
   | 'farm'
   | 'store'
 function Art({ kind }: { kind: Art }) {
+  if (kind === 'mine') return <Art kind="ore" />
+  if (kind === 'yard') return <Art kind="timber" />
   const workers = (
     <>
       <path d="M5 33v-5q0-9 10-10h10q10 1 10 10v5l-15 4z" fill="#418583" />
@@ -45,6 +54,36 @@ function Art({ kind }: { kind: Art }) {
       stroke-linecap="round"
       aria-hidden="true"
     >
+      {kind === 'harbour' && (
+        <g>
+          <path d="M4 23Q20 29 36 23L31 33H10Z" fill="#d78a42" stroke="#fdd084" />
+          <path d="M19 4v22" stroke="#fdd084" stroke-width="2" />
+          <path d="M20 5l13 3v14l-13-3z" fill="#e7d5ac" />
+          <path d="M23 6v14m6-13v14" stroke="#ac4235" stroke-width="3" />
+          <path d="M2 36q5-4 9 0t9 0t9 0t9 0" fill="none" stroke="#7ad5cd" stroke-width="2" />
+        </g>
+      )}
+      {(kind === 'range' || kind === 'archer') && (
+        <g>
+          {[16, 12, 8, 4].map((r, i) => (
+            <circle cx="20" cy="20" r={r} fill={i % 2 ? '#ffebc1' : '#bf5941'} />
+          ))}
+          <path d="M20 20L36 3" stroke="#e4b46a" stroke-width="3" />
+        </g>
+      )}
+      {(kind === 'workshop' || kind === 'catapult') && (
+        <g>
+          <path d="M6 17L20 2l14 15-14 11z" fill="#63bea9" stroke="#e8bd6b" stroke-width="2" />
+          <path d="M20 3v21l-7-8z" fill="#cbfff9" />
+          <path d="M3 19h34l-4 12H7Z" fill="#b7793b" />
+          {[11, 29].map((x) => (
+            <circle cx={x} cy="30" r="7" stroke="#efbb69" stroke-width="3" fill="#3c544e" />
+          ))}
+        </g>
+      )}
+      {kind === 'berserker' && (
+        <path d="M4 5l11 9 5-6 5 6L36 5l-4 19-12 13L8 24Z" fill="#c65833" stroke="#ffd277" stroke-width="3" />
+      )}
       {kind === 'guard' && (
         <g>
           <circle cx="20" cy="20" r="17" fill="#f3bd71" />
@@ -203,7 +242,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
   return (
     <div class="supplies" aria-label={ui.stores}>
       {resources.map((k) => (
-        <div title={k === 'grain' ? ui.host : ui.action[k]}>
+        <div title={k === 'grain' && s.court.profile.style === 'host' ? ui.host : ui.action[k]}>
           <Art kind={k} />
           <span>
             <b>{ui[k]}</b>
@@ -211,7 +250,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </span>
         </div>
       ))}
-      <button onClick={d.openHall} title={ui.hall} aria-label={ui.population}>
+      <button onClick={() => d.openHall()} title={ui.hall} aria-label={ui.population}>
         <Art kind="workers" />
         <span>
           <b>{ui.population}</b>
@@ -235,12 +274,13 @@ export function Supply({ desk: d }: { desk: Desk }) {
   )
 }
 function Building({ d, kind }: { d: Desk; kind: Plan }) {
+  void d.revision.value
   return (
     <Action
       kind={kind}
       title={ui[kind]}
-      detail={cost(kind)}
-      muted={!!shortage(d.state.stock, kind)}
+      detail={d.state.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : cost(kind)}
+      muted={d.state.court.era < (requires[kind] ?? 0) || !!shortage(d.state.stock, kind)}
       tip={ui.benefit[kind]}
       action={() => d.choose(kind)}
     />
@@ -251,13 +291,14 @@ function Training({ d }: { d: Desk }) {
   const s = d.state,
     c = s.war.camp.find((a) => a.site === d.siteId.value)
   if (!c) return null
+  const site = s.sites.find((v) => v.id === c.site)!
   const active = c.queue[0]
   const progress = active ? Math.floor((100 * c.time) / (ranks[active].seconds * settings.tick)) : 0
   return (
     <>
       <div class="focus-label">
         <strong>
-          {ui.barracks} · {reserved(s.war)}/{capacity(s)}
+          {ui[site.kind]} · {reserved(s.war)}/{capacity(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
           {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : war.ready}
@@ -268,11 +309,11 @@ function Training({ d }: { d: Desk }) {
           </div>
         )}
       </div>
-      {troops.map((kind) => (
+      {recruits[site.kind]!.map((kind) => (
         <Action
           kind={kind}
           title={war[kind]}
-          detail={price(kind)}
+          detail={s.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : price(kind)}
           tip={war.troopTip[kind] + ' · ' + ranks[kind].seconds + 's'}
           action={() => d.enlist(kind)}
           muted={!!trainError(s, c.site, kind)}
@@ -310,6 +351,9 @@ function Army({ d }: { d: Desk }) {
           tip={war.tip}
           action={(append) => d.command('assault', undefined, append)}
         />
+      )}
+      {d.state.war.aggressive && (
+        <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
       )}
       <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
       <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />
@@ -359,6 +403,82 @@ function Upcoming({ d }: { d: Desk }) {
     </div>
   )
 }
+function Property({ d, site }: { d: Desk; site: Site }) {
+  void d.revision.value
+  const [confirm, setConfirm] = useState(false)
+  const level = site.level ?? 1,
+    upgrade = upgrades[level - 1]
+  const gain = t.benefit[site.kind in t.benefit ? (site.kind as keyof typeof t.benefit) : 'camp']
+  return (
+    <div class="property">
+      {confirm ? (
+        <>
+          <span>
+            {t.refund} {listCost(salvage(site))}{' '}
+            {site.fleet?.trips.length
+              ? ' · ' + t.boatsLost
+              : d.state.war.camp.find((c) => c.site === site.id)?.queue.length
+                ? ' · ' + t.refunded
+                : ''}
+          </span>
+          <button class="danger" onClick={d.demolish}>
+            {t.confirm}
+          </button>
+          <button onClick={() => setConfirm(false)}>{t.keep}</button>
+        </>
+      ) : (
+        <>
+          <span>
+            {t.level} {en.numbers[level - 1]}
+          </span>
+          {upgrade ? (
+            <button
+              title={gain}
+              disabled={!!refusal(d.state, { action: 'upgrade', site: site.id })}
+              onClick={() => d.change({ action: 'upgrade', site: site.id })}
+            >
+              {t.upgrade} · {level > d.state.court.era ? en.ages[level] : listCost(upgrade)} · {gain}
+            </button>
+          ) : (
+            t.error.max
+          )}
+          <button class="danger" onClick={() => setConfirm(true)}>
+            {t.remove}
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+function Port({ d, site }: { d: Desk; site: Site }) {
+  void d.revision.value
+  const fleet = site.fleet!
+  const cargo = d.state.court.studied.includes('boat') ? boat.improved : boat.cargo
+  return (
+    <>
+      <div class="focus-label">
+        <strong>
+          {t.fleet} · {fleet.trips.length}/{site.level ?? 1}
+        </strong>
+        <em>
+          {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
+        </em>
+      </div>
+      <Action
+        kind="harbour"
+        title={t.launch}
+        detail={fleet.build ? Math.ceil(fleet.build / settings.tick) + 's' : listCost(boat.cost)}
+        muted={!!refusal(d.state, { action: 'launch', site: site.id })}
+        action={() => d.change({ action: 'launch', site: site.id })}
+      />
+      <Action
+        kind={fleet.trade ? 'grain' : 'timber'}
+        title={fleet.trade ? t.fish : t.trade}
+        action={() => d.change({ action: 'trade', site: site.id })}
+      />
+    </>
+  )
+}
 export function Orders({ desk: d }: { desk: Desk }) {
   void d.revision.value
   const s = d.state,
@@ -375,7 +495,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
   return (
     <div class={'desk ' + which} aria-label={ui.commands}>
       {which === 'army' && <Army d={d} />}
-      {which === 'site' && site?.kind === 'barracks' && complete(site) && <Training d={d} />}
+      {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
+      {which === 'site' && site && recruits[site.kind] && complete(site) && <Training d={d} />}
       {which === 'queen' && (
         <>
           <div class="focus-label">
@@ -387,6 +508,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             </div>
             <em>{en.moveQueen}</em>
           </div>
+          <Powers d={d} />
           <Action kind="workers" title={coast.party} tip={coast.need} action={d.party} />
           <Action kind="stop" title={ui.stop} action={d.stopQueen} />
         </>
@@ -402,7 +524,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
           />
           <Action kind="workers" title={ui.all} action={d.all} />
           <Action kind="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
-          <Action kind="hall" title={ui.hall} action={d.openHall} />
+          <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
         </>
       )}
@@ -427,6 +549,20 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'plans' &&
         (plan ? (
           <div class="placing">
+            <div class="property">
+              {(plan === 'harbour' ? (['berths'] as const) : (['meadow', 'east', 'north'] as const)).map(
+                (area) => (
+                  <button
+                    aria-pressed={d.zone.value === area}
+                    disabled={area === 'north' && !s.captured}
+                    title={area === 'north' && !s.captured ? ui.error.conquer : t.zone[area]}
+                    onClick={() => d.district(area)}
+                  >
+                    {t.zone[area]}
+                  </button>
+                ),
+              )}
+            </div>
             <Art kind={plan} />
             <span>
               <strong>
@@ -436,12 +572,20 @@ export function Orders({ desk: d }: { desk: Desk }) {
             </span>
           </div>
         ) : (
-          blueprints.map((kind) => <Building d={d} kind={kind} />)
+          <div class="blueprints">
+            {blueprints.map((kind) => (
+              <Building d={d} kind={kind} />
+            ))}
+            <button onClick={() => (d.council.value = true)}>
+              <Crest id={s.court.era} />
+              {t.title}
+            </button>
+          </div>
         ))}
       {which === 'hall' && (
         <>
           <div class="focus-label">
-            <strong>{ui.hall}</strong>
+            <strong>{d.northern.value ? war.keep : ui.hall}</strong>
             <em>
               {s.queue
                 ? ui.training + ' ' + trained + '%  ·  ' + s.queue
@@ -457,10 +601,16 @@ export function Orders({ desk: d }: { desk: Desk }) {
             muted={!!training}
             action={d.train}
           />
+          <Action
+            kind="hall"
+            title={t.title}
+            detail={en.ages[s.court.era]}
+            action={() => (d.council.value = true)}
+          />
           <Action kind="build" title={ui.build} action={d.openBuild} />
         </>
       )}
-      {which === 'site' && site && (site.kind !== 'barracks' || !complete(site)) && (
+      {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           <div class="focus-label">
             <strong>{ui[site.kind]}</strong>
@@ -468,14 +618,15 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
           {complete(site) ? (
             <>
-              {site.kind === 'farm' && (
+              {site.fleet && <Port d={d} site={site} />}
+              {industry[site.kind] && (
                 <Action
-                  kind="grain"
-                  title={ui.action.grain}
-                  action={(append) => d.gather('grain', site.id, append)}
+                  kind={industry[site.kind]!}
+                  title={ui.action[industry[site.kind]!]}
+                  action={(append) => d.gather(industry[site.kind]!, site.id, append)}
                 />
               )}
-              <Action kind="hall" title={ui.hall} action={d.openHall} />
+              <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
             </>
           ) : (
             <>

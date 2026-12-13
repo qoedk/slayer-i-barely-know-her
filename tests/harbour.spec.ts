@@ -274,3 +274,85 @@ test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after bu
   expect((await stats()).queenSelected).toBe(false)
   expect(errors).toEqual([])
 })
+
+import { text } from '../src/i18n/court'
+import { berths } from '../src/data/expansion'
+
+test('Royal Court, working port, upgrades, demolition and saved queen', async ({ page }) => {
+  test.setTimeout(180000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.goto('./')
+  await ready()
+  // Isolate controls from the length of the initial gathering round.
+  await page.evaluate(() => {
+    window.__game.desk.state.stock = { grain: 200, timber: 250, ore: 70 }
+  })
+  await page.keyboard.press('c')
+  const raids = page.getByRole('checkbox')
+  await expect(raids).not.toBeChecked()
+  await raids.check()
+  await expect(page.locator('.raid-clock')).toBeVisible()
+  await raids.uncheck()
+  await page.locator('.advance').click()
+  await expect(page.locator('.advance')).toContainText(text.error.busy)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('b')
+  await btn(ui.harbour).click()
+  await page.waitForTimeout(1400)
+  const berth = berths[0]!
+  const site = await page.evaluate((p) => window.__game.project(p), berth)
+  await page.mouse.click(site.x, site.y)
+  await expect.poll(async () => (await stats()).sites[0]?.kind).toBe('harbour')
+  await expect.poll(async () => (await stats()).sites[0]?.fleet?.trips.length, { timeout: 35000 }).toBe(0)
+  const roof = await page.evaluate((p) => window.__game.project(p, 1.3), berth)
+  await page.mouse.click(roof.x, roof.y)
+  await btn(text.launch).click()
+  await expect.poll(async () => (await stats()).sites[0]?.fleet?.trips.length, { timeout: 22000 }).toBe(1)
+  await btn(text.trade).click()
+  await expect.poll(async () => (await stats()).sites[0]?.fleet?.trade).toBe(true)
+  await expect.poll(async () => (await stats()).age).toBe(1)
+  const upgrade = page.getByRole('button', { name: /^Upgrade/ })
+  await expect(upgrade).toBeEnabled()
+  await upgrade.click()
+  await expect.poll(async () => (await stats()).sites[0]?.level).toBe(2)
+  await btn(text.remove).click()
+  await btn(text.keep).click()
+  expect((await stats()).sites.length).toBe(1)
+  await btn(text.remove).click()
+  await btn(text.confirm).click()
+  await expect.poll(async () => (await stats()).sites.length).toBe(0)
+  await btn(text.open).click()
+  await btn(text.study + ' ' + text.boat).click()
+  await expect(btn(text.study + ' ' + text.boat)).toHaveAttribute('aria-pressed', 'true')
+  await btn(text.openWardrobe).click()
+  await btn(text.roll).click()
+  await page.getByLabel(text.name).fill('Móðir of Fjords')
+  await btn(text.he).click()
+  await btn(text.beard).click()
+  await btn(text.raven).click()
+  await btn(text.persona.seer).click()
+  const silk = page.getByRole('button', { name: /Mulberry/ })
+  await silk.click()
+  await expect(silk).toHaveAttribute('aria-pressed', 'true')
+  await btn(en.ages[3]!).click()
+  await page.keyboard.press('Escape')
+  await expect.poll(async () => (await stats()).age).toBe(1)
+  await page.reload()
+  await ready()
+  const { profile, era } = await page.evaluate(() => window.__game.desk.state.court)
+  expect(profile).toMatchObject({
+    name: 'Móðir of Fjords',
+    gown: 'wine',
+    beard: false,
+    style: 'seer',
+    pronouns: 'he',
+    wig: 'raven',
+    renown: 0,
+  })
+  expect(era).toBe(0)
+  expect(errors).toEqual([])
+})

@@ -1,3 +1,4 @@
+import { east, north, rules, prizes } from '../data/expansion'
 import { battle } from '../data/battle'
 import type { War } from './battle'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -13,6 +14,7 @@ export function expedition() {
     const p = centre(i)
     if (p.x <= 31 && p.z >= -22) chart[i] = 100
   }
+  for (const p of east) reveal(chart, p, 6)
   reveal(chart, battle.camera, battle.visibility)
   reveal(chart, r.home, r.watch)
   reveal(chart, r.meadow, r.watch)
@@ -62,8 +64,10 @@ export function scout(s: World) {
   if (s.tick % r.cadence === 0) {
     // Copy remembered terrain and permanent sight in one pass. Stamping
     // only mobile vision avoids scanning the entire region for changes.
+    if (s.war.defeatedAt >= 0 && s.war.defeatedAt > s.tick - r.cadence)
+      for (const p of north) reveal(s.memory, p, 7)
     s.chart.set(s.memory)
-    reveal(s.chart, s.position, r.sight, s.memory)
+    reveal(s.chart, s.position, r.sight + (s.court.profile.style === 'seer' ? rules.vision : 0), s.memory)
     for (const u of s.war.army) reveal(s.chart, u.position, battle.sight, s.memory)
     for (const w of s.workers) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {
@@ -85,6 +89,7 @@ export function scout(s: World) {
       f.danger = 0
       if (++f.progress >= cfg.tick * r.capture) {
         f.banner = true
+        s.court.profile.renown += prizes.post
         reveal(s.memory, p, r.watch)
         s.stock.timber += r.tribute
         s.notices.push({ type: 'captured', index: i })

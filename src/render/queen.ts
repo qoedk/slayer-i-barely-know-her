@@ -108,7 +108,7 @@ function arm(s: number, age: Era) {
   return g
 }
 
-export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa') {
+export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa', beard = persona === 'Yrsa') {
   const root = new Group()
   const model = new Group()
   model.scale.setScalar(0.0245)
@@ -116,7 +116,7 @@ export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa') {
   root.name = persona
   const upper = new Group()
   model.add(upper)
-  const { head, emote } = visage(upper, age, persona === 'Yrsa')
+  const { head, emote } = visage(upper, age, beard)
   if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
   bodice(body, age)

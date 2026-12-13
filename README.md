@@ -22,7 +22,10 @@ Run `bun install` and `bun run dev`, then open the local address Vite prints in 
 Press **R** or use the crown above the minimap to look in on Hilda Grudge. Press it again to return.
 She starts with a hall, a market, cottages and two watchtowers. Three workers haul supplies while a
 builder adds two houses, a barracks, a farm and a storehouse. Hilda pays for recruits and keeps up
-to five defenders. She stays home. You decide when to challenge her.
+to five defenders. She stays home by default. To enable raids, press **C** and tick **Let Hilda raid
+Ravenfjord**. Once her guard is full, she can send three of them every 90 seconds. Red dots track
+raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
+match. Untick raids to call off a wave.
 
 1. Choose **Barracks** and click a clear site in the eastern meadow. The two idle villagers can
    build it with your starting timber. After construction, put them on Grain and assign a third
@@ -37,7 +40,10 @@ to five defenders. She stays home. You decide when to challenge her.
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
 5. Yrsa fights automatically if you move her into the courtyard. A fallen queen recovers for a minute.
-   Capture the hall to end recruitment and raise Ravenfjord's colours. You can still explore the coast.
+   When Frostholm Hall reaches zero, the hall, its completed buildings and its land become yours.
+   Click the captured hall to train villagers locally. Both halls share your supplies and training queue.
+   Frostholm adds two beds, raises the villager limit to eighteen and opens eight additional building plots
+   plus the sites of the original five buildings. Its fields, ore and trees are available for work.
 
 [The barracks and training yard](docs/art/barracks.png) · [Battle at the gates](docs/art/battle.png)
 
@@ -60,7 +66,7 @@ to five defenders. She stays home. You decide when to challenge her.
   Gold diamonds mark idle workers. The harbour starts with four workers on duty and two idle.
 - Right-click open ground to move, or right-click the barley field, spruce grove or ore seam to work.
   The command bar offers the same jobs. Workers bank each load at the Great Hall or a nearer storehouse.
-  Yrsa gives nearby harvesters four extra Grain per trip.
+  The Hostess gives nearby harvesters four extra Grain per trip.
 - Hold **Shift** and click another job to queue it. While selected villagers build a house,
   Shift-click the spruce grove. The builders finish the house before gathering Timber. Add Ore
   and they deliver one load of Timber each before switching to mining. The last gathering job repeats.
@@ -69,16 +75,53 @@ to five defenders. She stays home. You decide when to challenge her.
   unfinished building to queue construction, or hold Shift while placing a foundation to pay and
   reserve it now. Shift-clicking another friendly worker or soldier still changes the selection.
 - Press **B** or choose **Build**. Select a building, move the preview over the eastern meadow and click
-  a clear site. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
+  a clear site. **East fields** takes you to eight more marked plots. **Frostholm** opens after capture.
+  Harbours have two dedicated berths. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
-- Click the **Great Hall** to train a villager for 25 Grain. Housing starts at six and tops out at twelve.
+- Click the **Great Hall** to train a villager for 25 Grain. Housing starts at six and tops out at twelve before conquest.
+- Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
+  rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
+  Existing workers and troops stay if housing or army capacity falls. Build more space to resume recruitment.
+  The two halls and decorative buildings are permanent.
 
 | Building | Cost | Effect |
 |---|---|---|
-| Barracks | 30 Timber | Supports ten troops, up to sixteen across all barracks |
+| Barracks | 30 Timber | Trains Shieldmaidens, Rune Seers and, at Legend, Berserkers |
 | House | 25 Timber | Adds three spaces for villagers |
 | Farm | 35 Timber | Doubles the base Grain per load. Builders start harvesting when it opens |
 | Storehouse | 45 Timber and 10 Ore | Accepts nearby deliveries of all three resources |
+| Lumberjack yard | 10 Grain and 20 Timber | Doubles Timber per trip |
+| Ore mine | 30 Timber | Doubles Ore per trip |
+| Harbour | 40 Timber and 5 Ore | Build boats for 20 Timber each. Each delivers 14 Grain or Timber every 23 seconds |
+| Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
+| Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to the rival hall |
+
+Builders start gathering at finished farms, mines and yards unless they have more orders.
+Each training building supports ten troops, up to sixteen across your settlements.
+Each harbour starts with room for one boat. Choose **Trade timber** or **Fish for grain** to switch
+the fleet's next delivery. The boats sail automatically.
+
+### Royal Court and Bring Your Own Crown
+
+Press **C** or open the Royal Court from a hall. Pay for each new age with village supplies.
+Your queen changes outfit as each ceremony finishes. Click your queen to cast unlocked powers.
+
+| Age | Cost in Grain / Timber / Ore | What opens |
+|---|---|---|
+| Hearth | Starting age | Basic economy, Barracks and Harbour |
+| Banner | 35 / 25 / 10 | Level II buildings, Archers, research and Rally for 50% more allied damage for 15 seconds |
+| Crown | 60 / 45 / 25 | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
+| Legend | 100 / 80 / 45 | Berserkers and Whiteout to freeze rivals for nine seconds |
+
+Research costs 15 Grain, 10 Timber and 10 Ore per unit type. It covers your existing units
+and future recruits. Workers carry four extra goods, boats bring eight extra per voyage and
+combat upgrades add 35% power. Individual buildings gain beds, cargo, storage bonuses, training speed
+or boat capacity at each level.
+
+Press **Space** to rename your queen, roll a stage name, choose pronouns, toggle the beard or change
+hair and court silks. The Hostess boosts harvests, the Oracle sees farther and the Valkyrie deals more
+magic damage. Earn Renown from finished buildings, ages, battles, watchposts and Frostholm. Spend it
+on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored in this browser.
 
 ### Harbour life
 
@@ -93,7 +136,7 @@ to five defenders. She stays home. You decide when to challenge her.
   preview her outfits. These previews are independent of the economy.
 - **H** hides the interface. **?** opens the controls. Sound starts muted.
 
-Progress resets when you reload. Earned age upgrades and saving are still planned.
+Reloading starts a fresh match. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
 [The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md)
@@ -110,3 +153,4 @@ GitHub Pages serves the production build from `dist` after verification.
   in the system temporary directory. Set `GAME_URL` to test another local address.
   `node tools/strategy-look.mjs farm` captures construction. Omit `farm` for the expedition to Fox Pass.
   Run `node tools/battle-look.mjs` to fast-forward both economies and capture the march on Frostholm.
+  Run `node tools/expansion-look.mjs` against the local dev server to inspect the new buildings and wardrobe.

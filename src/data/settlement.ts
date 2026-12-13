@@ -8,6 +8,11 @@ export const plans = {
   barracks: { cost: { grain: 0, timber: 30, ore: 0 }, seconds: 10 },
   house: { cost: { grain: 0, timber: 25, ore: 0 }, seconds: 8 },
   farm: { cost: { grain: 0, timber: 35, ore: 0 }, seconds: 10 },
+  yard: { cost: { grain: 10, timber: 20, ore: 0 }, seconds: 8 },
+  mine: { cost: { grain: 0, timber: 30, ore: 0 }, seconds: 10 },
+  harbour: { cost: { grain: 0, timber: 40, ore: 5 }, seconds: 12 },
+  range: { cost: { grain: 0, timber: 35, ore: 5 }, seconds: 10 },
+  workshop: { cost: { grain: 0, timber: 50, ore: 20 }, seconds: 14 },
   store: { cost: { grain: 0, timber: 45, ore: 10 }, seconds: 12 },
 } as const
 export type Plan = keyof typeof plans

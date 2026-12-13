@@ -1,4 +1,8 @@
-import { battle as b, ranks, inCourt, type Troop } from './data/battle'
+import { areas, industry, requires, rules } from './data/expansion'
+import { refusal, type Decree } from './sim/court'
+import { text } from './i18n/court'
+import { persist } from './profile'
+import { battle as b, ranks, inCourt, wildResources, type Troop } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError } from './sim/battle'
@@ -11,7 +15,7 @@ import { settings as cfg, type Point } from './data/harbour'
 import { meadow, sources, plans, type Plan, type Resource } from './data/settlement'
 import { nameOf, task, ui, deficit } from './i18n/strategy'
 import type { State, Order } from './sim/harbour'
-import { snap } from './sim/paths'
+import { snapPlot } from './sim/settlement'
 import { complete, placement, recruitError, shortage, type Task } from './sim/settlement'
 import type { stage } from './render/engine'
 import { chime, harbourSound } from './sound'
@@ -23,17 +27,44 @@ type Hit =
   | { type: 'soldier'; id: number }
   | { type: 'enemy'; id: number }
   | { type: 'worker'; id: number }
-  | { type: 'source'; resource: Resource }
+  | { type: 'source'; resource: Resource; north: boolean }
   | { type: 'site'; id: number }
-  | { type: 'hall' }
+  | { type: 'hall'; north?: boolean }
 type Pin = Screen & { key: string; progress?: number; label?: string; health?: boolean; enemy?: boolean }
 export function commandDesk(
   state: State,
   view: ReturnType<typeof stage>,
   orders: Order[],
   say: (s: string) => void,
-  pan: (p: Point, wide?: boolean) => void,
+  pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
+  const council = signal(false)
+  const northern = signal(false)
+  const zone = signal<keyof typeof areas>('meadow')
+  const saved = signal(true),
+    save = persist(state.court.profile)
+  function change(d: Decree) {
+    const reason = refusal(state, d)
+    if (reason) return say(text.error[reason])
+    orders.push({ type: 'court', decree: d })
+    if (d.action === 'cast') {
+      chime(state.court.era)
+      say(text.effect[d.power])
+    }
+    if (d.action === 'look' && d.patch.style) say(text.voice[d.patch.style])
+  }
+  function demolish() {
+    orders.push({ type: 'demolish', site: siteId.value })
+    select([])
+  }
+  function district(area: keyof typeof areas) {
+    zone.value = area
+    pan(
+      areas[area],
+      true,
+      area === 'north' ? cfg.camera.wide : area === 'east' ? cfg.camera.mapHeight : undefined,
+    )
+  }
   const panel = signal<Panel>('none')
   const escort = signal(false)
   const ids = signal<number[]>([])
@@ -78,15 +109,16 @@ export function commandDesk(
     const soldier = w.army.find((u) => near(u.position, 0.82, 0.55, 0.85))
     if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
+    if (state.captured && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'hall', north: true }
     if (w.town.hall && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'enemy', id: b.hallId }
     const id = people.pick(x, y, view.camera)
     if (id !== undefined) return { type: 'worker', id }
     const site = state.sites.find((v) => near(v, 1, 1.96, 2.13))
     if (site) return { type: 'site', id: site.id }
-    const source = sources.find((v) =>
+    const source = (state.captured ? [...sources, ...wildResources] : sources).find((v) =>
       v.kind === 'timber' ? near(v, 1.42, 1.93, 2.33) : near(v, 0.61, 1.93, 1.87),
     )
-    if (source) return { type: 'source', resource: source.kind }
+    if (source) return { type: 'source', resource: source.kind, north: source.z < -26 }
     if (near(meadow.hall, 2.46, 3.04, 3.2)) return { type: 'hall' }
   }
   function label(h: Hit) {
@@ -105,7 +137,7 @@ export function commandDesk(
       const site = state.sites.find((v) => v.id === h.id)!
       return ui[site.kind] + '  ·  ' + (complete(site) ? ui.benefit[site.kind] : ui.resume)
     }
-    return ui.hall + '  ·  ' + ui.train
+    return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
   }
   function select(group: number[]) {
     soldiers.value = []
@@ -227,7 +259,8 @@ export function commandDesk(
     plan.value = undefined
     say('')
   }
-  function openHall() {
+  function openHall(north = false) {
+    northern.value = north
     select([])
     panel.value = 'hall'
   }
@@ -297,17 +330,27 @@ export function commandDesk(
     order({ type: 'gather', resource, farm }, append)
   }
   function choose(kind: Plan) {
+    if ((requires[kind] ?? 0) > state.court.era) return say(ui.error.age)
     const missing = shortage(state.stock, kind)
     if (missing) return say(deficit(missing, plans[kind].cost[missing] - state.stock[missing]))
     plan.value = kind
-    pan(meadow.centre, true)
+    const worker = state.workers[ids.value[0]!]!
+    district(
+      kind === 'harbour'
+        ? 'berths'
+        : state.captured && worker.position.z < -26
+          ? 'north'
+          : worker.position.x > 27
+            ? 'east'
+            : 'meadow',
+    )
     say('')
   }
   function place(p: Point, append = false) {
     const kind = plan.value
     if (!kind) return
-    const target = snap(p)
-    const error = placement(state, target)
+    const target = snapPlot(p, kind)
+    const error = placement(state, target, kind)
     if (error) {
       say(ui.error[error])
       return
@@ -318,7 +361,7 @@ export function commandDesk(
   function train() {
     const error = recruitError(state)
     if (error) return say(ui.error[error])
-    orders.push({ type: 'train' })
+    orders.push({ type: 'train', north: northern.value })
     say('')
   }
   function cancel() {
@@ -344,8 +387,11 @@ export function commandDesk(
       return true
     }
     if (target.type === 'enemy') {
-      if (right && soldiers.value.length) command('assault', target.id, shift)
-      else if (!right) say(label(target) + '  ·  ' + war.tip)
+      if (right && soldiers.value.length) {
+        const raid = w.guards.find((u) => u.id === target.id && u.raid)
+        if (raid) march(raid.position, shift)
+        else command('assault', target.id, shift)
+      } else if (!right) say(label(target) + '  ·  ' + war.tip)
       else return false
       return true
     }
@@ -363,16 +409,20 @@ export function commandDesk(
     }
     if (target.type === 'hall') {
       if (right) return false
-      openHall()
+      openHall(target.north)
     } else if (target.type === 'source') {
       if (!ids.value.length && right) return false
-      gather(target.resource, 0, shift)
+      if (!ensureCrew()) {
+        say(ui.choose)
+        return true
+      }
+      order({ type: 'gather', resource: target.resource, farm: 0, north: target.north }, shift)
     } else {
       const site = state.sites.find((v) => v.id === target.id)!
       if (right) {
         if (!ids.value.length) return false
         if (!complete(site)) resume(site.id, shift)
-        else if (site.kind === 'farm') gather('grain', site.id, shift)
+        else if (industry[site.kind]) gather(industry[site.kind]!, site.id, shift)
         else return false
       } else {
         select([])
@@ -388,9 +438,10 @@ export function commandDesk(
     events = 0,
     refresh = -1
   function status() {
-    if (state.tick < refresh) return
-    refresh = state.tick + 3
+    if (state.tick < refresh && (w.homeHP || refresh === Infinity)) return
+    refresh = w.homeHP ? state.tick + 3 : Infinity
     revision.value++
+    saved.value = save() ?? saved.value
     if (soldiers.value.length) {
       const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
       if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
@@ -413,6 +464,7 @@ export function commandDesk(
     for (const site of state.sites) {
       if (complete(site) && !announced.has(site.id)) {
         announced.add(site.id)
+        if (w.defeatedAt >= 0 && state.tick - w.defeatedAt < 4) continue
         chime(1)
         say(ui[site.kind] + ' ' + ui.finished + '  ·  ' + ui.comments[site.kind])
       }
@@ -425,12 +477,11 @@ export function commandDesk(
   }
   function draw(t: number, p: Point | undefined) {
     const active = panel.value === 'site' ? state.sites.find((v) => v.id === siteId.value) : undefined
-    const cursor = plan.value && p ? snap(p) : undefined
-    const error = cursor && placement(state, cursor)
+    const cursor = plan.value && p ? snapPlot(p, plan.value) : undefined
+    const error = cursor && placement(state, cursor, plan.value)
     problem.value = error ? ui.error[error] : ''
     drawMeadow(state, t, active, plan.value, cursor)
     drawBattle(state, t, soldiers.value)
-    status()
   }
   function markers() {
     const next: Pin[] = []
@@ -493,9 +544,23 @@ export function commandDesk(
         label: war.keep,
         enemy: true,
       })
+    if (w.homeHP < rules.homeHP)
+      next.push({
+        ...project(meadow.hall, 5.62),
+        key: 'home',
+        progress: w.homeHP / rules.homeHP,
+        label: ui.hall,
+      })
     if (next.length || pins.value.length) pins.value = next
   }
   return {
+    council,
+    change,
+    northern,
+    district,
+    zone,
+    saved,
+    demolish,
     soldiers,
     tracking,
     formation,
@@ -539,6 +604,7 @@ export function commandDesk(
     cancel,
     resume,
     draw,
+    status,
     markers,
     project,
   }

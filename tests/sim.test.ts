@@ -446,3 +446,215 @@ test('Yrsa and troops can follow independent waypoints and queue a return after 
   expect(s.war.army.length).toBeGreaterThan(0)
   expect(s.war.army.every((u) => inside(u.position) && !u.pending.length)).toBe(true)
 })
+
+import {
+  east,
+  north,
+  berths,
+  boat,
+  studies,
+  rites,
+  rules,
+  tech,
+  gowns,
+  prizes,
+  spells,
+  upgrades,
+} from '../src/data/expansion'
+import { salvage, snapPlot } from '../src/sim/settlement'
+import { refusal, type Decree } from '../src/sim/court'
+import type { State } from '../src/sim/harbour'
+
+const act = (s: State, decree: Decree) => step(s, [{ type: 'court', decree }])
+function rich() {
+  const s = start()
+  s.stock = { grain: 900, timber: 1500, ore: 990 }
+  return s
+}
+test('construction and upgrades earn renown, preview ages grant no power, each outfit is charged once', () => {
+  const s = rich()
+  step(s, [{ type: 'age', age: 3 }])
+  expect(s.court.era).toBe(0)
+  expect(refusal(s, { action: 'cast', power: 'rally' })).toBe('age')
+  expect(refusal(s, { action: 'outfit', gown: 'wine' })).toBe('points')
+  expect(placement(s, plot, 'range')).toBe('age')
+  step(s, [{ type: 'place', ids: [4, 5], kind: 'house', target: plot }])
+  advance(s, 12)
+  const before = s.stock.ore
+  act(s, { action: 'advance' })
+  act(s, { action: 'advance' })
+  expect(s.stock.ore).toBe(before - rites[0]!.cost.ore)
+  expect(s.court.era).toBe(0)
+  advance(s, rites[0]!.seconds)
+  expect(s.court.era).toBe(1)
+  expect(s.court.profile.renown).toBe(prizes.era + prizes.build)
+  expect(placement(s, plot, 'workshop')).toBe('age')
+  act(s, { action: 'outfit', gown: 'wine' })
+  act(s, { action: 'outfit', gown: 'fjord' })
+  act(s, { action: 'outfit', gown: 'wine' })
+  expect(s.court.profile.gown).toBe('wine')
+  expect(s.court.profile.renown).toBe(prizes.era + prizes.build - gowns.wine)
+  act(s, { action: 'upgrade', site: 1 })
+  expect(beds(s)).toBe(economy.housing + economy.beds + 1)
+  expect(refusal(s, { action: 'upgrade', site: 1 })).toBe('age')
+})
+test('new fields are connected to the road, improve loads and survive a change of work orders', () => {
+  const s = rich()
+  for (const p of east) {
+    expect(placement(s, p, 'mine')).toBeUndefined()
+    expect(snapPlot({ x: p.x + 0.45, z: p.z - 0.32 }, 'yard')).toEqual(p)
+  }
+  for (const p of north) expect(placement(s, p, 'yard')).toBe('conquer')
+  const mine = east[0]!,
+    yard = east[4]!
+  step(s, [
+    { type: 'place', kind: 'mine', ids: [4], target: mine },
+    { type: 'place', kind: 'yard', ids: [5], target: yard },
+  ])
+  advance(s, 29)
+  expect(s.sites.filter(complete)).toHaveLength(2)
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', target: mine, resource: 'ore' })
+  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', target: yard, resource: 'timber' })
+  advance(s, 24)
+  expect(s.stock.ore).toBeGreaterThanOrEqual(990 + 2 * economy.load.ore)
+  step(s, [
+    { type: 'gather', resource: 'grain', append: true, ids: [4] },
+    { type: 'gather', resource: 'ore', farm: 1, append: true, ids: [5] },
+    { type: 'demolish', site: 1 },
+  ])
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'grain' })
+  expect(s.workers[5]!.pending).toHaveLength(0)
+  expect(s.sites.map((v) => v.id)).toEqual([2])
+})
+test('demolition releases capacity and refunds only salvage and paid orders, once', () => {
+  const s = withBarracks()
+  const v = s.sites[0]!
+  const before = { ...s.stock }
+  step(s, [
+    { type: 'enlist', site: 1, kind: 'guard' },
+    { type: 'enlist', site: 1, kind: 'guard' },
+  ])
+  step(s, [
+    { type: 'demolish', site: 1 },
+    { type: 'demolish', site: 1 },
+  ])
+  expect(s.stock.timber).toBe(before.timber + salvage(v).timber)
+  expect(s.stock.grain).toBe(before.grain)
+  expect(s.war.camp).toHaveLength(0)
+  expect(capacity(s)).toBe(0)
+  expect(placement(s, plot, 'house')).toBeUndefined()
+  advance(s, 14)
+  expect(s.war.army).toHaveLength(0)
+})
+test('boats only launch from the shore, deliver after a voyage and stop at demolition', () => {
+  const s = rich()
+  expect(placement(s, plot, 'harbour')).toBe('berth')
+  expect(placement(s, berths[0]!, 'mine')).toBe('outside')
+  step(s, [{ type: 'place', kind: 'harbour', ids: [4, 5], target: berths[0]! }])
+  advance(s, 15)
+  const port = s.sites[0]!
+  expect(complete(port)).toBe(true)
+  act(s, { action: 'launch', site: 1 })
+  expect(refusal(s, { action: 'launch', site: 1 })).toBe('full')
+  advance(s, boat.seconds)
+  expect(port.fleet!.trips).toHaveLength(1)
+  const control = structuredClone(s)
+  control.sites[0]!.fleet!.trips = []
+  advance(s, boat.trip)
+  advance(control, boat.trip)
+  expect(s.stock.grain - control.stock.grain).toBe(boat.cargo)
+  s.court.era = 2
+  act(s, { action: 'research', study: 'boat' })
+  act(s, { action: 'upgrade', site: 1 })
+  act(s, { action: 'launch', site: 1 })
+  act(s, { action: 'trade', site: 1 })
+  advance(s, boat.trip + boat.seconds)
+  expect(port.fleet!.trips).toHaveLength(2)
+  expect(s.stock.timber - control.stock.timber).toBeGreaterThanOrEqual(
+    boat.improved * 2 - tech.timber - upgrades[0]!.timber - boat.cost.timber,
+  )
+  step(s, [{ type: 'demolish', site: 1 }])
+  expect(s.sites).toHaveLength(0)
+})
+test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
+  const s = rich()
+  for (const rite of rites) {
+    act(s, { action: 'advance' })
+    advance(s, rite.seconds)
+  }
+  expect(s.court.era).toBe(3)
+  for (const study of studies) {
+    const ore = s.stock.ore
+    act(s, { action: 'research', study })
+    act(s, { action: 'research', study })
+    expect(s.stock.ore).toBe(ore - tech.ore)
+  }
+  expect(s.court.studied).toEqual(studies)
+  step(s, [
+    { type: 'place', kind: 'range', target: east[1]!, ids: [3] },
+    { type: 'place', kind: 'workshop', target: east[4]!, ids: [4] },
+    { type: 'place', kind: 'barracks', target: east[7]!, ids: [5] },
+  ])
+  advance(s, 38)
+  expect(trainError(s, 2, 'archer')).toBe('incomplete')
+  act(s, { action: 'upgrade', site: 2 })
+  act(s, { action: 'upgrade', site: 2 })
+  step(s, [
+    { type: 'enlist', site: 1, kind: 'archer' },
+    { type: 'enlist', site: 2, kind: 'catapult' },
+    { type: 'enlist', site: 3, kind: 'berserker' },
+  ])
+  advance(s, 5)
+  expect(s.war.army.map((u) => u.kind)).toEqual(['catapult', 'archer'])
+  advance(s, 3)
+  expect(s.war.army[2]!.kind).toBe('berserker')
+  act(s, { action: 'cast', power: 'rally' })
+  expect(refusal(s, { action: 'cast', power: 'rally' })).toBe('cool')
+  step(s, [{ type: 'move', target: meadow.gate }])
+  advance(s, 2)
+  act(s, { action: 'cast', power: 'return' })
+  expect(s.position).toEqual(settings.spawn)
+  expect(s.path).toHaveLength(0)
+  act(s, { action: 'cast', power: 'frost' })
+  expect(s.court.active.frost).toBeGreaterThan(s.tick)
+  advance(s, spells.rally.cooldown)
+  expect(refusal(s, { action: 'cast', power: 'rally' })).toBeUndefined()
+})
+test('capturing Frostholm transfers working buildings, workers train locally, and new plots open', () => {
+  const s = raiseArmy(8)
+  step(s, [{ type: 'assault', ids: s.war.army.map((u) => u.id) }])
+  advance(s, 65)
+  expect(s.captured).toBe(true)
+  expect(s.war.town.sites).toHaveLength(0)
+  expect(s.sites).toHaveLength(1 + plots.length)
+  const camp = s.sites.find((v) => v.id > 1 && v.kind === 'barracks')!
+  expect(s.war.camp.some((c) => c.site === camp.id)).toBe(true)
+  const point = north[plots.length]!
+  expect(placement(s, point, 'yard')).toBeUndefined()
+  step(s, [{ type: 'train', north: true }])
+  advance(s, 10)
+  expect(inVillage(s.workers[6]!.position)).toBe(true)
+  step(s, [{ type: 'place', kind: 'yard', target: point, ids: [6] }])
+  advance(s, 20)
+  expect(complete(s.sites.at(-1)!)).toBe(true)
+  expect(s.workers[6]!.job).toMatchObject({ resource: 'timber', target: point })
+})
+test('aggressive Hilda dispatches real defenders, can be recalled, and can win against an empty village', () => {
+  const s = start()
+  advance(s, 155)
+  expect(s.war.homeHP).toBe(rules.homeHP)
+  act(s, { action: 'raids', on: true })
+  advance(s, rules.raidSeconds + 4)
+  expect(s.war.guards.filter((g) => g.raid)).toHaveLength(rules.wave)
+  act(s, { action: 'raids', on: false })
+  advance(s, 15)
+  expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
+  step(s, [{ type: 'move', target: east[0]! }])
+  act(s, { action: 'raids', on: true })
+  advance(s, rules.raidSeconds + 65)
+  expect(s.war.homeHP).toBe(0)
+  expect(s.war.events.filter((e) => e === 'defeat')).toHaveLength(1)
+  const tick = s.tick
+  advance(s, 5)
+  expect(s.tick).toBe(tick)
+})

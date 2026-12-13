@@ -1,3 +1,4 @@
+import { berths } from '../data/expansion'
 import * as T from 'three'
 import { Batch, canvasTexture, dice, tint, vec, type V, shadow } from './craft'
 import { coastline, fishingRack } from './shoreline'
@@ -97,8 +98,9 @@ export function land() {
     if (x > 29) continue
     if (cfg.deck.some(([u, , w]) => Math.abs(u - x) < w / 2 - 0.24)) continue
     const rad = r(0.07, 0.53)
+    const underPier = berths.some((p) => Math.abs(p.x - x) < 1.17)
     b.rock(
-      [x, Math.max(-0.13, elevation(x, z) - 0.13), z],
+      [x, Math.max(-0.13, elevation(x, z) - (underPier ? 0.58 : 0.13)), z],
       [rad * 1.4, rad, rad],
       tint(i % 4 ? 0x756b60 : 0x97928a, r(0.63, 1.15)),
       [r(-0.3, 0.3), r(0, 6), 0.2],

@@ -106,7 +106,9 @@ h1,
   margin: 0;
   text-shadow: 0 2px 6px #000b;
 }
-small {
+.location small,
+.name small,
+.atlas small {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -116,7 +118,8 @@ small {
   color: var(--gold);
   margin-top: 7px;
 }
-small:after {
+.location small:after,
+.atlas small:after {
   content: '';
   height: 1px;
   width: 32px;
@@ -307,7 +310,8 @@ small:after {
 }
 .name small {
   font-size: 11px;
-  letter-spacing: 2px;
+  letter-spacing: 1.15px;
+  white-space: nowrap;
 }
 .ages {
   display: flex;
@@ -1049,4 +1053,381 @@ dd {
   color: var(--ivory);
   background: #286161;
   border: 1px solid #78aa92;
+}
+
+/* Council, tailor and the settlement inspector */
+.royal-panel,
+.court-key,
+.property,
+.raid-clock {
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  box-shadow: var(--border);
+  pointer-events: auto;
+}
+.court-key,
+.raid-clock {
+  position: absolute;
+  top: 88px;
+  right: 2.2vw;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 19px var(--display);
+  text-align: left;
+  padding: 7px 15px;
+}
+.court-key svg,
+.council header > svg,
+.blueprints svg,
+.spells svg {
+  width: 36px;
+  height: 36px;
+  color: var(--gold);
+}
+.court-key small,
+.royal-panel small {
+  display: block;
+  color: var(--gold);
+  font: 500 13px/1.35 Jost;
+}
+.court-key small {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1.55px;
+}
+.raid-clock {
+  top: 160px;
+  font: 14px Jost;
+  background: #502630;
+}
+.court-veil {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: #08162190;
+  backdrop-filter: blur(4px);
+}
+.royal-panel {
+  max-height: 92vh;
+  overflow: auto;
+  scrollbar-color: #ad8c52 #142022;
+  padding: 23px 26px;
+}
+.royal-panel h2 {
+  margin: 0;
+  font: 28px/1.25 var(--display);
+}
+.royal-panel h3 {
+  margin: 17px 0 9px;
+  color: var(--gold);
+  border-top: 1px solid #bf9a5d59;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 19px var(--display);
+}
+.royal-panel h3 span {
+  font: 13px Jost;
+}
+.royal-panel button,
+.property button,
+.tailor input {
+  padding: 7px 11px;
+  background: #37585966;
+  border: 1px solid #bdab7761;
+  border-radius: 6px;
+  color: var(--ivory);
+  font: 15px Jost;
+}
+.royal-panel button[aria-pressed='true'],
+.property button[aria-pressed='true'],
+.royal-panel button:hover:enabled,
+.property button:hover:enabled {
+  color: #ffebba;
+  border-color: #deb566;
+  background: #265754;
+}
+.royal-panel button:disabled,
+.property button:disabled,
+.spells button:disabled {
+  opacity: 0.68;
+}
+.royal-panel button[aria-pressed='true'] {
+  opacity: 1;
+}
+.council {
+  width: min(616px, 94vw);
+}
+.council header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.council h2 {
+  flex: 1;
+}
+.council header button:last-child {
+  padding: 5px;
+  line-height: 0;
+}
+.council button svg {
+  width: 21px;
+  height: 21px;
+}
+.council .advance {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  text-align: left;
+  gap: 6px;
+  align-items: center;
+  background: linear-gradient(110deg, #306861, #214343);
+  padding: 12px 16px;
+}
+.advance strong {
+  font: 20px var(--display);
+}
+.advance span {
+  grid-column: span 2;
+  font-size: 14px;
+}
+.research {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.research button {
+  padding: 9px 3px;
+}
+.research small {
+  font-size: 12px;
+}
+.council label {
+  cursor: pointer;
+}
+.council input {
+  accent-color: #c49d57;
+  vertical-align: middle;
+  margin: 0 10px 0 0;
+  width: 17px;
+  height: 17px;
+}
+.council label small {
+  margin-left: 27px;
+}
+.tailor {
+  position: absolute;
+  left: 2.2vw;
+  top: 49%;
+  transform: translateY(-50%);
+  width: min(360px, 31vw);
+  padding: 18px 20px;
+  max-height: calc(100vh - 244px);
+}
+.tailor h2 {
+  font-size: 23px;
+}
+.tailor h3 {
+  font-size: 17px;
+  margin: 12px 0 4px;
+  padding-top: 8px;
+}
+.tailor-row {
+  display: flex;
+  gap: 6px;
+  margin: 9px 0;
+}
+.tailor-row button {
+  white-space: nowrap;
+  flex: 1;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+.tailor input {
+  min-width: 0;
+  width: 82%;
+  background: #08191b99;
+  font: 18px var(--display);
+}
+.tailor input + button {
+  font-size: 24px;
+  padding: 0;
+}
+.tailor i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #fcde97aa;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.tailor .copper {
+  background: #b55832;
+}
+.tailor .silver {
+  background: #d7e4f1;
+}
+.tailor .raven {
+  background: #141222;
+}
+.tailor .fjord {
+  background: #386370;
+}
+.tailor .wine {
+  background: #a12c50;
+}
+.tailor .aurora {
+  background: #7159bd;
+}
+.ages > small {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  border-radius: 15px;
+  background: #0d2226cc;
+  color: var(--gold);
+  font: 13px Jost;
+}
+.profile .name {
+  max-width: 183px;
+  overflow-wrap: anywhere;
+}
+.blueprints {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-width: 740px;
+}
+.blueprints .act,
+.blueprints > button {
+  padding: 8px 4px;
+  display: grid;
+  place-items: center;
+  font: 17px var(--display);
+}
+.blueprints > button:nth-child(n + 6) {
+  border-top: 1px solid #bf9a5d59;
+}
+.blueprints > button:not(:nth-child(5n + 1)) {
+  border-left: 1px solid #bf9a5d59;
+}
+.blueprints .act em {
+  font-size: 12px;
+}
+.property {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  color: var(--gold);
+  font: 15px Jost;
+}
+.property button {
+  font-size: 14px;
+  padding: 5px 10px;
+}
+.property .danger {
+  background: #62313a;
+  color: #ffddbe;
+}
+.spells {
+  display: flex;
+  gap: 9px;
+}
+.spells button {
+  display: grid;
+  place-items: center;
+  font: 16px var(--display);
+  min-width: 82px;
+}
+.spells button[aria-pressed='true'] svg {
+  color: #a7fff5;
+  filter: drop-shadow(0 0 6px #4ccdc8);
+}
+.desk.queen {
+  white-space: nowrap;
+}
+.desk.queen .focus-label {
+  max-width: none;
+}
+#hud:has(.desk.site, .desk.plans, .desk.queen) .camera {
+  flex-direction: column;
+  right: 2.2vw;
+  bottom: 32px;
+}
+#hud:has(.desk.site, .desk.plans, .desk.queen) .minimap {
+  right: 100px;
+  bottom: 156px;
+}
+@media (max-width: 1250px) {
+  #hud:has(.desk.plans, .desk.site, .desk.queen) .minimap {
+    bottom: 220px;
+  }
+  .desk.site {
+    zoom: 0.78;
+  }
+}
+@media (max-width: 1160px) {
+  .tailor {
+    padding: 10px;
+  }
+  .profile .name {
+    display: none;
+  }
+  .blueprints {
+    min-width: 650px;
+  }
+  .blueprints .act {
+    min-width: 120px;
+  }
+  .desk.queen {
+    zoom: 0.78;
+  }
+}
+@media (max-height: 700px) {
+  .tailor {
+    max-height: calc(100vh - 180px);
+    top: 47%;
+  }
+  .tailor h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .tailor-row button {
+    white-space: normal;
+  }
+}
+.ages > small {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gold);
+  font-size: 11px;
+}
+.court-key small {
+  margin-top: 4px;
+}
+.council h2 small,
+.research small,
+.council label small {
+  margin-top: 5px;
+}
+.tailor .tailor-row:nth-child(3) button:last-child {
+  flex: 0.75;
+}
+.tailor .tailor-row:nth-child(3) button:nth-child(3) {
+  flex: 1.26;
 }

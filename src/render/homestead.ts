@@ -1,3 +1,5 @@
+import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
+import { berths, east, north, boat } from '../data/expansion'
 import { barracks } from './barracks'
 import { wildResources } from '../data/battle'
 import * as T from 'three'
@@ -249,13 +251,21 @@ function plotRing() {
   base.add(lines)
   return base
 }
-function newSite(model: T.Group, frame: T.Mesh) {
+function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   const base = new T.Group()
   const shade = shadow(5.5, 5.6, 0.8)
   shade.position.y = 0.045
   const beams = frame.clone()
   const building = model.clone()
   base.add(building, shade, beams)
+  const flags = sides.map((s) => {
+    const banner = flag.clone()
+    banner.position.set(s * 1.63, 0, -1.23)
+    banner.scale.x = -s
+    base.add(banner)
+    return banner
+  })
+  const boats: T.Group[] = []
   const sails = building.getObjectByName('sails')
   const cut = new T.Plane(vec(0, -1, 0), 0)
   const masks: T.Material[] = []
@@ -272,6 +282,27 @@ function newSite(model: T.Group, frame: T.Mesh) {
     base.position.set(site.x, ground, site.z)
     const finished = complete(site)
     beams.visible = !finished
+    flags.forEach((f, i) => (f.visible = (site.level ?? 1) > i + 1))
+    site.fleet?.trips.forEach((time, i) => {
+      let vessel = boats[i]
+      if (!vessel) {
+        vessel = ship.clone()
+        vessel.scale.setScalar(0.81)
+        boats.push(vessel)
+        base.add(vessel)
+      }
+      const a = (2 * PI * time) / (boat.trip * cfg.tick)
+      vessel.position.set(
+        (i - 1) * 1.75 + 0.76 * sin(a),
+        -ground + 0.027 * sin(t * 3 + i),
+        5.31 + 2.18 * (1 - cos(a)),
+      )
+      vessel.rotation.set(
+        0.04 * sin(t * 1.9 + i),
+        Math.atan2(2.18 * sin(a), -0.76 * cos(a)),
+        0.03 * cos(t * 2.7 + i),
+      )
+    })
     cut.constant = finished
       ? 12
       : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
@@ -324,6 +355,11 @@ export function homestead(world: T.Group) {
     house: designs.house(),
     farm: designs.farm(),
     store: designs.store(),
+    mine: quarry(),
+    yard: yard(),
+    harbour: port(),
+    range: range(),
+    workshop: workshop(),
   }
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
@@ -353,6 +389,13 @@ export function homestead(world: T.Group) {
   )
   grid.position.y = ground + 0.075
   guides.add(grid, tile, ghost)
+  const plots = [...east, ...north, ...berths].map((p) => {
+    const ring = plotRing()
+    ring.material.color.setHex(0x99fbe0)
+    ring.position.set(p.x, ground + 0.093, p.z)
+    guides.add(ring)
+    return { p, ring }
+  })
   root.add(guides)
   guides.visible = false
   const highlight = plotRing()
@@ -360,15 +403,22 @@ export function homestead(world: T.Group) {
   highlight.material.opacity = 0.16
   root.add(highlight)
   world.add(root)
-  const frame = scaffold()
+  const frame = scaffold(),
+    flag = standard(),
+    ship = skiff()
   const builds = new Map<number, ReturnType<typeof newSite>>()
   function draw(state: State, t: number, selection: Point | undefined, plan?: Plan, p?: Point) {
     guides.visible = !!plan
+    grid.visible = plan !== 'harbour'
+    if (plan)
+      for (const { p, ring } of plots) {
+        ring.visible = !placement(state, p, plan)
+      }
     tile.visible = ghost.visible = !!p
     highlight.visible = !!selection && !plan
     if (selection) highlight.position.set(selection.x, ground + 0.073, selection.z)
     if (plan && p) {
-      const invalid = placement(state, p)
+      const invalid = placement(state, p, plan)
       const tint = invalid ? 0xff6244 : 0x63ffe1
       ghostMaterial.color.setHex(tint)
       tile.material.color.setHex(tint)
@@ -385,7 +435,12 @@ export function homestead(world: T.Group) {
     for (const site of lots) {
       let instance = builds.get(site.id)
       if (!instance) {
-        instance = newSite(site.id < 0 && site.kind === 'barracks' ? rivalCamp : models[site.kind], frame)
+        instance = newSite(
+          site.id < 0 && site.kind === 'barracks' ? rivalCamp : models[site.kind],
+          frame,
+          flag,
+          ship,
+        )
         root.add(instance.base)
         builds.set(site.id, instance)
       }

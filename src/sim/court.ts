@@ -1,0 +1,186 @@
+import { settings as cfg, type Age } from '../data/harbour'
+import {
+  boat,
+  gowns,
+  prizes,
+  requires,
+  rites,
+  spells,
+  tech,
+  upgrades,
+  type Power,
+  type Study,
+  type wigs,
+  type styles,
+} from '../data/expansion'
+import { resources, type Stock } from '../data/settlement'
+import type { State } from './harbour'
+import { complete } from './settlement'
+
+export type Gown = keyof typeof gowns
+export type Look = {
+  name: string
+  pronouns: 'she' | 'he' | 'they'
+  wig: (typeof wigs)[number]
+  beard: boolean
+  style: (typeof styles)[number]
+}
+export type Profile = Look & { renown: number; owned: Gown[]; gown: Gown }
+export function court() {
+  return {
+    era: 0 as Age,
+    ceremony: 0,
+    studied: [] as Study[],
+    profile: {
+      name: '',
+      pronouns: 'she',
+      wig: 'copper',
+      beard: true,
+      style: 'host',
+      renown: 0,
+      owned: ['fjord'],
+      gown: 'fjord',
+    } as Profile,
+    active: { rally: 0, return: 0, frost: 0 },
+    ready: { rally: 0, return: 0, frost: 0 },
+  }
+}
+export type Decree =
+  | { action: 'advance' }
+  | { action: 'research'; study: Study }
+  | { action: 'cast'; power: Power }
+  | { action: 'outfit'; gown: Gown }
+  | { action: 'look'; patch: Partial<Look> }
+  | { action: 'raids'; on: boolean }
+  | { action: 'upgrade' | 'launch' | 'trade'; site: number }
+
+export function price(s: State, d: Decree): Stock | undefined {
+  switch (d.action) {
+    case 'advance':
+      return rites[s.court.era]?.cost
+    case 'research':
+      return tech
+    case 'upgrade':
+      return upgrades[(s.sites.find((v) => v.id === d.site)?.level ?? 1) - 1]
+    case 'launch':
+      return boat.cost
+  }
+}
+export function refusal(s: State, d: Decree) {
+  const c = s.court
+  switch (d.action) {
+    case 'advance':
+      if (!rites[c.era]) return 'max'
+      if (c.ceremony) return 'busy'
+      break
+    case 'research':
+      if (c.studied.includes(d.study)) return 'done'
+      if (
+        c.era <
+        Math.max(
+          1,
+          d.study === 'worker' || d.study === 'boat' || d.study === 'queen' ? 1 : (requires[d.study] ?? 1),
+        )
+      )
+        return 'age'
+      break
+    case 'upgrade':
+    case 'launch':
+    case 'trade': {
+      const site = s.sites.find((v) => v.id === d.site)
+      if (!site || !complete(site)) return 'missing'
+      const level = site.level ?? 1
+      if (d.action === 'upgrade') {
+        if (!upgrades[level - 1]) return 'max'
+        if (level > c.era) return 'age'
+      } else {
+        if (!site.fleet) return 'missing'
+        if (d.action === 'launch' && (site.fleet.build || site.fleet.trips.length >= level)) return 'full'
+      }
+      break
+    }
+    case 'outfit':
+      if (!c.profile.owned.includes(d.gown) && c.profile.renown < gowns[d.gown]) return 'points'
+      break
+    case 'cast':
+      if (!s.war.yrsa.hp) return 'rest'
+      if (c.era < spells[d.power].era) return 'age'
+      if (c.ready[d.power] > s.tick) return 'cool'
+      break
+    case 'raids':
+      if (!s.war.town.hall) return 'done'
+      break
+  }
+  const cost = price(s, d)
+  if (cost && resources.some((k) => cost[k] > s.stock[k])) return 'cost'
+}
+export function decree(s: State, d: Decree) {
+  if (refusal(s, d)) return
+  const c = s.court
+  const cost = price(s, d)
+  if (cost) for (const k of resources) s.stock[k] -= cost[k]
+  switch (d.action) {
+    case 'advance':
+      c.ceremony = rites[c.era]!.seconds * cfg.tick
+      break
+    case 'research':
+      c.studied.push(d.study)
+      break
+    case 'upgrade':
+    case 'launch':
+    case 'trade': {
+      const site = s.sites.find((v) => v.id === d.site)!
+      if (d.action === 'upgrade') site.level = (site.level ?? 1) + 1
+      else if (d.action === 'launch') site.fleet!.build = boat.seconds * cfg.tick
+      else site.fleet!.trade = !site.fleet!.trade
+      break
+    }
+    case 'outfit':
+      if (!c.profile.owned.includes(d.gown)) {
+        c.profile.renown -= gowns[d.gown]
+        c.profile.owned.push(d.gown)
+      }
+      c.profile.gown = d.gown
+      break
+    case 'look':
+      Object.assign(c.profile, d.patch)
+      break
+    case 'cast': {
+      const spell = spells[d.power]
+      c.ready[d.power] = s.tick + spell.cooldown * cfg.tick
+      c.active[d.power] = s.tick + spell.duration * cfg.tick
+      if (d.power === 'return') {
+        s.position = { ...cfg.spawn }
+        s.path = []
+        s.waypoints = []
+        s.escort = []
+      }
+      break
+    }
+    case 'raids':
+      if (s.war.aggressive !== d.on) {
+        s.war.aggressive = d.on
+        s.war.raidTimer = 0
+      }
+      break
+  }
+}
+export function courtTick(s: State) {
+  const c = s.court
+  if (c.ceremony && !--c.ceremony) {
+    c.era = (c.era + 1) as Age
+    c.profile.renown += prizes.era
+  }
+  for (const v of s.sites) {
+    const fleet = v.fleet
+    if (!fleet) continue
+    if (fleet.build && !--fleet.build) fleet.trips.push(0)
+    for (let i = 0; i < fleet.trips.length; i++) {
+      const age = fleet.trips[i]! + 1
+      if (age >= boat.trip * cfg.tick) {
+        s.stock[fleet.trade ? 'timber' : 'grain'] += c.studied.includes('boat') ? boat.improved : boat.cargo
+        fleet.trips[i] = 0
+      } else fleet.trips[i] = age
+    }
+  }
+}

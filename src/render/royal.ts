@@ -1,3 +1,4 @@
+import type { Profile } from '../sim/court'
 import * as T from 'three'
 import { makeQueen } from './queen'
 import { canvasTexture, dice, shadow } from './craft'
@@ -50,6 +51,7 @@ export function royal() {
   const shade = shadow(2.18, 2.18, 1)
   shade.position.y = 0.015
   marker.visible = false
+  let fabric = ''
   const models = new Map<Age, ReturnType<typeof makeQueen>>()
   const r = dice(89)
   const motes = new Float32Array(84 * 3)
@@ -86,16 +88,44 @@ export function royal() {
   let active: ReturnType<typeof makeQueen>,
     age = cfg.initialAge
   group.add(turn, ring, shade, sparks)
-  function outfit(a: Age) {
+  function outfit(a: Age, profile: Profile) {
+    const key = profile.gown + profile.wig + profile.beard
+    if (key !== fabric) {
+      for (const q of models.values())
+        q.root.traverse((o) => {
+          if (o instanceof T.Mesh) {
+            o.geometry.dispose()
+            o.material.dispose()
+          }
+        })
+      models.clear()
+      fabric = key
+    }
     if (active) turn.remove(active.root)
     age = a
-    active = models.get(a) ?? makeQueen(a)
+    active = models.get(a) ?? makeQueen(a, 'Yrsa', profile.beard)
+    if (!models.has(a))
+      active.root.traverse((o) => {
+        if (!(o instanceof T.Mesh)) return
+        const colour = o.geometry.getAttribute('color')
+        for (let i = 0; i < colour.count; i++) {
+          const r = colour.getX(i),
+            g = colour.getY(i),
+            b = colour.getZ(i)
+          if (b > r * 1.27 && g > r * 1.12) {
+            if (profile.gown === 'wine') colour.setXYZ(i, b * 2.7, r * 0.68, g * 1.3)
+            if (profile.gown === 'aurora') colour.setXYZ(i, g * 2.15, b * 1.14, b * 4.4)
+          } else if (r > g * 4 && g > b * 2.9 && r < 0.6) {
+            if (profile.wig === 'silver') colour.setXYZ(i, 0.28 + r, 0.32 + r, 0.39 + r)
+            if (profile.wig === 'raven') colour.setXYZ(i, r * 0.05, r * 0.045, r * 0.12)
+          }
+        }
+      })
     models.set(a, active)
     turn.add(active.root)
     shade.scale.setScalar(age === 3 ? 1.38 : 1)
     ring.scale.setScalar(age === 3 ? 1.29 : 1)
   }
-  outfit(age)
   function draw(
     pos: Point,
     t: number,

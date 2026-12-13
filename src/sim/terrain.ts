@@ -1,3 +1,4 @@
+import { lots } from '../data/expansion'
 import { battle, plots, district, wildResources, towers, inVillage } from '../data/battle'
 import { region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
 import type { Point } from '../data/harbour'
@@ -48,11 +49,13 @@ function tile(p: Point): Tile {
   const { x, z } = p
   if (x === r.gate.x && z === r.gate.z) return 'road'
   if (homeTerritory(p)) return 'village'
+  if (lots.some((q) => sq(q, p) < 4)) return 'fort'
   if (inVillage(p)) {
     if (Math.abs(x - battle.keep.x) <= 2 && Math.abs(z - battle.keep.z) <= 2) return 'fort'
     if ([...plots, ...district, ...wildResources, ...towers].some((q) => sq(q, p) < 4)) return 'fort'
     return road(x, z) < 2 ? 'road' : 'grass'
   }
+  if (lots.some((q) => sq(q, p) <= 16)) return road(x, z) < 2 ? 'road' : 'grass'
   if (posts.some((a) => sq(a, p) < 5)) return 'fort'
   const path = road(x, z)
   if (path < 2.8) return 'road'
