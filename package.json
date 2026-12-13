@@ -1,0 +1,40 @@
+{
+  "name": "slayer-i-barely-know-her",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A desktop browser real-time strategy game where every faction is led by a queen.",
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "test": "vitest run --project unit",
+    "test:sim": "vitest run --project sim",
+    "test:e2e": "playwright test",
+    "check:secrets": "bun tools/check-secrets.mjs",
+    "verify": "bun tools/verify.mjs"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "preact": "11.2.0",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

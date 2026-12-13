@@ -1,0 +1,20 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Build output and dependencies
+node_modules/
+dist/
+.DS_Store
+
+# Test and tool output
+playwright-report/
+test-results/
+coverage/
+*.log
+.claude/settings.local.json
+
+# Parallel worker worktrees
+.worktrees/
+.claude/worktrees/
