@@ -120,6 +120,7 @@ try {
   await page.evaluate(() => window.__game.desk.select([6]))
   await page.keyboard.press('b')
   await page.getByRole('button', { name: 'Ore mine' }).click()
+  await page.getByRole('button', { name: 'Frostholm', exact: true }).click()
   await shot('north')
   const point = await page.evaluate(() => window.__game.project({ x: 51, z: -56 }))
   await page.mouse.click(point.x, point.y)

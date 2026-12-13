@@ -21,3 +21,18 @@ The garrison scenario reached Banner in Frostholm at 181, 155 and 153 seconds re
 **Open balance issue** A concentrated early assault beats all three levels. Hard commits more defenders to the field, leaving the hall exposed. Track how often human players exploit this opening before changing the garrison reserve. Also check late-game ore scarcity and first-time players' survival to Banner. These deterministic cases measure pressure and identify exploits. Estimating human win rates requires real matches.
 
 The use of automated RTS scenarios draws on [Toward Automated Game Balance](https://ieeexplore.ieee.org/document/9619032/). This small suite uses scripted openings and direct outcomes.
+
+## Release QA, 13 December 2026
+
+Game build `ed53128` served by GitHub Pages. The local browser suite covered the wardrobe, selection, movement, camera, Shift orders, gathering, construction, scouting, post capture, recruitment, battle, boats, upgrades, demolition and match controls. All seven scenarios passed. The final verification passed type checking, lint, 34 simulation tests and the production build.
+
+The live Chrome pass used a fresh browser profile and a simulated save made during the last five seconds of an actual siege. It covered the four rival settings, regional map, tower menu, name preference, save and load, Legend army and fleet restoration, victory after 11 structures fell, banishment, training at Frostholm and building a mine. The defeat screen was triggered by setting the home hall to zero. Restart kept the manual save. The simulation suite separately covers losing the hall to raiders.
+
+| Priority | Finding | Action |
+|---|---|---|
+| Red | No play blocker or save loss found in the covered cases | None open |
+| Amber | Early rush beats all active levels | Track the garrison reserve and human openings |
+| Amber | Three.js bundle exceeds Vite's 500 kB warning threshold | Profile first load and larger battles before increasing unit caps |
+| Test issue, fixed | The northern mine click was above the viewport at the hall zoom | Use the Frostholm district button before placing the mine |
+
+This pass covers desktop Chrome. Safari, mobile, very long saves and large unit stress tests remain unmeasured.
