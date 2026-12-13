@@ -1,0 +1,244 @@
+import type { Resource } from '../data/settlement'
+import { Group, MathUtils } from 'three'
+import { Batch } from './craft'
+import { Sculpt, gold } from './queen/sculpt'
+import { clothes, outfit, head, leather, type VillagerRole } from './folk/costume'
+import { cargoFor } from './folk/cargo'
+
+export type { VillagerRole }
+import type { Gesture as VillagerAction } from '../data/life'
+const { sin, cos, max } = Math
+
+function limbs(role: VillagerRole, s: number, body: Group, figure: Group) {
+  const { skin, cloth, sash } = clothes[role]
+  const sleeve = new Sculpt(),
+    arm = new Sculpt(),
+    leg = new Sculpt()
+  sleeve.line(
+    [
+      [0, 2, 0],
+      [0, -6, 0],
+      [0, -17, 0],
+      [0, -21, 0],
+    ],
+    [6.5, 8.75, 7.32, 5.87],
+    cloth,
+    9,
+    6,
+  )
+  sleeve.ball([0, 0, 0], [6.95, 6.51, 6.16], cloth, 7)
+  sleeve.line(
+    [
+      [0, -16, 0],
+      [0, -19.5, 0],
+    ],
+    8.15,
+    sash,
+    8,
+    1,
+  )
+  sleeve.line(
+    [
+      [0, -15, 0],
+      [0, -16, 0],
+    ],
+    8.46,
+    gold,
+    8,
+    1,
+  )
+  const shoulder = sleeve.addTo(body)
+  shoulder.position.set(s * 19.4, 75, 0)
+  arm.line(
+    [
+      [0, 0, 0],
+      [0, -7, 0],
+      [0, -17, 0],
+    ],
+    [5.68, 5.41, 3.95],
+    skin,
+    8,
+    4,
+  )
+  arm.line(
+    [
+      [0, -8, 0],
+      [0, -13, 0],
+    ],
+    [5.51, 4.9],
+    leather,
+    8,
+    1,
+  )
+  arm.line(
+    [
+      [0, -9, 0],
+      [0, -10.7, 0],
+    ],
+    5.51,
+    gold,
+    8,
+    1,
+  )
+  arm.ball([0, -19, 0], [5.1, 6.21, 5.41], skin, 8)
+  arm.ball([-s * 3.74, -16.89, 1.91], [2.28, 3.6, 2.17], skin, 6, s * 0.38)
+  const elbow = arm.addTo(shoulder)
+  elbow.position.y = -19.5
+  const hand = new Group()
+  hand.position.y = -19
+  elbow.add(hand)
+  leg.line(
+    [
+      [0, 0, 0],
+      [0, -16, 0],
+      [0, -29, 0],
+    ],
+    [8.83, 6.7, 5.43],
+    0x483a35,
+    8,
+    3,
+  )
+  leg.line(
+    [
+      [0, -20, 0],
+      [0, -35, 0],
+    ],
+    [7.24, 6.65],
+    leather,
+    9,
+    2,
+  )
+  for (let j = 0; j < 3; j++)
+    leg.line(
+      [
+        [0, -20 - j * 4, 0],
+        [0, -22.3 - j * 4, 0],
+      ],
+      7.49 - j * 0.1,
+      j ? 0x996547 : sash,
+      8,
+      1,
+    )
+  leg.ball([0, -35.4, 3.1], [7.47, 5.95, 10.38], 0x653c2d, 8)
+  leg.ball([0, -39.47, 3.29], [7.74, 2.6, 10.87], 0x352625, 8)
+  const hip = leg.addTo(figure)
+  hip.position.set(s * 9.15, 42, 0)
+  return { s, hip, shoulder, elbow, hand }
+}
+
+/** The sculpt uses centimetres locally. The returned hand anchors follow the
+ * wrists so handlines can stay attached through the entire catch. */
+export function makeVillager(role: VillagerRole, seed: number, worker = false) {
+  const root = new Group(),
+    figure = new Group(),
+    body = new Group()
+  root.add(figure)
+  figure.add(body)
+  figure.scale.setScalar(clothes[role].size * 0.01)
+  outfit(role).addTo(body, [0, 0, 0], 0.82, true)
+  const face = head(role, seed).addTo(body)
+  const child = role === 'child'
+  face.position.set(0, child ? 99 : 102, 0)
+  if (child) face.scale.setScalar(1.13)
+  const cargo = cargoFor(role).addTo(body)
+  const right = limbs(role, -1, body, figure),
+    left = limbs(role, 1, body, figure)
+  const joints = [right, left]
+  const loads = worker
+    ? {
+        timber: role === 'porter' ? cargo : cargoFor('porter').addTo(body),
+        grain: role === 'baker' ? cargo : cargoFor('baker').addTo(body),
+        ore: cargoFor('ore').addTo(body),
+      }
+    : undefined
+  const hammer = new Group()
+  if (worker || role === 'carpenter') {
+    const b = new Batch()
+    b.rod([0, 0, -8], [0, 0, 20], 1.74, 0xac6c31)
+    b.box([0, 0, 16], [9.2, 16, 8], 0x754421, [0, 0, 0], 0.9)
+    for (const s of [-1, 1]) b.box([0, s * 5.31, 16], [9.6, 1.27, 8.4], 0xe8be6f)
+    hammer.add(b.mesh())
+    left.hand.add(hammer)
+  }
+  const offset = seed * 2.347
+  function animate(
+    t: number,
+    action: VillagerAction,
+    phase = 0,
+    load?: Resource,
+    tool = role === 'carpenter',
+    movingLoad = true,
+  ) {
+    const carry = action === 'carry',
+      moving = action === 'walk' || (carry && movingLoad)
+    const working = action === 'work',
+      casting = action === 'fish',
+      cheer = action === 'celebrate'
+    const beat = t * (child ? 10.6 : carry ? 6.31 : 7.88) + offset
+    const breath = sin(t * 2.33 + offset)
+    const stride = moving ? sin(beat) : 0
+    const pull = casting
+      ? MathUtils.smoothstep(phase, 0.68, 0.88) * (1 - MathUtils.smoothstep(phase, 0.93, 1))
+      : 0
+    const reach = working ? 0.5 + 0.5 * cos(t * 5.5 + offset) : 0
+    const hop = cheer
+      ? max(0, sin(t * 8 + offset)) * (child ? 14 : 7)
+      : child && moving
+        ? max(0, cos(beat)) * 6.41
+        : 0
+    figure.position.y = hop * figure.scale.y
+    const lift = moving ? (1 - cos(beat * 2)) * 1.12 : 0
+    body.position.y = lift + breath * 0.56
+    body.rotation.y = 0.078 * stride + 0.04 * sin(t * 1.51 + offset)
+    body.rotation.x = working ? 0.069 + 0.067 * reach : casting ? 0.051 - 0.134 * pull : 0
+    face.rotation.set(
+      (casting || working ? 0.14 : -0.18) - 0.19 * pull + 0.026 * breath,
+      0.19 * sin(t * 1.36 + offset) - 0.068 * stride,
+      0.042 * sin(t * 1.99 + offset),
+    )
+    if (loads) {
+      for (const part of Object.values(loads)) part.visible = false
+    }
+    cargo.visible = carry && !load
+    if (loads && load) loads[load].visible = true
+    hammer.visible = tool && !carry
+    for (const { s, hip, shoulder, elbow } of joints) {
+      hip.rotation.x = s * stride * (child ? 0.52 : carry ? 0.29 : 0.37)
+      // Lower the support leg through the arc so the planted boot stays on the quay.
+      const lean = hip.rotation.x
+      hip.position.y =
+        42 * cos(lean) -
+        3.29 * sin(lean) +
+        2.14 * Math.abs(lean) +
+        max(0, -s * cos(beat)) * (moving ? 6.3 : 0)
+      let upper = -0.076 - s * stride * 0.41,
+        lower = -0.24,
+        side = 0.125 + 0.037 * breath,
+        inward = 0
+      if (carry) {
+        upper = -0.49
+        lower = -1.05
+        side = 0.12
+        inward = 0.14
+      } else if (cheer || (action === 'wave' && s === 1)) {
+        upper = -1.6
+        lower = -1.25 - 0.27 * sin(t * 7.9 + offset)
+        side = (cheer ? 0.51 : 0.32) + 0.24 * sin(t * 8.63 + offset + s)
+      } else if (casting) {
+        upper = -0.47 - 0.43 * pull + 0.055 * breath
+        lower = -0.78 - 0.41 * pull + 0.084 * sin(t * 2.4 + s)
+        inward = 0.64
+        side = 0.03
+      } else if (working) {
+        upper = s < 0 ? -0.63 : -1.19 + 0.44 * reach
+        lower = s < 0 ? -0.61 : -1.23 + 0.72 * reach
+        side = 0.07
+        inward = 0.56
+      }
+      shoulder.rotation.set(upper, 0, s * side, 'XZY')
+      elbow.rotation.set(lower, -s * inward, 0, 'YXZ')
+    }
+  }
+  animate(0, 'idle')
+  return { root, animate, cargo, rightHand: right.hand, leftHand: left.hand }
+}

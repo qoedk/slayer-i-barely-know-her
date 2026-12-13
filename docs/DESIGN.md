@@ -5,19 +5,50 @@ ages and break the other queen's hold on the map. Armies mix the real (spears, b
 magical (wizards, mages, warlocks, witches). Every faction comes from a culture in Tower and is led by a queen who
 fights on the field.
 
-Status: plan, 13 Dec 2026. Nothing is built yet. Decisions marked **(open)** are still Rob's to make.
+**Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
+and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
+Ore, place houses, farms, storehouses and barracks and train up to twelve workers and sixteen troops.
+The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
+Hold each with Yrsa and two villagers to claim it.
+
+Hilda Grudge has a separate economy at Frostholm, visible from the start. Her workers gather and
+build in a fixed order. Her army replaces losses as long as she has supplies and holds the hall.
+She defends her courtyard and sends no raiding parties. Players can select and command Shieldmaidens
+and Rune Seers, focus on a defender, support the fight with Yrsa or order a withdrawal. Defeating
+Hilda gives a one-minute opening. Taking her hall wins the battle. The watchposts remain separate.
+Workers can queue construction, movement and gathering with Shift-click. Yrsa and troops can
+queue waypoints. The player starts with no units selected. On Mac, two-finger scrolling pans and
+pinching zooms. Earned age changes and saving are still to come. Yrsa’s four outfits remain available in the wardrobe.
+
+The 300-unit performance target remains untested. See the [Viking creative brief](VIKINGS.md)
+for the proposed cast, art, dialogue and first match. Sections 2 to 9 describe the wider game.
 
 ## 1. Pillars
 
 1. **Real and magical, one army.** Every faction fields soldiers and spellcasters. Magic is strong and costly, steel
    is cheap and dependable, and the best armies use both.
-2. **The queen is the heart of the faction.** She is a hero on the field with her own powers, she grows with the
-   ages, and protecting her (or hunting the other one) shapes every match.
+2. **The queen is everything.** Pick her personality, dress her, lead with her and earn her next look.
+   The way she fights, talks and takes the field should make her recognisable even after a change of costume.
 3. **Strategy over speed.** Matches of 20 to 30 minutes, about 60 to 150 units a side, generous control groups and
    queued orders. A thoughtful player beats a fast one.
-4. **Factions that feel like their culture.** Each faction has its own look, buildings, unique units and queen, drawn
-   in Tower's style: flat colours, soft blocks, a fixed isometric camera.
-5. **Fair AI.** The computer opponent does not cheat on Normal; harder levels think better before they get bonuses.
+4. **Distinct civilisations.** Keep Tower's inviting isometric view. Invest more time in modelling, materials,
+   lighting and character animation. Keep colours restrained, even at the height of the spectacle.
+5. **Fair AI.** The computer opponent plays by the same rules on Normal. Improve its decisions before giving it bonuses.
+6. **Epic stakes, outrageous comedy.** Every queen has a perfectly good reason to believe the throne is hers.
+   Give her a rival who knows exactly what to say to ruin her entrance.
+
+### Bring Your Own Crown (BYOC)
+
+The Queenless Throne has stood empty for a thousand years. This morning it began to glow.
+Every queen received the same invitation. Each believes hers is the only copy.
+
+> To the rightful ruler of all kingdoms.
+>
+> Your throne awaits.
+>
+> Please bring your own crown.
+
+Use the invitation to open the first skirmish. Later campaigns can tell the same events from rival courts.
 
 ## 2. Platform and stack
 
@@ -25,7 +56,8 @@ Status: plan, 13 Dec 2026. Nothing is built yet. Decisions marked **(open)** are
 - The Tower stack and its habits: TypeScript strict, Vite, three.js, Preact and signals, zod, Vitest, Playwright, Bun,
   deployed to GitHub Pages.
 - **The sim decides, the renderer watches** (as in Tower): a pure, deterministic simulation in `src/sim`, commands in
-  and events out, lint-enforced. A replay is a seed and a list of commands.
+  and events out, lint-enforced. Replays record the seed, starting choices including perks and regalia, and
+  commands. Name rolls, voice variations and visual flourishes never consume simulation randomness.
 - **Ready for multiplayer from the first line** (lockstep is the plan for "eventually"): a fixed tick of 20 Hz,
   every random number from the sim's seeded generator, no `Math.sin`, `Math.cos` or `Math.atan2` in the sim (lookup
   tables instead, since engines may differ in the last bit), and units, buildings and orders kept in stable id order.
@@ -34,13 +66,17 @@ Status: plan, 13 Dec 2026. Nothing is built yet. Decisions marked **(open)** are
 
 ## 3. The match
 
-- **Skirmish first:** you and 1 to 3 AI queens on a generated or hand-made map, last queen standing.
+- **Skirmish first.** Face one AI queen on a hand-made fjord. Later maps support up to three AI rivals.
 - **Victory:** destroy every enemy Palace, or hold all the Ley Stones for 5 minutes. **Regicide** is an optional rule:
   a queen who falls is out.
 - **Without Regicide** a fallen queen returns to her Palace after 60 seconds, and her killer's side gets a bounty.
 - **Map:** a tile grid, 96×96 to 160×160, with forest, ore seams, fertile ground, water and **Ley Stones** (magic
   wells). Fog of war: unexplored land is dark, explored land shows its last-seen state.
-- **Camera:** Tower's fixed isometric view with panning, two zoom levels, edge scroll and a minimap.
+- **Camera.** Start high above the harbour with a fixed viewing direction. Pan and zoom freely, and
+  press **V** to switch to a closer, lower view. Use the minimap and **M** regional chart to travel.
+  Edge scrolling is planned for skirmishes.
+- **Exploration.** A few optional discoveries reward scouting. Try a stranded merchant or a ruined hall with
+  a cache of timber. Keep the centre of the match about rival queens and control of the Ley Stones.
 
 ## 4. Economy
 
@@ -90,21 +126,52 @@ spells and are the steel answer to magic.
 
 ### Queens
 
-Each queen is one unit with lots of health, a strong attack and four powers that unlock one per age (an aura, an
-active ability, a mobility power and a great power). She levels up in a match as her side wins fights. Queens are
-invented characters, not historical or living people.
+Start with a named, dressed queen ready to play. Keep her name, roll a new one or type your own. Save her
+per faction and let the player rename her later. Anyone can be queen, including a man performing in drag.
+
+- **Appearance.** Choose build, face, facial hair, pronouns, hair and make-up freely. These carry no bonuses.
+  Use the materials and craft of each civilisation. Move from period elegance at Hearth to extravagant fantasy
+  drag at Legend. Keep modern clothes and accessories out of the wardrobe.
+- **Personality.** Each selectable personality has its own perks, gestures, entrance, voice and signature
+  sayings. Preview the perks before choosing. Players can change the voice independently of the perks.
+- **Regalia.** Outfits unlock different ways to develop a queen's powers. The Royal Wardrobe displays
+  collected sets, missing pieces, unlock conditions and previews for all four ages.
+- **On the field.** Each age brings a reveal, a line and a new power. Start with an aura, then an active
+  ability, mobility and a great power. Equipment upgrades offer choices within those roles.
+  Let the player keep commanding the army throughout the transformation.
+
+#### Proposed progression for playtesting
+
+- Between matches, spend Renown earned from battles and objectives to unlock outfit lines in the royal wardrobe.
+  Make the first reward affordable after one completed skirmish, even in defeat.
+- In a match, each age automatically improves the queen's strength and reveals the next version of her outfit.
+  At the Palace, spend points earned by winning fights or securing Ley Stones to enhance a piece of regalia.
+  These enhancements last for the match. A fallen queen keeps them when she returns.
+- Every starter outfit has a full upgrade path. Earned lines offer different specialities at equivalent strength
+  for competitive play. Whether permanent power carries into solo games remains open.
+
+The [Viking wardrobe](VIKINGS.md#four-ages-of-yrsa-major) is the first test. Keep this Amazon concept for the expansion.
+
+| Age | Appearance | Effect of enhancing the mantle |
+|---|---|---|
+| Hearth | A single eye-feather pinned to a woven sash | The queen's rallying aura reaches further |
+| Banner | A bronze collar with a short feather fan | Her rally grants nearby allies a brief shield |
+| Crown | A sweeping train of iridescent feathers | Her charge leaves a trail that speeds allies |
+| Legend | A vast fan of gilded eyes that opens when she casts | Her great power rallies every ally in its wake |
 
 ## 7. Factions
 
-All of these come from Tower's worlds. **Four at first release** (the ones you named), the rest later. Each has a
-queen, one unique steel unit, one unique magical unit, one unique building and one bonus.
+Start with **Vikings**. Add Amazons, Samurai and Shinobi to reach four factions, then expand into the other
+six Tower worlds. Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
+change where players settle, what they build or how they win fights. Unique units and buildings support that
+choice. For example, Viking players might move a whole workforce by longship to start a second settlement.
 
 | Faction | From Tower | Feel | Unique steel | Unique magic | Bonus |
 |---|---|---|---|---|---|
 | **Amazons** | Greece | Fast, proud, mounted archery | Horse archer | Oracle (a mage who sees through fog) | Cavalry trains faster |
 | **Vikings** | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
 | **Samurai** | Japan | Discipline and honour, strong in the open | Samurai, cavalry or foot | Onmyōji (a warlock of paper charms and spirit wards) | Elite infantry keep a stance and do not rout |
-| **Shinobi** | Kanagawa | Stealth, traps and the sea | Ninja (invisible when still, strong against casters) | Wave-mage (summons the great wave across a line) | Buildings start hidden in fog to enemies |
+| **Shinobi** | Kanagawa | Stealth, traps and the sea | Ninja (invisible when still, strong against casters) | Wave-mage (summons the great wave across a line) | Decoy buildings mislead scouts |
 | Pharaohs | Egypt | Monuments and the sun | Chariot | Sun-priestess (a wizard of sunfire) | Monuments raise Aether |
 | Jaguar Court | Aztec | Jungle and the night | Jaguar warrior | Obsidian-mirror witch | Faster in forest |
 | Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
@@ -139,17 +206,16 @@ working titles.
 
 | # | Milestone | Done when |
 |---|---|---|
-| 0 | Repo and skeleton | The Tower toolchain runs: build, lint, test, verify, deploy of a blank page |
-| 1 | Grey box | One map, workers gather Grain and Timber, a Palace and a barracks, two unit types fight, fog of war, 300 units hold 60 fps |
-| 2 | Core loop | All four resources and ages, Ley Stones, walls, one faction's full roster, a Normal AI that can beat a beginner |
-| 3 | Magic | The four schools, Wardens, spells and the queen's powers, with balance bots |
-| 4 | Four factions | Amazons, Vikings, Samurai and Shinobi with art, queens and AI build orders |
-| 5 | Polish and release | Sound and music, menus, settings, saves, skirmish setup, a tutorial, live on GitHub Pages |
-| 6 | Later | The other six factions, a campaign per queen, multiplayer by lockstep |
+| 0 | Viking art and engine test | Build, lint and tests run. A queen moves through a lit harbour at both zooms. Test crowds and replay stability separately. |
+| 1 | Small playable game | Finish the [first Viking skirmish](VIKINGS.md#first-playable-match), see an age reveal, earn a wardrobe unlock and use it in a rematch. |
+| 2 | Full Viking game | All four ages, resources, powers and schools, full creator, longships, Wardens, walls, Ley Stones, Normal AI and balance tests. |
+| 3 | Four factions | Each faction has distinct mechanics, art, rival dialogue, voices and AI openings. |
+| 4 | Wider release | Music, menus, settings, saves, skirmish setup, tutorial, performance checks and deployment. |
+| 5 | Long term | BYOC campaigns, six more factions and lockstep multiplayer. |
 
 ## 11. Open questions
 
-- **(open)** Each queen's name and character, one per faction.
-- **(open)** Whether the factions get a story campaign, and which first.
-- **(open)** How much Tower humour to carry over (its names and puns) against a straighter fantasy tone.
+- **(open)** Which names, perk sets and power branches survive the first Viking playtest.
+- **(open)** Whether solo players keep permanent stat bonuses alongside their wardrobe collection.
+- **(open)** Whether to mix individual pieces across outfit lines or start with complete sets.
 - **(open)** GitHub repository name and visibility, and whether it deploys to Pages from the start.

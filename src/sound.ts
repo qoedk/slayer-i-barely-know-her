@@ -1,0 +1,107 @@
+import { signal } from '@preact/signals'
+
+export const audible = signal(false)
+let audio: AudioContext | undefined
+
+function surf(ctx: AudioContext) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  const waves = ctx.createBufferSource()
+  waves.buffer = buffer
+  waves.loop = true
+  const low = ctx.createBiquadFilter()
+  low.type = 'lowpass'
+  low.frequency.value = 660
+  low.Q.value = -3
+  const swell = ctx.createOscillator(),
+    gain = ctx.createGain(),
+    amp = ctx.createGain()
+  swell.frequency.value = 0.14
+  gain.gain.value = 0.049
+  amp.gain.value = 0.089
+  swell.connect(gain).connect(amp.gain)
+  waves.connect(low).connect(amp).connect(ctx.destination)
+  swell.start()
+  waves.start()
+}
+export function chime(age: number) {
+  if (!audio || !audible.value) return
+  const ctx = audio
+  for (const [i, n] of [1, 1.5, 2, 3.015].entries()) {
+    const t = ctx.currentTime + 0.072 * i
+    const note = ctx.createOscillator(),
+      gain = ctx.createGain()
+    note.frequency.value = [293.66, 349.23, 440, 523.25][age]! * n
+    gain.gain.setValueAtTime(0, t)
+    gain.gain.linearRampToValueAtTime(0.062 / (i + 1), t + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.35)
+    note.connect(gain).connect(ctx.destination)
+    note.start(t)
+    note.stop(t + 2.42)
+  }
+}
+export async function toggleSound() {
+  if (!audio) {
+    audio = new AudioContext()
+    surf(audio)
+  }
+  if (audible.value) await audio.suspend()
+  else await audio.resume()
+  audible.value = audio.state === 'running'
+  if (audible.value) chime(0)
+}
+
+// Short calls use pitch bends rather than looping samples, so animals only
+// chatter when the player greets them. The harbour remains quiet by default.
+export function harbourSound(source: string) {
+  if (!audio || !audible.value) return
+  const ctx = audio
+  function chirp(
+    from: number,
+    peak: number,
+    to: number,
+    length: number,
+    volume: number,
+    type: OscillatorType = 'sine',
+    delay = 0,
+  ) {
+    const n = ctx.createOscillator(),
+      gain = ctx.createGain()
+    const t = ctx.currentTime + delay
+    n.type = type
+    n.frequency.setValueAtTime(from, t)
+    n.frequency.exponentialRampToValueAtTime(peak, t + length * 0.34)
+    n.frequency.exponentialRampToValueAtTime(to, t + length)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.linearRampToValueAtTime(volume, t + length * 0.12)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
+    n.connect(gain).connect(ctx.destination)
+    n.start(t)
+    n.stop(t + length + 0.01)
+  }
+  if (source === 'clash') {
+    chirp(176, 106, 58, 0.21, 0.076, 'triangle')
+    chirp(1530, 1800, 1270, 0.19, 0.015)
+  } else if (source === 'rune') {
+    chirp(361, 749, 994, 0.35, 0.027)
+    chirp(723, 1484, 1975, 0.31, 0.009, 'sine', 0.04)
+  } else if (source === 'goose' || source === 'ducks') {
+    for (const d of [0, 0.28]) {
+      const f = source === 'ducks' ? 1.45 : 1
+      chirp(248 * f, 322 * f, 171 * f, 0.29, 0.052, 'sawtooth', d)
+      chirp(504 * f, 678 * f, 340 * f, 0.27, 0.058, 'triangle', d)
+      if (source === 'goose') break
+    }
+  } else if (source === 'cat') {
+    chirp(430, 729, 337, 0.69, 0.059, 'triangle')
+    chirp(212, 351, 185, 0.53, 0.033, 'triangle')
+  } else if (source === 'hen' || source === 'raven') {
+    for (const d of [0, 0.18]) chirp(610, 452, 288, 0.19, 0.04, 'triangle', d)
+  } else if (source === 'splash' || source === 'float') {
+    for (let i = 0; i < 9; i++)
+      chirp(570 + i * 78, 790 + i * 109, 480 + i * 44, 0.16, 0.017, 'sine', i * 0.018)
+  } else if (source === 'tor') {
+    for (const d of [0, 0.25, 0.5]) chirp(261, 187, 120, 0.15, 0.058, 'triangle', d)
+  } else if (['fish', 'bread', 'timber'].includes(source)) chime(1)
+}

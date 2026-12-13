@@ -1,0 +1,448 @@
+import { expect, test } from 'vitest'
+import { landing, start, step } from '../src/sim/harbour'
+import { settings } from '../src/data/harbour'
+test('the queen can reach each pier and never crosses water', () => {
+  const s = start()
+  for (const [x, z, , d] of settings.deck) {
+    const target = { x, z: z + d / 2 }
+    step(s, [{ type: 'move', target }])
+    for (let i = 0; i < 200; i++) {
+      step(s)
+      expect(landing(s.position).miss).toBeLessThan(1e-8)
+    }
+    expect(s.position).toEqual(landing(target).target)
+  }
+})
+test('repeat ten minutes of interrupted orders and outfit changes', () => {
+  function play() {
+    const s = start()
+    let fingerprint = 0
+    for (let i = 0; i < 600 * settings.tick; i++) {
+      step(
+        s,
+        i % 53 === 0
+          ? [
+              { type: 'move', target: { x: (i % 23) - 11, z: (i % 12) - 3 } },
+              { type: 'age', age: 3 },
+            ]
+          : [],
+      )
+      if (landing(s.position).miss > 1e-7) throw Error('off route')
+      fingerprint = Math.imul(fingerprint ^ Math.round(s.position.x * 1e5 + s.position.z * 1e3), 31)
+    }
+    expect(s.age).toBe(3)
+    return { s, fingerprint }
+  }
+  expect(play()).toEqual(play())
+})
+
+test('the fish move from sea to skiff, then into a basket and finally to the stall', () => {
+  const s = start()
+  function through(seconds: number) {
+    while (s.tick <= seconds * settings.tick) step(s)
+  }
+  through(4)
+  expect(s.village).toMatchObject({ aboard: 1, inBasket: 0, fish: 0 })
+  through(8.25)
+  expect(s.village).toMatchObject({ aboard: 0, inBasket: 1, fish: 0 })
+  through(12.6)
+  expect(s.village).toMatchObject({ aboard: 0, inBasket: 0, fish: 1, bread: 1, timber: 1 })
+  through(32.65)
+  expect(s.village.fish).toBe(3)
+})
+test('only one bonus per trip, with the work continuing while the queen moves', () => {
+  const s = start()
+  for (let n = 0; n < 40 * settings.tick; n++)
+    step(s, [{ type: 'assist' }, { type: 'move', target: { x: 6.8, z: 2.55 } }])
+  expect(s.village.fish).toBe(5)
+  expect(s.village.timber).toBeGreaterThanOrEqual(2)
+  expect(s.position.x).toBeCloseTo(6.8)
+})
+
+import { beds, complete, placement } from '../src/sim/settlement'
+import { clear, inside } from '../src/sim/paths'
+import { economy, meadow, plans, resources, sources } from '../src/data/settlement'
+function advance(s: ReturnType<typeof start>, seconds: number) {
+  for (let i = 0; i < seconds * settings.tick; i++) step(s)
+}
+const plot = { x: 19, z: -5 }
+test('a crew spends timber once, pauses, resumes and opens housing for a paid recruit', () => {
+  const s = start()
+  const plan = { type: 'place', kind: 'house', ids: [4, 5], target: plot } as const
+  step(s, [{ type: 'train' }])
+  expect(s.queue).toBe(0)
+  step(s, [{ ...plan, ids: [4, 5] }])
+  expect(s.stock.timber).toBe(economy.stock.timber - plans.house.cost.timber)
+  expect(placement(s, plot)).toBe('blocked')
+  advance(s, 4)
+  step(s, [{ type: 'stop', ids: [4, 5] }])
+  const site = s.sites[0]!,
+    before = site.progress
+  expect(before).toBeGreaterThan(0)
+  advance(s, 5)
+  expect(site.progress).toBe(before)
+  step(s, [{ type: 'build', ids: [0, 1, 2, 3, 4, 5], site: site.id }])
+  advance(s, 9)
+  expect(complete(site)).toBe(true)
+  expect(beds(s)).toBe(economy.housing + economy.beds)
+  const grain = s.stock.grain
+  step(s, [{ type: 'train' }, { type: 'train' }])
+  expect(s.queue).toBe(1)
+  expect(s.stock.grain).toBe(grain - economy.recruit)
+  advance(s, economy.training)
+  expect(s.workers.length).toBe(7)
+})
+test('overlap, water, insufficient stock and duplicate refunds cannot create free buildings', () => {
+  const s = start()
+  for (const p of [sources[0], { x: 0, z: 0 }, { x: NaN, z: 0 }]) {
+    step(s, [{ type: 'place', kind: 'house', ids: [4], target: p }])
+  }
+  step(s, [{ type: 'place', kind: 'store', ids: [4], target: plot }])
+  expect(s.sites).toHaveLength(0)
+  step(s, [{ type: 'place', kind: 'farm', ids: [4], target: plot }])
+  const cancel = { type: 'cancel', site: s.sites[0]!.id } as const
+  step(s, [cancel, cancel])
+  expect(s.stock).toEqual(economy.stock)
+  expect(s.sites).toHaveLength(0)
+  expect(s.workers[4]!.job.type).toBe('idle')
+})
+test('manual jobs replace old routes, reserve loads until delivery and keep cargo through new orders', () => {
+  const s = start()
+  step(s, [
+    { type: 'gather', ids: [4], resource: 'ore' },
+    { type: 'stop', ids: [0, 1] },
+  ])
+  advance(s, 8)
+  const w = s.workers[4]!
+  expect(w.cargo?.kind).toBe('ore')
+  expect(s.stock.ore).toBe(0)
+  step(s, [{ type: 'gather', ids: [4], resource: 'timber' }])
+  advance(s, 25)
+  expect(s.stock.ore).toBe(economy.load.ore)
+  expect(s.stock.timber).toBeGreaterThan(economy.stock.timber)
+  expect(s.village.timber + s.village.bread).toBe(0)
+})
+test('replay a ten-minute building and gathering session, with every field route staying open', () => {
+  function run() {
+    const s = start()
+    s.stock = { grain: 350, timber: 250, ore: 50 }
+    for (const [i, kind] of (['store', 'farm', 'house'] as const).entries()) {
+      step(s, [{ type: 'place', ids: [0, 1, 2, 3, 4, 5], kind, target: { x: 18.5 + i * 4, z: -5 } }])
+      advance(s, 12)
+    }
+    expect(s.sites).toHaveLength(2)
+    expect(s.sites.every(complete)).toBe(true)
+    const startStock = { ...s.stock }
+    step(
+      s,
+      resources.map((resource, i) => ({ type: 'gather', resource, ids: [i, i + 3] })),
+    )
+    for (let i = 0; i < 600 * settings.tick; i++) {
+      if (i % 495 === 0) step(s, [{ type: 'move', target: i % 2 ? meadow.gate : { x: 26, z: -12 } }])
+      step(s)
+      for (const u of [s, ...s.workers]) {
+        if (inside(u.position) && !clear(u.position, s.sites)) throw Error('walked through building')
+      }
+    }
+    for (const k of resources) expect(s.stock[k]).toBeGreaterThan(startStock[k] + 100)
+    return s
+  }
+  expect(run()).toEqual(run())
+})
+
+import { caches, posts, region } from '../src/data/realm'
+import { cell, journey, passable, sq } from '../src/sim/terrain'
+test('the Salt Road connects every cache and rival fort to the harbour', () => {
+  for (const p of [...caches, ...posts]) {
+    const path = journey(region.gate, p)
+    expect(sq(path.at(-1)!, p)).toBeLessThan(region.rally ** 2)
+    expect(path.every((q) => passable(cell(q)))).toBe(true)
+  }
+})
+test('unescorted scouts reveal the road and keep their loot after being driven back', () => {
+  const s = start()
+  const n = s.chart.filter(Boolean).length
+  step(s, [{ type: 'move', target: posts[0] }])
+  advance(s, 60)
+  expect(s.position).toEqual(region.gate)
+  expect(s.chart.filter(Boolean).length).toBeGreaterThan(n)
+  expect(s.chart[cell(posts[0])]).toBe(100)
+  expect(s.taken[0]).toBe(true)
+  expect(s.forts[0]?.banner).toBe(false)
+  expect(s.notices.some((n) => n.type === 'retreat')).toBe(true)
+  step(s, [{ type: 'move', target: caches[0] }])
+  advance(s, 10)
+  expect(s.notices.filter((n) => n.type === 'cache')).toHaveLength(1)
+})
+test('Yrsa and an escort can claim all four posts and keep sight of the coast', () => {
+  const s = start()
+  for (const p of posts) {
+    const target = { x: p.x, z: p.z + region.guard }
+    step(s, [
+      { type: 'move', target, escort: [4, 5] },
+      { type: 'go', ids: [4, 5], target },
+    ])
+    advance(s, 65)
+    const group = [s.position, s.workers[4]!.position, s.workers[5]!.position]
+    expect(new Set(group.map(cell)).size).toBe(3)
+  }
+  expect(s.forts.every((f) => f.banner)).toBe(true)
+  expect(posts.every((p) => s.chart[cell(p)] === 255)).toBe(true)
+})
+test('the first expedition stays together throughout the patrol cycle', () => {
+  for (let second = 0; second < 21; second++) {
+    const s = start()
+    advance(s, second)
+    const target = { x: posts[0].x, z: posts[0].z + region.guard }
+    step(s, [
+      { type: 'move', target, escort: [4, 5] },
+      { type: 'go', target, ids: [4, 5] },
+    ])
+    advance(s, 36)
+    expect(s.forts[0]?.banner, 'departing after ' + second + 's').toBe(true)
+  }
+})
+
+import { battle, plots, ranks, inVillage } from '../src/data/battle'
+import { capacity, reserved, trainError } from '../src/sim/battle'
+
+function withBarracks() {
+  const s = start()
+  step(s, [{ type: 'place', ids: [4, 5], kind: 'barracks', target: plot }])
+  expect(s.stock.timber).toBe(economy.stock.timber - plans.barracks.cost.timber)
+  expect(trainError(s, 1, 'guard')).toBe('incomplete')
+  advance(s, 12)
+  expect(capacity(s)).toBe(battle.capacity)
+  return s
+}
+
+test('Barracks take payment once, reserve places, and refund the last order', () => {
+  const s = withBarracks()
+  expect(trainError(s, 1, 'seer')).toBe('ore')
+  const grain = s.stock.grain
+  const order = { type: 'enlist', site: 1, kind: 'guard' } as const
+  step(s, [order, order, order])
+  expect(s.stock.grain).toBe(grain - 2 * ranks.guard.cost.grain)
+  expect(reserved(s.war)).toBe(2)
+  advance(s, 1)
+  const beforeRefund = s.stock.grain
+  step(s, [{ type: 'withdraw', site: 1 }])
+  expect(s.stock.grain).toBe(beforeRefund + ranks.guard.cost.grain)
+  expect(s.war.camp[0]!.time).toBeGreaterThan(settings.tick)
+  expect(s.war.army).toHaveLength(0)
+  advance(s, ranks.guard.seconds - 1)
+  expect(s.war.army).toHaveLength(1)
+  expect(reserved(s.war)).toBe(1)
+  const p = s.war.army[0]!.position
+  expect(clear(p, s.sites)).toBe(true)
+  s.stock.grain = 500
+  step(
+    s,
+    Array.from({ length: 10 }, () => order),
+  )
+  expect(trainError(s, 1, 'guard')).toBe('busy')
+  advance(s, ranks.guard.seconds)
+  step(s, [order])
+  advance(s, ranks.guard.seconds)
+  expect(trainError(s, 1, 'guard')).toBe('limit')
+  expect(reserved(s.war)).toBe(capacity(s))
+})
+test('Hilda needs deliveries, builds all five plots and leaves Ravenfjord alone', () => {
+  const s = start()
+  const stock = s.war.town.stock
+  stock.timber = 0
+  advance(s, 3)
+  expect(s.war.town.sites).toHaveLength(0)
+  expect(s.war.guards).toHaveLength(0)
+  advance(s, 300)
+  expect(s.war.town.sites.map((v) => v.kind)).toEqual(plots.map((v) => v.kind))
+  expect(s.war.town.sites.every(complete)).toBe(true)
+  expect(s.war.guards).toHaveLength(battle.guardLimit)
+  expect(s.war.guards.every((u) => inVillage(u.position))).toBe(true)
+  expect(s.war.contact).toBe(false)
+  expect(s.war.yrsa.hp).toBe(ranks.queen.hp)
+})
+
+function raiseArmy(n: number) {
+  const s = withBarracks()
+  step(s, [
+    { type: 'gather', ids: [4, 5], resource: 'grain' },
+    { type: 'gather', ids: [3], resource: 'ore' },
+  ])
+  advance(s, 70)
+  step(
+    s,
+    Array.from({ length: n }, (_, i) => ({
+      type: 'enlist' as const,
+      site: 1,
+      kind: i % 3 === 2 ? ('seer' as const) : ('guard' as const),
+    })),
+  )
+  advance(s, 125)
+  expect(s.war.army.length).toBe(n)
+  expect(s.war.guards.length).toBe(battle.guardLimit)
+  return s
+}
+test('orders for individual units, hold and recall leave the rest of the army and Yrsa alone', () => {
+  const s = raiseArmy(2)
+  const [lead, other] = s.war.army
+  const home = { ...other!.position }
+  const ids = [lead!.id]
+  step(s, [{ type: 'march', ids, target: { x: 39, z: -6 } }])
+  advance(s, 5)
+  step(s, [{ type: 'halt', ids }])
+  const p = { ...lead!.position }
+  expect(p.x).toBeGreaterThan(region.gate.x)
+  advance(s, 1)
+  expect(lead!.position).toEqual(p)
+  step(s, [{ type: 'recall', ids }])
+  advance(s, 10)
+  expect(lead!.position).toEqual(battle.homeRally)
+  expect(other!.position).toEqual(home)
+  expect(s.position).toEqual(settings.spawn)
+})
+test('a small raid can be lost and its places are released', () => {
+  const s = raiseArmy(4)
+  step(s, [{ type: 'assault', ids: s.war.army.map((u) => u.id) }])
+  advance(s, 60)
+  expect(s.war.losses).toBe(4)
+  expect(s.war.events).toContain('routed')
+  expect(s.war.town.hall).toBeGreaterThan(0)
+  expect(reserved(s.war)).toBe(0)
+  expect(s.war.guards.every((u) => inVillage(u.position))).toBe(true)
+})
+test('a mixed force can take Frostholm, end recruitment and march home', () => {
+  const s = raiseArmy(8)
+  const ids = s.war.army.map((u) => u.id)
+  step(s, [{ type: 'assault', ids }])
+  advance(s, 60)
+  expect(s.war.town.hall).toBe(0)
+  expect(s.war.events).toContain('contact')
+  expect(s.war.events).toContain('fallen')
+  expect(s.war.events).toContain('victory')
+  expect(s.war.losses).toBeGreaterThan(0)
+  expect(s.war.army.length).toBeGreaterThan(0)
+  const stock = { ...s.war.town.stock }
+  step(s, [{ type: 'recall', ids }])
+  advance(s, battle.queenReturn + 10)
+  expect(s.war.army.every((u) => inside(u.position))).toBe(true)
+  expect(s.war.guards).toHaveLength(0)
+  expect(s.war.hilda.hp).toBe(0)
+  expect(s.war.town.stock).toEqual(stock)
+  expect(s.war.events.filter((k) => k === 'victory')).toHaveLength(1)
+})
+
+test('Yrsa joins combat in the courtyard, falls back home and recovers', () => {
+  const s = start()
+  advance(s, 135)
+  step(s, [{ type: 'move', target: battle.clash }])
+  advance(s, 32)
+  expect(s.war.yrsa.attack).toBeGreaterThan(0)
+  expect(s.war.events).toContain('queenFalls')
+  expect(s.war.yrsaReturn).toBeGreaterThan(0)
+  expect(s.position).toEqual(settings.spawn)
+  expect(s.path).toHaveLength(0)
+  advance(s, battle.queenReturn)
+  expect(s.war.yrsa.hp).toBe(ranks.queen.hp)
+  expect(s.war.guards.every((u) => inVillage(u.position))).toBe(true)
+})
+
+test('recalling an assault mid-battle disengages the survivors and ends pursuit', () => {
+  const s = raiseArmy(8)
+  const ids = s.war.army.map((u) => u.id)
+  step(s, [{ type: 'assault', ids, focus: battle.queenId }])
+  advance(s, 14)
+  expect(s.war.contact).toBe(true)
+  expect(s.war.army.some((u) => u.target && sq(u.target, battle.throne) === 0)).toBe(true)
+  step(s, [{ type: 'recall', ids }])
+  advance(s, 45)
+  expect(s.war.army.length).toBeGreaterThan(0)
+  expect(s.war.army.every((u) => inside(u.position) && !u.target)).toBe(true)
+  expect(s.war.guards.every((u) => inVillage(u.position) && !u.target)).toBe(true)
+  expect(s.war.town.hall).toBe(battle.hallHP)
+})
+
+test('builders finish a house, deliver one timber load each, then keep mining', () => {
+  const s = start(),
+    ids = [4, 5]
+  step(s, [{ type: 'place', ids, kind: 'house', target: plot }])
+  advance(s, 3)
+  const before = s.sites[0]!.progress
+  step(s, [
+    { type: 'gather', ids, resource: 'timber', append: true },
+    { type: 'gather', ids, resource: 'ore', append: true },
+  ])
+  expect(s.workers[4]!.pending).toHaveLength(2)
+  expect(s.workers[5]!.job.type).toBe('build')
+  expect(s.sites[0]!.progress).toBeGreaterThan(before)
+  advance(s, 6)
+  expect(complete(s.sites[0]!)).toBe(true)
+  for (const id of ids) expect(s.workers[id]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
+  advance(s, 60)
+  expect(s.stock.timber - s.village.timber * economy.supply.timber).toBe(
+    economy.stock.timber - plans.house.cost.timber + 2 * economy.load.timber,
+  )
+  expect(s.stock.ore).toBeGreaterThan(2 * economy.load.ore)
+  for (const id of ids) {
+    expect(s.workers[id]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
+    expect(s.workers[id]!.pending).toHaveLength(0)
+  }
+})
+test('queued foundations reserve once, skip cancelled work and override automatic farming', () => {
+  const s = start(),
+    ids = [4, 5]
+  s.stock.timber = 120
+  step(s, [
+    { type: 'place', ids, kind: 'farm', target: plot },
+    { type: 'place', ids, kind: 'house', target: { x: 24, z: -5 }, append: true },
+    { type: 'gather', ids, resource: 'ore', append: true },
+  ])
+  expect(s.sites).toHaveLength(2)
+  expect(s.stock.timber).toBe(120 - plans.house.cost.timber - plans.farm.cost.timber)
+  expect(s.sites[1]!.progress).toBe(0)
+  step(s, [{ type: 'cancel', site: 2 }])
+  expect(s.stock.timber).toBe(120 - plans.farm.cost.timber)
+  expect(s.workers[4]!.pending).toHaveLength(1)
+  advance(s, 12)
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
+  expect(s.workers[5]!.pending).toHaveLength(0)
+})
+test('movement advances to the next task and replacement or Stop clears only the selected queues', () => {
+  const s = start(),
+    ids = [4, 5]
+  step(s, [
+    { type: 'go', ids, target: { x: 24, z: -4 }, append: true },
+    { type: 'gather', ids, resource: 'ore', append: true },
+    { type: 'gather', ids, resource: 'grain', append: true },
+    { type: 'gather', ids: [5], resource: 'timber' },
+  ])
+  expect(s.workers[5]!.pending).toHaveLength(0)
+  expect(s.workers[4]!.pending).toHaveLength(2)
+  advance(s, 6)
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
+  step(s, [{ type: 'stop', ids: [4] }])
+  advance(s, 10)
+  expect(s.workers[4]!.pending).toHaveLength(0)
+  expect(s.workers[4]!.job.type).toBe('idle')
+  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
+})
+test('Yrsa and troops can follow independent waypoints and queue a return after victory', () => {
+  const s = raiseArmy(8),
+    ids = s.war.army.map((u) => u.id)
+  step(s, [
+    { type: 'move', target: { x: 6.8, z: 2.7 } },
+    { type: 'move', target: { x: -8, z: 2.4 }, append: true },
+    { type: 'march', ids, target: { x: 37, z: -6 } },
+    { type: 'assault', ids, append: true },
+    { type: 'recall', ids, append: true },
+  ])
+  expect(s.waypoints).toHaveLength(1)
+  expect(s.war.army[0]!.pending.map((j) => j.action)).toEqual(['attack', 'return'])
+  advance(s, 5)
+  expect(s.position.x).toBeGreaterThan(4)
+  advance(s, 70)
+  expect(s.position).toEqual({ x: -8, z: 2.4 })
+  expect(s.war.town.hall).toBe(0)
+  expect(s.war.army.length).toBeGreaterThan(0)
+  expect(s.war.army.every((u) => inside(u.position) && !u.pending.length)).toBe(true)
+})

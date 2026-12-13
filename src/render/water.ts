@@ -1,0 +1,118 @@
+import * as T from 'three'
+import { settings } from '../data/harbour'
+import { vec } from './craft'
+
+// Render the mirrored harbour at reduced resolution. World-space waves keep
+// moving smoothly between reflection updates, even when the camera is still.
+export function fjord() {
+  const reflection = new T.WebGLRenderTarget(800, 500)
+  const time = { value: 0 }
+  const piers = settings.deck.map(
+    ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
+  )
+  const material = new T.MeshStandardMaterial({ roughness: 0.58 })
+  material.defines = { USE_UV: 1 }
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.clock = time
+    shader.uniforms.piers = { value: piers }
+    shader.uniforms.mirror = { value: reflection.texture }
+    shader.vertexShader =
+      'varying vec3 world;varying vec2 screen;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+   #include <project_vertex>
+   world=(modelMatrix*vec4(position,1.)).xyz;
+   screen=0.5+0.5*gl_Position.xy/gl_Position.w;
+   `,
+      )
+    shader.fragmentShader =
+      `
+   varying vec3 world;varying vec2 screen;
+   uniform sampler2D mirror;uniform float clock;
+   uniform vec4 piers[3];
+   float postDistance(vec2 point,vec4 pier,float spans){
+     vec2 q=abs(point-pier.xy);
+     float n=clamp(round((q.y/pier.w+.5)*spans),0.,spans);
+     return length(vec2(q.x-pier.z,q.y-(n/spans-.5)*pier.w));
+   }
+   float hash(vec2 p){
+     vec3 k=fract(vec3(p.xyx)*.1031);
+     k+=dot(k,k.yzx+33.33);
+     return fract((k.x+k.y)*k.z);
+   }
+   float noise(vec2 p){
+     vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+     return mix(mix(hash(a),hash(a+vec2(1.,0.)),b.x),
+                mix(hash(a+vec2(0.,1.)),hash(a+1.),b.x),b.y);
+   }
+   ` +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `
+    vec2 p=world.xz;
+    float t=clock*.46;
+    float a=noise(p*vec2(1.7,5.1)+vec2(.4*t,-t));
+    float b=noise(p*vec2(3.2,12.)+vec2(-.8*t,1.3*t));
+    float c=noise(p*vec2(.67,1.5)-vec2(t*.28));
+    float wave=.55*a+.26*b+.19*c;
+    float nearLand=1.-smoothstep(.2,5.5,vUv.y);
+    vec3 tide=mix(vec3(.015,.102,.15),vec3(.075,.343,.315),nearLand+.32*(c-.5));
+    diffuseColor.rgb=tide*(.9+.38*wave);
+   `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+    vec2 delta=vec2((b-.5)*.021,(wave-.5)*.098);
+    vec3 reflected=texture2D(mirror,clamp(screen+delta,.001,.999)).rgb;
+    float glint=smoothstep(.733,.82,wave+.045*sin(p.y*50.+a*7.+t));
+    outgoingLight=mix(outgoingLight,reflected*vec3(.8,.96,1.),.36+.14*a);
+    outgoingLight+=vec3(.5,.8,.83)*glint+.06*smoothstep(.65,.73,wave);
+    float dist=min(postDistance(vUv,piers[0],4.),min(postDistance(vUv,piers[1],3.),postDistance(vUv,piers[2],3.)));
+    float crest=sin((dist+.065*a)*34.-t*5.);
+    float froth=smoothstep(.71,.96,crest)*smoothstep(.19,.62,b)*(1.-smoothstep(.13,.57,dist));
+    outgoingLight*=.45+.55*smoothstep(.12,.77,dist);
+    outgoingLight+=froth*vec3(.19,.34,.32);
+    #include <opaque_fragment>
+   `,
+        )
+  }
+  const geo = new T.PlaneGeometry(640, 380)
+  geo.rotateX(-Math.PI * 0.5)
+  const pos = geo.getAttribute('position'),
+    uv = geo.getAttribute('uv')
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i))
+  const water = new T.Mesh(geo, material)
+  water.receiveShadow = true
+  const clipping = [new T.Plane(vec(0, -1, 0), 0.005)]
+  let last = -1
+  function update(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    root: T.Group,
+    camera: T.OrthographicCamera,
+    t: number,
+    dirty: boolean,
+  ) {
+    time.value = t
+    if (!dirty && t - last < 0.16) return
+    last = t
+    const oldClip = renderer.clippingPlanes
+    const oldShadow = renderer.shadowMap.autoUpdate
+    const prev = renderer.getRenderTarget()
+    water.visible = false
+    root.scale.y = -1
+    renderer.clippingPlanes = clipping
+    renderer.shadowMap.autoUpdate = false
+    renderer.setRenderTarget(reflection)
+    renderer.render(scene, camera)
+    renderer.setRenderTarget(prev)
+    renderer.shadowMap.autoUpdate = oldShadow
+    renderer.clippingPlanes = oldClip
+    water.visible = true
+    root.scale.y = 1
+  }
+  return { water, update }
+}

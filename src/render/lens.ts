@@ -1,0 +1,123 @@
+import { cols, rows } from '../sim/terrain'
+import { region } from '../data/realm'
+import { settings } from '../data/harbour'
+import * as T from 'three'
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+
+// Orthographic depth is linear. Use it for both contact shading and a shallow
+// focal plane so the folds of a costume stay sharp against the busy village.
+export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
+  const size = new T.Vector2()
+  const buffer = new T.WebGLRenderTarget(1, 1, {
+    type: T.HalfFloatType,
+    depthTexture: new T.DepthTexture(1, 1),
+    samples: 4,
+  })
+  const memory = new Uint8Array(cols * rows)
+  const chart = new T.DataTexture(memory, cols, rows, T.RedFormat)
+  chart.magFilter = chart.minFilter = T.LinearFilter
+  chart.needsUpdate = true
+  const uniforms = {
+    survey: { value: chart },
+    inverse: { value: new T.Matrix4() },
+    bounds: { value: new T.Vector4(region.west, region.north, cols, rows) },
+    unit: { value: region.unit },
+    colour: { value: buffer.texture },
+    depth: { value: buffer.depthTexture },
+    resolution: { value: size },
+    span: { value: camera.far - camera.near },
+    height: { value: 0 },
+    focus: { value: 0 },
+    portrait: { value: 0 },
+  }
+  const shader = new T.ShaderMaterial({
+    uniforms,
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: `
+    varying vec2 coord;
+    void main(){coord=uv; gl_Position=vec4(position.xy,0.,1.);}
+   `,
+    fragmentShader: `
+    varying vec2 coord;
+    uniform sampler2D survey;
+    uniform mat4 inverse;
+    uniform vec4 bounds;
+    uniform float unit;
+    uniform sampler2D colour;
+    uniform sampler2D depth;
+    uniform float span;
+    uniform vec2 resolution;
+    uniform float height;
+    uniform float focus;
+    uniform float portrait;
+    float z(vec2 uv){return texture2D(depth,uv).r*span;}
+    void main(){
+     float d=z(coord);
+     float pixel=height/resolution.y;
+     vec2 offset=coord-.5;
+     float f=abs(focus-d);
+     float blur=mix(smoothstep(3.2,12.,f)*.003,smoothstep(.64,4.4,f)*.011,portrait);
+     vec2 slope=vec2(dFdx(d),dFdy(d))/pixel;
+     vec3 normal=normalize(vec3(clamp(slope,-6.,6.),1.));
+     vec3 light=texture2D(colour,coord).rgb;
+     float weights=1.,shade=0.;
+     float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+     vec2 dir=vec2(cos(angle),sin(angle));
+     for(int i=0;i<16;++i){
+       dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
+       float a=(float(i)+.5)/16.;
+       vec2 delta=dir*(a*a*.36+.025);
+       float dz=d-z(coord+delta/(pixel*resolution));
+       vec3 ray=vec3(delta,dz);
+       float lengthSq=dot(ray,ray);
+       shade+=max(0.,dot(normal,ray)*inversesqrt(lengthSq)-.108)/(1.+lengthSq*8.);
+       if(blur>.00012){
+         vec2 uv=coord+dir*sqrt(a)*blur*resolution.y/resolution;
+         float w=smoothstep(-1.1,-.12,z(uv)-d);
+         light+=texture2D(colour,uv).rgb*w;
+         weights+=w;
+       }
+     }
+     light/=weights;
+     light*=max(.4,1.-shade*.129);
+     // A cool falloff at the edges offsets warm hearths and lanterns.
+     float fade=smoothstep(.08,.54,dot(offset,offset));
+     light*=mix(vec3(1.),vec3(.54,.65,.76),fade);
+     if(portrait<0.5){
+      vec3 p=(inverse*vec4(coord*2.-1.,texture2D(depth,coord).r*2.-1.,1.)).xyz;
+      vec2 uv=((p.xz-bounds.xy)/unit+0.5)/bounds.zw;
+      float seen=texture2D(survey,uv).r;
+      float mist=0.5+0.26*sin(p.x*0.41+p.z*0.23)+0.15*sin(p.z*0.73+sin(p.x*0.33));
+      vec3 cloud=mix(vec3(.012,.029,.042),vec3(.055,.105,.113),mist);
+      float grey=dot(light,vec3(.22,.6,.18));
+      vec3 explored=mix(cloud,mix(light,vec3(grey*.66,grey*.83,grey),.43)*.49,smoothstep(.04,.31,seen));
+      light=mix(explored,light,smoothstep(.44,.94,seen));
+    }
+    gl_FragColor=vec4(light,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }
+   `,
+  })
+  const quad = new FullScreenQuad(shader)
+  return function render(scene: T.Scene, focus: number, portrait: number, visibility?: Uint8Array) {
+    renderer.getDrawingBufferSize(size)
+    buffer.setSize(size.x, size.y)
+    if (visibility) {
+      memory.set(visibility)
+      chart.needsUpdate = true
+      uniforms.inverse.value
+        .makeRotationY(-settings.camera.angle)
+        .multiply(camera.matrixWorld)
+        .multiply(camera.projectionMatrixInverse)
+    }
+    uniforms.height.value = camera.top * 2
+    uniforms.focus.value = focus - camera.near
+    uniforms.portrait.value = portrait
+    renderer.setRenderTarget(buffer)
+    renderer.render(scene, camera)
+    renderer.setRenderTarget(null)
+    quad.render(renderer)
+  }
+}

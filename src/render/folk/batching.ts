@@ -1,0 +1,48 @@
+import * as T from 'three'
+
+// Keep the articulated rig for animation and picking. Draw its rigid parts
+// together so a new villager doesn't add a separate pass per joint.
+export function crowd(world: T.Group, actors: T.Group[]) {
+  const painted: T.Mesh[] = [],
+    fabric: T.Mesh[] = [],
+    plumage: T.Mesh[] = []
+  for (const actor of actors)
+    actor.traverse((node) => {
+      if (!(node instanceof T.Mesh) || !node.material.vertexColors || !node.castShadow) return
+      if (node.geometry.index) (node.material.map ? fabric : painted).push(node)
+      else plumage.push(node)
+    })
+  const inverse = new T.Matrix4(),
+    relative = new T.Matrix4()
+  const batches = [painted, fabric, plumage]
+    .filter((parts) => parts.length > 0)
+    .map((parts) => {
+      const vertices = parts.reduce((n, p) => n + p.geometry.getAttribute('position').count, 0)
+      const indices = parts.reduce((n, p) => n + (p.geometry.index?.count ?? 0), 0)
+      const material = parts[0]!.material
+      if (Array.isArray(material)) throw new Error('Crowd parts need a single material')
+      const mesh = new T.BatchedMesh(parts.length, vertices, indices, material)
+      mesh.frustumCulled = false
+      mesh.sortObjects = false
+      mesh.castShadow = mesh.receiveShadow = true
+      world.add(mesh)
+      for (const part of parts) {
+        mesh.addInstance(mesh.addGeometry(part.geometry))
+        part.layers.disableAll()
+      }
+      return { mesh, parts }
+    })
+  return () => {
+    world.updateWorldMatrix(true, false)
+    inverse.copy(world.matrixWorld).invert()
+    for (const actor of actors) actor.updateWorldMatrix(true, true)
+    for (const { mesh, parts } of batches) {
+      parts.forEach((part, i) => {
+        let visible = true
+        for (let p: T.Object3D | null = part; p && p !== world; p = p.parent) visible &&= p.visible
+        mesh.setVisibleAt(i, visible)
+        if (visible) mesh.setMatrixAt(i, relative.multiplyMatrices(inverse, part.matrixWorld))
+      })
+    }
+  }
+}

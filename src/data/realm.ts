@@ -1,0 +1,113 @@
+import type { Point } from './harbour'
+
+// The original harbour and meadow occupy 40 by 22 world units.
+export const region = {
+  west: -13,
+  north: -112,
+  east: 211,
+  south: 12,
+  unit: 2,
+  gate: { x: 27, z: -6 },
+  home: { x: 8, z: -4 },
+  meadow: { x: 20, z: -7 },
+  sight: 13,
+  watch: 19,
+  workerSight: 9,
+  cadence: 4,
+  capture: 6,
+  escort: 2,
+  rally: 8,
+  guard: 4,
+  patrolSpeed: 1.75,
+  retreat: 3,
+  formationGap: 1.7,
+  tribute: 35,
+} as const
+export const posts = [
+  { x: 57, z: -18 },
+  { x: 105, z: -70 },
+  { x: 153, z: -32 },
+  { x: 189, z: -94 },
+] as const
+export const caches = [
+  { x: 37, z: -6, kind: 'timber', amount: 35 },
+  { x: 31, z: -54, kind: 'ore', amount: 25 },
+  { x: 85, z: -96, kind: 'grain', amount: 65 },
+  { x: 111, z: -28, kind: 'timber', amount: 60 },
+  { x: 169, z: -78, kind: 'ore', amount: 30 },
+] as const
+type Trail = readonly (readonly [number, number])[]
+export const trails: Trail[] = [
+  [
+    [45, -26],
+    [57, -31],
+    [57, -44],
+  ],
+  [
+    [45, -40],
+    [57, -40],
+    [69, -39],
+  ],
+  [
+    [49, -33],
+    [57, -33],
+    [65, -33],
+  ],
+  [
+    [27, -6],
+    [39, -6],
+    [47, -12],
+    [57, -18],
+    [75, -20],
+    [91, -32],
+    [111, -28],
+    [137, -38],
+    [153, -32],
+    [181, -44],
+    [195, -62],
+    [189, -94],
+  ],
+  [
+    [39, -6],
+    [45, -26],
+    [31, -54],
+    [29, -80],
+    [51, -92],
+    [85, -96],
+    [105, -70],
+    [133, -66],
+    [169, -78],
+    [189, -94],
+  ],
+  [
+    [57, -18],
+    [67, -50],
+    [87, -52],
+    [105, -70],
+    [111, -28],
+  ],
+  [
+    [31, -54],
+    [67, -50],
+    [85, -96],
+  ],
+  [
+    [153, -32],
+    [133, -66],
+    [145, -96],
+    [169, -78],
+  ],
+]
+export const waters = [
+  [12, -45, 10, 19],
+  [7, -85, 13, 16],
+  [50, -71, 9, 13],
+  [74, -32, 7, 9],
+  [96, -10, 12, 16],
+  [111, -95, 13, 15],
+  [125, -53, 7, 16],
+  [155, -60, 12, 13],
+  [174, -18, 14, 15],
+  [207, -80, 9, 21],
+] as const
+export const homeTerritory = (p: Point) => p.x <= region.gate.x && p.z >= -18

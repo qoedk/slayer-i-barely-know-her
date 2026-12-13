@@ -1,0 +1,58 @@
+export type Age = 0 | 1 | 2 | 3
+export type Point = { x: number; z: number }
+export const ages: Age[] = [0, 1, 2, 3]
+export const settings = {
+  seed: 3179,
+  tick: 20,
+  speed: 3.1,
+  initialAge: 2 as Age,
+  spawn: { x: 0, z: 2.4 },
+  height: 0.83,
+  camera: {
+    start: [8.55, 1.18, 0.4],
+    harbour: [-0.62, 1.28, 1.55],
+    angle: -0.46,
+    distance: 36,
+    pitch: 0.96,
+    lowPitch: 0.6,
+    wide: 34,
+    map: [9, 1.18, -1.15],
+    mapHeight: 32,
+    normal: 21.5,
+    panEast: 252,
+    panWest: -28,
+    panNorth: -128,
+    panSouth: 117,
+    detail: 12,
+    panSpeed: 0.67,
+    input: {
+      linePixels: 32,
+      wheel: 0.00145,
+      pinch: 0.0095,
+      maxStep: 0.34,
+      turn: 0.005,
+      response: 30,
+      settle: 0.26,
+      transition: 7,
+      minAspect: 1.34,
+    },
+    close: 6.3,
+    inspection: 4.08,
+    legend: 4.7,
+  },
+  deck: [
+    // x, z, width, length
+    [0, 3.55, 4.2, 8.5],
+    [-8, 2.4, 2.35, 6.1],
+    [6.8, 1.8, 2.55, 5.1],
+  ],
+  shoreBounds: [-10.74, 10.05, -1.91, -1.19],
+  // Walkable widths account for stacks of timber, barrels and lamps.
+  clearance: [0.94, 1.04, 1.08],
+  endGap: 0.65,
+  cargoStart: 4.2,
+  cargoLane: [-0.018, 0.55],
+  pickupRadius: 1.04,
+  revealTime: 1.44,
+  speechTime: 2.55,
+} as const

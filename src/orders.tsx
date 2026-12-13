@@ -1,0 +1,534 @@
+import { en } from './i18n/en'
+import { troops, ranks, type Troop } from './data/battle'
+import { capacity, reserved, trainError } from './sim/battle'
+import { warText as war, price } from './i18n/battle'
+import { coast } from './i18n/coast'
+import { economy, resources, blueprints, plans, type Plan } from './data/settlement'
+import { settings } from './data/harbour'
+import type { Desk } from './strategy'
+import { beds, complete, shortage, recruitError } from './sim/settlement'
+import { cost, ui, nameOf, task } from './i18n/strategy'
+import { Icon } from './icons'
+
+type Art =
+  | Troop
+  | 'barracks'
+  | 'attack'
+  | 'grain'
+  | 'timber'
+  | 'ore'
+  | 'workers'
+  | 'idle'
+  | 'build'
+  | 'stop'
+  | 'hall'
+  | 'house'
+  | 'farm'
+  | 'store'
+function Art({ kind }: { kind: Art }) {
+  const workers = (
+    <>
+      <path d="M5 33v-5q0-9 10-10h10q10 1 10 10v5l-15 4z" fill="#418583" />
+      <path d="M11 20l9 10 9-10M20 30v5" fill="#1c555b" stroke="#f4c879" stroke-width="2.8" />
+      <path d="M13 16l2 5 5 3 6-4 2-9-13-3z" fill="#e1a56d" />
+      <path d="M11 13Q11 2 20 3q9 0 9 10l-6-4-3 3-4-1-2 5z" fill="#a14d29" />
+      <path d="M10 13q10-4 19 0" fill="none" stroke="#ffe0a6" stroke-width="3" />
+    </>
+  )
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      class="carving"
+      stroke="#4e321d"
+      stroke-width="1.25"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      {kind === 'guard' && (
+        <g>
+          <circle cx="20" cy="20" r="17" fill="#f3bd71" />
+          <circle cx="20" cy="20" r="14" fill="#227376" />
+          {[0, 90, 180, 270].map((a) => (
+            <path transform={'rotate(' + a + ' 20 20)'} fill="#ffe29a" d="M20 6l4 10-4 4-4-4z" />
+          ))}
+          <circle cx="20" cy="20" r="5" fill="#e69a45" />
+          <circle cx="19" cy="19" r="2" fill="#ffefb5" stroke="none" />
+        </g>
+      )}
+      {kind === 'seer' && (
+        <g transform="rotate(24 20 20)">
+          <path d="M18 37V17h4v20z" fill="#d48349" />
+          <path d="M20 1l8 9-8 12-8-12z" fill="#5ed5ca" stroke="#fdd68a" />
+          <path d="M20 1v18l-7-9z" fill="#cafff3" stroke="none" />
+          <path d="M10 10q2 11 10 12 9-1 10-12M17 25h6" fill="none" stroke="#f9bd69" stroke-width="2.8" />
+        </g>
+      )}
+      {kind === 'attack' && (
+        <g>
+          <path d="M9 35V4" stroke="#f3bd71" stroke-width="3" />
+          <circle cx="9" cy="4" r="3" fill="#f3bd71" />
+          <path d="M11 7q6-5 13 0t13 0l-6 10 6 8q-8 3-14-1t-12 0z" fill="#b13a48" stroke="#ffcc79" />
+          <path d="M16 11l4 3 3-5 3 6 4-3-2 8-11-2z" fill="#ffdb8d" />
+        </g>
+      )}
+      {kind === 'grain' && (
+        <g transform="rotate(26,20,20)">
+          <path d="M20 38V12" stroke="#da9349" stroke-width="3" />
+          <path d="M20 15Q13 10 20 1Q27 10 20 15" fill="#ffe993" />
+          {[0, 1, 2].map((n) => (
+            <g transform={'translate(0 ' + n * 7 + ')'}>
+              <path d="M20 19Q9 18 10 8q9 3 10 11" fill="#e6a544" />
+              <path d="M20 19Q31 18 30 8q-9 3-10 11" fill="#ffdb71" />
+              <path d="M12 11l4 4m12-4-4 4" stroke="#fff1ae" />
+            </g>
+          ))}
+        </g>
+      )}
+      {kind === 'timber' &&
+        [
+          [3, 12],
+          [15, 15],
+          [8, 5],
+        ].map(([x, y]) => (
+          <g transform={'translate(' + x + ' ' + y + ')'}>
+            <path d="M1 10L11 1Q21-2 21 9l-9 10z" fill="#bd723c" />
+            <path d="M8 11l9-8m-7 12 9-8" stroke="#7e3f22" stroke-width="2" />
+            <circle cx="7" cy="15" r="6.8" fill="#ffcb7c" />
+            <circle cx="7" cy="15" r="3.5" stroke="#b36129" fill="none" />
+            <path d="M7 15l3 2" stroke="#b36129" />
+          </g>
+        ))}
+      {kind === 'ore' && (
+        <g stroke="#293b46">
+          <path d="M3 29l8-16 11 2 6 14-9 7z" fill="#6796a1" />
+          <path d="M9 29l6-20 8-6 10 6-5 19z" fill="#91c0ce" />
+          <path d="M15 9l8 6 10-6-10-6z" fill="#dcf5ed" />
+          <path d="M23 15l-4 14 9-1 5-19z" fill="#457489" />
+          <path d="M17 33l6-12 9-3 5 11-6 6z" fill="#87acbc" />
+          <path d="M17 33l12-3 8-1-6 6z" fill="#42687a" />
+          <path d="M23 21l6 9 3-12z" fill="#c6e8ed" />
+        </g>
+      )}
+      {kind === 'workers' && (
+        <>
+          <g transform="translate(-1 1) scale(.8)">{workers}</g>
+          <g transform="translate(9 4) scale(.91)">{workers}</g>
+        </>
+      )}
+      {kind === 'idle' && (
+        <>
+          {workers}
+          <path d="M33 3l-1 10m0 4v.4" stroke="#ffda76" stroke-width="3" />
+        </>
+      )}
+      {kind === 'build' && (
+        <g transform="rotate(38,20,20)">
+          <path d="M17 10h6v27h-6z" fill="#dca45d" />
+          <path d="M16 25h8v9h-8z" fill="#88522c" />
+          <path d="M6 4h27v13H6z" fill="#be773b" />
+          <path d="M6 4h27v4H6z" fill="#f3bd72" />
+          <path d="M9 4h4v13H9zm16 0h4v13h-4z" fill="#a9c4c6" />
+        </g>
+      )}
+      {kind === 'stop' && (
+        <>
+          <path d="M12 4h16l8 8v16l-8 8H12l-8-8V12z" fill="#934837" stroke="#ffc687" />
+          <path d="M13 20h14" stroke="#ffe9be" stroke-width="4" />
+        </>
+      )}
+      {(kind === 'barracks' ||
+        kind === 'hall' ||
+        kind === 'house' ||
+        kind === 'store' ||
+        kind === 'farm') && (
+        <>
+          {kind === 'hall' && <path d="M5 22V10l16-9 14 9v12z" fill="#2f6269" stroke="#f2bc6e" />}
+          <path d="M5 35V19l15-11 15 11v16z" fill="#9e5531" />
+          <path d="M3 35h34M7 21v14m26 0V21" stroke="#e0aa63" stroke-width="2" />
+          <path d="M15 35V22h10v13" fill="#502d23" />
+          <path
+            d="M3 22l-1-6q10-2 18-13 9 11 18 13l-1 6-17-12z"
+            fill={kind === 'house' ? '#ad4b35' : '#37646e'}
+            stroke="#ffc674"
+            stroke-width="1.6"
+          />
+          <path d="M17 17l3-4 3 4-3 4zm-9 6h5v6H8zm19 0h5v6h-5z" fill="#ffde80" />
+          {kind === 'farm' && (
+            <g transform="translate(20,19) rotate(25)">
+              {[0, 90, 180, 270].map((a) => (
+                <path d="M0 0V-17h6v13z" fill="#f7db9f" transform={'rotate(' + a + ')'} />
+              ))}
+            </g>
+          )}
+          {kind === 'barracks' && (
+            <g>
+              <circle cx="20" cy="24" r="10" fill="#1e6a71" stroke="#ffd889" stroke-width="2" />
+              <path d="M20 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" stroke="none" fill="#ffdfa1" />
+            </g>
+          )}
+          {kind === 'store' && <path d="M23 25h14v11H23zm0 0 14 11m0-11L23 36" fill="#e8ad61" />}
+        </>
+      )}
+    </svg>
+  )
+}
+
+type ActionProps = {
+  kind: Art
+  title: string
+  detail?: string
+  tip?: string
+  action: (append: boolean) => void
+  muted?: boolean
+}
+function Action({ kind, title, detail, tip, action, muted }: ActionProps) {
+  return (
+    <button
+      class={'act' + (muted ? ' muted' : '')}
+      title={tip ?? title}
+      onClick={(e) => action(e.shiftKey)}
+      aria-label={title}
+      aria-disabled={!!muted}
+    >
+      <Art kind={kind} />
+      <span>{title}</span>
+      {detail && <em>{detail}</em>}
+    </button>
+  )
+}
+export function Supply({ desk: d }: { desk: Desk }) {
+  void d.revision.value
+  const s = d.state
+  return (
+    <div class="supplies" aria-label={ui.stores}>
+      {resources.map((k) => (
+        <div title={k === 'grain' ? ui.host : ui.action[k]}>
+          <Art kind={k} />
+          <span>
+            <b>{ui[k]}</b>
+            <strong>{s.stock[k]}</strong>
+          </span>
+        </div>
+      ))}
+      <button onClick={d.openHall} title={ui.hall} aria-label={ui.population}>
+        <Art kind="workers" />
+        <span>
+          <b>{ui.population}</b>
+          <strong>
+            {s.workers.length}
+            <i> / {beds(s)}</i>
+          </strong>
+        </span>
+      </button>
+      <button onClick={d.rally} title={war.tooltip} aria-label={war.army}>
+        <Art kind="guard" />
+        <span>
+          <b>{war.army}</b>
+          <strong>
+            {s.war.army.length}
+            <i> / {capacity(s)}</i>
+          </strong>
+        </span>
+      </button>
+    </div>
+  )
+}
+function Building({ d, kind }: { d: Desk; kind: Plan }) {
+  return (
+    <Action
+      kind={kind}
+      title={ui[kind]}
+      detail={cost(kind)}
+      muted={!!shortage(d.state.stock, kind)}
+      tip={ui.benefit[kind]}
+      action={() => d.choose(kind)}
+    />
+  )
+}
+function Training({ d }: { d: Desk }) {
+  void d.revision.value
+  const s = d.state,
+    c = s.war.camp.find((a) => a.site === d.siteId.value)
+  if (!c) return null
+  const active = c.queue[0]
+  const progress = active ? Math.floor((100 * c.time) / (ranks[active].seconds * settings.tick)) : 0
+  return (
+    <>
+      <div class="focus-label">
+        <strong>
+          {ui.barracks} · {reserved(s.war)}/{capacity(s)}
+        </strong>
+        <em title={c.queue.map((k) => war[k]).join(' · ')}>
+          {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : war.ready}
+        </em>
+        {active && (
+          <div class="training-line">
+            <i style={{ width: progress + '%' }} />
+          </div>
+        )}
+      </div>
+      {troops.map((kind) => (
+        <Action
+          kind={kind}
+          title={war[kind]}
+          detail={price(kind)}
+          tip={war.troopTip[kind] + ' · ' + ranks[kind].seconds + 's'}
+          action={() => d.enlist(kind)}
+          muted={!!trainError(s, c.site, kind)}
+        />
+      ))}
+      {active && <Action kind="stop" title={war.undo} action={d.withdraw} />}
+      <Action kind="guard" title={war.rally} detail="T" action={d.rally} muted={!s.war.army.length} />
+    </>
+  )
+}
+function Army({ d }: { d: Desk }) {
+  void d.revision.value
+  const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
+  const action = units[0]?.action
+  return (
+    <>
+      <div class="focus-label">
+        <strong>{units.length === 1 ? war[units[0]!.kind] : units.length + ' ' + war.troops}</strong>
+        <em>
+          {units.some((u) => u.target)
+            ? war.fighting
+            : action === 'attack'
+              ? war.advance
+              : action === 'return'
+                ? war.return
+                : action === 'move'
+                  ? war.move
+                  : war.defence}
+        </em>
+      </div>
+      {d.state.war.town.hall > 0 && (
+        <Action
+          kind="attack"
+          title={war.attack}
+          tip={war.tip}
+          action={(append) => d.command('assault', undefined, append)}
+        />
+      )}
+      <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
+      <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />
+      <Action kind="barracks" title={ui.barracks} action={d.camp} />
+    </>
+  )
+}
+function Upcoming({ d }: { d: Desk }) {
+  void d.revision.value
+  const s = d.state
+  const labels: string[][] = []
+  if (d.queenSelected.value) labels.push(s.waypoints.map(() => ui.waypoint))
+  for (const id of d.ids.value) {
+    labels.push(
+      s.workers[id]!.pending.map((j) => {
+        if (j.type === 'gather') return ui[j.resource]
+        if (j.type === 'build') {
+          const site = s.sites.find((v) => v.id === j.site)
+          return site ? ui[site.kind] : ui.build
+        }
+        return ui.waypoint
+      }),
+    )
+  }
+  for (const u of s.war.army) {
+    if (d.soldiers.value.includes(u.id))
+      labels.push(
+        u.pending.map((j) =>
+          j.action === 'attack' ? war.attack : j.action === 'return' ? war.recall : ui.waypoint,
+        ),
+      )
+  }
+  const queue = labels.find((q) => q.length)
+  if (!queue) return null
+  const others = labels.some((q) => q.join() !== queue.join())
+  return (
+    <div class="upcoming" role="status" title={queue.join(' → ') + ' · ' + ui.queueTip}>
+      <b>{ui.next}</b>
+      {queue.slice(0, 3).map((text, index) => (
+        <span key={index}>
+          <i>{index + 1}</i>
+          {text}
+        </span>
+      ))}
+      {queue.length > 3 && <span>+{queue.length - 3}</span>}
+      {others && <em>{ui.mixed}</em>}
+    </div>
+  )
+}
+export function Orders({ desk: d }: { desk: Desk }) {
+  void d.revision.value
+  const s = d.state,
+    which = d.panel.value,
+    crew = s.workers.filter((w) => d.ids.value.includes(w.id))
+  const idle = s.workers.filter((w) => w.job.type === 'idle').length
+  const site = s.sites.find((v) => v.id === d.siteId.value)
+  const plan = d.plan.value
+  const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
+  const trained = Math.floor((100 * s.training) / (settings.tick * economy.training))
+  const training = recruitError(s)
+  const titles = crew.map(task)
+  const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
+  return (
+    <div class={'desk ' + which} aria-label={ui.commands}>
+      {which === 'army' && <Army d={d} />}
+      {which === 'site' && site?.kind === 'barracks' && complete(site) && <Training d={d} />}
+      {which === 'queen' && (
+        <>
+          <div class="focus-label">
+            <strong>
+              {en.health} · {s.war.yrsa.hp}/{ranks.queen.hp}
+            </strong>
+            <div class="training-line">
+              <i style={{ width: (100 * s.war.yrsa.hp) / ranks.queen.hp + '%' }} />
+            </div>
+            <em>{en.moveQueen}</em>
+          </div>
+          <Action kind="workers" title={coast.party} tip={coast.need} action={d.party} />
+          <Action kind="stop" title={ui.stop} action={d.stopQueen} />
+        </>
+      )}
+      {which === 'none' && (
+        <>
+          <Action
+            kind="idle"
+            title={ui.idle + '  ·  ' + idle}
+            tip={ui.selectIdle}
+            action={d.showIdle}
+            muted={!idle}
+          />
+          <Action kind="workers" title={ui.all} action={d.all} />
+          <Action kind="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
+          <Action kind="hall" title={ui.hall} action={d.openHall} />
+          <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
+        </>
+      )}
+      {which === 'crew' && (
+        <>
+          <div class="focus-label">
+            <strong>{crew.length === 1 ? nameOf(crew[0]!) : crew.length + ' ' + ui.workers}</strong>
+            <em>{current}</em>
+          </div>
+          {resources.map((k) => (
+            <Action
+              kind={k}
+              title={ui[k]}
+              tip={ui.action[k]}
+              action={(append) => d.gather(k, undefined, append)}
+            />
+          ))}
+          <Action kind="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
+          <Action kind="stop" title={ui.stop} action={() => d.order({ type: 'stop' })} />
+        </>
+      )}
+      {which === 'plans' &&
+        (plan ? (
+          <div class="placing">
+            <Art kind={plan} />
+            <span>
+              <strong>
+                {ui[plan]} · {cost(plan)}
+              </strong>
+              <em>{d.problem.value || ui.placing}</em>
+            </span>
+          </div>
+        ) : (
+          blueprints.map((kind) => <Building d={d} kind={kind} />)
+        ))}
+      {which === 'hall' && (
+        <>
+          <div class="focus-label">
+            <strong>{ui.hall}</strong>
+            <em>
+              {s.queue
+                ? ui.training + ' ' + trained + '%  ·  ' + s.queue
+                : training
+                  ? ui.error[training]
+                  : ui.ready}
+            </em>
+          </div>
+          <Action
+            kind="workers"
+            title={ui.train}
+            detail={economy.recruit + ' ' + ui.grain}
+            muted={!!training}
+            action={d.train}
+          />
+          <Action kind="build" title={ui.build} action={d.openBuild} />
+        </>
+      )}
+      {which === 'site' && site && (site.kind !== 'barracks' || !complete(site)) && (
+        <>
+          <div class="focus-label">
+            <strong>{ui[site.kind]}</strong>
+            <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
+          </div>
+          {complete(site) ? (
+            <>
+              {site.kind === 'farm' && (
+                <Action
+                  kind="grain"
+                  title={ui.action.grain}
+                  action={(append) => d.gather('grain', site.id, append)}
+                />
+              )}
+              <Action kind="hall" title={ui.hall} action={d.openHall} />
+            </>
+          ) : (
+            <>
+              <Action kind="workers" title={ui.resume} action={(append) => d.resume(site.id, append)} />
+              <Action kind="stop" title={ui.cancel} action={d.cancel} />
+            </>
+          )}
+        </>
+      )}
+      {d.hasUnits.value && <Upcoming d={d} />}
+      {which !== 'none' && (
+        <button class="dismiss" aria-label={which === 'plans' ? ui.back : ui.close} onClick={d.back}>
+          <Icon id={which === 'plans' ? 'back' : 'close'} />
+        </button>
+      )}
+    </div>
+  )
+}
+export function Markers({ desk: d }: { desk: Desk }) {
+  const rect = d.box.value
+  return (
+    <>
+      {d.pins.value.map((p) => (
+        <div
+          key={p.key}
+          class={
+            p.progress === undefined
+              ? 'idle-pin'
+              : 'work-pin' + (p.health && !p.label ? ' health' : '') + (p.enemy ? ' hostile' : '')
+          }
+          style={{ left: p.x + 'px', top: p.y + 'px' }}
+        >
+          {p.progress !== undefined && (
+            <>
+              {p.label && <span>{p.label}</span>}
+              <div>
+                <i style={{ width: p.progress * 100 + '%' }} />
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+      {rect && (
+        <div
+          class="select-box"
+          style={{
+            left: rect.x + 'px',
+            top: rect.y + 'px',
+            width: rect.width + 'px',
+            height: rect.height + 'px',
+          }}
+        />
+      )}
+    </>
+  )
+}

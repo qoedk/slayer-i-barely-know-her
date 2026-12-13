@@ -1,0 +1,546 @@
+import { battle as b, ranks, inCourt, type Troop } from './data/battle'
+import { warText as war } from './i18n/battle'
+import { battlefield } from './render/war'
+import { trainError } from './sim/battle'
+import { posts, region } from './data/realm'
+import { claimed } from './sim/scouting'
+import { coast } from './i18n/coast'
+import { computed, signal } from '@preact/signals'
+import * as T from 'three'
+import { settings as cfg, type Point } from './data/harbour'
+import { meadow, sources, plans, type Plan, type Resource } from './data/settlement'
+import { nameOf, task, ui, deficit } from './i18n/strategy'
+import type { State, Order } from './sim/harbour'
+import { snap } from './sim/paths'
+import { complete, placement, recruitError, shortage, type Task } from './sim/settlement'
+import type { stage } from './render/engine'
+import { chime, harbourSound } from './sound'
+import { homestead } from './render/homestead'
+
+type Screen = { x: number; y: number }
+type Panel = 'army' | 'queen' | 'none' | 'crew' | 'plans' | 'hall' | 'site'
+type Hit =
+  | { type: 'soldier'; id: number }
+  | { type: 'enemy'; id: number }
+  | { type: 'worker'; id: number }
+  | { type: 'source'; resource: Resource }
+  | { type: 'site'; id: number }
+  | { type: 'hall' }
+type Pin = Screen & { key: string; progress?: number; label?: string; health?: boolean; enemy?: boolean }
+export function commandDesk(
+  state: State,
+  view: ReturnType<typeof stage>,
+  orders: Order[],
+  say: (s: string) => void,
+  pan: (p: Point, wide?: boolean) => void,
+) {
+  const panel = signal<Panel>('none')
+  const escort = signal(false)
+  const ids = signal<number[]>([])
+  const soldiers = signal<number[]>([])
+  const queenSelected = computed(() => panel.value === 'queen' || escort.value)
+  const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
+  const tracking = signal(false)
+  const drawBattle = battlefield(view.world, view.camera)
+  const w = state.war
+  const siteId = signal(0)
+  const plan = signal<Plan | undefined>(undefined)
+  const problem = signal('')
+  const pins = signal<Pin[]>([])
+  const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
+  const revision = signal(0)
+  const drawMeadow = homestead(view.world)
+  const people = view.life.crew
+  const projected = new T.Vector3()
+  function project(p: Point, h = 0) {
+    projected
+      .set(p.x, cfg.height + h, p.z)
+      .applyMatrix4(view.world.matrixWorld)
+      .project(view.camera)
+    return { x: ((1 + projected.x) * innerWidth) / 2, y: ((1 - projected.y) * innerHeight) / 2 }
+  }
+  function hit(x: number, y: number): Hit | undefined {
+    const px = innerHeight / (2 * view.camera.top)
+    function near(p: Point, h: number, r: number, ry = r) {
+      const a = project(p, h)
+      return ((x - a.x) / (r * px)) ** 2 + ((y - a.y) / (ry * px)) ** 2 <= 1
+    }
+    const foe = [w.hilda, ...w.guards].find(
+      (u) =>
+        u.hp &&
+        near(
+          u.position,
+          u === w.hilda ? 1.42 : 0.82,
+          u === w.hilda ? 0.86 : 0.54,
+          u === w.hilda ? 1.38 : 0.83,
+        ),
+    )
+    const soldier = w.army.find((u) => near(u.position, 0.82, 0.55, 0.85))
+    if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
+    if (soldier) return { type: 'soldier', id: soldier.id }
+    if (w.town.hall && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'enemy', id: b.hallId }
+    const id = people.pick(x, y, view.camera)
+    if (id !== undefined) return { type: 'worker', id }
+    const site = state.sites.find((v) => near(v, 1, 1.96, 2.13))
+    if (site) return { type: 'site', id: site.id }
+    const source = sources.find((v) =>
+      v.kind === 'timber' ? near(v, 1.42, 1.93, 2.33) : near(v, 0.61, 1.93, 1.87),
+    )
+    if (source) return { type: 'source', resource: source.kind }
+    if (near(meadow.hall, 2.46, 3.04, 3.2)) return { type: 'hall' }
+  }
+  function label(h: Hit) {
+    if (h.type === 'soldier' || h.type === 'enemy') {
+      const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
+      return u
+        ? war[u.kind] + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
+        : war.keep + ' · ' + w.town.hall + ' / ' + b.hallHP
+    }
+    if (h.type === 'worker') {
+      const w = state.workers[h.id]!
+      return nameOf(w) + '  ·  ' + task(w)
+    }
+    if (h.type === 'source') return ids.value.length ? ui.action[h.resource] : ui.gatheringAt[h.resource]
+    if (h.type === 'site') {
+      const site = state.sites.find((v) => v.id === h.id)!
+      return ui[site.kind] + '  ·  ' + (complete(site) ? ui.benefit[site.kind] : ui.resume)
+    }
+    return ui.hall + '  ·  ' + ui.train
+  }
+  function select(group: number[]) {
+    soldiers.value = []
+    tracking.value = false
+    escort.value = false
+    ids.value = group
+    plan.value = undefined
+    panel.value = group.length ? 'crew' : 'none'
+    say('')
+  }
+  function selectQueen() {
+    select([])
+    panel.value = 'queen'
+  }
+  function stopQueen() {
+    if (queenSelected.value) orders.push({ type: 'stopQueen' })
+  }
+  function selectArmy(group: number[], track = false) {
+    select([])
+    soldiers.value = group
+    if (!group.length) return
+    panel.value = 'army'
+    tracking.value = track
+  }
+  function camp() {
+    const site = state.sites.filter((v) => v.kind === 'barracks').sort((a, b) => b.progress - a.progress)[0]
+    if (!site) {
+      if (!ensureCrew()) return say(ui.choose)
+      panel.value = 'plans'
+      choose('barracks')
+      return
+    }
+    select([])
+    siteId.value = site.id
+    panel.value = 'site'
+    pan(site, true)
+  }
+  function rally() {
+    if (!w.army.length) {
+      camp()
+      if (w.camp.length) say(war.empty)
+      return
+    }
+    selectArmy(
+      w.army.map((a) => a.id),
+      true,
+    )
+  }
+  function formation() {
+    const squad = w.army.filter((u) => soldiers.value.includes(u.id))
+    if (!squad.length) return
+    const centre = { x: 0, z: 0 }
+    for (const u of squad) {
+      centre.x += u.position.x / squad.length
+      centre.z += u.position.z / squad.length
+    }
+    return centre
+  }
+  function command(type: 'assault' | 'recall' | 'halt', focus?: number, append = false) {
+    if (!soldiers.value.length) return
+    orders.push({ type, ids: [...soldiers.value], focus, append })
+    if (!append) tracking.value = type !== 'halt'
+    say('')
+  }
+  function march(p: Point, append = false) {
+    if (w.town.hall && (inCourt(p) || Math.hypot(p.x - b.keep.x, p.z - b.keep.z) < 5))
+      return command('assault', undefined, append)
+    orders.push({ type: 'march', ids: [...soldiers.value], target: p, append })
+    if (!append) tracking.value = true
+  }
+  function enlist(kind: Troop) {
+    const site = siteId.value
+    const error = trainError(state, site, kind)
+    if (error) {
+      if (error === 'grain' || error === 'ore' || error === 'timber')
+        return say(deficit(error, ranks[kind].cost[error] - state.stock[error]))
+      return say(war.error[error])
+    }
+    orders.push({ type: 'enlist', site, kind })
+    say('')
+  }
+  function withdraw() {
+    orders.push({ type: 'withdraw', site: siteId.value })
+  }
+  function idle() {
+    return state.workers.filter((w) => w.job.type === 'idle').map((w) => w.id)
+  }
+  function party() {
+    if (escort.value) {
+      select([])
+      return
+    }
+    const available = ids.value.length >= region.escort ? ids.value : idle().slice(0, region.escort)
+    if (available.length < region.escort) return say(coast.need)
+    select(available)
+    escort.value = true
+  }
+  function showIdle() {
+    const available = idle()
+    if (!available.length) return say(ui.empty)
+    select(available)
+    pan(state.workers[available[0]!]!.position)
+  }
+  function all() {
+    select(state.workers.map((w) => w.id))
+  }
+  function ensureCrew() {
+    if (!ids.value.length) {
+      const free = idle()
+      if (!free.length) return false
+      select(free)
+    }
+    return true
+  }
+  function openBuild() {
+    if (!ensureCrew()) return say(ui.choose)
+    escort.value = false
+    panel.value = 'plans'
+    plan.value = undefined
+    say('')
+  }
+  function openHall() {
+    select([])
+    panel.value = 'hall'
+  }
+  function back() {
+    if (plan.value) {
+      plan.value = undefined
+      return true
+    }
+    if (panel.value === 'plans') {
+      panel.value = 'crew'
+      return true
+    }
+    if (panel.value !== 'none') {
+      select([])
+      return true
+    }
+    return false
+  }
+  function drawBox(start: Screen, end: Screen) {
+    box.value = {
+      x: Math.min(start.x, end.x),
+      y: Math.min(start.y, end.y),
+      width: Math.abs(start.x - end.x),
+      height: Math.abs(start.y - end.y),
+    }
+  }
+  function releaseBox(shift: boolean) {
+    const bounds = box.value
+    box.value = undefined
+    if (!bounds) return
+    const squad = w.army.filter((u) => {
+      const p = project(u.position, 0.8)
+      return (
+        p.x >= bounds.x &&
+        p.x <= bounds.x + bounds.width &&
+        p.y >= bounds.y &&
+        p.y <= bounds.y + bounds.height
+      )
+    })
+    if (squad.length)
+      return selectArmy([...new Set([...(shift ? soldiers.value : []), ...squad.map((a) => a.id)])])
+    const list = state.workers.filter((w) => {
+      const p = people.project(w.id, view.camera)
+      return (
+        p &&
+        p.x >= bounds.x &&
+        p.x <= bounds.x + bounds.width &&
+        p.y >= bounds.y &&
+        p.y <= bounds.y + bounds.height
+      )
+    })
+    select([...new Set([...(shift ? ids.value : []), ...list.map((w) => w.id)])])
+  }
+  function order(cmd: Task, append = false) {
+    if (!ids.value.length) return
+    if (cmd.type !== 'go') escort.value = false
+    orders.push({ ...cmd, ids: [...ids.value], append })
+    panel.value = 'crew'
+    plan.value = undefined
+    say('')
+  }
+  function gather(resource: Resource, farm?: number, append = false) {
+    if (!ensureCrew()) {
+      say(ui.choose)
+      return
+    }
+    order({ type: 'gather', resource, farm }, append)
+  }
+  function choose(kind: Plan) {
+    const missing = shortage(state.stock, kind)
+    if (missing) return say(deficit(missing, plans[kind].cost[missing] - state.stock[missing]))
+    plan.value = kind
+    pan(meadow.centre, true)
+    say('')
+  }
+  function place(p: Point, append = false) {
+    const kind = plan.value
+    if (!kind) return
+    const target = snap(p)
+    const error = placement(state, target)
+    if (error) {
+      say(ui.error[error])
+      return
+    }
+    order({ type: 'place', kind, target }, append)
+    harbourSound('tor')
+  }
+  function train() {
+    const error = recruitError(state)
+    if (error) return say(ui.error[error])
+    orders.push({ type: 'train' })
+    say('')
+  }
+  function cancel() {
+    orders.push({ type: 'cancel', site: siteId.value })
+    select([])
+    say(ui.cancelled)
+  }
+  function resume(site: number, append = false) {
+    if (!ensureCrew()) return say(ui.choose)
+    order({ type: 'build', site }, append)
+  }
+  function click(target: Hit, right: boolean, shift: boolean) {
+    if (target.type === 'soldier') {
+      if (right) return false
+      const group = soldiers.value
+      selectArmy(
+        !shift
+          ? [target.id]
+          : group.includes(target.id)
+            ? group.filter((n) => n !== target.id)
+            : [...group, target.id],
+      )
+      return true
+    }
+    if (target.type === 'enemy') {
+      if (right && soldiers.value.length) command('assault', target.id, shift)
+      else if (!right) say(label(target) + '  ·  ' + war.tip)
+      else return false
+      return true
+    }
+    if (target.type === 'worker') {
+      if (right) return false
+      const group = ids.value
+      select(
+        !shift
+          ? [target.id]
+          : group.includes(target.id)
+            ? group.filter((id) => id !== target.id)
+            : [...group, target.id],
+      )
+      return true
+    }
+    if (target.type === 'hall') {
+      if (right) return false
+      openHall()
+    } else if (target.type === 'source') {
+      if (!ids.value.length && right) return false
+      gather(target.resource, 0, shift)
+    } else {
+      const site = state.sites.find((v) => v.id === target.id)!
+      if (right) {
+        if (!ids.value.length) return false
+        if (!complete(site)) resume(site.id, shift)
+        else if (site.kind === 'farm') gather('grain', site.id, shift)
+        else return false
+      } else {
+        select([])
+        siteId.value = site.id
+        panel.value = 'site'
+      }
+    }
+    return true
+  }
+  let previousWorkers = state.workers.length
+  const announced = new Set<number>()
+  let lastStrike = 0,
+    events = 0,
+    refresh = -1
+  function status() {
+    if (state.tick < refresh) return
+    refresh = state.tick + 3
+    revision.value++
+    if (soldiers.value.length) {
+      const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
+      if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
+    }
+    if (w.contact && w.town.hall) {
+      const recent = [...w.guards, ...w.army, w.hilda, w.yrsa].find(
+        (u) => u.attack > lastStrike && state.tick - u.attack <= 3,
+      )
+      if (recent) {
+        lastStrike = state.tick
+        harbourSound(recent.kind === 'guard' ? 'clash' : 'rune')
+      }
+    }
+    while (events < w.events.length) {
+      const event = w.events[events++]!
+      say(war.event[event])
+      if (event === 'arrived' || event === 'victory' || event === 'contact')
+        chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
+    }
+    for (const site of state.sites) {
+      if (complete(site) && !announced.has(site.id)) {
+        announced.add(site.id)
+        chime(1)
+        say(ui[site.kind] + ' ' + ui.finished + '  ·  ' + ui.comments[site.kind])
+      }
+    }
+    if (state.workers.length > previousWorkers) {
+      previousWorkers = state.workers.length
+      chime(0)
+      say(ui.trained)
+    }
+  }
+  function draw(t: number, p: Point | undefined) {
+    const active = panel.value === 'site' ? state.sites.find((v) => v.id === siteId.value) : undefined
+    const cursor = plan.value && p ? snap(p) : undefined
+    const error = cursor && placement(state, cursor)
+    problem.value = error ? ui.error[error] : ''
+    drawMeadow(state, t, active, plan.value, cursor)
+    drawBattle(state, t, soldiers.value)
+    status()
+  }
+  function markers() {
+    const next: Pin[] = []
+    for (const w of state.workers) {
+      if (w.job.type !== 'idle' || ids.value.includes(w.id)) continue
+      const pt = people.project(w.id, view.camera, 1.58)
+      if (pt) next.push({ ...pt, key: 'i' + w.id })
+    }
+    for (const site of state.sites) {
+      if (complete(site)) continue
+      const progress = site.progress / (plans[site.kind].seconds * cfg.tick)
+      const active = state.workers.some((w) => w.job.type === 'build' && w.job.site === site.id)
+      const queued = state.workers.some((w) =>
+        w.pending.some((j) => j.type === 'build' && j.site === site.id),
+      )
+      next.push({
+        ...project(site, 3.82),
+        key: 's' + site.id,
+        progress,
+        label: active ? ui[site.kind] : queued ? ui.queued : ui.paused,
+      })
+    }
+    for (const [i, p] of posts.entries()) {
+      const fort = state.forts[i]!
+      if (!fort.known) continue
+      next.push({
+        ...project(p, 6),
+        key: 'p' + i,
+        progress: claimed(state, i),
+        label: fort.banner ? coast.ours : fort.progress ? coast.claim : coast.names[i],
+      })
+    }
+    for (const u of [...w.army, ...w.guards, w.hilda, w.yrsa]) {
+      const enemy = u === w.hilda || w.guards.includes(u)
+      const health = u.hp / ranks[u.kind].hp
+      if (
+        !u.hp ||
+        (health === 1 &&
+          !soldiers.value.includes(u.id) &&
+          (!enemy || (u !== w.hilda && !soldiers.value.length)))
+      )
+        continue
+      const p = project(u.position, u.kind === 'queen' ? 3.76 : 1.85)
+      p.y -= u.kind === 'queen' ? 22 : 8
+      if (p.x < 0 || p.x > innerWidth || p.y < 0 || p.y > innerHeight) continue
+      next.push({
+        ...p,
+        key: 'u' + u.id,
+        health: true,
+        enemy,
+        progress: health,
+        label: u === w.hilda ? war.name : undefined,
+      })
+    }
+    if (w.town.hall && w.town.hall < b.hallHP)
+      next.push({
+        ...project(b.keep, 5.62),
+        key: 'keep',
+        progress: w.town.hall / b.hallHP,
+        label: war.keep,
+        enemy: true,
+      })
+    if (next.length || pins.value.length) pins.value = next
+  }
+  return {
+    soldiers,
+    tracking,
+    formation,
+    rally,
+    enlist,
+    withdraw,
+    camp,
+    command,
+    march,
+    queenSelected,
+    hasUnits,
+    selectQueen,
+    stopQueen,
+    escort,
+    party,
+    state,
+    ids,
+    panel,
+    siteId,
+    plan,
+    box,
+    problem,
+    pins,
+    revision,
+    hit,
+    label,
+    select,
+    click,
+    all,
+    showIdle,
+    openBuild,
+    openHall,
+    back,
+    drawBox,
+    releaseBox,
+    order,
+    gather,
+    choose,
+    place,
+    train,
+    cancel,
+    resume,
+    draw,
+    markers,
+    project,
+  }
+}
+export type Desk = ReturnType<typeof commandDesk>

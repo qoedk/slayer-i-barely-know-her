@@ -1,0 +1,183 @@
+import * as T from 'three'
+import { battle as b, type Troop } from '../data/battle'
+import { settings as cfg, type Point } from '../data/harbour'
+import type { State } from '../sim/harbour'
+import type { Fighter } from '../sim/battle'
+import { frostholm } from './frostholm'
+import { Batch, glow, shadow } from './craft'
+import { roundel } from './barracks'
+import { crowd } from './folk/batching'
+import { makeVillager } from './villagers'
+
+const { sin, cos, PI } = Math
+const gold = 0xffc15e
+function uniform(kind: Troop, rival: boolean) {
+  const cloth = rival ? b.colours.rival : b.colours.home
+  const trim = rival ? 0xe96259 : 0x5de0cd
+  const g = new Batch()
+  // Scalloped wool mantle, edged in the colour of the queen.
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 0.076,
+      y = 0.48 + 0.01 * i * i,
+      z = -0.23 + 0.01 * i * i
+    g.rod([x, y - 0.22, z - 0.09], [x * 0.75, 0.864, z + 0.049], 0.083, cloth, 0.057, 6)
+    g.rock([x, y - 0.214, z - 0.09], [0.091, 0.055, 0.061], trim)
+  }
+  for (const s of [-1, 1]) {
+    g.ball([s * 0.199, 0.792, 0], [0.12, 0.069, 0.154], gold)
+    g.ball([s * 0.199, 0.822, 0], [0.12, 0.066, 0.15], cloth)
+    g.ball([s * 0.146, 0.776, 0.134], [0.043, 0.043, 0.039], gold)
+  }
+  if (kind === 'guard') {
+    g.ball([0, 1.109, -0.022], [0.224, 0.17, 0.248], 0x526378)
+    g.rod([0, 1.074, -0.021], [0, 1.124, -0.021], 0.237, gold, 0.235, 16)
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.314
+      g.rock([0, 1.254 + sin(a) * 0.09, 0.12 - a * 0.158], [0.051, 0.174, 0.059], i % 2 ? trim : cloth, [
+        0.37 - a * 0.59,
+        0,
+        0,
+      ])
+    }
+    roundel(g, 0.223, 0.638, 0.295, 0.324, cloth)
+  } else {
+    g.ball([0, 1.118, -0.048], [0.231, 0.205, 0.251], cloth)
+    g.rod([0, 1.176, -0.04], [0, 1.574, -0.129], 0.217, cloth, 0.015, 9)
+    g.rod([0, 1.179, -0.04], [0, 1.24, -0.05], 0.222, gold, 0.194, 9)
+    g.rock([0, 1.533, -0.121], [0.065, 0.105, 0.061], trim)
+    g.rod([-0.334, 0.024, 0.23], [-0.334, 1.405, 0.23], 0.027, 0x542a22, 0.034)
+    for (const s of [-1, 1])
+      g.rope(
+        [
+          [-0.334, 1.34, 0.23],
+          [-0.334 + s * 0.129, 1.548, 0.23],
+          [-0.334 + s * 0.074, 1.698, 0.23],
+        ],
+        0.023,
+        gold,
+      )
+    g.rock([-0.334, 1.551, 0.23], [0.087, 0.137, 0.087], trim)
+  }
+  return g.mesh()
+}
+function strike(world: T.Group, rival: boolean) {
+  const hue = rival ? 0xff654b : 0x61fffa
+  const root = new T.Group()
+  world.add(root)
+  const trail = Array.from({ length: 7 }, (_, i) => {
+    const dot = glow(0, 0, 0, 0.8, i === 0 ? 0xfff8b5 : hue)
+    root.add(dot)
+    return dot
+  })
+  const hit = glow(0, 0, 0, 1.83, 0xffbb60)
+  root.add(hit)
+  return (u: Fighter, tick: number) => {
+    const f = (tick - u.attack) / (cfg.tick * b.arcTime)
+    const hurt = (tick - u.struck) / (cfg.tick * b.hitFlash)
+    root.visible = f <= 1 || hurt <= 1
+    if (!root.visible) return
+    hit.visible = hurt < 1
+    hit.position.set(u.position.x, 1.76, u.position.z)
+    hit.material.opacity = (1 - hurt) * 0.94
+    const cast = u.kind !== 'guard'
+    for (const [i, dot] of trail.entries()) {
+      dot.visible = f < 1
+      if (!dot.visible) continue
+      const a = Math.max(0, f - i * 0.043)
+      const { x, z } = u.position
+      const h = cast ? (u.kind === 'queen' ? 1.93 : 1.55) : 0.78
+      dot.position.set(
+        x + (u.aim.x - x) * a,
+        cfg.height + h + sin(a * PI) * (cast ? 1.18 : 0.21) - a * (h - 0.88),
+        z + (u.aim.z - z) * a,
+      )
+      dot.scale.setScalar((i === 0 ? 0.79 : 0.67 - i * 0.068) * (cast ? 1 : 0.74))
+      dot.material.opacity = i === 0 ? 1 : 0.78
+    }
+  }
+}
+
+function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
+  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
+  const gear = uniform(kind, rival)
+  const shadowPad = shadow(1.42, 1.28, 0.86)
+  const root = new T.Group()
+  rig.root.add(gear)
+  rig.root.scale.setScalar(1.16)
+  const ring = new T.Mesh(
+    new T.RingGeometry(0.54, 0.603, 32),
+    new T.MeshBasicMaterial({ color: 0xffe279, side: T.DoubleSide }),
+  )
+  ring.rotation.x = -PI / 2
+  ring.position.y = 0.033
+  if (kind === 'seer') rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
+  const cast = strike(root, rival)
+  // Effects use world coordinates, while the figure travels in its own local frame.
+  const body = new T.Group()
+  body.add(rig.root, shadowPad, ring)
+  root.add(body)
+  const batch = crowd(root, [rig.root])
+  world.add(root)
+  function draw(u: Fighter, s: State, t: number, selected: boolean) {
+    root.visible = true
+    const q: Point | undefined = u.target ?? u.path[0] ?? (u.moving ? u.home : undefined)
+    const p = u.position
+    const face = q ? Math.atan2(q.x - p.x, q.z - p.z) : 0.55 + sin(t * 0.72 + u.id) * 0.21
+    const swing = (s.tick - u.attack) / (b.arcTime * cfg.tick)
+    const lunge = swing < 1 ? sin(PI * swing) : 0
+    body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
+    ring.visible = selected
+    rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
+    rig.animate(
+      t * 1.24 + u.id * 0.9,
+      u.moving
+        ? 'walk'
+        : lunge
+          ? 'work'
+          : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
+            ? 'celebrate'
+            : 'idle',
+    )
+    gear.position.y = (u.moving ? 0.022 : 0.008) * sin(t * 12 + u.id)
+    cast(u, s.tick)
+    batch()
+  }
+  return { root, draw }
+}
+export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
+  const rivalTown = new T.Group()
+  world.add(rivalTown)
+  const town = frostholm(rivalTown),
+    hildaCast = strike(rivalTown, true),
+    yrsaCast = strike(world, false)
+  const screen = new T.Vector3()
+  function visible(p: Point, radius: number) {
+    screen.set(p.x, 1.8, p.z).applyMatrix4(world.matrixWorld).project(camera)
+    return Math.abs(screen.x) < 1 + radius / camera.right && Math.abs(screen.y) < 1 + radius / camera.top
+  }
+  const squads = new Map<string, ReturnType<typeof soldier>[]>()
+  return (s: State, t: number, ids: number[]) => {
+    rivalTown.visible = visible(b.camera, 22)
+    if (rivalTown.visible) {
+      town(s, t)
+      hildaCast(s.war.hilda, s.tick)
+    }
+    yrsaCast(s.war.yrsa, s.tick)
+    for (const rival of [false, true]) {
+      const group = rival ? s.war.guards : s.war.army
+      for (const kind of ['guard', 'seer'] as const) {
+        const key = kind + Number(rival)
+        const pool = squads.get(key) ?? []
+        squads.set(key, pool)
+        let n = 0
+        for (const u of group) {
+          if (u.kind !== kind || !visible(u.position, 7)) continue
+          const actor = pool[n] ?? (pool[n] = soldier(world, kind, rival, u.id + 91))
+          actor.draw(u, s, t, ids.includes(u.id))
+          n++
+        }
+        for (; n < pool.length; n++) pool[n]!.root.visible = false
+      }
+    }
+  }
+}

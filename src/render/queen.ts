@@ -1,0 +1,176 @@
+import { Group } from 'three'
+import { visage } from './queen/face'
+import { bodice, braid, skirt } from './queen/gown'
+import { coronet, fur, sails } from './queen/regalia'
+import { Sculpt, cream, glint, gold, jewel, skin, teal, type Era, type P } from './queen/sculpt'
+
+function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P) {
+  const pointing = age === 1
+  // Local hand frame. The same fingers can rest on the waist or turn palm up.
+  function at(i: number, j: number, k: number): P {
+    if (hip) return [x - s * i, y + j - 0.32 * i, z + k + 0.64 * i]
+    if (pointing) return [x + s * j, y + i, z + k + 0.17 * i]
+    return [x + s * i * 0.83 + j * 0.56, y + k + i * 0.33 + 0.47 * j, z - j + i * 0.56]
+  }
+  g.ball(
+    at(2.12, 0, 0),
+    hip ? [3.29, 2.34, 1.53] : pointing ? [2.36, 3.06, 1.75] : [3.56, 1.54, 2.67],
+    skin,
+    15,
+    s * 0.3,
+  )
+  for (let i = 0; i < 4; i++) {
+    const j = i - 1.5
+    const l = pointing && i === 3 ? 9.47 : 7.96 - 0.38 * Math.abs(j) - 0.27 * i
+    const curl = pointing && i !== 3
+    const tip = at(curl ? 4.3 : l, j * 1.41, curl ? 2.54 : hip ? 0.91 : 1.55)
+    g.line(
+      [
+        at(2.42, j * 1.19, 0),
+        at(4.76, j * 1.26, 0.39),
+        at(curl ? 5.4 : l - 0.85, j * 1.32, curl ? 1.54 : 1.15),
+        tip,
+      ],
+      [0.75, 0.65, 0.56, 0.45],
+      skin,
+      8,
+      7,
+    )
+    g.ball(tip, [0.46, 0.46, 0.47], skin, 7)
+    if (!curl)
+      g.ball(
+        at(l - 0.18, j * 1.41, hip ? 1.27 : 1.88),
+        hip ? [0.47, 0.31, 0.16] : [0.44, 0.14, 0.27],
+        0xb52739,
+        7,
+      )
+    if (i === 2 && age > 0) {
+      g.ball(at(4.16, j * 1.21, 0.34), [0.84, 0.77, 0.82], gold, 9)
+      g.ball(at(4.2, j * 1.21, 1.06), [0.48, 0.41, 0.45], glint, 7)
+    }
+  }
+  g.line([at(0.92, 1.59, 0), at(2.42, 2.68, 0.74), at(4.25, 3.49, 1.37)], [1.09, 0.84, 0.59], skin, 9)
+  g.ball(at(4.25, 3.49, 1.37), [0.59, 0.59, 0.59], skin, 8)
+}
+
+function arm(s: number, age: Era) {
+  const g = new Sculpt()
+  const hip = age === 2 ? s > 0 : s < 0
+  const shoulder: P = [s * 13, 74, 0]
+  const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
+  const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
+  const cloth = age === 0 ? cream : teal
+  g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
+  g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
+  const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
+  g.line([elbow, fore(0.49), wrist], [3.58, 3.34, 2.12], skin, 14, 9)
+  g.ball(wrist, [2.16, 2.14, 2.3], skin, 10)
+  g.line([elbow, fore(0.27), fore(0.51)], [4.42, 4.89, 5.21], cloth, 16, 8, 0.044)
+  g.line([fore(0.42), fore(0.52), fore(0.56), fore(0.54)], [5.23, 5.41, 4.41, 2.5], age ? gold : cream, 17, 7)
+  if (age > 0) {
+    for (let i = 0; i < 3; i++) {
+      const t = 0.74 + 0.064 * i
+      g.line([fore(t), fore(t + 0.061)], [3.24, 3.19], i % 2 ? glint : gold, 14, 1)
+    }
+    const p = fore(0.85)
+    jewel(g, [p[0], p[1] + 1.02, p[2] + 2.78], 1.09)
+    // The loose outer sleeve falls in a point beneath the elbow.
+    const drape = (u: number, v: number): P => {
+      const w = fore(0.55 * u)
+      return [
+        w[0] + s * (4.2 - 4.1 * v + 0.89 * Math.cos(u * 6) - 2.9 * u * u),
+        w[1] - v * (19.65 - 4.5 * u) + Math.sin(u * 6) * 1.24 * v,
+        w[2] - 5 + u * 7.7 - 5 * v * v,
+      ]
+    }
+    g.surface(16, 6, drape, teal, false, s > 0)
+    g.line(
+      Array.from({ length: 13 }, (_, j) => drape(j / 12, 1)),
+      0.53,
+      gold,
+      6,
+      14,
+    )
+    g.line([drape(1, 0), drape(1, 0.5), drape(1, 1)], 0.5, cream, 6)
+    g.surface(
+      9,
+      8,
+      (u, v) => {
+        const p = drape(1, v)
+        return [p[0] - s * u * 4.8, p[1] + u * v * 4, p[2] - 0.2 - u * u * 3]
+      },
+      cream,
+      false,
+      s < 0,
+    )
+  }
+  hand(g, s, age, hip, wrist)
+  return g
+}
+
+export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa') {
+  const root = new Group()
+  const model = new Group()
+  model.scale.setScalar(0.0245)
+  root.add(model)
+  root.name = persona
+  const upper = new Group()
+  model.add(upper)
+  const { head, emote } = visage(upper, age, persona === 'Yrsa')
+  if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
+  const body = new Sculpt()
+  bodice(body, age)
+  if (age) fur(body, age)
+  body.addTo(upper)
+  const hem = skirt(age).addTo(model, [0, 62, 0], 0.78, true)
+  const train = age === 3 ? sails().addTo(upper, [0, 60, -27]) : null
+  const sides = [-1, 1].map((s) => {
+    const foot = new Sculpt()
+    foot.ball([s * 11, 3, 4], [5, 3.07, 8.35], 0x482519)
+    foot.ball([s * 11, 1.24, 5], [5.21, 1.29, 8.45], 0x321f18)
+    foot.ball([s * 11, 7, 1], [4.32, 7.19, 4.85], 0x663617)
+    return {
+      s,
+      arm: arm(s, age).addTo(upper, [s * 13, 74, 0]),
+      lock: braid(s, age).addTo(upper, [s * 9, 82, 6]),
+      boot: foot.addTo(model, [s * 11, 5, 0]),
+    }
+  })
+  function animate(time: number, walk: number, flourish: number, reveal = 1) {
+    const beat = time * 9,
+      step = Math.sin(beat) * walk,
+      breath = Math.sin(time * 2.35)
+    const lift = walk * (1 - Math.cos(beat * 2)) * 0.67
+    upper.position.y = lift + 0.38 * breath + flourish
+    upper.rotation.y = 0.064 * Math.sin(0.82 * time) + step * 0.094
+    upper.rotation.z = -0.016 * step
+    head.rotation.set(
+      -0.286 + 0.033 * breath - 0.17 * flourish,
+      0.136 * Math.sin(1.11 * time) - step * 0.046,
+      0.054 * Math.cos(time * 0.99) + 0.12 * flourish,
+    )
+    emote(time, flourish)
+    hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)
+    hem.rotation.x = (age === 3 ? 0.023 : 0.039) * walk
+    hem.position.y = 62 + lift + 0.35 * flourish
+    if (train) {
+      train.rotation.z = 0.048 * Math.sin(time * 1.6)
+      // The pleats open sideways first, then the silk settles with the pose.
+      const fan = Math.min(1, reveal * 1.94)
+      const opening = fan * fan * (3 - 2 * fan)
+      const spread = 0.91 + 0.03 * breath + 0.15 * flourish - 0.17 * walk
+      train.scale.set(spread * (0.18 + 0.82 * opening), spread * (0.62 + 0.38 * opening), spread)
+    }
+    for (const { s, arm, lock, boot } of sides) {
+      const gesturing = age === 2 ? s < 0 : s > 0
+      arm.rotation.x = 0.047 * Math.sin(time * 2 + s) + s * step * 0.15 - (gesturing ? 0.32 : 0.11) * flourish
+      arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish)
+      lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
+      lock.rotation.x = 0.037 * breath + 0.079 * step
+      boot.position.z = s * step * 8
+      boot.position.y = 5 + walk * Math.max(0, s * Math.cos(beat)) * 3
+    }
+  }
+  animate(0, 0, 0)
+  return { root, animate }
+}

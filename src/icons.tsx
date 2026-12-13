@@ -1,0 +1,98 @@
+import type { Age } from './data/harbour'
+
+const strokes = {
+  map: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15',
+  harbour: 'M2 19q2 2 5 0t5 0 5 0 5 0M3 13l9-4 9 4-3 4H6zM7 11V5h10v6m-5-6V2',
+  zoomIn: 'M5 12h14M12 5v14',
+  zoomOut: 'M5 12h14',
+  centre:
+    'M12 2v4m0 12v4M2 12h4m12 0h4 M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+  guide: 'M8.2 8a3.84 3.84 0 0 1 7.67.22c0 3.2-3.87 3.2-3.87 6.1 M12 18v.5',
+  sound: 'M3 9h4l5-4v14l-5-4H3z M15.5 8a6 6 0 0 1 0 8 M18 5a10 10 0 0 1 0 14',
+  mute: 'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6',
+  full: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  close: 'M6 6l12 12M6 18 18 6',
+  back: 'M20 12H4m7-7-7 7 7 7',
+  right: 'm9 6 6 6-6 6',
+  inspect: 'M16.5 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0 M15 15l6 6 M7 10.5h6M10 7.5v6',
+  turn: 'M6 17c-9-5 2-9 10-7l3 1m-4-5 4 5-6 1M9 18c5 1 13-1 13-4',
+}
+export type SymbolName = keyof typeof strokes
+export function Icon({ id }: { id: SymbolName }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width={id === 'guide' ? 2.4 : 1.75}
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d={strokes[id]} />
+    </svg>
+  )
+}
+
+export function Crest({ id }: { id: Age | 4 }) {
+  const path = [
+    <>
+      <path
+        d="M24 37c-8 0-13-5-12-12 0-5 3-8 6-11-1 5 0 6 1 7 4-5 8-10 5-17 8 4 7 13 6 16 3 0 5-4 5-4 2 5 4 10 1 15-2 4-6 6-12 6Z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M24 36c-6-1-8-5-4-10l1 3c3-2 5-6 5-9 8 9 2 15-2 16Z" fill="var(--deep)" stroke="none" />
+      <path d="m9 37 29 6M39 37 10 43" stroke-width="2.7" />
+    </>,
+    <>
+      <path d="M13 43V7M8 43h10M13 3l2.8 3-2.8 3-3-3z" stroke-width="2.2" />
+      <path d="M16 10c8-6 14 6 25-1l-5 11 4 9c-10 6-15-6-24-1z" fill="currentColor" stroke="none" />
+      <path d="m25 14-4 4 4 6 4-4z" stroke="var(--deep)" stroke-width="1.7" />
+    </>,
+    <>
+      <path fill="currentColor" d="m6 16 10 9 8-15 8 15 10-9-5 18q-13-3-26 0z" />
+      <path d="m24 20-3.4 6 3.4 4 3.4-4z" stroke="none" fill="var(--deep)" />
+      <path d="M11 39q13-3 26 0" stroke-width="2.7" />
+      {[
+        [5, 13],
+        [24, 6],
+        [43, 13],
+      ].map(([x, y]) => (
+        <circle cx={x} cy={y} r={1.5} fill="currentColor" />
+      ))}
+    </>,
+    <>
+      {[-1, 1].map((s) => (
+        <g transform={'translate(24 0) scale(' + s + ' 1)'}>
+          <path d="M0 39C18 27 5 19 18 6m-7 14q-5-2-5-10m4 18q10-2 10-12M6 34q11 0 14-5" />
+          <path d="M14 12q-2-5-1-8M18 22l4-1" stroke-width="1.35" />
+        </g>
+      ))}
+      <path d="M24 13q1 7 5 10-4 2-5 8-1-6-5-8 4-3 5-10Z" fill="currentColor" />
+      <path d="m24 37-3 3 3 4 3-4z" />
+    </>,
+    <>
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M2 20q4-6 6 0c-2 6 7 9 16 9 14 0 18-6 18-10l4-3q-1 14-11 19H15Q7 32 6 22l-2-1zM11 8q18 5 23 0 7 8 0 17-11-5-23 0 6-10 0-17Z"
+      />
+      <path d="M24 5v23m-6-21h13M6 38q3 3 9 0t9 0 9 0 9 0M15 43q3-3 9 0t9 0" stroke-width="1.6" />
+      <path d="m24 12-4 5 4 4 4-4z" stroke="var(--deep)" />
+    </>,
+  ]
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      stroke="currentColor"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      stroke-width="2.4"
+      fill="none"
+      aria-hidden="true"
+    >
+      {path[id]}
+    </svg>
+  )
+}

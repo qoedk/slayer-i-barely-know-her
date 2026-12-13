@@ -1,0 +1,121 @@
+import { battle } from '../data/battle'
+import type { War } from './battle'
+import { settings as cfg, type Point } from '../data/harbour'
+import { caches, posts, region as r } from '../data/realm'
+import type { Settlement } from './settlement'
+import { cols, rows, length, cell, sq, centre, journey, nearest } from './terrain'
+import { walk, route } from './paths'
+
+type Notice = { type: 'found' | 'captured' | 'retreat' | 'cache'; index: number }
+export function expedition() {
+  const chart = new Uint8Array(length)
+  for (let i = 0; i < length; i++) {
+    const p = centre(i)
+    if (p.x <= 31 && p.z >= -22) chart[i] = 100
+  }
+  reveal(chart, battle.camera, battle.visibility)
+  reveal(chart, r.home, r.watch)
+  reveal(chart, r.meadow, r.watch)
+  return {
+    chart,
+    memory: chart.slice(),
+    taken: caches.map(() => false),
+    forts: posts.map((p, i) => ({
+      banner: false,
+      known: false,
+      progress: 0,
+      danger: 0,
+      guard: { x: p.x - 4, z: p.z + 4 } as Point,
+      path: [] as Point[],
+      corner: i,
+    })),
+    notices: [] as Notice[],
+  }
+}
+type World = Settlement &
+  ReturnType<typeof expedition> & {
+    war: War
+    tick: number
+    position: Point
+    path: Point[]
+    waypoints: Point[]
+  }
+function reveal(chart: Uint8Array, p: Point, radius: number, memory?: Uint8Array) {
+  const key = cell(p),
+    row = Math.floor(key / cols),
+    col = key % cols,
+    d = Math.ceil(radius / r.unit)
+  for (let z = Math.max(0, row - d); z <= Math.min(rows - 1, row + d); z++)
+    for (let x = Math.max(0, col - d); x <= Math.min(cols - 1, col + d); x++) {
+      const i = z * cols + x
+      if (chart[i] === 255) continue
+      if ((r.west + x * r.unit - p.x) ** 2 + (r.north + z * r.unit - p.z) ** 2 <= radius ** 2) {
+        chart[i] = 255
+        if (memory) memory[i] = 100
+      }
+    }
+}
+export const claimed = (s: ReturnType<typeof expedition>, index: number) =>
+  s.forts[index]!.progress / (cfg.tick * r.capture)
+export function scout(s: World) {
+  const party = [s, ...s.workers]
+  if (s.tick % r.cadence === 0) {
+    // Copy remembered terrain and permanent sight in one pass. Stamping
+    // only mobile vision avoids scanning the entire region for changes.
+    s.chart.set(s.memory)
+    reveal(s.chart, s.position, r.sight, s.memory)
+    for (const u of s.war.army) reveal(s.chart, u.position, battle.sight, s.memory)
+    for (const w of s.workers) reveal(s.chart, w.position, r.workerSight, s.memory)
+    for (const [i, p] of caches.entries()) {
+      if (s.taken[i] || !party.some((u) => sq(u.position, p) <= r.guard ** 2)) continue
+      s.taken[i] = true
+      s.stock[p.kind] += p.amount
+      s.notices.push({ type: 'cache', index: i })
+    }
+  }
+  for (const [i, p] of posts.entries()) {
+    const f = s.forts[i]!
+    if (f.banner) continue
+    if (!f.known && s.chart[cell(p)] === 255) {
+      f.known = true
+      s.notices.push({ type: 'found', index: i })
+    }
+    const crowd = party.filter((u) => sq(u.position, p) <= r.rally ** 2)
+    if (crowd.length >= r.escort + 1 && crowd.includes(s)) {
+      f.danger = 0
+      if (++f.progress >= cfg.tick * r.capture) {
+        f.banner = true
+        reveal(s.memory, p, r.watch)
+        s.stock.timber += r.tribute
+        s.notices.push({ type: 'captured', index: i })
+      }
+    } else f.progress = 0
+    const chase = crowd[0]
+    if (chase) {
+      if (s.tick % cfg.tick === 0) f.path = journey(f.guard, chase.position)
+    } else if (!f.path.length) {
+      f.corner = (f.corner + 1) % 4
+      f.path = journey(f.guard, {
+        x: p.x + (f.corner < 2 ? -4 : 4),
+        z: p.z + (f.corner === 1 || f.corner === 2 ? 4 : -4),
+      })
+    }
+    walk(f.guard, f.path, r.patrolSpeed / cfg.tick)
+    if (!chase || f.progress || sq(f.guard, chase.position) > r.guard ** 2) {
+      f.danger = 0
+      continue
+    }
+    if (++f.danger < r.retreat * cfg.tick) continue
+    // A patrol breaks up an unsupported party. Units fall back along the
+    // road, so retreat never teleports them across the fjord.
+    for (const u of crowd) {
+      u.path = route(u.position, nearest(r.gate), s.sites)
+      if ('job' in u) {
+        u.job = { type: 'walk', target: r.gate }
+        u.pending = []
+      } else u.waypoints = []
+    }
+    f.danger = 0
+    s.notices.push({ type: 'retreat', index: i })
+  }
+}

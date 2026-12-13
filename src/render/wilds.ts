@@ -1,0 +1,231 @@
+import * as T from 'three'
+import { region as r, posts, caches } from '../data/realm'
+import type { State } from '../sim/harbour'
+import { atlas, cell, cols, road, hash } from '../sim/terrain'
+import { Batch, shadow, dice, tint, type V } from './craft'
+import { elevation, spruce, texture } from './land'
+import { building } from './buildings'
+import { crowd } from './folk/batching'
+import { makeVillager } from './villagers'
+
+const { sin, cos } = Math
+const clamp = T.MathUtils.clamp
+function height(x: number, z: number) {
+  if (x <= 29 && z >= -18) return elevation(x, z)
+  const i = cell({ x, z })
+  if (x < r.west || z < r.north || x > r.east || z > r.south) return -1
+  const dirt = 0.76 + 0.027 * sin(x * 3 + z) + 0.018 * cos(z * 4)
+  if (atlas[i] === 'sea') return -1
+  if (atlas[i] === 'ridge') return 1.41 + 1.6 * hash(i, 46)
+  return dirt
+}
+
+// Build small independent pieces of landscape so the renderer can cull distant
+// groves. Only the terrain near the player gets drawn into the water reflection.
+function terrain(world: T.Group) {
+  const base = texture()
+  base.repeat.set(1, 1)
+  const ground = new T.MeshStandardMaterial({ vertexColors: true, map: base })
+  const spruceTree = spruce(697)
+  const stone = new T.DodecahedronGeometry(1)
+  const plain = new T.MeshStandardMaterial({ roughness: 0.87 })
+  const grass = new Batch()
+  const rnd = dice(775)
+  for (let i = 0; i < 31; i++) {
+    const x = rnd(-0.4, 0.4),
+      z = rnd(-0.35, 0.35),
+      h = rnd(0.13, 0.38)
+    grass.rod([x, -0.05, z], [x + 0.09, h, z], 0.044, tint(0xa6aa38, rnd(0.6, 1.3)), 0.004, 3)
+    if (i % 8 === 0) grass.rock([x + 0.09, h, z], [0.06, 0.04, 0.06], i % 16 ? 0xffbe38 : 0xfff0cc)
+  }
+  const tuft = grass.mesh()
+  const transform = new T.Object3D()
+  type Stamp = [V, V, number, T.Color]
+  function paint(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast = true) {
+    if (!stamps.length) return
+    const mesh = new T.InstancedMesh(geo, mat, stamps.length)
+    mesh.castShadow = cast
+    mesh.receiveShadow = true
+    for (const [j, [p, scale, angle, color]] of stamps.entries()) {
+      transform.position.set(...p)
+      transform.rotation.y = angle
+      transform.scale.set(...scale)
+      transform.updateMatrix()
+      mesh.setMatrixAt(j, transform.matrix)
+      mesh.setColorAt(j, color)
+    }
+    world.add(mesh)
+  }
+  const sand = new T.Color(0xbf9464),
+    stoneColour = new T.Color(0x736855)
+  const pine = new T.Color(0x556b3b),
+    grassColour = new T.Color(0x9ca449)
+  for (let ox = -19; ox < 215; ox += 24)
+    for (let oz = -138; oz < 12; oz += 24) {
+      if (ox < 29 && oz >= -18) continue
+      const trees: Stamp[] = [],
+        rocks: Stamp[] = [],
+        flowers: Stamp[] = []
+      const rand = dice(ox * 6754 + oz)
+      const shape = new T.PlaneGeometry(24, 24, 48, 48)
+      shape.rotateX(-Math.PI / 2)
+      shape.translate(ox + 12, 0, oz + 12)
+      const pos = shape.getAttribute('position'),
+        uv = shape.getAttribute('uv')
+      const colours = new Float32Array(pos.count * 3)
+      const colour = new T.Color()
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i),
+          z = pos.getZ(i),
+          y = height(x, z)
+        pos.setY(i, y)
+        uv.setXY(i, x / 6, z / 6)
+        const n =
+          0.5 +
+          sin(x * 0.52 + cos(z * 0.55)) * 0.19 +
+          sin(x * 1.72 - z) * 0.12 +
+          cos(z * 0.3) * 0.17 +
+          rand(-0.05, 0.05)
+        const path = road(x, z)
+        colour
+          .copy(pine)
+          .lerp(grassColour, n)
+          .lerp(sand, clamp((1.66 - path) * 0.86 + sin(x + z) * 0.1, 0, 1))
+          .lerp(stoneColour, clamp(Math.abs(y - 0.77) - 0.07, 0, 1))
+          .multiplyScalar(1.58)
+          .toArray(colours, i * 3)
+      }
+      shape.setAttribute('color', new T.BufferAttribute(colours, 3))
+      shape.computeVertexNormals()
+      const mesh = new T.Mesh(shape, ground)
+      mesh.receiveShadow = true
+      world.add(mesh)
+      for (let x = ox; x < ox + 24; x += 2)
+        for (let z = oz; z < oz + 24; z += 2) {
+          if (x < r.west || z < r.north || x > r.east || z > r.south) continue
+          const i = cell({ x, z }),
+            kind = atlas[i]
+          const y = height(x, z)
+          if (kind === 'forest') {
+            for (let j = 0; j < 2; j++) {
+              const h = rand(2.4, 5.55)
+              trees.push([
+                [x + rand(-0.58, 0.58), y - 0.16, z + rand(-0.58, 0.58)],
+                [h, h, h],
+                rand(0, 6),
+                tint(0xffffff, rand(0.72, 1.21)),
+              ])
+            }
+          }
+          if (kind === 'sea') continue
+          const crag = kind === 'ridge'
+          const coast = [1, -1, cols, -cols].some((d) => atlas[i + d] === 'sea')
+          for (let j = 0; j < (crag ? 4 : coast ? 9 : 5); j++) {
+            const w = crag ? rand(0.65, 1.59) : coast ? rand(0.17, 0.57) : rand(0.035, 0.15)
+            rocks.push([
+              [x + rand(-1, 1), y - (crag ? 0.34 : 0.028), z + rand(-1, 1)],
+              [w, w * (crag ? 1.38 : 0.59), w],
+              rand(0, 6),
+              tint(crag || coast ? 0x827d73 : 0xc2a677, rand(0.63, 1.25)),
+            ])
+          }
+          if (!crag && kind !== 'fort' && road(x, z) > 0.88) {
+            const scale = rand(0.29, 1.24)
+            flowers.push([
+              [x + rand(-0.93, 0.93), y, z + rand(-0.93, 0.93)],
+              [scale, scale, scale],
+              rand(0, 6),
+              tint(0xffface, rand(0.84, 1.15)),
+            ])
+          }
+        }
+      paint(stone, plain, rocks)
+      paint(spruceTree.geometry, spruceTree.material, trees)
+      paint(tuft.geometry, tuft.material, flowers, false)
+    }
+}
+function chest() {
+  const b = new Batch()
+  b.box([0, 0.35, 0], [1.24, 0.68, 0.78], 0x784226, [0, 0, 0], 0.07)
+  b.rod([-0.61, 0.67, 0], [0.61, 0.67, 0], 0.39, 0xb96831, 0.39, 12)
+  for (const x of [-0.44, 0.44]) {
+    b.box([x, 0.4, 0], [0.09, 0.72, 0.82], 0xebb559)
+    b.rod([x - 0.05, 0.67, 0], [x + 0.05, 0.67, 0], 0.41, 0xe7ba6c, 0.41, 12)
+  }
+  b.box([0, 0.62, 0.42], [0.27, 0.27, 0.09], 0xffda73)
+  b.box([0, 1.68, 0], [0.24, 0.24, 0.24], 0xffda73, [0, 0, 0.79])
+  return b.mesh()
+}
+export function wilds(world: T.Group) {
+  terrain(world)
+  const loot = caches.map((p) => {
+    const h = chest()
+    h.position.set(p.x, 0.77, p.z)
+    world.add(h)
+    return h
+  })
+  const outposts = posts.map((p, i) => {
+    const house = building(i === posts.length - 1 ? 'hall' : 'boathouse', i + 6)
+    house.scale.setScalar(i === posts.length - 1 ? 1.05 : 1.13)
+    house.position.set(p.x, 0.75, p.z)
+    const shade = shadow(7, 7, 0.86)
+    shade.position.set(p.x, 0.83, p.z)
+    const banner = new Batch()
+    for (const s of [-1, 1]) {
+      const x = s * 2.7
+      banner.rod([x, 0, 1.73], [x, 4.35, 1.73], 0.081, 0x714026)
+      banner.rock([x, 4.4, 1.73], [0.14, 0.24, 0.14], 0xffcc79)
+      banner.rod([x - 0.67, 4.08, 1.73], [x + 0.67, 4.08, 1.73], 0.067, 0xd18c45)
+      for (let n = 0; n < 6; n++)
+        banner.rod(
+          [x + 0.12 * s * n, 0, 0.98 - n * 0.48],
+          [x + 0.12 * s * n, 1.52, 0.98 - n * 0.48],
+          0.25,
+          0x854d2c,
+          0.21,
+        )
+    }
+    const poles = banner.mesh()
+    poles.position.copy(house.position)
+    const flags = new Batch()
+    for (const s of [-1, 1]) {
+      const x = s * 2.7
+      flags.box([x, 3.02, 1.73], [1.06, 2.1, 0.08], 0xffffff)
+      flags.box([x, 1.99, 1.73], [0.75, 0.75, 0.08], 0xffffff, [0, 0, Math.PI / 4])
+    }
+    const fabric = new T.MeshStandardMaterial({ color: 0xb72d36 })
+    const pennant = flags.mesh(fabric)
+    pennant.position.copy(house.position)
+    const soldier = makeVillager('porter', 65 + i)
+    const cape = new Batch()
+    cape.rod([0, 0.35, 0], [0, 0.91, 0], 0.39, 0xa61e34, 0.22, 10)
+    cape.rod([0, 0.81, 0], [0, 0.89, 0], 0.268, 0xfcc281, 0.26)
+    cape.ball([0, 1.19, 0], [0.251, 0.14, 0.25], 0x574154)
+    cape.rock([0, 1.35, 0], [0.077, 0.19, 0.079], 0xc22b40)
+    soldier.root.add(cape.mesh())
+    soldier.root.scale.setScalar(1.23)
+    const feet = shadow(1.6, 1.6, 0.85)
+    feet.position.y = 0.056
+    soldier.root.add(feet)
+    world.add(house, shade, pennant, poles, soldier.root)
+    const draw = crowd(world, [soldier.root])
+    return { fabric, soldier, draw }
+  })
+  return (s: State, t: number) => {
+    for (const [i, h] of loot.entries()) h.visible = !s.taken[i] && !!s.chart[cell(caches[i]!)]
+    for (const [i, f] of s.forts.entries()) {
+      const { fabric, soldier, draw } = outposts[i]!
+      fabric.color.setHex(f.banner ? 0x1c7978 : 0xb72d36)
+      const { x, z } = f.guard
+      const g = soldier.root
+      g.visible = !f.banner && s.chart[cell(f.guard)] === 255
+      if (g.visible) {
+        const target = f.path[0]
+        if (target) g.rotation.y = Math.atan2(target.x - x, target.z - z)
+        g.position.set(x, 0.79, z)
+        soldier.animate(t, target ? 'walk' : 'work')
+      }
+      draw()
+    }
+  }
+}

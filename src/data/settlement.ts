@@ -1,0 +1,52 @@
+import type { Point } from './harbour'
+import type { Resident } from './life'
+
+export const resources = ['grain', 'timber', 'ore'] as const
+export type Resource = (typeof resources)[number]
+export type Stock = Record<Resource, number>
+export const plans = {
+  barracks: { cost: { grain: 0, timber: 30, ore: 0 }, seconds: 10 },
+  house: { cost: { grain: 0, timber: 25, ore: 0 }, seconds: 8 },
+  farm: { cost: { grain: 0, timber: 35, ore: 0 }, seconds: 10 },
+  store: { cost: { grain: 0, timber: 45, ore: 10 }, seconds: 12 },
+} as const
+export type Plan = keyof typeof plans
+export const blueprints = Object.keys(plans) as Plan[]
+export const sources = [
+  { kind: 'grain', x: 14.5, z: -3.5 },
+  { kind: 'timber', x: 14, z: -9.5 },
+  { kind: 'ore', x: 20, z: -11 },
+] as const
+export const meadow = {
+  gate: { x: 12, z: -1.5 },
+  east: 27,
+  north: -13.5,
+  south: -1,
+  cell: 0.5,
+  clearance: 2,
+  centre: { x: 19, z: -7 },
+  hall: { x: 3.54, z: -5.51 },
+  drop: { x: 3.5, z: -1.5 },
+} as const
+export const economy = {
+  stock: { grain: 35, timber: 35, ore: 0 },
+  supply: { bread: 2, fish: 2, timber: 3 },
+  workers: ['rune', 'freydis', 'liv', 'tor'] as Resident[],
+  arrivals: [
+    { x: 12.35, z: -2.6 },
+    { x: 13.55, z: -1.5 },
+  ] as Point[],
+  housing: 6,
+  beds: 3,
+  limit: 12,
+  recruit: 25,
+  training: 7,
+  speed: 2.85,
+  gather: 3.6,
+  load: { grain: 10, timber: 10, ore: 5 },
+  harvest: 2,
+  hostRadius: 4,
+  extraGrain: 4,
+  separation: 0.69,
+  squadWidth: 4,
+} as const

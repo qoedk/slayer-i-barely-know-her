@@ -1,0 +1,228 @@
+import { Sculpt, cream, gold, glint, shade, tau, type P } from '../queen/sculpt'
+
+export type { Role as VillagerRole } from '../../data/life'
+import type { Role as VillagerRole } from '../../data/life'
+export const clothes = {
+  fisher: { cloth: 0x1e6670, sash: 0xc66032, hair: 0x9c6f4a, skin: 0xf5af83, size: 1 },
+  porter: { cloth: 0x51683a, sash: 0xda963f, hair: 0x412820, skin: 0xb96340, size: 1.04 },
+  baker: { cloth: 0xb04e2f, sash: 0xffe6bc, hair: 0x703119, skin: 0xf9b88c, size: 1 },
+  weaver: { cloth: 0x714463, sash: 0x93b9aa, hair: 0x321f20, skin: 0x935232, size: 0.97 },
+  carpenter: { cloth: 0x465575, sash: 0x864128, hair: 0xc35221, skin: 0xf3b080, size: 1.04 },
+  child: { cloth: 0xe9a235, sash: 0x468378, hair: 0xe2a348, skin: 0xe18b60, size: 0.658 },
+}
+export const leather = 0x5c3022
+
+// Each band shares the adjacent silhouette so garments stay joined when the figure turns.
+function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number, z = 0) {
+  g.surface(18, 1, (u, v) => [w * Math.sin(u * tau), y + h * v, d * Math.cos(u * tau) + z], col, true)
+}
+
+export function outfit(role: VillagerRole) {
+  const g = new Sculpt()
+  const { cloth, sash, skin } = clothes[role]
+  const dress = role === 'baker' || role === 'weaver'
+  const dye = shade(cloth)
+  const hem = dress ? 15 : 32
+  const flare = dress ? 25 : 20
+  const profile = [
+    [hem, flare],
+    [hem + 2, flare + 0.5],
+    [hem + 4, flare],
+    [52, 17],
+    [56, 17.4],
+    [67, 20],
+    [76, 21],
+    [80, 18],
+    [85, 8],
+  ] as const
+  const tunic = (u: number, v: number, pad = 0): P => {
+    const [h, r] = profile[Math.round(v * (profile.length - 1))]!
+    const a = u * tau
+    const drape = (1 - v) ** 3 * Math.cos(a * 10)
+    return [Math.sin(a) * (r + drape + pad), h, Math.cos(a) * (0.8 * r + drape + pad)]
+  }
+  g.surface(30, 8, tunic, (u, v) => dye(0.83 + 0.12 * Math.cos(u * tau * 10) * (1 - v) + 0.23 * v), true)
+  ring(g, hem + 0.3, flare + 1.35, flare * 0.8 + 1.3, 1.8, sash)
+  ring(g, hem + 3.1, flare + 1.2, flare * 0.8 + 1.1, 0.75, gold)
+  g.ball([0, 82, 0], [10, 8, 9], skin, 8)
+  if (dress || role === 'carpenter') {
+    const apron = (u: number, v: number, pad = 0) => tunic((u - 0.5) * 0.24, v, 1.67 + pad)
+    g.surface(8, 7, (u, v) => apron(u, (v * 7 + 1) / 8), sash)
+    for (const a of [0.04, 0.96]) g.surface(1, 7, (u, v) => apron(a + 0.02 * u, (v * 7 + 1) / 8, 0.28), gold)
+    for (const s of [-1, 1]) {
+      g.line(
+        [
+          [s * 10, 81, 8],
+          [s * 10, 76, 15],
+          [s * 10, 68, 15],
+        ],
+        1.65,
+        sash,
+        5,
+        3,
+      )
+      g.ball([s * 10, 72, 16], [2.25, 2.25, 1.16], gold, 6)
+    }
+  } else {
+    // Short mantle with a triangular point at the back and an amber clasp.
+    g.surface(
+      18,
+      3,
+      (u, v) => {
+        const a = u * tau,
+          r = 11 + 14 * v
+        return [r * Math.sin(a), 84 - 11 * v + Math.cos(a) * v * 5, 0.83 * r * Math.cos(a)]
+      },
+      sash,
+      true,
+    )
+    g.ball([0, 76, 20.66], [3.3, 3.8, 1.88], gold, 7)
+    g.ball([0, 76, 22.14], [1.92, 2.52, 1.28], cloth, 6)
+  }
+  ring(g, 51, 19.94, 16.65, 5, leather)
+  g.ball([0, 53.45, 16.75], [3.7, 3.59, 1.4], gold, 6)
+  g.ball([0, 53.45, 17.97], [1.85, 1.89, 0.44], leather, 5)
+  g.ball([16.65, 46, 8.5], [5.3, 6.1, 4.55], 0x93512e, 7)
+  g.ball([16.55, 49, 9.33], [5.25, 3, 4.6], leather, 6)
+  g.ball([16.55, 48.5, 13.74], [1.14, 1.14, 0.55], glint, 5)
+  return g
+}
+
+export function head(role: VillagerRole, seed: number) {
+  const g = new Sculpt()
+  const { skin, hair, sash } = clothes[role]
+  const beard = role === 'fisher' || role === 'porter' || role === 'carpenter'
+  const locks = role === 'fisher' && seed % 2 === 0 ? 0xc7b9a2 : hair
+  const fur = shade(locks)
+  const hood = role === 'fisher' || role === 'child' || role === 'baker'
+  const blush = shade(skin)
+  g.ball([0, 0, 0], [18.54, 18.3, 17.37], (u, v) => blush(0.69 + 0.44 * Math.sin(Math.PI * v)), 16)
+  g.ball([0, -3.3, 16.84], [3.48, 2.7, 2.86], blush(1.05), 8)
+  g.line(
+    [
+      [-4.7, -6.42, 15.6],
+      [-0.35, -7.72, 15.98],
+      [4.58, -6.17, 15.62],
+    ],
+    [0.17, 0.82, 0.16],
+    0x642017,
+    5,
+    5,
+  )
+  for (const s of [-1, 1]) {
+    g.ball([s * 17.74, -2, 0.75], [2.84, 4.26, 3.19], skin, 6)
+    g.ball([s * 7, 0.39, 15.93], [2.38, 3.48, 1.58], 0x271a1a, 8)
+    g.ball([s * 6.66, 1.59, 17.47], [0.83, 0.91, 0.51], 0xfffbea, 5)
+    g.ball([s * 9.91, -3.58, 14.18], [2.56, 1.11, 0.81], blush(0.73), 5)
+    g.line(
+      [
+        [s * 3.48, 5.24, 16.43],
+        [s * 7.48, 6.9, 14.83],
+        [s * 11.7, 5.34, 12.43],
+      ],
+      [0.78, 1.61, 0.3],
+      locks,
+      5,
+      5,
+    )
+    if (role === 'weaver' || role === 'baker') g.ball([s * 19, -5.37, 2], [1.44, 2.18, 1.62], gold, 6)
+  }
+  if (beard) {
+    const length = role === 'fisher' ? 9 : role === 'porter' ? 3 : 7
+    for (let i = -5; i <= 5; i++) {
+      const k = i / 5,
+        w = Math.sqrt(1 - k * k)
+      g.line(
+        [
+          [k * 15.3, -4 - 6 * w, 3 + 12 * w],
+          [k * 14, -11 - 4 * w, 4 + 10 * w],
+          [k * 12, -14 - length * w - 6 * w, 6 + 7 * w],
+        ],
+        [2.46, 4.44, 1.04],
+        fur(0.74 + 0.24 * Math.cos(i * 2)),
+        6,
+        4,
+      )
+    }
+    for (const s of [-1, 1])
+      g.line(
+        [
+          [s * 0.75, -4.88, 17.49],
+          [s * 5.87, -5.21, 17.32],
+          [s * 9.37, -7.28, 15.45],
+          [s * 12.23, -5.88, 14.1],
+        ],
+        [1.71, 2.37, 1.71, 0.11],
+        locks,
+        6,
+        6,
+      )
+  }
+  // Cropped fringe at the forehead and longer hair at the nape.
+  g.surface(
+    20,
+    6,
+    (u, v) => {
+      const a = u * tau,
+        t = (0.5 - v) * Math.PI
+      const l = Math.cos(t) * (19.1 + 0.73 * Math.sin(10 * a + 2.7 * v)) * (hood && v <= 0.5 ? 0.81 : 1)
+      return [
+        l * Math.sin(a),
+        4 + (hood && v <= 0.5 ? 13 : 20) * Math.sin(t) + 13 * Math.cos(a) * v,
+        0.97 * l * Math.cos(a) - 1.4,
+      ]
+    },
+    (u, v) => fur(0.87 + 0.22 * Math.sin(10 * u * tau + v * 2)),
+    true,
+  )
+  if (role === 'fisher' || role === 'child') {
+    const c = role === 'fisher' ? (seed % 2 ? 0xbb4c29 : 0xe6a13d) : 0x267d74
+    g.ball([0, 13, -4.1], [20.6, 14.9, 20.44], c, 12)
+    g.ball([0, 10.6, -1.7], [22.36, 5.7, 21.5], c, 12)
+    ring(g, 8.3, 21.87, 20.94, 1.38, role === 'child' ? glint : 0xffb05b, -1.7)
+    g.ball([0, 26.67, -7.4], [4.52, 4.6, 4.75], role === 'child' ? cream : 0x823820, 7)
+  } else if (role === 'baker') {
+    g.ball([0, 11, -4], [20.46, 14.8, 19.94], cream, 12)
+    g.ball([0, 10.7, -1.26], [21.4, 4.66, 20], sash, 12)
+    for (const s of [-1, 1]) g.ball([s * 5, 6, -23], [5.7, 4.9, 4.89], cream, 6)
+  } else {
+    for (const s of [-1, 1]) {
+      g.line(
+        [
+          [s * 0.19, 17, 8],
+          [s * 6, 12.35, 13.54],
+          [s * 14.5, 8, 11],
+          [s * 16.5, 2, 7],
+        ],
+        [5.3, 6.45, 5.6, 1.94],
+        fur(s === 1 ? 0.92 : 1.06),
+        7,
+        8,
+      )
+    }
+    if (role === 'weaver') {
+      g.ball([0, 21, -8], [11.68, 10.31, 11], locks, 10)
+      ring(g, 16, 12, 10.5, 3, gold, -8)
+      for (const s of [-1, 1]) {
+        for (let j = 0; j < 7; j++) {
+          g.ball(
+            [s * (15 - (j % 2) * 2), 1 - j * 4.34, 7.6 + Math.min(11, 2.05 * j)],
+            [3.51, 5, 3.75],
+            fur(j % 2 ? 0.83 : 1.23),
+            6,
+            j % 2 ? 0.44 : -0.44,
+          )
+        }
+        g.ball([s * 13.4, -23.25, 18.68], [3.44, 1.73, 3.89], gold, 6)
+      }
+    } else if (role === 'carpenter') {
+      g.ball([0, 10, -16], [9.78, 9.15, 10.85], locks, 8)
+      ring(g, 7.1, 20.4, 19.68, 4.41, leather, -1)
+      g.ball([0, 9.1, 18.3], [2.5, 2.5, 1.6], gold, 6)
+    } else {
+      g.ball([0, 14, -16], [9.18, 8.15, 9.85], locks, 8)
+      ring(g, 10.3, 9.58, 9.88, 2.38, gold, -16)
+    }
+  }
+  return g
+}

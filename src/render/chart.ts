@@ -1,0 +1,301 @@
+import { battle } from '../data/battle'
+import { warText } from '../i18n/battle'
+import { atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
+import type { State } from '../sim/harbour'
+import type { Point } from '../data/harbour'
+import { region as r, posts, caches, trails } from '../data/realm'
+import { coast } from '../i18n/coast'
+
+const scale = 6,
+  pad = 2
+const width = (r.east - r.west + pad * 2) * scale,
+  height = (r.south - r.north + pad * 2) * scale
+const px = (x: number) => (x - r.west + pad) * scale
+const py = (z: number) => (z - r.north + pad) * scale
+const size = r.unit * scale
+export function chartPoint(canvas: HTMLCanvasElement, x: number, y: number) {
+  const bounds = canvas.getBoundingClientRect()
+  return {
+    x: r.west - pad + (width * (x - bounds.left)) / bounds.width / scale,
+    z: r.north - pad + (height * (y - bounds.top)) / bounds.height / scale,
+  }
+}
+function paper() {
+  const c = document.createElement('canvas')
+  c.width = width
+  c.height = height
+  const g = c.getContext('2d')!
+  g.fillStyle = '#336069'
+  g.fillRect(0, 0, width, height)
+  for (let i = 0; i < 3200; i++) {
+    const u = hash(i, 12) * width,
+      v = hash(i, 59) * height
+    g.fillStyle = i % 2 ? '#a2cec425' : '#10292e22'
+    g.fillRect(u, v, hash(i, 81) * 22 + 3, 1.3)
+  }
+  // Soften the coast separately from the topographic symbols.
+  const mask = document.createElement('canvas')
+  mask.width = width
+  mask.height = height
+  const land = mask.getContext('2d')!
+  for (const [i, tile] of atlas.entries()) {
+    const p = centre(i)
+    if (tile === 'sea' || (tile === 'village' && p.z >= 0)) continue
+    land.fillStyle = tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : '#bfa669'
+    land.beginPath()
+    land.arc(px(p.x), py(p.z), 9.2, 0, Math.PI * 2)
+    land.fill()
+  }
+  g.save()
+  g.shadowColor = '#9ccabd'
+  g.shadowBlur = 14
+  g.drawImage(mask, 0, 0)
+  g.filter = 'blur(5px)'
+  g.drawImage(mask, 0, 0)
+  g.restore()
+  function shape(x: number, y: number, colour: string, points: number[]) {
+    g.fillStyle = colour
+    g.beginPath()
+    for (let i = 0; i < points.length; i += 2) g.lineTo(x + points[i]!, y + points[i + 1]!)
+    g.fill()
+  }
+  for (const [i, tile] of atlas.entries()) {
+    const p = centre(i)
+    const u = px(p.x) + hash(i, 87) * 7 - 3,
+      v = py(p.z) + hash(i, 17) * 7 - 3
+    if (tile === 'forest' || (tile === 'village' && p.z < -10 && p.x < 12)) {
+      const h = hash(i, 31) * 3
+      shape(u, v, '#3c3225', [-1, 3, -1, 8, 1, 8, 1, 3])
+      for (let j = 0; j < 3; j++) {
+        const w = 6 - j * 1.35
+        shape(u, v - j * 4, '#1b483f', [-w, 6, 0, -3 - h, w, 6])
+        shape(u, v - j * 4, '#5d8459', [-w, 6, 0, -3 - h, 0, 4])
+      }
+    } else if (tile === 'ridge' && i % 2) {
+      shape(u, v, '#6b5b42', [-13, 7, 0, -14, 15, 7])
+      shape(u, v, '#d7bd85', [-13, 7, 0, -14, 2, 3])
+      shape(u, v, '#f1e4ba', [-6, -4, 0, -14, 6, -5, 1, -7, -1, -4])
+    }
+  }
+  for (const trail of trails) {
+    g.beginPath()
+    for (const [x, z] of trail) g.lineTo(px(x), py(z))
+    g.lineJoin = 'round'
+    g.strokeStyle = '#8c632f'
+    g.lineWidth = 5
+    g.stroke()
+    g.strokeStyle = '#e1bb73'
+    g.lineWidth = 2.8
+    g.stroke()
+  }
+  for (let i = 0; i < 46000; i++) {
+    g.fillStyle = i % 2 ? '#35271216' : '#ffffde13'
+    g.fillRect(hash(i, 93) * width, hash(i, 18) * height, 1 + hash(i, 2) * 4, 1.7)
+  }
+  return c
+}
+export function cartographer() {
+  const base = paper()
+  const memory = document.createElement('canvas')
+  memory.width = cols
+  memory.height = rows
+  const fog = memory.getContext('2d')!
+  const mist = fog.createImageData(cols, rows)
+  const mini = document.createElement('canvas')
+  mini.width = width
+  mini.height = height
+  let last = -1,
+    previous: HTMLCanvasElement | undefined,
+    big = false
+  return (canvas: HTMLCanvasElement, s: State, corners: Point[], expanded: boolean, group: number[]) => {
+    if (previous === canvas && big === expanded && s.tick - last < 2) return
+    previous = canvas
+    big = expanded
+    last = s.tick
+    const g = mini.getContext('2d')!
+    g.drawImage(base, 0, 0)
+    for (let i = 0; i < s.chart.length; i++) {
+      const n = i * 4
+      mist.data[n] = 14
+      mist.data[n + 1] = 30
+      mist.data[n + 2] = 36
+      mist.data[n + 3] = s.chart[i] === 255 ? 0 : s.chart[i] ? 64 : 131
+    }
+    fog.putImageData(mist, 0, 0)
+    g.drawImage(memory, size / 2, size / 2, cols * size, rows * size)
+    const factor = expanded ? 1 : 2.6
+    function dot(p: Point, radius: number, colour: string) {
+      g.beginPath()
+      g.arc(px(p.x), py(p.z), radius * factor, 0, Math.PI * 2)
+      g.fillStyle = colour
+      g.fill()
+      g.lineWidth = factor * 1.6
+      g.strokeStyle = '#0c2629'
+      g.stroke()
+    }
+    function label(p: Point, text: string, colour: string, dy: number) {
+      if (!expanded) return
+      g.font = 'bold 22px Georgia'
+      g.textAlign = 'center'
+      g.fillStyle = colour
+      g.strokeStyle = '#17272a'
+      g.lineWidth = 5
+      g.strokeText(text, px(p.x), py(p.z) + dy)
+      g.fillText(text, px(p.x), py(p.z) + dy)
+    }
+    function flag(p: Point, colour: string) {
+      g.save()
+      g.translate(px(p.x), py(p.z) - (expanded ? 11 : 0))
+      g.scale(factor, factor)
+      g.beginPath()
+      g.moveTo(-2, 4)
+      g.lineTo(-2, -28)
+      g.lineTo(23, -28)
+      g.lineTo(16, -19)
+      g.lineTo(23, -11)
+      g.lineTo(1, -11)
+      g.lineTo(1, 4)
+      g.closePath()
+      g.strokeStyle = '#132226'
+      g.lineWidth = 5
+      g.stroke()
+      g.fillStyle = colour
+      g.fill()
+      g.lineWidth = 1.2
+      g.strokeStyle = '#ffdea2'
+      g.stroke()
+      g.restore()
+    }
+    if (expanded) {
+      g.save()
+      g.translate(79, 75)
+      const ink = '#e5c181'
+      for (const radius of [34, 38]) {
+        g.beginPath()
+        g.arc(0, 0, radius, 0, Math.PI * 2)
+        g.strokeStyle = ink
+        g.lineWidth = 1.2
+        g.stroke()
+      }
+      for (let i = 0; i < 8; i++) {
+        g.rotate(Math.PI * 0.25)
+        const height = i % 2 ? 46 : 27
+        g.beginPath()
+        g.moveTo(-7, -6)
+        g.lineTo(0, -height)
+        g.lineTo(7, -6)
+        g.closePath()
+        g.fillStyle = '#153336'
+        g.fill()
+        g.stroke()
+        g.beginPath()
+        g.moveTo(0, -6)
+        g.lineTo(0, -height)
+        g.lineTo(7, -6)
+        g.fillStyle = ink
+        g.fill()
+      }
+      g.beginPath()
+      g.arc(0, 0, 5, 0, Math.PI * 2)
+      g.fill()
+      g.restore()
+    }
+    for (const [i, p] of posts.entries()) {
+      const fort = s.forts[i]!
+      if (expanded) {
+        g.save()
+        g.translate(px(p.x), py(p.z))
+        g.fillStyle = '#453826'
+        g.strokeStyle = '#132226'
+        g.lineWidth = 3
+        g.beginPath()
+        g.rect(-19, -8, 37, 15)
+        g.stroke()
+        g.fill()
+        for (const x of [-15, 15]) {
+          g.fillStyle = '#cbab6a'
+          g.fillRect(x - 5, -10, 10, 16)
+          g.fillStyle = '#3e2920'
+          g.fillRect(x - 1, -7, 3, 7)
+          g.beginPath()
+          g.moveTo(x - 8, -10)
+          g.lineTo(x, -19)
+          g.lineTo(x + 8, -10)
+          g.fillStyle = fort.banner ? '#4edebe' : '#a83931'
+          g.fill()
+        }
+        g.restore()
+      }
+      flag(p, fort.banner ? '#4edebe' : '#dc473a')
+      label(p, coast.names[i]!, fort.banner ? '#aaeadc' : '#ffe6c4', 33)
+      if (!fort.banner && s.chart[cell(fort.guard)] === 255) dot(fort.guard, 5, '#ff553a')
+    }
+    for (const [i, p] of caches.entries()) if (!s.taken[i] && s.chart[cell(p)]) dot(p, 7, '#ffab35')
+    const won = !s.war.town.hall
+    const seat = battle.camera
+    g.save()
+    g.translate(px(seat.x), py(seat.z))
+    g.scale(factor, factor)
+    g.lineWidth = 4
+    g.strokeStyle = '#1b1d21'
+    g.fillStyle = won ? '#46c9b6' : '#b4244c'
+    g.beginPath()
+    g.moveTo(-14, 6)
+    for (const [x, y] of [
+      [-19, -18],
+      [-8, -10],
+      [0, -24],
+      [8, -10],
+      [19, -18],
+      [14, 6],
+    ] as const)
+      g.lineTo(x, y)
+    g.closePath()
+    g.stroke()
+    g.fill()
+    g.strokeStyle = '#ffdc97'
+    g.lineWidth = 1.6
+    g.stroke()
+    g.restore()
+    label(seat, warText.town, won ? '#acf1d2' : '#ffb4a3', -38)
+    const lead = s.war.army.find((a) => a.path.length)
+    if (lead) {
+      g.beginPath()
+      for (const p of [lead.position, ...lead.path]) g.lineTo(px(p.x), py(p.z))
+      g.setLineDash([6, 4])
+      g.strokeStyle = '#6bfafa'
+      g.lineWidth = 2.8 * factor
+      g.stroke()
+      g.setLineDash([])
+    }
+    if (expanded) for (const u of s.war.guards) dot(u.position, 4, '#ff553a')
+    for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
+    flag(r.home, '#36c1ae')
+    label(r.home, coast.local, '#fff1c8', -52)
+    for (const w of s.workers)
+      dot(w.position, group.includes(w.id) ? 5 : 3.4, group.includes(w.id) ? '#ffffd9' : '#60ded1')
+    const destination = s.path.at(-1)
+    if (destination) {
+      g.beginPath()
+      for (const p of [s.position, ...s.path]) g.lineTo(px(p.x), py(p.z))
+      g.setLineDash([6, 4])
+      g.strokeStyle = '#ffdd70'
+      g.lineWidth = 2.8 * factor
+      g.stroke()
+      g.setLineDash([])
+    }
+    dot(s.position, 7, '#ffdd72')
+    g.beginPath()
+    for (const p of corners) g.lineTo(px(p.x), py(p.z))
+    g.closePath()
+    g.lineWidth = 2.5 * factor
+    g.strokeStyle = '#fff0c8'
+    g.stroke()
+    const ctx = canvas.getContext('2d')!
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
+    }
+    ctx.drawImage(mini, 0, 0)
+  }
+}

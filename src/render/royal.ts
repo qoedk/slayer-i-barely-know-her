@@ -1,0 +1,134 @@
+import * as T from 'three'
+import { makeQueen } from './queen'
+import { canvasTexture, dice, shadow } from './craft'
+import { settings as cfg, type Age, type Point } from '../data/harbour'
+
+function medallion() {
+  const map = canvasTexture(512, (ctx) => {
+    ctx.translate(256, 256)
+    ctx.strokeStyle = '#ffdc78'
+    ctx.shadowColor = '#ffc94c'
+    ctx.shadowBlur = 15
+    const circle = (r: number, w: number) => {
+      ctx.beginPath()
+      ctx.arc(0, 0, r, 0, Math.PI * 2)
+      ctx.lineWidth = w
+      ctx.stroke()
+    }
+    circle(217, 5)
+    circle(202, 2)
+    for (let i = 0; i < 16; i++) {
+      ctx.save()
+      ctx.translate(0, -217)
+      ctx.scale(i % 4 === 0 ? 1 : 0.56, i % 4 === 0 ? 1 : 0.56)
+      ctx.fillStyle = '#ffebae'
+      ctx.beginPath()
+      ctx.moveTo(-12, 0)
+      ctx.lineTo(0, -25)
+      ctx.lineTo(12, 0)
+      ctx.lineTo(0, 25)
+      ctx.closePath()
+      ctx.fill()
+      ctx.restore()
+      ctx.rotate(Math.PI / 8)
+    }
+  })
+  const m = new T.Mesh(
+    new T.PlaneGeometry(2.42, 2.42),
+    new T.MeshBasicMaterial({ map, transparent: true, opacity: 0.94, depthWrite: false, toneMapped: false }),
+  )
+  m.position.y = 0.024
+  m.rotation.x = -Math.PI * 0.5
+  return m
+}
+
+export function royal() {
+  const group = new T.Group(),
+    turn = new T.Group()
+  const ring = medallion(),
+    marker = medallion()
+  const shade = shadow(2.18, 2.18, 1)
+  shade.position.y = 0.015
+  marker.visible = false
+  const models = new Map<Age, ReturnType<typeof makeQueen>>()
+  const r = dice(89)
+  const motes = new Float32Array(84 * 3)
+  const star = canvasTexture(64, (ctx) => {
+    ctx.translate(32, 32)
+    ctx.fillStyle = '#fff5cf'
+    ctx.shadowBlur = 9
+    ctx.shadowColor = '#ffbf39'
+    ctx.beginPath()
+    ctx.moveTo(-30, 0)
+    for (let i = 0; i < 4; i++) {
+      ctx.quadraticCurveTo(0, 0, 0, -30)
+      ctx.rotate(Math.PI * 0.5)
+    }
+    ctx.fill()
+  })
+  const sparks = new T.Points(
+    new T.BufferGeometry(),
+    new T.PointsMaterial({
+      color: 0xffe6a3,
+      map: star,
+      transparent: true,
+      size: 11,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  )
+  sparks.geometry.setAttribute('position', new T.BufferAttribute(motes, 3))
+  sparks.frustumCulled = false
+  const orbit = Array.from(
+    { length: motes.length / 3 },
+    () => [r(0, 6.28), r(0.65, 1.26), r(-0.6, 0.6)] as const,
+  )
+  let active: ReturnType<typeof makeQueen>,
+    age = cfg.initialAge
+  group.add(turn, ring, shade, sparks)
+  function outfit(a: Age) {
+    if (active) turn.remove(active.root)
+    age = a
+    active = models.get(a) ?? makeQueen(a)
+    models.set(a, active)
+    turn.add(active.root)
+    shade.scale.setScalar(age === 3 ? 1.38 : 1)
+    ring.scale.setScalar(age === 3 ? 1.29 : 1)
+  }
+  outfit(age)
+  function draw(
+    pos: Point,
+    t: number,
+    walk: number,
+    pulse: number,
+    yaw: number,
+    showcase: number,
+    selected: boolean,
+    target?: Point,
+  ) {
+    if (target) {
+      marker.position.set(target.x, cfg.height + 0.035, target.z)
+      marker.scale.setScalar(0.28 + 0.035 * Math.sin(t * 7))
+    }
+    marker.visible = selected && !!target && !showcase
+    ring.visible = selected && !showcase
+    if (showcase) group.position.set(0, 0, 0)
+    else group.position.set(pos.x, cfg.height, pos.z)
+    turn.rotation.y = showcase ? yaw : yaw - cfg.camera.angle
+    ring.material.opacity = 0.84 + 0.11 * Math.cos(t * 2.7)
+    active.animate(t, walk, Math.sin(pulse * Math.PI), pulse)
+    sparks.visible = pulse < 1 || age === 3
+    if (!sparks.visible) return
+    sparks.material.opacity = pulse >= 1 ? 0.76 : Math.sin(pulse * Math.PI)
+    orbit.forEach(([theta, d, v], i) => {
+      const a = theta + t * 1.6
+      const radius = d * (age === 3 ? 1.49 : 1)
+      motes[i * 3] = radius * Math.sin(a)
+      motes[i * 3 + 1] = pulse >= 1 ? (3 + v * 5 + t * 0.44) % 3.4 : pulse * 3.1 + v
+      motes[i * 3 + 2] = radius * Math.cos(a)
+    })
+    sparks.geometry.setDrawRange(0, pulse >= 1 ? 22 : orbit.length)
+    sparks.geometry.getAttribute('position').needsUpdate = true
+  }
+  return { group, marker, draw, outfit }
+}

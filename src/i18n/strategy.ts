@@ -1,0 +1,119 @@
+import { economy, plans, resources, type Plan, type Resource } from '../data/settlement'
+import type { Worker } from '../sim/settlement'
+import { town } from './town'
+
+export const ui = {
+  grain: 'Grain',
+  timber: 'Timber',
+  ore: 'Ore',
+  population: 'Villagers',
+  stores: 'Village stores',
+  idle: 'Idle',
+  all: 'Select all',
+  stop: 'Stop',
+  workers: 'Villagers',
+  build: 'Build',
+  commands: 'Village orders',
+  hall: 'Great Hall',
+  barracks: 'Barracks',
+  house: 'House',
+  farm: 'Farm',
+  store: 'Storehouse',
+  train: 'Train villager',
+  training: 'Training',
+  trained: 'A new villager has joined the crew.',
+  choose: 'Select a villager or drag a box around a group.',
+  ready: 'Ready for orders',
+  gathering: 'Gathering',
+  delivering: 'Delivering',
+  walk: 'Moving',
+  home: 'Harbour duty',
+  jobs: 'Right-click a resource or choose a job below.',
+  cancelled: 'Site cleared. Materials returned.',
+  cancel: 'Cancel build',
+  resume: 'Send builders',
+  building: 'Building',
+  queued: 'Queued',
+  next: 'Up next',
+  waypoint: 'Move',
+  mixed: 'Different orders',
+  queueTip: 'Shift-click to add a job. Stop clears all orders.',
+  paused: 'Needs builders',
+  back: 'Back',
+  close: 'Clear selection',
+  move: 'Move here',
+  placing: 'Click to place  ·  Esc to cancel',
+  select: 'Select',
+  error: {
+    outside: 'Build in the eastern meadow.',
+    blocked: 'Leave room for the trees, fields and other buildings.',
+    occupied: 'Move your units off this site first.',
+    full: 'Build a house for more villagers.',
+    limit: 'Ravenfjord has reached its limit of ' + economy.limit + ' villagers.',
+    grain: 'Gather more grain to train a villager.',
+  },
+  gatheringAt: { grain: 'Barley field', timber: 'Spruce grove', ore: 'Ore seam' },
+  action: { grain: 'Harvest grain', timber: 'Gather timber', ore: 'Mine ore' },
+  benefit: {
+    barracks: 'Train troops',
+    house: 'Room for ' + economy.beds + ' more villagers',
+    farm: 'Double grain per trip',
+    store: 'Deliver supplies here',
+  },
+  comments: {
+    barracks: 'Click the Barracks to train troops.',
+    house: 'Room for three. Four if the hats sleep outside.',
+    farm: 'The grain is thriving. So, frankly, am I.',
+    store: 'Shorter walks, darling. These shoes are ceremonial.',
+  },
+  recruits: ['Sigrid', 'Bjørn', 'Inga', 'Finn', 'Solveig', 'Otto', 'Astrid', 'Leif'],
+  personal: [
+    'Clocked in. Emotionally, we’ll see.',
+    'The boots are giving manual labour.',
+    'Booked, busy and barely paid.',
+  ],
+  prompt: 'Pick idle villagers',
+  multi: 'Villagers selected',
+  empty: 'No idle villagers',
+  queue: 'In training',
+  spot: 'Centre on villager',
+  host: 'Yrsa adds ' + economy.extraGrain + ' Grain to nearby harvests.',
+  maximum: 'Housing full',
+  chooseSite: 'Choose a building',
+  click: 'Click to select',
+  more: 'Still needed',
+  finished: 'complete',
+  haul: 'Carrying',
+  selectIdle: 'Select idle villagers',
+  assign: 'Assign workers',
+  tasks: 'Work orders',
+  crew: 'Harbour crew',
+  shift: 'Shift-click to add or remove a villager.',
+  steer: 'Drag to select  ·  Right-click to give orders',
+  pick: 'Choose a job or right-click a resource',
+  help: 'Right-drag to pan  ·  M for the full map',
+}
+export function cost(kind: Plan) {
+  return resources
+    .filter((k) => plans[kind].cost[k])
+    .map((k) => plans[kind].cost[k] + ' ' + ui[k])
+    .join(' + ')
+}
+export const nameOf = (w: Worker) =>
+  w.resident ? town[w.resident][0].split(' •')[0]! : ui.recruits[w.id - economy.workers.length]!
+export function task(w: Worker) {
+  if (w.cargo) return ui.haul + ' ' + w.cargo.amount + ' ' + ui[w.cargo.kind]
+  switch (w.job.type) {
+    case 'home':
+      return ui.home
+    case 'idle':
+      return ui.ready
+    case 'walk':
+      return ui.walk
+    case 'build':
+      return ui.building
+    case 'gather':
+      return ui.gathering + ' ' + ui[w.job.resource]
+  }
+}
+export const deficit = (k: Resource, n: number) => ui.more + '  ·  ' + n + ' ' + ui[k]

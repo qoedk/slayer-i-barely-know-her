@@ -1,0 +1,375 @@
+import { scrollMode, setScrollMode } from './cameraInput'
+import { battle, defences } from './data/battle'
+import { warText as war } from './i18n/battle'
+import { complete } from './sim/settlement'
+import { rivalView, lowView } from './game'
+import { coast } from './i18n/coast'
+import { ui } from './i18n/strategy'
+import { regional, away } from './game'
+import { Orders, Supply, Markers } from './orders'
+import { render } from 'preact'
+import { signal } from '@preact/signals'
+import { en } from './i18n/en'
+import { settings, ages } from './data/harbour'
+import { tooltip, age, guide, inspect, hidden, ready, failed, zoom, speech, play } from './game'
+import { Crest, Icon, type SymbolName } from './icons'
+import { audible, toggleSound } from './sound'
+import '@fontsource/jost/latin-500.css'
+import './style.css'
+
+let game: ReturnType<typeof play>
+const full = signal(false)
+document.onfullscreenchange = () => {
+  full.value = !!document.fullscreenElement
+}
+function Tool({
+  id,
+  title,
+  action,
+  disabled = false,
+}: {
+  id: SymbolName
+  title: string
+  action: () => void
+  disabled?: boolean
+}) {
+  return (
+    <button class="tool" aria-label={title} title={title} disabled={disabled} onClick={action}>
+      <Icon id={id} />
+    </button>
+  )
+}
+function Help() {
+  return (
+    <dialog
+      ref={(el) => {
+        if (el && !el.open) el.showModal()
+      }}
+      onClose={() => (guide.value = false)}
+      aria-label={en.guide}
+    >
+      <Tool id="close" title={en.close} action={() => (guide.value = false)} />
+      <Crest id={2} />
+      <h1>{en.guide}</h1>
+      <div class="scroll-choice" role="group" aria-label={en.scroll}>
+        <span>{en.scroll}</span>
+        {(['pan', 'zoom'] as const).map((mode) => (
+          <button aria-pressed={scrollMode.value === mode} onClick={() => setScrollMode(mode)}>
+            {en[mode]}
+          </button>
+        ))}
+      </div>
+      <dl>
+        {en.controls.map(([k, a]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{a}</dd>
+          </div>
+        ))}
+      </dl>
+    </dialog>
+  )
+}
+function MapView() {
+  const big = regional.value,
+    d = game.desk
+  if (big) void d.revision.value
+  const score = d.state.forts.filter((f) => f.banner).length
+  const surveyed = big
+    ? Math.round((100 * d.state.chart.reduce((n, k) => n + Number(k > 0), 0)) / d.state.chart.length)
+    : 0
+  return (
+    <div class={big ? 'atlas' : 'minimap'}>
+      <section>
+        {big && (
+          <>
+            <header>
+              <div>
+                <h1>{coast.title}</h1>
+                <small>
+                  {surveyed}% {coast.charted} · {score} / {d.state.forts.length} {coast.posts}
+                </small>
+              </div>
+              <button class="back" onClick={() => game.home()}>
+                {coast.home}
+              </button>
+              <Tool id="close" title={en.close} action={game.map} />
+            </header>
+          </>
+        )}
+        {!big && (
+          <button
+            class={'rival-toggle' + (rivalView.value ? ' home' : '')}
+            title={rivalView.value ? war.back : war.view}
+            onClick={game.visit}
+          >
+            <Crest id={2} />
+            {rivalView.value ? war.home : war.town}
+            <kbd>R</kbd>
+          </button>
+        )}
+        <canvas
+          id="chart"
+          aria-label={big ? coast.title : coast.small}
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={(e) => {
+            if (e.button === 0 || e.button === 2)
+              game.navigate(
+                e.currentTarget,
+                e.clientX,
+                e.clientY,
+                e.button === 2 || e.ctrlKey || e.shiftKey,
+                e.shiftKey,
+              )
+          }}
+        />
+        {big && (
+          <footer>
+            <div>
+              <strong>
+                {d.soldiers.value.length
+                  ? d.soldiers.value.length + ' ' + war.troops
+                  : d.escort.value
+                    ? coast.march
+                    : d.ids.value.length
+                      ? d.ids.value.length + ' ' + ui.workers
+                      : d.queenSelected.value
+                        ? coast.solo
+                        : en.noSelection}
+              </strong>
+              <div>{d.hasUnits.value ? coast.guide : coast.look}</div>
+              <div>{d.soldiers.value.length ? war.hint : coast.hint}</div>
+            </div>
+            {d.soldiers.value.length && d.state.war.town.hall ? (
+              <button
+                class="back"
+                onClick={(e) => {
+                  game.map()
+                  d.command('assault', undefined, e.shiftKey)
+                }}
+              >
+                {war.attack}
+              </button>
+            ) : (
+              <button class="back" aria-pressed={d.escort.value} onClick={d.party}>
+                {d.escort.value ? coast.disband : coast.party}
+              </button>
+            )}
+          </footer>
+        )}
+        {big && speech.value && <div class="map-note">{speech.value}</div>}
+      </section>
+    </div>
+  )
+}
+function Report() {
+  const d = game.desk
+  void d.revision.value
+  const w = d.state.war,
+    t = w.town,
+    site = t.sites.at(-1)
+  const training = defences[w.reinforcements % defences.length]!
+  const activity = w.hildaReturn
+    ? war.fallen + ' · ' + Math.ceil(w.hildaReturn / settings.tick) + 's'
+    : w.guards.some((u) => u.target) || w.hilda.target
+      ? war.fighting
+      : site && !complete(site)
+        ? war.building + ' · ' + ui[site.kind]
+        : t.training
+          ? ui.training + ' · ' + war[training]
+          : war.peaceful
+  return (
+    <div class="war-report">
+      {t.hall ? (
+        <>
+          <strong>
+            {ui.hall} · {t.hall}/{battle.hallHP}
+          </strong>
+          <div>
+            {w.guards.length} {w.guards.length === 1 ? war.defender : war.defenders} · {activity}
+          </div>
+        </>
+      ) : (
+        <strong>{war.secured}</strong>
+      )}
+    </div>
+  )
+}
+function QueenStatus() {
+  void game.desk.revision.value
+  const rest = game.desk.state.war.yrsaReturn
+  return <small>{rest ? war.recover + ' · ' + Math.ceil(rest / settings.tick) + 's' : en.personality}</small>
+}
+function Sovereign() {
+  void game.desk.revision.value
+  return <small>{game.desk.state.war.town.hall ? war.name : en.queen}</small>
+}
+function Hud() {
+  const current = age.value
+  const studio = inspect.value
+  const high = !lowView.value
+  const hover = tooltip.value
+  return (
+    <div id="hud" class={studio ? 'studio' : ''}>
+      {!hidden.value && (
+        <>
+          {!studio && (
+            <>
+              <Markers desk={game.desk} />
+              <Supply desk={game.desk} />
+              {rivalView.value && <Report />}
+            </>
+          )}
+          <div class="top-left">
+            {studio ? (
+              <button class="back" onClick={() => game.portrait(false)}>
+                <Icon id="back" />
+                {en.return}
+              </button>
+            ) : (
+              <>
+                <div class={rivalView.value ? 'standard frost' : 'standard'}>
+                  <i>
+                    <Crest id={4} />
+                  </i>
+                </div>
+                <div class="location">
+                  <h1>{rivalView.value ? war.town : away.value ? coast.title : en.location}</h1>
+                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                </div>
+              </>
+            )}
+          </div>
+          <div class="tools">
+            <Tool
+              id={audible.value ? 'sound' : 'mute'}
+              title={audible.value ? en.mute : en.sound}
+              action={toggleSound}
+            />
+            <Tool id="guide" title={en.guide} action={() => (guide.value = true)} />
+            {document.fullscreenEnabled && (
+              <Tool
+                id="full"
+                title={full.value ? en.exitFull : en.full}
+                action={() =>
+                  document.fullscreenElement
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen()
+                }
+              />
+            )}
+          </div>
+          {(studio || game.desk.queenSelected.value) && (
+            <button
+              class="profile"
+              title={studio ? en.return : en.inspect}
+              aria-label={studio ? en.return : en.inspect}
+              onClick={() => game.portrait()}
+            >
+              <span class="medal">
+                <span class={'portrait p' + current} />
+                <span class="loupe">
+                  <Icon id={studio ? 'back' : 'inspect'} />
+                </span>
+              </span>
+              <span class="name">
+                {en.queen}
+                <QueenStatus />
+              </span>
+            </button>
+          )}
+          {studio ? (
+            <nav class="ages" aria-label={en.agesLabel}>
+              {ages.map((i) => (
+                <button
+                  key={i}
+                  title={en.numbers[i] + ' · ' + en.outfits[i]}
+                  aria-pressed={i === current}
+                  onClick={() => game.outfit(i)}
+                >
+                  <Crest id={i} />
+                  <span>{en.ages[i]}</span>
+                </button>
+              ))}
+            </nav>
+          ) : (
+            <Orders desk={game.desk} />
+          )}
+          {studio ? (
+            <div class="rotate">
+              <Icon id="turn" />
+              {en.turn}
+            </div>
+          ) : (
+            <div class="camera">
+              <Tool id="map" title={coast.map} action={() => game.map()} />
+              <Tool
+                id={high ? 'harbour' : 'map'}
+                title={high ? en.closeUp : en.strategy}
+                action={game.overview}
+              />
+              <Tool id="centre" title={en.centre} action={() => game.centre()} />
+              <div>
+                <Tool
+                  id="zoomOut"
+                  title={en.zoomOut}
+                  disabled={zoom.value >= settings.camera.wide}
+                  action={() => game.lens(2)}
+                />
+                <Tool
+                  id="zoomIn"
+                  title={en.zoomIn}
+                  disabled={zoom.value <= settings.camera.close}
+                  action={() => game.lens(-2)}
+                />
+              </div>
+            </div>
+          )}
+          {!studio && <MapView />}
+          {hover && !studio && (
+            <div
+              class="hover"
+              style={{
+                left: Math.max(120, Math.min(innerWidth - 120, hover.x)) + 'px',
+                top: Math.max(48, hover.y) + 'px',
+              }}
+            >
+              {hover.name}
+            </div>
+          )}
+          {speech.value && (
+            <div class="speech" role="status">
+              {speech.value}
+            </div>
+          )}
+        </>
+      )}
+      {guide.value && <Help />}
+    </div>
+  )
+}
+function App() {
+  return (
+    <>
+      <canvas id="harbour" aria-label={en.view} />
+      {ready.value ? (
+        <Hud />
+      ) : (
+        <div class="loading">
+          <Crest id={4} />
+          {failed.value ? en.error : en.loading}
+        </div>
+      )}
+    </>
+  )
+}
+render(<App />, document.querySelector('#app')!)
+document.title = en.title
+requestAnimationFrame(() => {
+  try {
+    game = play(document.querySelector('canvas')!)
+  } catch (err) {
+    failed.value = true
+    console.error(err)
+  }
+})

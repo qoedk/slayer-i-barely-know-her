@@ -1,0 +1,105 @@
+import { harbourLife } from './life'
+import type { State } from '../sim/harbour'
+import * as T from 'three'
+import { building } from './buildings'
+import { longship, rowboat } from './ships'
+import { forest, land, meadow } from './land'
+import { ducks } from './birds'
+import { wharf } from './wharf'
+import { gradient, shadow, dice } from './craft'
+import { settings as cfg } from '../data/harbour'
+
+export function village() {
+  const world = new T.Group()
+  world.rotation.y = cfg.camera.angle
+  world.add(land(), forest(), meadow(), wharf())
+  const smokePoints: T.Vector3[] = []
+  function house(
+    kind: Parameters<typeof building>[0],
+    seed: number,
+    x: number,
+    z: number,
+    yaw: number,
+    scale = 1,
+  ) {
+    const h = building(kind, seed)
+    h.position.set(x, 0.746, z)
+    h.rotation.y = yaw
+    h.scale.setScalar(scale)
+    h.updateMatrix()
+    for (const p of h.userData.smoke as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
+    const s = shadow(7 * scale, 6.6 * scale, 0.88)
+    s.position.set(x, 0.812, z)
+    world.add(h, s)
+  }
+  house('hall', 2, 3.54, -5.51, -0.08)
+  house('house', 1, -3.65, -5.08, 0.2, 1.03)
+  house('boathouse', 3, -8.97, -4.63, 0.08)
+  house('tower', 5, -11.68, -2.16, 0.22)
+  house('house', 2, 9.43, -4.8, -0.25, 1.13)
+  house('tower', 3, 9.44, -8.36, -0.28)
+  house('house', 2, -6.3, -8.26, -0.35)
+  house('house', 3, -1.27, -9.48, 0.46)
+  const ship = longship()
+  ship.position.set(-4.55, 0, 4.52)
+  ship.rotation.y = 1.28
+  const sail = ship.getObjectByName('royal-ensign') as T.Mesh
+  const boat = rowboat()
+  boat.position.set(4.15, 0, 3.15)
+  boat.rotation.y = 1.28
+  const skiff = boat.clone()
+  skiff.position.set(-10, 0, 3.1)
+  skiff.rotation.y = 1.69
+  const { family, swim } = ducks()
+  world.add(ship, boat, skiff, family)
+  const life = harbourLife(world, boat, family)
+  // The sail can hide the entire western pier. Fade its canvas when Yrsa
+  // passes behind it. The hull stays opaque and the mast remains in place.
+  const canvas = sail.material as T.MeshStandardMaterial
+  canvas.transparent = true
+  canvas.forceSinglePass = true
+
+  const texture = gradient(),
+    r = dice(971)
+  const puffs = smokePoints.flatMap((origin) =>
+    Array.from({ length: 8 }, (_, i) => {
+      const m = new T.Sprite(
+        new T.SpriteMaterial({
+          map: texture,
+          color: 0xfff6de,
+          transparent: true,
+          opacity: 0.27,
+          depthWrite: false,
+        }),
+      )
+      world.add(m)
+      return { origin, m, phase: i / 8 + r(-0.027, 0.027) }
+    }),
+  )
+  function animate(t: number, queenX: number, queenZ: number, state: State, selected: number[]) {
+    swim(t)
+    const projectedX = Math.cos(world.rotation.y) * queenX + Math.sin(world.rotation.y) * queenZ
+    const projectedY = -Math.sin(world.rotation.y) * queenX + Math.cos(world.rotation.y) * queenZ
+    const edge = Math.max(Math.abs(projectedX + 6.05) - 2.89, projectedY - 1.6)
+    canvas.opacity = T.MathUtils.smoothstep(edge, -0.08, 0.94) * 0.89 + 0.11
+    canvas.depthWrite = canvas.opacity > 0.95
+
+    sail.morphTargetInfluences![0] = 0.5 + 0.5 * Math.sin(t * 1.7)
+    for (const { origin, m, phase } of puffs) {
+      const u = (t * 0.21 + phase) % 1
+      m.position.copy(origin)
+      m.position.x += u * u * 1.98 + 0.13 * Math.sin(u * 11 + t)
+      m.position.y += u * 2.7
+      m.position.z += u * 0.46
+      m.scale.setScalar(0.54 + u * 1.8)
+      m.material.opacity = 0.32 * (1 - u)
+    }
+    for (const [i, h] of [ship, boat, skiff].entries()) {
+      h.position.y = 0.044 * Math.sin(t * 1.66 + i * 4)
+      h.rotation.z = 0.017 * Math.cos(t * 1.31 + i)
+      h.rotation.x = 0.021 * Math.sin(t * 1.12 + i * 2)
+    }
+    life.animate(t, queenX, queenZ, state, selected)
+  }
+  return { world, animate, life }
+}

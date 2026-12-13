@@ -1,0 +1,198 @@
+import * as T from 'three'
+import { battle as b, district, towers } from '../data/battle'
+import { settings as cfg, type Point } from '../data/harbour'
+import type { State } from '../sim/harbour'
+import { complete } from '../sim/settlement'
+import { building } from './buildings'
+import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
+import { marketStand, timberPile } from './market'
+import { makeQueen } from './queen'
+import { makeVillager } from './villagers'
+import { crowd } from './folk/batching'
+import { roundel } from './barracks'
+
+const ground = 0.776,
+  gold = 0xf2bc62,
+  wood = 0x5c3022,
+  red = b.colours.rival
+const { sin, cos, PI } = Math
+
+// Each sculpt owns its vertex colours. Dye only the slate shingles and teal
+// silks, and frost Hilda's copper braids without changing the woven texture.
+function dye(model: T.Group, hair = false) {
+  model.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return
+    const a = o.geometry.getAttribute('color')
+    if (!a) return
+    for (let i = 0; i < a.count; i++) {
+      const r = a.getX(i),
+        g = a.getY(i),
+        blue = a.getZ(i)
+      if (blue > r * 1.27 && g > r * 1.12) a.setXYZ(i, blue * 0.98, r * 0.55, g * 0.62)
+      else if (hair && r > g * 4 && g > blue * 2.9 && r < 0.6) a.setXYZ(i, 0.44 + r, 0.45 + r, 0.53 + r)
+    }
+  })
+}
+function iceQueen() {
+  const q = makeQueen(2, 'Hilda'),
+    plumes = new Batch()
+  dye(q.root, true)
+  for (let i = -6; i <= 6; i++) {
+    const a = i * 0.225,
+      tip: V = [sin(a) * 1.12, 1.81 + cos(a) * (i % 2 ? 0.92 : 1.12), -0.48]
+    plumes.rod([sin(a) * 0.35, 1.69, -0.21], tip, 0.14, i % 2 ? 0x9cb6cf : 0xe9f9ff, 0.01, 5)
+    plumes.rock(tip, [0.044, 0.076, 0.044], gold)
+  }
+  q.root.add(plumes.mesh())
+  return q
+}
+export function frostholm(world: T.Group) {
+  const root = new T.Group()
+  world.add(root)
+  const trim = new Batch(),
+    cloth = new Batch(),
+    rand = dice(929)
+  function place(o: T.Object3D, p: Point, w: number, d = w) {
+    o.position.set(p.x, ground, p.z)
+    const shade = shadow(w, d, 0.89)
+    shade.position.set(p.x, ground + 0.046, p.z)
+    root.add(o, shade)
+  }
+  const hall = building('hall', 72)
+  dye(hall)
+  place(hall, b.keep, 9, 7)
+  const smoke = gradient()
+  const steam = (hall.userData.smoke as T.Vector3[]).flatMap((p) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const puff = new T.Sprite(
+        new T.SpriteMaterial({ map: smoke, color: 0xffe6cc, transparent: true, depthWrite: false }),
+      )
+      hall.add(puff)
+      return { puff, p, i }
+    }),
+  )
+  for (const p of district) {
+    const o = p.kind === 'house' ? building('house', p.x) : marketStand(p.kind)
+    o.rotation.y = p.kind === 'house' ? -0.13 : p.x < b.keep.x ? 0.48 : -0.48
+    place(o, p, 4.9)
+  }
+  for (const p of towers) {
+    const tower = building('tower', p.z + 79)
+    dye(tower)
+    place(tower, p, 4.65)
+  }
+  place(timberPile(), { x: 46, z: -46 }, 3.8, 2.1)
+  for (const side of [-1, 1]) {
+    for (const [x, z, height] of [
+      [57 + side * 3.65, -41, 4.84],
+      [57 + side * 5.2, -31, 3.54],
+    ] as const) {
+      trim.rod([x, -0.1, z], [x, height, z], 0.119, wood, 0.076)
+      trim.rock([x, height + 0.11, z], [0.16, 0.33, 0.16], gold)
+      trim.rod([x - 0.76, height - 0.22, z], [x + 0.76, height - 0.22, z], 0.058, gold)
+      for (let j = -5; j <= 5; j++) {
+        const d = 2.06 - 0.078 * Math.abs(j)
+        const g = Math.abs(j) === 5 ? trim : cloth
+        g.box(
+          [x + 0.124 * j, height - 0.24 - d * 0.5, z + 0.05 * cos(j * 1.3)],
+          [0.134, d, 0.079],
+          g === trim ? gold : 0xffffff,
+        )
+      }
+      roundel(trim, x, height - 1.11, z + 0.114, 0.387, 0x552639)
+      for (const h of [0.3, 0.4, 1.49, height - 0.38]) trim.rod([x, h, z], [x, h + 0.07, z], 0.132, gold)
+      const light = glow(x, ground + 1.23, z + 0.18, 1.19)
+      trim.box([x, 1.18, z + 0.19], [0.26, 0.39, 0.27], 0xffce68)
+      trim.rod([x, 1.36, z + 0.19], [x, 1.56, z + 0.19], 0.25, wood, 0.06, 4)
+      root.add(light)
+    }
+    // A scalloped garland over each market lane.
+    const string = (u: number): V => [
+      57 + side * (3.65 + u * 5.73),
+      4.48 - 1.5 * u - 1.14 * sin(PI * u),
+      -41 - u * 1.38,
+    ]
+    const end = string(1)
+    trim.rod([end[0], 0, end[2]], end, 0.091, wood)
+    trim.rope([string(0), string(0.35), string(0.67), end], 0.023, wood)
+    for (let i = 1; i < 13; i++) {
+      const [x, y, z] = string(i / 13)
+      trim.rod([x, y - 0.45, z], [x, y, z], 0.008, [gold, red, 0xffefc6][i % 3]!, 0.192, 4)
+    }
+    for (let j = 0; j <= 12; j++) {
+      const x = 57 + side * (5.72 + j * 0.47),
+        z = -31 - j * 0.1
+      if (j >= 4 && j <= 9) continue
+      trim.rod([x, -0.1, z], [x, 1.1, z], 0.233, 0x75442d, 0.204, 7)
+      trim.rod([x, 1.1, z], [x, 1.42, z], 0.202, 0xb57c49, 0.016, 7)
+      trim.box([x, 0.69, z + 0.19], [0.54, 0.135, 0.108], wood, [0, side * 0.206, 0])
+    }
+    for (let i = 0; i < 165; i++) {
+      const x = 57 + side * rand(5.58, 12.95),
+        z = rand(-31, -28.3)
+      const y = rand(0.07, 0.31)
+      trim.rock([x, 0.005, z], [0.11, y, 0.102], tint(0x809533, rand(0.65, 1.33)))
+      if (i % 4 === 0) trim.rock([x, y * 0.84, z], [0.083, 0.07, 0.092], i % 8 ? 0xffde9d : 0xc386ab)
+    }
+  }
+  const dyeFlags = new T.MeshStandardMaterial({ vertexColors: true }),
+    flags = cloth.mesh(dyeFlags),
+    decor = trim.mesh()
+  flags.position.y = decor.position.y = ground
+  root.add(flags, decor)
+  const queen = iceQueen()
+  queen.root.position.set(b.throne.x, 0.807, b.throne.z)
+  const halo = shadow(2.85, 2.14, 0.91)
+  halo.position.set(b.throne.x, 0.847, b.throne.z)
+  root.add(queen.root, halo)
+  const staff = (['porter', 'baker', 'weaver', 'carpenter'] as const).map((role, i) => {
+    const rig = makeVillager(role, 181 + i, true),
+      shade = shadow(1.38, 1.23, 0.84)
+    shade.position.y = 0.045
+    rig.root.add(shade)
+    root.add(rig.root)
+    return rig
+  })
+  const batch = crowd(
+    root,
+    staff.map((v) => v.root),
+  )
+  return (s: State, t: number) => {
+    const { town, hilda, lastHit } = s.war
+    const won = !town.hall
+    dyeFlags.color.setHex(won ? b.colours.home : red)
+    hall.rotation.z = sin(t * 58) * 0.011 * Math.max(0, 1 - (s.tick - lastHit) / (cfg.tick * b.hitFlash))
+    for (const { puff, p, i } of steam) {
+      const f = (t * 0.3 + i / 7) % 1
+      puff.position.copy(p).add(new T.Vector3(f * f * 1.9, 2.92 * f, sin(5 * f) * 0.11))
+      puff.scale.setScalar(0.78 + f * 1.79)
+      puff.material.opacity = 0.29 * sin(PI * f)
+    }
+    halo.visible = queen.root.visible = hilda.hp > 0
+    const focus = hilda.target
+    queen.root.rotation.y = focus
+      ? Math.atan2(focus.x - b.throne.x, focus.z - b.throne.z)
+      : 0.46 + 0.18 * sin(t * 0.71)
+    const cast = (s.tick - hilda.attack) / cfg.tick
+    queen.animate(t, 0, cast < 0.73 ? sin((cast / 0.73) * PI) : 0.12 + 0.11 * sin(t * 1.68))
+    staff.forEach((rig, i) => {
+      const hand = town.hands[i],
+        worker = hand ?? town.builder
+      const { position: p, path } = worker
+      const site = town.sites.at(-1),
+        q = path[0]
+      rig.root.position.set(p.x, 0.81, p.z)
+      rig.root.rotation.y =
+        q && !won ? Math.atan2(q.x - p.x, q.z - p.z) : hand || (site && !complete(site)) ? PI : 0.47
+      const working = hand || (site && !complete(site))
+      rig.animate(
+        t,
+        won ? 'idle' : hand?.cargo ? 'carry' : q ? 'walk' : working ? 'work' : 'idle',
+        0,
+        hand?.cargo,
+        !hand,
+      )
+    })
+    batch()
+  }
+}

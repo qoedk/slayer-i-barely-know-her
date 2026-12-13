@@ -1,0 +1,276 @@
+import { test, expect } from '@playwright/test'
+import type { play } from '../src/game'
+import { town } from '../src/i18n/town'
+import { ui } from '../src/i18n/strategy'
+import { coast } from '../src/i18n/coast'
+import { en } from '../src/i18n/en'
+declare global {
+  interface Window {
+    __game: ReturnType<typeof play>
+  }
+}
+
+test('Ravenfjord and the royal wardrobe', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
+  const stats = () => page.evaluate(() => window.__game.stats())
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  expect((await stats()).triangles).toBeGreaterThan(10000)
+  expect((await stats()).pitch).toBeGreaterThan(0.9)
+  const greet = async (name: keyof typeof town) => {
+    const p = await page.evaluate((key) => window.__game.locate(key), name)
+    if (!p) throw new Error('missing actor: ' + name)
+    await page.mouse.move(p.x, p.y)
+    await expect(page.locator('.hover')).toHaveText(town[name][0])
+    await page.mouse.click(p.x, p.y)
+  }
+  await greet('goose')
+  await expect(page.getByRole('status')).toContainText('Honk')
+  await greet('cat')
+  await expect(page.getByRole('status')).toContainText('Prrrr')
+  await greet('fish')
+  await expect(page.getByRole('status')).toContainText('Delivered today')
+  await page.keyboard.press('v')
+  await expect.poll(async () => (await stats()).pitch).toBeLessThan(0.62)
+  await btn(en.strategy).click()
+  await expect.poll(async () => (await stats()).zoom).toBeGreaterThan(21.3)
+  // Selection is separate from the wardrobe.
+  const hero = await page.evaluate(() => window.__game.project({ x: 0, z: 2.4 }, 1.26))
+  expect((await stats()).queenSelected).toBe(false)
+  await page.mouse.click(hero.x, hero.y)
+  await expect(btn(en.inspect)).toBeVisible()
+  expect((await stats()).inspect).toBe(false)
+  await page.mouse.dblclick(hero.x, hero.y)
+  await expect(btn(en.return)).toBeVisible()
+  const facing = (await stats()).turn
+  await page.mouse.move(640, 300)
+  await page.mouse.down()
+  await page.mouse.move(750, 300, { steps: 4 })
+  await page.mouse.up()
+  expect((await stats()).turn).toBeGreaterThan(facing)
+  for (const name of en.ages) {
+    await btn(name).click()
+    await expect(btn(name)).toHaveAttribute('aria-pressed', 'true')
+  }
+  await page.keyboard.press('Escape')
+  await expect(btn(en.inspect)).toBeVisible()
+  await page.keyboard.press('1')
+  await expect.poll(async () => (await stats()).age).toBe(0)
+  // Target the eastern and western piers at the initial camera, without moving the camera.
+  await page.waitForTimeout(1400)
+  const east = await page.evaluate(() => window.__game.project({ x: 6.8, z: 2.7 }))
+  await page.mouse.click(east.x, east.y, { button: 'right' })
+  await expect.poll(async () => (await stats()).x).toBeGreaterThan(6.5)
+  await expect.poll(async () => (await stats()).path).toBe(0)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(1000)
+  const west = await page.evaluate(() => window.__game.project({ x: -8, z: 2.4 }))
+  await page.mouse.click(west.x, west.y)
+  await page.mouse.click(west.x, west.y, { button: 'right' })
+  await page.waitForTimeout(300)
+  expect((await stats()).queenSelected).toBe(false)
+  expect((await stats()).path).toBe(0)
+  expect((await stats()).x).toBeGreaterThan(6.5)
+  const queen = await page.evaluate(() => window.__game.project({ x: 6.8, z: 2.7 }, 1.26))
+  await page.mouse.click(queen.x, queen.y)
+  await page.mouse.click(west.x, west.y, { button: 'right' })
+  await expect.poll(async () => (await stats()).x).toBeLessThan(-7.7)
+  await expect.poll(async () => (await stats()).path).toBe(0)
+  await btn(en.zoomIn).click()
+  await expect.poll(async () => (await stats()).zoom).toBeLessThan(20)
+  await btn(en.centre).click()
+  await btn(en.sound).click()
+  await btn(en.mute).click()
+  await btn(en.guide).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('h')
+  await expect(page.locator('.desk')).not.toBeVisible()
+  await page.keyboard.press('h')
+  await expect(btn(en.inspect)).toBeVisible()
+  await expect.poll(async () => (await stats()).supplies.fish).toBeGreaterThan(0)
+  // Wait for the bobber to settle before the second cast. Use a real pointer
+  // event so that the little handline stays playable at strategy scale.
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Home')
+  await page.waitForTimeout(1500)
+  await page.waitForFunction(() => {
+    const t = window.__game.stats().tick % 400
+    return t >= 290 && t < 330
+  })
+  await greet('float')
+  await expect.poll(async () => (await stats()).supplies.assisted).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test('select, assign, build and train from the Great Hall', async ({ page }) => {
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  const [a, b] = await page.evaluate(() => [window.__game.worker(4)!, window.__game.worker(5)!] as const)
+  await page.mouse.click(a.x, a.y)
+  expect((await stats()).selected).toEqual([4])
+  await page.keyboard.down('Shift')
+  await page.mouse.click(b.x, b.y)
+  await page.keyboard.up('Shift')
+  expect((await stats()).selected).toEqual([4, 5])
+  await page.keyboard.press('Escape')
+  await page.mouse.move(a.x - 20, a.y - 19)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 21, b.y + 20, { steps: 5 })
+  await page.mouse.up()
+  expect((await stats()).selected).toEqual([4, 5])
+  const p = await page.evaluate(() => window.__game.project({ x: 20, z: -11 }, 0.6))
+  await page.mouse.click(p.x, p.y, { button: 'right' })
+  await expect.poll(async () => (await stats()).jobs.slice(4)).toEqual(['gather', 'gather'])
+  await expect.poll(async () => (await stats()).stock.ore, { timeout: 35000 }).toBeGreaterThan(0)
+  await click(ui.build)
+  await click(ui.house)
+  await page.waitForTimeout(1600)
+  const plot = await page.evaluate(() => window.__game.project({ x: 19, z: -5 }))
+  await page.mouse.click(plot.x, plot.y)
+  await expect.poll(async () => (await stats()).sites[0]?.kind).toBe('house')
+  await expect.poll(async () => (await stats()).jobs.slice(4), { timeout: 32000 }).toEqual(['idle', 'idle'])
+  await click(ui.population)
+  await click(ui.train)
+  await expect.poll(async () => (await stats()).jobs.length, { timeout: 22000 }).toBe(7)
+  expect(errors).toEqual([])
+})
+
+test('form a party, scout, capture a post and return the camera home', async ({ page }) => {
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  const before = await stats()
+  await page.keyboard.press('m')
+  await page.getByRole('button', { name: coast.party }).click()
+  const bounds = (await page.locator('#chart').boundingBox())!
+  await page.mouse.click(bounds.x + (bounds.width * 72) / 228, bounds.y + (bounds.height * 96) / 128, {
+    button: 'right',
+  })
+  expect((await stats()).regional).toBe(false)
+  await expect.poll(async () => (await stats()).forts[0], { timeout: 70000 }).toBe(true)
+  expect((await stats()).explored).toBeGreaterThan(before.explored)
+  expect((await stats()).taken[0]).toBe(true)
+  await page.keyboard.press('Home')
+  await expect.poll(async () => (await stats()).camera[0]!).toBeLessThan(10)
+  expect(errors).toEqual([])
+})
+
+import { warText } from '../src/i18n/battle'
+test('build Barracks, train troops, inspect Hilda and send the army into battle', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  await page.keyboard.press('b')
+  await click(ui.barracks)
+  await page.waitForTimeout(1600)
+  const p = await page.evaluate(() => window.__game.project({ x: 19, z: -5 }))
+  await page.mouse.click(p.x, p.y)
+  await expect.poll(async () => (await stats()).sites[0]?.kind).toBe('barracks')
+  await expect.poll(async () => (await stats()).jobs.slice(4), { timeout: 32000 }).toEqual(['idle', 'idle'])
+  const site = await page.evaluate(() => window.__game.project({ x: 19, z: -5 }, 1.42))
+  await page.mouse.click(site.x, site.y)
+  await expect(page.getByRole('button', { name: warText.seer })).toHaveAttribute('aria-disabled', 'true')
+  await click(warText.guard)
+  await click(warText.guard)
+  await click(warText.undo)
+  await expect.poll(async () => (await stats()).army.length).toBe(1)
+  await page.keyboard.press('t')
+  expect((await stats()).soldiers).toHaveLength(1)
+  await page.keyboard.press('r')
+  await expect(page.locator('.location h1')).toHaveText(warText.town)
+  await expect(page.locator('.location small')).toHaveText(warText.name)
+  await click(warText.attack)
+  await expect.poll(async () => (await stats()).army[0]?.action).toBe('attack')
+  await page.waitForFunction(() => window.__game.desk.state.war.contact, null, { timeout: 42000 })
+  expect((await stats()).x).toBeCloseTo(0)
+  expect(errors).toEqual([])
+})
+
+test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after building', async ({ page }) => {
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  const start = await stats()
+  await expect(btn(en.inspect)).toHaveCount(0)
+  await btn(en.guide).click()
+  await btn(en.pan).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.mouse.move(640, 360)
+  await page.mouse.wheel(85, -44)
+  await expect.poll(async () => (await stats()).camera[0]!).toBeGreaterThan(start.camera[0]! + 2)
+  await expect.poll(async () => (await stats()).camera[2]!).toBeLessThan(start.camera[2]! - 1)
+  expect((await stats()).zoom).toBeCloseTo(start.zoom)
+  await page.waitForTimeout(400)
+  const project = () => page.evaluate(() => window.__game.project({ x: 15, z: -4 }))
+  const p = await project()
+  const wheel = async (ctrlKey: boolean, deltaY: number) =>
+    page
+      .locator('#harbour')
+      .dispatchEvent('wheel', { clientX: p.x, clientY: p.y, ctrlKey, deltaY, cancelable: true })
+  await wheel(true, -30)
+  await expect.poll(async () => (await stats()).zoom).toBeLessThan(17)
+  const after = await project()
+  expect(Math.hypot(after.x - p.x, after.y - p.y)).toBeLessThan(2)
+  expect((await stats()).pitch).toBeCloseTo(start.pitch, 3)
+  await page.evaluate(({ x, y }) => {
+    const canvas = document.querySelector('#harbour')!
+    for (const [type, scale] of [
+      ['gesturestart', 1],
+      ['gesturechange', 0.9],
+      ['gesturechange', 0.8],
+      ['gestureend', 0.8],
+    ] as const)
+      canvas.dispatchEvent(
+        Object.assign(new Event(type, { cancelable: true }), { clientX: x, clientY: y, scale }),
+      )
+  }, p)
+  await expect.poll(async () => (await stats()).zoom).toBeGreaterThan(19.8)
+  await page.keyboard.press('f')
+  expect((await stats()).queenSelected).toBe(false)
+  await page.keyboard.press('m')
+  await expect(page.locator('.atlas footer strong')).toHaveText(en.noSelection)
+  await page.locator('#chart').click({ button: 'right' })
+  expect((await stats()).path).toBe(0)
+  await page.keyboard.press('Home')
+  await page.keyboard.press('b')
+  await btn(ui.house).click()
+  await page.waitForTimeout(1600)
+  const plot = await page.evaluate(() => window.__game.project({ x: 19, z: -5 }))
+  const trees = await page.evaluate(() => window.__game.project({ x: 14, z: -9.5 }, 1.4))
+  await page.mouse.click(plot.x, plot.y)
+  await page.keyboard.down('Shift')
+  await page.mouse.click(trees.x, trees.y)
+  await page.keyboard.up('Shift')
+  await expect(page.locator('.upcoming')).toContainText(ui.timber)
+  expect((await stats()).jobs.slice(4)).toEqual(['build', 'build'])
+  await expect
+    .poll(async () => (await stats()).jobs.slice(4), { timeout: 25000 })
+    .toEqual(['gather', 'gather'])
+  await expect(page.locator('.upcoming')).toHaveCount(0)
+  await btn(ui.ore).click({ modifiers: ['Shift'] })
+  await expect(page.locator('.upcoming')).toContainText(ui.ore)
+  await btn(ui.stop).click()
+  await expect(page.locator('.upcoming')).toHaveCount(0)
+  expect((await stats()).queenSelected).toBe(false)
+  expect(errors).toEqual([])
+})

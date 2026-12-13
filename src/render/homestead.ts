@@ -1,0 +1,396 @@
+import { barracks } from './barracks'
+import { wildResources } from '../data/battle'
+import * as T from 'three'
+import { meadow as m, sources, plans, type Plan } from '../data/settlement'
+import { settings as cfg, type Point } from '../data/harbour'
+import type { State } from '../sim/harbour'
+import { complete, placement, type Site } from '../sim/settlement'
+import { Batch, shadow, vec, dice, tint, type V } from './craft'
+import { elevation, spruce, shore } from './land'
+import { timberPile } from './market'
+import { building } from './buildings'
+
+const { sin, cos, PI } = Math
+const bark = 0x663b25,
+  wood = 0xb47c43,
+  gold = 0xf6be61,
+  rope = 0xd8ad6b
+const sides = [-1, 1]
+const ground = 0.779
+function fence(b: Batch, x: number, z: number, length: number, angle = 0) {
+  const pt = (d: number, h: number): V => [x + cos(angle) * d, h, z + sin(angle) * d]
+  const n = Math.ceil(length / 1.26)
+  for (let i = 0; i <= n; i++) {
+    const u = (i * length) / n
+    b.rod(pt(u, -0.1), pt(u, 0.64 + 0.03 * cos(i * 24)), 0.067, bark, 0.06, 6)
+    for (const dy of [0.48, 0.52]) b.rod(pt(u, dy), pt(u, dy + 0.025), 0.073, rope)
+    if (i === n) continue
+    for (const h of [0.2, 0.46])
+      b.rod(pt(u - 0.09, h), pt(u + length / n + 0.095, h + 0.06 * cos(i)), 0.049, wood, 0.043, 5)
+  }
+}
+function wildflowers() {
+  const b = new Batch(),
+    r = dice(109)
+  const vertices: number[] = [],
+    colours: number[] = []
+  for (let i = 0; i < 1480; i++) {
+    const x = r(10.9, 30),
+      z = r(-16, 4)
+    if (z > shore(x) - 0.3) continue
+    const verge = z > -0.77 || z < -13.5 || x > 27.5 || x < 11.75
+    if (
+      !verge &&
+      (Math.abs(z + 1.5) < 0.6 ||
+        Math.abs(x - 12) < 0.46 ||
+        Math.abs(z + 7) < 0.38 ||
+        Math.abs(x - 16.5) < 0.4)
+    )
+      continue
+    const y = elevation(x, z)
+    if (i % 5 === 0) b.rock([x, y - 0.02, z], [0.12, 0.07, 0.1], tint(0xa99972, r(0.6, 1.3)))
+    const h = verge ? r(0.21, 0.53) : r(0.06, 0.22)
+    const colour = tint(i % 2 ? 0xa9b54b : 0x96a63b, r(0.7, 1.26))
+    for (let j = 0; j < 8; j++) {
+      const u = x + r(-0.15, 0.15),
+        v = z + r(-0.13, 0.13)
+      const point: V = [u + r(-0.09, 0.1), y + h * r(0.7, 1.13), v + r(-0.06, 0.1)]
+      vertices.push(u - 0.029, y - 0.05, v, u + 0.029, y - 0.05, v, ...point)
+      colours.push(...tint(colour, 0.22).toArray(), ...tint(colour, 0.26).toArray(), ...colour.toArray())
+      if (j < 3 && i % (verge ? 4 : 9) === 0)
+        b.rock(point, [0.052, 0.046, 0.054], i % 3 ? 0xffdda3 : 0xdc987b)
+    }
+    if (verge && i % 5 === 1) {
+      for (let j = 0; j < 5; j++)
+        b.rock(
+          [x + 0.03 * j, y + h * (0.6 + j * 0.2), z],
+          [0.087 - j * 0.009, 0.09, 0.066],
+          tint(0xaa8fb8, r(0.5, 1.3)),
+        )
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
+  geo.computeVertexNormals()
+  b.add(geo, 0xffffff)
+  return b.mesh(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), false)
+}
+function field(mill: boolean) {
+  const root = new T.Group(),
+    b = new Batch(),
+    r = dice(154)
+  b.box([0, 0, 0], [3.1, 0.18, 3.04], 0x775332, [0, 0, 0], 0.07)
+  for (let row = 0; row < 8; row++) {
+    const x = (row - 3.5) * 0.378
+    b.rock([x, 0.052, 0], [0.27, 0.116, 1.83], tint(0x986135, r(0.7, 1.09)))
+    for (let j = 0; j < 36; j++) {
+      const u = x + r(-0.136, 0.136),
+        v = r(-1.37, 1.39)
+      if ((mill && u < 0.44 && v < 0.46) || (u > 0.62 && v > 0.88)) continue
+      const h = r(0.43, 0.69) + 0.091 * sin(x * 3 + v * 1.6)
+      const ear: V = [u + 0.07, h, v - 0.02]
+      b.rod([u, 0.09, v], ear, 0.022, tint(0xd1a142, r(0.72, 1.26)), 0.014, 4)
+      b.rock(ear, [0.059, 0.147, 0.048], tint(j % 3 ? 0xffc54c : 0xe29026, r(0.73, 1.29)), [0.1, 0.1, -0.24])
+    }
+  }
+  for (const z of [-1.52, 1.52]) fence(b, -1.55, z, z < 0 ? 3.1 : 1.55)
+  fence(b, -1.55, -1.52, 3.04, PI / 2)
+  for (let i = 0; i < 3; i++) {
+    const x = 0.84 + i * 0.24,
+      z = 1.1 + 0.15 * sin(i * 2)
+    b.rod([x, 0.11, z], [x, 0.68, z], 0.23, i === 1 ? 0xffdf8d : 0xf0af42, 0.143)
+    b.rod([x, 0.33, z], [x, 0.39, z], 0.207, bark, 0.185)
+    for (let j = 0; j < 9; j++)
+      b.rock(
+        [x + cos(j * 0.69) * 0.12, 0.67 + sin(j) * 0.07, z + sin(j * 0.69) * 0.12],
+        [0.062, 0.14, 0.053],
+        j % 2 ? 0xe69935 : 0xffcb61,
+      )
+  }
+  if (mill) {
+    const shed = building('house', 2)
+    shed.position.set(-0.5, 0.13, -0.56)
+    shed.scale.setScalar(0.618)
+    root.add(shed)
+    b.rod([-0.5, 1.69, 0.47], [-0.5, 1.69, 0.82], 0.138, bark)
+    const rotor = new Batch()
+    for (let i = 0; i < 4; i++) {
+      const a = (i * PI) / 2
+      const at = (u: number, v: number, z = 0): V => [cos(a) * u - sin(a) * v, sin(a) * u + cos(a) * v, z]
+      rotor.rod(at(0, 0), at(1.34, 0), 0.044, wood, 0.036)
+      for (let j = 0; j < 7; j++) {
+        const d = 0.39 + j * 0.143
+        rotor.box(at(d, 0.155, -0.016), [0.14, 0.337, 0.043], j === 5 ? 0xaa4835 : 0xffe6ac, [0, 0, a])
+        if (j % 2 === 0) rotor.rod(at(d, 0), at(d, 0.366), 0.018, bark)
+      }
+    }
+    rotor.rod([0, 0, -0.07], [0, 0, 0.12], 0.156, bark)
+    rotor.rod([0, 0, 0.12], [0, 0, 0.17], 0.11, gold)
+    const sails = rotor.mesh()
+    sails.name = 'sails'
+    sails.position.set(-0.5, 1.69, 0.84)
+    root.add(sails)
+  }
+  root.add(b.mesh())
+  return root
+}
+function grove() {
+  const root = new T.Group(),
+    b = new Batch()
+  for (const [x, z, height] of [
+    [-0.77, -0.88, 3.7],
+    [0.42, -0.35, 4.35],
+    [1.14, -1.1, 2.77],
+    [-0.88, 0.25, 2.7],
+    [1.11, 0.49, 2.32],
+  ] as const) {
+    const tree = spruce(Math.round(height * 9))
+    tree.scale.setScalar(height)
+    tree.position.set(x, -0.03, z)
+    root.add(tree)
+  }
+  const logs = timberPile()
+  logs.position.set(-0.45, 0, 1.08)
+  root.add(logs)
+  for (const x of [0.56, 1.04]) {
+    b.rod([x, -0.05, 1.16], [x, 0.27, 1.16], 0.24, bark, 0.19)
+    b.rod([x, 0.27, 1.16], [x, 0.282, 1.16], 0.17, 0xe9ae62)
+    b.rod([x, 0.282, 1.16], [x, 0.284, 1.16], 0.106, 0xc58245)
+  }
+  root.add(b.mesh())
+  return root
+}
+function mine() {
+  const b = new Batch(),
+    r = dice(517)
+  for (let i = 0; i < 64; i++) {
+    const x = r(-1.35, 1.35),
+      z = r(-1.29, 1.36),
+      size = r(0.29, 0.57)
+    const h = (1.74 - Math.hypot(x, z)) * 0.9
+    b.rock(
+      [x, 0.02, z],
+      [size, Math.max(0.2, h + size - 0.25), size],
+      tint(i % 2 ? 0x53616b : 0x807d77, r(0.63, 1.16)),
+      [0.14, i, 0.18],
+    )
+  }
+  for (let i = 0; i < 31; i++) {
+    const a = 2.4 * i
+    const x = cos(a) * r(0.7, 1.41),
+      z = sin(a) * r(0.63, 1.44)
+    const y = 1.57 - Math.hypot(x, z) * 0.77
+    b.rock([x, y, z], [0.16, 0.36, 0.172], tint(i % 3 ? 0x91c5c6 : 0xd9c38b, r(0.71, 1.25)), [
+      sin(a) * 0.6,
+      i,
+      -cos(a) * 0.66,
+    ])
+  }
+  fence(b, -1.4, -1.54, 2.86)
+  const root = new T.Group()
+  root.add(b.mesh())
+  return root
+}
+function warehouse() {
+  const root = new T.Group(),
+    shed = building('boathouse', 9),
+    logs = timberPile()
+  shed.scale.setScalar(0.81)
+  shed.position.z = -0.26
+  logs.position.set(1, 0, 1.32)
+  logs.scale.setScalar(0.84)
+  root.add(shed, logs)
+  const b = new Batch()
+  for (let i = 0; i < 3; i++) {
+    const x = -1.24 + (i === 2 ? 0.27 : i * 0.55),
+      y = i === 2 ? 0.77 : 0.26
+    b.box([x, y, 1.37], [0.5, 0.5, 0.49], wood)
+    for (const s of sides) b.box([x + s * 0.21, y, 1.635], [0.067, 0.51, 0.05], 0xe2ab60)
+    b.box([x, y, 1.638], [0.56, 0.074, 0.049], 0xf1ba76, [0, 0, 0.79])
+  }
+  b.box([0, 1.79, 1.39], [0.58, 0.53, 0.084], 0x184648)
+  b.box([0, 1.79, 1.453], [0.286, 0.286, 0.081], gold, [0, 0, 0.785])
+  root.add(b.mesh())
+  return root
+}
+function scaffold() {
+  const b = new Batch()
+  b.box([0, 0, 0], [3.35, 0.17, 3.28], 0x8e6940)
+  for (const s of sides) {
+    for (const t of sides) {
+      const x = s * 1.59,
+        z = t * 1.57
+      b.rod([x, 0, z], [x, 2.21, z], 0.062, bark)
+      for (let j = 0; j < 3; j++) b.rod([x, 1.74 + j * 0.052, z], [x, 1.78 + j * 0.052, z], 0.079, rope)
+      b.rod([x, 0.38, z], [x, 1.81, -z], 0.051, wood)
+    }
+    b.rod([-1.72, 1.81, s * 1.57], [1.72, 1.81, s * 1.57], 0.063, wood)
+    for (let j = 0; j < 2; j++)
+      b.box([s * (1.55 - j * 0.15), 1.43, 0], [0.144, 0.083, 3.53], j ? wood : 0xd7a060)
+    b.rod([0.6 + s * 0.22, 0, 1.88], [0.6 + s * 0.22, 2.15, 1.51], 0.036, bark)
+  }
+  for (let i = 0; i < 8; i++)
+    b.rod([0.37, 0.23 + i * 0.237, 1.84 - i * 0.04], [0.83, 0.23 + i * 0.237, 1.84 - i * 0.04], 0.028, wood)
+  return b.mesh()
+}
+function house() {
+  const h = building('house', 1)
+  h.scale.setScalar(0.92)
+  return h
+}
+const designs = { barracks, house, farm: () => field(true), store: warehouse }
+function plotRing() {
+  const g = new T.PlaneGeometry(3.96, 3.96)
+  const mat = new T.MeshBasicMaterial({ transparent: true, opacity: 0.26, depthWrite: false })
+  const base = new T.Mesh(g, mat)
+  base.rotation.x = -PI / 2
+  const lines = new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: 0xfff1ac }))
+  base.add(lines)
+  return base
+}
+function newSite(model: T.Group, frame: T.Mesh) {
+  const base = new T.Group()
+  const shade = shadow(5.5, 5.6, 0.8)
+  shade.position.y = 0.045
+  const beams = frame.clone()
+  const building = model.clone()
+  base.add(building, shade, beams)
+  const sails = building.getObjectByName('sails')
+  const cut = new T.Plane(vec(0, -1, 0), 0)
+  const masks: T.Material[] = []
+  building.traverse((obj) => {
+    if (obj instanceof T.Mesh) {
+      const mat: T.Material = obj.material.clone()
+      mat.clippingPlanes = [cut]
+      mat.clipShadows = true
+      masks.push(mat)
+      obj.material = mat
+    }
+  })
+  function update(site: Site, t: number) {
+    base.position.set(site.x, ground, site.z)
+    const finished = complete(site)
+    beams.visible = !finished
+    cut.constant = finished
+      ? 12
+      : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
+    if (sails) {
+      sails.visible = finished
+      sails.rotation.z = -t * 0.74
+    }
+  }
+  function dispose() {
+    base.removeFromParent()
+    for (const material of masks) material.dispose()
+    shade.geometry.dispose()
+    shade.material.dispose()
+  }
+  return { base, update, dispose }
+}
+export function homestead(world: T.Group) {
+  const root = new T.Group()
+  root.add(wildflowers())
+  const fenceLine = new Batch()
+  for (const [x, z, len, angle] of [
+    [13.4, 0.34, 3, 0.04],
+    [19.4, 0.74, 4, 0.18],
+    [26.5, 0.94, 1.9, -1.24],
+    [13, -14, 4, 0],
+    [22, -14, 4.4, 0.03],
+  ] as const)
+    fence(fenceLine, x, z, len, angle)
+  const rails = fenceLine.mesh()
+  rails.position.y = ground
+  root.add(rails)
+  const natural = { grain: field(false), timber: grove(), ore: mine() }
+  for (const p of sources) {
+    const obj = natural[p.kind],
+      shade = shadow(5.2, 4.8, 0.88)
+    obj.position.set(p.x, ground, p.z)
+    shade.position.set(p.x, ground + 0.047, p.z)
+    root.add(obj, shade)
+  }
+  for (const p of wildResources) {
+    const obj = natural[p.kind].clone(),
+      shade = shadow(5.2, 4.8, 0.88)
+    obj.position.set(p.x, ground, p.z)
+    shade.position.set(p.x, ground + 0.047, p.z)
+    root.add(obj, shade)
+  }
+  const rivalCamp = barracks(true)
+  const models = {
+    barracks: designs.barracks(),
+    house: designs.house(),
+    farm: designs.farm(),
+    store: designs.store(),
+  }
+  const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
+  const ghost = new T.Group(),
+    tile = plotRing()
+  for (const [name, model] of Object.entries(models)) {
+    const outline = model.clone()
+    outline.name = name
+    outline.traverse((obj) => {
+      if (obj instanceof T.Mesh) {
+        obj.material = ghostMaterial
+        obj.castShadow = false
+      }
+    })
+    ghost.add(outline)
+  }
+  const guides = new T.Group(),
+    lines: V[] = []
+  const a = m.gate.x,
+    b = m.east,
+    c = m.north,
+    d = m.south
+  for (let x = a; x <= b; x += m.cell) lines.push([x, 0, c], [x, 0, d])
+  for (let z = c; z <= d; z += m.cell) lines.push([a, 0, z], [b, 0, z])
+  const grid = new T.LineSegments(
+    new T.BufferGeometry().setFromPoints(lines.map((v) => vec(...v))),
+    new T.LineBasicMaterial({ color: 0xfff1ac, transparent: true, opacity: 0.29, depthWrite: false }),
+  )
+  grid.position.y = ground + 0.075
+  guides.add(grid, tile, ghost)
+  root.add(guides)
+  guides.visible = false
+  const highlight = plotRing()
+  highlight.material.color.setHex(0xf5c15b)
+  highlight.material.opacity = 0.16
+  root.add(highlight)
+  world.add(root)
+  const frame = scaffold()
+  const builds = new Map<number, ReturnType<typeof newSite>>()
+  function draw(state: State, t: number, selection: Point | undefined, plan?: Plan, p?: Point) {
+    guides.visible = !!plan
+    tile.visible = ghost.visible = !!p
+    highlight.visible = !!selection && !plan
+    if (selection) highlight.position.set(selection.x, ground + 0.073, selection.z)
+    if (plan && p) {
+      const invalid = placement(state, p)
+      const tint = invalid ? 0xff6244 : 0x63ffe1
+      ghostMaterial.color.setHex(tint)
+      tile.material.color.setHex(tint)
+      ghost.children.forEach((c) => (c.visible = c.name === plan))
+      ghost.position.set(p.x, ground, p.z)
+      tile.position.set(p.x, ground + 0.088, p.z)
+    }
+    const lots = [...state.sites, ...state.war.town.sites.map((s) => ({ ...s, id: -s.id }))]
+    for (const [id, instance] of builds) {
+      if (lots.some((v) => v.id === id)) continue
+      instance.dispose()
+      builds.delete(id)
+    }
+    for (const site of lots) {
+      let instance = builds.get(site.id)
+      if (!instance) {
+        instance = newSite(site.id < 0 && site.kind === 'barracks' ? rivalCamp : models[site.kind], frame)
+        root.add(instance.base)
+        builds.set(site.id, instance)
+      }
+      instance.update(site, t)
+    }
+  }
+  return draw
+}

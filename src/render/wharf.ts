@@ -1,0 +1,195 @@
+import * as T from 'three'
+import { Batch, glow, shadow, tint, dice, type V } from './craft'
+import { settings as cfg } from '../data/harbour'
+
+const { PI, cos, sin } = Math
+const TAU = 2 * PI
+const iron = 0x433832,
+  bronze = 0xb48047,
+  rope = 0xc39c63,
+  beam = 0x5d3925
+export function wharf() {
+  const root = new T.Group(),
+    b = new Batch(),
+    lit = new Batch(),
+    r = dice(8291)
+  const y = cfg.height
+  function barrel(x: number, z: number, scale: number) {
+    const h = 0.92 * scale,
+      w = 0.35 * scale
+    for (let j = 0; j < 14; j++) {
+      const a = (TAU * j) / 14,
+        c = tint(0x985732, r(0.68, 1.35))
+      for (const k of [-1, 1]) {
+        const p: V = [x + sin(a) * w, y + h * (0.5 + k * 0.243), z + cos(a) * w]
+        const q = new T.Quaternion().setFromEuler(new T.Euler(-k * 0.155, a, 0, 'YXZ'))
+        b.add(new T.BoxGeometry(w * 0.418, h * 0.505, w * 0.19), c, p, [1, 1, 1], q)
+      }
+    }
+    for (const k of [0.06, 0.3, 0.68, 0.886]) {
+      const radius = w * (1.24 - 0.36 * Math.abs(k - 0.5))
+      b.rod([x, y + k * h, z], [x, y + k * h + 0.081 * scale, z], radius, iron, radius, 14)
+    }
+    b.rod([x, y, z], [x, y + h * 0.94, z], w * 0.865, 0x714026, w * 0.85, 14)
+    for (let j = -2; j <= 2; j++)
+      b.box(
+        [x + 0.29 * w * j, y + 0.979 * h, z],
+        [0.266 * w, 0.028, w * (1.6 - 0.13 * j * j)],
+        tint(0xaa693b, r(0.7, 1.2)),
+      )
+    b.rod([x + 0.1, y + h * 0.94, z], [x + 0.1, y + h * 1.02, z], 0.05, beam)
+    const s = shadow(w * 4, w * 4, 0.9)
+    s.position.set(x, y + 0.017, z)
+    root.add(s)
+  }
+  function crate(x: number, z: number, w: number, lift = 0) {
+    const u = y + w * 0.5 + lift
+    if (!lift) {
+      const contact = shadow(w * 2.35, w * 2.35, 0.86)
+      contact.position.set(x, y + 0.012, z)
+      root.add(contact)
+    }
+    b.box([x, u, z], [w * 0.93, w * 0.9, w * 0.93], 0x835032)
+    for (const a of [-1, 1]) {
+      for (const k of [-1, 1]) {
+        b.box([x + k * w * 0.44, u, z + a * w * 0.44], [w * 0.12, w, w * 0.12], 0xb9844c)
+        b.box([x, u + k * w * 0.44, z + a * w * 0.44], [w * 0.98, w * 0.1, w * 0.12], 0xcb9555)
+        b.box([x + k * w * 0.44, u + a * w * 0.44, z], [w * 0.12, w * 0.1, w * 0.94], 0xac7441)
+        b.box([x + w * 0.48 * k, u, z], [w * 0.06, w * 1.03, w * 0.105], 0xb57c40, [0.78, 0, 0])
+      }
+      b.box([x, u, z + a * w * 0.48], [w * 1.05, w * 0.105, w * 0.07], 0xbe864f, [0, 0, 0.785])
+    }
+    for (let i = 0; i < 5; i++)
+      b.box(
+        [x + (i - 2) * w * 0.15, u + w * 0.46, z],
+        [w * 0.14, 0.021, w * 0.8],
+        tint(0xc89359, r(0.64, 1.15)),
+      )
+  }
+  function lamp(x: number, z: number) {
+    const top = y + 1.24
+    b.rod([x, y + 0.3, z], [x, top, z], 0.08, beam)
+    b.rod([x, top - 0.12, z], [x, top, z], 0.19, iron, 0.145, 6)
+    lit.rod([x, top, z], [x, top + 0.32, z], 0.127, 0xffdb7d, 0.18, 6)
+    for (let j = 0; j < 6; j++) {
+      const a = (j * PI) / 3
+      b.rod(
+        [x + sin(a) * 0.13, top, z + cos(a) * 0.13],
+        [x + sin(a) * 0.18, top + 0.32, z + cos(a) * 0.18],
+        0.018,
+        iron,
+      )
+    }
+    b.rod([x, top + 0.32, z], [x, top + 0.52, z], 0.245, iron, 0.04, 6)
+    b.ball([x, top + 0.53, z], [0.065, 0.07, 0.065], bronze)
+    root.add(glow(x, top + 0.2, z + 0.13, 1.25))
+  }
+  for (const [x, z, w, d] of cfg.deck) {
+    const n = Math.floor(d / 0.335),
+      start = z - d / 2
+    for (const k of [-1, 0, 1]) b.box([x + k * (w * 0.5 - 0.24), y - 0.26, z], [0.29, 0.34, d], beam)
+    b.box([x, y - 0.16, z], [w - 0.12, 0.2, d - 0.12], 0x472d24)
+    for (let i = 0; i < n; i++) {
+      const v = start + (d * (i + 0.5)) / n
+      const c = tint(0xa57049, r(0.8, 1.28))
+      b.box([x, y - 0.078, v], [w + r(-0.08, 0.08), 0.15, d / n - 0.01], c, [0, r(-0.006, 0.006), 0], 0.022)
+      for (let j = 0; j < 11; j++) {
+        const l = r(0.16, w * 0.65)
+        b.box(
+          [x + r(-(w - l) * 0.48, (w - l) * 0.48), y - 0.002, v + r(-0.13, 0.13)],
+          [l, 0.003, r(0.004, 0.016)],
+          tint(c, r(0.56, 1.25)),
+          [0, r(-0.009, 0.009), 0],
+        )
+      }
+      for (const k of [-1, 1]) {
+        b.rod(
+          [x + k * (w * 0.5 - 0.25), y - 0.01, v],
+          [x + k * (w * 0.5 - 0.25), y + 0.005, v],
+          0.025,
+          iron,
+          0.024,
+          6,
+        )
+      }
+    }
+    const spans = x === 0 ? 4 : 3
+    for (const k of [-1, 1]) {
+      const u = x + k * (w * 0.5 - 0.08)
+      for (let i = 0; i <= spans; i++) {
+        const delta = (d - 0.52) / spans,
+          v = start + 0.26 + delta * i
+        const h = y + r(0.53, 0.73)
+        b.rod([u, -0.28, v], [u, h, v], 0.189, beam, 0.147, 10)
+        b.rod([u, h, v], [u, h + 0.016, v], 0.143, 0xbe8a58, 0.14, 10)
+        for (const a of [0.042, 0.083, 0.12])
+          b.add(new T.TorusGeometry(a, 0.005, 3, 12), 0x6a462c, [u, h + 0.018, v], [1, 1, 1], [PI / 2, 0, 0])
+        for (let j = 0; j < 4; j++)
+          b.add(
+            new T.TorusGeometry(0.164, 0.024, 5, 12),
+            tint(rope, r(0.7, 1.2)),
+            [u, h - 0.11 - j * 0.045, v],
+            [1, 1, 1],
+            [PI / 2 + 0.033 * j, 0, 0],
+          )
+        if (i > 0 && !(x === 0 && k < 0 && i === 3)) {
+          b.rope(
+            [
+              [u, y + 0.39, v],
+              [u + k * 0.07, y + 0.15, v - delta / 2],
+              [u, y + 0.39, v - delta],
+            ],
+            0.033,
+            rope,
+          )
+        }
+        if (i === spans || (i === 1 && k === 1 && x === 0)) lamp(u, v)
+      }
+    }
+  }
+  barrel(1.56, 5.7, 0.82)
+  barrel(1.6, 5.01, 0.67)
+  crate(-1.51, 6.52, 0.79)
+  crate(-0.87, 6.8, 0.46)
+  crate(-1.35, 6.48, 0.57, 0.795)
+  barrel(-8.86, 2, 0.72)
+  crate(-7.16, 4.34, 0.58)
+  barrel(7.72, 2.1, 0.76)
+  barrel(7.69, 1.43, 0.67)
+  crate(-5.45, -0.5, 0.67)
+  crate(-4.84, -0.51, 0.49)
+  barrel(-3.04, -0.54, 0.82)
+  barrel(-3.53, -0.42, 0.62)
+  barrel(4.84, -0.33, 0.79)
+  crate(5.41, -0.49, 0.62)
+  crate(10.27, -0.41, 0.68)
+  crate(10.34, -0.45, 0.53, 0.685)
+
+  // Coils of hemp at the mooring posts.
+  for (const [x, z] of [
+    [-1.42, 3.68],
+    [1.38, 0.5],
+    [6.3, 2.1],
+  ] as const) {
+    for (let i = 0; i < 5; i++)
+      b.add(
+        new T.TorusGeometry(0.12 + i * 0.048, 0.028, 5, 24),
+        tint(rope, r(0.8, 1.08)),
+        [x, y + 0.037 + i * 0.004, z],
+        [1, 1, 1],
+        [PI / 2, 0, 0],
+      )
+    b.rope(
+      [
+        [x + 0.3, y + 0.06, z],
+        [x + 0.32, y + 0.045, z + 0.3],
+        [x - 0.2, y + 0.036, z + 0.52],
+        [x - 0.15, y + 0.042, z + 0.72],
+      ],
+      0.026,
+      rope,
+    )
+  }
+  root.add(b.mesh(), lit.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false))
+  return root
+}

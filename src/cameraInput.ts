@@ -1,0 +1,101 @@
+import { signal } from '@preact/signals'
+import { settings } from './data/harbour'
+
+type Mode = 'pan' | 'zoom'
+type Pixel = { x: number; y: number }
+const preference = 'ravenfjord.scroll'
+const input = settings.camera.input
+function initialMode(): Mode {
+  try {
+    const saved = localStorage.getItem(preference)
+    if (saved === 'pan' || saved === 'zoom') return saved
+  } catch {
+    /* Storage can be disabled in an embedded browser. */
+  }
+  return /Mac/i.test(navigator.platform) ? 'pan' : 'zoom'
+}
+export const scrollMode = signal<Mode>(initialMode())
+export function setScrollMode(mode: Mode) {
+  scrollMode.value = mode
+  try {
+    localStorage.setItem(preference, mode)
+  } catch {
+    /* Keep the choice for this session. */
+  }
+}
+
+type Controls = {
+  blocked: () => boolean
+  pan: (dx: number, dy: number) => void
+  scale: (multiplier: number, anchor: Pixel) => void
+  rotate: (delta: number) => void
+  inspecting: () => boolean
+}
+export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
+  let pinch: { scale: number; anchor: Pixel } | undefined
+  // Keep the entire scroll, including momentum, in the same mode. Accelerated
+  // trackpad deltas can be as large as a wheel notch midway through a swipe.
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault()
+      if (control.blocked() || pinch) return
+      const unit =
+        e.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? input.linePixels
+          : e.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? canvas.clientHeight
+            : 1
+      const dx = e.deltaX * unit,
+        dy = e.deltaY * unit
+      if (control.inspecting()) {
+        if (!e.ctrlKey) control.rotate((Math.abs(dx) > Math.abs(dy) ? dx : dy) * input.turn)
+        return
+      }
+      // Chromium exposes a trackpad pinch as a Ctrl-wheel stream.
+      if (
+        !e.ctrlKey &&
+        !e.altKey &&
+        scrollMode.value === 'pan' &&
+        e.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+      ) {
+        control.pan(dx, dy)
+      } else if (dy) {
+        const amount = dy * (e.ctrlKey ? input.pinch : input.wheel)
+        control.scale(Math.exp(Math.max(-input.maxStep, Math.min(input.maxStep, amount))), {
+          x: e.clientX,
+          y: e.clientY,
+        })
+      }
+    },
+    { passive: false },
+  )
+
+  // WebKit reports cumulative scale from the start of a gesture.
+  function gesture(e: Event) {
+    e.preventDefault()
+    if (e.type === 'gestureend' || control.blocked() || control.inspecting()) {
+      pinch = undefined
+      return
+    }
+    const { scale, clientX, clientY } = e as Event & { scale: number; clientX: number; clientY: number }
+    if (!Number.isFinite(scale) || scale <= 0) return
+    if (e.type === 'gesturestart') {
+      const point = Number.isFinite(clientX) && Number.isFinite(clientY)
+      pinch = {
+        scale,
+        anchor: point
+          ? { x: clientX, y: clientY }
+          : { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 },
+      }
+    } else if (pinch) {
+      control.scale(pinch.scale / scale, pinch.anchor)
+      pinch.scale = scale
+    }
+  }
+  for (const name of ['gesturestart', 'gesturechange', 'gestureend'])
+    canvas.addEventListener(name, gesture, { passive: false })
+  window.addEventListener('blur', () => {
+    pinch = undefined
+  })
+}
