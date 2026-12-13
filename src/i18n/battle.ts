@@ -36,11 +36,11 @@ export const warText = {
   secured: 'Held by Ravenfjord',
   fallen: 'Regrouping',
   recover: 'Recovering',
-  hint: 'Right-click Frostholm to attack. Take the hall to claim Frostholm.',
+  hint: 'Right-click Frostholm to attack. Raze all buildings and hold the hall for 5s.',
   tooltip: 'Select all troops (T) or open the Barracks',
   troopTip: {
     archer: 'Long range · Quick volleys',
-    catapult: 'Triple power against halls',
+    catapult: 'Triple power against buildings',
     berserker: 'Elite front line · Fast and hardy',
     guard: 'Front line · High health, close combat',
     seer: 'Back line · Casts runes from a distance',
@@ -62,7 +62,7 @@ export const warText = {
     queenBack: 'Hilda is back. Apparently the farewell tour was a lie.',
     routed: 'The army has fallen. Train reinforcements at the Barracks.',
   },
-  tip: 'Take the hall to claim Frostholm',
+  tip: 'Raze all buildings and hold the hall for 5s',
 }
 export function price(kind: Troop) {
   const c = ranks[kind].cost

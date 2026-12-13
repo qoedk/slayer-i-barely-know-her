@@ -1,3 +1,4 @@
+import { saga } from './saga'
 import { economy, plans, resources, type Plan, type Resource } from '../data/settlement'
 import type { Worker } from '../sim/settlement'
 import { town } from './town'
@@ -15,6 +16,7 @@ export const ui = {
   build: 'Build',
   commands: 'Village orders',
   hall: 'Great Hall',
+  tower: saga.tower,
   barracks: 'Barracks',
   house: 'House',
   farm: 'Farm',
@@ -50,8 +52,9 @@ export const ui = {
   placing: 'Click to place  ·  Esc to cancel',
   select: 'Select',
   error: {
-    outside: 'Choose a clear plot or the meadow.',
-    berth: 'Place on a marked berth by the shore.',
+    unexplored: saga.unexplored,
+    outside: saga.unexplored,
+    berth: saga.shore,
     conquer: 'Claim Frostholm Hall to build here.',
     age: 'Advance your age in the Royal Court.',
     blocked: 'Leave room for the trees, fields and other buildings.',
@@ -63,9 +66,10 @@ export const ui = {
   gatheringAt: { grain: 'Barley field', timber: 'Spruce grove', ore: 'Ore seam' },
   action: { grain: 'Harvest grain', timber: 'Gather timber', ore: 'Mine ore' },
   benefit: {
+    tower: saga.fire,
     barracks: 'Train troops',
-    mine: 'Double ore per trip',
-    yard: 'Double timber per trip',
+    mine: 'Boost nearby ore · drop-off',
+    yard: 'Boost nearby wood · drop-off',
     harbour: 'Build fishing and trade boats',
     range: 'Train archers',
     workshop: 'Train rune catapults',
@@ -74,6 +78,7 @@ export const ui = {
     store: 'Deliver supplies here',
   },
   comments: {
+    tower: 'The shade now has a postcode.',
     mine: 'The ore is yours. The shade is complimentary.',
     yard: 'Timber! Even the trees are dropping it low.',
     harbour: 'Build a boat to start fishing.',

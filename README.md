@@ -15,6 +15,12 @@ the actual terrain, moving patrols and supply caches.
 
 Run `bun install` and `bun run dev`, then open the local address Vite prints in a WebGL 2 browser.
 
+### Your match
+
+Press **P** to pause or use **Esc** after closing menus and clearing selections.
+Name up to three saves, load the two-minute autosave or restart. Saves stay in this browser.
+Tick **Clean building names** in the pause menu for plain labels.
+
 ### The battle for Frostholm
 
 ![Hilda Grudge and the completed village at Frostholm](docs/art/frostholm.png)
@@ -22,8 +28,8 @@ Run `bun install` and `bun run dev`, then open the local address Vite prints in 
 Press **R** or use the crown above the minimap to look in on Hilda Grudge. Press it again to return.
 She starts with a hall, a market, cottages and two watchtowers. Three workers haul supplies while a
 builder adds two houses, a barracks, a farm and a storehouse. Hilda pays for recruits and keeps up
-to five defenders. She stays home by default. To enable raids, press **C** and tick **Let Hilda raid
-Ravenfjord**. Once her guard is full, she can send three of them every 90 seconds. Red dots track
+to five defenders. She stays home by default. To enable raids, press **C** and choose a temperament.
+Miss Congeniality (Easy), Petty LaBelle (Medium) and Mother of All Bitches (Hard) send up to two, three or four raiders every 180, 125 or 85 seconds when ready. Red dots track
 raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
 match. Untick raids to call off a wave.
 
@@ -40,10 +46,11 @@ match. Untick raids to call off a wave.
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
 5. Yrsa fights automatically if you move her into the courtyard. A fallen queen recovers for a minute.
-   When Frostholm Hall reaches zero, the hall, its completed buildings and its land become yours.
+   Raze every building except the hall, then keep an attacking unit at the door for five uninterrupted seconds.
+   Banish Hilda, demand her stores or recruit her for 25% extra army power. If she holds a post you can
+   let her escape. Reclaim her refuge to stop new raids.
    Click the captured hall to train villagers locally. Both halls share your supplies and training queue.
-   Frostholm adds two beds, raises the villager limit to eighteen and opens eight additional building plots
-   plus the sites of the original five buildings. Its fields, ore and trees are available for work.
+   Frostholm adds two beds, raises the villager limit to eighteen and opens its courtyard for rebuilding. Its fields, ore and trees are available for work.
 
 [The barracks and training yard](docs/art/barracks.png) · [Battle at the gates](docs/art/battle.png)
 
@@ -53,6 +60,8 @@ match. Untick raids to call off a wave.
    If they have jobs, select at least two workers first.
 2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with her and two villagers
    for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
+   The four posts grant army speed, grain income, larger loads and quicker spell recovery respectively.
+   Hilda can capture them too.
 3. Travel on to The Narrows, Saltwick and Grudge Hall. A patrol can send an unsupported group back
    towards the meadow. Supply caches can be collected once each.
 4. Click the minimap or regional chart to look around. **Home** returns the camera to the settlement.
@@ -74,9 +83,9 @@ match. Untick raids to call off a wave.
 - Shift-click ground to queue waypoints for workers, Yrsa or troops. You can also Shift-click an
   unfinished building to queue construction, or hold Shift while placing a foundation to pay and
   reserve it now. Shift-clicking another friendly worker or soldier still changes the selection.
-- Press **B** or choose **Build**. Select a building, move the preview over the eastern meadow and click
-  a clear site. **East fields** takes you to eight more marked plots. **Frostholm** opens after capture.
-  Harbours have two dedicated berths. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
+- Press **B** or choose **Build**. Select a building, click any clear, explored site on connected land.
+  The district buttons move the camera. **Frostholm** opens after capture.
+  Place harbours along a clear southern shore. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
 - Click the **Great Hall** to train a villager for 25 Grain. Housing starts at six and tops out at twelve before conquest.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
@@ -90,13 +99,17 @@ match. Untick raids to call off a wave.
 | House | 25 Timber | Adds three spaces for villagers |
 | Farm | 35 Timber | Doubles the base Grain per load. Builders start harvesting when it opens |
 | Storehouse | 45 Timber and 10 Ore | Accepts nearby deliveries of all three resources |
+| Defence tower | 35 Timber and 10 Ore | Automatically fires on nearby rivals |
 | Lumberjack yard | 10 Grain and 20 Timber | Doubles Timber per trip |
 | Ore mine | 30 Timber | Doubles Ore per trip |
 | Harbour | 40 Timber and 5 Ore | Build boats for 20 Timber each. Each delivers 14 Grain or Timber every 23 seconds |
 | Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
-| Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to the rival hall |
+| Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to buildings |
 
 Builders start gathering at finished farms, mines and yards unless they have more orders.
+Mines and lumber yards improve matching deposits within 16 units. Each grove yields 300 Timber
+and regrows 80 seconds after depletion. Each seam yields 450 Ore and stays empty once mined.
+Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
 Each training building supports ten troops, up to sixteen across your settlements.
 Each harbour starts with room for one boat. Choose **Trade timber** or **Fish for grain** to switch
 the fleet's next delivery. The boats sail automatically.
@@ -104,7 +117,7 @@ the fleet's next delivery. The boats sail automatically.
 ### Royal Court and Bring Your Own Crown
 
 Press **C** or open the Royal Court from a hall. Pay for each new age with village supplies.
-Your queen changes outfit as each ceremony finishes. Click your queen to cast unlocked powers.
+Buildings and royal outfits change with each age. Upgrade either hall to level II to fire arrows. Click your queen to cast unlocked powers.
 
 | Age | Cost in Grain / Timber / Ore | What opens |
 |---|---|---|
@@ -136,7 +149,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
   preview her outfits. These previews are independent of the economy.
 - **H** hides the interface. **?** opens the controls. Sound starts muted.
 
-Reloading starts a fresh match. The queen profile persists when browser storage is available.
+Reloading starts a fresh match. Use **P** and **Load** to resume a save. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
 [The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md)

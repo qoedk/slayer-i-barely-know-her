@@ -1,12 +1,30 @@
+import { closest, harvest } from './resources'
+import type { State } from './harbour'
+import { campaign, rites, upgrades, industry, tech, rules, requires, type Study } from '../data/expansion'
+import { sq, nearest } from './terrain'
+import { route } from './paths'
+import { district, towers } from '../data/battle'
 import { battle as b, harvesters, plots } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import { plans, economy, resources, type Resource, type Stock } from '../data/settlement'
 import { complete, shortage, type Site } from './settlement'
 import { walk } from './paths'
 
-type Hand = { position: Point; path: Point[]; wait: number; cargo?: Resource }
+type Hand = { position: Point; path: Point[]; wait: number; amount?: number; node?: number; cargo?: Resource }
 export function rivalTown() {
   return {
+    era: 0,
+    level: 1,
+    studied: [] as Study[],
+    ceremony: 0,
+    built: 0,
+    perimeter: [...district, ...towers].map((p, i): Site => ({
+      x: p.x,
+      z: p.z,
+      id: 100 + i,
+      progress: 9999,
+      kind: i >= district.length ? 'tower' : 'house',
+    })),
     stock: { ...economy.stock } as Stock,
     sites: [] as Site[],
     hands: harvesters.map(({ from, to, kind }): Hand => ({
@@ -21,27 +39,67 @@ export function rivalTown() {
   }
 }
 export type Town = ReturnType<typeof rivalTown>
-function bringGoods(t: Town) {
+export function targets(t: Town) {
+  return [...t.perimeter, ...t.sites]
+}
+function bringGoods(t: Town, s: State) {
   for (const [i, w] of t.hands.entries()) {
     if (w.path.length) {
       walk(w.position, w.path, economy.speed / cfg.tick)
       continue
     }
-    const { from, to, kind } = harvesters[i]!
+    const { from, kind, to } = harvesters[i]!
+    const home = s.nodes[3 + i]!
+    const node = s.nodes[w.node ?? 3 + i]!
     if (w.cargo) {
-      const farm = kind === 'grain' && t.sites.some((v) => v.kind === 'farm' && complete(v))
-      t.stock[kind] += economy.load[kind] * (farm ? economy.harvest : 1)
+      t.stock[kind] += w.amount!
       w.cargo = undefined
-      w.path = kind === 'timber' ? [{ x: b.lane.grove, z: b.lane.z }, to] : [to]
-    } else if (++w.wait >= economy.gather * cfg.tick) {
+    }
+    const source = node.amount ? node : closest(s, from, kind, true)
+    if (!source) continue
+    w.node = s.nodes.indexOf(source)
+    const goal = source === home ? nearest(to) : nearest({ x: source.x + 2, z: source.z })
+    if (sq(goal, w.position) > 0.1) {
+      w.path = route(w.position, goal, s.sites)
+      continue
+    }
+    if (++w.wait >= economy.gather * cfg.tick) {
       w.wait = 0
+      const facility = t.sites.find(
+        (v) => industry[v.kind] === kind && complete(v) && sq(v, source) < campaign.radius ** 2,
+      )
+      const amount =
+        economy.load[kind] * (facility ? 1 + (facility.level ?? 1) : 1) +
+        (s.forts[2]!.rival ? campaign.harvest : 0) +
+        (t.studied.includes('worker') ? rules.workerBonus : 0)
+      w.amount = harvest(source, amount, s.tick)
       w.cargo = kind
-      w.path = kind === 'timber' ? [{ x: b.lane.grove, z: b.lane.z }, from] : [from]
+      w.path = route(w.position, nearest(from), s.sites)
     }
   }
 }
-export function grow(t: Town) {
-  bringGoods(t)
+function buy(t: Town, cost: Stock) {
+  if (resources.some((k) => cost[k] > t.stock[k])) return false
+  for (const k of resources) t.stock[k] -= cost[k]
+  return true
+}
+export function grow(t: Town, s: State) {
+  bringGoods(t, s)
+  if (t.ceremony && !--t.ceremony) t.era++
+  if (s.war.occupation || s.war.razed) return
+  if (t.built >= plots.length && s.tick % cfg.tick === 0) {
+    const rite = rites[t.era],
+      price = upgrades[t.level - 1]
+    const studies: Study[] = s.war.difficulty >= 2 ? ['worker', 'guard', 'seer', 'queen'] : ['worker']
+    const study = studies.find((kind) => !t.studied.includes(kind))
+    if (t.level <= t.era && price && buy(t, price)) t.level++
+    else if (rite && !t.ceremony && buy(t, rite.cost)) t.ceremony = rite.seconds * cfg.tick
+    else if (t.era && study && buy(t, tech)) t.studied.push(study)
+    else if (s.war.aggressive) {
+      const site = t.sites.find((v) => complete(v) && (v.level ?? 1) <= Math.min(t.era, 2))
+      if (site && buy(t, upgrades[(site.level ?? 1) - 1]!)) site.level = (site.level ?? 1) + 1
+    }
+  }
   const builder = t.builder
   const site = t.sites.at(-1)
   if (site && !complete(site)) {
@@ -49,9 +107,16 @@ export function grow(t: Town) {
     else site.progress++
     return
   }
-  const plan = plots[t.sites.length]
-  if (!plan || shortage(t.stock, plan.kind)) return
+  const expansion: typeof plots = [
+    { kind: 'mine', x: 75, z: -42 },
+    { kind: 'yard', x: 45, z: -56 },
+    { kind: 'range', x: 63, z: -56 },
+    { kind: 'tower', x: 57, z: -56 },
+  ]
+  const plan = plots[t.built] ?? (s.war.aggressive ? expansion[t.built - plots.length] : undefined)
+  if (!plan || t.era < (requires[plan.kind] ?? 0) || shortage(t.stock, plan.kind)) return
   for (const k of resources) t.stock[k] -= plans[plan.kind].cost[k]
+  t.built++
   t.sites.push({ ...plan, id: t.sites.length + 1, progress: 0 })
   const goal = { x: plan.x, z: plan.z + 2 }
   const side = builder.position.x < b.keep.x ? b.lane.west : b.lane.east

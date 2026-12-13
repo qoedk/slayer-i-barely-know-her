@@ -1,3 +1,6 @@
+import { saga } from './i18n/saga'
+import { clean } from './match'
+import { campaign } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Powers } from './court'
 import { industry, recruits, requires, boat, upgrades } from './data/expansion'
@@ -14,7 +17,7 @@ import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import { beds, complete, shortage, recruitError } from './sim/settlement'
 import { cost, ui, nameOf, task } from './i18n/strategy'
-import { Icon, Crest } from './icons'
+import { Icon } from './icons'
 
 type Art =
   | Plan
@@ -33,6 +36,13 @@ type Art =
   | 'farm'
   | 'store'
 function Art({ kind }: { kind: Art }) {
+  if (kind === 'tower')
+    return (
+      <svg class="carving" viewBox="0 0 40 40">
+        <path fill="#b56e39" stroke="#ffdc96" d="M9 37l4-16-5-4v-7h24v7l-5 4 4 16ZM4 11L20 1l16 10Z" />
+        <path d="M18 15h4v6h-4z" fill="#183539" />
+      </svg>
+    )
   if (kind === 'mine') return <Art kind="ore" />
   if (kind === 'yard') return <Art kind="timber" />
   const workers = (
@@ -216,12 +226,13 @@ function Art({ kind }: { kind: Art }) {
 type ActionProps = {
   kind: Art
   title: string
+  nickname?: string
   detail?: string
   tip?: string
   action: (append: boolean) => void
   muted?: boolean
 }
-function Action({ kind, title, detail, tip, action, muted }: ActionProps) {
+function Action({ kind, title, nickname, detail, tip, action, muted }: ActionProps) {
   return (
     <button
       class={'act' + (muted ? ' muted' : '')}
@@ -231,6 +242,7 @@ function Action({ kind, title, detail, tip, action, muted }: ActionProps) {
       aria-disabled={!!muted}
     >
       <Art kind={kind} />
+      {nickname && <strong>{nickname}</strong>}
       <span>{title}</span>
       {detail && <em>{detail}</em>}
     </button>
@@ -279,6 +291,7 @@ function Building({ d, kind }: { d: Desk; kind: Plan }) {
     <Action
       kind={kind}
       title={ui[kind]}
+      nickname={clean.value ? undefined : saga.puns[kind]}
       detail={d.state.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : cost(kind)}
       muted={d.state.court.era < (requires[kind] ?? 0) || !!shortage(d.state.stock, kind)}
       tip={ui.benefit[kind]}
@@ -442,6 +455,11 @@ function Property({ d, site }: { d: Desk; site: Site }) {
           ) : (
             t.error.max
           )}
+          {!!site.loss && (
+            <button onClick={() => d.change({ action: 'repair', site: site.id })}>
+              {saga.repair} · {listCost(campaign.repair)}
+            </button>
+          )}
           <button class="danger" onClick={() => setConfirm(true)}>
             {t.remove}
           </button>
@@ -488,6 +506,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const site = s.sites.find((v) => v.id === d.siteId.value)
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
+  const hallLevel = d.northern.value ? s.northLevel : s.hallLevel
   const trained = Math.floor((100 * s.training) / (settings.tick * economy.training))
   const training = recruitError(s)
   const titles = crew.map(task)
@@ -576,16 +595,15 @@ export function Orders({ desk: d }: { desk: Desk }) {
             {blueprints.map((kind) => (
               <Building d={d} kind={kind} />
             ))}
-            <button onClick={() => (d.council.value = true)}>
-              <Crest id={s.court.era} />
-              {t.title}
-            </button>
           </div>
         ))}
       {which === 'hall' && (
         <>
           <div class="focus-label">
-            <strong>{d.northern.value ? war.keep : ui.hall}</strong>
+            <strong>
+              {d.northern.value ? war.keep : clean.value ? ui.hall : saga.puns.hall} ·{' '}
+              {en.numbers[hallLevel - 1]}
+            </strong>
             <em>
               {s.queue
                 ? ui.training + ' ' + trained + '%  ·  ' + s.queue
@@ -602,6 +620,19 @@ export function Orders({ desk: d }: { desk: Desk }) {
             action={d.train}
           />
           <Action
+            kind="tower"
+            title={hallLevel === 1 ? saga.arrows : saga.fortify}
+            detail={
+              hallLevel > s.court.era && hallLevel < 3
+                ? en.ages[hallLevel]
+                : upgrades[hallLevel - 1]
+                  ? listCost(upgrades[hallLevel - 1]!)
+                  : t.error.max
+            }
+            muted={!!refusal(s, { action: 'hall', north: d.northern.value })}
+            action={() => d.change({ action: 'hall', north: d.northern.value })}
+          />
+          <Action
             kind="hall"
             title={t.title}
             detail={en.ages[s.court.era]}
@@ -613,7 +644,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           <div class="focus-label">
-            <strong>{ui[site.kind]}</strong>
+            <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
           </div>
           {complete(site) ? (

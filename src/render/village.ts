@@ -1,3 +1,4 @@
+import { regalia } from './ages'
 import { harbourLife } from './life'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
@@ -13,6 +14,7 @@ export function village() {
   const world = new T.Group()
   world.rotation.y = cfg.camera.angle
   world.add(land(), forest(), meadow(), wharf())
+  const tiers: ReturnType<typeof regalia>[] = []
   const smokePoints: T.Vector3[] = []
   function house(
     kind: Parameters<typeof building>[0],
@@ -30,7 +32,14 @@ export function village() {
     for (const p of h.userData.smoke as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
     const s = shadow(7 * scale, 6.6 * scale, 0.88)
     s.position.set(x, 0.812, z)
-    world.add(h, s)
+    const root = new T.Group()
+    root.position.copy(h.position)
+    root.rotation.y = yaw
+    h.position.set(0, 0, 0)
+    h.rotation.y = 0
+    root.add(h)
+    world.add(root, s)
+    tiers.push(regalia(root, h, kind === 'hall' ? 1.68 : 1))
   }
   house('hall', 2, 3.54, -5.51, -0.08)
   house('house', 1, -3.65, -5.08, 0.2, 1.03)
@@ -77,6 +86,7 @@ export function village() {
     }),
   )
   function animate(t: number, queenX: number, queenZ: number, state: State, selected: number[]) {
+    tiers.forEach((fn, i) => fn(state.court.era, t, i ? 1 : state.hallLevel))
     swim(t)
     const projectedX = Math.cos(world.rotation.y) * queenX + Math.sin(world.rotation.y) * queenZ
     const projectedY = -Math.sin(world.rotation.y) * queenX + Math.cos(world.rotation.y) * queenZ

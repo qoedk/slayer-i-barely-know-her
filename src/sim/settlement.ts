@@ -1,4 +1,8 @@
-import { battle, ranks, wildResources } from '../data/battle'
+import { deposits, closest, harvest } from './resources'
+import { campaign } from '../data/expansion'
+import { atlas, cell, centre, sq, passable } from './terrain'
+import { posts, caches } from '../data/realm'
+import { battle, ranks } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
 import { court } from './court'
 import type { State } from './harbour'
@@ -11,7 +15,6 @@ import {
   meadow,
   plans,
   resources,
-  sources,
   type Plan,
   type Resource,
   type Stock,
@@ -39,6 +42,7 @@ export type Site = Point & {
   id: number
   kind: Plan
   progress: number
+  loss?: number
   level?: number
   fleet?: { trips: number[]; build: number; trade: boolean }
 }
@@ -46,7 +50,7 @@ export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
   | { type: 'go'; target: Point }
   | { type: 'stop' }
-  | { type: 'gather'; resource: Resource; farm?: number; north?: boolean }
+  | { type: 'gather'; resource: Resource; farm?: number; node?: number }
   | { type: 'build'; site: number }
   | BuildingOrder
 export type Command =
@@ -75,6 +79,11 @@ export function settlement() {
   })
   for (const p of rules.arrivals) workers.push(worker(workers.length, p))
   return {
+    verdict: '' as '' | 'tribute' | 'banish' | 'recruit' | 'escape',
+    resolved: false,
+    nodes: deposits(),
+    hallLevel: 1,
+    northLevel: 1,
     court: court(),
     captured: false,
     births: [] as boolean[],
@@ -109,20 +118,44 @@ export function shortage(stock: Stock, kind: Plan) {
 }
 const size = meadow.clearance
 export function snapPlot(p: Point, kind: Plan) {
-  const lot = (kind === 'harbour' ? berths : lots).find((q) => overlaps(p, q, extras.snap))
-  return lot ? { x: lot.x, z: lot.z } : snap(p)
+  if (p.x < region.west || p.x > region.east || p.z < region.north || p.z > region.south) return p
+  if (kind === 'harbour') {
+    const berth = berths.find((q) => overlaps(p, q, extras.snap))
+    if (berth) return { ...berth }
+    if (homeTerritory(p) && p.x >= 13 && p.z >= 0 && p.z < 4) return { x: snap(p).x, z: 1.5 }
+  }
+  return homeTerritory(p) ? snap(p) : centre(cell(p))
 }
 export function placement(s: World, p: Point, kind?: Plan) {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return 'outside'
   if (kind && (requires[kind] ?? 0) > s.court.era) return 'age'
-  const fixed = (kind === 'harbour' ? berths : lots).find((q) => p.x === q.x && p.z === q.z)
-  if (kind === 'harbour' && !fixed) return 'berth'
-  if (fixed && north.includes(fixed) && !s.captured) return 'conquer'
-  if (!fixed) {
-    if (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size }))
+  const fixed = lots.find((q) => sq(q, p) === 0)
+  if (!s.captured && (north.some((q) => sq(q, p) < 9) || sq(p, battle.keep) < 225)) return 'conquer'
+  if (homeTerritory(p)) {
+    if (kind === 'harbour') {
+      if (p.z !== 1.5 || p.x < 13 || p.x > 25) return 'berth'
+    } else if (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size }))
       return 'outside'
+  } else {
+    const i = cell(p)
+    if (sq(centre(i), p) || (!fixed && (!passable(i) || sq(nearest(p), p)))) return 'outside'
+    if (!s.chart[i]) return 'unexplored'
+    if (kind === 'harbour' && ![2, 4, 6].some((d) => atlas[cell({ x: p.x, z: p.z + d })] === 'sea'))
+      return 'berth'
+    if (
+      !fixed &&
+      kind !== 'harbour' &&
+      [
+        [-2, 0],
+        [2, 0],
+        [0, 2],
+        [0, -2],
+      ].some(([x, z]) => ['sea', 'forest', 'ridge'].includes(atlas[cell({ x: p.x + x!, z: p.z + z! })]!))
+    )
+      return 'outside'
+    if ([...posts, ...caches, battle.keep, region.gate].some((q) => sq(q, p) < 16)) return 'blocked'
   }
-  if ([...sources, ...s.sites].some((q) => overlaps(p, q, size * 2))) return 'blocked'
+  if ([...s.nodes, ...s.sites, ...s.war.town.sites].some((q) => overlaps(p, q, 4))) return 'blocked'
   if ([s.position, ...[...s.workers, ...s.war.army].map((w) => w.position)].some((q) => overlaps(p, q, size)))
     return 'occupied'
 }
@@ -152,7 +185,9 @@ function approach(s: Settlement, w: Worker, p: Point) {
   send(s, w, places.sort((a, b) => score(a) - score(b))[0]!)
 }
 function deliver(s: Settlement, w: Worker) {
-  const stores = s.sites.filter((v) => v.kind === 'store' && complete(v))
+  const stores = s.sites.filter(
+    (v) => (v.kind === 'store' || (v.kind !== 'farm' && industry[v.kind] === w.cargo?.kind)) && complete(v),
+  )
   const nearest = stores.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
   const hall =
     s.captured && dist(w.position, battle.throne) < dist(w.position, meadow.drop)
@@ -218,42 +253,41 @@ export function salvage(site: Site) {
   for (const k of resources) stock[k] = Math.floor(plans[site.kind].cost[k] * extras.salvage)
   return stock
 }
-function natural(kind: Resource, north: boolean) {
-  const { x, z } = (north ? wildResources : sources).find((v) => v.kind === kind)!
-  return { x, z }
+export function durability(v: Site) {
+  return campaign.hitPoints + ((v.level ?? 1) - 1) * campaign.levelHP
 }
-function workTarget(s: Settlement, w: Worker, cmd: Extract<Task, { type: 'gather' }>) {
-  const localNorth = cmd.north ?? (s.captured && w.position.z < battle.courtyard.south)
-  const improved = s.sites.filter(
-    (v) => industry[v.kind] === cmd.resource && complete(v) && (cmd.farm === undefined || cmd.farm === v.id),
-  )
-  if (cmd.farm === undefined) {
-    // Choose an improved site in this settlement. Explicit map clicks always win.
-    const local = improved.filter((v) => localNorth === v.z < battle.courtyard.south)
-    const best = local.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
-    if (best) return { x: best.x, z: best.z }
-  } else if (improved[0]) return { x: improved[0].x, z: improved[0].z }
-  return natural(cmd.resource, localNorth && s.captured)
+function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>) {
+  if (cmd.node !== undefined) return s.nodes[cmd.node]
+  const site = s.sites
+    .filter(
+      (v) =>
+        industry[v.kind] === cmd.resource && complete(v) && (cmd.farm === undefined || cmd.farm === v.id),
+    )
+    .sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
+  if (site?.kind === 'farm' && (cmd.farm || dist(site, w.position) < 400)) return site
+  return closest(s, cmd.farm && site ? site : w.position, cmd.resource)
 }
-function demolish(s: World, id: number) {
+export function demolish(s: World, id: number, destroyed = false) {
   const site = s.sites.find((v) => v.id === id)
-  if (!site || !complete(site)) return
+  if (!site || (!destroyed && !complete(site))) return
   const refund = salvage(site)
   const camp = s.war.camp.find((c) => c.site === id)
   for (const k of resources) {
+    if (destroyed) continue
     s.stock[k] += refund[k]
     for (const unit of camp?.queue ?? []) s.stock[k] += ranks[unit].cost[k]
     if (site.fleet?.build) s.stock[k] += boat.cost[k]
   }
   s.war.camp = s.war.camp.filter((c) => c !== camp)
   s.sites = s.sites.filter((v) => v !== site)
+  if (!complete(site)) finishSite(s, site)
   const affected = (j: Job) => j.type === 'gather' && dist(j.target, site) === 0
   for (const w of s.workers) {
     w.pending = w.pending.filter((j) => !affected(j))
     if (affected(w.job)) {
       const kind = industry[site.kind]!
-      const { x, z } = natural(kind, s.captured && site.z < battle.courtyard.south)
-      nextJob(s, w, { type: 'gather', resource: kind, target: { x, z } })
+      const node = closest(s, w.position, kind)
+      nextJob(s, w, node ? { type: 'gather', resource: kind, target: { x: node.x, z: node.z } } : undefined)
     } else if (site.kind === 'store' && w.cargo && (w.job.type === 'build' || w.job.type === 'gather'))
       deliver(s, w)
   }
@@ -297,7 +331,11 @@ function command(s: World, cmd: Command) {
   const cols = Math.min(crew.length, rules.squadWidth)
   const occupied: Point[] = []
   for (const [index, w] of crew.entries()) {
-    if (cmd.type === 'gather') job = { type: 'gather', resource: cmd.resource, target: workTarget(s, w, cmd) }
+    if (cmd.type === 'gather') {
+      const target = workTarget(s, w, cmd)
+      if (!target) continue
+      job = { type: 'gather', resource: cmd.resource, target: { x: target.x, z: target.z } }
+    }
     if (cmd.type === 'go') {
       if (!Number.isFinite(cmd.target.x) || !Number.isFinite(cmd.target.z)) return
       if (!homeTerritory(cmd.target) && crew.length > 1) {
@@ -365,7 +403,23 @@ function updateWorker(s: World, w: Worker) {
       s.court.profile.style === 'host' &&
       kind === 'grain' &&
       dist(s.position, w.position) <= rules.hostRadius ** 2
-    const site = s.sites.find((v) => industry[v.kind] === kind && complete(v) && dist(v, job.target) === 0)
+    const node = s.nodes.find((v) => dist(v, job.target) === 0)
+    if (node && !node.amount) {
+      const other = closest(s, w.position, kind)
+      return nextJob(
+        s,
+        w,
+        other ? { type: 'gather', resource: kind, target: { x: other.x, z: other.z } } : undefined,
+      )
+    }
+    const site = s.sites
+      .filter(
+        (v) =>
+          industry[v.kind] === kind &&
+          complete(v) &&
+          dist(v, job.target) <= (kind === 'grain' ? 0 : campaign.radius ** 2),
+      )
+      .sort((a, b) => (b.level ?? 1) - (a.level ?? 1))[0]
     const yieldRate = site ? rules.harvest + (site.level ?? 1) - 1 : 1
     w.cargo = {
       kind,
@@ -374,6 +428,8 @@ function updateWorker(s: World, w: Worker) {
         (bonus ? rules.extraGrain : 0) +
         (s.court.studied.includes('worker') ? extras.workerBonus : 0),
     }
+    if (s.forts[2]!.banner) w.cargo.amount += campaign.harvest
+    if (node) w.cargo.amount = harvest(node, w.cargo.amount, s.tick)
     w.wait = 0
     deliver(s, w)
     return
@@ -383,6 +439,18 @@ function updateWorker(s: World, w: Worker) {
     site.progress++
     if (!complete(site)) return
     finishSite(s, site)
+    const resource = industry[site.kind]
+    if (resource && resource !== 'grain')
+      for (const v of s.workers) {
+        if (v.job.type === 'gather' && dist(v.job.target, site) === 0) {
+          const node = closest(s, site, resource)
+          begin(
+            s,
+            v,
+            node ? { type: 'gather', resource, target: { x: node.x, z: node.z } } : { type: 'idle' },
+          )
+        }
+      }
   }
 }
 
@@ -397,6 +465,11 @@ function remaining(u: { position: Point; path: Point[] }) {
 }
 
 export function economyTick(s: World, commands: Command[], assist: boolean) {
+  for (const node of s.nodes)
+    if (node.recover && node.recover <= s.tick) {
+      node.amount = campaign.wood
+      node.recover = 0
+    }
   for (const cmd of commands) command(s, cmd)
   const { bread, timber, fish } = s.village
   const away = s.workers.flatMap((w) => (w.resident && w.job.type !== 'home' ? [w.resident] : []))

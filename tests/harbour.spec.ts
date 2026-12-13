@@ -356,3 +356,45 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   expect(era).toBe(0)
   expect(errors).toEqual([])
 })
+
+test('pause, named save, load, defeat, restart and victory', async ({ page }) => {
+  const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  const button = (name: string) => page.locator('.match').getByRole('button', { name, exact: true }).first()
+  const reload = async (name: string) => {
+    await button(name).click()
+    await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
+    await ready()
+  }
+  await page.goto('./')
+  await ready()
+  await page.keyboard.press('Escape')
+  await expect(button('Resume')).toBeVisible()
+  const tick = () => page.evaluate(() => window.__game.desk.state.tick)
+  const frozen = await tick()
+  await page.waitForTimeout(400)
+  expect(await tick()).toBe(frozen)
+  await page.getByLabel('Chronicle 1').fill('Storm watch')
+  await button('Save').click()
+  await expect(button('Saved')).toBeVisible()
+  await button('Resume').click()
+  await page.evaluate(() => {
+    window.__game.desk.state.stock.ore = 5555
+  })
+  await page.keyboard.press('p')
+  await reload('Load')
+  expect(await page.evaluate(() => window.__game.desk.state.stock.ore)).toBeLessThan(5555)
+  await page.evaluate(() => {
+    window.__game.desk.state.war.homeHP = 0
+  })
+  await expect(page.locator('.match')).toContainText('Your reign has ended')
+  await expect(page.getByLabel('Chronicle 1')).toHaveValue('Storm watch')
+  await reload('Restart match')
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    s.war.town.hall = 0
+    s.captured = true
+  })
+  await page.getByRole('button', { name: /Banish her/ }).click()
+  await expect(page.locator('.match')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.resolved)).toBe(true)
+})

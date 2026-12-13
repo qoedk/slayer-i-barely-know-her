@@ -1,8 +1,13 @@
+import { saga } from './i18n/saga'
+import { clean } from './match'
+import { targets } from './sim/rival'
+import { cell } from './sim/terrain'
+import { durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
 import { persist } from './profile'
-import { battle as b, ranks, inCourt, wildResources, type Troop } from './data/battle'
+import { battle as b, ranks, inCourt, type Troop } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError } from './sim/battle'
@@ -12,7 +17,7 @@ import { coast } from './i18n/coast'
 import { computed, signal } from '@preact/signals'
 import * as T from 'three'
 import { settings as cfg, type Point } from './data/harbour'
-import { meadow, sources, plans, type Plan, type Resource } from './data/settlement'
+import { meadow, plans, type Plan, type Resource } from './data/settlement'
 import { nameOf, task, ui, deficit } from './i18n/strategy'
 import type { State, Order } from './sim/harbour'
 import { snapPlot } from './sim/settlement'
@@ -27,7 +32,7 @@ type Hit =
   | { type: 'soldier'; id: number }
   | { type: 'enemy'; id: number }
   | { type: 'worker'; id: number }
-  | { type: 'source'; resource: Resource; north: boolean }
+  | { type: 'source'; resource: Resource; node: number }
   | { type: 'site'; id: number }
   | { type: 'hall'; north?: boolean }
 type Pin = Screen & { key: string; progress?: number; label?: string; health?: boolean; enemy?: boolean }
@@ -111,18 +116,23 @@ export function commandDesk(
     if (soldier) return { type: 'soldier', id: soldier.id }
     if (state.captured && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'hall', north: true }
     if (w.town.hall && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'enemy', id: b.hallId }
+    const enemySite = targets(w.town).find((v) => near(v, 1, 1.9, 2.1))
+    if (enemySite) return { type: 'enemy', id: -1000 - enemySite.id }
     const id = people.pick(x, y, view.camera)
     if (id !== undefined) return { type: 'worker', id }
     const site = state.sites.find((v) => near(v, 1, 1.96, 2.13))
     if (site) return { type: 'site', id: site.id }
-    const source = (state.captured ? [...sources, ...wildResources] : sources).find((v) =>
-      v.kind === 'timber' ? near(v, 1.42, 1.93, 2.33) : near(v, 0.61, 1.93, 1.87),
+    const node = state.nodes.findIndex(
+      (v) => state.chart[cell(v)] && near(v, v.kind === 'timber' ? 1.42 : 0.61, 1.93, 2.1),
     )
-    if (source) return { type: 'source', resource: source.kind, north: source.z < -26 }
+    if (node >= 0) return { type: 'source', resource: state.nodes[node]!.kind, node }
     if (near(meadow.hall, 2.46, 3.04, 3.2)) return { type: 'hall' }
   }
   function label(h: Hit) {
     if (h.type === 'soldier' || h.type === 'enemy') {
+      const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
+      if (fort)
+        return saga.rival + ' ' + ui[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
       return u
         ? war[u.kind] + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
@@ -132,10 +142,22 @@ export function commandDesk(
       const w = state.workers[h.id]!
       return nameOf(w) + '  ·  ' + task(w)
     }
-    if (h.type === 'source') return ids.value.length ? ui.action[h.resource] : ui.gatheringAt[h.resource]
+    if (h.type === 'source') {
+      const v = state.nodes[h.node]!
+      return (
+        (ids.value.length ? ui.action[h.resource] : ui.gatheringAt[h.resource]) +
+        (v.kind === 'grain'
+          ? ''
+          : ' · ' + (v.amount ? v.amount + ' ' + saga.left : v.recover ? saga.regrowing : saga.depleted))
+      )
+    }
     if (h.type === 'site') {
       const site = state.sites.find((v) => v.id === h.id)!
-      return ui[site.kind] + '  ·  ' + (complete(site) ? ui.benefit[site.kind] : ui.resume)
+      return (
+        (clean.value ? ui[site.kind] : saga.puns[site.kind]) +
+        '  ·  ' +
+        (complete(site) ? ui.benefit[site.kind] : ui.resume)
+      )
     }
     return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
   }
@@ -335,15 +357,24 @@ export function commandDesk(
     if (missing) return say(deficit(missing, plans[kind].cost[missing] - state.stock[missing]))
     plan.value = kind
     const worker = state.workers[ids.value[0]!]!
-    district(
-      kind === 'harbour'
-        ? 'berths'
-        : state.captured && worker.position.z < -26
-          ? 'north'
-          : worker.position.x > 27
-            ? 'east'
-            : 'meadow',
+    const visible = project(areas.meadow)
+    if (
+      worker.position.x < 28 &&
+      worker.position.z > -18 &&
+      visible.x > -200 &&
+      visible.x < innerWidth + 200 &&
+      visible.y > -200 &&
+      visible.y < innerHeight + 200
     )
+      district(
+        kind === 'harbour'
+          ? 'berths'
+          : state.captured && worker.position.z < -26
+            ? 'north'
+            : worker.position.x > 27
+              ? 'east'
+              : 'meadow',
+      )
     say('')
   }
   function place(p: Point, append = false) {
@@ -416,7 +447,11 @@ export function commandDesk(
         say(ui.choose)
         return true
       }
-      order({ type: 'gather', resource: target.resource, farm: 0, north: target.north }, shift)
+      if (!state.nodes[target.node]!.amount) {
+        say(label(target))
+        return true
+      }
+      order({ type: 'gather', resource: target.resource, farm: 0, node: target.node }, shift)
     } else {
       const site = state.sites.find((v) => v.id === target.id)!
       if (right) {
@@ -433,7 +468,7 @@ export function commandDesk(
     return true
   }
   let previousWorkers = state.workers.length
-  const announced = new Set<number>()
+  const announced = new Set(state.sites.filter(complete).map((v) => v.id))
   let lastStrike = 0,
     events = 0,
     refresh = -1
@@ -442,6 +477,7 @@ export function commandDesk(
     refresh = w.homeHP ? state.tick + 3 : Infinity
     revision.value++
     saved.value = save() ?? saved.value
+    if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (soldiers.value.length) {
       const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
       if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
@@ -490,6 +526,15 @@ export function commandDesk(
       const pt = people.project(w.id, view.camera, 1.58)
       if (pt) next.push({ ...pt, key: 'i' + w.id })
     }
+    for (const v of [...targets(w.town), ...state.sites])
+      if (v.loss)
+        next.push({
+          ...project(v, 3.8),
+          key: 'hp' + v.x + ',' + v.z,
+          progress: 1 - v.loss / durability(v),
+          health: true,
+          enemy: !state.sites.includes(v),
+        })
     for (const site of state.sites) {
       if (complete(site)) continue
       const progress = site.progress / (plans[site.kind].seconds * cfg.tick)
@@ -511,7 +556,13 @@ export function commandDesk(
         ...project(p, 6),
         key: 'p' + i,
         progress: claimed(state, i),
-        label: fort.banner ? coast.ours : fort.progress ? coast.claim : coast.names[i],
+        label: fort.banner
+          ? saga.bonus[i]
+          : fort.rival
+            ? saga.rival + ' ' + coast.names[i]
+            : fort.progress
+              ? coast.claim
+              : coast.names[i],
       })
     }
     for (const u of [...w.army, ...w.guards, w.hilda, w.yrsa]) {

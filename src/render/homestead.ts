@@ -1,9 +1,10 @@
+import { regalia, scars, volleys } from './ages'
+import { cell } from '../sim/terrain'
 import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
-import { berths, east, north, boat } from '../data/expansion'
+import { berths, boat, campaign } from '../data/expansion'
 import { barracks } from './barracks'
-import { wildResources } from '../data/battle'
 import * as T from 'three'
-import { meadow as m, sources, plans, type Plan } from '../data/settlement'
+import { meadow as m, plans, type Plan } from '../data/settlement'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete, placement, type Site } from '../sim/settlement'
@@ -278,7 +279,11 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
       obj.material = mat
     }
   })
-  function update(site: Site, t: number) {
+  const evolve = regalia(base, building),
+    damage = scars(base)
+  function update(site: Site, t: number, age: number) {
+    evolve(complete(site) ? age : 0, t, site.level)
+    damage(site, t)
     base.position.set(site.x, ground, site.z)
     const finished = complete(site)
     beams.visible = !finished
@@ -334,23 +339,12 @@ export function homestead(world: T.Group) {
   const rails = fenceLine.mesh()
   rails.position.y = ground
   root.add(rails)
+  const shots = volleys(world)
   const natural = { grain: field(false), timber: grove(), ore: mine() }
-  for (const p of sources) {
-    const obj = natural[p.kind],
-      shade = shadow(5.2, 4.8, 0.88)
-    obj.position.set(p.x, ground, p.z)
-    shade.position.set(p.x, ground + 0.047, p.z)
-    root.add(obj, shade)
-  }
-  for (const p of wildResources) {
-    const obj = natural[p.kind].clone(),
-      shade = shadow(5.2, 4.8, 0.88)
-    obj.position.set(p.x, ground, p.z)
-    shade.position.set(p.x, ground + 0.047, p.z)
-    root.add(obj, shade)
-  }
+  const nodes: T.Group[] = []
   const rivalCamp = barracks(true)
   const models = {
+    tower: building('tower', 19),
     barracks: designs.barracks(),
     house: designs.house(),
     farm: designs.farm(),
@@ -361,6 +355,9 @@ export function homestead(world: T.Group) {
     range: range(),
     workshop: workshop(),
   }
+  models.mine.scale.setScalar(0.62)
+  models.yard.scale.setScalar(0.62)
+  models.tower.scale.setScalar(0.91)
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
     tile = plotRing()
@@ -389,7 +386,7 @@ export function homestead(world: T.Group) {
   )
   grid.position.y = ground + 0.075
   guides.add(grid, tile, ghost)
-  const plots = [...east, ...north, ...berths].map((p) => {
+  const plots = berths.map((p) => {
     const ring = plotRing()
     ring.material.color.setHex(0x99fbe0)
     ring.position.set(p.x, ground + 0.093, p.z)
@@ -406,8 +403,43 @@ export function homestead(world: T.Group) {
   const frame = scaffold(),
     flag = standard(),
     ship = skiff()
+  const reach = new T.Mesh(
+    new T.RingGeometry(0.992, 1, 96),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.63,
+      depthWrite: false,
+      side: T.DoubleSide,
+      color: 0xffe299,
+    }),
+  )
+  reach.rotation.x = -Math.PI / 2
+  root.add(reach)
+  const falling = new Map<number, number>()
   const builds = new Map<number, ReturnType<typeof newSite>>()
   function draw(state: State, t: number, selection: Point | undefined, plan?: Plan, p?: Point) {
+    shots(state)
+    const chosen = state.sites.find((q) => q.x === selection?.x && q.z === selection.z)
+    const centre = plan ? p : chosen
+    const kind = plan ?? chosen?.kind
+    reach.visible = !!centre && (kind === 'mine' || kind === 'yard' || kind === 'tower')
+    if (centre && reach.visible) {
+      reach.position.set(centre.x, ground + 0.12, centre.z)
+      reach.scale.setScalar(
+        kind === 'tower' ? campaign.range + (plan ? 1 : (chosen?.level ?? 1)) : campaign.radius,
+      )
+    }
+    state.nodes.forEach((p, i) => {
+      let model = nodes[i]
+      if (!model) {
+        model = natural[p.kind].clone()
+        nodes.push(model)
+        model.position.set(p.x, ground, p.z)
+        root.add(model)
+      }
+      model.visible = !!state.chart[cell(p)]
+      model.scale.y = p.amount ? 1 : 0.13
+    })
     guides.visible = !!plan
     grid.visible = plan !== 'harbour'
     if (plan)
@@ -429,6 +461,14 @@ export function homestead(world: T.Group) {
     const lots = [...state.sites, ...state.war.town.sites.map((s) => ({ ...s, id: -s.id }))]
     for (const [id, instance] of builds) {
       if (lots.some((v) => v.id === id)) continue
+      if (!falling.has(id)) falling.set(id, t)
+      const elapsed = t - falling.get(id)!
+      if (elapsed < 1) {
+        instance.base.scale.y = 1 - elapsed * elapsed
+        instance.base.rotation.z = 0.24 * elapsed * elapsed
+        continue
+      }
+      falling.delete(id)
       instance.dispose()
       builds.delete(id)
     }
@@ -444,7 +484,7 @@ export function homestead(world: T.Group) {
         root.add(instance.base)
         builds.set(site.id, instance)
       }
-      instance.update(site, t)
+      instance.update(site, t, site.id < 0 ? state.war.town.era : state.court.era)
     }
   }
   return draw

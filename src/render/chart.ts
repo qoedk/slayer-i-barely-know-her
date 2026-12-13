@@ -1,3 +1,4 @@
+import { saga } from '../i18n/saga'
 import { battle } from '../data/battle'
 import { warText } from '../i18n/battle'
 import { atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
@@ -200,6 +201,10 @@ export function cartographer() {
       g.fill()
       g.restore()
     }
+    if (expanded)
+      for (const v of s.nodes)
+        if (s.chart[cell(v)] && v.amount)
+          dot(v, 4, { ore: '#d6e5fa', timber: '#50d38d', grain: '#ffda58' }[v.kind])
     for (const [i, p] of posts.entries()) {
       const fort = s.forts[i]!
       if (expanded) {
@@ -227,7 +232,12 @@ export function cartographer() {
         g.restore()
       }
       flag(p, fort.banner ? '#4edebe' : '#dc473a')
-      label(p, coast.names[i]!, fort.banner ? '#aaeadc' : '#ffe6c4', 33)
+      label(
+        p,
+        s.war.refuge === i ? saga.refuge : (fort.rival ? saga.rival + ' ' : '') + coast.names[i]!,
+        fort.banner ? '#aaeadc' : '#ffe6c4',
+        33,
+      )
       if (!fort.banner && s.chart[cell(fort.guard)] === 255) dot(fort.guard, 5, '#ff553a')
     }
     for (const [i, p] of caches.entries()) if (!s.taken[i] && s.chart[cell(p)]) dot(p, 7, '#ffab35')

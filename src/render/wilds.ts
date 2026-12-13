@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { campaign } from '../data/expansion'
+import { settings } from '../data/harbour'
 import { region as r, posts, caches } from '../data/realm'
 import type { State } from '../sim/harbour'
 import { atlas, cell, cols, road, hash } from '../sim/terrain'
@@ -209,13 +211,25 @@ export function wilds(world: T.Group) {
     soldier.root.add(feet)
     world.add(house, shade, pennant, poles, soldier.root)
     const draw = crowd(world, [soldier.root])
-    return { fabric, soldier, draw }
+    const refuge = building('tower', 22 + i)
+    refuge.position.set(p.x + 2.6, 0.77, p.z - 1.6)
+    world.add(refuge)
+    return { fabric, soldier, draw, refuge }
   })
   return (s: State, t: number) => {
     for (const [i, h] of loot.entries()) h.visible = !s.taken[i] && !!s.chart[cell(caches[i]!)]
     for (const [i, f] of s.forts.entries()) {
-      const { fabric, soldier, draw } = outposts[i]!
-      fabric.color.setHex(f.banner ? 0x1c7978 : 0xb72d36)
+      const { fabric, soldier, draw, refuge } = outposts[i]!
+      refuge.visible = s.war.refuge === i
+      if (refuge.visible)
+        refuge.scale.set(
+          0.68,
+          s.war.returned
+            ? 0.84
+            : 0.18 + 0.66 * Math.min(1, s.war.exile / (settings.tick * campaign.returnDelay)),
+          0.68,
+        )
+      fabric.color.setHex(f.banner ? 0x1c7978 : f.rival ? 0x9b195c : 0xb72d36)
       const { x, z } = f.guard
       const g = soldier.root
       g.visible = !f.banner && s.chart[cell(f.guard)] === 255

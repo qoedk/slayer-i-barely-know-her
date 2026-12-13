@@ -1,3 +1,4 @@
+import { campaign } from '../data/expansion'
 import { east, north, rules, prizes } from '../data/expansion'
 import { battle } from '../data/battle'
 import type { War } from './battle'
@@ -7,7 +8,7 @@ import type { Settlement } from './settlement'
 import { cols, rows, length, cell, sq, centre, journey, nearest } from './terrain'
 import { walk, route } from './paths'
 
-type Notice = { type: 'found' | 'captured' | 'retreat' | 'cache'; index: number }
+type Notice = { type: 'found' | 'captured' | 'retreat' | 'cache' | 'lost'; index: number }
 export function expedition() {
   const chart = new Uint8Array(length)
   for (let i = 0; i < length; i++) {
@@ -25,6 +26,8 @@ export function expedition() {
     forts: posts.map((p, i) => ({
       banner: false,
       known: false,
+      rival: false,
+      hostile: 0,
       progress: 0,
       danger: 0,
       guard: { x: p.x - 4, z: p.z + 4 } as Point,
@@ -68,6 +71,8 @@ export function scout(s: World) {
       for (const p of north) reveal(s.memory, p, 7)
     s.chart.set(s.memory)
     reveal(s.chart, s.position, r.sight + (s.court.profile.style === 'seer' ? rules.vision : 0), s.memory)
+    for (const site of s.sites) reveal(s.chart, site, r.workerSight, s.memory)
+    for (const [i, f] of s.forts.entries()) if (f.banner) reveal(s.chart, posts[i]!, r.watch, s.memory)
     for (const u of s.war.army) reveal(s.chart, u.position, battle.sight, s.memory)
     for (const w of s.workers) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {
@@ -79,6 +84,25 @@ export function scout(s: World) {
   }
   for (const [i, p] of posts.entries()) {
     const f = s.forts[i]!
+    if (i === 1 && s.tick % (15 * cfg.tick) === 0) {
+      if (f.banner) s.stock.grain += campaign.postTax
+      else if (f.rival) s.war.town.stock.grain += campaign.postTax
+    }
+    const invading = s.war.guards.some((u) => u.mission === i && sq(u.position, p) <= r.rally ** 2)
+    if (
+      invading &&
+      !party.some((u) => sq(u.position, p) <= r.rally ** 2) &&
+      !s.war.army.some((u) => sq(u.position, p) <= r.rally ** 2)
+    ) {
+      if (++f.hostile >= cfg.tick * r.capture) {
+        f.rival = true
+        f.banner = false
+        f.progress = 0
+        f.hostile = 0
+        s.war.town.stock.timber += r.tribute
+        s.notices.push({ type: 'lost', index: i })
+      }
+    } else f.hostile = 0
     if (f.banner) continue
     if (!f.known && s.chart[cell(p)] === 255) {
       f.known = true
@@ -89,8 +113,9 @@ export function scout(s: World) {
       f.danger = 0
       if (++f.progress >= cfg.tick * r.capture) {
         f.banner = true
+        f.rival = false
         s.court.profile.renown += prizes.post
-        reveal(s.memory, p, r.watch)
+        reveal(s.chart, p, r.watch, s.memory)
         s.stock.timber += r.tribute
         s.notices.push({ type: 'captured', index: i })
       }

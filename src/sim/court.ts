@@ -1,6 +1,7 @@
 import { settings as cfg, type Age } from '../data/harbour'
 import {
   boat,
+  campaign,
   gowns,
   prizes,
   requires,
@@ -51,11 +52,17 @@ export type Decree =
   | { action: 'cast'; power: Power }
   | { action: 'outfit'; gown: Gown }
   | { action: 'look'; patch: Partial<Look> }
-  | { action: 'raids'; on: boolean }
+  | { action: 'raids'; on: boolean; difficulty?: number }
+  | { action: 'hall'; north: boolean }
+  | { action: 'repair'; site: number }
   | { action: 'upgrade' | 'launch' | 'trade'; site: number }
 
 export function price(s: State, d: Decree): Stock | undefined {
   switch (d.action) {
+    case 'hall':
+      return upgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
+    case 'repair':
+      return campaign.repair
     case 'advance':
       return rites[s.court.era]?.cost
     case 'research':
@@ -69,6 +76,16 @@ export function price(s: State, d: Decree): Stock | undefined {
 export function refusal(s: State, d: Decree) {
   const c = s.court
   switch (d.action) {
+    case 'hall': {
+      const level = d.north ? s.northLevel : s.hallLevel
+      if (d.north && !s.captured) return 'missing'
+      if (level === 3) return 'max'
+      if (level > c.era) return 'age'
+      break
+    }
+    case 'repair':
+      if (!s.sites.find((v) => v.id === d.site)?.loss) return 'missing'
+      break
     case 'advance':
       if (!rites[c.era]) return 'max'
       if (c.ceremony) return 'busy'
@@ -120,6 +137,13 @@ export function decree(s: State, d: Decree) {
   const cost = price(s, d)
   if (cost) for (const k of resources) s.stock[k] -= cost[k]
   switch (d.action) {
+    case 'hall':
+      if (d.north) s.northLevel++
+      else s.hallLevel++
+      break
+    case 'repair':
+      s.sites.find((v) => v.id === d.site)!.loss = 0
+      break
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break
@@ -147,7 +171,7 @@ export function decree(s: State, d: Decree) {
       break
     case 'cast': {
       const spell = spells[d.power]
-      c.ready[d.power] = s.tick + spell.cooldown * cfg.tick
+      c.ready[d.power] = s.tick + spell.cooldown * cfg.tick * (s.forts[3]!.banner ? 0.75 : 1)
       c.active[d.power] = s.tick + spell.duration * cfg.tick
       if (d.power === 'return') {
         s.position = { ...cfg.spawn }
@@ -158,6 +182,7 @@ export function decree(s: State, d: Decree) {
       break
     }
     case 'raids':
+      s.war.difficulty = d.on ? (d.difficulty ?? 1) : 0
       if (s.war.aggressive !== d.on) {
         s.war.aggressive = d.on
         s.war.raidTimer = 0

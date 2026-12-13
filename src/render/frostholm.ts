@@ -1,3 +1,4 @@
+import { regalia, scars } from './ages'
 import * as T from 'three'
 import { battle as b, district, towers } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -71,15 +72,35 @@ export function frostholm(world: T.Group) {
       return { puff, p, i }
     }),
   )
+  const hallBase = new T.Group()
+  hallBase.position.copy(hall.position)
+  root.add(hallBase)
+  const crown = regalia(hallBase, hall, 1.68)
+  const suburbs: ((s: State, t: number) => void)[] = []
+  function suburb(model: T.Group, p: Point, w: number) {
+    const group = new T.Group()
+    place(group, p, w)
+    group.add(model)
+    const damage = scars(group),
+      tier = regalia(group, model)
+    const id = 100 + suburbs.length
+    suburbs.push((s, t) => {
+      const v = s.war.town.perimeter.find((q) => q.id === id)
+      model.visible = !!v
+      group.visible = !!v || !s.sites.some((q) => Math.abs(p.x - q.x) < 3 && Math.abs(p.z - q.z) < 3)
+      tier(s.war.town.era, t, v?.level)
+      damage(v, t)
+    })
+  }
   for (const p of district) {
     const o = p.kind === 'house' ? building('house', p.x) : marketStand(p.kind)
     o.rotation.y = p.kind === 'house' ? -0.13 : p.x < b.keep.x ? 0.48 : -0.48
-    place(o, p, 4.9)
+    suburb(o, p, 4.9)
   }
   for (const p of towers) {
     const tower = building('tower', p.z + 79)
     dye(tower)
-    place(tower, p, 4.65)
+    suburb(tower, p, 4.65)
   }
   place(timberPile(), { x: 46, z: -46 }, 3.8, 2.1)
   for (const side of [-1, 1]) {
@@ -160,6 +181,8 @@ export function frostholm(world: T.Group) {
   return (s: State, t: number) => {
     const { town, hilda, lastHit } = s.war
     const won = !town.hall
+    crown(won ? s.court.era : town.era, t, won ? s.northLevel : town.level)
+    for (const update of suburbs) update(s, t)
     dyeFlags.color.setHex(won ? b.colours.home : red)
     hall.rotation.z = sin(t * 58) * 0.011 * Math.max(0, 1 - (s.tick - lastHit) / (cfg.tick * b.hitFlash))
     for (const { puff, p, i } of steam) {

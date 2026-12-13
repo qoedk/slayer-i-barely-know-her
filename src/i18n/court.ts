@@ -117,6 +117,7 @@ export const text = {
     yard: '+10 timber per load',
     store: '+2 per delivery',
     harbour: '+1 boat',
+    tower: '+4 power and +1 reach',
     camp: '+50% training speed',
   },
 }

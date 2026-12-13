@@ -121,9 +121,9 @@ function cross(from: Point, to: Point, sites: Point[]) {
   return path.reverse()
 }
 export function route(from: Point, to: Point, sites: Point[]): Point[] {
-  if (!homeTerritory(from) && !homeTerritory(to)) return journey(from, to)
-  if (!homeTerritory(from)) return [...journey(from, region.gate), ...route(region.gate, to, sites)]
-  if (!homeTerritory(to)) return [...route(from, region.gate, sites), ...journey(region.gate, to)]
+  if (!homeTerritory(from) && !homeTerritory(to)) return journey(from, to, sites)
+  if (!homeTerritory(from)) return [...journey(from, region.gate, sites), ...route(region.gate, to, sites)]
+  if (!homeTerritory(to)) return [...route(from, region.gate, sites), ...journey(region.gate, to, sites)]
   const a = inside(from),
     b = inside(to)
   if (!a && !b) return onPier(from, to)

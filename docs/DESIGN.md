@@ -7,21 +7,23 @@ fights on the field.
 
 **Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
 and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
-Ore to fund nine building types and three age ceremonies. The Royal Court manages research,
+Ore to fund ten building types and three age ceremonies. The Royal Court manages research,
 raids and age advancement. The queen's name, look, personality and Renown persist locally. The wardrobe
-previews all four ages. Match progress, including powers and building levels, resets on reload.
+previews all four ages. The pause menu offers three named browser saves and a two-minute autosave.
 
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
-Hold each with the queen and two villagers to claim it. Villagers build and gather across the meadow
-and eight eastern plots. Harbours on either of two berths run automated fishing and timber routes.
+Hold each with the queen and two villagers to claim it. Villagers build and gather on clear, explored mainland tiles.
+Coastal harbours run automated fishing and timber routes.
 Buildings can be upgraded twice or dismantled for salvage. Orders accept Shift-click to queue jobs.
 
 Hilda Grudge has a separate economy at Frostholm. Her workers build in a fixed order. She replaces
 lost guards as long as she has supplies and holds the hall. Hilda defends her courtyard by default.
 Optional raids send three guards towards Ravenfjord when her garrison is full. Shieldmaidens, Rune
 Seers, Archers, Rune catapults and Berserkers can march on her hall. A fallen queen recovers after
-one minute. Taking Frostholm Hall transfers finished buildings, local training, gathering and construction
-rights. The worker limit rises from twelve to eighteen. The army limit is sixteen.
+one minute. Raze the other buildings and hold the door for five seconds to take Frostholm Hall.
+Victory enables local training and rebuilding. A defeated Hilda can return from a watchpost she holds.
+The two villages share finite ore seams and timber groves that regrow after 80 seconds.
+Towers and upgraded halls defend each side automatically. The worker limit rises from twelve to eighteen. The army limit is sixteen.
 
 The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
 

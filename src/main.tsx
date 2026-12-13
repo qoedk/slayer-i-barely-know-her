@@ -1,7 +1,11 @@
+import { targets } from './sim/rival'
+import { Menu } from './menu'
+import { paused, result } from './match'
+import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
 import { text, name } from './i18n/court'
 import { scrollMode, setScrollMode } from './cameraInput'
-import { battle, defences } from './data/battle'
+import { defences } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { complete } from './sim/settlement'
 import { rivalView, lowView } from './game'
@@ -187,8 +191,15 @@ function Report() {
       {t.hall ? (
         <>
           <strong>
-            {ui.hall} · {t.hall}/{battle.hallHP}
+            {ui.hall} {en.numbers[t.level - 1]} · {en.ages[t.era]}
           </strong>
+          <div>
+            {targets(t).length
+              ? saga.remaining + ' · ' + targets(t).length
+              : w.occupation
+                ? saga.holding
+                : saga.siege}
+          </div>
           <div>
             {w.guards.length} {w.guards.length === 1 ? war.defender : war.defenders} · {activity}
           </div>
@@ -257,6 +268,14 @@ function Hud() {
             )}
           </div>
           <div class="tools">
+            <button
+              class="tool pause-key"
+              aria-label={saga.pause}
+              title={saga.pause}
+              onClick={() => (paused.value = true)}
+            >
+              Ⅱ
+            </button>
             <Tool
               id={audible.value ? 'sound' : 'mute'}
               title={audible.value ? en.mute : en.sound}
@@ -362,6 +381,7 @@ function Hud() {
         </>
       )}
       {guide.value && <Help />}
+      {(paused.value || result.value) && <Menu s={game.desk.state} />}
     </div>
   )
 }

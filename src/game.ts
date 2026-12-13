@@ -1,4 +1,5 @@
-import { restore } from './profile'
+import { saga } from './i18n/saga'
+import { paused, result, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
 import { cameraInput } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
@@ -14,7 +15,7 @@ import { signal } from '@preact/signals'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
 import { settings as cfg, ages, type Age } from './data/harbour'
-import { landing, start, step, type Order } from './sim/harbour'
+import { landing, step, type Order } from './sim/harbour'
 import { vec } from './render/craft'
 import { day } from './data/life'
 import { town, takings, type Neighbour } from './i18n/town'
@@ -42,9 +43,9 @@ export function play(canvas: HTMLCanvasElement) {
   const view = stage(canvas)
   const hero = royal()
   view.world.add(hero.group, hero.marker)
-  const state = start(),
+  const state = newMatch(),
     orders: Order[] = []
-  restore(state.court.profile)
+
   const old = { ...state.position },
     pos = { ...old }
   const target = center.clone(),
@@ -406,6 +407,16 @@ export function play(canvas: HTMLCanvasElement) {
       if (k === 'escape' || k === 'enter') e.target.blur()
       return
     }
+    if (result.value) return
+    if (paused.value) {
+      if (k === 'escape' || k === 'p') paused.value = false
+      return
+    }
+    if (k === 'p' && !e.repeat) {
+      paused.value = true
+      keys.clear()
+      return
+    }
     if (desk.council.value) {
       if (k === 'escape' || k === 'c') desk.council.value = false
       return
@@ -419,7 +430,10 @@ export function play(canvas: HTMLCanvasElement) {
       if (guide.value) guide.value = false
       else if (hidden.value) hidden.value = false
       else if (inspect.value) portrait(false)
-      else desk.back()
+      else if (!desk.back()) {
+        keys.clear()
+        paused.value = true
+      }
     }
     if (guide.value) return
     const a = ages[Number(k) - 1]
@@ -459,6 +473,12 @@ export function play(canvas: HTMLCanvasElement) {
   function frame(now: number) {
     const dt = Math.min(0.12, (now - last) * 0.001)
     last = now
+    if (paused.value || result.value) {
+      keys.clear()
+      drag = undefined
+      requestAnimationFrame(frame)
+      return
+    }
     accum += dt
     clock += dt
     while (accum >= period) {
@@ -466,16 +486,28 @@ export function play(canvas: HTMLCanvasElement) {
       step(state, orders)
       orders.length = 0
       accum -= period
+      checkMatch(state)
+      if (result.value) {
+        accum = 0
+        break
+      }
     }
     while (seen < state.notices.length) {
       const n = state.notices[seen++]!
       const chest = caches[n.index]!
       if (n.type === 'cache') say(coast.cache + '  ·  +' + chest.amount + ' ' + ui[chest.kind])
+      else if (n.type === 'lost') say(saga.lost + ' ' + coast.names[n.index])
       else if (n.type === 'captured')
         say(
           state.forts.every((f) => f.banner)
             ? coast.won
-            : coast.names[n.index] + '  ·  ' + coast.captured + '  ·  +' + region.tribute + ' ' + ui.timber,
+            : coast.names[n.index] +
+                '  ·  ' +
+                saga.bonus[n.index] +
+                '  ·  +' +
+                region.tribute +
+                ' ' +
+                ui.timber,
         )
       else say(coast[n.type])
       if (n.type === 'cache' || n.type === 'captured') chime(2)

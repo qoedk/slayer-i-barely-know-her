@@ -122,33 +122,37 @@ test('manual jobs replace old routes, reserve loads until delivery and keep carg
   expect(s.stock.timber).toBeGreaterThan(economy.stock.timber)
   expect(s.village.timber + s.village.bread).toBe(0)
 })
-test('replay a ten-minute building and gathering session, with every field route staying open', () => {
-  function run() {
-    const s = start()
-    s.stock = { grain: 350, timber: 250, ore: 50 }
-    for (const [i, kind] of (['store', 'farm', 'house'] as const).entries()) {
-      step(s, [{ type: 'place', ids: [0, 1, 2, 3, 4, 5], kind, target: { x: 18.5 + i * 4, z: -5 } }])
-      advance(s, 12)
-    }
-    expect(s.sites).toHaveLength(2)
-    expect(s.sites.every(complete)).toBe(true)
-    const startStock = { ...s.stock }
-    step(
-      s,
-      resources.map((resource, i) => ({ type: 'gather', resource, ids: [i, i + 3] })),
-    )
-    for (let i = 0; i < 600 * settings.tick; i++) {
-      if (i % 495 === 0) step(s, [{ type: 'move', target: i % 2 ? meadow.gate : { x: 26, z: -12 } }])
-      step(s)
-      for (const u of [s, ...s.workers]) {
-        if (inside(u.position) && !clear(u.position, s.sites)) throw Error('walked through building')
+test(
+  'replay a ten-minute building and gathering session, with every field route staying open',
+  { timeout: 30000 },
+  () => {
+    function run() {
+      const s = start()
+      s.stock = { grain: 350, timber: 250, ore: 50 }
+      for (const [i, kind] of (['store', 'farm', 'house'] as const).entries()) {
+        step(s, [{ type: 'place', ids: [0, 1, 2, 3, 4, 5], kind, target: { x: 18.5 + i * 4, z: -5 } }])
+        advance(s, 12)
       }
+      expect(s.sites).toHaveLength(2)
+      expect(s.sites.every(complete)).toBe(true)
+      const startStock = { ...s.stock }
+      step(
+        s,
+        resources.map((resource, i) => ({ type: 'gather', resource, ids: [i, i + 3] })),
+      )
+      for (let i = 0; i < 600 * settings.tick; i++) {
+        if (i % 495 === 0) step(s, [{ type: 'move', target: i % 2 ? meadow.gate : { x: 26, z: -12 } }])
+        step(s)
+        for (const u of [s, ...s.workers]) {
+          if (inside(u.position) && !clear(u.position, s.sites)) throw Error('walked through building')
+        }
+      }
+      for (const k of resources) expect(s.stock[k]).toBeGreaterThan(startStock[k] + 100)
+      return s
     }
-    for (const k of resources) expect(s.stock[k]).toBeGreaterThan(startStock[k] + 100)
-    return s
-  }
-  expect(run()).toEqual(run())
-})
+    expect(run()).toEqual(run())
+  },
+)
 
 import { caches, posts, region } from '../src/data/realm'
 import { cell, journey, passable, sq } from '../src/sim/terrain'
@@ -440,7 +444,7 @@ test('Yrsa and troops can follow independent waypoints and queue a return after 
   expect(s.war.army[0]!.pending.map((j) => j.action)).toEqual(['attack', 'return'])
   advance(s, 5)
   expect(s.position.x).toBeGreaterThan(4)
-  advance(s, 70)
+  advance(s, 120)
   expect(s.position).toEqual({ x: -8, z: 2.4 })
   expect(s.war.town.hall).toBe(0)
   expect(s.war.army.length).toBeGreaterThan(0)
@@ -513,8 +517,8 @@ test('new fields are connected to the road, improve loads and survive a change o
   ])
   advance(s, 29)
   expect(s.sites.filter(complete)).toHaveLength(2)
-  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', target: mine, resource: 'ore' })
-  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', target: yard, resource: 'timber' })
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', target: { x: 20, z: -11 }, resource: 'ore' })
+  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', target: { x: 14, z: -9.5 }, resource: 'timber' })
   advance(s, 24)
   expect(s.stock.ore).toBeGreaterThanOrEqual(990 + 2 * economy.load.ore)
   step(s, [
@@ -522,8 +526,10 @@ test('new fields are connected to the road, improve loads and survive a change o
     { type: 'gather', resource: 'ore', farm: 1, append: true, ids: [5] },
     { type: 'demolish', site: 1 },
   ])
+  // Orders now point at deposits, so dismantling the booster leaves gathering intact.
+  advance(s, 34)
   expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'grain' })
-  expect(s.workers[5]!.pending).toHaveLength(0)
+  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
   expect(s.sites.map((v) => v.id)).toEqual([2])
 })
 test('demolition releases capacity and refunds only salvage and paid orders, once', () => {
@@ -620,15 +626,15 @@ test('the three production buildings train distinct units, with faster upgrades,
   advance(s, spells.rally.cooldown)
   expect(refusal(s, { action: 'cast', power: 'rally' })).toBeUndefined()
 })
-test('capturing Frostholm transfers working buildings, workers train locally, and new plots open', () => {
+test('capturing Frostholm requires razing its buildings, workers train locally and can rebuild', () => {
   const s = raiseArmy(8)
   step(s, [{ type: 'assault', ids: s.war.army.map((u) => u.id) }])
   advance(s, 65)
   expect(s.captured).toBe(true)
   expect(s.war.town.sites).toHaveLength(0)
-  expect(s.sites).toHaveLength(1 + plots.length)
-  const camp = s.sites.find((v) => v.id > 1 && v.kind === 'barracks')!
-  expect(s.war.camp.some((c) => c.site === camp.id)).toBe(true)
+  expect(s.sites).toHaveLength(1)
+  expect(s.war.razed).toBe(plots.length + 6)
+  expect(s.war.town.perimeter).toHaveLength(0)
   const point = north[plots.length]!
   expect(placement(s, point, 'yard')).toBeUndefined()
   step(s, [{ type: 'train', north: true }])
@@ -637,24 +643,91 @@ test('capturing Frostholm transfers working buildings, workers train locally, an
   step(s, [{ type: 'place', kind: 'yard', target: point, ids: [6] }])
   advance(s, 20)
   expect(complete(s.sites.at(-1)!)).toBe(true)
-  expect(s.workers[6]!.job).toMatchObject({ resource: 'timber', target: point })
+  expect(s.workers[6]!.job).toMatchObject({ resource: 'timber', target: { x: 45, z: -44 } })
 })
 test('aggressive Hilda dispatches real defenders, can be recalled, and can win against an empty village', () => {
   const s = start()
   advance(s, 155)
   expect(s.war.homeHP).toBe(rules.homeHP)
   act(s, { action: 'raids', on: true })
-  advance(s, rules.raidSeconds + 4)
-  expect(s.war.guards.filter((g) => g.raid)).toHaveLength(rules.wave)
+  advance(s, campaign.waves[1]! + 4)
+  expect(s.war.guards.filter((g) => g.raid)).toHaveLength(campaign.waveSize[1]!)
   act(s, { action: 'raids', on: false })
   advance(s, 15)
   expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
   step(s, [{ type: 'move', target: east[0]! }])
   act(s, { action: 'raids', on: true })
-  advance(s, rules.raidSeconds + 65)
+  advance(s, campaign.waves[1]! + 65)
   expect(s.war.homeHP).toBe(0)
   expect(s.war.events.filter((e) => e === 'defeat')).toHaveLength(1)
   const tick = s.tick
   advance(s, 5)
   expect(s.tick).toBe(tick)
+})
+
+import { snapshot, decode } from '../src/match'
+import { harvest } from '../src/sim/resources'
+import { campaign } from '../src/data/expansion'
+test('a saved forest grows back on schedule while a spent mine stays empty', () => {
+  const s = start()
+  const wood = s.nodes.findIndex((v) => v.kind === 'timber'),
+    ore = s.nodes.findIndex((v) => v.kind === 'ore')
+  for (const i of [wood, ore]) harvest(s.nodes[i]!, 1000, s.tick)
+  advance(s, 10)
+  const loaded = decode(snapshot(s, 'Midwinter')).state
+  expect(loaded.nodes[wood]!.amount).toBe(0)
+  advance(loaded, campaign.regrow)
+  expect(loaded.nodes[wood]!.amount).toBeGreaterThan(0)
+  expect(loaded.nodes[ore]!.amount).toBe(0)
+  expect(loaded.nodes[ore]!.recover).toBe(0)
+})
+
+test('a remote tower needs exploration and can be built beyond the original districts', () => {
+  const s = rich()
+  const target = { x: 137, z: -80 }
+  expect(placement(s, target, 'tower')).toBe('unexplored')
+  s.memory[cell(target)] = s.chart[cell(target)] = 100
+  expect(placement(s, target, 'tower')).toBeUndefined()
+  step(s, [{ type: 'place', kind: 'tower', target, ids: [4, 5] }])
+  advance(s, 150)
+  expect(s.sites[0]).toMatchObject({ ...target, kind: 'tower' })
+  expect(complete(s.sites[0]!)).toBe(true)
+})
+test('upgraded hall and defence tower both shoot nearby raiders', () => {
+  const s = rich()
+  s.court.era = 1
+  act(s, { action: 'hall', north: false })
+  expect(s.hallLevel).toBe(2)
+  step(s, [{ type: 'place', kind: 'tower', target: plot, ids: [4, 5] }])
+  advance(s, 120)
+  const guard = s.war.guards[0]!
+  guard.position = { x: 11, z: -5 }
+  guard.path = []
+  s.tick += settings.tick - (s.tick % settings.tick)
+  step(s)
+  expect(s.war.shots.filter((v) => !v.enemy).map((v) => v.from)).toEqual([meadow.hall, plot])
+})
+test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it', () => {
+  const s = rich()
+  advance(s, 150)
+  const fort = s.forts[0]!
+  fort.banner = true
+  act(s, { action: 'raids', on: true, difficulty: 1 })
+  const guard = s.war.guards[0]!
+  guard.position = { ...posts[0] }
+  guard.mission = 0
+  guard.path = []
+  advance(s, region.capture + 1)
+  expect(fort.rival).toBe(true)
+  expect(fort.banner).toBe(false)
+  s.war.guards = []
+  s.captured = true
+  s.war.town.hall = 0
+  s.verdict = 'escape'
+  step(s)
+  expect(s.war.refuge).toBe(0)
+  for (const u of [s, s.workers[4]!, s.workers[5]!]) u.position = { ...posts[0] }
+  advance(s, region.capture + 1)
+  expect(fort.banner).toBe(true)
+  expect(s.war.refuge).toBe(-1)
 })

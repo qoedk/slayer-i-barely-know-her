@@ -1431,3 +1431,94 @@ dd {
 .tailor .tailor-row:nth-child(3) button:nth-child(3) {
   flex: 1.26;
 }
+.match {
+  z-index: 40;
+}
+.match .council {
+  background: radial-gradient(ellipse at top, #234847, #101d24 84%);
+}
+.match header > svg {
+  width: 62px;
+  height: 62px;
+}
+.match footer,
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.match footer {
+  justify-content: flex-end;
+  margin-bottom: 0;
+  border-top: 1px solid #bf9a5d59;
+  padding-top: 14px;
+}
+.match footer button:last-child {
+  background: #28695e;
+}
+.slot > div {
+  flex: 1;
+}
+.slot input {
+  font: 17px var(--display);
+  width: 100%;
+  background: #102329;
+  color: #fff4db;
+  padding: 6px;
+  border: 1px solid #a48a5266;
+  border-radius: 4px;
+}
+.slot input::placeholder {
+  color: #d0bf9d;
+}
+.verdict {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+}
+.match .research {
+  text-align: center;
+  color: var(--gold);
+  font-size: 14px;
+}
+.pause-key {
+  font: 20px var(--display);
+}
+.blueprints .act strong {
+  font: 16px/1.1 var(--display);
+  color: #fff3d4;
+  white-space: normal;
+}
+.blueprints .act:has(strong) span {
+  font: 12px Jost;
+  color: #ade1db;
+}
+.blueprints {
+  grid-template-columns: repeat(5, 156px);
+}
+.blueprints .act {
+  min-height: 110px;
+}
+.desk.hall {
+  width: max-content;
+}
+@media (max-width: 1110px) {
+  .blueprints {
+    grid-template-columns: repeat(5, 130px);
+  }
+}
+#hud:has(.desk.plans) .minimap {
+  bottom: 235px;
+}
+.match .research div {
+  display: grid;
+  align-content: space-between;
+}
+.match .research div h2 {
+  color: #fff6e3;
+}
+.council .research + label {
+  display: block;
+  margin-top: 12px;
+}

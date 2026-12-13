@@ -1,0 +1,102 @@
+import { signal } from '@preact/signals'
+import { settings } from './data/harbour'
+import { start, type State } from './sim/harbour'
+import { restore } from './profile'
+import { length } from './sim/terrain'
+
+export const paused = signal(false),
+  result = signal<'victory' | 'defeat' | ''>(''),
+  clean = signal(false),
+  storageError = signal(false)
+const prefix = 'ravenfjord.saga.2.',
+  pending = prefix + 'pending'
+export const slots = [1, 2, 3, 0]
+export function snapshot(s: State, name: string) {
+  return JSON.stringify({
+    name,
+    time: Date.now(),
+    state: {
+      ...s,
+      chart: Array.from(s.chart),
+      memory: Array.from(s.memory),
+      notices: [],
+      war: { ...s.war, events: [] },
+    },
+  })
+}
+export function decode(raw: string) {
+  const data = JSON.parse(raw) as { name: string; time: number; state: State }
+  const s = data.state
+  if (
+    s.chart.length !== length ||
+    s.memory.length !== length ||
+    !s.war.town ||
+    !s.court.profile ||
+    !s.workers.length ||
+    !Number.isSafeInteger(s.tick)
+  )
+    throw Error()
+  s.chart = Uint8Array.from(s.chart)
+  s.memory = Uint8Array.from(s.memory)
+  return data
+}
+export function readSlot(id: number) {
+  try {
+    const raw = localStorage.getItem(prefix + id)
+    return raw ? decode(raw) : undefined
+  } catch {
+    return undefined
+  }
+}
+export function writeSlot(s: State, id: number, name: string) {
+  try {
+    localStorage.setItem(prefix + id, snapshot(s, name))
+    storageError.value = false
+    return true
+  } catch {
+    storageError.value = true
+    return false
+  }
+}
+export function loadSlot(id: number) {
+  try {
+    if (!readSlot(id)) throw Error()
+    sessionStorage.setItem(pending, String(id))
+    location.reload()
+  } catch {
+    storageError.value = true
+  }
+}
+export function newMatch() {
+  let s = start()
+  try {
+    clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
+    const key = sessionStorage.getItem(pending)
+    sessionStorage.removeItem(pending)
+    if (key !== null) {
+      const saved = readSlot(Number(key))
+      if (saved) s = saved.state
+      else storageError.value = true
+    }
+  } catch {
+    storageError.value = true
+  }
+  // Keep the persistent wardrobe and wallet, but restore the saved gameplay perk.
+  const style = s.court.profile.style
+  restore(s.court.profile)
+  if (s.tick) s.court.profile.style = style
+  return s
+}
+export function toggleClean() {
+  clean.value = !clean.value
+  try {
+    localStorage.setItem(prefix + 'clean', clean.value ? 'yes' : 'no')
+  } catch {
+    storageError.value = true
+  }
+}
+export function checkMatch(s: State) {
+  if (!s.war.homeHP) result.value = 'defeat'
+  else if (s.captured && !s.verdict) result.value = 'victory'
+  else if (s.tick % (settings.tick * 120) === 0) writeSlot(s, 0, '')
+}

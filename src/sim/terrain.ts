@@ -117,7 +117,8 @@ export function nearest(p: Point) {
   }
   return centre(best)
 }
-export function journey(from: Point, to: Point) {
+export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
+  const blocked = new Set(sites.map(cell))
   const a = cell(nearest(from)),
     b = cell(nearest(to))
   const previous = new Int16Array(length).fill(-1)
@@ -126,11 +127,12 @@ export function journey(from: Point, to: Point) {
   for (let n = 0; n < queue.length && previous[b] === -1; n++) {
     const i = queue[n]!
     for (const j of neighboursByCell[i]!) {
-      if (previous[j] !== -1) continue
+      if (previous[j] !== -1 || (j !== b && blocked.has(j))) continue
       queue.push(j)
       previous[j] = i
     }
   }
+  if (previous[b] === -1) return sites.length ? journey(from, to) : []
   const route: Point[] = []
   let last = 0
   for (let i = b; i !== a; i = previous[i]!) {
@@ -140,4 +142,14 @@ export function journey(from: Point, to: Point) {
   }
   route.push(centre(a))
   return route.reverse()
+}
+
+// Spread harvestable clearings across the connected mainland, away from travel objectives.
+export const clearings: Point[] = []
+for (const i of flood) {
+  const p = centre(i)
+  if (p.x < 31 || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
+  if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
+    continue
+  clearings.push(p)
 }

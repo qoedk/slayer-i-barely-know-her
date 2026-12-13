@@ -1,3 +1,7 @@
+import { coast } from './i18n/coast'
+import { saga } from './i18n/saga'
+import { clean } from './match'
+import { campaign } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { gowns, powers, requires, rites, rules, spells, studies, styles, tech, wigs } from './data/expansion'
 import { settings } from './data/harbour'
@@ -146,7 +150,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   const rite = rites[c.era],
     next = c.era + 1
   const raiding = w.guards.some((u) => u.raid)
-  const wait = rules.raidSeconds * settings.tick - w.raidTimer
+  const wait = campaign.waves[w.difficulty]! * settings.tick - w.raidTimer
   const warning = raiding ? t.incoming : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
   const close = () => (d.council.value = false)
   return (
@@ -159,12 +163,17 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           <small>{t.title} · C</small>
         </span>
       </button>
+      {w.refuge >= 0 && (
+        <div class="raid-clock">
+          {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
+        </div>
+      )}
       {w.aggressive && (
         <div class="raid-clock">
           {warning} · {w.homeHP}/{rules.homeHP}
         </div>
       )}
-      {(d.council.value || !w.homeHP) && (
+      {d.council.value && w.homeHP > 0 && (
         <div class="court-veil" onClick={close}>
           <section
             role="dialog"
@@ -172,96 +181,102 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
             class="royal-panel council"
             onClick={(e) => e.stopPropagation()}
           >
-            {!w.homeHP ? (
-              <>
-                <h2>{t.defeat}</h2>
-                <button onClick={() => location.reload()}>{t.restart}</button>
-              </>
-            ) : (
-              <>
-                <header>
-                  <Crest id={c.era} />
-                  <h2>
-                    {t.title}
-                    <small>
-                      {name(c.profile.name)} · ✦ {c.profile.renown} {t.wallet}
-                    </small>
-                  </h2>
-                  <button
-                    onClick={() => {
-                      close()
-                      dress()
-                    }}
-                  >
-                    {t.openWardrobe}
-                  </button>
-                  <button aria-label={en.close} onClick={close}>
-                    <Icon id="close" />
-                  </button>
-                </header>
-                <h3>
-                  {ui.hall} · {en.ages[c.era]}
-                  <span>
-                    {t.era} {en.numbers[c.era]}
-                  </span>
-                </h3>
-                {rite ? (
-                  <button
-                    class="advance"
-                    disabled={!!refusal(s, { action: 'advance' })}
-                    onClick={() => d.change({ action: 'advance' })}
-                  >
-                    <strong>
-                      {t.advance}
-                      {en.ages[next]} · {seconds(c.ceremony || rite.seconds * settings.tick)}
-                    </strong>
-                    <small>{c.ceremony ? t.error.busy : listCost(rite.cost)}</small>
-                    <span>{t.chapters[next]}</span>
-                  </button>
-                ) : (
-                  <strong>{t.max}</strong>
-                )}
-                <h3>
-                  {t.study}
-                  <span>{listCost(tech)}</span>
-                </h3>
-                <div class="research">
-                  {studies.map((study) => {
-                    const unlocked = c.studied.includes(study)
-                    const era =
-                      study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
-                    const benefit =
-                      study === 'queen' || study === 'worker' || study === 'boat'
-                        ? t.perk[study]
-                        : t.perk.combat
-                    return (
+            <>
+              <header>
+                <Crest id={c.era} />
+                <h2>
+                  {t.title}
+                  <small>
+                    {name(c.profile.name)} · ✦ {c.profile.renown} {t.wallet}
+                  </small>
+                </h2>
+                <button
+                  onClick={() => {
+                    close()
+                    dress()
+                  }}
+                >
+                  {t.openWardrobe}
+                </button>
+                <button aria-label={en.close} onClick={close}>
+                  <Icon id="close" />
+                </button>
+              </header>
+              <h3>
+                {ui.hall} · {en.ages[c.era]}
+                <span>
+                  {t.era} {en.numbers[c.era]}
+                </span>
+              </h3>
+              {rite ? (
+                <button
+                  class="advance"
+                  disabled={!!refusal(s, { action: 'advance' })}
+                  onClick={() => d.change({ action: 'advance' })}
+                >
+                  <strong>
+                    {t.advance}
+                    {en.ages[next]} · {seconds(c.ceremony || rite.seconds * settings.tick)}
+                  </strong>
+                  <small>{c.ceremony ? t.error.busy : listCost(rite.cost)}</small>
+                  <span>{t.chapters[next]}</span>
+                </button>
+              ) : (
+                <strong>{t.max}</strong>
+              )}
+              <h3>
+                {t.study}
+                <span>{listCost(tech)}</span>
+              </h3>
+              <div class="research">
+                {studies.map((study) => {
+                  const unlocked = c.studied.includes(study)
+                  const era =
+                    study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
+                  const benefit =
+                    study === 'queen' || study === 'worker' || study === 'boat'
+                      ? t.perk[study]
+                      : t.perk.combat
+                  return (
+                    <button
+                      aria-label={t.study + ' ' + studyNames[study]}
+                      disabled={!!refusal(s, { action: 'research', study })}
+                      aria-pressed={unlocked}
+                      onClick={() => d.change({ action: 'research', study })}
+                    >
+                      {studyNames[study]}
+                      <small>
+                        {unlocked
+                          ? '✓ ' + t.researched
+                          : c.era < era
+                            ? en.ages[era] + ' · ' + benefit
+                            : benefit}
+                      </small>
+                    </button>
+                  )
+                })}
+              </div>
+              <h3>
+                {warText.name}
+                <span>
+                  {ui.hall} · {w.homeHP}/{rules.homeHP}
+                </span>
+              </h3>
+              {s.captured ? (
+                <strong>{warText.secured}</strong>
+              ) : (
+                <>
+                  <div class="research">
+                    {(clean.value ? saga.mild : saga.modes).map((label, i) => (
                       <button
-                        aria-label={t.study + ' ' + studyNames[study]}
-                        disabled={!!refusal(s, { action: 'research', study })}
-                        aria-pressed={unlocked}
-                        onClick={() => d.change({ action: 'research', study })}
+                        aria-pressed={i === w.difficulty}
+                        onClick={() => d.change({ action: 'raids', on: !!i, difficulty: i })}
                       >
-                        {studyNames[study]}
-                        <small>
-                          {unlocked
-                            ? '✓ ' + t.researched
-                            : c.era < era
-                              ? en.ages[era] + ' · ' + benefit
-                              : benefit}
-                        </small>
+                        {label}
+                        <small>{saga.desc[i]}</small>
                       </button>
-                    )
-                  })}
-                </div>
-                <h3>
-                  {warText.name}
-                  <span>
-                    {ui.hall} · {w.homeHP}/{rules.homeHP}
-                  </span>
-                </h3>
-                {s.captured ? (
-                  <strong>{warText.secured}</strong>
-                ) : (
+                    ))}
+                  </div>
                   <label>
                     <input
                       type="checkbox"
@@ -271,9 +286,9 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                     {t.aggressive}
                     <small>{w.aggressive ? warning : t.passive}</small>
                   </label>
-                )}
-              </>
-            )}
+                </>
+              )}
+            </>
           </section>
         </div>
       )}

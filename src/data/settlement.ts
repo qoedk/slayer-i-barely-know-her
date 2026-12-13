@@ -5,6 +5,7 @@ export const resources = ['grain', 'timber', 'ore'] as const
 export type Resource = (typeof resources)[number]
 export type Stock = Record<Resource, number>
 export const plans = {
+  tower: { cost: { grain: 0, timber: 35, ore: 10 }, seconds: 12 },
   barracks: { cost: { grain: 0, timber: 30, ore: 0 }, seconds: 10 },
   house: { cost: { grain: 0, timber: 25, ore: 0 }, seconds: 8 },
   farm: { cost: { grain: 0, timber: 35, ore: 0 }, seconds: 10 },
