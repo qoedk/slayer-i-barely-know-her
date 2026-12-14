@@ -12,7 +12,7 @@ raids and age advancement. The queen's name, look, personality and Renown persis
 previews all four ages. The pause menu offers three named browser saves and a two-minute autosave.
 
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
-Hold each with the queen and two villagers to claim it. Villagers build and gather on clear, explored mainland tiles.
+Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
 Coastal harbours run automated fishing and timber routes.
 Buildings can be upgraded twice or dismantled for salvage. Orders accept Shift-click to queue jobs.
 

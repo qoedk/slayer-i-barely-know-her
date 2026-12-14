@@ -14,9 +14,9 @@ export function deposits() {
   ].map((p) => ({ ...p, amount: p.kind === 'ore' ? c.ore : p.kind === 'timber' ? c.wood : 1, recover: 0 }))
 }
 export type Deposit = ReturnType<typeof deposits>[number]
-export function closest(s: State, p: Point, kind: Resource, rival = false) {
+export function closest(s: State, p: Point, kind: Resource, rival = false, reach = Infinity) {
   let best: Deposit | undefined,
-    distance = Infinity
+    distance = reach === Infinity ? Infinity : reach * reach + 1e-9
   for (const node of s.nodes) {
     if (node.kind !== kind || !node.amount || (!rival && !s.chart[cell(node)])) continue
     const d = sq(node, p)

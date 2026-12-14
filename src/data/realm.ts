@@ -15,6 +15,8 @@ export const region = {
   workerSight: 9,
   cadence: 4,
   capture: 6,
+  // Any three of our people on the banner claim a post. The queen is optional.
+  holders: 3,
   escort: 2,
   rally: 8,
   guard: 4,
