@@ -6,6 +6,7 @@ import type { Worker } from '../sim/settlement'
 import { makeVillager, type VillagerRole } from './villagers'
 import { crowd } from './folk/batching'
 import { shadow, vec } from './craft'
+import { burst, fallFx } from './effects'
 
 function ring() {
   const m = new T.Mesh(
@@ -55,11 +56,33 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
     loops.push(loop)
     models.push(model)
   }
+  // Villagers who fall in a raid topple over before they disappear.
+  const fallen = new Map<number, number>()
+  const wasAway = new Map<number, boolean>()
+  let nextChip = 0
   function animate(s: State, selected: number[], t: number, blend: number) {
     for (const w of s.workers) {
       if (!models[w.id]) add(w)
       const model = models[w.id]!,
         root = model.root
+      const away = !!w.aboard
+      if (away && wasAway.get(w.id) === false && w.aboard === -1) {
+        fallen.set(w.id, t)
+        fallFx(root.position.x, root.position.z)
+      }
+      wasAway.set(w.id, away)
+      const since = fallen.get(w.id)
+      if (away && since !== undefined && t - since < 1.7) {
+        const f = Math.min(1, (t - since) * 1.8)
+        root.visible = true
+        root.rotation.z = (Math.PI / 2) * f * f
+        root.position.y = 0.789 - Math.max(0, t - since - 0.9) * 0.9
+        loops[w.id]!.visible = false
+        model.animate(0, 'idle')
+        continue
+      }
+      if (since !== undefined && !away) fallen.delete(w.id)
+      root.rotation.z = 0
       root.visible = !w.aboard
       if (w.aboard) continue
       loops[w.id]!.visible = selected.includes(w.id)
@@ -112,6 +135,17 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (previous.has(w.id)) root.position.lerp(foot, blend)
       else root.position.copy(foot)
       previous.set(w.id, old.set(x, 0, z))
+      // Chips fly from the axe, sparks from the pick, dust from the builders.
+      if (working && t > nextChip && Math.random() < 0.08) {
+        const job = w.job
+        const p = target ?? w.position
+        const hx = (x + p.x) / 2,
+          hz = (z + p.z) / 2
+        if (job.type === 'gather' && job.resource === 'timber') burst('chips', hx, 1.2, hz, 3, 0.15)
+        else if (job.type === 'gather' && job.resource === 'ore') burst('sparks', hx, 1, hz, 3, 0.15)
+        else if (job.type === 'build' || job.type === 'mend') burst('dust', hx, 0.85, hz, 1, 0.3)
+        nextChip = t + 0.02
+      }
       model.animate(
         t,
         action,

@@ -1,6 +1,7 @@
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, table } from './realm'
 import { realms } from './render/realms'
+import { effects } from './render/effects'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
 import { paused, result, checkMatch, newMatch } from './match'
@@ -49,6 +50,7 @@ export function play(canvas: HTMLCanvasElement) {
   const playlog = recorder(state)
   const view = stage(canvas)
   const drawRealms = realms(view.world)
+  const drawEffects = effects(view.world)
   const hero = royal()
   view.world.add(hero.group, hero.marker)
   const orders: Order[] = []
@@ -703,6 +705,7 @@ export function play(canvas: HTMLCanvasElement) {
           }
         : undefined,
     )
+    drawEffects(clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
       if (!regional.value) desk.markers()

@@ -1,4 +1,5 @@
 import { guild, collapse } from './guilds'
+import { collapseFx } from './effects'
 import { regalia, scars, volleys } from './ages'
 import { cell } from '../sim/terrain'
 import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
@@ -275,6 +276,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   })
   const boats: T.Group[] = []
   const sails = building.getObjectByName('sails')
+  const sigil = building.getObjectByName('sigil')
   const cut = new T.Plane(vec(0, -1, 0), 0)
   const masks: T.Material[] = []
   building.traverse((obj) => {
@@ -318,6 +320,11 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     cut.constant = finished
       ? 12
       : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
+    if (sigil) {
+      sigil.visible = finished
+      sigil.rotation.y = t * 0.55
+      sigil.position.y = 2.95 + 0.12 * sin(t * 1.7)
+    }
     if (sails) {
       sails.visible = finished
       sails.rotation.z = -t * 0.74
@@ -471,6 +478,19 @@ export function homestead(world: T.Group) {
       }
       model.visible = !!state.chart[cell(p)]
       model.scale.y = p.amount ? 1 : 0.13
+      // A grove being felled shivers with every stroke of the axe.
+      const felled =
+        p.kind === 'timber' &&
+        p.amount > 0 &&
+        state.workers.some(
+          (w) =>
+            !w.aboard &&
+            !w.path.length &&
+            w.job.type === 'gather' &&
+            w.job.target.x === p.x &&
+            w.job.target.z === p.z,
+        )
+      model.rotation.z = felled ? 0.035 * Math.max(0, sin(t * 7.5 + i)) : 0
     })
     guides.visible = !!plan
     grid.visible = plan !== 'harbour'
@@ -498,6 +518,7 @@ export function homestead(world: T.Group) {
         group.position.copy(instance.base.position)
         root.add(group)
         falling.set(id, { start: t, group, update: collapse(group, id) })
+        collapseFx(instance.base.position.x, instance.base.position.z)
       }
       const effect = falling.get(id)!,
         elapsed = t - effect.start

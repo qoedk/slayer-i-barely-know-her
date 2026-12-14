@@ -336,7 +336,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
         <span>
           <b>{war.army}</b>
           <strong>
-            {s.war.army.length}
+            {s.war.army.filter((u) => u.kind !== 'scout').length}
             <i> / {capacity(s)}</i>
           </strong>
         </span>

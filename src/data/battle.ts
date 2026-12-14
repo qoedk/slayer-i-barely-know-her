@@ -101,6 +101,8 @@ export const battle = {
   clash: { x: 57, z: -36 },
   gate: { x: 57, z: -30 },
   keep: { x: 57, z: -44 },
+  // Frostholm Hall is wider than an ordinary plot. Nobody may stand within this half-width.
+  keepSize: 2.3,
   throne: { x: 57, z: -40 },
   door: { x: 57, z: -41 },
   visibility: 18,

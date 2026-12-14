@@ -8,6 +8,17 @@ Run `bun tools/balance.ts` to compare three openings against the three active ri
 | Petty LaBelle, Medium | 125 s | 3 | 100 s |
 | Mother of All Bitches, Hard | 85 s | 4 | 60 s |
 
+## Play log
+
+From 14 December 2026, every match records a play log in the browser. The pause menu summarises it and downloads all
+stored matches. `bun tools/playlog.ts` pools a download: hits and seconds needed to raze each kind of building on
+either side, troop losses by type and lifetime, villager losses and idle time. Use these logs, not scripted
+openings alone, to judge what is too easy.
+
+The first change from play feedback: three volleys razed a house. Buildings now start at 150 health and gain 75 per
+level, up from 54 and 28. Rival camp buildings rise from 90 to 180. Walls take 260 and gates 320. Guards now answer
+anyone who strikes them or their buildings, so the scripted 8-unit assault needs veterans or more troops.
+
 ## December 2026 checks
 
 Hilda leaves at least one available defender at home. In six-minute duels her first hits against the undefended economy came at 225, 169 and 129 seconds respectively. The same 140-second rush won on Easy and Hard and lost on Medium. Hard still leaves an opening between raids.

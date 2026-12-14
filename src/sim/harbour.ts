@@ -2,8 +2,6 @@ import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Dir
 import { meadow } from '../data/settlement'
 import { battle } from '../data/battle'
 import { targets } from './rival'
-// Frostholm Hall is wider than an ordinary plot.
-const keepSize = 2.3
 import { generate } from './terrain'
 import { decree, courtTick, type Decree } from './court'
 import { battleTick, skirmish, type MilitaryOrder } from './battle'
@@ -96,7 +94,7 @@ export function step(s: State, orders: Order[] = []) {
   battleTick(s, military)
   // Pursuit, knockback and formation spacing can move units off the navigation grid.
   // Nobody stands inside a building, ours or Frostholm's.
-  const rival = s.captured ? [] : [...targets(s.war.town), { ...battle.keep, size: keepSize }]
+  const rival = s.captured ? [] : [...targets(s.war.town), { ...battle.keep, size: battle.keepSize }]
   if (s.sites.length || rival.length) {
     const outside = (p: Point) => {
       for (const v of [...s.sites, ...rival]) {
