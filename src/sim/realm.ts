@@ -136,6 +136,7 @@ export function realm(setup: Setup) {
     favour: 0,
     works: [] as Work[],
     ships: [] as Ship[],
+    recruits: [] as {unit:Fighter; left:number; camp?:number}[],
     patrons: [] as number[],
     formation: 0,
     // Attack-move by default: troops engage whatever they meet on the way.
@@ -439,10 +440,11 @@ export function direct(s: State, d: Directive) {
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
       cost = c.ships[i]
-    if (!port || !cost || s.stock.timber < cost.timber || s.stock.ore < cost.ore || !mooring(port)) return
+    if (!port?.fleet || port.fleet.build || !cost || s.stock.timber < cost.timber || s.stock.ore < cost.ore || !mooring(port)) return
     s.stock.timber -= cost.timber
     s.stock.ore -= cost.ore
-    launch(s, port, i)
+    port.fleet.build = c.shipSeconds[i]! * cfg.tick
+    port.fleet.hull = i
   }
   if (v && action === 'sail' && p) {
     const goal = water(p) ? p : offshore(p)
@@ -514,7 +516,7 @@ export function direct(s: State, d: Directive) {
     s.stock.grain -= 25
     const u = fighter(faction(s).champion, w.next++, s.position)
     u.myth = true
-    w.army.push(u)
+    r.recruits.push({unit:u,left:c.summonSeconds * cfg.tick})
   }
   if (action === 'storm' && s.court.era === 3 && r.favour >= 50 && w.yrsa.hp && s.tick >= r.storm) {
     r.favour -= 50
@@ -523,7 +525,7 @@ export function direct(s: State, d: Directive) {
     s.court.active.rally = s.court.active.frost = r.stormEnd
   }
   if (
-    action === 'train' &&
+    action === 'train' && i >= 0 && i < 3 &&
     s.court.era &&
     r.gold >= 15 &&
     s.stock.grain >= 20 &&
@@ -537,19 +539,34 @@ export function direct(s: State, d: Directive) {
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
-    const flag = s.rallies[camp.id]
-    if (flag) {
-      u.home = muster(s, flag, u)
-      u.path = route(u.position, u.home, s.sites)
-    }
     r.gold -= 15
     s.stock.grain -= 20
-    w.army.push(u)
+    r.recruits.push({unit:u, camp:camp.id, left:c.musterSeconds * cfg.tick})
   }
 }
 export function councilTick(s: State) {
   const r = s.realm,
     w = s.war
+  const busy = new Set<number | undefined>()
+  if (r.recruits.length) r.recruits = r.recruits.filter(job => {
+    if (busy.has(job.camp)) return true
+    busy.add(job.camp)
+    if (--job.left > 0) return true
+    const u = job.unit
+    if (job.camp === undefined) {
+      if (!w.yrsa.hp) return true
+      u.position = {...s.position}
+      u.home = {...u.position}
+    } else {
+      const flag = s.rallies[job.camp]
+      if (flag) {
+        u.home = muster(s, flag, u)
+        u.path = route(u.position, u.home, s.sites)
+      }
+    }
+    w.army.push(u)
+    return false
+  })
   if (s.tick && s.tick % (cfg.tick * 30) === 0)
     for (const k of resources) {
       r.income[k] = r.delivered[k] * 2

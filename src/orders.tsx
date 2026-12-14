@@ -437,7 +437,7 @@ function Training({ d }: { d: Desk }) {
         <Action
           kind="berserker"
           title={faction(s).sun ? war.chariot : captions.recruits[1]!}
-          detail={captions.cost.split(' · ').at(-1)}
+          detail={s.realm.recruits.some(q => q.camp === site.id) ? s.realm.recruits.filter(q=>q.camp===site.id).length + ' · ' + Math.ceil(s.realm.recruits.find(q=>q.camp===site.id)!.left / settings.tick) + 's' : captions.cost.split(' · ').at(-1)}
           tip={captions.cost}
           muted={!s.court.era || s.realm.gold < 15 || s.stock.grain < 20 || population(s) + 2 > beds(s)}
           action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
@@ -732,7 +732,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
       <Action
         kind="harbour"
         title={t.launch}
-        detail={fleet.build ? Math.ceil(fleet.build / settings.tick) + 's' : listCost(boat.cost)}
+        detail={fleet.build && fleet.hull === undefined ? Math.ceil(fleet.build / settings.tick) + 's' : listCost(boat.cost)}
         muted={!!refusal(d.state, { action: 'launch', site: site.id })}
         action={() => d.change({ action: 'launch', site: site.id })}
       />
@@ -748,9 +748,9 @@ function Port({ d, site }: { d: Desk; site: Site }) {
             kind={kind ? 'attack' : 'harbour'}
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
-            detail={spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')}
+            detail={fleet.build && fleet.hull === kind ? Math.ceil(fleet.build / settings.tick) + 's' : spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')}
             tip={captions.navy}
-            muted={d.state.stock.timber < spec.timber || d.state.stock.ore < spec.ore}
+            muted={!!fleet.build || d.state.stock.timber < spec.timber || d.state.stock.ore < spec.ore}
             action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: [site.id] })}
           />
         )

@@ -3,7 +3,10 @@ export const campaignRules = {
   formations: [4, 8, 2],
   radius: 9,
   landing: 10,
-  shipSpeed: 6,
+  shipSpeed: 3,
+  shipSeconds: [12, 16, 7],
+  musterSeconds: 10,
+  summonSeconds: 18,
   // Transport, warship and fishing boat. Fishing boats carry no passengers.
   ships: [
     { timber: 40, ore: 5, capacity: 12, hp: 120 },

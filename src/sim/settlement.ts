@@ -1,6 +1,7 @@
 import { faction, has, mana, radiant } from './dynasty'
 import { dynasty as d } from '../data/dynasty'
 import { deposits, closest, harvest } from './resources'
+import { campaignRules } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { atlas, cell, centre, sq, passable } from './terrain'
 import { posts, caches } from '../data/realm'
@@ -59,7 +60,7 @@ export type Site = Point & {
   loss?: number
   repairPaid?: boolean
   level?: number
-  fleet?: { trips: number[]; build: number; trade: boolean }
+  fleet?: { trips: number[]; build: number; hull?:number; trade: boolean }
 }
 export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
@@ -126,6 +127,7 @@ export function population(s: World) {
   return (
     s.workers.filter((v) => v.aboard !== -1).length +
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
+    s.realm.recruits.reduce((n,j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
     s.queue +
     s.war.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0) +
     s.war.camp.reduce((n, c) => n + c.queue.reduce((m, k) => m + weight(k), 0), 0) +
@@ -365,13 +367,19 @@ export function demolish(s: World, id: number, destroyed = false) {
   const site = s.sites.find((v) => v.id === id)
   if (!site || (!destroyed && !complete(site))) return
   delete s.rallies[id]
+  s.realm.recruits = s.realm.recruits.filter(job => {
+    if (job.camp !== id) return true
+    if (!destroyed) {s.realm.gold += 15; s.stock.grain += 20}
+    return false
+  })
   const refund = salvage(site)
   const camp = s.war.camp.find((c) => c.site === id)
   for (const k of resources) {
     if (destroyed) continue
     s.stock[k] += refund[k]
     for (const unit of camp?.queue ?? []) s.stock[k] += ranks[unit].cost[k]
-    if (site.fleet?.build) s.stock[k] += boat.cost[k]
+    if (site.fleet?.build) s.stock[k] += site.fleet.hull === undefined ? boat.cost[k] :
+      k === 'grain' ? 0 : campaignRules.ships[site.fleet.hull]![k]
   }
   if (!destroyed)
     for (const unit of camp?.queue ?? [])

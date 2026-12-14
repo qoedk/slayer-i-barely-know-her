@@ -825,6 +825,8 @@ test('paid ferries reserve population and return workers to land', () => {
   step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
   advance(s, 20)
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
+  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
+  advance(s,campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   direct(s, { type: 'realm', action: 'load', index: v.id, crew: [4, 5] })
   expect(cargo(v)).toBe(2)
@@ -844,6 +846,8 @@ test('new ships rally at sea, embarked archers fire and sinking costs all passen
   advance(s, 20)
   step(s, [{ type: 'rally', site: 1, target: { x: 45, z: 10 } }])
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
+  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
+  advance(s,campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   expect(v.path.at(-1)).toMatchObject({ x: 45, z: 10 })
   s.war.army.push(fighter('archer', s.war.next++, v))
@@ -876,6 +880,8 @@ test('Legend houses, divine patronage and a mythical recruit use shared housing'
   direct(s, { type: 'realm', action: 'summon', index: 0 })
   expect(s.realm.patrons).toEqual([1])
   expect(population(s)).toBe(10)
+  expect(s.war.army).toHaveLength(0)
+  advance(s,campaignRules.summonSeconds)
   expect(s.war.army[0]?.myth).toBe(true)
   direct(s, { type: 'realm', action: 'storm', index: 0 })
   expect(s.court.active.frost).toBeGreaterThan(s.tick)
@@ -1240,6 +1246,8 @@ test('troops walk aboard a transport, which lands them on a far beach; a warship
   advance(s, 20)
   const port = s.sites[0]!
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [port.id] })
+  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
+  advance(s,campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   const troops = [0, 1].map((i) => fighter('guard', s.war.next++, landing({ x: 22 + i, z: -3 }).target))
   s.war.army.push(...troops)
@@ -1258,6 +1266,8 @@ test('troops walk aboard a transport, which lands them on a far beach; a warship
     ),
   ).toBe(true)
   direct(s, { type: 'realm', action: 'ship', index: 1, crew: [port.id] })
+  expect(s.realm.ships.some(v=>v.kind===1)).toBe(false)
+  advance(s,campaignRules.shipSeconds[1]!)
   const longship = s.realm.ships.find((a) => a.kind === 1)!
   direct(s, { type: 'realm', action: 'sail', index: longship.id, p: { x: 45, z: 10 } })
   advance(s, 10)
@@ -1271,11 +1281,13 @@ test('ships lift the fog along their course', () => {
   step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
   advance(s, 20)
   direct(s, { type: 'realm', action: 'ship', index: 2, crew: [s.sites[0]!.id] })
+  expect(s.realm.ships.some(v=>v.kind===2)).toBe(false)
+  advance(s,campaignRules.shipSeconds[2]!)
   const v = s.realm.ships[0]!
   const far = { x: 61, z: 10 }
   expect(s.memory[cell(far)]).toBe(0)
   direct(s, { type: 'realm', action: 'sail', index: v.id, p: far })
-  advance(s, 12)
+  advance(s, 20)
   expect(Math.hypot(v.x - far.x, v.z - far.z)).toBeLessThan(2)
   expect(s.memory[cell(far)]).toBeGreaterThan(0)
   expect(s.memory[cell({ x: 61, z: -4 })]).toBeGreaterThan(0)

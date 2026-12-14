@@ -41,6 +41,7 @@ export function decode(raw: string) {
     throw Error()
   s.rallies ??= {}
   s.realm ??= realm(standard)
+  s.realm.recruits ??= []
   s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)
   s.memory = Uint8Array.from(s.memory)

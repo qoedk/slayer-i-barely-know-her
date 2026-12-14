@@ -214,7 +214,7 @@ export function Table({ d }: { d: Desk }) {
               {row('formation', t.forms, r.formation)}
               {row('stance', t.stances, r.stance)}
               <h3>{t.extra}</h3>
-              <small>{t.cost}</small>
+              <small>{t.cost} · {r.recruits.filter(q=>q.camp!==undefined).map(q=>Math.ceil(q.left / settings.tick)+'s').join(' ')}</small>
               {row(
                 'train',
                 t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText.chariot : n)),
@@ -247,7 +247,7 @@ export function Table({ d }: { d: Desk }) {
                 }
                 onClick={() => issue('summon')}
               >
-                {r.setup.faction ? warText.colossus : t.valk}
+                {r.setup.faction ? warText.colossus : t.valk} {r.recruits.filter(q=>q.unit.myth).map(q=>Math.ceil(Math.max(0,q.left) / settings.tick)+'s').join(' ')}
               </button>
               <button
                 disabled={r.favour < 50 || s.court.era < 3 || r.storm > s.tick || !s.war.yrsa.hp}
