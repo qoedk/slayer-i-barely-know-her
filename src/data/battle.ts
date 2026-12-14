@@ -155,8 +155,8 @@ export const warlord = {
   handEvery: 60,
   handCost: 40,
   // The first wave and how much each later wave grows.
-  waveBase: [0, 4, 6, 8],
-  waveGrowth: [0, 1, 2, 2],
+  waveBase: [0, 3, 5, 7],
+  waveGrowth: [0, 1, 1, 2],
   // Share of the ready army she commits; the rest guard the hall.
   commit: 0.7,
   keep: 2,

@@ -4,6 +4,71 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Claude Code · ships, expansion and a stronger Hilda (second batch)
+
+Branch `claude/admiring-dijkstra-coz9sq`. Commits, oldest first: troops engage on sight · auto-scout · second Great
+Hall · steerable ships · Hilda's war council, then docs.
+
+### Combat reflexes
+- **Attack-move is the default stance** (`realm.stance` starts at 1 in `src/sim/realm.ts`). Idle troops, and troops on
+  an ordinary move under Attack-move, Patrol or Defend, engage any enemy within `melee.acquire` (7) and call comrades
+  within `melee.call`. `acquire()` and `engages()` in `src/sim/battle.ts`. A recall or the plain March stance walks
+  through. Assaults keep their siege logic.
+- **Villagers fight back.** A struck villager and others within `melee.villagerCall` (4.5) answer the raider with
+  `melee.villagerDamage` until it leaves `melee.villagerLeash`. Each blow calls nearby troops. `militia()` in
+  `src/sim/battle.ts`; workers carry `foe`, `alert`, `swing`, and `economyTick` skips them while fighting.
+- **Formation on arrival.** `muster()` gives troops sent to a rally flag (barracks, hall scout, war-table recruits)
+  their own slot, front row first. March orders skip formation slots that snap onto the same ground cell.
+
+### Scout
+- **Auto-scout**: button on the army panel and key **E** (`desk.explore`). Order `{ type: 'explore', ids }` toggles
+  `Fighter.explore`; `explore()` in `src/sim/battle.ts` rides to the nearest never-seen reachable cell found by
+  `seek()` in `src/sim/terrain.ts`, keeping `melee.scoutBerth` (16) from hostile halls. Any other order clears it.
+
+### Second Great Hall
+- New plan kind `hall` in `src/data/settlement.ts` (80 Grain, 140 Timber, 40 Ore, 30 s, Viking age). Placement
+  refuses `crowded` within `rules.hallSpacing` (34) of another hall. It gives `rules.hallBeds` (6), takes all
+  deliveries (`deliver()`), shoots like a tower, and trains villagers at its door: `{ type: 'train', site }`, with
+  `births` now `(boolean | number)[]`. Rally flag per hall. Panel in `src/orders.tsx`.
+
+### Ships
+- `Ship` in `src/sim/realm.ts` gains `port`, `grounds`, `catch`, `timer`, `drop`. Kinds: `transport` 0, `warship` 1,
+  `fisher` 2 (`campaignRules.ships` in `src/data/saga.ts`).
+- **Fishing boats are real ships.** The harbour's Build boat (court `launch`) now calls `launch(s, site, fisher)`.
+  `fish()` sails to the grounds, fills for `boat.haul` (18 s), returns and banks the catch. Old saves keep their
+  abstract `fleet.trips`; `boats()` in `src/sim/court.ts` counts both.
+- **Steering**: click or box-select ships (`desk.fleet`, `selectFleet`), right-click sea to `sail`, shore to `beach`
+  (transport lands passengers on arrival), enemy to close on it. Right-click a ship with troops or villagers selected
+  to `board` (they walk to the shore, `embark()` loads them). Fleet panel with Land passengers and Drop anchor.
+  Harbour panel also builds transports and warships. Selection rings and kept headings in `src/render/realms.ts`.
+- **Warships** fire `warshipArrows` (3) plus embarked archers, and bombard Frostholm buildings when no unit is in reach.
+- **Fog**: every ship reveals `shipSight` (16).
+
+### Hilda's AI
+- `warlord` in `src/data/battle.ts` holds every number. `armyCap()` grows per minute; `quarters()` finds courtyard
+  spots past the five sentry posts; `treasury()` adds bonus income and hires harvesters (hands beyond three reuse the
+  three harvest rounds, `i % 3`); `raids()` and `advance()` stage, launch, hand over after `waveLife` and retreat
+  waves (`war.wave`, `war.waveCount`); recruits follow `warlord.roster` by her age.
+- `settle()` in `src/sim/realm.ts` founds an outpost town (`outpost: true`) on the most open clearing near Frostholm,
+  reusing the existing realm town logic. Named "Hilda's outpost" in the war table; hidden on the map until seen.
+- Research behind it, in short: AoE-style AI scripts set unit caps by difficulty, wait until a group has piled up
+  before attacking, retreat a failed attack, and stage forces so they do not arrive one by one.
+
+### Checks
+- `bun run verify` passes: typecheck, lint, 63 sim tests, build. New tests cover engaging on sight, villagers fighting
+  back, rally formation, auto-scout, the second hall, fishing boats, boarding and beaching, warship fire, ship fog and
+  a ten-minute Hard Hilda.
+- Browser checks: ship selection, sailing, boarding and landing by mouse; harbour and Great Hall panels; Auto-scout
+  button and E; Frostholm's massed army and the outpost after a fast-forward.
+- `bun tools/balance.ts` results are in `docs/BALANCE.md`. Hilda is now clearly harder: a six-minute rush no longer wins
+  on Easy or Medium.
+
+### Open or worth a look
+- Hilda builds no ships, so warships only fight units and buildings near the shore.
+- Waves may feel strong on Easy for new players; tune `warlord.waveBase` and `armyGrowth` from real play logs.
+- Fishing boats have no crew and are not counted in population.
+- Playwright e2e was not rerun this batch (it times out in the cloud's software renderer, see the entry below).
+
 ## 2026-12-14 · Claude Code · playtest batch (PR #1, merged to `main` at 448a1c4, live on GitHub Pages)
 
 Commits: `1acb03f` two-click walls, retaliating troops, mortal villagers and a hall scout · `2c801c7` route chases

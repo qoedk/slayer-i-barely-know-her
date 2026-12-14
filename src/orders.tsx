@@ -949,6 +949,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
               {site.fleet && <Port d={d} site={site} />}
               {site.kind === 'hall' && (
                 <>
+                  <Rally d={d} />
                   <Action
                     kind="workers"
                     title={ui.train}
@@ -956,7 +957,6 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     muted={!!training}
                     action={() => d.train(site.id)}
                   />
-                  <Rally d={d} />
                 </>
               )}
               {industry[site.kind] && (

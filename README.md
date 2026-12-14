@@ -25,14 +25,24 @@ Tick **Clean building names** in the pause menu for plain labels.
 
 Select either Great Hall, Barracks, Archery range, Siege workshop or Harbour. Right-click a destination or press **Set rally point** and click. **Esc** cancels targeting. **Clear rally point** restores normal spawning. A flag shows the selected building’s destination. Each building remembers its own point in saves.
 
-Hall recruits sent to a known resource start harvesting it. Harbours use open water for transports and longships. Fishing boats continue on their automatic routes.
+Hall recruits sent to a known resource start harvesting it. A second Great Hall has its own flag. Harbours use open water for transports and longships. Fishing boats keep to their own grounds.
+
+### Ships
+
+Click a ship to select it, Shift-click to add another, or drag a box over the water. Right-click the sea to sail,
+right-click the shore to put a transport's passengers ashore, or right-click an enemy to close on it. With troops or
+villagers selected, right-click a transport or warship and they walk to the water's edge and climb aboard.
+A selected harbour builds fishing boats, transports and warships. Fishing boats sail to their own fishing grounds,
+fill their hold and bring the catch home on their own; right-click the sea to move a boat's grounds. Warships fire
+three arrows of their own, more with archers aboard, and bombard hostile buildings in reach. Every ship lifts the
+fog for 16 units around it. **Drop anchor** stops the selected ships.
 
 ### The War table
 
 - Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Seed 0 uses the classic map. Other seeds vary the wild terrain and deposits around fixed roads, villages and objectives. Select a raid difficulty, personality and principal patron.
 - **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads, bridges or walls. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
-- **Fleet** launches ships from a selected harbour. Select nearby units and click Board. Choose Sail and click water, then Land and click nearby accessible shore. Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
-- **Army** offers line, block and column formations, attack-move, patrol and defence. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
+- **Fleet** lists every ship. Ships are easier to steer directly (see Ships above). Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
+- **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
 - Switch sound on for Yrsa's 27 Royal Library performances by ElevenLabs Lily. Adjust voice volume in Pause. Audio files are local to the game.
@@ -43,10 +53,13 @@ Hall recruits sent to a known resource start harvesting it. Harbours use open wa
 
 Press **R** or use the crown above the minimap to look in on Hilda Grudge. Press it again to return.
 She starts with a hall, a market, cottages and two watchtowers. Three workers haul supplies while a
-builder adds two houses, a barracks, a farm and a storehouse. Hilda pays for recruits and keeps up
-to five defenders. She stays home by default. To enable raids, press **C** and choose a temperament.
-Miss Congeniality (Easy), Petty LaBelle (Medium) and Mother of All Bitches (Hard) send up to two, three or four raiders every 180, 125 or 85 seconds when ready. Red dots track
-raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
+builder adds two houses, a barracks, a farm and a storehouse. Hilda pays for recruits. At peace she keeps five
+defenders and stays home. To enable raids, press **C** and choose a temperament: Miss Congeniality (Easy), Petty
+LaBelle (Medium) or Mother of All Bitches (Hard). Then her army cap grows with the match to 16, 26 or 36, she hires up
+to 4, 6 or 8 harvesters, adds archers and berserkers as she ages and, on harder tempers, draws a small bonus income.
+Her waves wait until at least 3, 5 or 7 raiders are ready, gather outside her gate so they arrive together, grow with
+every attack and fall back once broken. After 12, 9 or 6 minutes she founds an outpost on open ground near Frostholm
+that harvests, trains and raids like any village. Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
 match. Untick raids to call off a wave.
 
 1. Choose **Barracks** and click a clear site in the eastern meadow. The two idle villagers can
@@ -108,10 +121,17 @@ match. Untick raids to call off a wave.
 - The resource icons in the top bar and in the villager orders show how many villagers work each resource.
 - When a grove or seam runs dry, its workers move on only to another source within 18 units. Otherwise they wait for orders.
 - Click the **Great Hall** to saddle one **Scout rider** for 45 Grain: quick, far-sighted and fragile. Train another when it falls.
+  Select the rider and press **Auto-scout** (or **E**) to send it alone to the nearest unexplored ground, again and
+  again, keeping clear of hostile halls. Any other order, or **E** again, takes it back.
+- From Viking age, build a second **Great Hall** on open ground at least 34 units from your other halls. It houses six,
+  takes every kind of delivery, trains villagers at its own door with its own rally flag and shoots raiders.
 - Raiders strike villagers in the open. A villager has 45 health and recovers slowly out of combat. Your idle troops
   pick off Frostholm's harvesters in reach, and Hilda replaces them after 40 seconds.
 - Any unit that is struck, together with its comrades within nine units, answers the attacker until it escapes.
-  Damage to a building calls defenders from further away. Troops marching under orders keep marching.
+  Damage to a building calls defenders from further away. Idle troops, and troops moving under the default
+  Attack-move stance, engage any enemy within seven units and bring their neighbours. A recall, or the plain March
+  stance, walks through. Struck villagers and those working beside them swing back at the raider, which also calls
+  nearby troops. New troops sent to a rally flag fall in side by side rather than on one spot.
 - Click a finished building and press **U**, or use its button, to upgrade it. **U** also upgrades the selected Great Hall.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
   rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
@@ -130,7 +150,8 @@ match. Untick raids to call off a wave.
 | Defence tower | 35 Timber and 10 Ore | Arrows at I, cannon at II, flaming cannon with four seconds of burning at III |
 | Lumberjack yard | 10 Grain and 20 Timber | Doubles Timber per trip |
 | Ore mine | 30 Timber | Doubles Ore per trip |
-| Harbour | 40 Timber and 5 Ore | Build boats for 20 Timber each. Each delivers 14 Grain or Timber every 23 seconds |
+| Harbour | 40 Timber and 5 Ore | Fishing boats for 20 Timber bring 14 Grain or Timber a trip. Transports and warships too |
+| Great Hall | 80 Grain, 140 Timber and 40 Ore | A second home from Viking age: deliveries, villager training, six beds and arrows |
 | Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
 | Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to buildings |
 
@@ -147,8 +168,8 @@ Mines and lumber yards improve matching deposits within 16 units. Each grove yie
 and regrows 80 seconds after depletion. Each seam yields 450 Ore and stays empty once mined.
 Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
 Each training building supports ten troops subject to shared housing. Berserkers and cavalry cost two population, catapults three and Valkyries four.
-Each harbour starts with room for one boat. Choose **Trade timber** or **Fish for grain** to switch
-the fleet's next delivery. The boats sail automatically.
+Each harbour starts with room for one fishing boat, one more per level. Choose **Trade timber** or **Fish for grain**
+to switch what its boats bring home. Fishing boats work on their own and can be steered to new grounds.
 
 ### Royal Court and Bring Your Own Crown
 

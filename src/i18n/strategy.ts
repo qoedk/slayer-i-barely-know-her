@@ -90,7 +90,7 @@ export const ui = {
     house: 'Adds ' + economy.beds + ' population per age',
     farm: 'Double grain per trip',
     store: 'Deliver supplies here',
-    hall: 'A second home: every load is delivered here, villagers train here and its archers shoot raiders',
+    hall: 'Drop-off, villagers and arrows',
   },
   comments: {
     tower: 'The shade now has a postcode.',
