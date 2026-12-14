@@ -474,7 +474,6 @@ import {
   gowns,
   prizes,
   spells,
-  upgrades,
 } from '../src/data/expansion'
 import { salvage, snapPlot } from '../src/sim/settlement'
 import { refusal, type Decree } from '../src/sim/court'
@@ -563,7 +562,7 @@ test('demolition releases capacity and refunds only salvage and paid orders, onc
   advance(s, 14)
   expect(s.war.army).toHaveLength(0)
 })
-test('boats only launch from the shore, deliver after a voyage and stop at demolition', () => {
+test('fishing boats launch from the shore, fish their grounds, bring the catch home and stop at demolition', () => {
   const s = rich()
   expect(placement(s, plot, 'harbour')).toBe('berth')
   expect(placement(s, berths[0]!, 'mine')).toBe('outside')
@@ -574,24 +573,33 @@ test('boats only launch from the shore, deliver after a voyage and stop at demol
   act(s, { action: 'launch', site: 1 })
   expect(refusal(s, { action: 'launch', site: 1 })).toBe('full')
   advance(s, boat.seconds)
-  expect(port.fleet!.trips).toHaveLength(1)
+  const boats = () => s.realm.ships.filter((v) => v.kind === fisher)
+  expect(boats()).toHaveLength(1)
+  expect(boats()[0]!.port).toBe(port.id)
+  expect(boats()[0]!.grounds).toBeDefined()
   const control = structuredClone(s)
-  control.sites[0]!.fleet!.trips = []
-  advance(s, boat.trip)
-  advance(control, boat.trip)
+  control.realm.ships = []
+  advance(s, boat.haul + 6)
+  advance(control, boat.haul + 6)
   expect(s.stock.grain - control.stock.grain).toBe(boat.cargo)
+  expect(s.realm.ships.length).toBeGreaterThan(control.realm.ships.length)
   s.court.era = 2
   act(s, { action: 'research', study: 'boat' })
   act(s, { action: 'upgrade', site: 1 })
   act(s, { action: 'launch', site: 1 })
   act(s, { action: 'trade', site: 1 })
-  advance(s, boat.trip + boat.seconds)
-  expect(port.fleet!.trips).toHaveLength(2)
-  expect(s.stock.timber - control.stock.timber).toBeGreaterThanOrEqual(
-    boat.improved * 2 - tech.timber - upgrades[0]!.timber - boat.cost.timber,
-  )
+  const timber = s.stock.timber
+  advance(s, boat.seconds + boat.haul + 8)
+  expect(boats()).toHaveLength(2)
+  expect(s.stock.timber - timber).toBeGreaterThanOrEqual(boat.improved)
   step(s, [{ type: 'demolish', site: 1 }])
   expect(s.sites).toHaveLength(0)
+  // With no harbour left, the boats keep their catch instead of delivering it.
+  const ashore = structuredClone(s)
+  ashore.realm.ships = []
+  advance(s, boat.haul + 8)
+  advance(ashore, boat.haul + 8)
+  expect(s.stock).toEqual(ashore.stock)
 })
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
   const s = rich()
@@ -744,7 +752,7 @@ test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it'
   expect(s.war.refuge).toBe(-1)
 })
 
-import { standard, direct, cargo } from '../src/sim/realm'
+import { standard, direct, cargo, fisher } from '../src/sim/realm'
 import { population } from '../src/sim/settlement'
 import { atlas } from '../src/sim/terrain'
 test('independent hall and troop rally points survive reload, dispatch and clearing', () => {
@@ -1202,4 +1210,50 @@ test('a second Great Hall far from home houses, trains and receives villagers', 
   const timber = s.stock.timber
   advance(s, 4)
   expect(s.stock.timber).toBeGreaterThanOrEqual(timber + 10)
+})
+test('troops walk aboard a transport, which lands them on a far beach; a warship shoots unaided', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  const port = s.sites[0]!
+  direct(s, { type: 'realm', action: 'ship', index: 0, crew: [port.id] })
+  const v = s.realm.ships[0]!
+  const troops = [0, 1].map((i) => fighter('guard', s.war.next++, landing({ x: 22 + i, z: -3 }).target))
+  s.war.army.push(...troops)
+  direct(s, { type: 'realm', action: 'board', index: v.id, army: troops.map((u) => u.id) })
+  expect(troops.every((u) => u.board === v.id)).toBe(true)
+  advance(s, 12)
+  expect(v.army).toHaveLength(2)
+  expect(s.war.army.some((u) => troops.includes(u))).toBe(false)
+  const beach = { x: 39, z: 2 }
+  direct(s, { type: 'realm', action: 'beach', index: v.id, p: beach })
+  advance(s, 12)
+  expect(v.army).toHaveLength(0)
+  expect(
+    troops.every(
+      (u) => s.war.army.includes(u) && Math.hypot(u.position.x - beach.x, u.position.z - beach.z) < 5,
+    ),
+  ).toBe(true)
+  direct(s, { type: 'realm', action: 'ship', index: 1, crew: [port.id] })
+  const longship = s.realm.ships.find((a) => a.kind === 1)!
+  direct(s, { type: 'realm', action: 'sail', index: longship.id, p: { x: 45, z: 10 } })
+  advance(s, 10)
+  const foe = fighter('guard', s.war.next++, { x: 45, z: 7 })
+  s.war.guards.push(foe)
+  advance(s, 2)
+  expect(foe.hp).toBeLessThan(ranks.guard.hp)
+})
+test('ships lift the fog along their course', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  direct(s, { type: 'realm', action: 'ship', index: 2, crew: [s.sites[0]!.id] })
+  const v = s.realm.ships[0]!
+  const far = { x: 61, z: 10 }
+  expect(s.memory[cell(far)]).toBe(0)
+  direct(s, { type: 'realm', action: 'sail', index: v.id, p: far })
+  advance(s, 12)
+  expect(Math.hypot(v.x - far.x, v.z - far.z)).toBeLessThan(2)
+  expect(s.memory[cell(far)]).toBeGreaterThan(0)
+  expect(s.memory[cell({ x: 61, z: -4 })]).toBeGreaterThan(0)
 })

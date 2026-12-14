@@ -128,6 +128,11 @@ export function play(canvas: HTMLCanvasElement) {
     const p = chartPoint(chart, x, y)
     if (right) {
       if (desk.setPoint(p)) return
+      if (desk.fleet.value.length) {
+        desk.steer(p)
+        regional.value = false
+        return
+      }
       if (!desk.hasUnits.value) return say(en.selectFirst)
       const fort = posts.find((q) => Math.abs(p.x - q.x) < region.rally && Math.abs(p.z - q.z) < region.rally)
       travel(fort ? { x: fort.x, z: fort.z + region.guard } : p, append)
@@ -361,6 +366,11 @@ export function play(canvas: HTMLCanvasElement) {
       else desk.place(hit, e.shiftKey)
       return
     }
+    // Ships take a right-click as a heading, a beach to land on or an enemy to attack.
+    if (right && desk.fleet.value.length && item?.type !== 'ship') {
+      desk.steer(hit, item)
+      return
+    }
     // Shift-click on another friendly unit still toggles group membership.
     const queuedClick =
       e.shiftKey && desk.hasUnits.value && !over && item?.type !== 'worker' && item?.type !== 'soldier'
@@ -370,6 +380,7 @@ export function play(canvas: HTMLCanvasElement) {
         desk.click(item, true, e.shiftKey)
         return
       }
+      if (item?.type === 'ship' && desk.click(item, true, e.shiftKey)) return
       if (desk.ids.value.length && item && desk.click(item, true, e.shiftKey)) return
       if (homeTerritory(hit) && miss > cfg.pickupRadius && !desk.soldiers.value.length && !item)
         return say(en.noPath)
@@ -698,6 +709,7 @@ export function play(canvas: HTMLCanvasElement) {
     drawRealms(
       state,
       clock,
+      desk.fleet.value,
       line?.kind && cursor
         ? {
             kind: line.kind,

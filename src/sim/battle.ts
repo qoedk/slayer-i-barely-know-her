@@ -1,4 +1,4 @@
-import { frontier } from './realm'
+import { frontier, warship } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { posts } from '../data/realm'
@@ -58,6 +58,8 @@ export type Fighter = {
   detourGoal?: Point
   // The scout rider roams to unexplored ground by itself until given another order.
   explore?: boolean
+  // The ship this unit is walking to board.
+  board?: number
 }
 export type MilitaryOrder =
   | { type: 'enlist'; site: number; kind: Troop }
@@ -293,6 +295,7 @@ function command(s: World, cmd: MilitaryOrder) {
   for (const [i, a] of group.entries()) {
     a.patrol = undefined
     a.explore = undefined
+    a.board = undefined
     if (cmd.type === 'halt') {
       a.pending = []
       nextManoeuvre(s, a)
@@ -920,11 +923,11 @@ function combat(s: World) {
     const defenders = [...allies, ...friends],
       invaders = [...rivals, ...hostileArmy]
     const fire = (from: Point, level: number, hostile: boolean, tower = false) => {
-      if (hostile && s.court.active.frost > s.tick) return
+      if (hostile && s.court.active.frost > s.tick) return false
       const to = (hostile ? defenders : invaders).find(
         (v) => v.hp && close(from, v.position, campaign.range + level),
       )
-      if (!to) return
+      if (!to) return false
       damage.set(to.id, (damage.get(to.id) ?? 0) + campaign.arrow * level)
       if (tower && level >= 3) to.burning = s.tick + campaign.burnSeconds * cfg.tick
       w.shots.push({
@@ -934,14 +937,29 @@ function combat(s: World) {
         tick: s.tick,
         enemy: hostile,
       })
+      return true
     }
     if (s.hallLevel >= 2) fire(meadow.hall, s.hallLevel - 1, false)
     if (s.captured && s.northLevel >= 2) fire(b.keep, s.northLevel - 1, false)
     if (!s.captured && w.town.level >= 2) fire(b.keep, w.town.level - 1, true)
     for (const v of targets(w.town)) if (v.kind === 'tower' && complete(v)) fire(v, v.level ?? 1, true, true)
     for (const v of s.realm.ships) {
-      const n = v.army.filter((a) => a.kind === 'archer').length + (v.kind ? 3 : 0)
-      if (n) fire(v, n, false)
+      const n = v.army.filter((a) => a.kind === 'archer').length + (v.kind === warship ? c.warshipArrows : 0)
+      const shot = n > 0 && fire(v, n, false)
+      // A warship with nobody to shoot bombards the nearest hostile building on the shore.
+      if (n && !shot && v.kind === warship && !s.captured && w.town.hall > 0) {
+        const near = targets(w.town).find((a) => close(a, v, campaign.range + n))
+        if (near) {
+          damage.set(-1000 - near.id, (damage.get(-1000 - near.id) ?? 0) + campaign.arrow * n)
+          w.shots.push({
+            tier: 1,
+            from: { x: v.x, z: v.z },
+            to: { x: near.x, z: near.z },
+            tick: s.tick,
+            enemy: false,
+          })
+        }
+      }
       for (const u of invaders)
         if (u.hp && close(u.position, v, ranks[u.kind].range + 2)) v.hp -= ranks[u.kind].damage
       for (const a of targets(w.town)) if (a.kind === 'tower' && close(a, v, c.radius)) v.hp -= campaign.arrow

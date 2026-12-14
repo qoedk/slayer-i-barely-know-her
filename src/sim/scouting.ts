@@ -1,4 +1,5 @@
 import { campaign } from '../data/expansion'
+import { campaignRules as c } from '../data/saga'
 import { east, north, rules, prizes } from '../data/expansion'
 import { battle } from '../data/battle'
 import type { War } from './battle'
@@ -86,7 +87,7 @@ export function scout(s: World) {
         reveal(s.chart, town, r.watch, s.memory)
         for (const unit of town.army) reveal(s.chart, unit.position, battle.sight, s.memory)
       }
-    for (const v of s.realm.ships) reveal(s.chart, v, r.sight, s.memory)
+    for (const v of s.realm.ships) reveal(s.chart, v, c.shipSight, s.memory)
     for (const w of s.workers) if (!w.aboard) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {
       if (s.taken[i] || !party.some((u) => sq(u.position, p) <= r.guard ** 2)) continue

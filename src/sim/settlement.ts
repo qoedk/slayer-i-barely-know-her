@@ -47,6 +47,8 @@ export type Worker = {
   foe?: number
   alert?: number
   swing?: number
+  // The ship this villager is walking to board.
+  board?: number
 }
 export type Site = Point & {
   id: number
@@ -405,6 +407,7 @@ function command(s: World, cmd: Command) {
   }
   const crew = s.workers.filter((w) => !w.aboard && cmd.ids.includes(w.id))
   if (!crew.length) return
+  for (const w of crew) w.board = undefined
   let job: Job = { type: 'idle' }
   if (cmd.type === 'place') {
     const target = snapPlot(cmd.target, cmd.kind)

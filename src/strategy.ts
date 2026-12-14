@@ -1,5 +1,7 @@
 import { speak } from './sound'
-import { water } from './sim/realm'
+import { water, transport, fisher, cargo } from './sim/realm'
+import { captions as sea } from './i18n/realm'
+import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { targets } from './sim/rival'
@@ -30,7 +32,7 @@ import { chime, harbourSound } from './sound'
 import { homestead } from './render/homestead'
 
 type Screen = { x: number; y: number }
-type Panel = 'army' | 'queen' | 'none' | 'crew' | 'plans' | 'hall' | 'site'
+type Panel = 'army' | 'queen' | 'none' | 'crew' | 'plans' | 'hall' | 'site' | 'fleet'
 type Hit =
   | { type: 'soldier'; id: number }
   | { type: 'enemy'; id: number }
@@ -38,6 +40,7 @@ type Hit =
   | { type: 'source'; resource: Resource; node: number }
   | { type: 'site'; id: number }
   | { type: 'hall'; north?: boolean }
+  | { type: 'ship'; id: number }
 type Pin = Screen & { key: string; progress?: number; label?: string; health?: boolean; enemy?: boolean }
 export function commandDesk(
   state: State,
@@ -77,6 +80,8 @@ export function commandDesk(
   const escort = signal(false)
   const ids = signal<number[]>([])
   const soldiers = signal<number[]>([])
+  // Ships under the player's hand, by id.
+  const fleet = signal<number[]>([])
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
   const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
   const tracking = signal(false)
@@ -141,6 +146,9 @@ export function commandDesk(
     const soldier = w.army.find((u) => near(u.position, 0.82, 0.55, 0.85))
     if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
+    // Hulls sit low in the water, below the ground plane the other units stand on.
+    const vessel = state.realm.ships.find((v) => near(v, -0.45, 1.45, 1.15))
+    if (vessel) return { type: 'ship', id: vessel.id }
     if (state.captured && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'hall', north: true }
     if (w.town.hall && near(b.keep, 2.4, 3.04, 3.2)) return { type: 'enemy', id: b.hallId }
     const enemySite = targets(w.town).find((v) => near(v, 1, 1.9, 2.1))
@@ -155,7 +163,23 @@ export function commandDesk(
     if (node >= 0) return { type: 'source', resource: state.nodes[node]!.kind, node }
     if (near(meadow.hall, 2.46, 3.04, 3.2)) return { type: 'hall' }
   }
+  function shipLabel(id: number) {
+    const v = state.realm.ships.find((a) => a.id === id)
+    if (!v) return ''
+    const spec = campaignRules.ships[v.kind]!
+    return (
+      sea.kinds[v.kind] +
+      ' · ' +
+      v.hp +
+      ' / ' +
+      spec.hp +
+      (v.kind === fisher
+        ? ' · ' + sea.catch + ' ' + (v.catch ?? 0)
+        : ' · ' + sea.aboard + ' ' + cargo(v) + ' / ' + spec.capacity)
+    )
+  }
   function label(h: Hit) {
+    if (h.type === 'ship') return shipLabel(h.id)
     if (h.type === 'soldier' || h.type === 'enemy') {
       const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
       if (fort)
@@ -216,12 +240,56 @@ export function commandDesk(
     siteGroup.value = []
     setting.value = false
     soldiers.value = []
+    fleet.value = []
     tracking.value = false
     escort.value = false
     ids.value = group
     plan.value = undefined
     panel.value = group.length ? 'crew' : 'none'
     say('')
+  }
+  function selectFleet(group: number[]) {
+    select([])
+    fleet.value = group
+    if (group.length) panel.value = 'fleet'
+  }
+  // Right-click with ships selected: sail on water, land passengers on a
+  // shore, or close on an enemy. Several ships spread out around the point.
+  function steer(p: Point, item?: Hit) {
+    const ships = state.realm.ships.filter((v) => fleet.value.includes(v.id))
+    if (!ships.length) return
+    let goal = p
+    if (item?.type === 'enemy') {
+      const unit = [w.hilda, ...w.guards].find((u) => u.id === item.id)
+      const fort = targets(w.town).find((v) => -1000 - v.id === item.id)
+      goal = unit?.position ?? fort ?? b.keep
+    }
+    const afloat = water(goal)
+    for (const [k, v] of ships.entries()) {
+      const q = { x: goal.x + ((k % 3) - 1) * region.unit, z: goal.z + Math.floor(k / 3) * region.unit }
+      const beach = !afloat && item?.type !== 'enemy' && v.kind === transport && cargo(v) > 0
+      orders.push({ type: 'realm', action: beach ? 'beach' : 'sail', index: v.id, p: beach ? goal : q })
+    }
+    harbourSound('tor')
+    say('')
+  }
+  // Selected troops or villagers walk to a ship and climb aboard.
+  function board(id: number) {
+    const v = state.realm.ships.find((a) => a.id === id)
+    if (!v) return false
+    if (!campaignRules.ships[v.kind]!.capacity) {
+      say(sea.noBoard)
+      return true
+    }
+    orders.push({
+      type: 'realm',
+      action: 'board',
+      index: id,
+      army: [...soldiers.value],
+      crew: [...ids.value],
+    })
+    say(sea.boarding + ' · ' + sea.kinds[v.kind])
+    return true
   }
   function selectQueen() {
     select([])
@@ -409,6 +477,17 @@ export function commandDesk(
     })
     if (squad.length)
       return selectArmy([...new Set([...(shift ? soldiers.value : []), ...squad.map((a) => a.id)])])
+    const boats = state.realm.ships.filter((v) => {
+      const p = project(v, -0.45)
+      return (
+        p.x >= bounds.x &&
+        p.x <= bounds.x + bounds.width &&
+        p.y >= bounds.y &&
+        p.y <= bounds.y + bounds.height
+      )
+    })
+    if (boats.length)
+      return selectFleet([...new Set([...(shift ? fleet.value : []), ...boats.map((v) => v.id)])])
     const list = state.workers.filter((w) => {
       if (w.aboard) return false
       const p = people.project(w.id, view.camera)
@@ -547,6 +626,19 @@ export function commandDesk(
     order({ type: 'build', site }, append)
   }
   function click(target: Hit, right: boolean, shift: boolean) {
+    if (target.type === 'ship') {
+      if (right) return soldiers.value.length || ids.value.length ? board(target.id) : false
+      const group = fleet.value
+      selectFleet(
+        !shift
+          ? [target.id]
+          : group.includes(target.id)
+            ? group.filter((n) => n !== target.id)
+            : [...group, target.id],
+      )
+      say(shipLabel(target.id))
+      return true
+    }
     if (target.type === 'soldier') {
       if (right) return false
       const group = soldiers.value
@@ -638,6 +730,10 @@ export function commandDesk(
     if (soldiers.value.length) {
       const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
       if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
+    }
+    if (fleet.value.length) {
+      const live = fleet.value.filter((id) => state.realm.ships.some((v) => v.id === id))
+      if (live.length !== fleet.value.length) selectFleet(live)
     }
     if (w.contact && w.town.hall) {
       const recent = [...w.guards, ...w.army, w.hilda, w.yrsa].find(
@@ -749,6 +845,13 @@ export function commandDesk(
         label: u === w.hilda ? war.name : undefined,
       })
     }
+    for (const v of state.realm.ships) {
+      const max = campaignRules.ships[v.kind]!.hp
+      if (v.hp >= max && !fleet.value.includes(v.id)) continue
+      const p = project(v, 1.4)
+      if (p.x < 0 || p.x > innerWidth || p.y < 0 || p.y > innerHeight) continue
+      next.push({ ...p, key: 'ship' + v.id, health: true, progress: v.hp / max })
+    }
     if (w.town.hall && w.town.hall < b.hallHP)
       next.push({
         ...project(b.keep, 5.62),
@@ -782,6 +885,11 @@ export function commandDesk(
       order({ type: 'mend', site })
     },
     selectArmy,
+    fleet,
+    selectFleet,
+    steer,
+    board,
+    shipLabel,
     council,
     change,
     northern,
