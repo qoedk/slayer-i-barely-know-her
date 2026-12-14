@@ -60,6 +60,8 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (!models[w.id]) add(w)
       const model = models[w.id]!,
         root = model.root
+      root.visible = !w.aboard
+      if (w.aboard) continue
       loops[w.id]!.visible = selected.includes(w.id)
       if (w.job.type === 'home') continue
       const { x, z } = w.position
@@ -67,10 +69,10 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       let dx = x - old.x,
         dz = z - old.z
       const walking = w.path.length > 0
-      const working = !walking && (w.job.type === 'build' || w.job.type === 'gather')
+      const working = !walking && (w.job.type === 'mend' || w.job.type === 'build' || w.job.type === 'gather')
       const target =
-        w.job.type === 'build'
-          ? s.sites.find((v) => w.job.type === 'build' && v.id === w.job.site)
+        w.job.type === 'mend' || w.job.type === 'build'
+          ? s.sites.find((v) => (w.job.type === 'mend' || w.job.type === 'build') && v.id === w.job.site)
           : w.job.type === 'gather'
             ? w.job.target
             : undefined
@@ -115,7 +117,10 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
         action,
         0,
         w.cargo?.kind,
-        working && (w.job.type === 'build' || (w.job.type === 'gather' && w.job.resource !== 'grain')),
+        working &&
+          (w.job.type === 'mend' ||
+            w.job.type === 'build' ||
+            (w.job.type === 'gather' && w.job.resource !== 'grain')),
         walking,
       )
     }
@@ -134,6 +139,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       selected: number | undefined
     const unit = innerHeight / (2 * camera.top)
     for (let i = 0; i < models.length; i++) {
+      if (!models[i]?.root.visible) continue
       const p = project(i, camera)!
       const d = ((p.x - x) / Math.max(14, unit * 0.4)) ** 2 + ((p.y - y) / Math.max(18, unit * 0.7)) ** 2
       if (d < best) {

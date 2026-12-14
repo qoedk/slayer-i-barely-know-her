@@ -1,5 +1,6 @@
 import { targets } from './sim/rival'
 import { Menu } from './menu'
+import { Table } from './realm'
 import { paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
@@ -216,9 +217,13 @@ function QueenStatus() {
   const p = game.desk.state.court.profile
   return (
     <small>
-      {rest
-        ? war.recover + ' · ' + Math.ceil(rest / settings.tick) + 's'
-        : text.persona[p.style] + ' · ' + text[p.pronouns]}
+      {game.desk.state.war.crown
+        ? game.desk.state.war.crown.carrier
+          ? saga.stolen
+          : saga.missingCrown
+        : rest
+          ? war.recover + ' · ' + Math.ceil(rest / settings.tick) + 's'
+          : text.persona[p.style] + ' · ' + text[p.pronouns]}
     </small>
   )
 }
@@ -243,6 +248,7 @@ function Hud() {
             <>
               <Markers desk={game.desk} />
               <Supply desk={game.desk} />
+              <Table d={game.desk} />
               {rivalView.value && <Report />}
             </>
           )}

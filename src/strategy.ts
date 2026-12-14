@@ -1,3 +1,5 @@
+import { speak } from './sound'
+import { water } from './sim/realm'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { targets } from './sim/rival'
@@ -161,7 +163,31 @@ export function commandDesk(
     }
     return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
   }
+  const setting = signal(false)
+  const producer = () =>
+    panel.value === 'hall'
+      ? northern.value
+        ? -1
+        : 0
+      : panel.value === 'site' &&
+          (state.war.camp.some((c) => c.site === siteId.value) ||
+            state.sites.some((v) => v.id === siteId.value && v.fleet))
+        ? siteId.value
+        : undefined
+  function setPoint(target?: Point, node?: number) {
+    const site = producer()
+    if (site === undefined) return false
+    if (target && state.sites.some((v) => v.id === site && v.fleet) && !water(target)) {
+      say(saga.water)
+      return true
+    }
+    orders.push({ type: 'rally', target, node, site })
+    setting.value = false
+    say(target ? saga.flag : saga.clearPoint)
+    return true
+  }
   function select(group: number[]) {
+    setting.value = false
     soldiers.value = []
     tracking.value = false
     escort.value = false
@@ -173,6 +199,7 @@ export function commandDesk(
   function selectQueen() {
     select([])
     panel.value = 'queen'
+    speak('select')
   }
   function stopQueen() {
     if (queenSelected.value) orders.push({ type: 'stopQueen' })
@@ -220,6 +247,7 @@ export function commandDesk(
   }
   function command(type: 'assault' | 'recall' | 'halt', focus?: number, append = false) {
     if (!soldiers.value.length) return
+    if (type === 'assault') speak('attack')
     orders.push({ type, ids: [...soldiers.value], focus, append })
     if (!append) tracking.value = type !== 'halt'
     say('')
@@ -245,7 +273,7 @@ export function commandDesk(
     orders.push({ type: 'withdraw', site: siteId.value })
   }
   function idle() {
-    return state.workers.filter((w) => w.job.type === 'idle').map((w) => w.id)
+    return state.workers.filter((w) => !w.aboard && w.job.type === 'idle').map((w) => w.id)
   }
   function party() {
     if (escort.value) {
@@ -264,7 +292,7 @@ export function commandDesk(
     pan(state.workers[available[0]!]!.position)
   }
   function all() {
-    select(state.workers.map((w) => w.id))
+    select(state.workers.filter((w) => !w.aboard).map((w) => w.id))
   }
   function ensureCrew() {
     if (!ids.value.length) {
@@ -287,6 +315,10 @@ export function commandDesk(
     panel.value = 'hall'
   }
   function back() {
+    if (setting.value) {
+      setting.value = false
+      return true
+    }
     if (plan.value) {
       plan.value = undefined
       return true
@@ -457,6 +489,7 @@ export function commandDesk(
       if (right) {
         if (!ids.value.length) return false
         if (!complete(site)) resume(site.id, shift)
+        else if (site.loss) order({ type: 'mend', site: site.id }, shift)
         else if (industry[site.kind]) gather(industry[site.kind]!, site.id, shift)
         else return false
       } else {
@@ -493,6 +526,11 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
+      if (event === 'raid') speak('raid')
+      if (event === 'queenFalls') speak('crown')
+      if (event === 'queenBack') speak('return')
+      if (event === 'defeat') speak('defeat')
+      if (event === 'victory') speak('win')
       say(war.event[event])
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
@@ -522,7 +560,7 @@ export function commandDesk(
   function markers() {
     const next: Pin[] = []
     for (const w of state.workers) {
-      if (w.job.type !== 'idle' || ids.value.includes(w.id)) continue
+      if (w.aboard || w.job.type !== 'idle' || ids.value.includes(w.id)) continue
       const pt = people.project(w.id, view.camera, 1.58)
       if (pt) next.push({ ...pt, key: 'i' + w.id })
     }
@@ -602,9 +640,24 @@ export function commandDesk(
         progress: w.homeHP / rules.homeHP,
         label: ui.hall,
       })
+    const id = producer(),
+      point = id === undefined ? undefined : state.rallies[id]
+    if (point) next.push({ ...project(point, 1), key: 'rally', label: '⚑ ' + saga.flag, progress: 1 })
     if (next.length || pins.value.length) pins.value = next
   }
   return {
+    setting,
+    setPoint,
+    producer,
+    pan,
+    issue: (d: import('./sim/realm').Directive) => orders.push(d),
+    repair: (site: number) => {
+      const crew = idle()
+      if (!crew.length) return say(ui.empty)
+      select(crew)
+      order({ type: 'mend', site })
+    },
+    selectArmy,
     council,
     change,
     northern,

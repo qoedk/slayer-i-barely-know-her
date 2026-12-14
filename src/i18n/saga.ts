@@ -1,4 +1,11 @@
 export const saga = {
+  water: 'Choose open water for naval rally points.',
+  setPoint: 'Set rally point',
+  clearPoint: 'Clear rally point',
+  placePoint: 'Click a destination or resource',
+  flag: 'Rally point',
+  missingCrown: 'Recover the crown',
+  stolen: 'Crown stolen',
   pause: 'Pause game',
   paused: 'The court is in recess',
   resume: 'Resume',

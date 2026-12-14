@@ -18,6 +18,7 @@ export function rivalTown() {
     studied: [] as Study[],
     ceremony: 0,
     built: 0,
+    quiet: 0,
     perimeter: [...district, ...towers].map((p, i): Site => ({
       x: p.x,
       z: p.z,
@@ -86,7 +87,20 @@ function buy(t: Town, cost: Stock) {
 export function grow(t: Town, s: State) {
   bringGoods(t, s)
   if (t.ceremony && !--t.ceremony) t.era++
-  if (s.war.occupation || s.war.razed) return
+  if (s.war.occupation) return
+  if (s.war.razed) {
+    if (!s.war.aggressive || s.war.army.some((u) => sq(u.position, b.keep) < 625)) {
+      t.quiet = 0
+      return
+    }
+    t.quiet = (t.quiet ?? 0) + 1
+    if (t.quiet < 60 * cfg.tick) return
+    const lost = plots.slice(0, t.built).find((p) => !t.sites.some((v) => v.x === p.x && v.z === p.z))
+    if (lost && t.sites.every(complete) && buy(t, plans[lost.kind].cost)) {
+      t.sites.push({ ...lost, id: plots.indexOf(lost) + 1, progress: 0 })
+      t.builder.path = route(t.builder.position, nearest({ x: lost.x, z: lost.z + 2 }), s.sites)
+    }
+  }
   if (t.built >= plots.length && s.tick % cfg.tick === 0) {
     const rite = rites[t.era],
       price = upgrades[t.level - 1]
@@ -117,7 +131,7 @@ export function grow(t: Town, s: State) {
   if (!plan || t.era < (requires[plan.kind] ?? 0) || shortage(t.stock, plan.kind)) return
   for (const k of resources) t.stock[k] -= plans[plan.kind].cost[k]
   t.built++
-  t.sites.push({ ...plan, id: t.sites.length + 1, progress: 0 })
+  t.sites.push({ ...plan, id: t.built, progress: 0 })
   const goal = { x: plan.x, z: plan.z + 2 }
   const side = builder.position.x < b.keep.x ? b.lane.west : b.lane.east
   const next = plan.x < b.keep.x ? b.lane.west : b.lane.east

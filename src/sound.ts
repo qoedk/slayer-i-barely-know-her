@@ -49,7 +49,10 @@ export async function toggleSound() {
   if (audible.value) await audio.suspend()
   else await audio.resume()
   audible.value = audio.state === 'running'
-  if (audible.value) chime(0)
+  if (audible.value) {
+    chime(0)
+    speak('select')
+  } else voice?.pause()
 }
 
 // Short calls use pitch bends rather than looping samples, so animals only
@@ -104,4 +107,19 @@ export function harbourSound(source: string) {
   } else if (source === 'tor') {
     for (const d of [0, 0.25, 0.5]) chirp(261, 187, 120, 0.15, 0.058, 'triangle', d)
   } else if (['fish', 'bread', 'timber'].includes(source)) chime(1)
+}
+
+import { lines } from './i18n/yrsa'
+export const voiceVolume = signal(0.8)
+let voice: HTMLAudioElement | undefined,
+  lastCall = -Infinity
+export function speak(key: keyof typeof lines) {
+  if (!audible.value || !voiceVolume.value) return
+  const now = performance.now()
+  if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return
+  lastCall = now
+  voice?.pause()
+  voice = new Audio(new URL('./yrsa/' + key + '.mp3', document.baseURI).href)
+  voice.volume = voiceVolume.value
+  void voice.play().catch(() => {})
 }

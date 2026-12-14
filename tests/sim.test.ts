@@ -347,6 +347,11 @@ test('Yrsa joins combat in the courtyard, falls back home and recovers', () => {
   expect(s.position).toEqual(settings.spawn)
   expect(s.path).toHaveLength(0)
   advance(s, battle.queenReturn)
+  expect(s.war.yrsa.hp).toBe(0)
+  expect(s.war.crown).toBeDefined()
+  s.war.guards = []
+  s.workers[4]!.position = { ...s.war.crown! }
+  advance(s, battle.queenReturn + 1)
   expect(s.war.yrsa.hp).toBe(ranks.queen.hp)
   expect(s.war.guards.every((u) => inVillage(u.position))).toBe(true)
 })
@@ -499,7 +504,7 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   expect(s.court.profile.gown).toBe('wine')
   expect(s.court.profile.renown).toBe(prizes.era + prizes.build - gowns.wine)
   act(s, { action: 'upgrade', site: 1 })
-  expect(beds(s)).toBe(economy.housing + economy.beds + 1)
+  expect(beds(s)).toBe(economy.housing + economy.beds * 2 + 1)
   expect(refusal(s, { action: 'upgrade', site: 1 })).toBe('age')
 })
 test('new fields are connected to the road, improve loads and survive a change of work orders', () => {
@@ -730,4 +735,112 @@ test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it'
   advance(s, region.capture + 1)
   expect(fort.banner).toBe(true)
   expect(s.war.refuge).toBe(-1)
+})
+
+import { standard, direct, cargo } from '../src/sim/realm'
+import { population } from '../src/sim/settlement'
+import { atlas } from '../src/sim/terrain'
+test('independent hall and troop rally points survive reload, dispatch and clearing', () => {
+  const s = withBarracks()
+  s.stock.grain = 500
+  const target = { x: 22, z: -3 }
+  step(s, [
+    { type: 'rally', site: 0, target: s.nodes[1]!, node: 1 },
+    { type: 'rally', site: 1, target },
+    { type: 'train' },
+    { type: 'enlist', kind: 'guard', site: 1 },
+  ])
+  const a = decode(snapshot(s, 'Gather and defend')).state
+  advance(a, 17)
+  expect(a.workers[6]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
+  expect(a.war.army[0]!.position).toEqual(target)
+  step(a, [{ type: 'rally', site: 1 }])
+  expect(a.rallies[1]).toBeUndefined()
+  expect(a.rallies[0]!.node).toBe(1)
+})
+test('repair crews travel, share a timber cost and resume queued work', () => {
+  const s = withBarracks()
+  s.stock.timber = 80
+  s.sites[0]!.loss = 40
+  step(s, [
+    { type: 'mend', site: 1, ids: [4, 5] },
+    { type: 'gather', resource: 'timber', ids: [4, 5], append: true },
+  ])
+  expect(s.sites[0]!.loss).toBe(40)
+  advance(s, 8)
+  expect(s.sites[0]!.loss).toBe(0)
+  expect(s.workers[4]!.job.type).toBe('gather')
+})
+test('seeded skirmishes reproduce terrain, independent economies and teams', () => {
+  const setup = { ...standard, mode: 2, seed: 981, temper: 2 }
+  const a = start(setup),
+    terrain = atlas.join()
+  advance(a, 130)
+  expect(a.realm.towns.map((t) => t.ally)).toEqual([false, true])
+  expect(a.realm.towns.every((t) => t.buildings && t.army.length)).toBe(true)
+  start()
+  expect(atlas.join()).not.toBe(terrain)
+  start(setup)
+  expect(atlas.join()).toBe(terrain)
+  start()
+})
+test('paid ferries reserve population and return workers to land', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
+  const v = s.realm.ships[0]!
+  direct(s, { type: 'realm', action: 'load', index: v.id, crew: [4, 5] })
+  expect(cargo(v)).toBe(2)
+  expect(population(s)).toBe(6)
+  direct(s, { type: 'realm', action: 'sail', index: v.id, p: { x: 39, z: 10 } })
+  advance(s, 9)
+  expect(v.x).toBe(39)
+  direct(s, { type: 'realm', action: 'land', index: v.id, p: { x: 39, z: 2 } })
+  expect(cargo(v)).toBe(0)
+  expect(s.workers[4]!.aboard).toBeUndefined()
+})
+
+import { fighter } from '../src/sim/battle'
+test('new ships rally at sea, embarked archers fire and sinking costs all passengers', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  step(s, [{ type: 'rally', site: 1, target: { x: 45, z: 10 } }])
+  direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
+  const v = s.realm.ships[0]!
+  expect(v.path.at(-1)).toMatchObject({ x: 45, z: 10 })
+  s.war.army.push(fighter('archer', s.war.next++, v))
+  direct(s, { type: 'realm', action: 'load', index: v.id, crew: [4], army: [s.war.army[0]!.id] })
+  advance(s, 10)
+  expect(v.x).toBe(45)
+  const foe = fighter('guard', s.war.next++, { x: 45, z: 8 })
+  s.war.guards.push(foe)
+  s.tick += settings.tick - (s.tick % settings.tick)
+  step(s)
+  expect(foe.hp).toBeLessThan(ranks.guard.hp)
+  v.hp = 1
+  foe.position = { x: v.x, z: v.z }
+  foe.home = { ...foe.position }
+  advance(s, 1)
+  expect(s.realm.ships).toHaveLength(0)
+  expect(population(s)).toBe(5)
+  expect(s.war.losses).toBe(2)
+})
+test('Legend houses, divine patronage and a mythical recruit use shared housing', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'house', ids: [4, 5], target: plot }])
+  advance(s, 15)
+  s.court.era = 3
+  expect(beds(s)).toBe(26)
+  s.realm.favour = 90
+  s.realm.gold = 90
+  direct(s, { type: 'realm', action: 'patron', index: 1 })
+  direct(s, { type: 'realm', action: 'patron', index: 1 })
+  direct(s, { type: 'realm', action: 'summon', index: 0 })
+  expect(s.realm.patrons).toEqual([1])
+  expect(population(s)).toBe(10)
+  expect(s.war.army[0]?.myth).toBe(true)
+  direct(s, { type: 'realm', action: 'storm', index: 0 })
+  expect(s.court.active.frost).toBeGreaterThan(s.tick)
 })

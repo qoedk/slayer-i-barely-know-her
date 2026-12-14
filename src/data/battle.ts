@@ -54,7 +54,7 @@ export const ranks = {
 
 export const battle = {
   capacity: 10,
-  limit: 16,
+  limit: 200,
   queue: 8,
   hallHP: 325,
   queenReturn: 60,

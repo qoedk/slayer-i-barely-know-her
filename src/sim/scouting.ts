@@ -39,6 +39,7 @@ export function expedition() {
 }
 type World = Settlement &
   ReturnType<typeof expedition> & {
+    realm: import('./harbour').State['realm']
     war: War
     tick: number
     position: Point
@@ -63,7 +64,7 @@ function reveal(chart: Uint8Array, p: Point, radius: number, memory?: Uint8Array
 export const claimed = (s: ReturnType<typeof expedition>, index: number) =>
   s.forts[index]!.progress / (cfg.tick * r.capture)
 export function scout(s: World) {
-  const party = [s, ...s.workers]
+  const party = [...(s.war.yrsa.hp ? [s] : []), ...s.workers.filter((v) => !v.aboard)]
   if (s.tick % r.cadence === 0) {
     // Copy remembered terrain and permanent sight in one pass. Stamping
     // only mobile vision avoids scanning the entire region for changes.
@@ -73,8 +74,10 @@ export function scout(s: World) {
     reveal(s.chart, s.position, r.sight + (s.court.profile.style === 'seer' ? rules.vision : 0), s.memory)
     for (const site of s.sites) reveal(s.chart, site, r.workerSight, s.memory)
     for (const [i, f] of s.forts.entries()) if (f.banner) reveal(s.chart, posts[i]!, r.watch, s.memory)
-    for (const u of s.war.army) reveal(s.chart, u.position, battle.sight, s.memory)
-    for (const w of s.workers) reveal(s.chart, w.position, r.workerSight, s.memory)
+    for (const u of s.war.army)
+      reveal(s.chart, u.position, u.role === 3 ? battle.sight * 2 : battle.sight, s.memory)
+    for (const v of s.realm.ships) reveal(s.chart, v, r.sight, s.memory)
+    for (const w of s.workers) if (!w.aboard) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {
       if (s.taken[i] || !party.some((u) => sq(u.position, p) <= r.guard ** 2)) continue
       s.taken[i] = true

@@ -398,3 +398,40 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
   await expect(page.locator('.match')).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.__game.desk.state.resolved)).toBe(true)
 })
+
+test('rally points, war table and a seeded team match', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  const btn = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' }).first()
+  await page.goto('./')
+  await ready()
+  await btn('Population').click()
+  await btn(/Set rally point/).click()
+  await page.mouse.click(670, 370)
+  await expect(btn('Clear rally point')).toBeVisible()
+  await expect(page.locator('.work-pin').filter({ hasText: 'Rally point' })).toHaveCount(1)
+  await btn('Clear rally point').click()
+  await expect(btn('Clear rally point')).toHaveCount(0)
+  await page.mouse.click(615, 398, { button: 'right' })
+  await expect(btn('Clear rally point')).toBeVisible()
+  await btn(/War table/).click()
+  await page.locator('.war-table nav button').nth(2).click()
+  await btn('Patrol').click()
+  await expect(btn('Patrol')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('p')
+  await page.locator('.setup summary').click()
+  await page.locator('.setup input').fill('981')
+  await page.locator('.setup select').first().selectOption('2')
+  await btn('Start new match').click()
+  await Promise.all([page.waitForEvent('load'), btn('Confirm').click()])
+  await ready()
+  expect(await page.evaluate(() => window.__game.desk.state.realm.towns.map((t) => t.ally))).toEqual([
+    false,
+    true,
+  ])
+  expect(await page.evaluate(() => window.__game.desk.state.realm.setup.seed)).toBe(981)
+  expect(errors).toEqual([])
+})

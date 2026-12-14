@@ -1,3 +1,5 @@
+import { realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
+import { generate } from './terrain'
 import { decree, courtTick, type Decree } from './court'
 import { battleTick, skirmish, type MilitaryOrder } from './battle'
 import { expedition, scout } from './scouting'
@@ -8,6 +10,7 @@ import { settlement, economyTick, type Command } from './settlement'
 export { landing } from './paths'
 
 export type Order =
+  | Directive
   | { type: 'court'; decree: Decree }
   | Command
   | MilitaryOrder
@@ -15,10 +18,15 @@ export type Order =
   | { type: 'stopQueen' }
   | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
   | { type: 'age'; age: Age }
-export function start() {
+export function start(setup: Setup = standard) {
+  generate(setup.seed)
+  const war = skirmish()
+  war.difficulty = setup.temper
+  war.aggressive = !!setup.temper
   return {
+    realm: realm(setup),
     ...settlement(),
-    war: skirmish(),
+    war,
     ...expedition(),
     village: harbourDay(),
     tick: 0,
@@ -36,6 +44,10 @@ export function step(s: State, orders: Order[] = []) {
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
+    if (cmd.type === 'realm') {
+      direct(s, cmd)
+      continue
+    }
     if (cmd.type === 'assist') continue
     if (cmd.type === 'court') decree(s, cmd.decree)
     else if (cmd.type === 'age') s.age = cmd.age
@@ -44,6 +56,7 @@ export function step(s: State, orders: Order[] = []) {
       s.waypoints = []
       s.escort = []
     } else if (cmd.type === 'move') {
+      if (!s.war.yrsa.hp) continue
       if (!Number.isFinite(cmd.target.x) || !Number.isFinite(cmd.target.z)) continue
       s.escort = cmd.escort ?? []
       if (cmd.append && (s.path.length || s.waypoints.length)) s.waypoints.push({ ...cmd.target })
@@ -70,6 +83,7 @@ export function step(s: State, orders: Order[] = []) {
     orders.some((cmd) => cmd.type === 'assist'),
   )
   if (advance) walk(s.position, s.path, cfg.speed / cfg.tick)
+  councilTick(s)
   battleTick(s, military)
   scout(s)
   s.tick++

@@ -241,6 +241,16 @@ export function cartographer() {
       if (!fort.banner && s.chart[cell(fort.guard)] === 255) dot(fort.guard, 5, '#ff553a')
     }
     for (const [i, p] of caches.entries()) if (!s.taken[i] && s.chart[cell(p)]) dot(p, 7, '#ffab35')
+    if (s.war.crown) {
+      dot(s.war.crown, 8, '#ffcb36')
+      label(s.war.crown, saga.missingCrown, '#ffe79d', -20)
+    }
+    for (const t of s.realm.towns)
+      if (t.hp) {
+        flag(t, t.ally ? '#59cdab' : '#b22349')
+        dot(t, 6, t.ally ? '#59cdab' : '#ff8480')
+      }
+    for (const v of s.realm.ships) dot(v, 4, '#a6efff')
     const won = !s.war.town.hall
     const seat = battle.camera
     g.save()

@@ -1,7 +1,6 @@
 import { settings as cfg, type Age } from '../data/harbour'
 import {
   boat,
-  campaign,
   gowns,
   prizes,
   requires,
@@ -54,15 +53,13 @@ export type Decree =
   | { action: 'look'; patch: Partial<Look> }
   | { action: 'raids'; on: boolean; difficulty?: number }
   | { action: 'hall'; north: boolean }
-  | { action: 'repair'; site: number }
   | { action: 'upgrade' | 'launch' | 'trade'; site: number }
 
 export function price(s: State, d: Decree): Stock | undefined {
   switch (d.action) {
     case 'hall':
       return upgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
-    case 'repair':
-      return campaign.repair
+
     case 'advance':
       return rites[s.court.era]?.cost
     case 'research':
@@ -83,9 +80,7 @@ export function refusal(s: State, d: Decree) {
       if (level > c.era) return 'age'
       break
     }
-    case 'repair':
-      if (!s.sites.find((v) => v.id === d.site)?.loss) return 'missing'
-      break
+
     case 'advance':
       if (!rites[c.era]) return 'max'
       if (c.ceremony) return 'busy'
@@ -141,9 +136,7 @@ export function decree(s: State, d: Decree) {
       if (d.north) s.northLevel++
       else s.hallLevel++
       break
-    case 'repair':
-      s.sites.find((v) => v.id === d.site)!.loss = 0
-      break
+
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break
@@ -183,6 +176,7 @@ export function decree(s: State, d: Decree) {
     }
     case 'raids':
       s.war.difficulty = d.on ? (d.difficulty ?? 1) : 0
+      s.realm.setup.temper = s.war.difficulty
       if (s.war.aggressive !== d.on) {
         s.war.aggressive = d.on
         s.war.raidTimer = 0

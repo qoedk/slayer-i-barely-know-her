@@ -1,3 +1,4 @@
+import { SetupPanel } from './realm'
 import { useState } from 'preact/hooks'
 import { settings } from './data/harbour'
 import type { State } from './sim/harbour'
@@ -119,6 +120,7 @@ export function Menu({ s }: { s: State }) {
                 </div>
               )
             })}
+            <SetupPanel setup={s.realm.setup} confirm={confirm} />
             <label>
               <input type="checkbox" checked={clean.value} onChange={toggleClean} />
               {t.clean}
@@ -142,7 +144,16 @@ export function Menu({ s }: { s: State }) {
             </>
           ) : (
             <>
-              <button onClick={() => confirm(() => location.reload())}>{t.restart}</button>
+              <button
+                onClick={() =>
+                  confirm(() => {
+                    sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(s.realm.setup))
+                    location.reload()
+                  })
+                }
+              >
+                {t.restart}
+              </button>
               {!result.value && <button onClick={() => (paused.value = false)}>{t.resume}</button>}
             </>
           )}

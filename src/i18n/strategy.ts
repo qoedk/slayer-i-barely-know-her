@@ -7,7 +7,7 @@ export const ui = {
   grain: 'Grain',
   timber: 'Timber',
   ore: 'Ore',
-  population: 'Villagers',
+  population: 'Population',
   stores: 'Village stores',
   idle: 'Idle',
   all: 'Select all',
@@ -60,7 +60,7 @@ export const ui = {
     blocked: 'Leave room for the trees, fields and other buildings.',
     occupied: 'Move your units off this site first.',
     full: 'Build a house for more villagers.',
-    limit: 'Your settlements have reached their villager limit.',
+    limit: 'Population limit reached.',
     grain: 'Gather more grain to train a villager.',
   },
   gatheringAt: { grain: 'Barley field', timber: 'Spruce grove', ore: 'Ore seam' },
@@ -73,7 +73,7 @@ export const ui = {
     harbour: 'Build fishing and trade boats',
     range: 'Train archers',
     workshop: 'Train rune catapults',
-    house: 'Room for ' + economy.beds + ' more villagers',
+    house: 'Adds ' + economy.beds + ' population per age',
     farm: 'Double grain per trip',
     store: 'Deliver supplies here',
   },
@@ -138,7 +138,9 @@ export function cost(kind: Plan) {
     .join(' + ')
 }
 export const nameOf = (w: Worker) =>
-  w.resident ? town[w.resident][0].split(' •')[0]! : ui.recruits[w.id - economy.workers.length]!
+  w.resident
+    ? town[w.resident][0].split(' •')[0]!
+    : (ui.recruits[w.id - economy.workers.length] ?? ui.workers + ' ' + (w.id + 1))
 export function task(w: Worker) {
   if (w.cargo) return ui.haul + ' ' + w.cargo.amount + ' ' + ui[w.cargo.kind]
   switch (w.job.type) {
@@ -148,6 +150,8 @@ export function task(w: Worker) {
       return ui.ready
     case 'walk':
       return ui.walk
+    case 'mend':
+      return saga.repair
     case 'build':
       return ui.building
     case 'gather':

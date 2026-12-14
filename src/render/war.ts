@@ -143,6 +143,47 @@ function strike(world: T.Group, rival: boolean) {
   }
 }
 
+function mount() {
+  const horse = new T.Group(),
+    hide = 0x663827,
+    mane = 0x322025,
+    tack = 0xb99b57
+  const coat = new Batch()
+  coat.ball([0, 0.81, 0], [0.34, 0.38, 0.72], hide)
+  coat.rod([0, 0.75, 0.41], [0, 1.34, 0.68], 0.25, hide, 0.16)
+  coat.rod([0, 0.82, 0.29], [0, 1.39, 0.62], 0.135, mane, 0.09)
+  coat.ball([0, 1.35, 0.76], [0.19, 0.2, 0.3], hide)
+  coat.ball([0, 1.27, 0.99], [0.15, 0.135, 0.16], mane)
+  coat.box([0, 1, 0], [0.69, 0.13, 0.61], 0x104b58)
+  coat.box([0, 0.93, 0], [0.71, 0.057, 0.63], tack)
+  coat.rod([0, 1, -0.56], [0, 0.36, -0.86], 0.092, mane, 0.058)
+  for (const d of [-1, 1]) {
+    coat.rod([d * 0.11, 1.44, 0.69], [d * 0.14, 1.65, 0.68], 0.07, hide, 0.016)
+    coat.ball([d * 0.158, 1.39, 0.84], [0.032, 0.04, 0.05], 0x171312)
+    coat.rope(
+      [
+        [d * 0.14, 1.25, 1],
+        [d * 0.22, 1.16, 0.52],
+        [d * 0.2, 1.39, 0.15],
+      ],
+      0.019,
+      tack,
+    )
+  }
+  horse.add(coat.mesh())
+  const legs = [-1, 1].flatMap((d) =>
+    [-1, 1].map((f) => {
+      const leg = new Batch()
+      leg.rod([0, 0, 0], [0, -0.55, 0], 0.088, hide, 0.054)
+      leg.box([0, -0.606, 0.014], [0.14, 0.11, 0.17], mane)
+      const m = leg.mesh()
+      m.position.set(d * 0.19, 0.68, f * 0.47)
+      horse.add(m)
+      return { m, phase: d * f }
+    }),
+  )
+  return { horse, legs }
+}
 function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
   const gear = kind === 'catapult' ? runecart() : uniform(kind, rival)
@@ -168,6 +209,7 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   body.add(rig.root, shadowPad, ring, magic)
   root.add(body)
   const batch = crowd(root, [rig.root])
+  let ride: ReturnType<typeof mount> | undefined
   world.add(root)
   function draw(u: Fighter, s: State, t: number, selected: boolean) {
     root.visible = true
@@ -179,6 +221,16 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
     magic.visible = (rival ? s.court.active.frost : s.court.active.rally) > s.tick
     ring.visible = selected
+    if (u.role === 2 && !ride) {
+      ride = mount()
+      body.add(ride.horse)
+    }
+    if (ride) {
+      ride.horse.visible = u.role === 2
+      ride.horse.rotation.y = face
+      for (const { m, phase } of ride.legs) m.rotation.x = u.moving ? phase * 0.49 * Math.sin(t * 12) : 0
+    }
+    rig.root.position.y = u.role === 2 ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
     rig.animate(
       t * 1.24 + u.id * 0.9,
@@ -216,7 +268,10 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
     }
     yrsaCast(s.war.yrsa, s.tick)
     for (const rival of [false, true]) {
-      const group = rival ? s.war.guards : s.war.army
+      const group = [
+        ...(rival ? s.war.guards : s.war.army),
+        ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
+      ]
       for (const kind of troops) {
         const key = kind + Number(rival)
         const pool = squads.get(key) ?? []

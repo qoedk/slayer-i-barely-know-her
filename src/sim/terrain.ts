@@ -18,9 +18,11 @@ export function hash(x: number, z: number) {
   a = Math.imul(a ^ (a >>> 13), 0x45d9f3b)
   return ((a ^ (a >>> 16)) >>> 0) / 4294967296
 }
+let seed = -1,
+  bridged = false
 function noise(x: number, z: number, scale: number) {
-  x /= scale
-  z /= scale
+  x = x / scale + (seed % 1000)
+  z = z / scale + (Math.floor(seed / 1000) % 1000)
   const i = Math.floor(x),
     j = Math.floor(z),
     u = x - i,
@@ -91,18 +93,41 @@ function neighbours(i: number) {
   }
   return next
 }
-const neighboursByCell = atlas.map((_, i) => (passable(i) ? neighbours(i) : []))
+const neighboursByCell: number[][] = []
 const reachable = new Uint8Array(length)
-const flood = [gate]
-reachable[gate] = 1
-for (let n = 0; n < flood.length; n++) {
-  for (const j of neighboursByCell[flood[n]!]!) {
-    if (reachable[j]) continue
-    flood.push(j)
-    reachable[j] = 1
+const flood: number[] = []
+export let totalLand = 0
+export const clearings: Point[] = []
+export function generate(value: number, bridges: Point[] = []) {
+  if (seed === value && totalLand && !bridges.length && !bridged) return
+  bridged = !!bridges.length
+  seed = value
+  for (let i = 0; i < length; i++) atlas[i] = tile(centre(i))
+  for (const p of bridges) atlas[cell(p)] = 'road'
+  for (let i = 0; i < length; i++) neighboursByCell[i] = passable(i) ? neighbours(i) : []
+  reachable.fill(0)
+  flood.length = clearings.length = 0
+  flood.push(gate)
+  reachable[gate] = 1
+  for (let n = 0; n < flood.length; n++) {
+    for (const j of neighboursByCell[flood[n]!]!) {
+      if (reachable[j]) continue
+      flood.push(j)
+      reachable[j] = 1
+    }
+  }
+  totalLand = flood.length
+  // Spread harvestable clearings across the connected mainland, away from travel objectives.
+
+  for (const i of flood) {
+    const p = centre(i)
+    if (p.x < 31 || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
+    if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
+      continue
+    clearings.push(p)
   }
 }
-export const totalLand = flood.length
+generate(0)
 export function nearest(p: Point) {
   let best = gate,
     dd = Infinity
@@ -142,14 +167,4 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   }
   route.push(centre(a))
   return route.reverse()
-}
-
-// Spread harvestable clearings across the connected mainland, away from travel objectives.
-export const clearings: Point[] = []
-for (const i of flood) {
-  const p = centre(i)
-  if (p.x < 31 || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
-  if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
-    continue
-  clearings.push(p)
 }

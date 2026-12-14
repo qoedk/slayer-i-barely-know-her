@@ -21,6 +21,22 @@ Press **P** to pause or use **Esc** after closing menus and clearing selections.
 Name up to three saves, load the two-minute autosave or restart. Saves stay in this browser.
 Tick **Clean building names** in the pause menu for plain labels.
 
+### Rally points
+
+Select either Great Hall, Barracks, Archery range, Siege workshop or Harbour. Right-click a destination or press **Set rally point** and click. **Esc** cancels targeting. **Clear rally point** restores normal spawning. A flag shows the selected building’s destination. Each building remembers its own point in saves.
+
+Hall recruits sent to a known resource start harvesting it. Harbours use open water for transports and longships. Fishing boats continue on their automatic routes.
+
+### The War table
+
+- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Seed 0 uses the classic map. Other seeds vary the wild terrain and deposits around fixed roads, villages and objectives. Select a raid difficulty, personality and principal patron.
+- **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads, bridges or walls. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
+- **Fleet** launches ships from a selected harbour. Select nearby units and click Board. Choose Sail and click water, then Land and click nearby accessible shore. Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
+- **Army** offers line, block and column formations, attack-move, patrol and defence. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
+- **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
+- **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
+- Switch sound on for Yrsa's ten original ElevenLabs clips. Adjust voice volume in Pause. Audio files are local to the game.
+
 ### The battle for Frostholm
 
 ![Hilda Grudge and the completed village at Frostholm](docs/art/frostholm.png)
@@ -45,12 +61,12 @@ match. Untick raids to call off a wave.
 4. Choose **March on Frostholm** to fight through the defenders and take the Great Hall. You can
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
-5. Yrsa fights automatically if you move her into the courtyard. A fallen queen recovers for a minute.
+5. Yrsa fights automatically if you move her into the courtyard. Yrsa recovers for a minute after her crown is returned.
    Raze every building except the hall, then keep an attacking unit at the door for five uninterrupted seconds.
    Banish Hilda, demand her stores or recruit her for 25% extra army power. If she holds a post you can
    let her escape. Reclaim her refuge to stop new raids.
    Click the captured hall to train villagers locally. Both halls share your supplies and training queue.
-   Frostholm adds two beds, raises the villager limit to eighteen and opens its courtyard for rebuilding. Its fields, ore and trees are available for work.
+   Frostholm adds two beds and opens its courtyard for rebuilding. Its fields, ore and trees are available for work.
 
 [The barracks and training yard](docs/art/barracks.png) · [Battle at the gates](docs/art/battle.png)
 
@@ -87,7 +103,7 @@ match. Untick raids to call off a wave.
   The district buttons move the camera. **Frostholm** opens after capture.
   Place harbours along a clear southern shore. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
-- Click the **Great Hall** to train a villager for 25 Grain. Housing starts at six and tops out at twelve before conquest.
+- Click the **Great Hall** to train a villager for 25 Grain. Villagers, military units and reservations share up to 200 population. Barracks add ten beds.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
   rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
   Existing workers and troops stay if housing or army capacity falls. Build more space to resume recruitment.
@@ -96,7 +112,7 @@ match. Untick raids to call off a wave.
 | Building | Cost | Effect |
 |---|---|---|
 | Barracks | 30 Timber | Trains Shieldmaidens, Rune Seers and, at Legend, Berserkers |
-| House | 25 Timber | Adds three spaces for villagers |
+| House | 25 Timber | Adds 5, 10, 15 or 20 population by age, plus one per reinforcement |
 | Farm | 35 Timber | Doubles the base Grain per load. Builders start harvesting when it opens |
 | Storehouse | 45 Timber and 10 Ore | Accepts nearby deliveries of all three resources |
 | Defence tower | 35 Timber and 10 Ore | Automatically fires on nearby rivals |
@@ -110,7 +126,7 @@ Builders start gathering at finished farms, mines and yards unless they have mor
 Mines and lumber yards improve matching deposits within 16 units. Each grove yields 300 Timber
 and regrows 80 seconds after depletion. Each seam yields 450 Ore and stays empty once mined.
 Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
-Each training building supports ten troops, up to sixteen across your settlements.
+Each training building supports ten troops subject to shared housing. Berserkers and cavalry cost two population, catapults three and Valkyries four.
 Each harbour starts with room for one boat. Choose **Trade timber** or **Fish for grain** to switch
 the fleet's next delivery. The boats sail automatically.
 

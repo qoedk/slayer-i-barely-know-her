@@ -1,4 +1,8 @@
 import { saga } from './i18n/saga'
+import { aimOrder, aim, table } from './realm'
+import { realms } from './render/realms'
+import { campaignRules } from './data/saga'
+import { speak } from './sound'
 import { paused, result, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
 import { cameraInput } from './cameraInput'
@@ -40,11 +44,12 @@ export const age = signal<Age>(cfg.initialAge),
 const center = vec(...cam.start)
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
+  const state = newMatch()
   const view = stage(canvas)
+  const drawRealms = realms(view.world)
   const hero = royal()
   view.world.add(hero.group, hero.marker)
-  const state = newMatch(),
-    orders: Order[] = []
+  const orders: Order[] = []
 
   const old = { ...state.position },
     pos = { ...old }
@@ -109,6 +114,7 @@ export function play(canvas: HTMLCanvasElement) {
       desk.march(dest, append)
       return
     }
+    if (desk.queenSelected.value) speak('move')
     const target = landing(dest, state.sites).target
     if (desk.queenSelected.value)
       orders.push({ type: 'move', target, append, escort: desk.escort.value ? [...desk.ids.value] : [] })
@@ -117,6 +123,7 @@ export function play(canvas: HTMLCanvasElement) {
   function navigate(chart: HTMLCanvasElement, x: number, y: number, right: boolean, append = false) {
     const p = chartPoint(chart, x, y)
     if (right) {
+      if (desk.setPoint(p)) return
       if (!desk.hasUnits.value) return say(en.selectFirst)
       const fort = posts.find((q) => Math.abs(p.x - q.x) < region.rally && Math.abs(p.z - q.z) < region.rally)
       travel(fort ? { x: fort.x, z: fort.z + region.guard } : p, append)
@@ -256,6 +263,10 @@ export function play(canvas: HTMLCanvasElement) {
     desk.box.value = undefined
   }
   canvas.onpointermove = (e) => {
+    if (aimOrder.value) {
+      canvas.style.cursor = 'crosshair'
+      return
+    }
     if (!drag) {
       cursor = { x: e.clientX, y: e.clientY }
       const { over, who, miss, item } = location(e)
@@ -292,6 +303,12 @@ export function play(canvas: HTMLCanvasElement) {
   canvas.oncontextmenu = (e) => e.preventDefault()
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
+    if (aimOrder.value) {
+      if (e.button === 0) aim(desk, aimOrder.value, ground(drag.x, drag.y), ground(e.clientX, e.clientY))
+      else aimOrder.value = undefined
+      drag = undefined
+      return
+    }
     const { moved } = drag
     drag = undefined
     canvas.style.cursor = 'grab'
@@ -307,6 +324,12 @@ export function play(canvas: HTMLCanvasElement) {
     cursor = { x: e.clientX, y: e.clientY }
     if (e.button !== 0 && e.button !== 2) return
     const right = e.button === 2 || e.ctrlKey
+    if (right && desk.setting.value) {
+      desk.setting.value = false
+      return
+    }
+    if ((right || desk.setting.value) && desk.setPoint(hit, item?.type === 'source' ? item.node : undefined))
+      return
     if (desk.plan.value) {
       if (right) desk.back()
       else desk.place(hit, e.shiftKey)
@@ -399,8 +422,26 @@ export function play(canvas: HTMLCanvasElement) {
     keys.clear()
     cursor = undefined
   }
+  const groups = new Map<string, { army: number[]; crew: number[] }>()
   window.onkeyup = (e) => keys.delete(e.key.toLowerCase())
   window.onkeydown = (e) => {
+    if (
+      !paused.value &&
+      !result.value &&
+      !inspect.value &&
+      !(e.target instanceof HTMLInputElement) &&
+      /^[1-9]$/.test(e.key)
+    ) {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        groups.set(e.key, { army: [...desk.soldiers.value], crew: [...desk.ids.value] })
+      } else {
+        const g = groups.get(e.key)
+        if (g?.army.length) desk.selectArmy(g.army.filter((id) => state.war.army.some((u) => u.id === id)))
+        else if (g) desk.select(g.crew.filter((id) => !state.workers[id]?.aboard))
+      }
+      return
+    }
     if (e.ctrlKey || e.altKey || e.metaKey) return
     const k = e.key.toLowerCase()
     if (e.target instanceof HTMLInputElement) {
@@ -408,6 +449,11 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     if (result.value) return
+    if (k === 'escape' && !paused.value && (table.value >= 0 || aimOrder.value)) {
+      table.value = -1
+      aimOrder.value = undefined
+      return
+    }
     if (paused.value) {
       if (k === 'escape' || k === 'p') paused.value = false
       return
@@ -479,7 +525,7 @@ export function play(canvas: HTMLCanvasElement) {
       requestAnimationFrame(frame)
       return
     }
-    accum += dt
+    accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)
@@ -521,6 +567,7 @@ export function play(canvas: HTMLCanvasElement) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
+      speak('age')
       say(en.ages[lastEra] + ' · ' + text.chapters[lastEra])
       chime(lastEra)
     }
@@ -607,8 +654,10 @@ export function play(canvas: HTMLCanvasElement) {
       view.aim(focus, zoomHeight, display ? 0.119 : pitch)
       updateCamera = false
     }
+    hero.group.visible = display || !!state.war.yrsa.hp
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
+    drawRealms(state, clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
       if (!regional.value) desk.markers()

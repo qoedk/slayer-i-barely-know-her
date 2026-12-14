@@ -2,7 +2,8 @@ import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
 import { start, type State } from './sim/harbour'
 import { restore } from './profile'
-import { length } from './sim/terrain'
+import { realm, standard } from './sim/realm'
+import { generate, length } from './sim/terrain'
 
 export const paused = signal(false),
   result = signal<'victory' | 'defeat' | ''>(''),
@@ -36,6 +37,8 @@ export function decode(raw: string) {
     !Number.isSafeInteger(s.tick)
   )
     throw Error()
+  s.rallies ??= {}
+  s.realm ??= realm(standard)
   s.chart = Uint8Array.from(s.chart)
   s.memory = Uint8Array.from(s.memory)
   return data
@@ -70,6 +73,8 @@ export function loadSlot(id: number) {
 export function newMatch() {
   let s = start()
   try {
+    const options = sessionStorage.getItem(prefix + 'options')
+    if (options) s = start(JSON.parse(options))
     clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
     const key = sessionStorage.getItem(pending)
     sessionStorage.removeItem(pending)
@@ -82,6 +87,10 @@ export function newMatch() {
     storageError.value = true
   }
   // Keep the persistent wardrobe and wallet, but restore the saved gameplay perk.
+  generate(
+    s.realm.setup.seed,
+    s.realm.works.filter((a) => a.kind === 'bridge'),
+  )
   const style = s.court.profile.style
   restore(s.court.profile)
   if (s.tick) s.court.profile.style = style
@@ -97,6 +106,6 @@ export function toggleClean() {
 }
 export function checkMatch(s: State) {
   if (!s.war.homeHP) result.value = 'defeat'
-  else if (s.captured && !s.verdict) result.value = 'victory'
+  else if (s.captured && !s.verdict && s.realm.towns.every((t) => t.ally || !t.hp)) result.value = 'victory'
   else if (s.tick % (settings.tick * 120) === 0) writeSlot(s, 0, '')
 }

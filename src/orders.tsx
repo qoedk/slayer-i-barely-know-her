@@ -15,7 +15,7 @@ import { coast } from './i18n/coast'
 import { economy, resources, blueprints, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
-import { beds, complete, shortage, recruitError } from './sim/settlement'
+import { population, beds, complete, shortage, recruitError } from './sim/settlement'
 import { cost, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
 
@@ -267,7 +267,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
         <span>
           <b>{ui.population}</b>
           <strong>
-            {s.workers.length}
+            {population(s)}
             <i> / {beds(s)}</i>
           </strong>
         </span>
@@ -299,6 +299,20 @@ function Building({ d, kind }: { d: Desk; kind: Plan }) {
     />
   )
 }
+function Rally({ d }: { d: Desk }) {
+  void d.revision.value
+  const id = d.producer()
+  return (
+    <div class="rally-point">
+      <button onClick={() => (d.setting.value = !d.setting.value)}>
+        {d.setting.value ? saga.placePoint : '⚑ ' + saga.setPoint}
+      </button>
+      {id !== undefined && d.state.rallies[id] && (
+        <button onClick={() => d.setPoint()}>{saga.clearPoint}</button>
+      )}
+    </div>
+  )
+}
 function Training({ d }: { d: Desk }) {
   void d.revision.value
   const s = d.state,
@@ -322,6 +336,7 @@ function Training({ d }: { d: Desk }) {
           </div>
         )}
       </div>
+      <Rally d={d} />
       {recruits[site.kind]!.map((kind) => (
         <Action
           kind={kind}
@@ -456,7 +471,7 @@ function Property({ d, site }: { d: Desk; site: Site }) {
             t.error.max
           )}
           {!!site.loss && (
-            <button onClick={() => d.change({ action: 'repair', site: site.id })}>
+            <button onClick={() => d.repair(site.id)}>
               {saga.repair} · {listCost(campaign.repair)}
             </button>
           )}
@@ -482,6 +497,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
           {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
         </em>
       </div>
+      <Rally d={d} />
       <Action
         kind="harbour"
         title={t.launch}
@@ -502,7 +518,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const s = d.state,
     which = d.panel.value,
     crew = s.workers.filter((w) => d.ids.value.includes(w.id))
-  const idle = s.workers.filter((w) => w.job.type === 'idle').length
+  const idle = s.workers.filter((w) => !w.aboard && w.job.type === 'idle').length
   const site = s.sites.find((v) => v.id === d.siteId.value)
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
@@ -619,6 +635,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             muted={!!training}
             action={d.train}
           />
+          <Rally d={d} />
           <Action
             kind="tower"
             title={hallLevel === 1 ? saga.arrows : saga.fortify}
@@ -680,6 +697,7 @@ export function Markers({ desk: d }: { desk: Desk }) {
   const rect = d.box.value
   return (
     <>
+      {d.setting.value && <div class="setting-point">{saga.placePoint}</div>}
       {d.pins.value.map((p) => (
         <div
           key={p.key}
