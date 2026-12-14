@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · muster all six villagers idle at the meadow entrance
+
+data/settlement.ts arrivals and sim/settlement.ts replace four routines at spawn. tests/sim.test.ts checks idle workers and independent fishing. Existing saves retain jobs. data/expansion.ts wood and ore now start at 2500. gatherDelay and upgradeLoad reduce late income for both courts. Queued gathering waits for depletion except renewable grain. Updated i18n/court.ts. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · keep orders in view and pan inside all four edges
 
 game.ts and strategy.ts stop tracking on orders. data/harbour.ts verticalEdge gives room above the OS dock, with guidance in i18n/en.ts. Physical taskbars untested. Checked with bun run verify.

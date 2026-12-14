@@ -85,16 +85,12 @@ function worker(id: number, position: Point, resident?: Resident): Worker {
     resident,
     path: [],
     pending: [],
-    job: { type: resident ? 'home' : 'idle' },
+    job: { type: 'idle' },
     wait: 0,
   }
 }
 export function settlement() {
-  const workers = rules.workers.map((name, i) => {
-    const { x, z } = routine(locals.indexOf(name), 0)
-    return worker(i, { x, z }, name)
-  })
-  for (const p of rules.arrivals) workers.push(worker(workers.length, p))
+  const workers = rules.arrivals.map((p, i) => worker(i, p, rules.workers[i]))
   return {
     verdict: '' as '' | 'tribute' | 'banish' | 'recruit' | 'escape',
     resolved: false,
@@ -540,9 +536,10 @@ function updateWorker(s: World, w: Worker) {
       s.realm.stone += Math.ceil(w.cargo.amount / 2)
     }
     s.stock[w.cargo.kind] += w.cargo.amount + ((store?.level ?? 1) - 1) * extras.storeBonus
-    // A repeating gathering order yields to its successor after one full
-    // delivery. An older load in hand does not count towards this job.
-    const done = job.type === 'gather' && !w.cargo.previous && w.pending.length > 0
+    // Exhaust finite deposits before another gather. Farms and fields never run dry.
+    const done = job.type === 'gather' && !w.cargo.previous && w.pending.length > 0 &&
+      (w.pending[0]?.type !== 'gather' || job.resource === 'grain' ||
+        !s.nodes.some(n => dist(n, job.target) === 0 && n.amount))
     w.cargo = undefined
     if (done) nextJob(s, w)
     else begin(s, w, job)
@@ -567,7 +564,7 @@ function updateWorker(s: World, w: Worker) {
     return
   }
   if (job.type === 'gather') {
-    if (++w.wait < rules.gather * cfg.tick) return
+    if (++w.wait < (rules.gather + rules.gatherDelay[s.court.era]) * cfg.tick) return
     const kind = job.resource
     const bonus =
       s.court.profile.style === 'host' &&
@@ -591,11 +588,11 @@ function updateWorker(s: World, w: Worker) {
           dist(v, job.target) <= (kind === 'grain' ? 0 : campaign.radius ** 2),
       )
       .sort((a, b) => (b.level ?? 1) - (a.level ?? 1))[0]
-    const yieldRate = site ? rules.harvest + (site.level ?? 1) - 1 : 1
+    const yieldRate = site ? rules.harvest : 1
     w.cargo = {
       kind,
       amount:
-        rules.load[kind] * yieldRate +
+        rules.load[kind] * yieldRate + ((site?.level ?? 1) - 1) * rules.upgradeLoad[kind] +
         (bonus ? rules.extraGrain : 0) +
         (s.court.studied.includes('worker') ? extras.workerBonus : 0),
     }

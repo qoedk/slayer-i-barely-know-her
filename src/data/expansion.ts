@@ -111,8 +111,8 @@ export const rules = {
   nameLength: 26,
 }
 export const campaign = {
-  ore: 450,
-  wood: 300,
+  ore: 2500,
+  wood: 2500,
   regrow: 80,
   radius: 16,
   // Buildings must outlast a small raid. Playtests found three volleys razed a house.

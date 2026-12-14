@@ -90,13 +90,14 @@ function bringGoods(t: Town, s: State) {
       w.path = route(w.position, goal, s.sites)
       continue
     }
-    if (++w.wait >= economy.gather * cfg.tick) {
+    if (++w.wait >= (economy.gather + economy.gatherDelay[t.era]!) * cfg.tick) {
       w.wait = 0
       const facility = t.sites.find(
         (v) => industry[v.kind] === kind && complete(v) && sq(v, source) < campaign.radius ** 2,
       )
       const amount =
-        economy.load[kind] * (facility ? 1 + (facility.level ?? 1) : 1) +
+        economy.load[kind] * (facility ? economy.harvest : 1) +
+        ((facility?.level ?? 1) - 1) * economy.upgradeLoad[kind] +
         (s.forts[2]!.rival ? campaign.harvest : 0) +
         (t.studied.includes('worker') ? rules.workerBonus : 0)
       w.amount = harvest(source, amount, s.tick)

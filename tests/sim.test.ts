@@ -46,7 +46,7 @@ test('the fish move from sea to skiff, then into a basket and finally to the sta
   through(8.25)
   expect(s.village).toMatchObject({ aboard: 0, inBasket: 1, fish: 0 })
   through(12.6)
-  expect(s.village).toMatchObject({ aboard: 0, inBasket: 0, fish: 1, bread: 1, timber: 1 })
+  expect(s.village).toMatchObject({ aboard: 0, inBasket: 0, fish: 1, bread: 0, timber: 0 })
   through(32.65)
   expect(s.village.fish).toBe(3)
 })
@@ -55,7 +55,8 @@ test('only one bonus per trip, with the work continuing while the queen moves', 
   for (let n = 0; n < 40 * settings.tick; n++)
     step(s, [{ type: 'assist' }, { type: 'move', target: { x: 6.8, z: 2.55 } }])
   expect(s.village.fish).toBe(5)
-  expect(s.village.timber).toBeGreaterThanOrEqual(2)
+  expect(s.village.timber).toBe(0)
+  expect(s.workers.map(w => w.job.type)).toEqual(Array(6).fill('idle'))
   expect(s.position.x).toBeCloseTo(6.8)
 })
 
@@ -374,7 +375,7 @@ test('recalling an assault mid-battle disengages the survivors and ends pursuit'
   expect(s.war.town.hall).toBe(battle.hallHP)
 })
 
-test('builders finish a house, deliver one timber load each, then keep mining', () => {
+test('builders finish a house, exhaust the grove, then keep mining', () => {
   const s = start(),
     ids = [4, 5]
   step(s, [{ type: 'place', ids, kind: 'house', target: plot }])
@@ -391,8 +392,16 @@ test('builders finish a house, deliver one timber load each, then keep mining', 
   expect(complete(s.sites[0]!)).toBe(true)
   for (const id of ids) expect(s.workers[id]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
   advance(s, 60)
+  const grove = s.nodes.find(n => n.kind === 'timber')!
+  expect(grove.amount).toBeGreaterThan(0)
+  expect(grove.amount).toBeLessThan(2500 - 2 * economy.load.timber)
+  expect(s.stock.ore).toBe(0)
+  const removed = grove.amount - 5
+  grove.amount = 5
+  advance(s, 60)
+  expect(grove.amount).toBe(0)
   expect(s.stock.timber - s.village.timber * economy.supply.timber).toBe(
-    economy.stock.timber - plans.house.cost.timber + 2 * economy.load.timber,
+    economy.stock.timber - plans.house.cost.timber + 2500 - removed,
   )
   expect(s.stock.ore).toBeGreaterThan(2 * economy.load.ore)
   for (const id of ids) {
@@ -536,9 +545,12 @@ test('new fields are connected to the road, improve loads and survive a change o
     { type: 'gather', resource: 'ore', farm: 1, append: true, ids: [5] },
     { type: 'demolish', site: 1 },
   ])
-  // Orders now point at deposits, so dismantling the booster leaves gathering intact.
   advance(s, 34)
-  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'grain' })
+  expect(s.workers[4]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
+  expect(s.workers[5]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
+  for (const n of s.nodes) if (n.kind === 'timber') n.amount = 0
+  advance(s, 34)
+  expect(s.workers[4]!.pending[0]).toMatchObject({ type: 'gather', resource: 'grain' })
   expect(s.workers[5]!.job).toMatchObject({ type: 'gather', resource: 'ore' })
   expect(s.sites.map((v) => v.id)).toEqual([2])
 })
@@ -654,6 +666,7 @@ test('capturing Frostholm requires razing its buildings, workers train locally a
   expect(s.sites).toHaveLength(1)
   expect(s.war.razed).toBe(plots.length + 6)
   expect(s.war.town.perimeter).toHaveLength(0)
+  s.stock.timber += plans.yard.cost.timber
   const point = north[plots.length]!
   expect(placement(s, point, 'yard')).toBeUndefined()
   step(s, [{ type: 'train', north: true }])
@@ -693,7 +706,7 @@ test('a saved forest grows back on schedule while a spent mine stays empty', () 
   const s = start()
   const wood = s.nodes.findIndex((v) => v.kind === 'timber'),
     ore = s.nodes.findIndex((v) => v.kind === 'ore')
-  for (const i of [wood, ore]) harvest(s.nodes[i]!, 1000, s.tick)
+  for (const i of [wood, ore]) harvest(s.nodes[i]!, 2500, s.tick)
   advance(s, 10)
   const loaded = decode(snapshot(s, 'Midwinter')).state
   expect(loaded.nodes[wood]!.amount).toBe(0)
