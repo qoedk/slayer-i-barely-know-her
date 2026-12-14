@@ -91,7 +91,8 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       const old = previous.get(w.id) ?? vec(x, 0, z)
       let dx = x - old.x,
         dz = z - old.z
-      const walking = w.path.length > 0
+      const walking = w.path.length > 0 || !!w.sidestep
+      if (w.sidestep) {dx=w.sidestep.x; dz=w.sidestep.z}
       const working = !walking && (w.job.type === 'mend' || w.job.type === 'build' || w.job.type === 'gather')
       const target =
         w.job.type === 'mend' || w.job.type === 'build'
@@ -116,7 +117,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       let offsetX = 0,
         offsetZ = 0
       for (const other of [s, ...s.workers]) {
-        if (other === w) continue
+        if (other === w || !walking || w.sidestep || !other.path.length) continue
         const a = x - other.position.x,
           b = z - other.position.z
         const distance = Math.hypot(a, b)

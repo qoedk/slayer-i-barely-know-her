@@ -32,6 +32,7 @@ export type Job =
   | { type: 'build'; site: number }
   | { type: 'mend'; site: number }
 export type Worker = {
+  sidestep?: Point
   id: number
   aboard?: number
   resident?: Resident

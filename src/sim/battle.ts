@@ -31,6 +31,7 @@ import { rivalTown, grow } from './rival'
 type Rank = Unit | 'queen'
 type Manoeuvre = { action: 'move' | 'return' | 'attack'; target: Point; focus?: number }
 export type Fighter = {
+  sidestep?: Point
   patrol?: Point[]
   slow?: number
   hex?: number
@@ -1043,7 +1044,8 @@ function spread(s: World, group: Fighter[]) {
       const d = Math.sqrt(dist)
       const dx = d ? x / d : i % 2 ? 1 : -1
       const dz = d ? z / d : 0.25
-      const n = (b.gap - d) * 0.46
+      if (a.sidestep || v.sidestep) continue
+      const n = Math.min((b.gap - d) * 0.46, b.yieldSpeed / cfg.tick)
       const p = { x: a.position.x + n * dx, z: a.position.z + n * dz }
       if (standable(s, a.position, p)) a.position = p
     }

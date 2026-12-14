@@ -285,7 +285,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
       for (const [i, m] of fire.children.entries()) m.position.y = 0.35 + ((t * 1.9 + i * 0.22) % 1.1)
     const q: Point | undefined = u.target ?? u.path[0] ?? (u.moving ? u.home : undefined)
     const p = u.position
-    const face = q ? Math.atan2(q.x - p.x, q.z - p.z) : 0.55 + sin(t * 0.72 + u.id) * 0.21
+    const face = u.sidestep ? Math.atan2(u.sidestep.x,u.sidestep.z) : q ? Math.atan2(q.x - p.x, q.z - p.z) : 0.55 + sin(t * 0.72 + u.id) * 0.21
     const swing = (s.tick - u.attack) / (b.arcTime * cfg.tick)
     const lunge = swing < 1 ? sin(PI * swing) : 0
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
@@ -299,7 +299,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     if (ride) {
       ride.horse.visible = mounted
       ride.horse.rotation.y = face
-      for (const { m, phase } of ride.legs) m.rotation.x = u.moving ? phase * 0.49 * Math.sin(t * 12) : 0
+      for (const { m, phase } of ride.legs) m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
@@ -315,7 +315,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
       dying ? 0 : t * 1.24 + u.id * 0.9,
       dying
         ? 'idle'
-        : u.moving
+        : u.moving || u.sidestep
           ? 'walk'
           : lunge
             ? 'work'
@@ -323,7 +323,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
               ? 'celebrate'
               : 'idle',
     )
-    gear.position.y = (u.moving ? 0.022 : 0.008) * sin(t * 12 + u.id)
+    gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
     cast(u, s.tick)
     batch()
   }

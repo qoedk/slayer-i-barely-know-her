@@ -1325,3 +1325,19 @@ test('Frostholm assaults can enter from the north, east and west without visitin
     expect(u.position.z).toBeLessThan(battle.gate.z)
   }
 })
+
+test('idle villagers walk sideways before a column reaches them and keep their job', () => {
+  const s=start(), a=s.workers[0]!, b=s.workers[1]!
+  a.position={x:19,z:-6}
+  b.position={x:17,z:-6}
+  b.path=[{x:23,z:-6}]
+  b.job={type:'walk',target:b.path[0]!}
+  step(s)
+  expect(a.position.x).toBe(19)
+  expect(Math.abs(a.position.z+6)).toBeGreaterThan(0)
+  expect(Math.abs(a.position.z+6)).toBeLessThan(0.2)
+  advance(s,3)
+  expect(a.job.type).toBe('idle')
+  expect(Math.abs(a.position.z+6)).toBeGreaterThan(0.8)
+  expect(b.position.x).toBe(23)
+})

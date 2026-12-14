@@ -177,6 +177,8 @@ export const battle = {
   formation: 4,
   spacing: 1.16,
   gap: 1.03,
+  yieldAhead: 2.6,
+  yieldSpeed: 2.6,
   yardRows: 3,
   yardWidth: 5,
   yardGap: 1.5,

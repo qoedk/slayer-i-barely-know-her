@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · let idle crews and troops step aside for passing columns
+
+sim/harbour.ts looks ahead along the approach and moves idle people at battle.yieldSpeed. sim/battle.ts, sim/settlement.ts, render/war.ts and render/workforce.ts carry sidestep direction into the walk cycle. tests/sim.test.ts verifies sideways motion and retained orders. Tight crowds may overlap. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · approach Frostholm from open flanks
 
 strategy.ts preserves ground marches inside the courtyard. sim/battle.ts routes assaults towards selected buildings and defenders and starts sieges from the flanks. tests/sim.test.ts exercises three approaches. Random maps may still require detours. Checked with bun run verify.
