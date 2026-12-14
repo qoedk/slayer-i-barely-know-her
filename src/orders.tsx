@@ -817,7 +817,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             title={ui.train}
             detail={economy.recruit + ' ' + ui.grain}
             muted={!!training}
-            action={d.train}
+            action={() => d.train()}
           />
           {!d.northern.value && (
             <Action
@@ -886,6 +886,18 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 />
               )}
               {site.fleet && <Port d={d} site={site} />}
+              {site.kind === 'hall' && (
+                <>
+                  <Action
+                    kind="workers"
+                    title={ui.train}
+                    detail={s.queue ? ui.training + ' ' + trained + '%' : economy.recruit + ' ' + ui.grain}
+                    muted={!!training}
+                    action={() => d.train(site.id)}
+                  />
+                  <Rally d={d} />
+                </>
+              )}
               {industry[site.kind] && (
                 <Action
                   kind={industry[site.kind]!}

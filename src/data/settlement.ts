@@ -18,6 +18,8 @@ export const plans = {
   range: { cost: { grain: 0, timber: 35, ore: 5 }, seconds: 10 },
   workshop: { cost: { grain: 0, timber: 50, ore: 20 }, seconds: 14 },
   store: { cost: { grain: 0, timber: 45, ore: 10 }, seconds: 12 },
+  // A second Great Hall: a drop-off for every load, villager training and arrows, far from home.
+  hall: { cost: { grain: 80, timber: 140, ore: 40 }, seconds: 30 },
 } as const
 export type Plan = keyof typeof plans
 export const blueprints = Object.keys(plans) as Plan[]
@@ -60,4 +62,6 @@ export const economy = {
   squadWidth: 4,
   // When a grove or seam runs dry, look for the next one only this far away.
   autoReach: 18,
+  // New villagers step out this far in front of a second Great Hall.
+  hallDoor: 3,
 } as const

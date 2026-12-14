@@ -196,7 +196,7 @@ export function commandDesk(
         : 0
       : panel.value === 'site' &&
           (state.war.camp.some((c) => c.site === siteId.value) ||
-            state.sites.some((v) => v.id === siteId.value && v.fleet))
+            state.sites.some((v) => v.id === siteId.value && (v.fleet || v.kind === 'hall')))
         ? siteId.value
         : undefined
   function setPoint(target?: Point, node?: number) {
@@ -530,10 +530,11 @@ export function commandDesk(
     say(riders.some((u) => !u.explore) ? war.exploring : '')
     return true
   }
-  function train() {
+  function train(site?: number) {
     const error = recruitError(state)
     if (error) return say(ui.error[error])
-    orders.push({ type: 'train', north: northern.value })
+    if (site !== undefined) orders.push({ type: 'train', site })
+    else orders.push({ type: 'train', north: northern.value })
     say('')
   }
   function cancel() {

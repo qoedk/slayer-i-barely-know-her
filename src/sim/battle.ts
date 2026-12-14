@@ -951,7 +951,9 @@ function combat(s: World) {
       }
     }
     s.realm.ships = s.realm.ships.filter((v) => v.hp > 0)
-    for (const v of s.sites) if (v.kind === 'tower' && complete(v)) fire(v, v.level ?? 1, false, true)
+    // Towers and any second Great Hall shoot raiders in reach.
+    for (const v of s.sites)
+      if ((v.kind === 'tower' || v.kind === 'hall') && complete(v)) fire(v, v.level ?? 1, false, true)
   }
   w.shots = w.shots.filter((v) => s.tick - v.tick < cfg.tick / 2)
   if (

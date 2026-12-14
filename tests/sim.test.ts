@@ -1163,3 +1163,43 @@ test('an auto-scout rides on to unseen ground until told otherwise', () => {
   step(s, [{ type: 'halt', ids: [rider.id] }])
   expect(rider.explore).toBeUndefined()
 })
+import { centre, length as cells } from '../src/sim/terrain'
+import { rules as realmRules } from '../src/data/expansion'
+test('a second Great Hall far from home houses, trains and receives villagers', () => {
+  const s = start()
+  s.chart.fill(255)
+  s.court.era = 1
+  s.stock = { grain: 900, timber: 900, ore: 900 }
+  let spot: { x: number; z: number } | undefined
+  for (let i = 0; i < cells && !spot; i++) {
+    const p = centre(i)
+    if (sq(p, meadow.hall) > 45 ** 2 && sq(p, meadow.hall) < 70 ** 2 && !placement(s, p, 'hall')) spot = p
+  }
+  expect(spot).toBeDefined()
+  const before = beds(s)
+  step(s, [{ type: 'place', kind: 'hall', target: spot!, ids: [3, 4, 5] }])
+  const hall = s.sites.find((v) => v.kind === 'hall')!
+  for (let i = 0; i < 200 && !complete(hall); i++) advance(s, 1)
+  expect(complete(hall)).toBe(true)
+  expect(beds(s)).toBe(before + realmRules.hallBeds)
+  const crowded = Array.from({ length: cells }, (_, i) => centre(i)).filter(
+    (p) => sq(p, hall) > 8 ** 2 && sq(p, hall) < 30 ** 2,
+  )
+  expect(crowded.some((p) => placement(s, p, 'hall') === 'crowded')).toBe(true)
+  expect(crowded.some((p) => placement(s, p, 'hall') === undefined)).toBe(false)
+  const count = s.workers.length
+  step(s, [{ type: 'train', site: hall.id }])
+  advance(s, economy.training + 1)
+  const born = s.workers[count] ?? s.workers.find((w) => sq(w.position, hall) < 100)
+  expect(born && sq(born.position, hall)).toBeLessThan(100)
+  // A loaded villager beside the new hall delivers there instead of walking home.
+  const porter = s.workers[3]!
+  porter.position = landing({ x: hall.x, z: hall.z + 3 }, s.sites).target
+  porter.cargo = { kind: 'timber', amount: 10 }
+  const grove = s.nodes.filter((n) => n.kind === 'timber').sort((a, b) => sq(a, hall) - sq(b, hall))[0]!
+  porter.job = { type: 'gather', resource: 'timber', target: { x: grove.x, z: grove.z } }
+  porter.path = []
+  const timber = s.stock.timber
+  advance(s, 4)
+  expect(s.stock.timber).toBeGreaterThanOrEqual(timber + 10)
+})

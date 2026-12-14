@@ -32,6 +32,7 @@ export const recruits: Partial<Record<Plan, Troop[]>> = {
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
+  hall: 1,
   workshop: 2,
   forge: 1,
   sanctum: 1,
@@ -86,6 +87,9 @@ export const rules = {
   homeId: -3,
   homeHP: 480,
   northernBeds: 2,
+  // A second Great Hall houses a household and must stand this far from any other hall.
+  hallBeds: 6,
+  hallSpacing: 34,
   northernLimit: 6,
   salvage: 0.5,
   nameLength: 26,
