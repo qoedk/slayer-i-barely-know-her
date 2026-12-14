@@ -1311,3 +1311,17 @@ test('a hard Hilda grows her economy and army, attacks in gathered waves and fou
   expect(biggest).toBeGreaterThanOrEqual(warlord.waveBase[3]!)
   expect(s.realm.towns.some((t) => t.outpost)).toBe(true)
 }, 60000)
+
+test('Frostholm assaults can enter from the north, east and west without visiting the southern gate', () => {
+  for (const [dx,dz] of [[0,-14], [20,2], [-20,2]] as const) {
+    const s = start()
+    const u = fighter('guard', s.war.next++, {x:battle.keep.x + dx,z:battle.keep.z + dz})
+    s.war.army.push(u)
+    step(s,[{type:'assault',ids:[u.id],focus:battle.hallId}])
+    expect(u.path.length).toBeGreaterThan(0)
+    expect(u.path.every(p=>p.z < battle.gate.z)).toBe(true)
+    for (let n=0;n<settings.tick*10 && !u.sieging;n++) step(s)
+    expect(u.sieging).toBe(true)
+    expect(u.position.z).toBeLessThan(battle.gate.z)
+  }
+})

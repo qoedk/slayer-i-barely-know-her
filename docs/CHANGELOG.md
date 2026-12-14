@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · approach Frostholm from open flanks
+
+strategy.ts preserves ground marches inside the courtyard. sim/battle.ts routes assaults towards selected buildings and defenders and starts sieges from the flanks. tests/sim.test.ts exercises three approaches. Random maps may still require detours. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · time shipbuilding and special recruitment and halve sailing speed
 
 data/saga.ts shipSeconds, shipSpeed, musterSeconds and summonSeconds schedule launches and reserve housing. sim/realm.ts, sim/settlement.ts, sim/court.ts, match.ts, orders.tsx and realm.tsx handle queues, refunds, saved games and timers. tests/sim.test.ts checks delayed arrivals. Fleet balance needs playtesting. Checked with bun run verify.

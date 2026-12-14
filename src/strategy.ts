@@ -12,7 +12,7 @@ import { en } from './i18n/en'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
 import { persist } from './profile'
-import { battle as b, ranks, inCourt, type Troop } from './data/battle'
+import { battle as b, ranks, type Troop } from './data/battle'
 import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
@@ -349,8 +349,6 @@ export function commandDesk(
     say('')
   }
   function march(p: Point, append = false) {
-    if (w.town.hall && (inCourt(p) || Math.hypot(p.x - b.keep.x, p.z - b.keep.z) < 5))
-      return command('assault', undefined, append)
     orders.push({ type: 'march', ids: [...soldiers.value], target: p, append })
     tracking.value = false
   }
