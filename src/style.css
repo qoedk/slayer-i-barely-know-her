@@ -1717,3 +1717,4 @@ dd {
   max-height: 52vh;
   overflow: auto;
 }
+#revision { position:fixed; bottom:2px; right:6px; z-index:9999; pointer-events:none; font:11px monospace; color:#f6e5bb; background:#102126da; padding:1px 5px; border-radius:3px }

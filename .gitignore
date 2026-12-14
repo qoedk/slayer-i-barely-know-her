@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 .DS_Store
 .env*
+
+/Notes for Slayer I Barely Know Her*.rtf
+/Notes for Slayer I Barely Know Her.txt
