@@ -11,7 +11,7 @@ export const dynastyText = {
   level: 'Hall',
   permanent: 'Choose one per row for this match. Activate a chosen power with Aether.',
   school: 'Ley Stones',
-  tip: 'Capture a watchpost with the queen and two villagers, then raise its shrine. Each held shrine produces 1 Aether per second.',
+  tip: 'Hold a watchpost with three villagers or troops for six seconds. Deliver ore for stone, then raise a shrine here for +1 Aether per second while you hold it.',
   shrine: 'Raise shrine',
   held: 'Active',
   lost: 'Unclaimed',

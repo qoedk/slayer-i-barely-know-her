@@ -24,6 +24,13 @@ export const plans = {
   hall: { cost: { grain: 80, timber: 140, ore: 40 }, seconds: 30 },
 } as const
 export type Plan = keyof typeof plans
+export const groups: Plan[][] = [
+  ['house','store','outpost','hall'],
+  ['farm','yard','mine','harbour'],
+  ['barracks','range','workshop','forge'],
+  ['library','sanctum','obelisk'],
+  ['tower'],
+]
 export const blueprints = Object.keys(plans) as Plan[]
 export const sources = [
   { kind: 'grain', x: 14.5, z: -3.5 },

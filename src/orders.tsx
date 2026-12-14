@@ -1,5 +1,5 @@
 import { dynastyText as lore } from './i18n/dynasty'
-import { mana, faction, active } from './sim/dynasty'
+import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { captions } from './i18n/realm'
@@ -19,7 +19,7 @@ import { ranks, type Troop } from './data/battle'
 import { capacity, reserved, trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
 import { coast } from './i18n/coast'
-import { economy, resources, blueprints, plans, meadow, type Plan } from './data/settlement'
+import { economy, resources, blueprints, groups, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import { population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
@@ -345,10 +345,13 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </strong>
         </span>
       </button>
-      <button class="mana" onClick={() => (table.value = 5)} title={lore.paths}>
+      <button class="coins" onClick={() => (table.value = 0)} title={captions.mine}>
+        <span><b>◆ {captions.gold}</b><strong>{s.realm.gold}</strong></span>
+      </button>
+      <button class="mana" onClick={() => (table.value = 5)} title={lore.tip}>
         <span>
           <b>✦ {lore.aether}</b>
-          <strong>{Math.floor(s.realm.path.aether)}</strong>
+          <strong>{Math.floor(s.realm.path.aether)} <i>+{Number(flow(s).toFixed(2))}/s</i></strong>
         </span>
       </button>
       <button onClick={d.rally} title={war.tooltip} aria-label={war.army}>
@@ -855,12 +858,11 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
         ) : (
           <div class="blueprints">
-            {blueprints
-              .filter((k) => k !== 'obelisk' || faction(s).monuments)
-              .map((kind) => (
-                <Building d={d} kind={kind} />
-              ))}
-            {(['wall', 'gate'] as const).map((kind) => (
+            {groups.map((list, i) => <section>
+              <h4>{ui.categories[i]}</h4>
+              {list.filter(k => k !== 'obelisk' || faction(s).monuments)
+                .map(kind => <Building d={d} kind={kind} />)}
+            {list.includes('tower') && (['wall', 'gate'] as const).map((kind) => (
               <Action
                 kind={kind === 'wall' ? 'build' : 'hall'}
                 title={captions.works[kind]}
@@ -882,6 +884,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 }}
               />
             ))}
+            </section>)}
           </div>
         ))}
       {which === 'hall' && (

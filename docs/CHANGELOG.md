@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · group building plans and surface gold and shrine income
+
+orders.tsx, data/settlement.ts groups and style.css split the menu by purpose. paths-panel.tsx and i18n show shrine steps first. Gold opens trade and Aether shows flow. Compact screen fit needs checking. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · muster all six villagers idle at the meadow entrance
 
 data/settlement.ts arrivals and sim/settlement.ts replace four routines at spawn. tests/sim.test.ts checks idle workers and independent fishing. Existing saves retain jobs. data/expansion.ts wood and ore now start at 2500. gatherDelay and upgradeLoad reduce late income for both courts. Queued gathering waits for depletion except renewable grain. Updated i18n/court.ts. Checked with bun run verify.

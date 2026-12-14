@@ -1718,3 +1718,11 @@ dd {
   overflow: auto;
 }
 #revision { position:fixed; bottom:2px; right:6px; z-index:9999; pointer-events:none; font:11px monospace; color:#f6e5bb; background:#102126da; padding:1px 5px; border-radius:3px }
+.supplies .coins { color:var(--gold); min-width:68px }
+.supplies .mana { min-width:86px }
+.supplies .mana i { font:12px Jost }
+.blueprints { grid-template-columns:repeat(5,minmax(140px,1fr)); max-height:60vh }
+.blueprints section + section { border-left:1px solid #bf9a5d59 }
+.blueprints h4 { position:sticky; top:0; background:#152e30; color:var(--gold); margin:0; text-align:center; padding:6px; z-index:1 }
+.blueprints section .act { width:100%; min-height:84px; padding:4px; border-top:1px solid #bf9a5d39 }
+.blueprints section svg { height:28px }

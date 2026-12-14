@@ -4,6 +4,7 @@ import type { Worker } from '../sim/settlement'
 import { town } from './town'
 
 export const ui = {
+  categories: ['Village', 'Resources', 'Army', 'Magic & study', 'Defences'],
   grain: 'Grain',
   timber: 'Timber',
   ore: 'Ore',

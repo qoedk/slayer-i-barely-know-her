@@ -62,8 +62,6 @@ export function Paths({ d }: { d: Desk }) {
         {t.aether} {Math.floor(p.aether)} / {rules.limit} · +{flow(s).toFixed(2)} {t.income}
       </strong>
       <small>{t.permanent}</small>
-      {tree(true)}
-      {tree(false)}
       <h3>{t.school}</h3>
       <small>
         {t.tip} {f ? t.horizon : ''}
@@ -81,6 +79,8 @@ export function Paths({ d }: { d: Desk }) {
               : t.shrine + ' · ' + rules.fortCost + ' ' + t.stone}
         </button>
       ))}
+      {tree(true)}
+      {tree(false)}
       <h3>{t.fort}</h3>
       <small>{t.more}</small>
       <button

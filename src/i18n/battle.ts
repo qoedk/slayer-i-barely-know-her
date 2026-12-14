@@ -71,7 +71,7 @@ export const warText = {
     scout: 'Fast rider with long sight and little armour · one at a time',
   },
   error: {
-    aether: 'Claim a Ley Stone and raise a shrine for Aether.',
+    aether: 'Hold a watchpost, then click Aether to raise a shrine.',
     age: 'Advance your age in the Royal Court.',
     busy: 'Training queue full',
     limit: 'Army at capacity',
