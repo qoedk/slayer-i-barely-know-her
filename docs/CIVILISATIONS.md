@@ -38,15 +38,17 @@ Tell, Dock Me, Daddy and friends). Three puns are good enough to be shared by ev
 Every name in a sheet is written to be said out loud by a queen who is winning. The targets, in order:
 
 1. **A pun you can hear.** If it only works on paper, it is a footnote.
-2. **A bit rude.** The shared set already has Dock Me, Daddy and The (Wh)Ore House. New courts keep that altitude.
+2. **Cheeky, not crude.** Innuendo stops at the level of Thirst Trap and One Knight Stand. No jokes about
+   genitals or sex acts in any new name. Wit about ego, taste and bad decisions always beats anatomy.
 3. **Slang with a job.** One marked term per name, used as the mechanic: a decoy is a **Catfish**, a fog rule is
    **Ghosted**, a forest rule is **Touch Grass**. Gen X shrugs, millennial drama, Gen Z verdicts and the odd Gen
    Alpha ambush are all welcome; a pile of five in a row is not.
 4. **A read, not a slur.** Names and lines go for taste, tactics, ego and architecture, as the Royal Library
    requires. Cunty is a compliment about confidence. It is never aimed at who somebody is.
 
-Each sheet ends with two **read seeds**: candidate lines in the Library's cadences. They are not approved dialogue.
-They go through the Library, get manuscript ids and survive the selection funnel before they ship.
+Each sheet ends with two **read seeds**. All of them have been through the Royal Library: section 17 there holds
+the naming rulings, the stage-name search and 72 keyed candidate lines (`AMZ-`, `SAM-`, `SHI-`, `JAG-`, `JAD-`,
+`RAJ-`, `DRO-`, `TID-`). Candidate is not approved: each still needs a performance read before it ships.
 
 ### Rules that apply to all eight
 
@@ -156,34 +158,33 @@ archers punish the approach, and a rival who razes the capital still wins, becau
 | Wizard, Warlock, Witch | Storm Singer, Bone Reader, Herb Mother | Shared schools                                             |
 | **Unique magic**       | **Sibyl**                              | Replaces the Mage; sees through fog and reveals the hidden |
 | Warden                 | Null-iron Lancer                       | Shared rules                                               |
-| **Legend champion**    | **The Royal Cockhorse**                | Limit one                                                  |
+| **Legend champion**    | **Poultry in Motion**                  | Limit one                                                  |
 
-| Unit                |  HP | Damage | Range | Cooldown | Speed | Cost                |
-| ------------------- | --: | -----: | ----: | -------: | ----: | ------------------- |
-| Horse Archer        |  80 |     11 |   6.2 |       20 |   5.4 | 22 Grain, 10 Timber |
-| Sibyl               |  62 |     18 |     7 |       34 |   3.8 | 30 Grain, 18 Ore    |
-| The Royal Cockhorse | 340 |     34 |   1.9 |       24 |   5.0 | 60 Grain, 40 Ore    |
+| Unit              |  HP | Damage | Range | Cooldown | Speed | Cost                |
+| ----------------- | --: | -----: | ----: | -------: | ----: | ------------------- |
+| Horse Archer      |  80 |     11 |   6.2 |       20 |   5.4 | 22 Grain, 10 Timber |
+| Sibyl             |  62 |     18 |     7 |       34 |   3.8 | 30 Grain, 18 Ore    |
+| Poultry in Motion | 340 |     34 |   1.9 |       24 |   5.0 | 60 Grain, 40 Ore    |
 
 - **Horse Archer.** Fires at 60% rate while moving. Strong against spears and slow foot, which is the reverse of
   ordinary cavalry. Loses to foot archers, who out-range it at 7.3, and to towers and walls.
 - **Sibyl.** Sight 16. **Second Sight** marks a 3-unit radius for 6 seconds: marked enemies are revealed and take
   20% more ranged damage. She is the answer to Ninjas, decoys and ambush in the trees.
-- **The Royal Cockhorse.** The hippalectryon, the rooster-horse of Greek vase painting: half stallion, half
-  cockerel, entirely pleased with itself. Every 20 seconds it crows, slowing enemies within 5 by 30% for 3 seconds.
+- **Poultry in Motion.** The hippalectryon, the rooster-horse of Greek vase painting: half stallion, half rooster, entirely pleased with itself. Every 20 seconds it crows, slowing enemies within 5 by 30% for 3 seconds.
   It is a creature of comic art, not of worship.
 
 ### Age techs
 
-| Age    | Study               | Effect                                                             |
-| ------ | ------------------- | ------------------------------------------------------------------ |
-| Banner | **Parting Shot**    | Horse Archers fire at full rate while retreating                   |
-| Crown  | **Ride or Die**     | Cavalry gains 15% health; packed wagons gain 50%                   |
-| Legend | **Big Cock Energy** | The Cockhorse crows twice as far, and pavilions pitch in 3 seconds |
+| Age    | Study                       | Effect                                                                 |
+| ------ | --------------------------- | ---------------------------------------------------------------------- |
+| Banner | **Parting Shot**            | Horse Archers fire at full rate while retreating                       |
+| Crown  | **Ride or Die**             | Cavalry gains 15% health; packed wagons gain 50%                       |
+| Legend | **Something to Crow About** | Poultry in Motion crows twice as far, and pavilions pitch in 3 seconds |
 
 ### The queen
 
 Presets: **Penny Lope** (Penelope, and a horse's easy gait) and her rival **Medea Culpa** (mea culpa, from a woman
-who has never once meant it). Name pool: Electra Cute, Feta Accompli, Olive Branch, Callie Pygian, Mara Thon,
+who has never once meant it). Name pool: Electra Cute, Feta Accompli, Olive Branch, Mara Thon,
 Anna Basis, Lissa Strata.
 
 She rides. Her silhouette is horse and rider, and the eye-feather mantle from the design's Amazon concept trails
@@ -210,9 +211,9 @@ Wildfire (Burn), Rest on Your Laurels (Renewal).
 - **Capital:** Queen's Pavilion / **In Tents and Purposes**. Its two upgrades are **Past Tents** and **Present
   Tents**.
 - **Buildings:** house, Pavilion / **Pitch, Please** · storehouse, Amphora Store / **Amphora Good Time** ·
-  barracks, Muster Tent / **Girdle Your Loins** · stable, Horse Line / **Rode Hard, Put Away Wet** · range, Butts / **All of a Quiver** · sanctum, Sibyl's Tent /
+  barracks, Muster Tent / **Girdle Your Loins** · range, Butts / **All of a Quiver** · sanctum, Sibyl's Tent /
   **Sibyl Unrest** · farm, Olive Grove / **Olive You**.
-- **Ships:** transport **Oar Inspiring**, warship **Ramming Speed**, fishing boat **Kraken a Smile**.
+- **Ships:** transport **Oar Inspiring**, warship **Ramming Speed**, fishing boat **Cod Complex**.
 - **Animal:** Neigh Sayer • Loyal opposition. A horse who disagrees with every order and carries it out anyway.
 - **First scenario:** _Hold Your Horses_. Open steppe, two river fords, almost no forest. A mirror match first.
 
@@ -246,10 +247,10 @@ joke, and the Ley Stone shrine is dressed as a secular bell pavilion.
 
 Elite Samurai units hold one of two stances and the player chooses when to change.
 
-| Stance        | Sass name      | Effect                                                               |
-| ------------- | -------------- | -------------------------------------------------------------------- |
-| **Stillness** | **Unbothered** | 25% slower, 30% less ranged damage taken, cannot be slowed or pushed |
-| **Storm**     | **Go Off**     | 20% faster, 20% more damage dealt, 15% more damage taken             |
+| Stance        | Sass name  | Effect                                                               |
+| ------------- | ---------- | -------------------------------------------------------------------- |
+| **Stillness** | **Pose**   | 25% slower, 30% less ranged damage taken, cannot be slowed or pushed |
+| **Storm**     | **Go Off** | 20% faster, 20% more damage dealt, 15% more damage taken             |
 
 Switching takes 1 second and locks the stance for 6. A stance shows in pose and banner height, never colour alone.
 Units trained at the Dojo have stances: Samurai, Mounted Samurai, the Sword Saint and the queen.
@@ -308,7 +309,7 @@ grow taller. At Legend the layers lift like armour plates.
 
 | Age    | Look                                                              | Power                                                                                        |
 | ------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Hearth | Three plain layers, one great bow at the back, a closed fan       | **Poised, Not Pressed:** nearby stance units switch in half the time                         |
+| Hearth | Three plain layers, one great bow at the back, a closed fan       | **Hold That Pose:** nearby stance units switch in half the time                              |
 | Banner | Six layers, lacquered shoulder plates, one back banner            | **Fan Behaviour:** nearby units change stance at once, with no lock, and gain a brief shield |
 | Crown  | Nine layers, a war fan, three back banners                        | **Cut to the Chase:** a dash along a line that strikes everything it passes                  |
 | Legend | Twelve layers that rise like plates; a wall of banners behind her | **Final Bow:** for 8 seconds no ally near her can fall below 1 health                        |
@@ -325,7 +326,7 @@ grow taller. At Legend the layers lift like armour plates.
 
 - **Cities:** Ironblossom, and the rival's Cranefall.
 - **Capital:** Keep / **For Keeps**.
-- **Buildings:** farm, Rice Terrace / **Rice to Meet You** · storehouse, Brewery Store / **Sake It to Me** ·
+- **Buildings:** farm, Rice Terrace / **Rice to Meet You** · storehouse, Brewery Store / **For Goodness Sake** ·
   barracks, Spear Hall / **Pole Position** · range, Archery Lane / **Bow Down** · sanctum, Bureau of Divination /
   **Paper View** · dojo, Dojo / **Kata Strophe**.
 - **Ships:** transport **Ferry Formal**, warship **Stern Words**, fishing boat **Koi Polloi**.
@@ -444,7 +445,7 @@ Fire Flowers (Burn), As You Were (Renewal).
 ### Names
 
 - **Cities:** Hushwater, and the rival's Elsewhere. "She is from Elsewhere" is the whole joke and it never tires.
-- **Capital:** Safe House / **The Safe Word**.
+- **Capital:** Safe House / **No Fixed Abode**.
 - **Buildings:** decoy, Decoy / **Catfish** · storehouse, Stash House / **Stash Appeal** · barracks, Net Loft /
   **The Cloak Room** · range, Throwing Yard / **Throwing Shade** · sanctum, Tide Hall / **Wave Pool** · tripwire,
   Tripwire / **Mind Your Step, Babe**.
@@ -490,7 +491,7 @@ bad day. Its siege has to walk up and touch the wall.
 
 ### Unique building: Chinampa
 
-A floating garden. Clean name Floating Garden, pun name **Wet Beds**. A farm that may be placed on shallow water
+A floating garden. Clean name Floating Garden, pun name **Raised Beds**. A farm that may be placed on shallow water
 touching the shore, for 10 more Timber, with 20% more Grain per load. It frees dry land for the army and puts the
 food supply where ships and archers can reach it.
 
@@ -532,7 +533,7 @@ food supply where ships and archers can reach it.
 
 ### The queen
 
-Presets: **Chilli Reception** and her rival **Axolotl Questions**. Name pool: Ava Cado, Thanks Ocelot, Coco Nibs,
+Presets: **Chilli Reception** and her rival **Thanks Ocelot**. Name pool: Ava Cado, Coco Nibs,
 Sidian O'Bsessed. All pun on English loanwords, not on Nahua names.
 
 A featherwork back-rack rises behind her at each age, quetzal green on gold. The cape beneath it darkens until, at
@@ -556,9 +557,9 @@ Smoke (Burn), After the Rains (Renewal). Burning chillies as a smoke weapon is r
 ### Names
 
 - **Cities:** Featherfall, and the rival's Obsidian Heights, which sounds like a gated estate and is.
-- **Capital:** Palace / **The Cat House**.
-- **Buildings:** storehouse, Cacao Store / **Bean There, Done Him** · barracks, House of Orders / **The Scratching
-  Post** · range, Dart Yard / **Atlatl Do Nicely** · sanctum, Mirror House / **A Long Hard Look** · market, Market
+- **Capital:** Palace / **The Cat's Whiskers**.
+- **Buildings:** storehouse, Cacao Store / **Bean There, Done That** · barracks, House of Orders / **The Scratching
+  Post** · range, Dart Yard / **Atlatl Do** · sanctum, Mirror House / **Mirror, Mirror** · market, Market
   / **Haggle Me Sideways** · tower, Night Watch / **The Shade Tower**.
 - **Ships:** transport **Canoedling**, warship **Canoe Not**, fishing boat **Oar Else**.
 - **Animal:** Kitten • Definitely not a jaguar. Nobody has checked. Nobody is going to.
@@ -640,16 +641,15 @@ that touches it. Cavalry, Ninjas and Jaguar Warriors eat this court alive. Kill 
 
 ### Age techs
 
-| Age    | Study               | Effect                                          |
-| ------ | ------------------- | ----------------------------------------------- |
-| Banner | **Ratioed**         | Repeaters fire 15% faster                       |
-| Crown  | **The Powder Room** | Siege shots splash and leave fire for 4 seconds |
-| Legend | **String Theory**   | Kite Tower reach rises from 10 to 14            |
+| Age    | Study                    | Effect                                          |
+| ------ | ------------------------ | ----------------------------------------------- |
+| Banner | **Many Unhappy Returns** | Repeaters fire 15% faster                       |
+| Crown  | **The Powder Room**      | Siege shots splash and leave fire for 4 seconds |
+| Legend | **String Theory**        | Kite Tower reach rises from 10 to 14            |
 
 ### The queen
 
-Presets: **Oolong Farewell** and her rival **Miss Jaded**. Name pool: Lacquer Nerve, Paige R. Tiger, Silk Road
-Rage, Bone China, Die Nasty.
+Presets: **Oolong Farewell** and her rival **Lacquer Nerve**. Name pool: Paige R. Tiger, Sue Preme.
 
 Two pheasant plumes arc from her headdress and long water sleeves fall past her hands, after the stage generals
 and the celebrated men who played heroines in Chinese opera. From Crown, a kite flies above her on a line.
@@ -677,15 +677,15 @@ the interface previews every origin.
 - **Cities:** Nine Bridges, and the rival's Lanternreach. Each court calls the other one **the Porcelain Throne**.
 - **Capital:** Jade Hall / **The Throne Room**.
 - **Buildings:** farm, Tea Terrace / **Steep Learning Curve** · storehouse, Porcelain Store / **The China Cabinet**
-  · barracks, Drill Yard / **Terracotta Barmy** · range, Crossbow Gallery / **Bolt Upright** · sanctum, Kite Loft /
+  · barracks, Drill Yard / **Terracotta Warm-Up** · range, Crossbow Gallery / **Bolt from the Blue** · sanctum, Kite Loft /
   **High as a Kite** · workshop, Engine Yard / **Siege the Day** · kite tower, Kite Tower / **Go Fly a Kite**.
-- **Ships:** transport **Junk in the Trunk**, warship **Junk Male**, fishing boat **Carp Diem**.
+- **Ships:** transport **Junk in the Trunk**, warship **Hunk of Junk**, fishing boat **Carp Diem**.
 - **Animal:** Scales • Quality control. A pangolin who rolls into a ball when asked for a deadline.
 - **First scenario:** _Silk Road Rage_. A long trade road between two walled towns, with one hill that sees both.
 
 ### Read seeds
 
-> Nine engineers, four engines and a kite. Babe, that is not an army, that is a school trip.
+> Nine engineers, four engines and a kite. That is not an army. That is a picnic with ambitions.
 >
 > I gave her siege a six. Out of a hundred. The kite did most of the work.
 
@@ -771,18 +771,17 @@ gardens off. The army is slow and its best unit can be made to run the wrong way
 
 ### The queen
 
-Presets: **Rani Mascara** and her rival **Sari Not Sorry**. Name pool: Begum Again, Cashmere If You Can, Howdah
-Dare You, Pukka Up, Naan of Your Business, Curry Favour.
+Presets: **Rani Mascara** and her rival **Begum Again**. Name pool: Howdah Dare You, Pukka Up, Naan of Your Business, Curry Favour.
 
 Her skirt is the widest thing on the field: a full flared circle with mirror-work that grows a tier at every age,
 until it steps down like the well she built.
 
-| Age    | Look                                                              | Power                                                                                                            |
-| ------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Hearth | Block-printed cotton, a single-tier skirt, silver anklets         | **Second Helpings:** farms and workers near her yield 10% more; allies near her heal slowly                      |
-| Banner | Two tiers, mirror-work catching the light, a long veil            | **Spin Cycle:** she twirls; adjacent rivals are thrown back and nearby allies take 30% less damage for 5 seconds |
-| Crown  | Three tiers, a jewelled belt, a parasol bearer who cannot keep up | **Make an Entrance:** she mounts her elephant for 20 seconds and walks through anything in the way               |
-| Legend | Five tiers, a garden in bloom from hem to waist                   | **Monsoon Season:** rain over a wide area heals every ally for 10 seconds and slows every rival in the mud       |
+| Age    | Look                                                              | Power                                                                                                                 |
+| ------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Hearth | Block-printed cotton, a single-tier skirt, silver anklets         | **Second Helpings:** farms and workers near her yield 10% more; allies near her heal slowly                           |
+| Banner | Two tiers, mirror-work catching the light, a long veil            | **Skirt the Issue:** she twirls; adjacent rivals are thrown back and nearby allies take 30% less damage for 5 seconds |
+| Crown  | Three tiers, a jewelled belt, a parasol bearer who cannot keep up | **Make an Entrance:** she mounts her elephant for 20 seconds and walks through anything in the way                    |
+| Legend | Five tiers, a garden in bloom from hem to waist                   | **Monsoon Season:** rain over a wide area heals every ally for 10 seconds and slows every rival in the mud            |
 
 | Personality       | Perk                                                                                    | Performance                                                          |
 | ----------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -855,17 +854,17 @@ Soaked 5 units inland. It is how the court creeps up a beach, and the first thin
 
 ### Roster
 
-| Role                | Drowned Crown dress                 | Note                                                         |
-| ------------------- | ----------------------------------- | ------------------------------------------------------------ |
-| Melee foot          | Salvager                            | Verdigris bronze, barnacled shield. Sass name: Bottom Feeder |
-| **Unique steel**    | **Tide Guard**                      | Replaces the Spear; amphibious trident line                  |
-| Archer              | Harpooner                           | Range 6.5, slower, pins light units briefly                  |
-| Cavalry             | **Seahorse Guards**                 | Shallows only. Fast, proud, useless on a hill                |
-| Siege               | Conch Cannon, Anchor Ram            | Shared rules                                                 |
-| Wizard, Mage, Witch | Storm Diver, Brine Mage, Kelp Witch | Shared schools                                               |
-| **Unique magic**    | **Coral Warlock**                   | Replaces the Warlock; reef walls and rust                    |
-| Warden              | Null-iron Diver                     | Shared rules                                                 |
-| **Legend champion** | **Mother of Pearl**                 | Limit one                                                    |
+| Role                | Drowned Crown dress                 | Note                                          |
+| ------------------- | ----------------------------------- | --------------------------------------------- |
+| Melee foot          | Salvager                            | Verdigris bronze, barnacled shield            |
+| **Unique steel**    | **Tide Guard**                      | Replaces the Spear; amphibious trident line   |
+| Archer              | Harpooner                           | Range 6.5, slower, pins light units briefly   |
+| Cavalry             | **Seahorse Guards**                 | Shallows only. Fast, proud, useless on a hill |
+| Siege               | Conch Cannon, Anchor Ram            | Shared rules                                  |
+| Wizard, Mage, Witch | Storm Diver, Brine Mage, Kelp Witch | Shared schools                                |
+| **Unique magic**    | **Coral Warlock**                   | Replaces the Warlock; reef walls and rust     |
+| Warden              | Null-iron Diver                     | Shared rules                                  |
+| **Legend champion** | **Mother of Pearl**                 | Limit one                                     |
 
 | Unit            |  HP | Damage | Range | Cooldown |              Speed | Cost             |
 | --------------- | --: | -----: | ----: | -------: | -----------------: | ---------------- |
@@ -891,7 +890,7 @@ Soaked 5 units inland. It is how the court creeps up a beach, and the first thin
 ### The queen
 
 Presets: **Marina Trench** and her rival **Anne Emone** (an anemone, and an enemy). Name pool: Eb N. Flow, Dee
-Luge, Shellfish Motives, Sandy Bottom, Anne Chovy, Barb Nacle. Adult pool: Pearl Necklace.
+Luge, Shellfish Motives, Sandy Bottom, Anne Chovy, Barb Nacle.
 
 Coral grows from her crown like antlers, a branch at every age. Everything she wears came off a wreck and looks
 better on her.
@@ -917,8 +916,8 @@ Point (Burn), Spring Tide (Renewal).
 - **Capital:** Drowned Palace / **Rock Bottom**.
 - **Buildings:** house, Shell House / **Shell Company** · farm, Kelp Bed / **Kelp Yourself** · storehouse,
   Treasure Vault / **Booty Call** · barracks, Tide Hall / **School of Hard Knocks** · range, Harpoon Deck /
-  **Spear Pressure** · sanctum, Coral Garden / **Coral Fixation** · tower, Lighthouse / **Lighthouse Keeping**.
-- **Ships:** transport **Seamen First**, warship **Clam Down**, fishing boat **Net Gains**.
+  **Spear Pressure** · sanctum, Coral Garden / **Good Coral Fibre** · tower, Lighthouse / **Lighthouse Keeping**.
+- **Ships:** transport **Sub Standard**, warship **Clam Down**, fishing boat **Net Gains**.
 - **Animal:** Octavia • Eight departments. An octopus who runs all of them and has complaints about seven.
 - **First scenario:** _That Sinking Feeling_. An archipelago at low water, with three of four Ley Stones on a beach.
 
@@ -962,7 +961,7 @@ full of sea.
 | Flooded ditch    |         Counts as water. Units standing in it are pushed to the nearer bank, unharmed |
 | Recharge         |                                                                            90 seconds |
 
-Clean name Tide Bell, pun name **The Belle End**.
+Clean name Tide Bell, pun name **For Whom the Belle Tolls**.
 
 **Why it works.** A wall that is also a road until you say otherwise. The court can sally out across dry ditches
 and shut the door behind the charge. **Counterplay:** the toll is a warning, the flood is short and the recharge is
@@ -992,7 +991,7 @@ which is the funniest matchup in the game.
 
 - **Knight of the Causeway.** **Sortie:** for 5 seconds after passing a friendly gate, 30% faster and the first
   blow deals 50% more. 10% faster on roads.
-- **Mist Mage.** **Gaslight** rolls in a fog bank 3.5 units across for 8 seconds. Units inside cannot be targeted by
+- **Mist Mage.** **Pea Souper** rolls in a fog bank 3.5 units across for 8 seconds. Units inside cannot be targeted by
   ranged attacks from more than 3 away, and see only 3 themselves. It answers archers and siege and does nothing
   whatsoever about a cavalry charge.
 - **La Grande Dame.** Must deploy for 3 seconds before firing. One shot ends most buildings. She does not rush,
@@ -1008,7 +1007,7 @@ which is the funniest matchup in the game.
 
 ### The queen
 
-Presets: **Belle Tower** and her rival **Mist Demeanour**. Name pool: Portia Cullis, Fleur de Lies, Bailey Motte,
+Presets: **Belle Tower** and her rival **Portia Cullis**. Name pool: Fleur de Lies, Bailey Motte,
 Sue Flay, Madame Ovary, Brie Encounter, Eau Naturel.
 
 Her hat is the Mount. The tall pointed headdress of the fifteenth-century court grows at every age until it has
@@ -1035,8 +1034,8 @@ battlements, a beacon and its own weather.
 - **Capital:** The Mount / **Mount Pleasant**.
 - **Buildings:** farm, Salt Meadow / **Ewe Wish** · storehouse, Cheese Cellar / **Brie Encounter** · barracks,
   Garrison / **Knight Shift** · stable, Stable / **One Knight Stand** · sanctum, Fog House / **Mist
-  Opportunity** · workshop, Engine Yard / **Trebuchet Bien** · gate, Gate / **Portia Cullis** ·
-  tide bell, Tide Bell / **The Belle End**.
+  Opportunity** · workshop, Engine Yard / **Trebuchet Bien** · gate, Gate / **Gate Expectations** ·
+  tide bell, Tide Bell / **For Whom the Belle Tolls**.
 - **Ships:** transport **Channel Hopping**, warship **Cog in the Machine**, fishing boat **Mussel Memory**.
 - **Animal:** Gulliver • Toll collector. A gull who takes one chip, one fish or one hat per crossing.
 - **First scenario:** _Causeway and Effect_. A bay, a mount, one causeway and a tide table nobody else was sent.
@@ -1110,12 +1109,11 @@ Three determinism notes for whoever builds these:
 - **Shinobi's no-memory fog.** The boldest rule here and the likeliest to be cut. Greybox it before any art.
 - **Courts with no cavalry.** Shinobi and Jaguar Court have none; Drowned Crown has it only in shallows. The scout
   rider needs a foot dress, and the counter ring needs checking with a slot missing.
-- **How filthy the default is.** The adult pool (Big Cock Energy, Seamen First, The Belle End) assumes the current
-  default of puns on, with `Clean building names` as the way out. If the default flips, the clean names must carry
-  more jokes than they do now.
-- **Stage-name clearance.** None of the forty-odd names here has been searched against living performers. Several
-  of the best ones (Miss Direction, Belle Tower, Rani Mascara) are obvious enough that somebody may already own
-  them.
+- **Tone ruling, 14 December 2026.** Cheeky, not crude: no genital or sex-act puns in new names. The older shared
+  set in `saga.puns` (Dock Me, Daddy, Morning Wood, Bunk Me Harder and others) is filthier than that. Whether to
+  bring it into line is the owner's call and nothing here changes it.
+- **Stage-name clearance.** A quick web search of the sixteen presets is recorded in the Royal Library, section 17. It retired three names that sat too close to living performers. A quick search is not clearance: every
+  name still needs the full directory and trademark check before it ships.
 - **Reviews before recording.** Jaguar Court, Rajmata's Court and Jade Throne should not have a line cast until
   their cultural readers have seen the sheet. Budget for it the way the Horizon plan does: credited and paid.
 - **The Great Drag-On.** Keep the name. Check the dragon dance treatment with the reviewer. If it has to go, the

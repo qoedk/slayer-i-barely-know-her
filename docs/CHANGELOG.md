@@ -4,6 +4,16 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Claude Code · Royal Library pass on the eight courts (docs only)
+
+- `docs/DIALOGUE_BIBLE.md` gains section 17: a tone ruling from the owner (cheeky, not crude: no genital or sex-act
+  puns in new names), a naming ledger with tiers and lineage, a quick living-performer search of the sixteen preset
+  stage names, voice briefs and 72 keyed candidate lines (`AMZ-`, `SAM-`, `SHI-`, `JAG-`, `JAD-`, `RAJ-`, `DRO-`,
+  `TID-`).
+- `docs/CIVILISATIONS.md` updated to match: fifteen crude names replaced, four stage names retired (three sat too
+  close to living performers, one used a quarantined accent pun).
+- Open: lines are candidates, not approved. The search is a first sieve, not clearance.
+
 ## 2026-12-14 · Claude Code · plan for the other eight civilisations (docs only)
 
 - New `docs/CIVILISATIONS.md`: faction sheets for Amazons, Samurai, Shinobi, Jaguar Court, Jade Throne, Rajmata's
