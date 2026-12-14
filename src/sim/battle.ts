@@ -1,4 +1,4 @@
-import { frontier, warship } from './realm'
+import { frontier, warship, settle } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { posts } from '../data/realm'
@@ -13,6 +13,7 @@ import {
   inCourt,
   melee as m,
   harvesters,
+  warlord,
   type Troop,
   type Unit,
 } from '../data/battle'
@@ -60,6 +61,8 @@ export type Fighter = {
   explore?: boolean
   // The ship this unit is walking to board.
   board?: number
+  // A raider's usual sentry post, while it musters elsewhere for a wave.
+  post?: Point
 }
 export type MilitaryOrder =
   | { type: 'enlist'; site: number; kind: Troop }
@@ -85,6 +88,8 @@ export type WarEvent =
   | 'hand'
   | 'scout'
   | 'explored'
+  | 'retreat'
+  | 'outpost'
 export function fighter(kind: Rank, id: number, p: Point): Fighter {
   return {
     id,
@@ -134,6 +139,11 @@ export function skirmish() {
     reinforcements: 0,
     // Ticks left on the hall's horseback scout. Zero when none is in training.
     scouting: 0,
+    // Hilda's current attack: who is in it, where it gathers and when it sets out.
+    wave: undefined as
+      undefined | { ids: number[]; size: number; at: Point; launch: number; launched: boolean },
+    waveCount: 0,
+    hired: 0,
   }
 }
 export type War = ReturnType<typeof skirmish>
@@ -349,27 +359,68 @@ function nextManoeuvre(s: World, a: Fighter) {
     a.action = 'hold'
   }
 }
+// Hilda's standing army may grow with the match, up to her temper's ceiling.
+export function armyCap(s: World) {
+  const d = s.war.difficulty
+  if (!d) return b.guardLimit
+  const minutes = s.tick / (60 * cfg.tick)
+  return Math.min(warlord.armyMax[d]!, Math.floor(warlord.armyBase[d]! + warlord.armyGrowth[d]! * minutes))
+}
+// A free place to stand in Frostholm's courtyard for a recruit beyond the sentry posts.
+function quarters(s: World) {
+  const c = b.courtyard,
+    taken = s.war.guards.map((u) => u.post ?? u.home)
+  for (let z = c.south - 2; z >= c.north + 2; z -= 1.6)
+    for (let x = c.west + 1; x <= c.east - 1; x += 1.6) {
+      const p = { x, z }
+      if (Math.abs(x - b.keep.x) < b.keepSize + 1.5 && Math.abs(z - b.keep.z) < b.keepSize + 1.5) continue
+      if (!passable(cell(p)) || taken.some((q) => close(q, p, 1.2))) continue
+      return p
+    }
+  return { ...b.clash }
+}
 function defend(s: World) {
   const war = s.war,
     t = war.town
   const hall = t.sites.find((v) => v.kind === 'barracks' && complete(v))
-  if (!hall || war.guards.length >= b.guardLimit) return
+  if (!hall || war.guards.length >= armyCap(s)) return
   if (t.rest > 0) {
     t.rest--
     return
   }
-  const kind = defences[war.reinforcements % defences.length]!
+  const roster = war.difficulty ? warlord.roster[Math.min(t.era, warlord.roster.length - 1)]! : defences
+  const kind = roster[war.reinforcements % roster.length]!
   if (!t.training) {
     if (resources.some((k) => t.stock[k] < ranks[kind].cost[k])) return
     pay(t.stock, kind)
   }
   if (++t.training >= ranks[kind].seconds * cfg.tick) {
     const u = fighter(kind, war.next++, b.rivalSpawn)
-    u.home = sentrySpots.find((p) => war.guards.every((g) => sq(g.home, p) > 0))!
+    u.home = sentrySpots.find((p) => war.guards.every((g) => sq(g.post ?? g.home, p) > 0)) ?? quarters(s)
     war.guards.push(u)
     war.reinforcements++
     t.training = 0
     t.rest = cfg.tick * (war.contact ? b.defenceDelay : b.recruitDelay)
+  }
+}
+// Her bonus income, and a new harvester now and then while grain allows.
+function treasury(s: World) {
+  const w = s.war,
+    t = w.town,
+    d = w.difficulty
+  if (!d || s.tick % cfg.tick) return
+  t.stock.grain += warlord.bonus[d]!
+  t.stock.timber += warlord.bonus[d]!
+  if ((s.tick / cfg.tick) % 3 === 0) t.stock.ore += warlord.oreBonus[d]!
+  if (
+    t.hands.length < warlord.hands[d]! &&
+    s.tick >= (w.hired ?? 0) + warlord.handEvery * cfg.tick &&
+    t.stock.grain >= warlord.handCost
+  ) {
+    t.stock.grain -= warlord.handCost
+    w.hired = s.tick
+    const h = harvesters[t.hands.length % harvesters.length]!
+    t.hands.push({ position: { ...h.from }, path: [{ ...h.to }], wait: 0 })
   }
 }
 
@@ -378,11 +429,14 @@ function raids(s: World) {
   if (s.captured) return
   if (!w.aggressive || s.realm.truce > s.tick) {
     for (const u of w.guards)
-      if (u.raid || u.mission !== undefined) {
+      if (u.raid || u.mission !== undefined || u.post) {
         u.mission = undefined
         u.raid = false
+        if (u.post) u.home = u.post
+        u.post = undefined
         u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
       }
+    w.wave = undefined
     return
   }
   const personality =
@@ -400,21 +454,67 @@ function raids(s: World) {
     }
   }
   w.raidTimer += personality === 1 ? 1.25 : personality === 2 ? 0.75 : 1
-  if (
-    w.raidTimer < campaign.waves[w.difficulty]! * cfg.tick ||
-    w.guards.length < b.guardLimit ||
-    w.guards.some((u) => u.raid)
+  if (w.wave) return advance(s)
+  if (w.raidTimer < campaign.waves[w.difficulty]! * cfg.tick) return
+  if (w.army.some((a) => inCourt(a.position))) return
+  const ready = w.guards.filter((g) => g.mission === undefined && !g.raid && g.hp > 0)
+  // Wait until a real group has gathered, then commit most of it. The
+  // target grows with every wave, so later attacks hit harder.
+  const target = warlord.waveBase[w.difficulty]! + warlord.waveGrowth[w.difficulty]! * (w.waveCount ?? 0)
+  const count = Math.min(
+    ready.length - warlord.keep,
+    Math.max(target, Math.floor(ready.length * warlord.commit)),
   )
-    return
-  const ready = w.guards.filter((g) => g.mission === undefined)
-  const count = Math.min(campaign.waveSize[w.difficulty]!, ready.length - 1)
-  if (count <= 0 || w.army.some((a) => inCourt(a.position))) return
+  if (count <= 0 || count < Math.min(target, armyCap(s) - warlord.keep)) return
   w.raidTimer = 0
-  for (const u of ready.slice(0, count)) {
-    u.raid = true
-    u.path = route(u.position, meadow.drop, s.sites)
+  w.waveCount = (w.waveCount ?? 0) + 1
+  const at = landing({ x: b.gate.x + warlord.muster.x, z: b.gate.z + warlord.muster.z }, s.sites).target
+  const ids: number[] = []
+  for (const [k, u] of ready.slice(0, count).entries()) {
+    u.post = { ...u.home }
+    u.home = landing(
+      { x: at.x + ((k % 4) - 1.5) * region.unit, z: at.z + Math.floor(k / 4) * region.unit },
+      s.sites,
+    ).target
+    u.path = route(u.position, u.home, s.sites)
+    ids.push(u.id)
   }
-  w.events.push('raid')
+  w.wave = { ids, size: ids.length, at, launch: s.tick + warlord.musterSeconds * cfg.tick, launched: false }
+}
+// A gathered wave sets out together. A broken one falls back to heal.
+function advance(s: World) {
+  const w = s.war,
+    wave = w.wave!
+  const members = w.guards.filter((u) => wave.ids.includes(u.id) && u.hp > 0)
+  if (!members.length) {
+    w.wave = undefined
+    return
+  }
+  if (!wave.launched) {
+    const gathered = members.every((u) => !u.path.length && close(u.position, u.home, region.unit))
+    if (!gathered && s.tick < wave.launch) return
+    wave.launched = true
+    for (const u of members) {
+      u.raid = true
+      u.path = route(u.position, meadow.drop, s.sites)
+    }
+    w.events.push('raid')
+    return
+  }
+  if (members.length >= wave.size * warlord.retreat) {
+    if (s.tick >= wave.launch + warlord.waveLife * cfg.tick) w.wave = undefined
+    return
+  }
+  for (const u of members) {
+    u.raid = false
+    u.foe = undefined
+    u.alert = undefined
+    if (u.post) u.home = u.post
+    u.post = undefined
+    u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
+  }
+  w.wave = undefined
+  w.events.push('retreat')
 }
 // Close in on a point. Open ground is crossed directly. Anything in the way
 // (a hall, a grove, a ridge or water) is walked around on the travel grid.
@@ -795,7 +895,7 @@ function casualties(s: World, damage: Map<number, number>) {
     if (h.hp > 0) continue
     h.hp = undefined
     h.down = s.tick + m.handReturn * cfg.tick
-    h.position = { ...harvesters[i]!.from }
+    h.position = { ...harvesters[i % harvesters.length]!.from }
     h.path = []
     h.cargo = undefined
     h.wait = 0
@@ -1109,8 +1209,10 @@ export function battleTick(s: World, commands: MilitaryOrder[]) {
     )
   if (w.town.hall > 0) {
     grow(w.town, s)
+    treasury(s)
     defend(s)
     raids(s)
+    settle(s)
   }
   if (s.captured && s.verdict && !s.resolved) {
     s.resolved = true

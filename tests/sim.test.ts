@@ -210,7 +210,7 @@ test('the first expedition stays together throughout the patrol cycle', () => {
   }
 })
 
-import { battle, plots, ranks, inVillage } from '../src/data/battle'
+import { battle, plots, ranks, inVillage, warlord } from '../src/data/battle'
 import { capacity, reserved, trainError } from '../src/sim/battle'
 
 function withBarracks() {
@@ -669,8 +669,9 @@ test('aggressive Hilda dispatches real defenders, can be recalled, and can win a
   advance(s, 155)
   expect(s.war.homeHP).toBe(rules.homeHP)
   act(s, { action: 'raids', on: true })
-  advance(s, campaign.waves[1]! + 4)
-  expect(s.war.guards.filter((g) => g.raid)).toHaveLength(campaign.waveSize[1]!)
+  advance(s, campaign.waves[1]! + warlord.musterSeconds + 4)
+  // A wave gathers outside the gate and then sets out together, bigger than the old pairs.
+  expect(s.war.guards.filter((g) => g.raid).length).toBeGreaterThanOrEqual(warlord.waveBase[1]!)
   act(s, { action: 'raids', on: false })
   advance(s, 75)
   expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
@@ -1257,3 +1258,22 @@ test('ships lift the fog along their course', () => {
   expect(s.memory[cell(far)]).toBeGreaterThan(0)
   expect(s.memory[cell({ x: 61, z: -4 })]).toBeGreaterThan(0)
 })
+import { armyCap } from '../src/sim/battle'
+test('a hard Hilda grows her economy and army, attacks in gathered waves and founds an outpost', () => {
+  const s = start({ ...standard, temper: 3 })
+  // Keep Ravenfjord out of the fight so only her plans are measured.
+  s.war.homeHP = 1e9
+  let peak = 0,
+    biggest = 0
+  for (let minute = 0; minute < 10; minute++) {
+    advance(s, 60)
+    peak = Math.max(peak, s.war.guards.length)
+    if (s.war.wave?.launched) biggest = Math.max(biggest, s.war.wave.size)
+  }
+  expect(armyCap(s)).toBeGreaterThan(battle.guardLimit * 2)
+  expect(peak).toBeGreaterThan(battle.guardLimit)
+  expect(s.war.town.hands.length).toBeGreaterThan(3)
+  expect(s.war.waveCount).toBeGreaterThan(0)
+  expect(biggest).toBeGreaterThanOrEqual(warlord.waveBase[3]!)
+  expect(s.realm.towns.some((t) => t.outpost)).toBe(true)
+}, 60000)

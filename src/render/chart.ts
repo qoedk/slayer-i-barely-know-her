@@ -246,7 +246,8 @@ export function cartographer() {
       label(s.war.crown, saga.missingCrown, '#ffe79d', -20)
     }
     for (const t of s.realm.towns)
-      if (t.hp) {
+      // A new outpost only shows on the map once someone has seen it.
+      if (t.hp && (!t.outpost || s.memory[cell(t)])) {
         for (const u of t.army)
           if (t.ally || s.chart[cell(u.position)] === 255) dot(u.position, 3, t.ally ? '#59cdab' : '#ff8480')
         flag(t, t.ally ? '#59cdab' : '#b22349')

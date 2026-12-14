@@ -1,11 +1,11 @@
 import { campaignRules as c } from '../data/saga'
 import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
-import { battle, ranks } from '../data/battle'
+import { battle, ranks, warlord } from '../data/battle'
 import { meadow, resources } from '../data/settlement'
 import { region } from '../data/realm'
 import type { State } from './harbour'
-import { atlas, generate, cell, centre, nearest, sq, cols } from './terrain'
+import { atlas, generate, cell, centre, nearest, sq, cols, clearings, passable } from './terrain'
 import { route, walk, landing } from './paths'
 import { strength, fighter, muster, type Fighter } from './battle'
 import { type Deposit, closest, harvest } from './resources'
@@ -40,46 +40,89 @@ export type Setup = {
 }
 export const standard: Setup = { seed: 0, mode: 0, temper: 0, personality: 0, speed: 1, patron: 0 }
 const f = c.frontier
-export function supplyCamps(map: ReturnType<typeof realm>, nodes: Deposit[]) {
-  for (const town of map.towns)
-    resources.forEach((kind, i) => {
-      const offset = f.deposits[i]!,
-        p = nearest({ x: town.x + offset.x, z: town.z + offset.z })
-      nodes.push({
-        ...p,
-        kind,
-        amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
-        recover: 0,
-      })
+function supply(town: Point, nodes: Deposit[]) {
+  resources.forEach((kind, i) => {
+    const offset = f.deposits[i]!,
+      p = nearest({ x: town.x + offset.x, z: town.z + offset.z })
+    nodes.push({
+      ...p,
+      kind,
+      amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
+      recover: 0,
     })
+  })
+}
+export function supplyCamps(map: ReturnType<typeof realm>, nodes: Deposit[]) {
+  for (const town of map.towns) supply(town, nodes)
+}
+// Walkable cells in the square around a point, which a village needs for its huts.
+function openness(p: Point) {
+  let n = 0
+  for (let dz = -6; dz <= 6; dz += region.unit)
+    for (let dx = -6; dx <= 6; dx += region.unit) if (passable(cell({ x: p.x + dx, z: p.z + dz }))) n++
+  return n
+}
+// Once her hall is strong enough, Hilda founds an outpost in the clearing
+// nearest Frostholm that keeps clear of Ravenfjord, and works it like any village.
+export function settle(s: State) {
+  const w = s.war,
+    d = w.difficulty,
+    t = w.town
+  if (!d || s.captured || !t.hall || s.tick % cfg.tick || s.tick < warlord.outpost[d]! * cfg.tick) return
+  if (s.realm.towns.some((a) => a.outpost && a.hp > 0)) return
+  if (resources.some((k) => t.stock[k] < warlord.outpostCost[k])) return
+  const ours = [meadow.hall, ...s.sites]
+  const spot = clearings
+    .filter(
+      (p) =>
+        sq(p, battle.keep) > 22 ** 2 &&
+        sq(p, battle.keep) < 75 ** 2 &&
+        ours.every((q) => sq(q, p) > 26 ** 2) &&
+        s.realm.towns.every((a) => sq(a, p) > 30 ** 2),
+    )
+    // Prefer open meadow, so the hall and its huts do not stand among trees.
+    .map((p) => ({ p, open: openness(p), d: sq(p, battle.keep) }))
+    .sort((a, b) => b.open - a.open || a.d - b.d || a.p.x - b.p.x || a.p.z - b.p.z)[0]?.p
+  if (!spot) return
+  for (const k of resources) t.stock[k] -= warlord.outpostCost[k]
+  const town = township(spot, false, s.realm.setup.temper || d)
+  town.outpost = true
+  s.realm.towns.push(town)
+  supply(town, s.nodes)
+  w.events.push('outpost')
+}
+function township(p: Point, ally: boolean, temper: number) {
+  const home = nearest(p)
+  return {
+    ...home,
+    ally,
+    // Founded by Hilda during the match rather than present from the start.
+    outpost: false,
+    hp: f.hallHP,
+    damage: 0,
+    rebuild: 0,
+    trained: 0,
+    occupation: 0,
+    buildings: 0,
+    stock: { grain: 0, timber: 0, ore: 0 },
+    army: [] as Fighter[],
+    hands: resources.map((kind) => ({
+      kind,
+      position: { ...home },
+      path: [] as Point[],
+      load: 0,
+      wait: 0,
+      hp: undefined as number | undefined,
+      down: undefined as number | undefined,
+    })),
+    next: (c.launch[temper - 1] ?? 180) * cfg.tick,
+    hold: 0,
+  }
 }
 export function realm(setup: Setup) {
-  const towns = c.camps.slice(0, setup.mode).map((p, i) => {
-    const home = nearest(p)
-    return {
-      ...home,
-      ally: setup.mode === 2 && i === 1,
-      hp: f.hallHP,
-      damage: 0,
-      rebuild: 0,
-      trained: 0,
-      occupation: 0,
-      buildings: 0,
-      stock: { grain: 0, timber: 0, ore: 0 },
-      army: [] as Fighter[],
-      hands: resources.map((kind) => ({
-        kind,
-        position: { ...home },
-        path: [] as Point[],
-        load: 0,
-        wait: 0,
-        hp: undefined as number | undefined,
-        down: undefined as number | undefined,
-      })),
-      next: (c.launch[setup.temper - 1] ?? 180) * cfg.tick,
-      hold: 0,
-    }
-  })
+  const towns = c.camps
+    .slice(0, setup.mode)
+    .map((p, i) => township(p, setup.mode === 2 && i === 1, setup.temper))
   return {
     matched: true,
     setup: { ...setup },

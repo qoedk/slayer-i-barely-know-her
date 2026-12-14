@@ -67,6 +67,7 @@ export const captions = {
   hearts: 'Hearts',
   peace: 'Truce',
   courts: ['Sigrid the Petty', 'Astrid of Sass'],
+  outpost: 'Hilda’s outpost',
   ally: 'Ally',
   enemy: 'Rival',
   fallen: 'Fallen',
