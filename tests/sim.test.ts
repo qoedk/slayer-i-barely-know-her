@@ -441,6 +441,9 @@ test('movement advances to the next task and replacement or Stop clears only the
 test('Yrsa and troops can follow independent waypoints and queue a return after victory', () => {
   const s = raiseArmy(8),
     ids = s.war.army.map((u) => u.id)
+  // This checks queued orders, not balance. Veterans settle the siege quickly.
+  s.court.studied.push('guard', 'seer')
+  s.court.armour = 3
   step(s, [
     { type: 'move', target: { x: 6.8, z: 2.7 } },
     { type: 'move', target: { x: -8, z: 2.4 }, append: true },
@@ -452,8 +455,7 @@ test('Yrsa and troops can follow independent waypoints and queue a return after 
   expect(s.war.army[0]!.pending.map((j) => j.action)).toEqual(['attack', 'return'])
   advance(s, 5)
   expect(s.position.x).toBeGreaterThan(4)
-  // Frostholm's guards now answer every attacker and its buildings are sturdier, so the siege takes longer.
-  advance(s, 260)
+  advance(s, 150)
   expect(s.position).toEqual({ x: -8, z: 2.4 })
   expect(s.war.town.hall).toBe(0)
   expect(s.war.army.length).toBeGreaterThan(0)
@@ -1045,4 +1047,46 @@ test('a spent grove sends its cutter only to a nearby one', () => {
   expect(home.amount).toBe(0)
   expect(far.amount).toBeGreaterThan(0)
   expect(s.workers[4]!.job.type).toBe('idle')
+})
+import { openLine } from '../src/sim/terrain'
+test('a chase across Frostholm Hall goes round it, never through it', () => {
+  const s = start()
+  const k = battle.keep
+  expect(openLine({ x: k.x, z: k.z + 4 }, { x: k.x, z: k.z - 5 }, 1)).toBe(false)
+  expect(openLine({ x: k.x - 3, z: k.z + 6 }, { x: k.x + 3, z: k.z + 6 }, 1)).toBe(true)
+  const hunter = fighter('guard', s.war.next++, { x: k.x, z: k.z + 4 })
+  const prey = fighter('guard', s.war.next++, { x: k.x, z: k.z - 5 })
+  s.war.army.push(hunter)
+  s.war.guards.push(prey)
+  hunter.foe = prey.id
+  hunter.alert = 1e9
+  let inside = 0
+  for (let i = 0; i < 6 * settings.tick; i++) {
+    step(s)
+    if (Math.abs(hunter.position.x - k.x) < 2 && Math.abs(hunter.position.z - k.z) < 2) inside++
+  }
+  expect(inside).toBe(0)
+  expect(hunter.attack).toBeGreaterThan(0)
+})
+import { recorder, insights } from '../src/telemetry'
+import { demolish } from '../src/sim/settlement'
+test('the play log counts the hits that raze a building and the troops that fall', () => {
+  const s = start()
+  const log = recorder(s)
+  s.sites.push({ id: 77, kind: 'house', x: 19, z: -5, progress: 9999 })
+  const raider = fighter('guard', s.war.next++, { x: 40, z: -6 })
+  s.war.army.push(raider)
+  for (const loss of [0, 20, 40, 60]) {
+    s.sites.find((v) => v.id === 77)!.loss = loss
+    step(s)
+    log.observe('')
+  }
+  demolish(s, 77, true)
+  raider.hp = 0
+  step(s)
+  log.observe('')
+  const razed = log.log.events.find((e) => e.type === 'razed')
+  expect(razed).toMatchObject({ side: 'ours', kind: 'house', hits: 3 })
+  expect(log.log.events.some((e) => e.type === 'fallen' && e.kind === 'guard')).toBe(true)
+  expect(insights(log.log)).toMatchObject({ ourBuildingsRazed: 1, hitsToRazeOurs: 3, troopsLost: 1 })
 })
