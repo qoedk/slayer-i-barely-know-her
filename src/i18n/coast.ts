@@ -17,13 +17,18 @@ export const coast = {
   claim: 'Raising our colours',
   enemy: 'Rival patrol',
   ours: 'Claimed',
-  retreat: 'A patrol drove your party back. Bring your queen and two villagers.',
-  found: 'Rival post sighted. Hold it with your queen and two villagers.',
+  retreat: 'A patrol drove your party back. Bring three villagers or troops.',
+  found: 'Rival post sighted. Hold it with any three villagers or troops.',
   captured: 'Claimed for Ravenfjord',
   won: 'All four watchposts secured.',
   need: 'Select two villagers or free them from their jobs.',
   guide: 'Click to look around  ·  Right-click to travel  ·  M to return',
-  hint: 'Hold a red banner with your queen and two villagers for ' + region.capture + ' seconds.',
+  hint:
+    'Hold a red banner with any ' +
+    region.holders +
+    ' villagers or troops for ' +
+    region.capture +
+    ' seconds.',
   focus: 'Follow your queen',
   travel: 'Right-click the map to travel.',
   charted: 'scouted',

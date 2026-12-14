@@ -1,6 +1,6 @@
 import { runecart } from './industry'
 import * as T from 'three'
-import { battle as b, troops, type Troop } from '../data/battle'
+import { battle as b, troops, type Unit } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import type { Fighter } from '../sim/battle'
@@ -12,14 +12,16 @@ import { makeVillager } from './villagers'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
-function uniform(kind: Troop, rival: boolean) {
+function uniform(kind: Unit, rival: boolean) {
   const cloth = rival
     ? b.colours.rival
     : kind === 'archer'
       ? 0x26724d
-      : kind === 'berserker'
-        ? 0x9b4431
-        : b.colours.home
+      : kind === 'scout'
+        ? 0x6b7b3a
+        : kind === 'berserker'
+          ? 0x9b4431
+          : b.colours.home
   const trim = rival ? 0xe96259 : 0x5de0cd
   const g = new Batch()
   // Scalloped wool mantle, edged in the colour of the queen.
@@ -35,7 +37,14 @@ function uniform(kind: Troop, rival: boolean) {
     g.ball([s * 0.199, 0.822, 0], [0.12, 0.066, 0.15], cloth)
     g.ball([s * 0.146, 0.776, 0.134], [0.043, 0.043, 0.039], gold)
   }
-  if (kind === 'archer') {
+  if (kind === 'scout') {
+    // A light rider: felt cap, long pennant and a horn for signalling.
+    g.ball([0, 1.13, -0.03], [0.23, 0.15, 0.25], 0x8a5a2b)
+    g.rod([0, 1.2, -0.03], [0.05, 1.42, -0.18], 0.06, 0x8a5a2b, 0.01)
+    g.rod([0.3, 0.3, 0.05], [0.3, 1.9, 0.05], 0.018, 0x5b3a22)
+    g.box([0.3, 1.78, -0.12], [0.02, 0.18, 0.3], trim)
+    g.rod([-0.24, 0.84, 0.1], [-0.32, 0.98, 0.26], 0.05, 0xe8d6a8, 0.02)
+  } else if (kind === 'archer') {
     g.ball([0, 1.121, -0.061], [0.25, 0.236, 0.26], cloth)
     g.rod([0, 1.12, -0.09], [0, 1.24, -0.51], 0.213, cloth, 0.035)
     g.rope(
@@ -143,9 +152,8 @@ function strike(world: T.Group, rival: boolean) {
   }
 }
 
-function mount() {
+function mount(hide = 0x663827) {
   const horse = new T.Group(),
-    hide = 0x663827,
     mane = 0x322025,
     tack = 0xb99b57
   const coat = new Batch()
@@ -184,7 +192,7 @@ function mount() {
   )
   return { horse, legs }
 }
-function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
+function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
   const gear = kind === 'catapult' ? runecart() : uniform(kind, rival)
   const shadowPad = shadow(1.42, 1.28, 0.86)
@@ -243,16 +251,17 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
     magic.visible = (rival ? s.court.active.frost : s.court.active.rally) > s.tick
     ring.visible = selected
-    if (u.role === 2 && !ride) {
-      ride = mount()
+    const mounted = u.role === 2 || u.kind === 'scout'
+    if (mounted && !ride) {
+      ride = mount(u.kind === 'scout' ? 0xb9ab95 : undefined)
       body.add(ride.horse)
     }
     if (ride) {
-      ride.horse.visible = u.role === 2
+      ride.horse.visible = mounted
       ride.horse.rotation.y = face
       for (const { m, phase } of ride.legs) m.rotation.x = u.moving ? phase * 0.49 * Math.sin(t * 12) : 0
     }
-    rig.root.position.y = u.role === 2 ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
+    rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
     rig.animate(
       t * 1.24 + u.id * 0.9,
@@ -294,7 +303,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
         ...(rival ? s.war.guards : s.war.army),
         ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
       ]
-      for (const kind of troops) {
+      for (const kind of [...troops, 'scout'] as const) {
         const key = kind + Number(rival)
         const pool = squads.get(key) ?? []
         squads.set(key, pool)

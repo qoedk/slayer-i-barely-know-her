@@ -1,10 +1,11 @@
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { captions } from './i18n/realm'
-import { aimOrder } from './realm'
+import { aimOrder, aimStart } from './realm'
 import { campaignRules } from './data/saga'
 import { armourCosts, campaign } from './data/expansion'
 import { useState } from 'preact/hooks'
+import { Fragment, type JSX } from 'preact'
 import { Powers } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { refusal } from './sim/court'
@@ -12,13 +13,13 @@ import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
 import { ranks, type Troop } from './data/battle'
-import { capacity, reserved, trainError } from './sim/battle'
-import { warText as war, price } from './i18n/battle'
+import { capacity, reserved, trainError, scoutError } from './sim/battle'
+import { warText as war, price, troopName } from './i18n/battle'
 import { coast } from './i18n/coast'
 import { economy, resources, blueprints, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
-import { population, beds, complete, shortage, recruitError } from './sim/settlement'
+import { population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
 import { cost, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
 
@@ -38,6 +39,7 @@ type Art =
   | 'house'
   | 'farm'
   | 'store'
+  | 'scout'
 function Art({ kind }: { kind: Art }) {
   if (kind === 'tower')
     return (
@@ -116,6 +118,18 @@ function Art({ kind }: { kind: Art }) {
           {[11, 29].map((x) => (
             <circle cx={x} cy="30" r="7" stroke="#efbb69" stroke-width="3" fill="#3c544e" />
           ))}
+        </g>
+      )}
+      {kind === 'scout' && (
+        <g>
+          <path
+            d="M9 36l3-13q-2-9 6-15l5-5 2 5q8 2 10 10l-4 3-6-3-3 6 3 12z"
+            fill="#b9ab95"
+            stroke="#ffd277"
+            stroke-width="2"
+          />
+          <circle cx="25" cy="12" r="1.6" fill="#2a1d1a" stroke="none" />
+          <path d="M18 8q-3 6 0 14" fill="none" stroke="#3a2a22" stroke-width="2.4" />
         </g>
       )}
       {kind === 'berserker' && (
@@ -258,8 +272,9 @@ type ActionProps = {
   tip?: string
   action: (append: boolean) => void
   muted?: boolean
+  count?: number
 }
-function Action({ kind, title, nickname, detail, tip, action, muted }: ActionProps) {
+function Action({ kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
   return (
     <button
       class={'act' + (muted ? ' muted' : '')}
@@ -269,6 +284,11 @@ function Action({ kind, title, nickname, detail, tip, action, muted }: ActionPro
       aria-disabled={!!muted}
     >
       <Art kind={kind} />
+      {count !== undefined && (
+        <sup class="crew-count" title={ui.onJob}>
+          {count}
+        </sup>
+      )}
       {nickname && <strong>{nickname}</strong>}
       <span>{title}</span>
       {detail && <em>{detail}</em>}
@@ -278,11 +298,23 @@ function Action({ kind, title, nickname, detail, tip, action, muted }: ActionPro
 export function Supply({ desk: d }: { desk: Desk }) {
   void d.revision.value
   const s = d.state
+  const working = crews(s)
   return (
     <div class="supplies" aria-label={ui.stores}>
       {resources.map((k) => (
-        <div title={k === 'grain' && s.court.profile.style === 'host' ? ui.host : ui.action[k]}>
-          <Art kind={k} />
+        <div
+          title={
+            (k === 'grain' && s.court.profile.style === 'host' ? ui.host : ui.action[k]) +
+            ' · ' +
+            working[k] +
+            ' ' +
+            ui.onJob
+          }
+        >
+          <span class="stock-art">
+            <Art kind={k} />
+            <sup class="crew-count">{working[k]}</sup>
+          </span>
           <span>
             <b>{ui[k]}</b>
             <strong>{s.stock[k]}</strong>
@@ -396,7 +428,7 @@ function Army({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{units.length === 1 ? war[units[0]!.kind] : units.length + ' ' + war.troops}</strong>
+        <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
         <em>
           {units.some((u) => u.target)
             ? war.fighting
@@ -472,53 +504,65 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   const s = d.state
   const list = s.sites.filter(complete)
   const batch = site.level ?? 1
+  // Finished upgrades sink to the bottom, so the ones still to buy stay at the top.
+  const rows: { key: string; done: boolean; node: JSX.Element }[] = []
+  for (const north of [false, true]) {
+    if (north && !s.captured) continue
+    const level = north ? s.northLevel : s.hallLevel
+    const cost = hallUpgrades[level - 1]
+    rows.push({
+      key: north ? 'north' : 'hall',
+      done: !cost,
+      node: (
+        <button
+          disabled={!!refusal(s, { action: 'hall', north })}
+          onClick={() => d.change({ action: 'hall', north })}
+        >
+          {north ? war.keep : ui.hall} · {level}{' '}
+          <small>{cost ? (level > s.court.era ? en.ages[level] : listCost(cost)) : t.error.max}</small>
+        </button>
+      ),
+    })
+  }
+  for (const kind of blueprints)
+    for (const level of [1, 2, 3]) {
+      const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
+      if (!group.length) continue
+      const cost = upgrades[level - 1]
+      const n = cost
+        ? Math.min(
+            batch,
+            group.length,
+            ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
+          )
+        : 0
+      rows.push({
+        key: kind + level,
+        done: !cost,
+        node: (
+          <button
+            disabled={!n || level > s.court.era}
+            onClick={() => group.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
+          >
+            {ui[kind]} · {level} × {group.length}
+            <small>
+              {cost
+                ? level > s.court.era
+                  ? en.ages[level]
+                  : listCost(cost) + (n > 1 ? ' × ' + n : '')
+                : '✓ ' + t.error.max}
+            </small>
+          </button>
+        ),
+      })
+    }
+  rows.sort((a, b) => Number(a.done) - Number(b.done))
   return (
     <section class="library-list royal-panel">
       <strong>{ui.catalogue}</strong>
-      {[false, true]
-        .filter((north) => !north || s.captured)
-        .map((north) => {
-          const level = north ? s.northLevel : s.hallLevel
-          const cost = hallUpgrades[level - 1]
-          return (
-            <button
-              disabled={!!refusal(s, { action: 'hall', north })}
-              onClick={() => d.change({ action: 'hall', north })}
-            >
-              {north ? war.keep : ui.hall} · {level}{' '}
-              <small>{cost ? (level > s.court.era ? en.ages[level] : listCost(cost)) : t.error.max}</small>
-            </button>
-          )
-        })}
-      {blueprints.flatMap((kind) =>
-        [1, 2, 3].map((level) => {
-          const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
-          if (!group.length) return null
-          const cost = upgrades[level - 1]
-          const n = cost
-            ? Math.min(
-                batch,
-                group.length,
-                ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
-              )
-            : 0
-          return (
-            <button
-              disabled={!n || level > s.court.era}
-              onClick={() => group.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
-            >
-              {ui[kind]} · {level} × {group.length}
-              <small>
-                {cost
-                  ? level > s.court.era
-                    ? en.ages[level]
-                    : listCost(cost) + (n > 1 ? ' × ' + n : '')
-                  : t.error.max}
-              </small>
-            </button>
-          )
-        }),
-      )}
+      {rows.map((r) => (
+        <Fragment key={r.key}>{r.node}</Fragment>
+      ))}
     </section>
   )
 }
@@ -637,6 +681,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const trained = Math.floor((100 * s.training) / (settings.tick * economy.training))
   const training = recruitError(s)
   const titles = crew.map(task)
+  const working = crews(s)
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
   return (
     <div class={'desk ' + which} aria-label={ui.commands}>
@@ -684,7 +729,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
             <Action
               kind={k}
               title={ui[k]}
-              tip={ui.action[k]}
+              tip={ui.action[k] + ' · ' + working[k] + ' ' + ui.onJob}
+              count={working[k]}
               action={(append) => d.gather(k, undefined, append)}
             />
           ))}
@@ -731,6 +777,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 muted={s.realm.stone < campaignRules.building[kind]}
                 action={() => {
                   if (s.realm.stone >= campaignRules.building[kind]) {
+                    aimStart.value = undefined
                     aimOrder.value = {
                       type: 'realm',
                       action: 'build',
@@ -767,6 +814,22 @@ export function Orders({ desk: d }: { desk: Desk }) {
             muted={!!training}
             action={d.train}
           />
+          {!d.northern.value && (
+            <Action
+              kind="scout"
+              title={war.scout}
+              detail={
+                s.war.scouting
+                  ? Math.ceil(s.war.scouting / settings.tick) + 's'
+                  : s.war.army.some((u) => u.kind === 'scout')
+                    ? '1 / 1'
+                    : price('scout')
+              }
+              tip={war.troopTip.scout}
+              muted={!!scoutError(s)}
+              action={d.scout}
+            />
+          )}
           <Rally d={d} />
           <Action
             kind="tower"

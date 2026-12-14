@@ -74,8 +74,8 @@ match. Untick raids to call off a wave.
 
 1. Press **M** or click the map button, then choose **Form party**. Yrsa takes the two idle villagers.
    If they have jobs, select at least two workers first.
-2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with her and two villagers
-   for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
+2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with any three villagers
+   or troops, with or without Yrsa, for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
    The four posts grant army speed, grain income, larger loads and quicker spell recovery respectively.
    Hilda can capture them too.
 3. Travel on to The Narrows, Saltwick and Grudge Hall. A patrol can send an unsupported group back

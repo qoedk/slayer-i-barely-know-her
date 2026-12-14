@@ -58,8 +58,19 @@ export const ranks = {
     cost: { grain: 25, timber: 0, ore: 15 },
     seconds: 7,
   },
+  // A fragile rider who sees far and outruns everything. One at a time, from the Great Hall.
+  scout: {
+    hp: 50,
+    damage: 5,
+    range: 1.5,
+    cooldown: 24,
+    speed: 7.2,
+    cost: { grain: 45, timber: 0, ore: 0 },
+    seconds: 8,
+  },
   queen: { hp: 185, damage: 26, range: 6.25, cooldown: 30, speed: 2.4 },
 } as const
+export type Unit = Troop | 'scout'
 
 export const battle = {
   capacity: 10,
@@ -71,6 +82,7 @@ export const battle = {
   yrsaId: -2,
   hallId: 0,
   sight: 9,
+  scoutSight: 21,
   alarm: 10,
   pursuit: 12,
   recovery: 6,
@@ -98,6 +110,20 @@ export const battle = {
   recruitDelay: 4,
   defenceDelay: 16,
   colours: { home: 0x106169, rival: 0x972d4a },
+} as const
+// Skirmish reflexes: who answers an attack, how far they chase and how
+// tough a villager is when raiders reach the fields.
+export const melee = {
+  alert: 6,
+  leash: 15,
+  call: 9,
+  buildingCall: 16,
+  hunt: 6,
+  villagerHP: 45,
+  villagerDamage: 4,
+  heal: 2,
+  calm: 5,
+  handReturn: 40,
 } as const
 export const plots: (Point & { kind: Plan })[] = [
   { kind: 'house', x: 65, z: -44 },

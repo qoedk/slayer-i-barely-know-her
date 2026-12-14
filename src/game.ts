@@ -1,5 +1,5 @@
 import { saga } from './i18n/saga'
-import { aimOrder, aim, table } from './realm'
+import { aimOrder, aim, aimStart, lineWork, table } from './realm'
 import { realms } from './render/realms'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
@@ -265,6 +265,7 @@ export function play(canvas: HTMLCanvasElement) {
   canvas.onpointermove = (e) => {
     if (aimOrder.value) {
       canvas.style.cursor = 'crosshair'
+      cursor = { x: e.clientX, y: e.clientY }
       return
     }
     if (!drag) {
@@ -304,9 +305,30 @@ export function play(canvas: HTMLCanvasElement) {
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
     if (aimOrder.value) {
-      if (e.button === 0) aim(desk, aimOrder.value, ground(drag.x, drag.y), ground(e.clientX, e.clientY))
-      else aimOrder.value = undefined
+      const order = aimOrder.value,
+        end = ground(e.clientX, e.clientY)
       drag = undefined
+      cursor = { x: e.clientX, y: e.clientY }
+      if (e.button !== 0 || e.ctrlKey) {
+        aimOrder.value = undefined
+        aimStart.value = undefined
+        return
+      }
+      // Walls and roads: click the start, let go, move, then click the end.
+      if (lineWork(order)) {
+        const start = aimStart.value
+        if (!start) {
+          aimStart.value = { x: end.x, z: end.z }
+          return
+        }
+        aim(desk, order, start, end)
+        if (e.shiftKey) {
+          aimOrder.value = order
+          aimStart.value = { x: end.x, z: end.z }
+        }
+        return
+      }
+      aim(desk, order, end, end)
       return
     }
     const { moved } = drag
@@ -420,10 +442,14 @@ export function play(canvas: HTMLCanvasElement) {
   }
   window.onblur = () => {
     keys.clear()
+    desk.releaseShift()
     cursor = undefined
   }
   const groups = new Map<string, { army: number[]; crew: number[] }>()
-  window.onkeyup = (e) => keys.delete(e.key.toLowerCase())
+  window.onkeyup = (e) => {
+    keys.delete(e.key.toLowerCase())
+    if (e.key === 'Shift') desk.releaseShift()
+  }
   window.onkeydown = (e) => {
     if (
       !paused.value &&
@@ -452,6 +478,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === 'escape' && !paused.value && (table.value >= 0 || aimOrder.value)) {
       table.value = -1
       aimOrder.value = undefined
+      aimStart.value = undefined
       return
     }
     if (paused.value) {
@@ -498,6 +525,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === 'r' && !e.repeat) visit()
     if (k === 't' && !inspect.value && !e.repeat) desk.rally()
     if (k === 'b' && !inspect.value && !e.repeat) desk.openBuild()
+    if (k === 'u' && !inspect.value && !e.repeat) desk.upgrade()
     if (k === 'v' && !inspect.value && !e.repeat) overview()
     if (
       !inspect.value &&
@@ -660,7 +688,18 @@ export function play(canvas: HTMLCanvasElement) {
     hero.group.visible = display || !!state.war.yrsa.hp
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
-    drawRealms(state, clock)
+    const line = aimOrder.value
+    drawRealms(
+      state,
+      clock,
+      line?.kind && cursor
+        ? {
+            kind: line.kind,
+            from: aimStart.value ?? ground(cursor.x, cursor.y),
+            to: ground(cursor.x, cursor.y),
+          }
+        : undefined,
+    )
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
       if (!regional.value) desk.markers()

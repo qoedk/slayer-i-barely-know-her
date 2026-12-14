@@ -20,7 +20,16 @@ import { plans, economy, resources, type Resource, type Stock } from '../data/se
 import { complete, shortage, type Site } from './settlement'
 import { walk } from './paths'
 
-type Hand = { position: Point; path: Point[]; wait: number; amount?: number; node?: number; cargo?: Resource }
+type Hand = {
+  position: Point
+  path: Point[]
+  wait: number
+  amount?: number
+  node?: number
+  cargo?: Resource
+  hp?: number
+  down?: number
+}
 export function rivalTown() {
   return {
     era: 0,
@@ -55,6 +64,11 @@ export function targets(t: Town) {
 }
 function bringGoods(t: Town, s: State) {
   for (const [i, w] of t.hands.entries()) {
+    // A fallen harvester is replaced from the hall after a delay.
+    if (w.down) {
+      if (w.down > s.tick) continue
+      w.down = undefined
+    }
     if (w.path.length) {
       walk(w.position, w.path, economy.speed / cfg.tick)
       continue

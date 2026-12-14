@@ -229,32 +229,35 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                 <span>{listCost(tech)}</span>
               </h3>
               <div class="research">
-                {studies.map((study) => {
-                  const unlocked = c.studied.includes(study)
-                  const era =
-                    study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
-                  const benefit =
-                    study === 'queen' || study === 'worker' || study === 'boat'
-                      ? t.perk[study]
-                      : t.perk.combat
-                  return (
-                    <button
-                      aria-label={t.study + ' ' + studyNames[study]}
-                      disabled={!!refusal(s, { action: 'research', study })}
-                      aria-pressed={unlocked}
-                      onClick={() => d.change({ action: 'research', study })}
-                    >
-                      {studyNames[study]}
-                      <small>
-                        {unlocked
-                          ? '✓ ' + t.researched
-                          : c.era < era
-                            ? en.ages[era] + ' · ' + benefit
-                            : benefit}
-                      </small>
-                    </button>
-                  )
-                })}
+                {/* Finished studies sink to the bottom, so open choices stay in reach. */}
+                {[...studies]
+                  .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
+                  .map((study) => {
+                    const unlocked = c.studied.includes(study)
+                    const era =
+                      study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
+                    const benefit =
+                      study === 'queen' || study === 'worker' || study === 'boat'
+                        ? t.perk[study]
+                        : t.perk.combat
+                    return (
+                      <button
+                        aria-label={t.study + ' ' + studyNames[study]}
+                        disabled={!!refusal(s, { action: 'research', study })}
+                        aria-pressed={unlocked}
+                        onClick={() => d.change({ action: 'research', study })}
+                      >
+                        {studyNames[study]}
+                        <small>
+                          {unlocked
+                            ? '✓ ' + t.researched
+                            : c.era < era
+                              ? en.ages[era] + ' · ' + benefit
+                              : benefit}
+                        </small>
+                      </button>
+                    )
+                  })}
               </div>
               <h3>
                 {warText.name}

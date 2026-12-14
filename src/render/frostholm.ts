@@ -199,7 +199,7 @@ export function frostholm(world: T.Group) {
     const cast = (s.tick - hilda.attack) / cfg.tick
     queen.animate(t, 0, cast < 0.73 ? sin((cast / 0.73) * PI) : 0.12 + 0.11 * sin(t * 1.68))
     staff.forEach((rig, i) => {
-      rig.root.visible = !won
+      rig.root.visible = !won && !town.hands[i]?.down
       const hand = town.hands[i],
         worker = hand ?? town.builder
       const { position: p, path } = worker
