@@ -4,6 +4,18 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Claude Code · plan for the other eight civilisations (docs only)
+
+- New `docs/CIVILISATIONS.md`: faction sheets for Amazons, Samurai, Shinobi, Jaguar Court, Jade Throne, Rajmata's
+  Court, Drowned Crown and Tidal Mount. Each has one broken rule with counterplay, a unique building, a roster with
+  first tuning numbers, age techs, a queen (presets, four looks, four powers, two personalities), names for the six
+  realm power slots, cities, building puns with clean names, ships, read seeds, exclusions and reviewers.
+- Section 11 lists the simulation each court needs and a build order. Nothing in `src/` changed.
+- `docs/DESIGN.md` section 7 links to the new file.
+- Open: the faction data seam and dedicated cavalry come first; no stage name is cleared; read seeds still need
+  Royal Library ids; Jaguar Court, Rajmata's Court and Jade Throne need cultural review before any casting. The
+  personal notes RTF is not in the cloud checkout, so it was not read this session.
+
 ## 2026-12-14 · Codex · show the running version and revision
 
 index.html, vite.config.ts and style.css show the Pages commit. Ignored personal notes. Dedicated cavalry remains open. Checked with bun run verify.

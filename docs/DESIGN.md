@@ -190,6 +190,8 @@ choice. For example, Viking players might move a whole workforce by longship to 
 
 The Samurai and Shinobi share Japan's culture but play opposite ways: open battle against hidden war.
 
+[The other eight courts](CIVILISATIONS.md) plans every faction that is not yet built: rules, rosters, queens and names.
+
 **Content rules**, the same as Tower's: no gods or figures sacred to a living religion as units, enemies or jokes; no
 real living people; no real scripts as decoration (invented marks instead); fighting without gore. The names above are
 working titles.
