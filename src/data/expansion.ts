@@ -103,8 +103,9 @@ export const campaign = {
   wood: 300,
   regrow: 80,
   radius: 16,
-  hitPoints: 54,
-  levelHP: 28,
+  // Buildings must outlast a small raid. Playtests found three volleys razed a house.
+  hitPoints: 150,
+  levelHP: 75,
   hold: 5,
   range: 9,
   arrow: 4,

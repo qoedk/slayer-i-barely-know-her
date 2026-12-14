@@ -74,8 +74,8 @@ match. Untick raids to call off a wave.
 
 1. Press **M** or click the map button, then choose **Form party**. Yrsa takes the two idle villagers.
    If they have jobs, select at least two workers first.
-2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with her and two villagers
-   for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
+2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with any three villagers
+   or troops, with or without Yrsa, for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
    The four posts grant army speed, grain income, larger loads and quicker spell recovery respectively.
    Hilda can capture them too.
 3. Travel on to The Narrows, Saltwick and Grudge Hall. A patrol can send an unsupported group back
@@ -104,6 +104,15 @@ match. Untick raids to call off a wave.
   Place harbours along a clear southern shore. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
 - Click the **Great Hall** to train a villager for 25 Grain. Villagers, military units and reservations share up to 200 population. Barracks add ten beds.
+- Hold **Shift** while placing to lay a row of foundations. The crew builds them in order. Release Shift to stop.
+- The resource icons in the top bar and in the villager orders show how many villagers work each resource.
+- When a grove or seam runs dry, its workers move on only to another source within 18 units. Otherwise they wait for orders.
+- Click the **Great Hall** to saddle one **Scout rider** for 45 Grain: quick, far-sighted and fragile. Train another when it falls.
+- Raiders strike villagers in the open. A villager has 45 health and recovers slowly out of combat. Your idle troops
+  pick off Frostholm's harvesters in reach, and Hilda replaces them after 40 seconds.
+- Any unit that is struck, together with its comrades within nine units, answers the attacker until it escapes.
+  Damage to a building calls defenders from further away. Troops marching under orders keep marching.
+- Click a finished building and press **U**, or use its button, to upgrade it. **U** also upgrades the selected Great Hall.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
   rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
   Existing workers and troops stay if housing or army capacity falls. Build more space to resume recruitment.
@@ -127,7 +136,9 @@ match. Untick raids to call off a wave.
 
 Double-click a building to select matching buildings in view. Set shared rally points or train across selected camps. Group upgrades apply to matching levels within budget. Demolition affects the one building you clicked.
 
-**B** includes Wall and Gate. Drag the wall line or click to place a gate. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
+**B** includes Wall and Gate. Click where a wall starts, let go, move the mouse and click where it ends. A ghost
+line shows the sections, green where they fit and red where they cannot go. Hold **Shift** on the second click to
+carry on from that end. A gate takes one click. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
 
 The level II Great Hall costs 40 Grain, 80 Timber and 30 Ore. Level III costs 100 Grain, 160 Timber and 70 Ore. Hilda pays the same prices. New matches start with Frostholm in the east. Older saves keep their original layout.
 
@@ -180,7 +191,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
 Reloading starts a fresh match. Use **P** and **Load** to resume a save. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
-[The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md)
+[The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md) · [Changelog and agent handoff](docs/CHANGELOG.md)
 
 ## Development
 
@@ -188,6 +199,9 @@ Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.
 GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
+- Every match keeps a play log on this device: buildings razed and the hits it took, troops and villagers lost,
+  idle time and a sample of the economy every 30 seconds. Open **Pause → Play log** to read a summary or download
+  every stored match. `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
 - `bun run test:e2e` exercises the harbour, economy, expedition and army controls at 1280×720. Playwright starts or
   reuses the local server on port 5187. It uses Chrome by default. Set `PW_BROWSER=chromium` for Playwright's installed Chromium.
 - With the server running on port 5187, `node tools/look.mjs m` captures the settlement and regional map

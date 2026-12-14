@@ -44,6 +44,9 @@ export const en = {
   controls: [
     ['C / Space', 'Royal Court and upgrades / dress your queen'],
     ['Select a building', 'Upgrade or confirm demolition'],
+    ['U', 'Upgrade the selected building or hall'],
+    ['Hold Shift while placing', 'Lay several foundations, built in order'],
+    ['Wall or gate', 'Click the start, move, click the end · right-click cancels'],
     ['Take Frostholm Hall', 'Build there and train local villagers'],
     ['Click or drag a box', 'Select villagers or troops'],
     ['Shift-click a friendly unit', 'Add or remove it'],

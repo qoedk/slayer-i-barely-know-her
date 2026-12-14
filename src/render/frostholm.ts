@@ -1,5 +1,6 @@
 import { regalia, scars } from './ages'
 import * as T from 'three'
+import { collapseFx, fallFx } from './effects'
 import { battle as b, district, towers } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
@@ -84,8 +85,11 @@ export function frostholm(world: T.Group) {
     const damage = scars(group),
       tier = regalia(group, model)
     const id = 100 + suburbs.length
+    let standing = true
     suburbs.push((s, t) => {
       const v = s.war.town.perimeter.find((q) => q.id === id)
+      if (standing && !v && !s.captured) collapseFx(p.x, p.z)
+      standing = !!v
       model.visible = !!v
       group.visible = !!v || !s.sites.some((q) => Math.abs(p.x - q.x) < 3 && Math.abs(p.z - q.z) < 3)
       tier(s.war.town.era, t, v?.level)
@@ -199,7 +203,9 @@ export function frostholm(world: T.Group) {
     const cast = (s.tick - hilda.attack) / cfg.tick
     queen.animate(t, 0, cast < 0.73 ? sin((cast / 0.73) * PI) : 0.12 + 0.11 * sin(t * 1.68))
     staff.forEach((rig, i) => {
-      rig.root.visible = !won
+      const down = town.hands[i]?.down
+      if (down && rig.root.visible && !won) fallFx(rig.root.position.x, rig.root.position.z)
+      rig.root.visible = !won && !down
       const hand = town.hands[i],
         worker = hand ?? town.builder
       const { position: p, path } = worker

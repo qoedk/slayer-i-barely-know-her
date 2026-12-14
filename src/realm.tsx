@@ -14,10 +14,14 @@ import { clean } from './match'
 import { voiceVolume, speak } from './sound'
 import { cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export const aimOrder = signal<Directive | undefined>(undefined)
+// The first click of a wall or road. The second click finishes the line.
+export const aimStart = signal<Point | undefined>(undefined)
+export const lineWork = (a: Directive | undefined) => !!a?.kind && a.kind !== 'gate' && a.kind !== 'temple'
 export const table = signal(-1)
 export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   d.issue({ ...a, p, q })
   aimOrder.value = undefined
+  aimStart.value = undefined
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
   const [x, set] = useState({ ...setup })
@@ -90,6 +94,7 @@ export function Table({ d }: { d: Desk }) {
     d.issue({ type: 'realm', action, index, crew, army })
   const port = d.panel.value === 'site' && s.sites.find((v) => v.id === d.siteId.value && v.fleet)
   const choose = (action: Directive['action'], index: number, kind?: Structure) => {
+    aimStart.value = undefined
     aimOrder.value = { type: 'realm', action, index, kind, crew }
     table.value = -1
   }
@@ -105,8 +110,14 @@ export function Table({ d }: { d: Desk }) {
   const idle = s.workers.filter((v) => !v.aboard && v.job.type === 'idle').length
   if (aimOrder.value)
     return (
-      <button class="realm-toggle" onClick={() => (aimOrder.value = undefined)}>
-        {aimOrder.value.kind ? t.aim : t.point}
+      <button
+        class="realm-toggle"
+        onClick={() => {
+          aimOrder.value = undefined
+          aimStart.value = undefined
+        }}
+      >
+        {lineWork(aimOrder.value) ? (aimStart.value ? t.aimEnd : t.aim) : t.point}
       </button>
     )
   return (

@@ -1,6 +1,6 @@
 import { runecart } from './industry'
 import * as T from 'three'
-import { battle as b, type Troop } from '../data/battle'
+import { battle as b, type Unit } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import type { Fighter } from '../sim/battle'
@@ -9,17 +9,20 @@ import { Batch, glow, shadow } from './craft'
 import { roundel } from './barracks'
 import { crowd } from './folk/batching'
 import { makeVillager } from './villagers'
+import { burst, fallFx } from './effects'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
-function uniform(kind: Troop, rival: boolean) {
+function uniform(kind: Unit, rival: boolean) {
   const cloth = rival
     ? b.colours.rival
     : kind === 'archer' || kind === 'chariot'
       ? 0x26724d
-      : kind === 'berserker'
-        ? 0x9b4431
-        : b.colours.home
+      : kind === 'scout'
+        ? 0x6b7b3a
+        : kind === 'berserker'
+          ? 0x9b4431
+          : b.colours.home
   const trim = rival ? 0xe96259 : 0x5de0cd
   const g = new Batch()
   // Scalloped wool mantle, edged in the colour of the queen.
@@ -35,7 +38,14 @@ function uniform(kind: Troop, rival: boolean) {
     g.ball([s * 0.199, 0.822, 0], [0.12, 0.066, 0.15], cloth)
     g.ball([s * 0.146, 0.776, 0.134], [0.043, 0.043, 0.039], gold)
   }
-  if (kind === 'archer' || kind === 'chariot') {
+  if (kind === 'scout') {
+    // A light rider: felt cap, long pennant and a horn for signalling.
+    g.ball([0, 1.13, -0.03], [0.23, 0.15, 0.25], 0x8a5a2b)
+    g.rod([0, 1.2, -0.03], [0.05, 1.42, -0.18], 0.06, 0x8a5a2b, 0.01)
+    g.rod([0.3, 0.3, 0.05], [0.3, 1.9, 0.05], 0.018, 0x5b3a22)
+    g.box([0.3, 1.78, -0.12], [0.02, 0.18, 0.3], trim)
+    g.rod([-0.24, 0.84, 0.1], [-0.32, 0.98, 0.26], 0.05, 0xe8d6a8, 0.02)
+  } else if (kind === 'archer' || kind === 'chariot') {
     g.ball([0, 1.121, -0.061], [0.25, 0.236, 0.26], cloth)
     g.rod([0, 1.12, -0.09], [0, 1.24, -0.51], 0.213, cloth, 0.035)
     g.rope(
@@ -143,9 +153,8 @@ function strike(world: T.Group, rival: boolean) {
   }
 }
 
-function mount() {
+function mount(hide = 0x663827) {
   const horse = new T.Group(),
-    hide = 0x663827,
     mane = 0x322025,
     tack = 0xb99b57
   const coat = new Batch()
@@ -184,7 +193,7 @@ function mount() {
   )
   return { horse, legs }
 }
-function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
+function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
   const gear = kind === 'catapult' ? runecart() : uniform(kind, rival)
   const shadowPad = shadow(1.42, 1.28, 0.86)
@@ -269,7 +278,7 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   const batch = crowd(root, [rig.root])
   let ride: ReturnType<typeof mount> | undefined
   world.add(root)
-  function draw(u: Fighter, s: State, t: number, selected: boolean) {
+  function draw(u: Fighter, s: State, t: number, selected: boolean, dying = 0) {
     root.visible = true
     fire.visible = (u.burning ?? 0) > s.tick
     if (fire.visible)
@@ -282,26 +291,37 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
     magic.visible = (rival ? s.court.active.frost : s.court.active.rally) > s.tick
     ring.visible = selected
-    if (u.role === 2 && !ride) {
-      ride = mount()
+    const mounted = u.role === 2 || u.kind === 'scout'
+    if (mounted && !ride) {
+      ride = mount(u.kind === 'scout' ? 0xb9ab95 : undefined)
       body.add(ride.horse)
     }
     if (ride) {
-      ride.horse.visible = u.role === 2
+      ride.horse.visible = mounted
       ride.horse.rotation.y = face
       for (const { m, phase } of ride.legs) m.rotation.x = u.moving ? phase * 0.49 * Math.sin(t * 12) : 0
     }
-    rig.root.position.y = u.role === 2 ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
+    rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
+    // A fallen fighter topples, settles and sinks away. No gore, just a slow fall.
+    if (dying) {
+      const f = Math.min(1, dying * 1.8)
+      rig.root.rotation.z = (PI / 2) * f * f * (u.id % 2 ? 1 : -1)
+      rig.root.position.y -= Math.max(0, dying - 0.7) * 1.4
+      if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
+      ring.visible = magic.visible = fire.visible = false
+    } else if (ride) ride.horse.rotation.z = 0
     rig.animate(
-      t * 1.24 + u.id * 0.9,
-      u.moving
-        ? 'walk'
-        : lunge
-          ? 'work'
-          : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
-            ? 'celebrate'
-            : 'idle',
+      dying ? 0 : t * 1.24 + u.id * 0.9,
+      dying
+        ? 'idle'
+        : u.moving
+          ? 'walk'
+          : lunge
+            ? 'work'
+            : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
+              ? 'celebrate'
+              : 'idle',
     )
     gear.position.y = (u.moving ? 0.022 : 0.008) * sin(t * 12 + u.id)
     cast(u, s.tick)
@@ -323,7 +343,36 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
   const squads = new Map<string, ReturnType<typeof soldier>[]>()
   const counts = new Map<string, number>()
   const selected = new Set<number>()
+  // Remember everyone drawn last frame, so a fighter who vanishes can fall.
+  let seen = new Map<number, { u: Fighter; rival: boolean }>()
+  const dying: { u: Fighter; rival: boolean; start: number }[] = []
+  const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
+    const now = new Map<number, { u: Fighter; rival: boolean }>()
+    for (const rival of [false, true])
+      for (const u of [
+        ...(rival ? s.war.guards : s.war.army),
+        ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
+      ])
+        now.set(u.id, { u, rival })
+    const aboard = new Set(s.realm.ships.flatMap((v) => v.army.map((u) => u.id)))
+    for (const [id, was] of seen)
+      if (!now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
+        dying.push({
+          u: { ...was.u, position: { ...was.u.position }, moving: false },
+          rival: was.rival,
+          start: t,
+        })
+        fallFx(was.u.position.x, was.u.position.z)
+      }
+    seen = now
+    for (let i = dying.length - 1; i >= 0; i--) if (t - dying[i]!.start > 1.9) dying.splice(i, 1)
+    // A landed blow kicks up sparks on the target.
+    for (const { u } of now.values()) {
+      if (u.struck > (strikes.get(u.id) ?? -1) && s.tick - u.struck < 2 && visible(u.position, 2))
+        burst('sparks', u.position.x, 1.6, u.position.z, 4, 0.2)
+      strikes.set(u.id, u.struck)
+    }
     rivalTown.visible = visible(b.camera, 22)
     if (rivalTown.visible) {
       town(s, t)
@@ -333,7 +382,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
     counts.clear()
     selected.clear()
     for (const id of ids) selected.add(id)
-    function draw(u: Fighter, rival: boolean) {
+    function draw(u: Fighter, rival: boolean, falling = 0) {
       if (u.kind === 'queen') return
       if (!visible(u.position, 7)) return
       const key = u.kind + Number(rival)
@@ -341,7 +390,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
       squads.set(key, pool)
       const n = counts.get(key) ?? 0
       const actor = pool[n] ?? (pool[n] = soldier(world, u.kind, rival, u.id + 91))
-      actor.draw(u, s, t, selected.has(u.id))
+      actor.draw(u, s, t, !falling && selected.has(u.id), falling)
       counts.set(key, n + 1)
     }
     for (const rival of [false, true]) {
@@ -349,6 +398,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
       for (const town of s.realm.towns)
         if (town.ally !== rival && town.hp) for (const u of town.army) draw(u, rival)
     }
+    for (const d of dying) draw(d.u, d.rival, Math.max(0.001, t - d.start))
     for (const [key, pool] of squads)
       for (let n = counts.get(key) ?? 0; n < pool.length; n++) pool[n]!.root.visible = false
   }

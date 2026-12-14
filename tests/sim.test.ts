@@ -441,6 +441,9 @@ test('movement advances to the next task and replacement or Stop clears only the
 test('Yrsa and troops can follow independent waypoints and queue a return after victory', () => {
   const s = raiseArmy(8),
     ids = s.war.army.map((u) => u.id)
+  // This checks queued orders, not balance. Veterans settle the siege quickly.
+  s.court.studied.push('guard', 'seer')
+  s.court.armour = 3
   step(s, [
     { type: 'move', target: { x: 6.8, z: 2.7 } },
     { type: 'move', target: { x: -8, z: 2.4 }, append: true },
@@ -452,7 +455,7 @@ test('Yrsa and troops can follow independent waypoints and queue a return after 
   expect(s.war.army[0]!.pending.map((j) => j.action)).toEqual(['attack', 'return'])
   advance(s, 5)
   expect(s.position.x).toBeGreaterThan(4)
-  advance(s, 120)
+  advance(s, 150)
   expect(s.position).toEqual({ x: -8, z: 2.4 })
   expect(s.war.town.hall).toBe(0)
   expect(s.war.army.length).toBeGreaterThan(0)
@@ -663,7 +666,8 @@ test('aggressive Hilda dispatches real defenders, can be recalled, and can win a
   act(s, { action: 'raids', on: false })
   advance(s, 75)
   expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
-  step(s, [{ type: 'move', target: east[0]! }])
+  // Raiders now answer anyone who shoots them, so keep the queen off their road.
+  step(s, [{ type: 'move', target: { x: -8, z: 2.4 } }])
   act(s, { action: 'raids', on: true })
   advance(s, campaign.waves[1]! + 115)
   expect(s.war.homeHP).toBe(0)
@@ -968,4 +972,130 @@ test('a remote foundation blocks its centre and diagonal corner cuts', () => {
       expect(Math.abs(x - lot.x) >= 2 || Math.abs(z - lot.z) >= 2).toBe(true)
     }
   }
+})
+
+import { provoke, type Fighter } from '../src/sim/battle'
+import { melee } from '../src/data/battle'
+test('a struck guard calls its neighbours and chases the attacker beyond the courtyard', () => {
+  const s = start()
+  advance(s, 150)
+  expect(s.war.guards.length).toBeGreaterThan(1)
+  const archer = fighter('archer', s.war.next++, { x: 57, z: -24 })
+  s.war.army.push(archer)
+  const [first, second] = s.war.guards as [Fighter, Fighter]
+  first.position = { x: 57, z: -31 }
+  second.position = { x: 59, z: -32 }
+  const index = new Map([...s.war.guards, archer].map((u) => [u.id, u]))
+  provoke(s, index, first.id, archer, true)
+  expect(first.foe).toBe(archer.id)
+  expect(second.foe).toBe(archer.id)
+  const hp = archer.hp
+  advance(s, 4)
+  expect(archer.hp).toBeLessThan(hp)
+})
+test('raiders cut down villagers in the open and the dead free their place', () => {
+  const s = start()
+  const victim = s.workers[4]!
+  const raider = fighter('guard', s.war.next++, { x: victim.position.x + 0.8, z: victim.position.z })
+  raider.raid = true
+  s.war.guards.push(raider)
+  const before = s.workers.filter((w) => w.aboard !== -1).length
+  advance(s, 8)
+  expect(victim.aboard).toBe(-1)
+  expect(s.war.events).toContain('villager')
+  expect(s.workers.filter((w) => w.aboard !== -1).length).toBeLessThan(before)
+  expect(melee.villagerHP).toBeGreaterThan(0)
+})
+test('three villagers claim a post without the queen', () => {
+  const s = start()
+  const p = posts[0]!
+  const target = { x: p.x, z: p.z + region.guard }
+  step(s, [{ type: 'go', ids: [3, 4, 5], target }])
+  advance(s, 65)
+  expect(s.forts[0]!.banner).toBe(true)
+  expect(Math.hypot(s.position.x - p.x, s.position.z - p.z)).toBeGreaterThan(region.rally)
+})
+test('the Great Hall saddles one scout rider at a time', () => {
+  const s = start()
+  s.stock.grain = 500
+  s.sites.push({ id: 99, kind: 'house', x: 19, z: -5, progress: 9999 })
+  step(s, [{ type: 'scout' }, { type: 'scout' }])
+  expect(s.stock.grain).toBe(500 - ranks.scout.cost.grain)
+  advance(s, ranks.scout.seconds + 1)
+  const riders = s.war.army.filter((u) => u.kind === 'scout')
+  expect(riders).toHaveLength(1)
+  step(s, [{ type: 'scout' }])
+  expect(s.war.scouting).toBe(0)
+  riders[0]!.hp = 0
+  step(s)
+  step(s, [{ type: 'scout' }])
+  expect(s.war.scouting).toBeGreaterThan(0)
+})
+test('a spent grove sends its cutter only to a nearby one', () => {
+  const s = start()
+  s.chart.fill(255)
+  const home = s.nodes.find((n) => n.kind === 'timber')!
+  const groves = s.nodes.filter((n) => n.kind === 'timber' && n !== home)
+  const far = groves.reduce((a, b) =>
+    (b.x - home.x) ** 2 + (b.z - home.z) ** 2 > (a.x - home.x) ** 2 + (a.z - home.z) ** 2 ? b : a,
+  )
+  // Only a grove across the map is left, so the cutter stops instead of crossing it.
+  for (const n of groves) if (n !== far) n.amount = 0
+  home.amount = 1
+  step(s, [{ type: 'gather', ids: [4], resource: 'timber', node: s.nodes.indexOf(home) }])
+  advance(s, 40)
+  expect(home.amount).toBe(0)
+  expect(far.amount).toBeGreaterThan(0)
+  expect(s.workers[4]!.job.type).toBe('idle')
+})
+import { openLine } from '../src/sim/terrain'
+test('a chase across Frostholm Hall goes round it, never through it', () => {
+  const s = start()
+  const k = battle.keep
+  expect(openLine({ x: k.x, z: k.z + 4 }, { x: k.x, z: k.z - 5 }, 1)).toBe(false)
+  expect(openLine({ x: k.x - 3, z: k.z + 6 }, { x: k.x + 3, z: k.z + 6 }, 1)).toBe(true)
+  const hunter = fighter('guard', s.war.next++, { x: k.x, z: k.z + 4 })
+  const prey = fighter('guard', s.war.next++, { x: k.x, z: k.z - 5 })
+  s.war.army.push(hunter)
+  s.war.guards.push(prey)
+  hunter.foe = prey.id
+  hunter.alert = 1e9
+  let inside = 0
+  for (let i = 0; i < 6 * settings.tick; i++) {
+    step(s)
+    if (Math.abs(hunter.position.x - k.x) < 2 && Math.abs(hunter.position.z - k.z) < 2) inside++
+  }
+  expect(inside).toBe(0)
+  expect(hunter.attack).toBeGreaterThan(0)
+})
+import { recorder, insights } from '../src/telemetry'
+import { demolish } from '../src/sim/settlement'
+test('the play log counts the hits that raze a building and the troops that fall', () => {
+  const s = start()
+  const log = recorder(s)
+  s.sites.push({ id: 77, kind: 'house', x: 19, z: -5, progress: 9999 })
+  const raider = fighter('guard', s.war.next++, { x: 40, z: -6 })
+  s.war.army.push(raider)
+  for (const loss of [0, 20, 40, 60]) {
+    s.sites.find((v) => v.id === 77)!.loss = loss
+    step(s)
+    log.observe('')
+  }
+  demolish(s, 77, true)
+  raider.hp = 0
+  step(s)
+  log.observe('')
+  const razed = log.log.events.find((e) => e.type === 'razed')
+  expect(razed).toMatchObject({ side: 'ours', kind: 'house', hits: 3 })
+  expect(log.log.events.some((e) => e.type === 'fallen' && e.kind === 'guard')).toBe(true)
+  expect(insights(log.log)).toMatchObject({ ourBuildingsRazed: 1, hitsToRazeOurs: 3, troopsLost: 1 })
+})
+test('troops standing on one spot in the field ease apart', () => {
+  const s = start()
+  const spot = { x: 41, z: -10 }
+  const a = fighter('guard', s.war.next++, spot),
+    b2 = fighter('guard', s.war.next++, spot)
+  s.war.army.push(a, b2)
+  advance(s, 1)
+  expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
 })

@@ -1,5 +1,7 @@
 import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
 import { meadow } from '../data/settlement'
+import { battle } from '../data/battle'
+import { targets } from './rival'
 import { generate } from './terrain'
 import { decree, courtTick, type Decree } from './court'
 import { battleTick, skirmish, type MilitaryOrder } from './battle'
@@ -74,7 +76,8 @@ export function step(s: State, orders: Order[] = []) {
       cmd.type === 'enlist' ||
       cmd.type === 'withdraw' ||
       cmd.type === 'recall' ||
-      cmd.type === 'halt'
+      cmd.type === 'halt' ||
+      cmd.type === 'scout'
     )
       military.push(cmd)
     else commands.push(cmd)
@@ -90,14 +93,17 @@ export function step(s: State, orders: Order[] = []) {
   councilTick(s)
   battleTick(s, military)
   // Pursuit, knockback and formation spacing can move units off the navigation grid.
-  if (s.sites.length) {
+  // Nobody stands inside a building, ours or Frostholm's.
+  const rival = s.captured ? [] : [...targets(s.war.town), { ...battle.keep, size: battle.keepSize }]
+  if (s.sites.length || rival.length) {
     const outside = (p: Point) => {
-      for (const v of s.sites) {
+      for (const v of [...s.sites, ...rival]) {
+        const gap = 'size' in v ? v.size : meadow.clearance
         const x = p.x - v.x,
           z = p.z - v.z
-        if (Math.abs(x) >= meadow.clearance || Math.abs(z) >= meadow.clearance) continue
-        if (Math.abs(x) > Math.abs(z)) p.x = v.x + Math.sign(x) * meadow.clearance
-        else p.z = v.z + (z < 0 ? -1 : 1) * meadow.clearance
+        if (Math.abs(x) >= gap || Math.abs(z) >= gap) continue
+        if (Math.abs(x) > Math.abs(z)) p.x = v.x + (x < 0 ? -1 : 1) * gap
+        else p.z = v.z + (z < 0 ? -1 : 1) * gap
       }
     }
     outside(s.position)

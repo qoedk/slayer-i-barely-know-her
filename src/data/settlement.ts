@@ -60,4 +60,6 @@ export const economy = {
   extraGrain: 4,
   separation: 0.69,
   squadWidth: 4,
+  // When a grove or seam runs dry, look for the next one only this far away.
+  autoReach: 18,
 } as const

@@ -42,6 +42,9 @@ export type Worker = {
   held?: Partial<Stock>
   cargo?: { kind: Resource; amount: number; previous?: boolean }
   destination?: Point
+  // Missing health is stored only once a villager is hurt, so older saves stay valid.
+  hp?: number
+  struck?: number
 }
 export type Site = Point & {
   id: number
@@ -107,7 +110,7 @@ export function settlement() {
 export type Settlement = ReturnType<typeof settlement>
 type World = State
 export const populationLimit = () => rules.limit
-export function weight(k: Troop | 'queen') {
+export function weight(k: Troop | 'scout' | 'queen') {
   return k === 'catapult' || k === 'ram'
     ? 3
     : k === 'chariot' || k === 'warden'
@@ -122,7 +125,8 @@ export function population(s: World) {
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
     s.queue +
     s.war.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0) +
-    s.war.camp.reduce((n, c) => n + c.queue.reduce((m, k) => m + weight(k), 0), 0)
+    s.war.camp.reduce((n, c) => n + c.queue.reduce((m, k) => m + weight(k), 0), 0) +
+    Number((s.war.scouting ?? 0) > 0)
   )
 }
 export function beds(s: Settlement) {
@@ -149,6 +153,12 @@ export function beds(s: Settlement) {
 export function recruitError(s: World) {
   if (population(s) >= beds(s)) return beds(s) >= populationLimit() ? 'limit' : 'full'
   if (s.stock.grain < rules.recruit) return 'grain'
+}
+// Villagers working each resource, counting anyone hauling a load from that job.
+export function crews(s: Settlement) {
+  const n: Stock = { grain: 0, timber: 0, ore: 0 }
+  for (const w of s.workers) if (!w.aboard && w.job.type === 'gather') n[w.job.resource]++
+  return n
 }
 export function shortage(stock: Stock, kind: Plan) {
   return resources.find((k) => stock[k] < plans[kind].cost[k])
@@ -362,7 +372,7 @@ export function demolish(s: World, id: number, destroyed = false) {
     w.pending = w.pending.filter((j) => !affected(j))
     if (affected(w.job)) {
       const kind = industry[site.kind]!
-      const node = closest(s, w.position, kind)
+      const node = closest(s, w.position, kind, false, rules.autoReach)
       nextJob(s, w, node ? { type: 'gather', resource: kind, target: { x: node.x, z: node.z } } : undefined)
     } else if (site.kind === 'store' && w.cargo && (w.job.type === 'build' || w.job.type === 'gather'))
       deliver(s, w)
@@ -548,7 +558,8 @@ function updateWorker(s: World, w: Worker) {
       dist(s.position, w.position) <= rules.hostRadius ** 2
     const node = s.nodes.find((v) => dist(v, job.target) === 0)
     if (node && !node.amount) {
-      const other = closest(s, w.position, kind)
+      // Move on to the next source nearby, never across the map.
+      const other = closest(s, job.target, kind, false, rules.autoReach)
       return nextJob(
         s,
         w,
@@ -590,6 +601,7 @@ function updateWorker(s: World, w: Worker) {
     if (resource && resource !== 'grain')
       for (const v of s.workers) {
         if (v.job.type === 'gather' && dist(v.job.target, site) === 0) {
+          // A new yard or mine sends its builders to the nearest source, as the player placed it.
           const node = closest(s, site, resource)
           begin(
             s,

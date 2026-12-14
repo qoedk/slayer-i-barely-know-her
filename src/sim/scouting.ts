@@ -75,7 +75,12 @@ export function scout(s: World) {
     for (const site of s.sites) reveal(s.chart, site, r.workerSight, s.memory)
     for (const [i, f] of s.forts.entries()) if (f.banner) reveal(s.chart, posts[i]!, r.watch, s.memory)
     for (const u of s.war.army)
-      reveal(s.chart, u.position, u.role === 3 ? battle.sight * 2 : battle.sight, s.memory)
+      reveal(
+        s.chart,
+        u.position,
+        u.kind === 'scout' ? battle.scoutSight : u.role === 3 ? battle.sight * 2 : battle.sight,
+        s.memory,
+      )
     for (const town of s.realm.towns)
       if (town.ally && town.hp) {
         reveal(s.chart, town, r.watch, s.memory)
@@ -117,7 +122,8 @@ export function scout(s: World) {
       s.notices.push({ type: 'found', index: i })
     }
     const crowd = party.filter((u) => sq(u.position, p) <= r.rally ** 2)
-    if (crowd.length >= r.escort + 1 && crowd.includes(s)) {
+    const troops = s.war.army.filter((u) => u.hp > 0 && sq(u.position, p) <= r.rally ** 2)
+    if (crowd.length + troops.length >= r.holders) {
       f.danger = 0
       if (++f.progress >= cfg.tick * r.capture) {
         f.banner = true
@@ -128,7 +134,8 @@ export function scout(s: World) {
         s.notices.push({ type: 'captured', index: i })
       }
     } else f.progress = 0
-    const chase = crowd[0]
+    // Troops stand their ground. Only an unarmed party is driven off.
+    const chase = troops.length ? undefined : crowd[0]
     if (chase) {
       if (s.tick % cfg.tick === 0) f.path = journey(f.guard, chase.position)
     } else if (!f.path.length) {

@@ -626,6 +626,30 @@ dd {
   color: var(--gold);
   font-size: 17px;
 }
+.act,
+.stock-art {
+  position: relative;
+}
+/* A small tally of villagers on each resource. */
+.crew-count {
+  position: absolute;
+  top: -4px;
+  left: calc(50% + 8px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #1c555b;
+  border: 1px solid var(--gold);
+  font: 500 11px/16px Jost;
+  color: #fff3d1;
+  text-align: center;
+  pointer-events: none;
+}
+.stock-art .crew-count {
+  top: -6px;
+  left: 20px;
+}
 .carving {
   width: 34px;
   height: 34px;

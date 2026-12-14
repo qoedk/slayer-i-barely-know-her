@@ -235,6 +235,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                       !['colossus', 'chariot', 'solar', 'wizard'].includes(k) ||
                       (s.realm.setup.faction ? k !== 'wizard' : k === 'wizard'),
                   )
+                  .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
                   .map((study) => {
                     const unlocked = c.studied.includes(study)
                     const era =

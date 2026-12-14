@@ -9,6 +9,8 @@ export const campaignRules = {
     { timber: 65, ore: 20, capacity: 6, hp: 210 },
   ],
   building: { road: 1, wall: 4, gate: 6, bridge: 8, temple: 25 },
+  // Palisades must survive a raiding party for a while, not a single swing.
+  workHP: { road: 100, wall: 260, gate: 320, bridge: 200, temple: 300 },
   camps: [
     { x: 143, z: -70 },
     { x: 67, z: -84 },
@@ -19,7 +21,7 @@ export const campaignRules = {
     party: [0, 3, 4, 5],
     limit: [8, 7, 9, 10],
     buildings: 4,
-    structureHP: 90,
+    structureHP: 180,
     hallHP: 300,
     holdSeconds: 5,
     reach: 7,

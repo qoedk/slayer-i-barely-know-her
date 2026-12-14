@@ -5,14 +5,15 @@ import { clean } from './match'
 import { targets } from './sim/rival'
 import { cell } from './sim/terrain'
 import { durability } from './sim/settlement'
-import { areas, industry, requires, rules } from './data/expansion'
+import { areas, industry, requires, rules, upgrades } from './data/expansion'
+import { en } from './i18n/en'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
 import { persist } from './profile'
 import { battle as b, ranks, inCourt, type Troop } from './data/battle'
-import { warText as war } from './i18n/battle'
+import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
-import { trainError } from './sim/battle'
+import { trainError, scoutError } from './sim/battle'
 import { posts, region } from './data/realm'
 import { claimed } from './sim/scouting'
 import { coast } from './i18n/coast'
@@ -161,7 +162,7 @@ export function commandDesk(
         return saga.rival + ' ' + ui[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
       return u
-        ? war[u.kind] + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
+        ? troopName(u) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
         : war.keep + ' · ' + w.town.hall + ' / ' + b.hallHP
     }
     if (h.type === 'worker') {
@@ -473,6 +474,53 @@ export function commandDesk(
     }
     order({ type: 'place', kind, target }, append)
     harbourSound('tor')
+    // Holding Shift lays a row of foundations. The crew builds them in order.
+    if (append) {
+      plan.value = kind
+      panel.value = 'plans'
+      chain = true
+    }
+  }
+  let chain = false
+  function releaseShift() {
+    if (!chain) return
+    chain = false
+    if (plan.value) {
+      plan.value = undefined
+      panel.value = ids.value.length ? 'crew' : 'none'
+    }
+  }
+  function upgrade() {
+    if (panel.value === 'hall') return change({ action: 'hall', north: northern.value })
+    if (panel.value !== 'site') return
+    const site = state.sites.find((v) => v.id === siteId.value)
+    if (!site || !complete(site)) return
+    const level = site.level ?? 1
+    const group = state.sites.filter(
+      (v) => (siteGroup.value.length ? siteGroup.value : [site.id]).includes(v.id) && complete(v),
+    )
+    const same = group.filter((v) => (v.level ?? 1) === level)
+    const reason = refusal(state, { action: 'upgrade', site: site.id })
+    if (reason) return say(text.error[reason])
+    const cost = upgrades[level - 1]!
+    const n = Math.min(
+      same.length,
+      ...(['grain', 'timber', 'ore'] as const)
+        .filter((k) => cost[k])
+        .map((k) => Math.floor(state.stock[k] / cost[k])),
+    )
+    for (const v of same.slice(0, Math.max(1, n)))
+      orders.push({ type: 'court', decree: { action: 'upgrade', site: v.id } })
+    chime(1)
+    say(ui[site.kind] + ' · ' + text.upgrade + ' ' + en.numbers[level])
+  }
+  function scout() {
+    const error = scoutError(state)
+    if (error === 'busy') return say(war.error.riding)
+    if (error === 'limit') return say(ui.error.full)
+    if (error) return say(deficit(error, ranks.scout.cost[error] - state.stock[error]))
+    orders.push({ type: 'scout' })
+    say('')
   }
   function train() {
     const error = recruitError(state)
@@ -575,6 +623,13 @@ export function commandDesk(
       }
     }
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
+    if (ids.value.length) {
+      const live = ids.value.filter((id) => !state.workers[id]?.aboard)
+      if (live.length !== ids.value.length) {
+        ids.value = live
+        if (!live.length && panel.value === 'crew') panel.value = 'none'
+      }
+    }
     if (soldiers.value.length) {
       const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
       if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
@@ -771,6 +826,9 @@ export function commandDesk(
     gather,
     choose,
     place,
+    releaseShift,
+    scout,
+    upgrade,
     train,
     cancel,
     resume,

@@ -2,6 +2,7 @@ import { script } from './yrsa'
 import { ranks, type Troop } from '../data/battle'
 import { resources } from '../data/settlement'
 import { ui } from './strategy'
+import { captions } from './realm'
 
 export const warText = {
   name: 'Hilda Grudge',
@@ -24,6 +25,7 @@ export const warText = {
   archer: 'Archer',
   catapult: 'Rune catapult',
   berserker: 'Berserker',
+  scout: 'Scout rider',
   troops: 'troops',
   army: 'Army',
   defenders: 'defenders',
@@ -63,6 +65,7 @@ export const warText = {
     berserker: 'Elite front line · Fast and hardy',
     guard: 'Front line · High health, close combat',
     seer: 'Back line · Casts runes from a distance',
+    scout: 'Fast rider with long sight and little armour · one at a time',
   },
   error: {
     aether: 'Claim a Ley Stone and raise a shrine for Aether.',
@@ -70,6 +73,7 @@ export const warText = {
     busy: 'Training queue full',
     limit: 'Army at capacity',
     incomplete: 'Finish the Barracks first',
+    riding: 'Your scout is already in the saddle.',
   },
   event: {
     raid: 'Hilda is sending raiders. Defend the Great Hall!',
@@ -81,13 +85,23 @@ export const warText = {
     queenFalls: 'Your queen has returned home to recover.',
     queenBack: 'Hilda Grudge  ·  “' + script['BACK-02'] + '”',
     routed: 'The army has fallen. Train reinforcements at the Barracks.',
+    villager: 'A villager has fallen. Send troops to guard the workers.',
+    hand: 'An enemy villager has fallen.',
+    scout: 'Your scout rider is saddled and ready.',
   },
   tip: 'Raze all buildings and hold the hall for 5s',
 }
-export function price(kind: Troop) {
+export function price(kind: Troop | 'scout') {
   const c = ranks[kind].cost
   return resources
     .filter((k) => c[k] > 0)
     .map((k) => c[k] + ' ' + ui[k])
     .join(' + ')
+}
+// Specialists share a combat rank with ordinary troops. Name them by role,
+// so a Cavalry rider is never announced as a Berserker.
+export function troopName(u: { kind: Troop | 'scout' | 'queen'; role?: number; myth?: boolean }) {
+  if (u.myth) return captions.valk
+  if (u.role) return captions.recruits[u.role - 1] ?? warText[u.kind]
+  return warText[u.kind]
 }

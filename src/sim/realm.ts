@@ -59,6 +59,8 @@ export function realm(setup: Setup) {
         path: [] as Point[],
         load: 0,
         wait: 0,
+        hp: undefined as number | undefined,
+        down: undefined as number | undefined,
       })),
       next: (c.launch[setup.temper - 1] ?? 180) * cfg.tick,
       hold: 0,
@@ -148,6 +150,28 @@ function voyage(v: Point, p: Point) {
   for (let i = b; i !== a; i = prev[i]!) path.push(centre(i))
   return path.reverse()
 }
+// The sections a wall, road or bridge would occupy between two clicks.
+// The renderer previews the same list, so the ghost always matches the result.
+export function workLine(s: State, kind: Structure, p: Point, q: Point) {
+  const r = s.realm
+  const n =
+    kind === 'temple' || kind === 'gate' ? 0 : Math.min(40, Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 2))
+  const spots: (Point & { ok: boolean })[] = []
+  for (let j = 0; j <= n; j++) {
+    const t = j / (n || 1),
+      a = centre(cell({ x: p.x + t * (q.x - p.x), z: p.z + t * (q.z - p.z) }))
+    if (spots.some((b) => b.x === a.x && b.z === a.z)) continue
+    const ok =
+      !!s.chart[cell(a)] &&
+      a.x >= 12 &&
+      (a.z <= 2 || kind === 'bridge') &&
+      !r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall')) &&
+      ![...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5) &&
+      (kind === 'bridge' ? atlas[cell(a)] === 'sea' : ['grass', 'road', 'village'].includes(atlas[cell(a)]!))
+    spots.push({ ...a, ok })
+  }
+  return spots
+}
 export function direct(s: State, d: Directive) {
   const r = s.realm,
     w = s.war,
@@ -187,30 +211,12 @@ export function direct(s: State, d: Directive) {
   }
   if (action === 'patron' && r.patrons.length < s.court.era && !r.patrons.includes(i)) r.patrons.push(i)
   if (action === 'build' && p && kind && d.crew?.some((id) => s.workers[id] && !s.workers[id]?.aboard)) {
-    const q = d.q ?? p,
-      n =
-        kind === 'temple' || kind === 'gate'
-          ? 0
-          : Math.min(40, Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 2))
-    for (let j = 0; j <= n; j++) {
-      const t = j / (n || 1),
-        a = centre(cell({ x: p.x + t * (q.x - p.x), z: p.z + t * (q.z - p.z) })),
-        cost = c.building[kind]
-      if (
-        !s.chart[cell(a)] ||
-        r.stone < cost ||
-        a.x < 12 ||
-        (a.z > 2 && kind !== 'bridge') ||
-        r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall')) ||
-        [...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5)
-      )
-        continue
-      if (
-        kind === 'bridge' ? atlas[cell(a)] !== 'sea' : !['grass', 'road', 'village'].includes(atlas[cell(a)]!)
-      )
-        continue
-      if (kind === 'gate') r.works = r.works.filter((v) => sq(v, a) >= 1)
-      r.works.push({ ...a, kind, hp: dyna.fortHP + r.path.fort * dyna.upgradeHP })
+    const cost = c.building[kind]
+    const bonus = kind === 'wall' || kind === 'gate' ? r.path.fort * dyna.upgradeHP : 0
+    for (const spot of workLine(s, kind, p, d.q ?? p)) {
+      if (!spot.ok || r.stone < cost) continue
+      if (kind === 'gate') r.works = r.works.filter((v) => sq(v, spot) >= 1)
+      r.works.push({ x: spot.x, z: spot.z, kind, hp: c.workHP[kind] + bonus })
       r.stone -= cost
     }
   }
@@ -364,6 +370,10 @@ export function councilTick(s: State) {
   for (const t of r.towns) {
     if (!t.hp) continue
     for (const h of t.hands) {
+      if (h.down) {
+        if (h.down > s.tick) continue
+        h.down = undefined
+      }
       if (h.path.length) {
         walk(h.position, h.path, f.speed / cfg.tick)
         continue

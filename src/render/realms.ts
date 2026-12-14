@@ -6,7 +6,8 @@ import { longship } from './ships'
 import { skiff } from './industry'
 import { building } from './buildings'
 import type { State } from '../sim/harbour'
-import type { Structure } from '../sim/realm'
+import { workLine, type Structure } from '../sim/realm'
+import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
 function segment(k: Structure) {
@@ -63,8 +64,42 @@ export function realms(root: T.Group) {
     model.position.set(x, y, z)
     return model
   }
-  return (s: State, time: number) => {
+  // Translucent sections preview a wall or road before the second click.
+  const ghosts: T.Mesh[] = []
+  const valid = new T.MeshBasicMaterial({
+    color: 0x8dffd8,
+    transparent: true,
+    opacity: 0.5,
+    depthWrite: false,
+  })
+  const invalid = new T.MeshBasicMaterial({
+    color: 0xff5a4a,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  })
+  return (s: State, time: number, preview?: { kind: Structure; from: Point; to: Point }) => {
     pool.forEach((v) => (v.visible = false))
+    const spots = preview ? workLine(s, preview.kind, preview.from, preview.to) : []
+    const vertical =
+      preview && Math.abs(preview.to.z - preview.from.z) > Math.abs(preview.to.x - preview.from.x)
+    for (const [i, p] of spots.entries()) {
+      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind))
+      let ghost = ghosts[i]
+      if (!ghost || ghost.userData.kind !== preview!.kind) {
+        if (ghost) root.remove(ghost)
+        ghost = new T.Mesh(pieces.get(preview!.kind)!.geometry, valid)
+        ghost.userData.kind = preview!.kind
+        ghost.renderOrder = 5
+        ghosts[i] = ghost
+        root.add(ghost)
+      }
+      ghost.material = p.ok ? valid : invalid
+      ghost.visible = true
+      ghost.position.set(p.x, 0.78, p.z)
+      ghost.rotation.y = vertical ? Math.PI / 2 : 0
+    }
+    for (let i = spots.length; i < ghosts.length; i++) ghosts[i]!.visible = false
     const c = s.war.crown
     crown.visible = !!c
     if (c) {

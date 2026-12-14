@@ -499,7 +499,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
   await expect(btn('Patrol')).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')
   await page.keyboard.press('p')
-  await page.locator('.setup summary').click()
+  await page.getByText('New skirmish', { exact: true }).click()
   await page.locator('.setup input').fill('981')
   await page.locator('.setup select').first().selectOption('2')
   await btn('Start new match').click()

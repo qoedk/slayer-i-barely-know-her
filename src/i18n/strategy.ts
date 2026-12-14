@@ -8,6 +8,7 @@ export const ui = {
   timber: 'Timber',
   ore: 'Ore',
   population: 'Population',
+  onJob: 'villagers on this resource',
   stores: 'Village stores',
   idle: 'Idle',
   all: 'Select all',
