@@ -183,7 +183,7 @@ export function realms(root: T.Group) {
     }
     for (const update of batches) update()
     for (const u of s.war.army)
-      if (u.myth && u.kind !== 'colossus') {
+      if (u.myth && u.kind === 'berserker') {
         const wings = show(
           'wings' + u.id,
           () => {

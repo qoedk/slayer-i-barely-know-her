@@ -66,7 +66,7 @@ export function Paths({ d }: { d: Desk }) {
       {tree(false)}
       <h3>{t.school}</h3>
       <small>
-        {t.tip} {f ? t.horizon : ''}
+        {t.tip} {f === 1 ? t.horizon : (t.rules[f] ?? '')}
       </small>
       {s.forts.map((v, i) => (
         <button

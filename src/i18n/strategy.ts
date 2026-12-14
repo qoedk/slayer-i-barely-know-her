@@ -32,6 +32,8 @@ export const ui = {
   forge: 'Armour forge',
   sanctum: 'Mage hall',
   workshop: 'Siege workshop',
+  dojo: 'Dojo',
+  chinampa: 'Floating garden',
   armour: 'Armour',
   armourHint: 'Permanent protection for the queen and army · 10% per tier',
   catalogue: 'Building upgrades',
@@ -64,7 +66,8 @@ export const ui = {
   placing: 'Click to place  ·  Esc to cancel',
   select: 'Select',
   error: {
-    culture: 'House of the Horizon only',
+    culture: 'Another court builds these.',
+    shore: 'A floating garden belongs at the water’s edge.',
     capstone: 'One Obelisk per age',
     spacing: 'Leave 14 units between Obelisks',
     unexplored: saga.unexplored,
@@ -98,6 +101,8 @@ export const ui = {
     farm: 'Double grain per trip',
     store: 'Deliver supplies here',
     hall: 'Drop-off, villagers and arrows',
+    dojo: 'Train Samurai',
+    chinampa: 'Double grain per trip, and a fifth more',
   },
   comments: {
     outpost: 'Ready for local recruits.',
@@ -116,6 +121,8 @@ export const ui = {
     farm: 'The grain is thriving. So, frankly, am I.',
     store: 'Shorter walks, darling. These shoes are ceremonial.',
     hall: 'A second hall. One for the week, one for the weekend.',
+    dojo: 'The mats are down. Shoes off, standards up.',
+    chinampa: 'A garden that floats. Unlike some reputations.',
   },
   recruits: [
     'Sigrid',

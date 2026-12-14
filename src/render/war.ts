@@ -10,19 +10,31 @@ import { roundel } from './barracks'
 import { crowd } from './folk/batching'
 import { makeVillager } from './villagers'
 import { burst, fallFx } from './effects'
+import { kit, robes, underKit } from './courts'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
-function uniform(kind: Unit, rival: boolean) {
+// Cloth for the later courts: terracotta riders, lacquer red Samurai, jade hunters.
+const courtCloth: Record<string, number> = {
+  rider: 0xb8563a,
+  lancer: 0x8f2a2a,
+  samurai: 0x8f2a2a,
+  jaguar: 0x1f7d6a,
+  ocelot: 0x1f7d6a,
+}
+function uniform(wearer: Unit, rival: boolean) {
+  const kind = (underKit[wearer] ?? wearer) as Unit
   const cloth = rival
     ? b.colours.rival
-    : kind === 'archer' || kind === 'chariot'
-      ? 0x26724d
-      : kind === 'scout'
-        ? 0x6b7b3a
-        : kind === 'berserker'
-          ? 0x9b4431
-          : b.colours.home
+    : courtCloth[wearer]
+      ? courtCloth[wearer]
+      : kind === 'archer' || kind === 'chariot'
+        ? 0x26724d
+        : kind === 'scout'
+          ? 0x6b7b3a
+          : kind === 'berserker'
+            ? 0x9b4431
+            : b.colours.home
   const trim = rival ? 0xe96259 : 0x5de0cd
   const g = new Batch()
   // Scalloped wool mantle, edged in the colour of the queen.
@@ -202,8 +214,14 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     rig.root.clear()
     rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
   }
-  rig.root.add(gear)
-  rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
+  const extra = kit(kind)
+  if (extra?.replaces) rig.root.clear()
+  else rig.root.add(gear)
+  if (extra) {
+    rig.root.add(extra.mesh)
+    if (extra.glow) rig.root.add(extra.glow)
+  }
+  rig.root.scale.setScalar(extra?.scale ?? (kind === 'berserker' ? 1.34 : 1.16))
   const ring = new T.Mesh(
     new T.RingGeometry(0.54, 0.603, 32),
     new T.MeshBasicMaterial({ color: 0xffe279, side: T.DoubleSide }),
@@ -234,21 +252,23 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   }
   if (kind === 'colossus') rig.root.scale.setScalar(2.1)
   if (kind === 'warden') rig.root.add(glow(0, 1.21, 0, 0.85, 0xb7dcff))
-  if (['mage', 'solar', 'witch', 'wizard', 'warlock'].includes(kind)) {
+  if (['mage', 'solar', 'witch', 'wizard', 'warlock', 'sibyl', 'onmyoji', 'mirror'].includes(kind)) {
     const robe = new Batch()
     robe.rod(
       [0, 0.09, 0],
       [0, 0.91, 0],
       0.39,
-      kind === 'solar'
-        ? 0xffc442
-        : kind === 'witch'
-          ? 0x218761
-          : kind === 'warlock'
-            ? 0x911942
-            : kind === 'wizard'
-              ? 0x3171ab
-              : 0x443175,
+      robes[kind] !== undefined
+        ? robes[kind]
+        : kind === 'solar'
+          ? 0xffc442
+          : kind === 'witch'
+            ? 0x218761
+            : kind === 'warlock'
+              ? 0x911942
+              : kind === 'wizard'
+                ? 0x3171ab
+                : 0x443175,
       0.2,
       12,
     )
@@ -291,7 +311,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
     magic.visible = (rival ? s.court.active.frost : s.court.active.rally) > s.tick
     ring.visible = selected
-    const mounted = u.role === 2 || u.kind === 'scout'
+    const mounted = u.role === 2 || u.kind === 'scout' || u.kind === 'rider' || u.kind === 'lancer'
     if (mounted && !ride) {
       ride = mount(u.kind === 'scout' ? 0xb9ab95 : undefined)
       body.add(ride.horse)

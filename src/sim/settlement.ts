@@ -1,5 +1,5 @@
 import { faction, has, mana, radiant } from './dynasty'
-import { dynasty as d } from '../data/dynasty'
+import { courtPlans, courts, dynasty as d } from '../data/dynasty'
 import { deposits, closest, harvest } from './resources'
 import { campaign } from '../data/expansion'
 import { atlas, cell, centre, sq, passable } from './terrain'
@@ -60,6 +60,8 @@ export type Site = Point & {
   repairPaid?: boolean
   level?: number
   fleet?: { trips: number[]; build: number; trade: boolean }
+  // Strike Camp: the building is a wagon. Phase 0 packs, 1 rolls, 2 pitches.
+  camp?: { phase: number; wait: number; to: Point; path: Point[] }
 }
 export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
@@ -75,8 +77,10 @@ export type Command =
   | { type: 'train'; north?: boolean; site?: number }
   | { type: 'cancel'; site: number }
   | { type: 'demolish'; site: number }
+  | { type: 'camp'; site: number; target: Point }
+// A packed building houses, trains and stores nothing until it is pitched again.
 export function complete(site: Site) {
-  return site.progress >= plans[site.kind].seconds * cfg.tick
+  return site.progress >= plans[site.kind].seconds * cfg.tick && !site.camp
 }
 function worker(id: number, position: Point, resident?: Resident): Worker {
   return {
@@ -122,7 +126,7 @@ export function weight(k: Troop | 'scout' | 'queen') {
     ? 3
     : k === 'chariot' || k === 'warden'
       ? 2
-      : k === 'berserker' || k === 'mage'
+      : ['berserker', 'mage', 'rider', 'sibyl', 'samurai', 'lancer', 'jaguar'].includes(k)
         ? 2
         : 1
 }
@@ -146,14 +150,15 @@ export function beds(s: Settlement) {
           n +
           (!complete(a)
             ? 0
-            : a.kind === 'outpost' ? d.secondaryBeds * (a.level ?? 1)
-            : a.kind === 'house'
-              ? rules.beds * (1 + s.court.era) + (a.level ?? 1) - 1
-              : a.kind === 'barracks'
-                ? battle.capacity
-                : a.kind === 'hall'
-                  ? extras.hallBeds
-                  : 0),
+            : a.kind === 'outpost'
+              ? d.secondaryBeds * (a.level ?? 1)
+              : a.kind === 'house'
+                ? rules.beds * (1 + s.court.era) + (a.level ?? 1) - 1
+                : a.kind === 'barracks'
+                  ? battle.capacity
+                  : a.kind === 'hall'
+                    ? extras.hallBeds
+                    : 0),
         0,
       ),
   )
@@ -183,9 +188,9 @@ export function snapPlot(p: Point, kind: Plan) {
 }
 export function placement(s: World, p: Point, kind?: Plan) {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return 'outside'
+  if (kind && courtPlans.includes(kind) && faction(s).builds !== kind) return 'culture'
   if (kind && (requires[kind] ?? 0) > s.court.era) return 'age'
   if (kind === 'obelisk') {
-    if (!faction(s).monuments) return 'culture'
     const monuments = s.sites.filter((v) => v.kind === 'obelisk')
     if (monuments.length > s.court.era) return 'capstone'
     if (monuments.some((v) => sq(v, p) < d.spacing ** 2)) return 'spacing'
@@ -197,12 +202,25 @@ export function placement(s: World, p: Point, kind?: Plan) {
       if (p.z !== 1.5 || p.x < 13 || p.x > 25) return 'berth'
     } else if (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size }))
       return 'outside'
+    // At home the water's edge is the southern row of the meadow, along the quay.
+    if (kind === 'chinampa' && p.z + size < meadow.south) return 'shore'
   } else {
     const i = cell(p)
     if (sq(centre(i), p) || (!fixed && (!passable(i) || sq(nearest(p), p)))) return 'outside'
     if (!s.chart[i]) return 'unexplored'
     if (kind === 'harbour' && ![2, 4, 6].some((d) => atlas[cell({ x: p.x, z: p.z + d })] === 'sea'))
       return 'berth'
+    const wet =
+      kind === 'chinampa' &&
+      [
+        [-1, 0],
+        [1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([x, z]) =>
+        [2, courts.shore].some((n) => atlas[cell({ x: p.x + x! * n, z: p.z + z! * n })] === 'sea'),
+      )
+    if (kind === 'chinampa' && !wet) return 'shore'
     if (
       !fixed &&
       kind !== 'harbour' &&
@@ -211,7 +229,11 @@ export function placement(s: World, p: Point, kind?: Plan) {
         [2, 0],
         [0, 2],
         [0, -2],
-      ].some(([x, z]) => ['sea', 'forest', 'ridge'].includes(atlas[cell({ x: p.x + x!, z: p.z + z! })]!))
+      ].some(([x, z]) =>
+        (kind === 'chinampa' ? ['forest', 'ridge'] : ['sea', 'forest', 'ridge']).includes(
+          atlas[cell({ x: p.x + x!, z: p.z + z! })]!,
+        ),
+      )
     )
       return 'outside'
     if ([...posts, ...caches, battle.keep, region.gate].some((q) => sq(q, p) < 16)) return 'blocked'
@@ -273,7 +295,7 @@ function deliver(s: Settlement, w: Worker) {
       (v.kind === 'store' ||
         v.kind === 'outpost' ||
         v.kind === 'hall' ||
-        (v.kind !== 'farm' && industry[v.kind] === w.cargo?.kind)) &&
+        (industry[v.kind] !== 'grain' && industry[v.kind] === w.cargo?.kind)) &&
       complete(v),
   )
   const nearest = stores.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
@@ -352,7 +374,10 @@ export function salvage(site: Site) {
   return stock
 }
 export function durability(v: Site) {
-  return (v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints) + ((v.level ?? 1) - 1) * campaign.levelHP
+  return (
+    ((v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints) + ((v.level ?? 1) - 1) * campaign.levelHP) *
+    (v.camp ? courts.wagonHP : 1)
+  )
 }
 function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>) {
   if (cmd.node !== undefined) return s.nodes[cmd.node]
@@ -362,7 +387,7 @@ function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>)
         industry[v.kind] === cmd.resource && complete(v) && (cmd.farm === undefined || cmd.farm === v.id),
     )
     .sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
-  if (site?.kind === 'farm' && (cmd.farm || dist(site, w.position) < 400)) return site
+  if (site && industry[site.kind] === 'grain' && (cmd.farm || dist(site, w.position) < 400)) return site
   return closest(s, cmd.farm && site ? site : w.position, cmd.resource)
 }
 export function demolish(s: World, id: number, destroyed = false) {
@@ -394,6 +419,78 @@ export function demolish(s: World, id: number, destroyed = false) {
       deliver(s, w)
   }
 }
+// Strike Camp. The Amazons fold a finished building into a wagon, roll it to a new plot
+// and pitch it again. The wagon keeps its id, so queues, levels and flags travel with it.
+export function campError(s: World, id: number, target: Point) {
+  const site = s.sites.find((v) => v.id === id)
+  if (!faction(s).camps || !site || !courts.movable.includes(site.kind)) return 'culture'
+  if (site.camp ? site.camp.phase !== 1 : !complete(site)) return 'busy'
+  const others = s.sites
+  s.sites = others.filter((v) => v !== site)
+  const to = snapPlot(target, site.kind)
+  const rest = s.sites
+  // The wagon keeps to the roads: no plot it cannot roll to.
+  const error =
+    placement(s, to, site.kind) ??
+    (dist(site, to) && !route(site, landing(to, rest).target, rest).length ? 'outside' : undefined)
+  s.sites = others
+  return error
+}
+function strike(s: World, id: number, target: Point) {
+  if (!Number.isFinite(target.x + target.z) || campError(s, id, target)) return
+  const site = s.sites.find((v) => v.id === id)!
+  const to = snapPlot(target, site.kind)
+  // A wagon already rolling simply turns for the new plot.
+  if (site.camp) {
+    site.camp.to = to
+    site.camp.path = []
+    return
+  }
+  delete s.rallies[id]
+  const camp = s.war.camp.find((c) => c.site === id)
+  if (camp) camp.time = 0
+  site.camp = { phase: 0, wait: courts.pack * cfg.tick, to, path: [] }
+  // Anyone working the old plot finds other work, as after a demolition.
+  for (const w of s.workers)
+    if ((w.job.type === 'build' || w.job.type === 'mend') && w.job.site === id) nextJob(s, w)
+}
+function wagons(s: World) {
+  for (const site of s.sites) {
+    const c = site.camp
+    if (!c) continue
+    if (c.phase !== 1) {
+      if (--c.wait > 0) continue
+      if (c.phase === 2) {
+        site.camp = undefined
+        continue
+      }
+      c.phase = 1
+    }
+    const all = s.sites,
+      rest = all.filter((v) => v !== site)
+    if (!c.path.length && dist(site, c.to)) {
+      // A new foundation may have closed the road. Look again once a second, not every tick.
+      if (c.wait-- > 0) continue
+      c.wait = cfg.tick
+      c.path = route(site, landing(c.to, rest).target, rest)
+      if (!c.path.length) continue
+      // The last step leaves the road for the plot itself.
+      c.path.push({ ...c.to })
+    }
+    walk(site, c.path, courts.wagonSpeed / cfg.tick)
+    if (c.path.length) continue
+    // Wait at the edge while something stands on the plot.
+    if (s.tick % cfg.tick) continue
+    s.sites = rest
+    const blocked = placement(s, c.to, site.kind)
+    s.sites = all
+    if (blocked) continue
+    site.x = c.to.x
+    site.z = c.to.z
+    c.phase = 2
+    c.wait = courts.pitch * cfg.tick
+  }
+}
 function command(s: World, cmd: Command) {
   if (cmd.type === 'rally') {
     if (cmd.target && Number.isFinite(cmd.target.x + cmd.target.z))
@@ -407,6 +504,7 @@ function command(s: World, cmd: Command) {
     return
   }
   if (cmd.type === 'demolish') return demolish(s, cmd.site)
+  if (cmd.type === 'camp') return strike(s, cmd.site, cmd.target)
   if (cmd.type === 'train') {
     if (recruitError(s) || (cmd.north && !s.captured)) return
     if (
@@ -421,7 +519,8 @@ function command(s: World, cmd: Command) {
   }
   if (cmd.type === 'cancel') {
     const site = s.sites.find((v) => v.id === cmd.site)
-    if (!site || complete(site)) return
+    // A wagon is a finished building on the road, not a foundation to refund.
+    if (!site || complete(site) || site.camp) return
     spend(s, site.kind, 1)
     s.sites = s.sites.filter((v) => v !== site)
     finishSite(s, site)
@@ -456,7 +555,7 @@ function command(s: World, cmd: Command) {
     if (!v?.loss || !complete(v)) return
     job = { type: 'mend', site: v.id }
   } else if (cmd.type === 'build') {
-    if (!s.sites.some((v) => v.id === cmd.site && !complete(v))) return
+    if (!s.sites.some((v) => v.id === cmd.site && !complete(v) && !v.camp)) return
     job = { type: 'build', site: cmd.site }
   }
   const cols = Math.min(crew.length, rules.squadWidth)
@@ -591,11 +690,13 @@ function updateWorker(s: World, w: Worker) {
           dist(v, job.target) <= (kind === 'grain' ? 0 : campaign.radius ** 2),
       )
       .sort((a, b) => (b.level ?? 1) - (a.level ?? 1))[0]
-    const yieldRate = site ? rules.harvest + (site.level ?? 1) - 1 : 1
+    const yieldRate =
+      (site ? rules.harvest + (site.level ?? 1) - 1 : 1) *
+      (site?.kind === 'chinampa' ? courts.gardenYield : 1)
     w.cargo = {
       kind,
       amount:
-        rules.load[kind] * yieldRate +
+        Math.round(rules.load[kind] * yieldRate) +
         (bonus ? rules.extraGrain : 0) +
         (s.court.studied.includes('worker') ? extras.workerBonus : 0),
     }
@@ -609,7 +710,7 @@ function updateWorker(s: World, w: Worker) {
     return
   }
   const site = s.sites.find((v) => v.id === job.site)
-  if (site && !complete(site)) {
+  if (site && !complete(site) && !site.camp) {
     if (s.tick % d.construction === 0 && radiant(s, site)) site.progress++
     site.progress += s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 2 : 1
     if (!complete(site)) return
@@ -647,6 +748,7 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
       node.recover = 0
     }
   for (const cmd of commands) command(s, cmd)
+  wagons(s)
   const { bread, timber, fish } = s.village
   const away = s.workers.flatMap((w) => (w.resident && w.job.type !== 'home' ? [w.resident] : []))
   work(s.village, s.tick, assist, away)
@@ -672,7 +774,9 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
     const birth = s.births.shift()
     const hall = typeof birth === 'number' ? s.sites.find((v) => v.id === birth && complete(v)) : undefined
     const north = birth === true
-    const door = hall ? landing({ x: hall.x, z: hall.z + (hall.kind === 'outpost' ? size : rules.hallDoor) }, s.sites).target : undefined
+    const door = hall
+      ? landing({ x: hall.x, z: hall.z + (hall.kind === 'outpost' ? size : rules.hallDoor) }, s.sites).target
+      : undefined
     const w = worker(id, door ?? (north ? battle.throne : meadow.drop), s.workers[id]?.resident)
     s.workers[id] = w
     const rally = s.rallies[hall ? hall.id : north ? -1 : 0]

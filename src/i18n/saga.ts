@@ -93,5 +93,7 @@ export const saga = {
     sanctum: 'Hex Appeal',
     workshop: 'Big Swinging Bricks',
     tower: 'The Shade Tower',
+    dojo: 'Kata Strophe',
+    chinampa: 'Raised Beds',
   },
 }

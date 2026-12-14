@@ -2,6 +2,7 @@ import { campaign } from '../data/expansion'
 import { campaignRules as c } from '../data/saga'
 import { east, north, rules, prizes } from '../data/expansion'
 import { battle } from '../data/battle'
+import { courts } from '../data/dynasty'
 import type { War } from './battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import { caches, posts, region as r } from '../data/realm'
@@ -79,7 +80,13 @@ export function scout(s: World) {
       reveal(
         s.chart,
         u.position,
-        u.kind === 'scout' ? battle.scoutSight : u.role === 3 ? battle.sight * 2 : battle.sight,
+        u.kind === 'scout'
+          ? battle.scoutSight
+          : u.kind === 'sibyl'
+            ? courts.sibylSight
+            : u.role === 3
+              ? battle.sight * 2
+              : battle.sight,
         s.memory,
       )
     for (const town of s.realm.towns)

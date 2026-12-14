@@ -608,6 +608,8 @@ test('the three production buildings train distinct units, with faster upgrades,
     advance(s, rite.seconds)
   }
   expect(s.court.era).toBe(3)
+  // The later courts added ten studies. Top the granary up so every one can be paid for.
+  s.stock.grain += 300
   for (const study of studies) {
     const ore = s.stock.ore
     act(s, { action: 'research', study })
@@ -1277,3 +1279,185 @@ test('a hard Hilda grows her economy and army, attacks in gathered waves and fou
   expect(biggest).toBeGreaterThanOrEqual(warlord.waveBase[3]!)
   expect(s.realm.towns.some((t) => t.outpost)).toBe(true)
 }, 60000)
+
+// The three later courts: Amazons, Samurai and the Jaguar Court.
+import { courts } from '../src/data/dynasty'
+import { allowed, enrol } from '../src/sim/dynasty'
+import { strength } from '../src/sim/battle'
+import { campError, type Site } from '../src/sim/settlement'
+import { forested, underCanopy } from '../src/sim/terrain'
+function raise(s: State, kind: Site['kind'], p: { x: number; z: number }) {
+  const site: Site = { ...p, kind, progress: plans[kind].seconds * settings.tick, id: s.nextSite++ }
+  s.sites.push(site)
+  return site
+}
+test('each court trains its own troops, gives up one caster and keeps its own building', () => {
+  const rosters = [
+    { faction: 2, own: ['rider', 'sibyl'], lost: 'mage' },
+    { faction: 3, own: ['samurai', 'lancer', 'onmyoji'], lost: 'warlock' },
+    { faction: 4, own: ['jaguar', 'mirror'], lost: 'witch' },
+  ] as const
+  for (const { faction, own, lost } of rosters) {
+    const s = start({ ...standard, faction })
+    for (const kind of own) expect(allowed(s, kind)).toBe(true)
+    expect(allowed(s, lost)).toBe(false)
+    expect(allowed(s, 'solar')).toBe(false)
+    expect(allowed(s, 'guard')).toBe(true)
+    expect(placement(s, plot, 'obelisk')).toBe('culture')
+    expect(placement(s, plot, 'dojo')).toBe(faction === 3 ? 'age' : 'culture')
+  }
+  const vikings = start()
+  for (const kind of ['rider', 'samurai', 'jaguar', 'sibyl', 'onmyoji', 'mirror'] as const)
+    expect(allowed(vikings, kind)).toBe(false)
+  expect(allowed(vikings, 'mage')).toBe(true)
+  // An unknown court in an old or edited save falls back to the first.
+  const odd = start({ ...standard, faction: 9 as 0 })
+  expect(allowed(odd, 'wizard')).toBe(true)
+})
+test('the Amazons strike camp: a house packs, rolls to a new plot and pitches with its id and level', () => {
+  const s = start({ ...standard, faction: 2 })
+  const house = raise(s, 'house', plot)
+  house.level = 2
+  const before = beds(s)
+  const target = { x: plot.x + 5, z: plot.z - 4 }
+  expect(campError(s, house.id, target)).toBeUndefined()
+  expect(campError(s, house.id, { x: 500, z: 500 })).toBeTruthy()
+  step(s, [{ type: 'camp', site: house.id, target }])
+  expect(house.camp?.phase).toBe(0)
+  expect(complete(house)).toBe(false)
+  expect(beds(s)).toBeLessThan(before)
+  // A wagon is not a foundation: it cannot be cancelled for a refund.
+  const timber = s.stock.timber
+  step(s, [{ type: 'cancel', site: house.id }])
+  expect(s.sites).toContain(house)
+  expect(s.stock.timber).toBe(timber)
+  advance(s, courts.pack + 1)
+  expect(house.camp?.phase).toBe(1)
+  advance(s, 30)
+  expect(house.camp).toBeUndefined()
+  expect({ x: house.x, z: house.z }).toEqual(snapPlot(target, 'house'))
+  expect(complete(house)).toBe(true)
+  expect(house.level).toBe(2)
+  expect(beds(s)).toBe(before)
+  // Halls, farms and towers stay where they are, and other courts cannot do this at all.
+  const farm = raise(s, 'farm', { x: plot.x - 5, z: plot.z - 4 })
+  expect(campError(s, farm.id, { x: plot.x, z: plot.z })).toBe('culture')
+  const vikings = start()
+  const home = raise(vikings, 'house', plot)
+  step(vikings, [{ type: 'camp', site: home.id, target }])
+  expect(home.camp).toBeUndefined()
+})
+test('Samurai stances trade speed, power and safety, and lock for six seconds', () => {
+  const s = start({ ...standard, faction: 3 })
+  const u = fighter('samurai', s.war.next++, { x: 20, z: -6 })
+  const archer = fighter('archer', s.war.next++, { x: 21, z: -6 })
+  const guard = fighter('guard', s.war.next++, { x: 22, z: -6 })
+  s.war.army.push(u, archer)
+  const base = strength(s, u, true, guard)
+  const shot = strength(s, archer, false, u)
+  const cut = strength(s, guard, false, u)
+  step(s, [{ type: 'stance', ids: [u.id, archer.id], stance: 2 }])
+  expect(u.stance).toBe(2)
+  // Only Dojo-trained troops take a stance.
+  expect(archer.stance).toBeUndefined()
+  expect(strength(s, u, true, guard)).toBe(Math.round(base * courts.storm.dealt))
+  expect(strength(s, guard, false, u)).toBe(Math.round(cut * courts.storm.taken))
+  step(s, [{ type: 'stance', ids: [u.id], stance: 1 }])
+  expect(u.stance).toBe(2)
+  advance(s, courts.stanceLock)
+  step(s, [{ type: 'stance', ids: [u.id], stance: 1 }])
+  expect(u.stance).toBe(1)
+  expect(strength(s, u, true, guard)).toBe(base)
+  expect(strength(s, archer, false, u)).toBe(Math.round(shot * courts.still.ranged))
+  expect(strength(s, guard, false, u)).toBe(cut)
+  // An Onmyoji's ward covers allies in reach.
+  const ward = fighter('onmyoji', s.war.next++, { x: 20, z: -7 })
+  s.war.army.push(ward)
+  expect(strength(s, guard, false, u)).toBe(Math.round(cut * courts.ward))
+})
+test('the Jaguar Court walks the forest, where no other army can follow', () => {
+  generate(0)
+  const s = start({ ...standard, faction: 4 })
+  // A forest cell that the canopy paths reach from the gate.
+  let wood: { x: number; z: number } | undefined
+  underCanopy(true)
+  for (let i = 0; i < cells && !wood; i++) {
+    const p = centre(i)
+    if (atlas[i] === 'forest' && p.x > 40 && journey(region.gate, p).length > 1) wood = p
+  }
+  underCanopy(false)
+  expect(wood).toBeDefined()
+  expect(passable(cell(wood!))).toBe(false)
+  const cat = enrol(s, fighter('jaguar', s.war.next++, { ...region.gate }))
+  const ram = enrol(s, fighter('ram', s.war.next++, { ...region.gate }))
+  expect(cat.canopy).toBe(true)
+  expect(cat.pounce).toBe(true)
+  expect(ram.canopy).toBeUndefined()
+  const northerner = enrol(start(), fighter('guard', 1, { ...region.gate }))
+  expect(northerner.canopy).toBeUndefined()
+  s.war.army.push(cat, ram)
+  step(s, [{ type: 'march', ids: [cat.id], target: wood! }])
+  step(s, [{ type: 'march', ids: [ram.id], target: wood! }])
+  for (let i = 0; i < 400 * settings.tick && (cat.path.length || ram.path.length); i++) step(s)
+  expect(forested(cat.position)).toBe(true)
+  expect(sq(cat.position, wood!)).toBeLessThan(1)
+  expect(forested(ram.position)).toBe(false)
+  // Claws spent on a blow come back after a wait under the trees.
+  cat.pounce = false
+  cat.lurk = 0
+  advance(s, courts.lurk + 1)
+  expect(cat.pounce).toBe(true)
+  // The switch never leaks: ordinary routes still refuse the trees.
+  expect(journey(region.gate, wood!).at(-1)).not.toEqual(wood)
+})
+test('a floating garden needs the shore and grows a fifth more than a farm', () => {
+  const s = start({ ...standard, faction: 4 })
+  expect(placement(s, plot, 'chinampa')).toBe('shore')
+  const shore = { x: plot.x, z: meadow.south - meadow.clearance }
+  expect(placement(s, shore, 'chinampa')).toBeUndefined()
+  expect(placement(start(), shore, 'chinampa')).toBe('culture')
+  const loads = (kind: 'farm' | 'chinampa') => {
+    const t = start({ ...standard, faction: 4 })
+    const site = raise(t, kind, shore)
+    const grain = t.stock.grain
+    step(t, [{ type: 'gather', resource: 'grain', farm: site.id, ids: [4] }])
+    advance(t, 40)
+    return t.stock.grain - grain
+  }
+  const farm = loads('farm'),
+    garden = loads('chinampa')
+  expect(farm).toBeGreaterThan(0)
+  expect(garden).toBeGreaterThan(farm)
+})
+test('every court replays identically, with its own orders in the mix', () => {
+  for (const faction of [2, 3, 4] as const) {
+    const play = () => {
+      generate(0)
+      const s = start({ ...standard, faction, temper: 2 })
+      s.stock = { grain: 900, timber: 900, ore: 900 }
+      s.court.era = 2
+      const house = raise(s, 'house', plot)
+      raise(s, 'barracks', { x: plot.x + 5, z: plot.z })
+      const kinds = (
+        ['rider', 'samurai', 'jaguar', 'cockerel', 'armour', 'ocelot', 'sibyl', 'mirror'] as const
+      ).filter((k) => allowed(s, k))
+      for (const [i, kind] of kinds.entries())
+        s.war.army.push(enrol(s, fighter(kind, s.war.next++, { x: 20 + i, z: -9 })))
+      const ids = s.war.army.map((u) => u.id)
+      for (let i = 0; i < 90 * settings.tick; i++)
+        step(
+          s,
+          i === 20
+            ? [{ type: 'camp', site: house.id, target: { x: plot.x, z: plot.z - 5 } }]
+            : i % 140 === 60
+              ? [
+                  { type: 'stance', ids, stance: 1 + ((i / 140) & 1) },
+                  { type: 'march', ids, target: { x: 40 + (i % 9), z: -20 - (i % 7) } },
+                ]
+              : [],
+        )
+      return s
+    }
+    expect(play()).toEqual(play())
+  }
+})

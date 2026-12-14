@@ -288,10 +288,20 @@ function Hud() {
                       : away.value
                         ? coast.title
                         : game.desk.state.realm.setup.faction
-                          ? dynastyText.city
+                          ? dynastyText.cities[game.desk.state.realm.setup.faction]
                           : en.location}
                   </h1>
-                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                  {rivalView.value ? (
+                    <Sovereign />
+                  ) : (
+                    <small>
+                      {away.value
+                        ? coast.rivals
+                        : game.desk.state.realm.setup.faction
+                          ? dynastyText.names[game.desk.state.realm.setup.faction]!.split(' · ')[0]
+                          : en.type}
+                    </small>
+                  )}
                 </div>
               </>
             )}

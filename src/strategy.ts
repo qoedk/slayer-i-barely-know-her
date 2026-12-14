@@ -25,7 +25,8 @@ import { settings as cfg, type Point } from './data/harbour'
 import { meadow, plans, type Plan, type Resource } from './data/settlement'
 import { nameOf, task, ui, deficit } from './i18n/strategy'
 import type { State, Order } from './sim/harbour'
-import { snapPlot } from './sim/settlement'
+import { campError, snapPlot } from './sim/settlement'
+import { dynastyText as lore, punFor } from './i18n/dynasty'
 import { complete, placement, recruitError, shortage, type Task } from './sim/settlement'
 import type { stage } from './render/engine'
 import { chime, harbourSound } from './sound'
@@ -117,7 +118,7 @@ export function commandDesk(
   const pins = signal<Pin[]>([])
   const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
   const revision = signal(0)
-  const drawMeadow = homestead(view.world, !!state.realm.setup.faction)
+  const drawMeadow = homestead(view.world, state.realm.setup.faction ?? 0)
   const people = view.life.crew
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
@@ -205,7 +206,7 @@ export function commandDesk(
     if (h.type === 'site') {
       const site = state.sites.find((v) => v.id === h.id)!
       return (
-        (clean.value ? ui[site.kind] : saga.puns[site.kind]) +
+        (clean.value ? ui[site.kind] : punFor(state.realm.setup.faction ?? 0, site.kind)) +
         '  ·  ' +
         (complete(site) ? ui.benefit[site.kind] : ui.resume)
       )
@@ -213,6 +214,8 @@ export function commandDesk(
     return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
   }
   const setting = signal(false)
+  // Strike Camp borrows the rally-point click: the next ground click names the new plot.
+  const striking = signal(false)
   const producer = () =>
     panel.value === 'hall'
       ? northern.value
@@ -220,10 +223,34 @@ export function commandDesk(
         : 0
       : panel.value === 'site' &&
           (state.war.camp.some((c) => c.site === siteId.value) ||
-            state.sites.some((v) => v.id === siteId.value && (v.fleet || v.kind === 'hall' || v.kind === 'outpost')))
+            state.sites.some(
+              (v) => v.id === siteId.value && (v.fleet || v.kind === 'hall' || v.kind === 'outpost'),
+            ))
         ? siteId.value
         : undefined
+  function strike() {
+    striking.value = setting.value = !striking.value
+  }
+  function stance(n: number) {
+    orders.push({ type: 'stance', ids: [...soldiers.value], stance: n })
+  }
   function setPoint(target?: Point, node?: number) {
+    if (striking.value) {
+      striking.value = setting.value = false
+      if (!target) return true
+      const error = campError(state, siteId.value, target)
+      if (error)
+        say(
+          error in ui.error && error !== 'culture'
+            ? ui.error[error as keyof typeof ui.error]
+            : lore.camp.refused,
+        )
+      else {
+        orders.push({ type: 'camp', site: siteId.value, target })
+        say(lore.camp.sent)
+      }
+      return true
+    }
     const site = producer()
     if (site === undefined) return false
     if (target && state.sites.some((v) => v.id === site && v.fleet) && !water(target)) {
@@ -232,13 +259,13 @@ export function commandDesk(
     }
     for (const id of siteGroup.value.length ? siteGroup.value : [site])
       orders.push({ type: 'rally', target, node, site: id })
-    setting.value = false
+    setting.value = striking.value = false
     say(target ? saga.flag : saga.clearPoint)
     return true
   }
   function select(group: number[]) {
     siteGroup.value = []
-    setting.value = false
+    setting.value = striking.value = false
     soldiers.value = []
     fleet.value = []
     tracking.value = false
@@ -412,7 +439,7 @@ export function commandDesk(
   }
   function back() {
     if (setting.value) {
-      setting.value = false
+      setting.value = striking.value = false
       return true
     }
     if (plan.value) {
@@ -874,6 +901,9 @@ export function commandDesk(
   }
   return {
     setting,
+    striking,
+    strike,
+    stance,
     setPoint,
     producer,
     pan,

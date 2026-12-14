@@ -1,4 +1,5 @@
 import { crown } from './horizon'
+import { headdress } from './courts'
 import { Group } from 'three'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
@@ -113,8 +114,9 @@ export function makeQueen(
   age: Era,
   persona: 'Yrsa' | 'Hilda' = 'Yrsa',
   beard = persona === 'Yrsa',
-  horizon = false,
+  culture = 0,
 ) {
+  const horizon = culture > 0
   const root = new Group()
   const model = new Group()
   model.scale.setScalar(0.0245)
@@ -123,7 +125,8 @@ export function makeQueen(
   const upper = new Group()
   model.add(upper)
   const { head, emote } = visage(upper, age, beard)
-  if (horizon) crown(head, upper, age)
+  if (culture === 1) crown(head, upper, age)
+  else if (culture) headdress(culture, head, upper, age)
   else if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
   bodice(body, age)

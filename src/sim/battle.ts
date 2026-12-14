@@ -1,5 +1,5 @@
-import { has, magic, faction, mana, spellHit } from './dynasty'
-import { dynasty as dyn } from '../data/dynasty'
+import { allowed, enrol, has, hollow, magic, mana, ranged, spellHit, warded } from './dynasty'
+import { courts, dynasty as dyn } from '../data/dynasty'
 import { frontier, warship, settle } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign } from '../data/expansion'
@@ -24,7 +24,7 @@ import { resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
-import { sq, openLine, journey, passable, cell, seek } from './terrain'
+import { sq, openLine, journey, passable, forested, underCanopy, cell, seek } from './terrain'
 import { rivalTown, grow } from './rival'
 
 type Rank = Unit | 'queen'
@@ -67,6 +67,16 @@ export type Fighter = {
   board?: number
   // A raider's usual sentry post, while it musters elsewhere for a wave.
   post?: Point
+  // Samurai stances: 1 Stillness, 2 Storm, and the tick until which the choice is locked.
+  stance?: number
+  stanceLock?: number
+  // Jaguar Court: walks the forest, and how long it has lain in wait there.
+  canopy?: boolean
+  pounce?: boolean
+  lurk?: number
+  // Second Sight and Self-Reflection wear off at these ticks.
+  marked?: number
+  mirror?: number
 }
 export type MilitaryOrder =
   | { type: 'enlist'; site: number; kind: Troop }
@@ -77,6 +87,7 @@ export type MilitaryOrder =
   | { type: 'halt'; ids: number[] }
   | { type: 'scout' }
   | { type: 'explore'; ids: number[] }
+  | { type: 'stance'; ids: number[]; stance: number }
 export type Barracks = { site: number; queue: Troop[]; time: number }
 export type WarEvent =
   | 'raid'
@@ -163,27 +174,46 @@ export const reserved = (war: War) =>
 export function trainError(s: World, site: number, kind: Troop) {
   const camp = s.war.camp.find((c) => c.site === site)
   const siteData = s.sites.find((v) => v.id === site)
-  if (!camp || !siteData || !recruits[siteData.kind]?.includes(kind)) return 'incomplete'
+  if (!camp || !siteData || !complete(siteData) || !recruits[siteData.kind]?.includes(kind))
+    return 'incomplete'
   if ((requires[kind] ?? 0) > s.court.era) return 'age'
-  if ((kind === 'solar' && !faction(s).sun) || (kind === 'wizard' && faction(s).sun)) return 'incomplete'
+  if (!allowed(s, kind)) return 'incomplete'
   if (s.realm.path.aether < mana(kind)) return 'aether'
   if (camp.queue.length >= b.queue) return 'busy'
   if (reserved(s.war) >= capacity(s) || population(s) + weight(kind) > beds(s)) return 'limit'
   return resources.find((k) => s.stock[k] < ranks[kind].cost[k])
+}
+export const stanced = (kind: Rank) => kind === 'samurai' || kind === 'lancer'
+// Ground covered in a second, after the unit's stance.
+const pace = (u: Fighter) =>
+  ranks[u.kind].speed * (u.stance === 1 ? courts.still.speed : u.stance === 2 ? courts.storm.speed : 1)
+// Pounce and Self-Reflection are settled as the blow lands.
+function blow(s: World, u: Fighter, amount: number, damage: Map<number, number>) {
+  if (u.pounce) {
+    amount *= courts.pounce
+    u.pounce = false
+    u.lurk = 0
+  }
+  amount = Math.round(amount)
+  if ((u.mirror ?? 0) > s.tick)
+    damage.set(u.id, (damage.get(u.id) ?? 0) + Math.round(amount * courts.reflection))
+  return amount
 }
 function pay(stock: Stock, kind: Troop, direction = -1) {
   for (const k of resources) stock[k] += direction * ranks[kind].cost[k]
 }
 function spawn(s: World, camp: Barracks, site: Site) {
   const kind = camp.queue[0]
-  if (!kind) return
+  // Nobody drills in a wagon.
+  if (!kind || site.camp) return
   camp.time += 1 + ((site.level ?? 1) - 1) * rules.production
   if (camp.time < cfg.tick * ranks[kind].seconds) return
   camp.queue.shift()
   camp.time = 0
   const p = landing({ x: site.x, z: site.z + meadow.clearance }, s.sites).target
-  const a = fighter(kind, s.war.next++, p)
+  const a = enrol(s, fighter(kind, s.war.next++, p))
   s.war.army.push(a)
+  underCanopy(!!a.canopy)
   // Reserve the closest unoccupied spot on the training yard.
   const places: Point[] = []
   for (let row = 1; row <= b.yardRows; row++) {
@@ -208,6 +238,7 @@ function spawn(s: World, camp: Barracks, site: Site) {
   const dest = flag ? muster(s, flag, a) : (spots.sort((x, y) => score(x) - score(y))[0] ?? p)
   a.path = route(a.position, dest, s.sites)
   a.home = dest
+  underCanopy(false)
   s.war.events.push('arrived')
 }
 // Rows fill behind the front, then in front of it, then further out each way,
@@ -308,6 +339,18 @@ function command(s: World, cmd: MilitaryOrder) {
       }
     return
   }
+  if (cmd.type === 'stance') {
+    if (![0, 1, 2].includes(cmd.stance)) return
+    for (const u of war.army) {
+      if (!cmd.ids.includes(u.id) || !stanced(u.kind) || (u.stanceLock ?? 0) > s.tick) continue
+      if ((u.stance ?? 0) === cmd.stance) continue
+      u.stance = cmd.stance
+      u.stanceLock = s.tick + courts.stanceLock * cfg.tick
+      // Changing stance takes a breath: no blow lands until it is done.
+      u.cool = Math.max(u.cool, courts.stanceSwitch * cfg.tick)
+    }
+    return
+  }
   if (cmd.type === 'march' && !valid(cmd.target)) return
   const group = war.army.filter((u) => cmd.ids.includes(u.id))
   // Two slots that snap to the same ground cell would stack their troops. Skip to the next free slot.
@@ -317,6 +360,7 @@ function command(s: World, cmd: MilitaryOrder) {
     a.patrol = undefined
     a.explore = undefined
     a.board = undefined
+    underCanopy(!!a.canopy)
     if (cmd.type === 'halt') {
       a.pending = []
       nextManoeuvre(s, a)
@@ -348,6 +392,7 @@ function command(s: World, cmd: MilitaryOrder) {
     a.pending.push({ action, target, focus: cmd.type === 'assault' ? cmd.focus : undefined })
     if (!append) nextManoeuvre(s, a)
   }
+  underCanopy(false)
 }
 function nextManoeuvre(s: World, a: Fighter) {
   a.sieging = false
@@ -567,13 +612,13 @@ function approach(s: World, u: Fighter, p: Point, range: number) {
       u.detourGoal = { x: p.x, z: p.z }
     }
     if (u.detour.length) {
-      walk(u.position, u.detour, ranks[u.kind].speed / cfg.tick)
+      walk(u.position, u.detour, pace(u) / cfg.tick)
       u.moving = true
       return
     }
   }
   u.detour = undefined
-  const step = Math.min(gap - range, ranks[u.kind].speed / cfg.tick) / gap
+  const step = Math.min(gap - range, pace(u) / cfg.tick) / gap
   u.position.x += (p.x - u.position.x) * step
   u.position.z += (p.z - u.position.z) * step
   u.moving = true
@@ -600,14 +645,14 @@ function faceOff(
       u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
     } else if (!enemies.some((v) => v.hp && close(v.position, u.position, ranks[u.kind].range))) {
       if (u.path.length) {
-        walk(u.position, u.path, ranks[u.kind].speed / cfg.tick)
+        walk(u.position, u.path, pace(u) / cfg.tick)
         u.moving = true
       }
       return
     }
   }
   if (!attacker && !u.raid && u.mission === undefined && u.path.length) {
-    walk(u.position, u.path, (ranks[u.kind].speed * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
+    walk(u.position, u.path, (pace(u) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
     u.moving = true
     return
   }
@@ -634,7 +679,7 @@ function faceOff(
     walk(
       u.position,
       u.path,
-      (ranks[u.kind].speed *
+      (pace(u) *
         (s.realm.path.haste > s.tick ? dyn.bonus : 1) *
         (u.role === 2 || u.role === 3 ? 1.6 : 1) *
         (s.realm.patrons.includes(1) ? 1.2 : 1) *
@@ -642,6 +687,24 @@ function faceOff(
         cfg.tick,
     )
     u.moving = true
+    // A Horse Archer looses a lighter arrow without drawing rein.
+    if (u.kind === 'rider' && !u.cool) {
+      const v = nearestOf(
+        u.position,
+        enemies.filter((e) => e.hp > 0),
+        (e) => e.position,
+        ranks.rider.range,
+      )
+      if (v) {
+        u.cool = ranks.rider.cooldown
+        u.attack = s.tick
+        u.aim = { ...v.position }
+        const shot = Math.round(strength(s, u, true, v) * courts.ridingShot)
+        damage.set(v.id, (damage.get(v.id) ?? 0) + shot)
+        spellHit(s, u, v)
+        provoke(s, index, v.id, u, true)
+      }
+    }
     if (!u.path.length && u.action !== 'attack') nextManoeuvre(s, u)
     return
   }
@@ -658,6 +721,9 @@ function faceOff(
     distance = Infinity
   for (const v of enemies) {
     if (v.hp <= 0) continue
+    // Nobody picks a fight with a shape in the trees they cannot see.
+    if (!attacker && v.canopy && forested(v.position) && !close(v.position, u.position, courts.hidden))
+      continue
     const field = u.raid || v.raid || u.mission !== undefined || v.mission !== undefined
     if (!field && !assault && (!inCourt(v.position) || (attacker && !inCourt(u.position)))) continue
 
@@ -702,7 +768,7 @@ function faceOff(
     }
   }
   if (u.raid && !raidTarget && !enemy && u.path.length) {
-    walk(u.position, u.path, (rank.speed * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
+    walk(u.position, u.path, (pace(u) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
     u.moving = true
     return
   }
@@ -741,7 +807,7 @@ function faceOff(
       : hitHome
         ? rules.homeId
         : enemy!.id
-  const amount = strength(s, u, attacker, enemy, !!siege)
+  const amount = blow(s, u, strength(s, u, attacker, enemy, !!siege), damage)
   if (enemy && !siege) spellHit(s, u, enemy)
   if ((u.kind === 'wizard' || u.kind === 'mage') && enemy && !siege) {
     const chain = enemies.find(
@@ -832,7 +898,9 @@ function retaliate(
   u.attack = s.tick
   u.aim = { ...foe.position }
   u.cool = rank.cooldown
-  damage.set(foe.id, (damage.get(foe.id) ?? 0) + strength(s, u, attacker, foe))
+  damage.set(foe.id, (damage.get(foe.id) ?? 0) + blow(s, u, strength(s, u, attacker, foe), damage))
+  // The court casters' marks ride on every hit. The older schools keep their siege-only curses.
+  if (u.kind === 'sibyl' || u.kind === 'mirror') spellHit(s, u, foe)
   provoke(s, index, foe.id, u, attacker)
   return true
 }
@@ -1010,16 +1078,24 @@ export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighte
   if (attacker && s.verdict === 'recruit') amount *= 1.25
   if (!attacker && u.kind !== 'scout' && w.town.studied.includes(u.kind)) amount *= rules.research
   if (enemy?.kind === 'warden' && magic(u.kind)) amount *= dyn.magicResist
+  if (u.kind === 'rider' && enemy?.kind === 'guard') amount *= courts.riderBonus
+  if (u.stance === 2) amount *= courts.storm.dealt
+  if (enemy) {
+    if (enemy.stance === 2) amount *= courts.storm.taken
+    if (enemy.stance === 1 && ranged(u.kind)) amount *= courts.still.ranged
+    if ((enemy.marked ?? 0) > s.tick && ranged(u.kind)) amount *= courts.markBonus
+    if (!attacker && warded(s, enemy)) amount *= courts.ward
+  }
   if ((u.hex ?? 0) > s.tick) amount *= dyn.hex
   return Math.round(amount)
 }
 
 // Bodies do not overlap. Each pair closer than a shoulder's width eases
 // apart, but never onto water, into a building or out of the courtyard.
-function standable(s: World, from: Point, p: Point) {
+function standable(s: World, from: Point, p: Point, canopy = false) {
   if (inCourt(from)) return inCourt(p)
   if (homeTerritory(p)) return homeTerritory(from) && landing(p, s.sites).miss < 0.3
-  return passable(cell(p))
+  return passable(cell(p)) || (canopy && forested(p))
 }
 function spread(s: World, group: Fighter[]) {
   for (const [i, a] of group.entries()) {
@@ -1036,7 +1112,7 @@ function spread(s: World, group: Fighter[]) {
       const dz = d ? z / d : 0.25
       const n = (b.gap - d) * 0.46
       const p = { x: a.position.x + n * dx, z: a.position.z + n * dz }
-      if (standable(s, a.position, p)) a.position = p
+      if (standable(s, a.position, p, a.canopy)) a.position = p
     }
   }
 }
@@ -1065,7 +1141,16 @@ function combat(s: World) {
   const index = new Map<number, Fighter>()
   for (const u of [...allies, ...rivals, ...friends, ...hostileArmy]) index.set(u.id, u)
   recover(s)
-  for (const u of allies) faceOff(s, u, rivals, true, damage, index)
+  for (const u of allies) {
+    underCanopy(!!u.canopy)
+    faceOff(s, u, rivals, true, damage, index)
+    // Five seconds under the trees and the claws are ready again.
+    if (u.kind === 'jaguar' || u.kind === 'ocelot') {
+      if (!forested(u.position)) u.lurk = 0
+      else if ((u.lurk = (u.lurk ?? 0) + 1) >= courts.lurk * cfg.tick) u.pounce = true
+    }
+  }
+  underCanopy(false)
   for (const u of rivals) faceOff(s, u, allies, false, damage, index)
   frontier(s, damage)
   hunt(s, damage, index, [...rivals, ...hostileArmy])
@@ -1136,7 +1221,8 @@ function combat(s: World) {
     !allies.some((u) => u.burning && u.burning >= s.tick)
   ) {
     for (const u of allies)
-      if (u.hp > 0 && s.tick % cfg.tick === 0) u.hp = Math.min(ranks[u.kind].hp, u.hp + b.recovery)
+      if (u.hp > 0 && !hollow(u.kind) && s.tick % cfg.tick === 0)
+        u.hp = Math.min(ranks[u.kind].hp, u.hp + b.recovery)
     spread(s, allies)
     return
   }
@@ -1159,7 +1245,7 @@ function combat(s: World) {
     if (loss && u !== w.yrsa && allies.includes(u) && w.yrsa.hp && close(u.position, s.position, 6))
       loss = Math.ceil(loss * 0.85)
     if (!loss) {
-      if (u.hp > 0 && s.tick - u.struck > b.recovery * cfg.tick && s.tick % cfg.tick === 0)
+      if (u.hp > 0 && !hollow(u.kind) && s.tick - u.struck > b.recovery * cfg.tick && s.tick % cfg.tick === 0)
         u.hp = Math.min(ranks[u.kind].hp, u.hp + b.recovery)
       continue
     }

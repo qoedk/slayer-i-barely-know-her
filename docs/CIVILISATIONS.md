@@ -1057,6 +1057,10 @@ French cultural reader, so the teasing stays affectionate.
 Sallies when a rival's siege is unescorted. **Balance gates:** a baited bell leaves a real 90-second opening; an
 army with two trebuchets breaks the Mount without ever touching a ditch; the mirror match ends before 30 minutes.
 
+> **Build status, 14 December 2026.** Amazons, Samurai and the Jaguar Court are playable. What was built, what was
+> simplified and what is still open is in the top entry of `docs/CHANGELOG.md`. Shinobi and the other four courts
+> are plans only.
+
 ## 11. What the engine needs, and the order to build in
 
 The current build has `Faction = 0 | 1` and a five-field row per house in `src/data/dynasty.ts`. Eight more courts

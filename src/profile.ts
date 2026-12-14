@@ -1,4 +1,5 @@
-const factionKey = (id: number) => (id ? '.horizon' : '')
+// Each court keeps its own queen. Horizon's key predates the later courts, so it stays as it was.
+const factionKey = (id: number) => ['', '.horizon', '.amazons', '.samurai', '.jaguar'][id] ?? ''
 import { gowns, rules, styles, wigs } from './data/expansion'
 import type { Gown, Profile } from './sim/court'
 const key = 'ravenfjord.royal.v1'

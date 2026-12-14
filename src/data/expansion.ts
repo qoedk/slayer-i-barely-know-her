@@ -23,12 +23,18 @@ export const areas = {
   north: { x: 59, z: -46 },
   berths: { x: 20, z: 1.5 },
 }
-export const industry: Partial<Record<Plan, Resource>> = { farm: 'grain', mine: 'ore', yard: 'timber' }
+export const industry: Partial<Record<Plan, Resource>> = {
+  farm: 'grain',
+  chinampa: 'grain',
+  mine: 'ore',
+  yard: 'timber',
+}
 export const recruits: Partial<Record<Plan, Troop[]>> = {
-  barracks: ['guard', 'seer', 'berserker', 'warden'],
-  range: ['archer'],
+  barracks: ['guard', 'seer', 'berserker', 'warden', 'jaguar'],
+  range: ['archer', 'rider'],
+  dojo: ['samurai', 'lancer'],
   workshop: ['catapult', 'ram'],
-  sanctum: ['mage', 'wizard', 'witch', 'warlock', 'solar'],
+  sanctum: ['mage', 'wizard', 'witch', 'warlock', 'solar', 'sibyl', 'onmyoji', 'mirror'],
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
@@ -48,6 +54,14 @@ export const requires: Partial<Record<Plan | Troop, Age>> = {
   archer: 1,
   catapult: 2,
   berserker: 3,
+  dojo: 1,
+  rider: 1,
+  sibyl: 1,
+  samurai: 1,
+  lancer: 2,
+  onmyoji: 2,
+  jaguar: 1,
+  mirror: 1,
 }
 export const studies = ['worker', 'boat', 'queen', ...troops] as const
 export type Study = (typeof studies)[number]

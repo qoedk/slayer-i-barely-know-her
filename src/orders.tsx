@@ -1,5 +1,8 @@
 import { dynastyText as lore } from './i18n/dynasty'
-import { mana, faction, active } from './sim/dynasty'
+import { mana, faction, active, allowed } from './sim/dynasty'
+import { courtly, courtPlans, courts } from './data/dynasty'
+import { punFor } from './i18n/dynasty'
+import { stanced } from './sim/battle'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { captions } from './i18n/realm'
@@ -54,7 +57,13 @@ function Art({ kind }: { kind: Art }) {
     )
   if (kind === 'warden') return <Art kind="guard" />
   if (kind === 'ram') return <Art kind="catapult" />
-  if (['witch', 'wizard', 'warlock', 'solar'].includes(kind)) return <Art kind="mage" />
+  if (['witch', 'wizard', 'warlock', 'solar', 'sibyl', 'onmyoji', 'mirror'].includes(kind))
+    return <Art kind="mage" />
+  if (kind === 'samurai' || kind === 'armour') return <Art kind="guard" />
+  if (['jaguar', 'ocelot', 'cockerel', 'lancer'].includes(kind)) return <Art kind="berserker" />
+  if (kind === 'rider') return <Art kind="archer" />
+  if (kind === 'dojo') return <Art kind="barracks" />
+  if (kind === 'chinampa') return <Art kind="farm" />
   if (kind === 'tower')
     return (
       <svg class="carving" viewBox="0 0 40 40">
@@ -370,7 +379,7 @@ function Building({ d, kind }: { d: Desk; kind: Plan }) {
     <Action
       kind={kind}
       title={ui[kind]}
-      nickname={clean.value ? undefined : saga.puns[kind]}
+      nickname={clean.value ? undefined : punFor(d.state.realm.setup.faction ?? 0, kind)}
       detail={d.state.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : cost(kind)}
       muted={d.state.court.era < (requires[kind] ?? 0) || !!shortage(d.state.stock, kind)}
       tip={ui.benefit[kind]}
@@ -390,6 +399,39 @@ function Rally({ d }: { d: Desk }) {
         <button onClick={() => d.setPoint()}>{saga.clearPoint}</button>
       )}
     </div>
+  )
+}
+// Strike Camp, for the courts that live in tents. A rolling wagon may be sent somewhere new.
+function Strike({ d, site }: { d: Desk; site: Site }) {
+  void d.revision.value
+  if (!faction(d.state).camps || !courts.movable.includes(site.kind)) return null
+  if (site.camp && site.camp.phase !== 1) return null
+  return (
+    <Action
+      kind="house"
+      title={d.striking.value ? lore.camp.place : lore.camp.strike}
+      tip={lore.camp.tip}
+      action={d.strike}
+    />
+  )
+}
+function Stances({ d }: { d: Desk }) {
+  void d.revision.value
+  const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id) && stanced(u.kind))
+  if (!units.length) return null
+  const locked = units.every((u) => (u.stanceLock ?? 0) > d.state.tick)
+  return (
+    <>
+      {[1, 2, 0].map((n) => (
+        <Action
+          kind={n === 1 ? 'guard' : n === 2 ? 'attack' : 'idle'}
+          title={(clean.value ? lore.stance.names : lore.stance.sass)[n]!}
+          tip={locked ? lore.stance.locked : lore.stance.tips[n]}
+          muted={locked || units.every((u) => (u.stance ?? 0) === n)}
+          action={() => d.stance(n)}
+        />
+      ))}
+    </>
   )
 }
 function Training({ d }: { d: Desk }) {
@@ -416,7 +458,8 @@ function Training({ d }: { d: Desk }) {
         )}
       </div>
       <Rally d={d} />
-      {recruits[site.kind]!.filter((k) => k !== (faction(s).sun ? 'wizard' : 'solar')).map((kind) => (
+      <Strike d={d} site={site} />
+      {recruits[site.kind]!.filter((k) => allowed(s, k)).map((kind) => (
         <Action
           kind={kind}
           title={war[kind]}
@@ -430,16 +473,18 @@ function Training({ d }: { d: Desk }) {
           muted={!!trainError(s, c.site, kind)}
         />
       ))}
-      {site.kind === 'barracks' && (
-        <Action
-          kind="berserker"
-          title={faction(s).sun ? war.chariot : captions.recruits[1]!}
-          detail={captions.cost.split(' · ').at(-1)}
-          tip={captions.cost}
-          muted={!s.court.era || s.realm.gold < 15 || s.stock.grain < 20 || population(s) + 2 > beds(s)}
-          action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
-        />
-      )}
+      {/* The coin slot hires the court's mount, unless the barracks already trains it. */}
+      {site.kind === 'barracks' &&
+        !(courtly[faction(s).mount] && recruits.barracks!.includes(faction(s).mount)) && (
+          <Action
+            kind="berserker"
+            title={s.realm.setup.faction ? war[faction(s).mount] : captions.recruits[1]!}
+            detail={captions.cost.split(' · ').at(-1)}
+            tip={captions.cost}
+            muted={!s.court.era || s.realm.gold < 15 || s.stock.grain < 20 || population(s) + 2 > beds(s)}
+            action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
+          />
+        )}
       {active && <Action kind="stop" title={war.undo} action={d.withdraw} />}
       <Action kind="guard" title={war.rally} detail="T" action={d.rally} muted={!s.war.army.length} />
     </>
@@ -481,6 +526,7 @@ function Army({ d }: { d: Desk }) {
       {units.some((u) => u.kind === 'scout') && (
         <Action kind="scout" title={war.explore} tip={war.exploreTip} action={d.explore} />
       )}
+      <Stances d={d} />
       <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
       <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />
       <Action kind="barracks" title={ui.barracks} action={d.camp} />
@@ -856,7 +902,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
         ) : (
           <div class="blueprints">
             {blueprints
-              .filter((k) => k !== 'obelisk' || faction(s).monuments)
+              .filter((k) => !courtPlans.includes(k) || faction(s).builds === k)
               .map((kind) => (
                 <Building d={d} kind={kind} />
               ))}
@@ -896,8 +942,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
             <strong>
               {d.northern.value
                 ? war.keep
-                : faction(s).sun
-                  ? lore.palace
+                : s.realm.setup.faction
+                  ? (clean.value ? lore.capitals : lore.capitalPuns)[s.realm.setup.faction]
                   : clean.value
                     ? ui.hall
                     : saga.puns.hall}{' '}
@@ -960,8 +1006,14 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           <div class="focus-label">
-            <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
-            <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
+            <strong>{clean.value ? ui[site.kind] : punFor(s.realm.setup.faction ?? 0, site.kind)}</strong>
+            <em>
+              {site.camp
+                ? [lore.camp.packing, lore.camp.rolling, lore.camp.pitching][site.camp.phase]
+                : complete(site)
+                  ? ui.benefit[site.kind]
+                  : progress + '%  ·  ' + ui.building}
+            </em>
           </div>
           {complete(site) ? (
             <>
@@ -1023,8 +1075,11 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   action={(append) => d.gather(industry[site.kind]!, site.id, append)}
                 />
               )}
+              <Strike d={d} site={site} />
               <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
             </>
+          ) : site.camp ? (
+            <Strike d={d} site={site} />
           ) : (
             <>
               <Action kind="workers" title={ui.resume} action={(append) => d.resume(site.id, append)} />

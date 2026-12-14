@@ -125,15 +125,25 @@ function tile(p: Point): Tile {
 }
 export const atlas = Array.from({ length }, (_, i) => tile(centre(i)))
 export const passable = (i: number) => atlas[i] === 'grass' || atlas[i] === 'road'
+// Canopy Paths: the Jaguar Court's troops also walk under the trees. The switch is set
+// around one unit's own path work and cleared straight after, so nobody else inherits it.
+let canopy = false
+export function underCanopy(on: boolean) {
+  canopy = on
+}
+const wooded = (i: number) => passable(i) || atlas[i] === 'forest'
+// Ground the unit in hand may stand on.
+export const walkable = (i: number) => (canopy ? wooded(i) : passable(i))
+export const forested = (p: Point) => atlas[cell(p)] === 'forest'
 const gate = cell(r.gate)
-function neighbours(i: number) {
+function neighbours(i: number, open = passable) {
   const next: number[] = []
   for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]) {
     const j = i + d
-    if (!passable(j) || Math.abs((i % cols) - (j % cols)) > 1) continue
+    if (!open(j) || Math.abs((i % cols) - (j % cols)) > 1) continue
     if (Math.abs(d) !== 1 && Math.abs(d) !== cols) {
       const step = Math.sign(d) * cols
-      if (!passable(i + step) || !passable(j - step)) continue
+      if (!open(i + step) || !open(j - step)) continue
     }
     next.push(j)
   }
@@ -142,6 +152,10 @@ function neighbours(i: number) {
 const neighboursByCell: number[][] = []
 const reachable = new Uint8Array(length)
 const flood: number[] = []
+// The same lattice with the forest opened up, for troops who know the paths.
+const canopyNeighbours: number[][] = []
+const canopyReachable = new Uint8Array(length)
+const canopyFlood: number[] = []
 export let totalLand = 0
 export const clearings: Point[] = []
 export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false) {
@@ -174,6 +188,18 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     }
   }
   totalLand = flood.length
+  for (let i = 0; i < length; i++) canopyNeighbours[i] = wooded(i) ? neighbours(i, wooded) : []
+  canopyReachable.fill(0)
+  canopyFlood.length = 0
+  canopyFlood.push(gate)
+  canopyReachable[gate] = 1
+  for (let n = 0; n < canopyFlood.length; n++) {
+    for (const j of canopyNeighbours[canopyFlood[n]!]!) {
+      if (canopyReachable[j]) continue
+      canopyFlood.push(j)
+      canopyReachable[j] = 1
+    }
+  }
   // Spread harvestable clearings across the connected mainland, away from travel objectives.
 
   for (const i of flood) {
@@ -190,8 +216,9 @@ export function nearest(p: Point) {
   let best = gate,
     dd = Infinity
   const start = cell(p)
-  if (reachable[start] && sq(centre(start), p) <= r.unit ** 2) return centre(start)
-  for (const i of flood) {
+  if ((canopy ? canopyReachable : reachable)[start] && sq(centre(start), p) <= r.unit ** 2)
+    return centre(start)
+  for (const i of canopy ? canopyFlood : flood) {
     const distance = sq(p, centre(i))
     if (distance < dd) {
       best = i
@@ -204,7 +231,8 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   const blocked = new Set(sites.map(cell))
   const a = cell(nearest(from)),
     b = cell(nearest(to))
-  const key = [a, b, ...blocked].join(',')
+  const key = [canopy ? 'c' : '', a, b, ...blocked].join(',')
+  const web = canopy ? canopyNeighbours : neighboursByCell
   const known = routes.get(key)
   if (known) return known.map((p) => ({ ...p }))
   const previous = new Int16Array(length).fill(-1)
@@ -214,7 +242,7 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
     best = sq(centre(a), to)
   for (let n = 0; n < queue.length && previous[b] === -1; n++) {
     const i = queue[n]!
-    for (const j of neighboursByCell[i]!) {
+    for (const j of web[i]!) {
       if (previous[j] !== -1 || blocked.has(j)) continue
       // Do not cut diagonally across the corner of a four-unit plot.
       const dz = Math.sign(j - i) * cols
@@ -265,7 +293,7 @@ export function openLine(a: Point, b: Point, stop: number, sites: Point[] = []) 
     if (homeTerritory(p)) continue
     const c = cell(p)
     if (c === first) continue
-    if (!passable(c) || blocked.includes(c)) return false
+    if (!walkable(c) || blocked.includes(c)) return false
   }
   return true
 }

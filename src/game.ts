@@ -49,9 +49,9 @@ const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
   const playlog = recorder(state)
-  const view = stage(canvas, !!state.realm.setup.faction)
+  const view = stage(canvas, state.realm.setup.faction ?? 0)
   const drawRealms = realms(view.world)
-  const hero = royal(!!state.realm.setup.faction)
+  const hero = royal(state.realm.setup.faction ?? 0)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
   const orders: Order[] = []

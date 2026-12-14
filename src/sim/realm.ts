@@ -1,4 +1,4 @@
-import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
+import { spellHit, dynastyState, pathOrder, schoolTick, faction, enrol } from './dynasty'
 import { dynasty as dyna, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
 import { boat, campaign, rules } from '../data/expansion'
@@ -502,7 +502,7 @@ export function direct(s: State, d: Directive) {
   if (v && action === 'land' && p) unload(s, v, p)
   if (
     action === 'summon' &&
-    s.court.era >= (faction(s).sun ? 3 : 2) &&
+    s.court.era >= faction(s).legend &&
     r.gold >= 20 &&
     r.favour >= 30 &&
     s.stock.grain >= 25 &&
@@ -512,7 +512,7 @@ export function direct(s: State, d: Directive) {
     r.gold -= 20
     r.favour -= 30
     s.stock.grain -= 25
-    const u = fighter(faction(s).champion, w.next++, s.position)
+    const u = enrol(s, fighter(faction(s).champion, w.next++, s.position))
     u.myth = true
     w.army.push(u)
   }
@@ -530,8 +530,12 @@ export function direct(s: State, d: Directive) {
     population(s) + (i === 1 ? 2 : 1) <= beds(s) &&
     s.sites.some((a) => a.kind === 'barracks' && complete(a))
   ) {
-    const u = fighter(i === 1 ? faction(s).mount : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop)
-    u.role = i + 1
+    const u = enrol(
+      s,
+      fighter(i === 1 ? faction(s).mount : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop),
+    )
+    // The later courts' mounts ride at their own pace, not the shared cavalry drill.
+    if (!['rider', 'lancer', 'jaguar'].includes(u.kind)) u.role = i + 1
     const camp =
       s.sites.find((a) => a.kind === 'barracks' && complete(a) && (!d.crew?.length || a.id === d.crew[0])) ??
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!

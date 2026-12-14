@@ -97,7 +97,7 @@ export function newMatch() {
     !s.realm.matched,
   )
   if (s.realm.setup.faction && !s.court.profile.name) {
-    s.court.profile.name = dynastyText.queen
+    s.court.profile.name = dynastyText.queens[s.realm.setup.faction] ?? ''
     s.court.profile.beard = false
     s.court.profile.wig = 'raven'
   }

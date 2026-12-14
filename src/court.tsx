@@ -1,4 +1,5 @@
 import { coast } from './i18n/coast'
+import { allowed } from './sim/dynasty'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { campaign } from './data/expansion'
@@ -230,11 +231,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
               </h3>
               <div class="research">
                 {studies
-                  .filter(
-                    (k) =>
-                      !['colossus', 'chariot', 'solar', 'wizard'].includes(k) ||
-                      (s.realm.setup.faction ? k !== 'wizard' : k === 'wizard'),
-                  )
+                  .filter((k) => k === 'worker' || k === 'boat' || k === 'queen' || allowed(s, k))
                   .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
                   .map((study) => {
                     const unlocked = c.studied.includes(study)

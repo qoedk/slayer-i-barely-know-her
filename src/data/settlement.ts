@@ -22,6 +22,9 @@ export const plans = {
   store: { cost: { grain: 0, timber: 45, ore: 10 }, seconds: 12 },
   // A second Great Hall: a drop-off for every load, villager training and arrows, far from home.
   hall: { cost: { grain: 80, timber: 140, ore: 40 }, seconds: 30 },
+  // Court buildings: the Samurai school of arms and the Jaguar Court's floating garden.
+  dojo: { cost: { grain: 30, timber: 60, ore: 20 }, seconds: 14 },
+  chinampa: { cost: { grain: 0, timber: 45, ore: 0 }, seconds: 10 },
 } as const
 export type Plan = keyof typeof plans
 export const blueprints = Object.keys(plans) as Plan[]

@@ -1,4 +1,5 @@
 import { warText } from './i18n/battle'
+import { faction } from './sim/dynasty'
 import { Paths } from './paths-panel'
 import { dynastyText as lore } from './i18n/dynasty'
 import { signal } from '@preact/signals'
@@ -68,7 +69,8 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
         {select('personality', t.personality, t.styles)}
         {select('patron', t.patron, t.principal)}
         {select('faction', lore.faction, lore.names)}
-        <small>{x.faction ? lore.egypt : lore.viking}</small>
+        <small>{lore.cards[x.faction ?? 0]}</small>
+        {lore.rules[x.faction ?? 0] && <small>{lore.rules[x.faction ?? 0]}</small>}
         <button
           onClick={() =>
             confirm(() => {
@@ -217,7 +219,7 @@ export function Table({ d }: { d: Desk }) {
               <small>{t.cost}</small>
               {row(
                 'train',
-                t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText.chariot : n)),
+                t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText[faction(s).mount] : n)),
               )}
             </>
           )}
@@ -236,18 +238,18 @@ export function Table({ d }: { d: Desk }) {
                   {n}
                 </button>
               ))}
-              <small>{r.setup.faction ? t.summon.replace('Crown', 'Legend') : t.summon}</small>
+              <small>{r.setup.faction ? t.summon.replace('Crown', lore.legend) : t.summon}</small>
               <button
                 disabled={
                   r.favour < 30 ||
-                  s.court.era < (r.setup.faction ? 3 : 2) ||
+                  s.court.era < faction(s).legend ||
                   r.gold < 20 ||
                   s.stock.grain < 25 ||
                   !s.war.yrsa.hp
                 }
                 onClick={() => issue('summon')}
               >
-                {r.setup.faction ? warText.colossus : t.valk}
+                {r.setup.faction ? warText[faction(s).champion] : t.valk}
               </button>
               <button
                 disabled={r.favour < 50 || s.court.era < 3 || r.storm > s.tick || !s.war.yrsa.hp}

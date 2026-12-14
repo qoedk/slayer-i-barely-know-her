@@ -21,6 +21,16 @@ export const warText = {
   solar: 'Solar Adept',
   chariot: 'Chariot',
   colossus: 'Royal Colossus',
+  rider: 'Horse Archer',
+  sibyl: 'Sibyl',
+  cockerel: 'Poultry in Motion',
+  samurai: 'Samurai',
+  lancer: 'Mounted Samurai',
+  onmyoji: 'Onmyoji',
+  armour: 'The Empty Suit',
+  jaguar: 'Jaguar Warrior',
+  mirror: 'Mirror Witch',
+  ocelot: 'Mother of Pounce',
   seer: 'Rune Seer',
   archer: 'Archer',
   catapult: 'Rune catapult',
@@ -62,6 +72,16 @@ export const warText = {
     solar: 'Sunfire ignites enemies',
     chariot: 'Fast ranged cavalry',
     colossus: 'Mythical champion',
+    rider: 'Fast horse archer · Looses arrows on the move',
+    sibyl: 'Second Sight marks a foe: ranged hits land 20% harder · Sees far',
+    cockerel: 'Mythical champion · Crows to slow nearby enemies',
+    samurai: 'Elite foot · Takes a stance: Stillness or Storm',
+    lancer: 'Elite cavalry · Takes a stance: Stillness or Storm',
+    onmyoji: 'Paper wards · Allies in reach take 25% less damage',
+    armour: 'Mythical champion · Shrugs off curses, cannot be healed',
+    jaguar: 'Walks the forest unseen · Pounce doubles the first blow',
+    mirror: 'Heals an ally · Self-Reflection returns 30% of a foe’s damage',
+    ocelot: 'Mythical champion · Pounces from the trees',
     mage: 'Frost magic slows enemy movement',
     archer: 'Long range · Quick volleys',
     catapult: 'Triple power against buildings',
@@ -107,7 +127,10 @@ export function price(kind: Troop | 'scout') {
 // Specialists share a combat rank with ordinary troops. Name them by role,
 // so a Cavalry rider is never announced as a Berserker.
 export function troopName(u: { kind: Troop | 'scout' | 'queen'; role?: number; myth?: boolean }) {
-  if (u.myth) return captions.valk
-  if (u.role) return captions.recruits[u.role - 1] ?? warText[u.kind]
+  // The Valkyrie wears a Berserker's rank. Every other court's champion has a name of its own.
+  if (u.myth && u.kind === 'berserker') return captions.valk
+  if (u.myth) return warText[u.kind]
+  if (u.role && !['chariot', 'rider', 'lancer', 'jaguar'].includes(u.kind))
+    return captions.recruits[u.role - 1] ?? warText[u.kind]
   return warText[u.kind]
 }

@@ -4,6 +4,54 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Claude Code · Amazons, Samurai and the Jaguar Court are playable
+
+Three of the planned courts are in the game. Pick one under Match setup, Civilisation. Shinobi is deliberately not
+built. The rival is still Hilda's Vikings whichever court you play.
+
+- **Data seam.** `Faction` is now `0 | 1 | 2 | 3 | 4`. `houses` in `src/data/dynasty.ts` is a typed row per court
+  (mount, the caster it gives up, champion and its age, its one building, and the flags `camps`, `stances`,
+  `canopy`). `courtly` says which troops belong to one court; `allowed(s, kind)` in `src/sim/dynasty.ts` is the one
+  question the sim and UI ask. Every tunable for the three rules is in `courts` in the same data file. The old
+  `sun` flag is gone; Horizon behaves as before.
+- **Amazons, Strike Camp.** Houses, barracks, ranges, mage halls and storehouses fold into a wagon (`{ type: 'camp',
+site, target }`, `Site.camp`, `campError`, `wagons` in `src/sim/settlement.ts`): 6 s to pack, rolls at 2.4, 8 s to
+  pitch, 40% health on the road. It keeps its id, level and queue, houses nobody while packed and cannot be
+  cancelled for a refund. Units: Horse Archer (range, or the coin slot; looses at 60% power while riding), Sibyl for
+  the Fjord Mage (Second Sight: ranged hits +20% for 6 s, sight 16), champion Poultry in Motion (crows every 20 s
+  to slow foes within 5).
+- **Samurai, Stances.** New building Dojo trains Samurai and Mounted Samurai. `{ type: 'stance', ids, stance }`:
+  Stillness (slower, 30% less ranged damage, cannot be slowed) or Storm (faster, +20% dealt, +15% taken), locked
+  for 6 s. Onmyoji for the Warlock (allies in her reach take 25% less). Champion The Empty Suit (no curses, no
+  healing).
+- **Jaguar Court, Canopy Paths.** Its troops (not siege engines, not the queen) path through forest:
+  `underCanopy` in `src/sim/terrain.ts` switches `journey`, `nearest` and `openLine` to a second lattice around one
+  unit's own path work, then off again. Rivals do not target a unit in the trees from more than 3 away. Jaguar
+  Warrior and Mother of Pounce double the first blow and recharge after 5 s under trees. Mirror Witch for the
+  Witch (heals; Self-Reflection returns 30% of a foe's damage). New building Floating Garden: a farm that must
+  stand at the water's edge and yields a fifth more.
+- **Names.** Court names, taglines, cities, preset queens, capital names, six realm power names, building puns and
+  ship puns are in `src/i18n/dynasty.ts` (`punFor(court, kind)`); troop names and tips in `src/i18n/battle.ts`.
+  Clean mode still shows the plain names. Each court keeps its own saved queen (`src/profile.ts`).
+- **Look.** New `src/render/courts.ts`: tent pavilions, tiered halls and stepped temples for the home buildings
+  and the village, home-shore trees, a queen's headdress per court, troop kit, the wagon and the garden. The
+  renderers take a culture number where they took a `horizon` boolean.
+- **Checked.** `bun run verify` passes with 69 sim tests (six new: rosters, Strike Camp, stances and the ward,
+  canopy paths and pounce, the garden, and a replay of each court). Loaded all three in headless Chromium with no
+  console errors and looked at the screenshots; drove Strike Camp, stances and the training lists by mouse.
+  Playwright e2e was not run.
+- **Simplified against `docs/CIVILISATIONS.md`, on purpose.** There is no Stable (Horse Archers train at the
+  range), no 20% tent health cut and no walls rule; the age techs (Parting Shot, Folded Steel, Cutting Remarks and
+  the rest) are not in; the queen's four powers and two personalities per court are not in, only the six realm
+  power names; stances do not reach the queen; the Jaguar queen does not walk the forest; the garden stands on the
+  shore, not on the water; the Sibyl's mark does not lift fog; the stance switch is a one second pause before the
+  next blow rather than a visible wind-up. The new casters apply their marks on every hit; the older schools still
+  curse only in sieges, as before.
+- **Open.** No balance pass yet: numbers are the plan's first guesses. Hilda does not know how to answer the new
+  units. No voice lines are wired (the `AMZ-`, `SAM-` and `JAG-` candidates in the dialogue bible are unapproved).
+  Stage names are still uncleared and the Jaguar Court still needs its cultural review before release. The button
+  art reuses existing icons. The location banner still shows the longship crest.
+
 ## 2026-12-14 · Claude Code · Royal Library pass on the eight courts (docs only)
 
 - `docs/DIALOGUE_BIBLE.md` gains section 17: a tone ruling from the owner (cheeky, not crude: no genital or sex-act
@@ -51,6 +99,7 @@ Branch `claude/admiring-dijkstra-coz9sq`. Commits, oldest first: troops engage o
 Hall · steerable ships · Hilda's war council, then docs.
 
 ### Combat reflexes
+
 - **Attack-move is the default stance** (`realm.stance` starts at 1 in `src/sim/realm.ts`). Idle troops, and troops on
   an ordinary move under Attack-move, Patrol or Defend, engage any enemy within `melee.acquire` (7) and call comrades
   within `melee.call`. `acquire()` and `engages()` in `src/sim/battle.ts`. A recall or the plain March stance walks
@@ -62,17 +111,20 @@ Hall · steerable ships · Hilda's war council, then docs.
   their own slot, front row first. March orders skip formation slots that snap onto the same ground cell.
 
 ### Scout
+
 - **Auto-scout**: button on the army panel and key **E** (`desk.explore`). Order `{ type: 'explore', ids }` toggles
   `Fighter.explore`; `explore()` in `src/sim/battle.ts` rides to the nearest never-seen reachable cell found by
   `seek()` in `src/sim/terrain.ts`, keeping `melee.scoutBerth` (16) from hostile halls. Any other order clears it.
 
 ### Second Great Hall
+
 - New plan kind `hall` in `src/data/settlement.ts` (80 Grain, 140 Timber, 40 Ore, 30 s, Viking age). Placement
   refuses `crowded` within `rules.hallSpacing` (34) of another hall. It gives `rules.hallBeds` (6), takes all
   deliveries (`deliver()`), shoots like a tower, and trains villagers at its door: `{ type: 'train', site }`, with
   `births` now `(boolean | number)[]`. Rally flag per hall. Panel in `src/orders.tsx`.
 
 ### Ships
+
 - `Ship` in `src/sim/realm.ts` gains `port`, `grounds`, `catch`, `timer`, `drop`. Kinds: `transport` 0, `warship` 1,
   `fisher` 2 (`campaignRules.ships` in `src/data/saga.ts`).
 - **Fishing boats are real ships.** The harbour's Build boat (court `launch`) now calls `launch(s, site, fisher)`.
@@ -86,6 +138,7 @@ Hall · steerable ships · Hilda's war council, then docs.
 - **Fog**: every ship reveals `shipSight` (16).
 
 ### Hilda's AI
+
 - `warlord` in `src/data/battle.ts` holds every number. `armyCap()` grows per minute; `quarters()` finds courtyard
   spots past the five sentry posts; `treasury()` adds bonus income and hires harvesters (hands beyond three reuse the
   three harvest rounds, `i % 3`); `raids()` and `advance()` stage, launch, hand over after `waveLife` and retreat
@@ -96,6 +149,7 @@ Hall · steerable ships · Hilda's war council, then docs.
   before attacking, retreat a failed attack, and stage forces so they do not arrive one by one.
 
 ### Checks
+
 - `bun run verify` passes: typecheck, lint, 63 sim tests, build. New tests cover engaging on sight, villagers fighting
   back, rally formation, auto-scout, the second hall, fishing boats, boarding and beaching, warship fire, ship fog and
   a ten-minute Hard Hilda.
@@ -105,6 +159,7 @@ Hall · steerable ships · Hilda's war council, then docs.
   on Easy or Medium.
 
 ### Open or worth a look
+
 - Hilda builds no ships, so warships only fight units and buildings near the shore.
 - Waves may feel strong on Easy for new players; tune `warlord.waveBase` and `armyGrowth` from real play logs.
 - Fishing boats have no crew and are not counted in population.
