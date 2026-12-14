@@ -250,3 +250,22 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   )
   return route
 }
+
+// True when nothing but open ground lies between two points, ignoring the
+// last stretch before the goal, where a building or tree is the target itself.
+export function openLine(a: Point, b: Point, stop: number, sites: Point[] = []) {
+  const d = Math.sqrt(sq(a, b))
+  const n = Math.ceil(d / 0.5)
+  const first = cell(a)
+  const blocked = sites.filter((q) => !homeTerritory(q)).map(cell)
+  for (let i = 1; i < n; i++) {
+    const t = i / n
+    if (d * (1 - t) < stop) break
+    const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }
+    if (homeTerritory(p)) continue
+    const c = cell(p)
+    if (c === first) continue
+    if (!passable(c) || blocked.includes(c)) return false
+  }
+  return true
+}

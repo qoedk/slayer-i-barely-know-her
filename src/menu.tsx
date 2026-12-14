@@ -16,6 +16,42 @@ import {
 import { saga as t } from './i18n/saga'
 import { en } from './i18n/en'
 import { Crest } from './icons'
+import { activeLog, download, insights, playLogs } from './telemetry'
+import { playText as p } from './i18n/telemetry'
+function PlayLog() {
+  const log = activeLog()
+  if (!log) return null
+  const n = insights(log)
+  const razed = (count: number, hits: number, secs: number) =>
+    count ? count + ' · ' + hits + ' ' + p.hits + ' · ' + secs + p.seconds : '0'
+  const rows: [string, string | number][] = [
+    [p.minutes, n.minutes],
+    [p.firstRaid, n.firstRaid < 0 ? p.never : Math.round(n.firstRaid) + p.seconds],
+    [p.oursRazed, razed(n.ourBuildingsRazed, n.hitsToRazeOurs, n.secondsToRazeOurs)],
+    [p.theirsRazed, razed(n.theirBuildingsRazed, n.hitsToRazeTheirs, n.secondsToRazeTheirs)],
+    [p.troopsLost, n.troopsLost],
+    [p.enemies, n.enemiesDefeated],
+    [p.villagers, n.villagersLost],
+    [p.idle, n.idlePercent + '%'],
+  ]
+  return (
+    <details class="setup play-log">
+      <summary>{p.title}</summary>
+      <small>{p.intro}</small>
+      <dl>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <button onClick={download}>
+        {p.download} · {playLogs().length} {p.matches}
+      </button>
+    </details>
+  )
+}
 const duration = (tick: number) =>
   Math.floor(tick / settings.tick / 60) + 'm ' + Math.floor((tick / settings.tick) % 60) + 's'
 export function Menu({ s }: { s: State }) {
@@ -127,6 +163,7 @@ export function Menu({ s }: { s: State }) {
             </label>
           </>
         )}
+        <PlayLog />
         {storageError.value && <p>{t.error}</p>}
         <footer>
           {ask ? (

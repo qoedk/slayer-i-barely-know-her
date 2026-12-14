@@ -24,6 +24,7 @@ import { vec } from './render/craft'
 import { day } from './data/life'
 import { town, takings, type Neighbour } from './i18n/town'
 import { en } from './i18n/en'
+import { recorder, insights } from './telemetry'
 
 const { sin, cos, exp, abs, atan2 } = Math
 const cam = cfg.camera
@@ -45,6 +46,7 @@ const center = vec(...cam.start)
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
+  const playlog = recorder(state)
   const view = stage(canvas)
   const drawRealms = realms(view.world)
   const hero = royal()
@@ -564,6 +566,7 @@ export function play(canvas: HTMLCanvasElement) {
       orders.length = 0
       accum -= period
       checkMatch(state)
+      playlog.observe(result.value)
       if (result.value) {
         accum = 0
         break
@@ -787,6 +790,9 @@ export function play(canvas: HTMLCanvasElement) {
       ...view.renderer.info.render,
     }),
   }
-  Object.assign(window, { __game: api })
+  Object.assign(window, {
+    __game: api,
+    __playlog: { log: playlog.log, insights: () => insights(playlog.log) },
+  })
   return api
 }

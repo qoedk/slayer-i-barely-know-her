@@ -1,0 +1,17 @@
+export const playText = {
+  title: 'Play log',
+  intro: 'Recorded on this device while you play. Download it to share how matches really went.',
+  download: 'Download play log',
+  minutes: 'Minutes',
+  firstRaid: 'First raid',
+  never: 'None yet',
+  oursRazed: 'Our buildings lost',
+  theirsRazed: 'Rival buildings razed',
+  hits: 'hits',
+  seconds: 's',
+  troopsLost: 'Troops lost',
+  enemies: 'Enemies defeated',
+  villagers: 'Villagers lost',
+  idle: 'Idle villager time',
+  matches: 'matches stored',
+}
