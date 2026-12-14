@@ -188,7 +188,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
 Reloading starts a fresh match. Use **P** and **Load** to resume a save. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
-[The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md)
+[The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md) · [Changelog and agent handoff](docs/CHANGELOG.md)
 
 ## Development
 
