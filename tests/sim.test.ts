@@ -1147,3 +1147,19 @@ test('troops trained to a rally flag fall in side by side instead of on one spot
         expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
   expect(army.every((u) => Math.hypot(u.position.x - flag.x, u.position.z - flag.z) < 5)).toBe(true)
 })
+test('an auto-scout rides on to unseen ground until told otherwise', () => {
+  const s = start()
+  s.stock.grain = 500
+  s.sites.push({ id: 99, kind: 'house', x: 19, z: -5, progress: 9999 })
+  step(s, [{ type: 'scout' }])
+  advance(s, ranks.scout.seconds + 1)
+  const rider = s.war.army.find((u) => u.kind === 'scout')!
+  const seen = () => s.memory.reduce((n, v) => n + (v ? 1 : 0), 0)
+  const before = seen()
+  step(s, [{ type: 'explore', ids: [rider.id] }])
+  expect(rider.explore).toBe(true)
+  advance(s, 40)
+  expect(seen()).toBeGreaterThan(before + 150)
+  step(s, [{ type: 'halt', ids: [rider.id] }])
+  expect(rider.explore).toBeUndefined()
+})

@@ -21,7 +21,7 @@ import { resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
-import { sq, openLine, journey, passable, cell } from './terrain'
+import { sq, openLine, journey, passable, cell, seek } from './terrain'
 import { rivalTown, grow } from './rival'
 
 type Rank = Unit | 'queen'
@@ -56,6 +56,8 @@ export type Fighter = {
   // A short way round an obstacle while closing on a target.
   detour?: Point[]
   detourGoal?: Point
+  // The scout rider roams to unexplored ground by itself until given another order.
+  explore?: boolean
 }
 export type MilitaryOrder =
   | { type: 'enlist'; site: number; kind: Troop }
@@ -65,6 +67,7 @@ export type MilitaryOrder =
   | { type: 'recall'; append?: boolean; ids: number[] }
   | { type: 'halt'; ids: number[] }
   | { type: 'scout' }
+  | { type: 'explore'; ids: number[] }
 export type Barracks = { site: number; queue: Troop[]; time: number }
 export type WarEvent =
   | 'raid'
@@ -79,6 +82,7 @@ export type WarEvent =
   | 'villager'
   | 'hand'
   | 'scout'
+  | 'explored'
 export function fighter(kind: Rank, id: number, p: Point): Fighter {
   return {
     id,
@@ -227,6 +231,29 @@ function riders(s: World) {
   w.army.push(u)
   w.events.push('scout')
 }
+// Every second an exploring rider without a destination rides for the
+// nearest unseen ground it can reach, keeping clear of a hostile keep.
+function explore(s: World) {
+  if (s.tick % cfg.tick) return
+  for (const u of s.war.army) {
+    if (!u.explore || u.hp <= 0 || u.path.length) continue
+    const keeps: Point[] = s.captured || !s.war.town.hall ? [] : [b.keep]
+    for (const t of s.realm.towns) if (!t.ally && t.hp) keeps.push(t)
+    const goal = seek(
+      u.position,
+      (i) => !s.memory[i],
+      (p) => keeps.some((k) => close(k, p, m.scoutBerth)),
+    )
+    if (!goal) {
+      u.explore = undefined
+      s.war.events.push('explored')
+      continue
+    }
+    u.action = 'move'
+    u.path = route(u.position, goal, s.sites)
+    if (!u.path.length) u.explore = undefined
+  }
+}
 function command(s: World, cmd: MilitaryOrder) {
   const war = s.war
   if (cmd.type === 'scout') {
@@ -249,6 +276,15 @@ function command(s: World, cmd: MilitaryOrder) {
     }
     return
   }
+  if (cmd.type === 'explore') {
+    for (const u of war.army)
+      if (u.kind === 'scout' && cmd.ids.includes(u.id)) {
+        u.explore = !u.explore
+        u.pending = []
+        if (!u.explore) nextManoeuvre(s, u)
+      }
+    return
+  }
   if (cmd.type === 'march' && !valid(cmd.target)) return
   const group = war.army.filter((u) => cmd.ids.includes(u.id))
   // Two slots that snap to the same ground cell would stack their troops. Skip to the next free slot.
@@ -256,6 +292,7 @@ function command(s: World, cmd: MilitaryOrder) {
   let slot = 0
   for (const [i, a] of group.entries()) {
     a.patrol = undefined
+    a.explore = undefined
     if (cmd.type === 'halt') {
       a.pending = []
       nextManoeuvre(s, a)
@@ -1043,6 +1080,7 @@ export function battleTick(s: World, commands: MilitaryOrder[]) {
   }
   for (const cmd of commands) command(s, cmd)
   riders(s)
+  explore(s)
   for (const c of w.camp)
     spawn(
       s,

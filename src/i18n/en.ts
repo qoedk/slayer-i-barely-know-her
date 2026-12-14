@@ -40,6 +40,7 @@ export const en = {
     ['C / Space', 'Royal Court and upgrades / dress your queen'],
     ['Select a building', 'Upgrade or confirm demolition'],
     ['U', 'Upgrade the selected building or hall'],
+    ['E', 'Send the selected scout rider to explore by itself, or call it back'],
     ['Hold Shift while placing', 'Lay several foundations, built in order'],
     ['Wall or gate', 'Click the start, move, click the end · right-click cancels'],
     ['Take Frostholm Hall', 'Build there and train local villagers'],

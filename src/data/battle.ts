@@ -134,6 +134,8 @@ export const melee = {
   villagerRange: 1.3,
   villagerCooldown: 24,
   villagerSpeed: 2.6,
+  // An exploring scout keeps this far from any hostile hall.
+  scoutBerth: 16,
 } as const
 export const plots: (Point & { kind: Plan })[] = [
   { kind: 'house', x: 65, z: -44 },

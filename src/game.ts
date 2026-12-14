@@ -530,6 +530,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === 't' && !inspect.value && !e.repeat) desk.rally()
     if (k === 'b' && !inspect.value && !e.repeat) desk.openBuild()
     if (k === 'u' && !inspect.value && !e.repeat) desk.upgrade()
+    if (k === 'e' && !inspect.value && !e.repeat) desk.explore()
     if (k === 'v' && !inspect.value && !e.repeat) overview()
     if (
       !inspect.value &&

@@ -430,15 +430,17 @@ function Army({ d }: { d: Desk }) {
       <div class="focus-label">
         <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
         <em>
-          {units.some((u) => u.target)
-            ? war.fighting
-            : action === 'attack'
-              ? war.advance
-              : action === 'return'
-                ? war.return
-                : action === 'move'
-                  ? war.move
-                  : war.defence}
+          {units.some((u) => u.explore)
+            ? war.exploring
+            : units.some((u) => u.target)
+              ? war.fighting
+              : action === 'attack'
+                ? war.advance
+                : action === 'return'
+                  ? war.return
+                  : action === 'move'
+                    ? war.move
+                    : war.defence}
         </em>
       </div>
       {d.state.war.town.hall > 0 && (
@@ -451,6 +453,9 @@ function Army({ d }: { d: Desk }) {
       )}
       {d.state.war.aggressive && (
         <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
+      )}
+      {units.some((u) => u.kind === 'scout') && (
+        <Action kind="scout" title={war.explore} tip={war.exploreTip} action={d.explore} />
       )}
       <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
       <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />

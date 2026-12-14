@@ -522,6 +522,14 @@ export function commandDesk(
     orders.push({ type: 'scout' })
     say('')
   }
+  // Toggle the selected riders between orders and roaming the unknown.
+  function explore() {
+    const riders = w.army.filter((u) => u.kind === 'scout' && soldiers.value.includes(u.id))
+    if (!riders.length) return false
+    orders.push({ type: 'explore', ids: riders.map((u) => u.id) })
+    say(riders.some((u) => !u.explore) ? war.exploring : '')
+    return true
+  }
   function train() {
     const error = recruitError(state)
     if (error) return say(ui.error[error])
@@ -824,6 +832,7 @@ export function commandDesk(
     place,
     releaseShift,
     scout,
+    explore,
     upgrade,
     train,
     cancel,
