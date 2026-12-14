@@ -126,6 +126,56 @@ export const melee = {
   heal: 2,
   calm: 5,
   handReturn: 40,
+  // Idle and attack-moving troops engage any enemy this close without orders.
+  acquire: 7,
+  // A struck villager and neighbours this close down tools and fight back.
+  villagerCall: 4.5,
+  villagerLeash: 9,
+  villagerRange: 1.3,
+  villagerCooldown: 24,
+  villagerSpeed: 2.6,
+  // An exploring scout keeps this far from any hostile hall.
+  scoutBerth: 16,
+} as const
+// Hilda's war council, indexed by difficulty (peaceful, then the three raiding tempers).
+// Like most RTS opponents, she follows a build order, lets her army cap grow
+// with time, attacks only once a group has gathered, pulls back a broken
+// wave and settles an outpost. Harder tempers get a small resource bonus
+// rather than sharper reflexes.
+export const warlord = {
+  armyBase: [5, 6, 8, 10],
+  // Extra troops allowed for every minute of the match.
+  armyGrowth: [0, 0.6, 0.9, 1.3],
+  armyMax: [5, 16, 26, 36],
+  // Grain and timber added to her stores every second, and ore every third second.
+  bonus: [0, 1, 2, 3],
+  oreBonus: [0, 1, 1, 2],
+  // Harvesters she keeps, hiring one more every so often for grain.
+  hands: [3, 4, 6, 8],
+  handEvery: 60,
+  handCost: 40,
+  // The first wave and how much each later wave grows.
+  waveBase: [0, 3, 5, 7],
+  waveGrowth: [0, 1, 1, 2],
+  // Share of the ready army she commits; the rest guard the hall.
+  commit: 0.7,
+  keep: 2,
+  // A wave gathers outside her gate first, so it arrives together.
+  muster: { x: 0, z: 9 },
+  musterSeconds: 20,
+  // Survivors fall back once a wave drops below this share of its strength.
+  retreat: 0.35,
+  // After this many seconds a wave is left to fight on and the next one may gather.
+  waveLife: 90,
+  // Seconds into the match before she founds an outpost, and its price.
+  outpost: [0, 720, 540, 360],
+  outpostCost: { grain: 120, timber: 180, ore: 40 },
+  // Recruits widen with her age: archers from the first, berserkers from the second.
+  roster: [
+    ['guard', 'seer', 'guard'],
+    ['guard', 'archer', 'seer', 'guard'],
+    ['guard', 'archer', 'berserker', 'seer', 'archer'],
+  ] as Troop[][],
 } as const
 export const plots: (Point & { kind: Plan })[] = [
   { kind: 'house', x: 65, z: -44 },

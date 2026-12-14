@@ -1,7 +1,7 @@
 import { regalia, scars } from './ages'
 import * as T from 'three'
 import { collapseFx, fallFx } from './effects'
-import { battle as b, district, towers } from '../data/battle'
+import { battle as b, district, towers, warlord } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete } from '../sim/settlement'
@@ -170,7 +170,15 @@ export function frostholm(world: T.Group) {
   const halo = shadow(2.85, 2.14, 0.91)
   halo.position.set(b.throne.x, 0.847, b.throne.z)
   root.add(queen.root, halo)
-  const staff = (['porter', 'baker', 'weaver', 'carpenter'] as const).map((role, i) => {
+  // One rig per harvester she may ever hire, then the builder last.
+  const roles = [
+    ...Array.from(
+      { length: Math.max(...warlord.hands) },
+      (_, i) => (['porter', 'baker', 'weaver'] as const)[i % 3]!,
+    ),
+    'carpenter' as const,
+  ]
+  const staff = roles.map((role, i) => {
     const rig = makeVillager(role, 181 + i, true),
       shade = shadow(1.38, 1.23, 0.84)
     shade.position.y = 0.045
@@ -203,10 +211,15 @@ export function frostholm(world: T.Group) {
     const cast = (s.tick - hilda.attack) / cfg.tick
     queen.animate(t, 0, cast < 0.73 ? sin((cast / 0.73) * PI) : 0.12 + 0.11 * sin(t * 1.68))
     staff.forEach((rig, i) => {
+      const builder = i === staff.length - 1
+      if (!builder && !town.hands[i]) {
+        rig.root.visible = false
+        return
+      }
       const down = town.hands[i]?.down
       if (down && rig.root.visible && !won) fallFx(rig.root.position.x, rig.root.position.z)
       rig.root.visible = !won && !down
-      const hand = town.hands[i],
+      const hand = builder ? undefined : town.hands[i],
         worker = hand ?? town.builder
       const { position: p, path } = worker
       const site = town.sites.at(-1),

@@ -386,8 +386,11 @@ export function homestead(world: T.Group) {
     harbour: port(),
     range: range(),
     workshop: workshop(),
+    hall: building('hall', 31),
   }
   models.mine.scale.setScalar(0.62)
+  // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
+  models.hall.scale.setScalar(0.66)
   models.yard.scale.setScalar(0.62)
   models.tower.scale.setScalar(0.91)
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })

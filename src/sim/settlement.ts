@@ -43,6 +43,12 @@ export type Worker = {
   // Missing health is stored only once a villager is hurt, so older saves stay valid.
   hp?: number
   struck?: number
+  // A villager who was attacked answers the attacker until this tick.
+  foe?: number
+  alert?: number
+  swing?: number
+  // The ship this villager is walking to board.
+  board?: number
 }
 export type Site = Point & {
   id: number
@@ -64,7 +70,7 @@ export type Task =
 export type Command =
   | (Task & { ids: number[]; append?: boolean })
   | { type: 'rally'; site: number; target?: Point; node?: number }
-  | { type: 'train'; north?: boolean }
+  | { type: 'train'; north?: boolean; site?: number }
   | { type: 'cancel'; site: number }
   | { type: 'demolish'; site: number }
 export function complete(site: Site) {
@@ -96,7 +102,8 @@ export function settlement() {
     court: court(),
     captured: false,
     rallies: {} as Record<number, Point & { node?: number }>,
-    births: [] as boolean[],
+    // true trains at the northern throne, a number at that second Great Hall.
+    births: [] as (boolean | number)[],
     workers,
     stock: { ...rules.stock } as Stock,
     sites: [] as Site[],
@@ -135,7 +142,9 @@ export function beds(s: Settlement) {
               ? rules.beds * (1 + s.court.era) + (a.level ?? 1) - 1
               : a.kind === 'barracks'
                 ? battle.capacity
-                : 0),
+                : a.kind === 'hall'
+                  ? extras.hallBeds
+                  : 0),
         0,
       ),
   )
@@ -199,6 +208,13 @@ export function placement(s: World, p: Point, kind?: Plan) {
     return 'blocked'
   if ([...s.nodes, ...s.sites, ...s.war.town.sites].some((q) => overlaps(p, q, 4))) return 'blocked'
   if (
+    kind === 'hall' &&
+    [meadow.hall, ...(s.captured ? [battle.throne] : []), ...s.sites.filter((v) => v.kind === 'hall')].some(
+      (q) => sq(q, p) < extras.hallSpacing ** 2,
+    )
+  )
+    return 'crowded'
+  if (
     [
       s.position,
       ...[
@@ -238,7 +254,11 @@ function approach(s: Settlement, w: Worker, p: Point) {
 }
 function deliver(s: Settlement, w: Worker) {
   const stores = s.sites.filter(
-    (v) => (v.kind === 'store' || (v.kind !== 'farm' && industry[v.kind] === w.cargo?.kind)) && complete(v),
+    (v) =>
+      (v.kind === 'store' ||
+        v.kind === 'hall' ||
+        (v.kind !== 'farm' && industry[v.kind] === w.cargo?.kind)) &&
+      complete(v),
   )
   const nearest = stores.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
   const hall =
@@ -370,7 +390,9 @@ function command(s: World, cmd: Command) {
   if (cmd.type === 'demolish') return demolish(s, cmd.site)
   if (cmd.type === 'train') {
     if (recruitError(s) || (cmd.north && !s.captured)) return
-    s.births.push(!!cmd.north)
+    const hall = cmd.site === undefined ? undefined : s.sites.find((v) => v.id === cmd.site)
+    if (cmd.site !== undefined && (!hall || hall.kind !== 'hall' || !complete(hall))) return
+    s.births.push(hall ? hall.id : !!cmd.north)
     s.stock.grain -= rules.recruit
     s.queue++
     return
@@ -385,6 +407,7 @@ function command(s: World, cmd: Command) {
   }
   const crew = s.workers.filter((w) => !w.aboard && cmd.ids.includes(w.id))
   if (!crew.length) return
+  for (const w of crew) w.board = undefined
   let job: Job = { type: 'idle' }
   if (cmd.type === 'place') {
     const target = snapPlot(cmd.target, cmd.kind)
@@ -615,18 +638,24 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
   const waitUntil = rear - region.formationGap
   for (const w of s.workers) {
     if (w.aboard) continue
+    // Fighting back takes priority over the day's work. The job resumes afterwards.
+    if (w.alert !== undefined && w.alert >= s.tick) continue
     if (travellers.includes(w) && w.path.length && remaining(w) < waitUntil) continue
     updateWorker(s, w)
   }
   if (s.queue > 0 && ++s.training >= rules.training * cfg.tick) {
     const id = s.workers.find((a) => a.aboard === -1)?.id ?? s.workers.length
-    const north = s.births.shift()
-    const w = worker(id, north ? battle.throne : meadow.drop, s.workers[id]?.resident)
+    const birth = s.births.shift()
+    const hall = typeof birth === 'number' ? s.sites.find((v) => v.id === birth && complete(v)) : undefined
+    const north = birth === true
+    const door = hall ? landing({ x: hall.x, z: hall.z + rules.hallDoor }, s.sites).target : undefined
+    const w = worker(id, door ?? (north ? battle.throne : meadow.drop), s.workers[id]?.resident)
     s.workers[id] = w
-    const rally = s.rallies[north ? -1 : 0]
+    const rally = s.rallies[hall ? hall.id : north ? -1 : 0]
     const node = rally?.node === undefined ? undefined : s.nodes[rally.node]
     if (node?.amount) begin(s, w, { type: 'gather', resource: node.kind, target: { x: node.x, z: node.z } })
     else if (rally) begin(s, w, { type: 'walk', target: rally })
+    else if (door) begin(s, w, { type: 'walk', target: nearest({ x: door.x + (id % 3) - 1, z: door.z + 1 }) })
     else
       begin(s, w, {
         type: 'walk',

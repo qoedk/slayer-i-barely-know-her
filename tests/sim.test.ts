@@ -210,7 +210,7 @@ test('the first expedition stays together throughout the patrol cycle', () => {
   }
 })
 
-import { battle, plots, ranks, inVillage } from '../src/data/battle'
+import { battle, plots, ranks, inVillage, warlord } from '../src/data/battle'
 import { capacity, reserved, trainError } from '../src/sim/battle'
 
 function withBarracks() {
@@ -474,7 +474,6 @@ import {
   gowns,
   prizes,
   spells,
-  upgrades,
 } from '../src/data/expansion'
 import { salvage, snapPlot } from '../src/sim/settlement'
 import { refusal, type Decree } from '../src/sim/court'
@@ -563,7 +562,7 @@ test('demolition releases capacity and refunds only salvage and paid orders, onc
   advance(s, 14)
   expect(s.war.army).toHaveLength(0)
 })
-test('boats only launch from the shore, deliver after a voyage and stop at demolition', () => {
+test('fishing boats launch from the shore, fish their grounds, bring the catch home and stop at demolition', () => {
   const s = rich()
   expect(placement(s, plot, 'harbour')).toBe('berth')
   expect(placement(s, berths[0]!, 'mine')).toBe('outside')
@@ -574,24 +573,33 @@ test('boats only launch from the shore, deliver after a voyage and stop at demol
   act(s, { action: 'launch', site: 1 })
   expect(refusal(s, { action: 'launch', site: 1 })).toBe('full')
   advance(s, boat.seconds)
-  expect(port.fleet!.trips).toHaveLength(1)
+  const boats = () => s.realm.ships.filter((v) => v.kind === fisher)
+  expect(boats()).toHaveLength(1)
+  expect(boats()[0]!.port).toBe(port.id)
+  expect(boats()[0]!.grounds).toBeDefined()
   const control = structuredClone(s)
-  control.sites[0]!.fleet!.trips = []
-  advance(s, boat.trip)
-  advance(control, boat.trip)
+  control.realm.ships = []
+  advance(s, boat.haul + 6)
+  advance(control, boat.haul + 6)
   expect(s.stock.grain - control.stock.grain).toBe(boat.cargo)
+  expect(s.realm.ships.length).toBeGreaterThan(control.realm.ships.length)
   s.court.era = 2
   act(s, { action: 'research', study: 'boat' })
   act(s, { action: 'upgrade', site: 1 })
   act(s, { action: 'launch', site: 1 })
   act(s, { action: 'trade', site: 1 })
-  advance(s, boat.trip + boat.seconds)
-  expect(port.fleet!.trips).toHaveLength(2)
-  expect(s.stock.timber - control.stock.timber).toBeGreaterThanOrEqual(
-    boat.improved * 2 - tech.timber - upgrades[0]!.timber - boat.cost.timber,
-  )
+  const timber = s.stock.timber
+  advance(s, boat.seconds + boat.haul + 8)
+  expect(boats()).toHaveLength(2)
+  expect(s.stock.timber - timber).toBeGreaterThanOrEqual(boat.improved)
   step(s, [{ type: 'demolish', site: 1 }])
   expect(s.sites).toHaveLength(0)
+  // With no harbour left, the boats keep their catch instead of delivering it.
+  const ashore = structuredClone(s)
+  ashore.realm.ships = []
+  advance(s, boat.haul + 8)
+  advance(ashore, boat.haul + 8)
+  expect(s.stock).toEqual(ashore.stock)
 })
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
   const s = rich()
@@ -661,8 +669,9 @@ test('aggressive Hilda dispatches real defenders, can be recalled, and can win a
   advance(s, 155)
   expect(s.war.homeHP).toBe(rules.homeHP)
   act(s, { action: 'raids', on: true })
-  advance(s, campaign.waves[1]! + 4)
-  expect(s.war.guards.filter((g) => g.raid)).toHaveLength(campaign.waveSize[1]!)
+  advance(s, campaign.waves[1]! + warlord.musterSeconds + 4)
+  // A wave gathers outside the gate and then sets out together, bigger than the old pairs.
+  expect(s.war.guards.filter((g) => g.raid).length).toBeGreaterThanOrEqual(warlord.waveBase[1]!)
   act(s, { action: 'raids', on: false })
   advance(s, 75)
   expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
@@ -744,7 +753,7 @@ test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it'
   expect(s.war.refuge).toBe(-1)
 })
 
-import { standard, direct, cargo } from '../src/sim/realm'
+import { standard, direct, cargo, fisher } from '../src/sim/realm'
 import { population } from '../src/sim/settlement'
 import { atlas } from '../src/sim/terrain'
 test('independent hall and troop rally points survive reload, dispatch and clearing', () => {
@@ -1099,3 +1108,172 @@ test('troops standing on one spot in the field ease apart', () => {
   advance(s, 1)
   expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
 })
+test('idle troops engage an enemy in sight and bring their comrades', () => {
+  const s = start()
+  const near = fighter('guard', s.war.next++, { x: 41, z: -10 }),
+    back = fighter('guard', s.war.next++, { x: 36, z: -10 }),
+    enemy = fighter('guard', s.war.next++, { x: 46, z: -10 })
+  s.war.army.push(near, back)
+  s.war.guards.push(enemy)
+  expect(s.realm.stance).toBe(1)
+  step(s)
+  expect(near.foe).toBe(enemy.id)
+  expect(back.foe).toBe(enemy.id)
+  advance(s, 4)
+  expect(enemy.hp).toBeLessThan(ranks.guard.hp)
+})
+test('villagers struck by a raider fight back alongside their neighbours', () => {
+  const s = start()
+  const victim = s.workers[4]!,
+    friend = s.workers[5]!
+  friend.position = { x: victim.position.x + 1, z: victim.position.z }
+  const raider = fighter('guard', s.war.next++, { x: victim.position.x + 0.8, z: victim.position.z + 0.5 })
+  raider.raid = true
+  s.war.guards.push(raider)
+  advance(s, 2)
+  expect(friend.foe ?? victim.foe).toBe(raider.id)
+  advance(s, 3)
+  expect(raider.hp).toBeLessThan(ranks.guard.hp)
+})
+test('troops trained to a rally flag fall in side by side instead of on one spot', () => {
+  const s = withBarracks()
+  s.stock.grain = 900
+  s.sites.push(
+    { id: 98, kind: 'house', x: 19, z: -5, progress: 9999 },
+    { id: 97, kind: 'house', x: 23, z: -9, progress: 9999 },
+  )
+  const flag = { x: 22, z: -4 }
+  step(s, [
+    { type: 'rally', site: 1, target: flag },
+    ...Array.from({ length: 5 }, () => ({ type: 'enlist' as const, kind: 'guard' as const, site: 1 })),
+  ])
+  advance(s, 60)
+  const army = s.war.army
+  expect(army).toHaveLength(5)
+  for (const a of army)
+    for (const b2 of army)
+      if (a !== b2)
+        expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
+  expect(army.every((u) => Math.hypot(u.position.x - flag.x, u.position.z - flag.z) < 5)).toBe(true)
+})
+test('an auto-scout rides on to unseen ground until told otherwise', () => {
+  const s = start()
+  s.stock.grain = 500
+  s.sites.push({ id: 99, kind: 'house', x: 19, z: -5, progress: 9999 })
+  step(s, [{ type: 'scout' }])
+  advance(s, ranks.scout.seconds + 1)
+  const rider = s.war.army.find((u) => u.kind === 'scout')!
+  const seen = () => s.memory.reduce((n, v) => n + (v ? 1 : 0), 0)
+  const before = seen()
+  step(s, [{ type: 'explore', ids: [rider.id] }])
+  expect(rider.explore).toBe(true)
+  advance(s, 40)
+  expect(seen()).toBeGreaterThan(before + 150)
+  step(s, [{ type: 'halt', ids: [rider.id] }])
+  expect(rider.explore).toBeUndefined()
+})
+import { centre, length as cells } from '../src/sim/terrain'
+import { rules as realmRules } from '../src/data/expansion'
+test('a second Great Hall far from home houses, trains and receives villagers', () => {
+  const s = start()
+  s.chart.fill(255)
+  s.court.era = 1
+  s.stock = { grain: 900, timber: 900, ore: 900 }
+  let spot: { x: number; z: number } | undefined
+  for (let i = 0; i < cells && !spot; i++) {
+    const p = centre(i)
+    if (sq(p, meadow.hall) > 45 ** 2 && sq(p, meadow.hall) < 70 ** 2 && !placement(s, p, 'hall')) spot = p
+  }
+  expect(spot).toBeDefined()
+  const before = beds(s)
+  step(s, [{ type: 'place', kind: 'hall', target: spot!, ids: [3, 4, 5] }])
+  const hall = s.sites.find((v) => v.kind === 'hall')!
+  for (let i = 0; i < 200 && !complete(hall); i++) advance(s, 1)
+  expect(complete(hall)).toBe(true)
+  expect(beds(s)).toBe(before + realmRules.hallBeds)
+  const crowded = Array.from({ length: cells }, (_, i) => centre(i)).filter(
+    (p) => sq(p, hall) > 8 ** 2 && sq(p, hall) < 30 ** 2,
+  )
+  expect(crowded.some((p) => placement(s, p, 'hall') === 'crowded')).toBe(true)
+  expect(crowded.some((p) => placement(s, p, 'hall') === undefined)).toBe(false)
+  const count = s.workers.length
+  step(s, [{ type: 'train', site: hall.id }])
+  advance(s, economy.training + 1)
+  const born = s.workers[count] ?? s.workers.find((w) => sq(w.position, hall) < 100)
+  expect(born && sq(born.position, hall)).toBeLessThan(100)
+  // A loaded villager beside the new hall delivers there instead of walking home.
+  const porter = s.workers[3]!
+  porter.position = landing({ x: hall.x, z: hall.z + 3 }, s.sites).target
+  porter.cargo = { kind: 'timber', amount: 10 }
+  const grove = s.nodes.filter((n) => n.kind === 'timber').sort((a, b) => sq(a, hall) - sq(b, hall))[0]!
+  porter.job = { type: 'gather', resource: 'timber', target: { x: grove.x, z: grove.z } }
+  porter.path = []
+  const timber = s.stock.timber
+  advance(s, 4)
+  expect(s.stock.timber).toBeGreaterThanOrEqual(timber + 10)
+})
+test('troops walk aboard a transport, which lands them on a far beach; a warship shoots unaided', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  const port = s.sites[0]!
+  direct(s, { type: 'realm', action: 'ship', index: 0, crew: [port.id] })
+  const v = s.realm.ships[0]!
+  const troops = [0, 1].map((i) => fighter('guard', s.war.next++, landing({ x: 22 + i, z: -3 }).target))
+  s.war.army.push(...troops)
+  direct(s, { type: 'realm', action: 'board', index: v.id, army: troops.map((u) => u.id) })
+  expect(troops.every((u) => u.board === v.id)).toBe(true)
+  advance(s, 12)
+  expect(v.army).toHaveLength(2)
+  expect(s.war.army.some((u) => troops.includes(u))).toBe(false)
+  const beach = { x: 39, z: 2 }
+  direct(s, { type: 'realm', action: 'beach', index: v.id, p: beach })
+  advance(s, 12)
+  expect(v.army).toHaveLength(0)
+  expect(
+    troops.every(
+      (u) => s.war.army.includes(u) && Math.hypot(u.position.x - beach.x, u.position.z - beach.z) < 5,
+    ),
+  ).toBe(true)
+  direct(s, { type: 'realm', action: 'ship', index: 1, crew: [port.id] })
+  const longship = s.realm.ships.find((a) => a.kind === 1)!
+  direct(s, { type: 'realm', action: 'sail', index: longship.id, p: { x: 45, z: 10 } })
+  advance(s, 10)
+  const foe = fighter('guard', s.war.next++, { x: 45, z: 7 })
+  s.war.guards.push(foe)
+  advance(s, 2)
+  expect(foe.hp).toBeLessThan(ranks.guard.hp)
+})
+test('ships lift the fog along their course', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  direct(s, { type: 'realm', action: 'ship', index: 2, crew: [s.sites[0]!.id] })
+  const v = s.realm.ships[0]!
+  const far = { x: 61, z: 10 }
+  expect(s.memory[cell(far)]).toBe(0)
+  direct(s, { type: 'realm', action: 'sail', index: v.id, p: far })
+  advance(s, 12)
+  expect(Math.hypot(v.x - far.x, v.z - far.z)).toBeLessThan(2)
+  expect(s.memory[cell(far)]).toBeGreaterThan(0)
+  expect(s.memory[cell({ x: 61, z: -4 })]).toBeGreaterThan(0)
+})
+import { armyCap } from '../src/sim/battle'
+test('a hard Hilda grows her economy and army, attacks in gathered waves and founds an outpost', () => {
+  const s = start({ ...standard, temper: 3 })
+  // Keep Ravenfjord out of the fight so only her plans are measured.
+  s.war.homeHP = 1e9
+  let peak = 0,
+    biggest = 0
+  for (let minute = 0; minute < 10; minute++) {
+    advance(s, 60)
+    peak = Math.max(peak, s.war.guards.length)
+    if (s.war.wave?.launched) biggest = Math.max(biggest, s.war.wave.size)
+  }
+  expect(armyCap(s)).toBeGreaterThan(battle.guardLimit * 2)
+  expect(peak).toBeGreaterThan(battle.guardLimit)
+  expect(s.war.town.hands.length).toBeGreaterThan(3)
+  expect(s.war.waveCount).toBeGreaterThan(0)
+  expect(biggest).toBeGreaterThanOrEqual(warlord.waveBase[3]!)
+  expect(s.realm.towns.some((t) => t.outpost)).toBe(true)
+}, 60000)

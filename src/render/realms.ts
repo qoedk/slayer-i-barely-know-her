@@ -76,7 +76,22 @@ export function realms(root: T.Group) {
     opacity: 0.45,
     depthWrite: false,
   })
-  return (s: State, time: number, preview?: { kind: Structure; from: Point; to: Point }) => {
+  // A pale ring on the water marks each selected ship.
+  const ringShape = new T.RingGeometry(1.35, 1.6, 40)
+  ringShape.rotateX(-Math.PI / 2)
+  const ringPaint = new T.MeshBasicMaterial({
+    color: 0x8dffd8,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  })
+  const heading = new Map<number, number>()
+  return (
+    s: State,
+    time: number,
+    chosen: number[] = [],
+    preview?: { kind: Structure; from: Point; to: Point },
+  ) => {
     pool.forEach((v) => (v.visible = false))
     const spots = preview ? workLine(s, preview.kind, preview.from, preview.to) : []
     const vertical =
@@ -105,15 +120,25 @@ export function realms(root: T.Group) {
       crown.rotation.y = time
     }
     for (const v of s.realm.ships) {
+      // Transport: a broad skiff. Warship: a longship. Fishing boat: a small skiff that bobs on its grounds.
+      const working = v.kind === 2 && !v.path.length && (v.timer ?? 0) > 0
       const ship = show(
-        'ship' + v.id,
-        v.kind ? longship : skiff,
+        'ship' + v.kind + '-' + v.id,
+        v.kind === 1 ? longship : skiff,
         v.x,
         v.z,
-        0.18 + 0.07 * Math.sin(time * 2 + v.id),
+        0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
       )
-      ship.scale.setScalar(v.kind ? 0.54 : 1.28)
-      if (v.path[0]) ship.rotation.y = Math.atan2(v.path[0].z - v.z, v.x - v.path[0].x)
+      ship.scale.setScalar(v.kind === 1 ? 0.54 : v.kind === 2 ? 0.82 : 1.28)
+      // Keep the last heading when the ship stops, rather than snapping round.
+      if (v.path[0] && (v.path[0].x !== v.x || v.path[0].z !== v.z))
+        heading.set(v.id, Math.atan2(v.path[0].z - v.z, v.x - v.path[0].x))
+      ship.rotation.y = heading.get(v.id) ?? 0
+      if (chosen.includes(v.id)) {
+        const ring = show('ring' + v.id, () => new T.Mesh(ringShape, ringPaint), v.x, v.z, 0.24)
+        ring.renderOrder = 4
+        ring.scale.setScalar(v.kind === 1 ? 1.25 : v.kind === 2 ? 0.8 : 1)
+      }
     }
     const connected = new Set(s.realm.works.map((q) => q.x + ',' + q.z))
     for (const v of s.realm.works) {

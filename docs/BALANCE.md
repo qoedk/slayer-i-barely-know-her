@@ -8,6 +8,21 @@ Run `bun tools/balance.ts` to compare three openings against the three active ri
 | Petty LaBelle, Medium | 125 s | 3 | 100 s |
 | Mother of All Bitches, Hard | 85 s | 4 | 60 s |
 
+## Hilda's war council (December 2026)
+
+On any raiding temper Hilda now plays a longer game. Her army cap starts at 6, 8 or 10 and grows by 0.6, 0.9 or 1.3
+a minute up to 16, 26 or 36. She hires harvesters up to 4, 6 or 8 for 40 Grain each, one a minute. Medium and Hard
+get 2 or 3 Grain and Timber a second and a little ore. Waves need at least 3, 5 or 7 ready raiders, commit 70% of the
+ready army while keeping two at home, muster for up to 20 seconds outside the gate, grow by 1, 1 or 2 each wave and
+fall back below 35% strength. A new wave may gather 90 seconds after the last set out. She founds an outpost after
+12, 9 or 6 minutes for 120 Grain, 180 Timber and 40 Ore. In a ten-minute Hard test with no opposition she reached
+22 troops, 8 harvesters and an outpost by minute seven.
+
+`bun tools/balance.ts` after the change: an opening with no troops still loses its hall on every temper, as before
+(243, 198 and 179 seconds). The garrison opening holds on Easy and Medium and now falls on Hard at 318 seconds. The
+early rush no longer wins on Easy or Medium inside six minutes; it holds instead, and on Hard it falls at 337
+seconds rather than 230. Raise `waveBase` or `armyGrowth` in `warlord` to tune this.
+
 ## Play log
 
 From 14 December 2026, every match records a play log in the browser. The pause menu summarises it and downloads all

@@ -249,7 +249,7 @@ export function Table({ d }: { d: Desk }) {
               <small>{t.rule}</small>
               {r.towns.map((a, i) => (
                 <button onClick={() => d.pan(a, true)}>
-                  {t.courts[i]} · {a.ally ? t.ally : t.enemy} · {a.hp || t.fallen}
+                  {a.outpost ? t.outpost : t.courts[i]} · {a.ally ? t.ally : t.enemy} · {a.hp || t.fallen}
                 </button>
               ))}
               <small>

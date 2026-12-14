@@ -269,3 +269,25 @@ export function openLine(a: Point, b: Point, stop: number, sites: Point[] = []) 
   }
   return true
 }
+
+// The closest walkable cell, by travel distance, that satisfies a test.
+// The scout uses it to find the nearest ground nobody has seen yet.
+export function seek(
+  from: Point,
+  wanted: (i: number) => boolean,
+  avoid: (p: Point) => boolean = () => false,
+) {
+  const a = cell(nearest(from))
+  const seen = new Uint8Array(length)
+  seen[a] = 1
+  const queue = [a]
+  for (let n = 0; n < queue.length; n++) {
+    const i = queue[n]!
+    if (n && wanted(i) && !avoid(centre(i))) return centre(i)
+    for (const j of neighboursByCell[i]!) {
+      if (seen[j]) continue
+      seen[j] = 1
+      queue.push(j)
+    }
+  }
+}

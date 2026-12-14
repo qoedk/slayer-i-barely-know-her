@@ -77,7 +77,8 @@ export function step(s: State, orders: Order[] = []) {
       cmd.type === 'withdraw' ||
       cmd.type === 'recall' ||
       cmd.type === 'halt' ||
-      cmd.type === 'scout'
+      cmd.type === 'scout' ||
+      cmd.type === 'explore'
     )
       military.push(cmd)
     else commands.push(cmd)
