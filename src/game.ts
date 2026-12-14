@@ -126,6 +126,7 @@ export function play(canvas: HTMLCanvasElement) {
     strategyView()
   }
   function travel(dest: Point, append = false) {
+    follow = false
     if (desk.soldiers.value.length) {
       desk.march(dest, append)
       return
@@ -148,8 +149,7 @@ export function play(canvas: HTMLCanvasElement) {
       if (!desk.hasUnits.value) return say(en.selectFirst)
       const fort = posts.find((q) => Math.abs(p.x - q.x) < region.rally && Math.abs(p.z - q.z) < region.rally)
       travel(fort ? { x: fort.x, z: fort.z + region.guard } : p, append)
-      if (append) return
-      follow = desk.queenSelected.value
+
     } else {
       follow = false
       desk.tracking.value = false
@@ -328,6 +328,13 @@ export function play(canvas: HTMLCanvasElement) {
     target.x = clamp(drag.tx - (dx * zoomHeight) / innerHeight, cam.panWest, cam.panEast)
     target.z = clamp(drag.tz - (dy * zoomHeight) / innerHeight / sin(pitch), cam.panNorth, cam.panSouth)
   }
+  // Keep the edge active across passive HUD panels. Stop at buttons and outside the browser.
+  let edgePointer: {x:number; y:number} | undefined
+  window.addEventListener('pointermove', e => {
+    edgePointer = e.buttons || (e.target instanceof Element && e.target.closest('button,input,select,#chart,[role="dialog"]'))
+      ? undefined : {x:e.clientX, y:e.clientY}
+  })
+  document.documentElement.addEventListener('pointerleave', () => { edgePointer = undefined })
   canvas.onpointerleave = () => {
     cursor = undefined
     edgeSince = undefined
@@ -480,6 +487,7 @@ export function play(canvas: HTMLCanvasElement) {
     updateCamera = true
   }
   window.onblur = () => {
+    edgePointer = undefined
     keys.clear()
     desk.releaseShift()
     cursor = undefined
@@ -603,10 +611,10 @@ export function play(canvas: HTMLCanvasElement) {
     lastMapExpanded = regional.value
   let chart: HTMLCanvasElement | null = null
   let lastCursor: typeof cursor
-  function edgeAxis(position: number, length: number) {
-    if (position < cam.input.edgeSize) return position / cam.input.edgeSize - 1
-    if (position > length - cam.input.edgeSize)
-      return 1 - (length - position) / cam.input.edgeSize
+  function edgeAxis(position: number, length: number, size: number = cam.input.edgeSize) {
+    if (position < size) return position / size - 1
+    if (position > length - size)
+      return 1 - (length - position) / size
     return 0
   }
   function frame(now: number) {
@@ -707,9 +715,9 @@ export function play(canvas: HTMLCanvasElement) {
     let edgeX = 0,
       edgeZ = 0
     const canPan = !display && !cameraBlocked() && !drag
-    if (canPan && edgeScroll.value && table.value < 0 && !aimOrder.value && !desk.plan.value && cursor) {
-      edgeX = edgeAxis(cursor.x, innerWidth)
-      edgeZ = edgeAxis(cursor.y, innerHeight)
+    if (canPan && edgeScroll.value && table.value < 0 && !aimOrder.value && !desk.plan.value && edgePointer) {
+      edgeX = edgeAxis(edgePointer.x, innerWidth)
+      edgeZ = edgeAxis(edgePointer.y, innerHeight, cam.input.verticalEdge)
     }
     if (edgeX || edgeZ) edgeSince ??= clock
     else edgeSince = undefined

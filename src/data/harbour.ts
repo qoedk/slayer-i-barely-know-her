@@ -36,6 +36,7 @@ export const settings = {
       transition: 7,
       minAspect: 1.34,
       edgeSize: 44,
+      verticalEdge: 78,
       edgeDelay: 0.12,
     },
     close: 6.3,

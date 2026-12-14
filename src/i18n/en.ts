@@ -25,7 +25,7 @@ export const en = {
   selectFirst: 'Select your queen, villagers or troops first.',
   health: 'Health',
   scroll: 'Scroll action',
-  edgeScroll: 'Pan at screen edges',
+  edgeScroll: 'Pan near all four edges, inside the browser',
   pan: 'Pan',
   zoom: 'Zoom',
   graphics: 'Graphics',

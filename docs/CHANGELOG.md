@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · keep orders in view and pan inside all four edges
+
+game.ts and strategy.ts stop tracking on orders. data/harbour.ts verticalEdge gives room above the OS dock, with guidance in i18n/en.ts. Physical taskbars untested. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · hide fallen queen and stage her return
 
 game.ts, strategy.ts, main.tsx and render/chart.ts guard selection, show crown recovery and yrsaReturn progress, then replay the reveal. Visual timing needs playtesting. Checked with bun run verify.

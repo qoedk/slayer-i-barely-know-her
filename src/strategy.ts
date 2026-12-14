@@ -345,14 +345,14 @@ export function commandDesk(
     if (!soldiers.value.length) return
     if (type === 'assault') speak('attack')
     orders.push({ type, ids: [...soldiers.value], focus, append })
-    if (!append) tracking.value = type !== 'halt'
+    tracking.value = false
     say('')
   }
   function march(p: Point, append = false) {
     if (w.town.hall && (inCourt(p) || Math.hypot(p.x - b.keep.x, p.z - b.keep.z) < 5))
       return command('assault', undefined, append)
     orders.push({ type: 'march', ids: [...soldiers.value], target: p, append })
-    if (!append) tracking.value = true
+    tracking.value = false
   }
   function enlist(kind: Troop) {
     const site = siteGroup.value.find((id) => !trainError(state, id, kind)) ?? siteId.value
