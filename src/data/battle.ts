@@ -270,7 +270,7 @@ export const plots: (Point & { kind: Plan })[] = [
   { kind: 'barracks', x: 49, z: -42 },
   { kind: 'farm', x: 47, z: -36 },
   { kind: 'store', x: 69, z: -42 },
-  { kind: 'house', x: 51, z: -48 },
+  { kind: 'yard', x: 51, z: -48 },
 ]
 export const wildResources = [
   { x: 45, z: -44, kind: 'timber' },

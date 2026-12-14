@@ -98,6 +98,7 @@ export function refusal(s: State, d: Decree) {
     case 'advance':
       if (!rites[c.era]) return 'max'
       if (c.ceremony) return 'busy'
+      if (rites[c.era]!.needs.some(k => !s.sites.some(v => v.kind === k && complete(v)))) return 'missing'
       break
     case 'research':
       if (c.studied.includes(d.study)) return 'done'

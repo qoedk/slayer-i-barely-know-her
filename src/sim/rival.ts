@@ -134,7 +134,7 @@ export function grow(t: Town, s: State) {
     const studies: Study[] = s.war.difficulty >= 2 ? ['worker', 'guard', 'seer', 'queen'] : ['worker']
     const study = studies.find((kind) => !t.studied.includes(kind))
     if (t.level <= t.era && price && buy(t, price)) t.level++
-    else if (rite && !t.ceremony && buy(t, rite.cost)) t.ceremony = rite.seconds * cfg.tick
+    else if (rite && !t.ceremony && rite.needs.every(k => t.sites.some(v => v.kind === k && complete(v))) && buy(t, rite.cost)) t.ceremony = rite.seconds * cfg.tick
     else if (t.era && study && buy(t, tech)) t.studied.push(study)
     else if (s.war.aggressive) {
       const site = t.sites.find((v) => complete(v) && (v.level ?? 1) <= Math.min(t.era, 2))
@@ -150,7 +150,7 @@ export function grow(t: Town, s: State) {
   }
   const expansion: typeof plots = [
     { kind: 'mine', x: b.keep.x + 18, z: -42 },
-    { kind: 'yard', x: b.keep.x + -12, z: -56 },
+
     { kind: 'range', x: b.keep.x + 6, z: -56 },
     { kind: 'tower', x: b.keep.x + 0, z: -56 },
   ]

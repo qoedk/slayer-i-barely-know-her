@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · require established villages for each age and Legend for extra halls
+
+data/expansion.ts rites.needs, hallUpgrades and requires.hall, court.tsx, sim/court.ts, sim/rival.ts and data/battle.ts apply completed building checks and 2–3× age costs. Both Frostholm capture scenarios pass with the higher hall prices. Updated tests/sim.test.ts. Match length needs playtesting. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · group building plans and surface gold and shrine income
 
 orders.tsx, data/settlement.ts groups and style.css split the menu by purpose. paths-panel.tsx and i18n show shrine steps first. Gold opens trade and Aether shows flow. Compact screen fit needs checking. Checked with bun run verify.

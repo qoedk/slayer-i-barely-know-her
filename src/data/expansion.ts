@@ -32,7 +32,7 @@ export const recruits: Partial<Record<Plan, Troop[]>> = {
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
-  hall: 1,
+  hall: 3,
   workshop: 2,
   forge: 1,
   sanctum: 1,
@@ -58,14 +58,14 @@ export const spells = {
   return: { era: 2, duration: 0, cooldown: 25 },
   frost: { era: 3, duration: 9, cooldown: 55 },
 } as const
-export const rites = [
-  { cost: { grain: 80, timber: 55, ore: 20 }, seconds: 12 },
-  { cost: { grain: 165, timber: 110, ore: 50 }, seconds: 18 },
-  { cost: { grain: 300, timber: 190, ore: 95 }, seconds: 24 },
+export const rites: {cost:Stock; seconds:number; needs:Plan[]}[] = [
+  { cost: { grain: 160, timber: 110, ore: 40 }, needs:['house','yard'], seconds: 12 },
+  { cost: { grain: 410, timber: 275, ore: 125 }, needs:['barracks','farm'], seconds: 18 },
+  { cost: { grain: 900, timber: 570, ore: 285 }, needs:['store','range'], seconds: 24 },
 ]
 export const hallUpgrades: Stock[] = [
-  { grain: 40, timber: 80, ore: 30 },
-  { grain: 100, timber: 160, ore: 70 },
+  { grain: 80, timber: 160, ore: 60 },
+  { grain: 250, timber: 400, ore: 175 },
 ]
 export const upgrades: Stock[] = [
   { grain: 0, timber: 30, ore: 10 },

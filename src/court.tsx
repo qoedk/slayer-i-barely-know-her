@@ -1,3 +1,4 @@
+import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
 import { clean } from './match'
@@ -219,6 +220,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                     {en.ages[next]} · {seconds(c.ceremony || rite.seconds * settings.tick)}
                   </strong>
                   <small>{c.ceremony ? t.error.busy : listCost(rite.cost)}</small>
+                  <small>{rite.needs.map(k => (s.sites.some(v => v.kind === k && complete(v)) ? '✓ ' : '○ ') + ui[k]).join(' · ')}</small>
                   <span>{t.chapters[next]}</span>
                 </button>
               ) : (

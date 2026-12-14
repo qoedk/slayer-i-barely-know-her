@@ -503,6 +503,9 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   expect(placement(s, plot, 'range')).toBe('age')
   step(s, [{ type: 'place', ids: [4, 5], kind: 'house', target: plot }])
   advance(s, 12)
+  expect(refusal(s, {action:'advance'})).toBe('missing')
+  step(s,[{type:'place',ids:[4,5],kind:'yard',target:east[0]!}])
+  advance(s, 22)
   const before = s.stock.ore
   act(s, { action: 'advance' })
   act(s, { action: 'advance' })
@@ -510,13 +513,13 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   expect(s.court.era).toBe(0)
   advance(s, rites[0]!.seconds)
   expect(s.court.era).toBe(1)
-  expect(s.court.profile.renown).toBe(prizes.era + prizes.build)
+  expect(s.court.profile.renown).toBe(prizes.era + 2 * prizes.build)
   expect(placement(s, plot, 'workshop')).toBe('age')
   act(s, { action: 'outfit', gown: 'wine' })
   act(s, { action: 'outfit', gown: 'fjord' })
   act(s, { action: 'outfit', gown: 'wine' })
   expect(s.court.profile.gown).toBe('wine')
-  expect(s.court.profile.renown).toBe(prizes.era + prizes.build - gowns.wine)
+  expect(s.court.profile.renown).toBe(prizes.era + 2 * prizes.build - gowns.wine)
   act(s, { action: 'upgrade', site: 1 })
   expect(beds(s)).toBe(economy.housing + economy.beds * 2 + 1)
   expect(refusal(s, { action: 'upgrade', site: 1 })).toBe('age')
@@ -615,11 +618,15 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
 })
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
   const s = rich()
+  s.stock = {grain:5000, timber:5000, ore:5000}
   for (const rite of rites) {
+    expect(refusal(s,{action:'advance'})).toBe('missing')
+    s.sites = rite.needs.map((kind,i) => ({...east[i]!,kind,id:i+1,progress:plans[kind].seconds * settings.tick}))
     act(s, { action: 'advance' })
     advance(s, rite.seconds)
   }
   expect(s.court.era).toBe(3)
+  s.sites = []
   for (const study of studies) {
     const ore = s.stock.ore
     act(s, { action: 'research', study })
@@ -1190,7 +1197,9 @@ import { rules as realmRules } from '../src/data/expansion'
 test('a second Great Hall far from home houses, trains and receives villagers', () => {
   const s = start()
   s.chart.fill(255)
-  s.court.era = 1
+  s.court.era = 2
+  expect(placement(s,plot,'hall')).toBe('age')
+  s.court.era = 3
   s.stock = { grain: 900, timber: 900, ore: 900 }
   let spot: { x: number; z: number } | undefined
   for (let i = 0; i < cells && !spot; i++) {
