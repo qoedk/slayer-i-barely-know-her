@@ -102,11 +102,11 @@ export function frostholm(world: T.Group) {
     dye(tower)
     suburb(tower, p, 4.65)
   }
-  place(timberPile(), { x: 46, z: -46 }, 3.8, 2.1)
+  place(timberPile(), { x: b.keep.x - 11, z: -46 }, 3.8, 2.1)
   for (const side of [-1, 1]) {
     for (const [x, z, height] of [
-      [57 + side * 3.65, -41, 4.84],
-      [57 + side * 5.2, -31, 3.54],
+      [b.keep.x + side * 3.65, -41, 4.84],
+      [b.keep.x + side * 5.2, -31, 3.54],
     ] as const) {
       trim.rod([x, -0.1, z], [x, height, z], 0.119, wood, 0.076)
       trim.rock([x, height + 0.11, z], [0.16, 0.33, 0.16], gold)
@@ -129,7 +129,7 @@ export function frostholm(world: T.Group) {
     }
     // A scalloped garland over each market lane.
     const string = (u: number): V => [
-      57 + side * (3.65 + u * 5.73),
+      b.keep.x + side * (3.65 + u * 5.73),
       4.48 - 1.5 * u - 1.14 * sin(PI * u),
       -41 - u * 1.38,
     ]
@@ -141,7 +141,7 @@ export function frostholm(world: T.Group) {
       trim.rod([x, y - 0.45, z], [x, y, z], 0.008, [gold, red, 0xffefc6][i % 3]!, 0.192, 4)
     }
     for (let j = 0; j <= 12; j++) {
-      const x = 57 + side * (5.72 + j * 0.47),
+      const x = b.keep.x + side * (5.72 + j * 0.47),
         z = -31 - j * 0.1
       if (j >= 4 && j <= 9) continue
       trim.rod([x, -0.1, z], [x, 1.1, z], 0.233, 0x75442d, 0.204, 7)
@@ -149,7 +149,7 @@ export function frostholm(world: T.Group) {
       trim.box([x, 0.69, z + 0.19], [0.54, 0.135, 0.108], wood, [0, side * 0.206, 0])
     }
     for (let i = 0; i < 165; i++) {
-      const x = 57 + side * rand(5.58, 12.95),
+      const x = b.keep.x + side * rand(5.58, 12.95),
         z = rand(-31, -28.3)
       const y = rand(0.07, 0.31)
       trim.rock([x, 0.005, z], [0.11, y, 0.102], tint(0x809533, rand(0.65, 1.33)))

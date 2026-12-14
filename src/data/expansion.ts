@@ -28,10 +28,14 @@ export const recruits: Partial<Record<Plan, Troop[]>> = {
   barracks: ['guard', 'seer', 'berserker'],
   range: ['archer'],
   workshop: ['catapult'],
+  sanctum: ['mage'],
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
   workshop: 2,
+  forge: 1,
+  sanctum: 1,
+  mage: 1,
   archer: 1,
   catapult: 2,
   berserker: 3,
@@ -46,13 +50,22 @@ export const spells = {
   frost: { era: 3, duration: 9, cooldown: 55 },
 } as const
 export const rites = [
-  { cost: { grain: 35, timber: 25, ore: 10 }, seconds: 12 },
-  { cost: { grain: 60, timber: 45, ore: 25 }, seconds: 18 },
-  { cost: { grain: 100, timber: 80, ore: 45 }, seconds: 24 },
+  { cost: { grain: 80, timber: 55, ore: 20 }, seconds: 12 },
+  { cost: { grain: 165, timber: 110, ore: 50 }, seconds: 18 },
+  { cost: { grain: 300, timber: 190, ore: 95 }, seconds: 24 },
+]
+export const hallUpgrades: Stock[] = [
+  { grain: 40, timber: 80, ore: 30 },
+  { grain: 100, timber: 160, ore: 70 },
 ]
 export const upgrades: Stock[] = [
-  { grain: 0, timber: 20, ore: 5 },
-  { grain: 0, timber: 35, ore: 15 },
+  { grain: 0, timber: 30, ore: 10 },
+  { grain: 0, timber: 60, ore: 25 },
+]
+export const armourCosts: Stock[] = [
+  { grain: 30, timber: 15, ore: 35 },
+  { grain: 60, timber: 30, ore: 65 },
+  { grain: 90, timber: 60, ore: 95 },
 ]
 export const tech: Stock = { grain: 15, timber: 10, ore: 10 }
 export const boat = { cost: { grain: 0, timber: 20, ore: 0 }, seconds: 7, trip: 23, cargo: 14, improved: 22 }
@@ -87,6 +100,12 @@ export const campaign = {
   hold: 5,
   range: 9,
   arrow: 4,
+  armourDivisor: 10,
+  wallReach: 1.6,
+  burnSeconds: 4,
+  burnDamage: 3,
+  arcRadius: 3,
+  arcPower: 0.5,
   intercept: 5,
   waveSize: [0, 2, 3, 4],
   repair: { grain: 0, timber: 5, ore: 0 },

@@ -8,21 +8,25 @@ Run `bun tools/balance.ts` to compare three openings against the three active ri
 | Petty LaBelle, Medium | 125 s | 3 | 100 s |
 | Mother of All Bitches, Hard | 85 s | 4 | 60 s |
 
-The original Medium and Hard timers both expired before the garrison filled. Both launched at 79 seconds. The revised clocks separate the first waves. A full garrison and the return or defeat of the previous wave still govern departures.
+## December 2026 checks
 
-| Opening | Easy | Medium | Hard |
-|---|---|---|---|
-| Gather only, Yrsa at home | Held, 390 HP | Lost at 161 s | Lost at 115 s |
-| Train and rally at the gate | Held, 480 HP | Held, 480 HP | Lost at 201 s |
-| Train and attack at 140 s | Won at 177 s | Won at 176 s | Won at 174 s |
+Hilda leaves at least one available defender at home. In six-minute duels her first hits against the undefended economy came at 225, 169 and 129 seconds respectively. The same 140-second rush won on Easy and Hard and lost on Medium. Hard still leaves an opening between raids.
 
-The garrison scenario reached Banner in Frostholm at 181, 155 and 153 seconds respectively. The tool also logs deliveries, watchposts held, waves, hall damage and troop counts. Compare deliveries at equal elapsed times, since runs end immediately on victory or defeat.
+Run `bun tools/teams.ts` for 45 scripted 2v2 matches. Each starts with normal stock and issues player orders on seeds 981, 42 and 317. The five plans rush, fortify, defend, hold a reserve or build a second Barracks. The 30-minute cap belongs to the test harness. The actual game is untimed.
 
-**Open balance issue** A concentrated early assault beats all three levels. Hard commits more defenders to the field, leaving the hall exposed. Track how often human players exploit this opening before changing the garrison reserve. Also check late-game ore scarcity and first-time players' survival to Banner. These deterministic cases measure pressure and identify exploits. Estimating human win rates requires real matches.
+| Difficulty | Wins | Losses | Defensive holds | Unfinished attacks |
+|---|---:|---:|---:|---:|
+| Miss Congeniality | 12 | 0 | 3 | 0 |
+| Petty LaBelle | 6 | 2 | 3 | 4 |
+| Mother of All Bitches | 3 | 8 | 2 | 2 |
 
-The use of automated RTS scenarios draws on [Toward Automated Game Balance](https://ieeexplore.ieee.org/document/9619032/). This small suite uses scripted openings and direct outcomes.
+The second Barracks plan won all three Hard games. The ally survived every match. Further work should test whether the opponent can recognise an exposed ally, whether one production strategy dominates, and how the two smaller economies can scale past their current unit caps. These counts describe the scripts, not human win probabilities.
 
-## Release QA, 13 December 2026
+Run `node tools/team-browser.mjs` with Vite serving port 5187. Chrome uses 1280 × 720, advances the actual simulation between three on-screen samples, and records 48 frame intervals per sample. The fortified Medium game on seed 981 finished at 8m 50s with two friendly halls standing. The final run submitted 1.82 to 1.97 million triangles per frame. Median frame times varied between 16.7 and 33.4 ms across runs. Different camera locations, armies and host load limit direct comparisons. Shadows, antialiasing and model detail are unchanged.
+
+The separate stress fixture adds 180 guards to the player side. The final 6,000 simulation ticks took 465 ms locally, excluding rendering. This does not cover four full armies. Safari and long interactive matches remain open.
+
+## Earlier release history
 
 Game build `ed53128` served by GitHub Pages. The local browser suite covered the wardrobe, selection, movement, camera, Shift orders, gathering, construction, scouting, post capture, recruitment, battle, boats, upgrades, demolition and match controls. All seven scenarios passed. The final verification passed type checking, lint, 34 simulation tests and the production build.
 

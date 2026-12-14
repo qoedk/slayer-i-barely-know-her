@@ -1618,3 +1618,41 @@ dd {
   border-radius: 0.5rem;
   pointer-events: none;
 }
+.library-list {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  min-width: 330px;
+  max-height: 48vh;
+  overflow-y: auto;
+  text-align: left;
+}
+.library-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 10px;
+  background: #1f363a;
+  color: #ffe9b7;
+  border: 1px solid #926d46;
+  cursor: pointer;
+}
+.library-list button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.library-list button:hover:enabled {
+  background: #356158;
+}
+.library-list small {
+  color: #eac78d;
+}
+.desk.site {
+  max-width: 96vw;
+  flex-wrap: wrap;
+  justify-content: center;
+}

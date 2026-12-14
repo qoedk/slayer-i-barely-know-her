@@ -1,6 +1,16 @@
 import { closest, harvest } from './resources'
 import type { State } from './harbour'
-import { campaign, rites, upgrades, industry, tech, rules, requires, type Study } from '../data/expansion'
+import {
+  campaign,
+  rites,
+  hallUpgrades,
+  upgrades,
+  industry,
+  tech,
+  rules,
+  requires,
+  type Study,
+} from '../data/expansion'
 import { sq, nearest } from './terrain'
 import { route } from './paths'
 import { district, towers } from '../data/battle'
@@ -103,7 +113,7 @@ export function grow(t: Town, s: State) {
   }
   if (t.built >= plots.length && s.tick % cfg.tick === 0) {
     const rite = rites[t.era],
-      price = upgrades[t.level - 1]
+      price = hallUpgrades[t.level - 1]
     const studies: Study[] = s.war.difficulty >= 2 ? ['worker', 'guard', 'seer', 'queen'] : ['worker']
     const study = studies.find((kind) => !t.studied.includes(kind))
     if (t.level <= t.era && price && buy(t, price)) t.level++
@@ -122,10 +132,10 @@ export function grow(t: Town, s: State) {
     return
   }
   const expansion: typeof plots = [
-    { kind: 'mine', x: 75, z: -42 },
-    { kind: 'yard', x: 45, z: -56 },
-    { kind: 'range', x: 63, z: -56 },
-    { kind: 'tower', x: 57, z: -56 },
+    { kind: 'mine', x: b.keep.x + 18, z: -42 },
+    { kind: 'yard', x: b.keep.x + -12, z: -56 },
+    { kind: 'range', x: b.keep.x + 6, z: -56 },
+    { kind: 'tower', x: b.keep.x + 0, z: -56 },
   ]
   const plan = plots[t.built] ?? (s.war.aggressive ? expansion[t.built - plots.length] : undefined)
   if (!plan || t.era < (requires[plan.kind] ?? 0) || shortage(t.stock, plan.kind)) return

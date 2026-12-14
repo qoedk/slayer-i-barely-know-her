@@ -170,6 +170,7 @@ test('form a party, scout, capture a post and return the camera home', async ({ 
 
 import { warText } from '../src/i18n/battle'
 test('build Barracks, train troops, inspect Hilda and send the army into battle', async ({ page }) => {
+  test.setTimeout(150000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const stats = () => page.evaluate(() => window.__game.stats())
@@ -197,7 +198,7 @@ test('build Barracks, train troops, inspect Hilda and send the army into battle'
   await expect(page.locator('.location small')).toHaveText(warText.name)
   await click(warText.attack)
   await expect.poll(async () => (await stats()).army[0]?.action).toBe('attack')
-  await page.waitForFunction(() => window.__game.desk.state.war.contact, null, { timeout: 42000 })
+  await page.waitForFunction(() => window.__game.desk.state.war.contact, null, { timeout: 105000 })
   expect((await stats()).x).toBeCloseTo(0)
   expect(errors).toEqual([])
 })
@@ -246,7 +247,8 @@ test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after bu
   }, p)
   await expect.poll(async () => (await stats()).zoom).toBeGreaterThan(19.8)
   await page.keyboard.press('f')
-  expect((await stats()).queenSelected).toBe(false)
+  expect((await stats()).queenSelected).toBe(true)
+  await page.keyboard.press('Escape')
   await page.keyboard.press('m')
   await expect(page.locator('.atlas footer strong')).toHaveText(en.noSelection)
   await page.locator('#chart').click({ button: 'right' })
@@ -433,5 +435,109 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
     true,
   ])
   expect(await page.evaluate(() => window.__game.desk.state.realm.setup.seed)).toBe(981)
+  expect(errors).toEqual([])
+})
+
+test('double-click selects only visible villagers or matching soldiers', async ({ page }) => {
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.evaluate(() => {
+    const far = window.__game.desk.state.workers[3]!
+    far.job = { type: 'idle' }
+    far.path = []
+    far.position = { x: 143, z: -70 }
+  })
+  await page.waitForTimeout(300)
+  const p = await page.evaluate(() => window.__game.worker(4)!)
+  await page.mouse.dblclick(p.x, p.y)
+  const selected = await page.evaluate(() => window.__game.stats().selected)
+  expect(selected).toEqual(expect.arrayContaining([4, 5]))
+  expect(selected).not.toContain(3)
+  await page.keyboard.press('Escape')
+  const { point, ids } = await page.evaluate(() => {
+    const game = window.__game,
+      w = game.desk.state.war
+    function add(kind: 'guard' | 'archer', x: number, role?: number) {
+      const u = structuredClone(w.yrsa)
+      Object.assign(u, { kind, id: w.next++, position: { x, z: -4 }, home: { x, z: -4 }, role, hp: 70 })
+      w.army.push(u)
+      return u.id
+    }
+    const ids = [add('archer', -5), add('archer', -2)]
+    add('guard', 2)
+    add('archer', 5, 3)
+    add('archer', 143)
+    return { point: game.project({ x: -5, z: -4 }, 0.82), ids }
+  })
+  await page.mouse.dblclick(point.x, point.y)
+  expect(await page.evaluate(() => window.__game.stats().soldiers)).toEqual(ids)
+})
+
+test('guilds, visible building groups, cavalry and demolition', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.keyboard.press('f')
+  expect(await page.evaluate(() => window.__game.stats().queenSelected)).toBe(true)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('b')
+  for (const n of ['Wall', 'Gate', ui.library, ui.forge, ui.sanctum]) await expect(btn(n)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    const d = window.__game.desk,
+      s = d.state
+    s.court.era = 2
+    s.realm.gold = 100
+    s.stock = { grain: 900, timber: 900, ore: 900 }
+    const types = ['library', 'forge', 'sanctum', 'barracks', 'barracks', 'house', 'barracks'] as const
+    types.forEach((kind, i) =>
+      s.sites.push({
+        kind,
+        id: i + 1,
+        x: i === 6 ? 143 : 15 + 5 * (i % 3),
+        z: i === 6 ? -70 : i < 3 ? -12 : -5,
+        progress: 999,
+      }),
+    )
+    s.nextSite = 8
+    d.pan({ x: 20, z: -8 }, true)
+  })
+  await page.waitForTimeout(1700)
+  const pick = async (id: number, dbl = false) => {
+    const p = await page.evaluate(
+      (id) => window.__game.project(window.__game.desk.state.sites[id - 1]!, 1),
+      id,
+    )
+    if (dbl) await page.mouse.dblclick(p.x, p.y)
+    else await page.mouse.click(p.x, p.y)
+  }
+  await pick(1)
+  await expect(page.locator('.library-list')).toBeVisible()
+  await page.locator('.library-list button').filter({ hasText: ui.house }).click()
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.sites[5]!.level)).toBe(2)
+  await pick(2)
+  await btn('Armour · 0/3').click()
+  await expect(btn('Armour · 1/3')).toBeVisible()
+  await pick(3)
+  await btn(warText.mage).click()
+  await expect
+    .poll(() => page.evaluate(() => window.__game.desk.state.war.camp.find((c) => c.site === 3)?.queue[0]))
+    .toBe('mage')
+  await pick(4, true)
+  expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([4, 5])
+  await btn('Cavalry').click()
+  await expect
+    .poll(() => page.evaluate(() => window.__game.desk.state.war.army.some((u) => u.role === 2)))
+    .toBe(true)
+  await pick(6)
+  await btn('Tear down').click()
+  await btn('Confirm demolition').click()
+  await page.waitForTimeout(2300)
+  expect(await page.evaluate(() => window.__game.desk.state.sites.some((v) => v.id === 6))).toBe(false)
   expect(errors).toEqual([])
 })

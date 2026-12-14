@@ -1,4 +1,5 @@
 import { campaignRules as c } from '../data/saga'
+import { campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
 import { battle, ranks } from '../data/battle'
 import { meadow, resources } from '../data/settlement'
@@ -6,9 +7,9 @@ import { region } from '../data/realm'
 import type { State } from './harbour'
 import { atlas, generate, cell, centre, nearest, sq, cols } from './terrain'
 import { route, walk, landing } from './paths'
-import { fighter, type Fighter } from './battle'
-import { closest, harvest } from './resources'
-import { beds, population, weight, complete, durability } from './settlement'
+import { strength, fighter, type Fighter } from './battle'
+import { type Deposit, closest, harvest } from './resources'
+import { beds, population, weight, complete } from './settlement'
 export type Structure = keyof typeof c.building
 type Work = Point & { kind: Structure; hp: number }
 type Ship = Point & { id: number; kind: number; hp: number; path: Point[]; army: Fighter[]; crew: number[] }
@@ -21,13 +22,30 @@ export type Setup = {
   patron: number
 }
 export const standard: Setup = { seed: 0, mode: 0, temper: 0, personality: 0, speed: 1, patron: 0 }
+const f = c.frontier
+export function supplyCamps(map: ReturnType<typeof realm>, nodes: Deposit[]) {
+  for (const town of map.towns)
+    resources.forEach((kind, i) => {
+      const offset = f.deposits[i]!,
+        p = nearest({ x: town.x + offset.x, z: town.z + offset.z })
+      nodes.push({
+        ...p,
+        kind,
+        amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
+        recover: 0,
+      })
+    })
+}
 export function realm(setup: Setup) {
   const towns = c.camps.slice(0, setup.mode).map((p, i) => {
     const home = nearest(p)
     return {
       ...home,
       ally: setup.mode === 2 && i === 1,
-      hp: 300,
+      hp: f.hallHP,
+      damage: 0,
+      rebuild: 0,
+      trained: 0,
       occupation: 0,
       buildings: 0,
       stock: { grain: 0, timber: 0, ore: 0 },
@@ -44,6 +62,7 @@ export function realm(setup: Setup) {
     }
   })
   return {
+    matched: true,
     setup: { ...setup },
     towns,
     gold: 15,
@@ -187,6 +206,8 @@ export function direct(s: State, d: Directive) {
     generate(
       r.setup.seed,
       r.works.filter((a) => a.kind === 'bridge'),
+      r.matched ? r.setup.mode : 0,
+      !r.matched,
     )
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet),
@@ -279,8 +300,11 @@ export function direct(s: State, d: Directive) {
   ) {
     const u = fighter(i === 1 ? 'berserker' : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop)
     u.role = i + 1
-    const camp = s.sites.find((a) => a.kind === 'barracks' && complete(a))!
-    u.position = { x: camp.x, z: camp.z + 2 }
+    const camp =
+      s.sites.find((a) => a.kind === 'barracks' && complete(a) && (!d.crew?.length || a.id === d.crew[0])) ??
+      s.sites.find((a) => a.kind === 'barracks' && complete(a))!
+    u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
+    u.home = { ...u.position }
     if (s.rallies[camp.id]) u.path = route(u.position, s.rallies[camp.id]!, s.sites)
     r.gold -= 15
     s.stock.grain -= 20
@@ -328,7 +352,7 @@ export function councilTick(s: State) {
     if (!t.hp) continue
     for (const h of t.hands) {
       if (h.path.length) {
-        walk(h.position, h.path, 3 / cfg.tick)
+        walk(h.position, h.path, f.speed / cfg.tick)
         continue
       }
       if (h.load) {
@@ -343,20 +367,27 @@ export function councilTick(s: State) {
         h.path = route(h.position, where, s.sites)
         continue
       }
-      if (++h.wait < 3) continue
+      if (++h.wait < f.work) continue
       h.wait = 0
-      h.load = harvest(source, 10, s.tick)
+      h.load = harvest(source, f.harvest, s.tick)
       h.path = route(h.position, t, s.sites)
     }
     if (!s.tick || s.tick % cfg.tick) continue
-    if (!w.army.some((u) => sq(t, u.position) < 100) && t.buildings < 4 && t.stock.timber >= 20) {
-      t.stock.timber -= 20
+    if ((t.rebuild ?? 0) <= s.tick && t.buildings < f.buildings && t.stock.timber >= f.timber) {
+      t.stock.timber -= f.timber
       t.buildings++
     }
-    if (t.buildings && t.stock.grain >= 15 && t.army.length < 10) {
-      const kind = t.stock.ore >= 5 ? 'seer' : 'guard'
-      t.stock.grain -= ranks[kind].cost.grain
-      if (kind === 'seer') t.stock.ore -= 5
+    const kind = t.stock.ore >= ranks.seer.cost.ore && t.army.length % 3 === 2 ? 'seer' : 'guard'
+    const cost = ranks[kind].cost
+    if (
+      (t.trained ?? 0) <= s.tick &&
+      t.buildings &&
+      t.stock.grain >= cost.grain &&
+      t.army.length < f.limit[r.setup.temper]!
+    ) {
+      t.trained = s.tick + ranks[kind].seconds * cfg.tick
+      t.stock.grain -= cost.grain
+      t.stock.ore -= cost.ore
       t.army.push(
         fighter(kind, w.next++, {
           x: t.x + (t.army.length % 4) - 2,
@@ -364,114 +395,209 @@ export function councilTick(s: State) {
         }),
       )
     }
-    const near = w.army.filter((u) => sq(u.position, t) < 100)
-    if (!near.length && t.occupation) {
-      t.occupation = 0
-      t.hp = 300
+  }
+}
+
+type Town = State['realm']['towns'][number]
+const alive = (t: Town) => t.hp > 0
+function dispatch(s: State, t: Town, other: Town | undefined) {
+  const w = s.war,
+    r = s.realm,
+    level = r.setup.temper
+  const active = level > 0 && (w.aggressive || s.captured)
+  const home = t.ally ? battle.door : meadow.drop
+  const threatened = t.rebuild > s.tick
+  const reserve = f.reserve[level]!
+  const available = t.army.filter((u) => !u.raid)
+  // Never leave an entire village empty. Recall a failed wave when its target falls.
+  for (const u of t.army)
+    if (
+      u.raid &&
+      (!active ||
+        threatened ||
+        (s.captured && sq(u.home, battle.door) < 1) ||
+        (!other && sq(u.home, home) > 1 && r.setup.mode === 2))
+    ) {
+      u.raid = false
+      u.home = { x: t.x, z: t.z + 3 }
+      u.path = route(u.position, nearest(u.home), s.sites)
     }
-    if (!t.ally && near.length) {
-      const force = near.some((u) => sq(u.position, t) < 16)
-      if (t.buildings) {
-        t.buildings--
-        t.stock.timber = 0
-      } else {
-        t.occupation = force ? t.occupation + 1 : 0
-        t.hp = Math.max(0, 300 - t.occupation * 60)
-      }
-      if (!t.hp) {
-        r.gold += 50
-        t.army = []
-      }
+  if (!active || threatened || s.tick < t.next || available.length <= reserve) return
+  const primary = t.ally ? !s.captured : true
+  const help = t.ally && w.army.some((a) => a.action === 'attack')
+  const target =
+    other && (!primary || (!help && t.hold % 2 === 0))
+      ? other
+      : !t.ally && r.setup.mode === 1 && t.hold % 2 === 1 && w.town.hall
+        ? battle.door
+        : primary
+          ? home
+          : undefined
+  if (!target) return
+  t.next = s.tick + c.launch[level - 1]! * cfg.tick
+  t.hold++
+  for (const u of available.slice(0, Math.min(f.party[level]!, available.length - reserve))) {
+    u.raid = true
+    u.home = { x: target.x, z: target.z }
+    u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
+  }
+}
+function nearestEnemy(u: Fighter, enemies: Fighter[], reach: number) {
+  let best: Fighter | undefined,
+    dist = reach ** 2
+  for (const a of enemies) {
+    if (
+      a.hp <= 0 ||
+      Math.abs(a.position.x - u.position.x) > reach ||
+      Math.abs(a.position.z - u.position.z) > reach
+    )
+      continue
+    const d = sq(a.position, u.position)
+    if (d < dist || (d === dist && (!best || a.id < best.id))) {
+      best = a
+      dist = d
     }
   }
-  // Frontier villages spend their own deliveries and dispatch parties on the same road network.
+  return best
+}
+// Use the main combat damage ledger so both sides can retaliate on the same tick.
+export function frontier(s: State, damage: Map<number, number>) {
+  const r = s.realm,
+    w = s.war
+  if (!r.towns.length) return
+  const tick = s.tick % cfg.tick === 0
+  const hurt = (id: number, n: number) => damage.set(id, (damage.get(id) ?? 0) + n)
+  function strike(u: Fighter, target: Fighter, amount = ranks[u.kind].damage as number) {
+    const rank = ranks[u.kind]
+    if (u.cool || sq(u.position, target.position) > rank.range ** 2) return
+    u.cool = rank.cooldown
+    u.attack = s.tick
+    u.aim = { ...target.position }
+    hurt(target.id, amount)
+    if (u.kind === 'mage') {
+      const chain = r.towns
+        .find((t) => !t.ally)
+        ?.army.find((v) => v !== target && v.hp && sq(v.position, target.position) <= campaign.arcRadius ** 2)
+      if (chain) hurt(chain.id, Math.round(amount * campaign.arcPower))
+    }
+  }
   for (const t of r.towns) {
-    if (!t.hp) continue
-    const targetTown = r.towns.find((v) => v.hp && v.ally !== t.ally)
-    const enemyHall = t.ally
-      ? (targetTown ?? battle.door)
-      : (targetTown ?? (r.setup.mode === 1 && t.hold % 2 === 1 && w.town.hall ? battle.door : meadow.drop))
-    const engaged = w.aggressive || (s.captured && r.setup.temper > 0)
-    if (engaged && s.tick >= t.next && t.army.length >= 4) {
-      t.next = s.tick + c.launch[Math.max(0, r.setup.temper - 1)]! * cfg.tick
-      t.hold++
-      for (const u of t.army.filter((a) => !a.raid).slice(0, 4)) {
-        u.raid = true
-        u.home = { x: enemyHall.x, z: enemyHall.z }
-        u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
-      }
-    }
-    const guardGroup = t.ally ? w.guards : r.setup.mode === 1 ? [...w.guards, ...w.army] : w.army
-    const opponents = [...guardGroup, ...(targetTown?.army ?? [])]
+    if (!alive(t)) continue
+    const other = r.towns.find((a) => alive(a) && a.ally !== t.ally)
+    if (tick) dispatch(s, t, other)
+    const local = t.ally
+      ? [...w.guards, w.hilda]
+      : [...w.army, w.yrsa, ...(r.setup.mode === 1 ? w.guards : [])]
+    // Reject remote groups before searching individual opponents in either direction.
+    let left = Infinity,
+      right = -Infinity,
+      north = Infinity,
+      south = -Infinity
     for (const u of t.army) {
-      if (u.hp <= 0) continue
-      const foe = opponents.find((a) => a.hp > 0 && sq(a.position, u.position) <= 49)
-      const range = ranks[u.kind].range
-      const dest = foe?.position ?? u.home
-      u.target = foe?.position
-      u.moving = false
-      if (foe && sq(foe.position, u.position) > range ** 2) {
-        walk(u.position, [dest], 3 / cfg.tick)
-        u.moving = true
-      } else if (!foe && u.path.length) {
-        walk(u.position, u.path, 3 / cfg.tick)
-        u.moving = true
-      }
-      if (s.tick % cfg.tick || u.hp <= 0) continue
-      if (foe && sq(foe.position, u.position) <= range ** 2) {
-        foe.hp = Math.max(0, foe.hp - ranks[u.kind].damage)
-        u.attack = s.tick
-        u.aim = { ...foe.position }
-      } else if (!foe && u.raid && sq(u.position, dest) < 9) {
-        if (sq(dest, meadow.drop) < 4) w.homeHP = Math.max(0, w.homeHP - ranks[u.kind].damage)
-        else if (sq(dest, battle.door) < 4 && w.town.hall) {
-          const b = w.town.perimeter[0] ?? w.town.sites[0]
-          if (b) {
-            b.loss = (b.loss ?? 0) + ranks[u.kind].damage
-            if (b.loss >= durability(b)) {
-              w.town.perimeter = w.town.perimeter.filter((v) => v !== b)
-              w.town.sites = w.town.sites.filter((v) => v !== b)
-              w.razed++
-            }
-          }
-        } else if (targetTown && sq(dest, targetTown) < 4)
-          targetTown.hp = Math.max(0, targetTown.hp - ranks[u.kind].damage)
-      }
-      if (!t.ally) {
-        for (const a of s.sites)
-          if (a.kind === 'tower' && complete(a) && sq(a, u.position) < 100) u.hp -= 4 * (a.level ?? 1)
-        if (s.hallLevel >= 2 && sq(meadow.hall, u.position) < 100) u.hp -= 4
-        for (const ship of r.ships)
-          if (sq(ship, u.position) < 100) {
-            u.hp -= 4 * ((ship.kind ? 3 : 0) + ship.army.filter((a) => a.kind === 'archer').length)
-            if (sq(ship, u.position) < (range + 2) ** 2) ship.hp -= ranks[u.kind].damage
-          }
-      }
+      left = Math.min(left, u.position.x)
+      right = Math.max(right, u.position.x)
+      north = Math.min(north, u.position.z)
+      south = Math.max(south, u.position.z)
     }
-    if (s.tick && s.tick % (cfg.tick * 30) === 0)
-      for (const k of resources) {
-        r.income[k] = r.delivered[k] * 2
-        r.delivered[k] = 0
-      }
-    if (s.tick % cfg.tick === 0) {
-      for (const a of guardGroup) {
-        const foe = t.army.find(
-          (v) => v.hp > 0 && sq(v.position, a.position) < (ranks[a.kind].range + 1) ** 2,
+    const nearby = local.filter((a) => {
+      const radius = Math.max(f.reach, ranks[a.kind].range)
+      return (
+        a.position.x >= left - radius &&
+        a.position.x <= right + radius &&
+        a.position.z >= north - radius &&
+        a.position.z <= south + radius
+      )
+    })
+    const enemies = other ? [...nearby, ...other.army] : nearby
+    for (const u of t.army) {
+      if (u.cool) u.cool--
+      u.moving = false
+      u.target = undefined
+      if (!t.ally && s.court.active.frost > s.tick) continue
+      const rank = ranks[u.kind]
+      if (!t.ally && u.raid) {
+        const wall = r.works.find(
+          (a) => (a.kind === 'gate' || a.kind === 'wall') && sq(a, u.position) < campaign.wallReach ** 2,
         )
-        if (foe && a.hp && a.attack <= s.tick - cfg.tick) {
-          foe.hp -= ranks[a.kind].damage
-          a.aim = { ...foe.position }
-          a.attack = s.tick
+        if (wall) {
+          if (!u.cool) {
+            wall.hp -= rank.damage
+            u.cool = rank.cooldown
+            u.attack = s.tick
+            u.aim = { x: wall.x, z: wall.z }
+            if (wall.hp <= 0) r.works = r.works.filter((v) => v !== wall)
+          }
+          continue
         }
       }
-      t.army = t.army.filter((u) => u.hp > 0)
-      if (!t.hp) t.army = []
+      const foe = nearestEnemy(u, enemies, f.reach)
+      if (foe) {
+        u.target = foe.position
+        if (sq(u.position, foe.position) > rank.range ** 2) {
+          walk(u.position, [foe.position], rank.speed / cfg.tick)
+          u.moving = true
+        } else strike(u, foe)
+        continue
+      }
+      if (u.path.length) {
+        walk(u.position, u.path, rank.speed / cfg.tick)
+        u.moving = true
+        continue
+      }
+      if (!tick) continue
+      if (sq(u.position, u.home) > f.arrival ** 2) {
+        u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
+        continue
+      }
+      if (!u.raid) continue
+      if (sq(u.home, meadow.drop) < 4) {
+        const site = s.sites.find((v) => sq(v, u.position) <= (rank.range + 1) ** 2)
+        hurt(site ? -2000 - site.id : rules.homeId, rank.damage)
+      } else if (sq(u.home, battle.door) < 4 && w.town.hall) {
+        const site = w.town.perimeter[0] ?? w.town.sites[0]
+        if (site) hurt(-1000 - site.id, rank.damage)
+      }
     }
-  }
-  if (r.towns.length) {
-    const old = w.army.length
-    w.army = w.army.filter((a) => a.hp > 0)
-    w.losses += old - w.army.length
-    w.guards = w.guards.filter((a) => a.hp > 0)
+    for (const a of nearby) {
+      if (!a.hp || a.cool || (a === w.hilda && s.court.active.frost > s.tick)) continue
+      const rank = ranks[a.kind]
+      const pursue = a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
+      const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
+      if (!foe) continue
+      if (pursue && sq(a.position, foe.position) > rank.range ** 2) {
+        walk(a.position, [foe.position], rank.speed / cfg.tick)
+        a.moving = true
+      } else strike(a, foe, strength(s, a, !t.ally, foe))
+    }
+    const attackers = t.ally ? (other?.army ?? []) : [...w.army, ...(other?.army ?? [])]
+    let power = 0,
+      holding = false
+    for (const a of attackers) {
+      const d = sq(a.position, t)
+      if (!a.hp || d > f.watch ** 2) continue
+      t.rebuild = s.tick + f.rebuildDelay * cfg.tick
+      if (d <= f.arrival ** 2) holding = true
+      if (tick && !a.cool)
+        power += other?.army.includes(a) ? ranks[a.kind].damage : strength(s, a, true, undefined, true)
+    }
+    if (tick && t.buildings === f.buildings) {
+      const target = attackers.find((a) => a.hp && sq(a.position, t) < f.watch ** 2)
+      if (target) hurt(target.id, campaign.arrow)
+    }
+    if (t.buildings) {
+      t.damage = (t.damage ?? 0) + power
+      if (t.damage >= f.structureHP) {
+        t.damage = 0
+        t.buildings--
+        w.razed += Number(!t.ally)
+      }
+      continue
+    }
+    t.occupation = holding ? t.occupation + 1 : 0
+    t.hp = Math.max(0, Math.ceil(f.hallHP * (1 - t.occupation / (cfg.tick * f.holdSeconds))))
+    if (!t.hp && !t.ally) {
+      r.gold += 50
+      if (s.captured) w.events.push('victory')
+    }
   }
 }

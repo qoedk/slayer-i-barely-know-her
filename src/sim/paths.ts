@@ -60,7 +60,7 @@ export function landing(p: Point, sites: Point[] = []) {
     const target = nearest(p)
     return { target, miss: Math.max(0, distance(target, p) - region.unit) }
   }
-  if (clear(p, sites)) return { target: snap(p), miss: 0 }
+  if (clear(p, sites) && clear(snap(p), sites)) return { target: snap(p), miss: 0 }
   let best = inside(p) ? { target: m.gate as Point, miss: Infinity } : quay(p)
   if (p.x < m.gate.x - cfg.pickupRadius) return best
   const grid = snap({ x: clamp(p.x, m.gate.x, m.east), z: clamp(p.z, m.north, m.south) })

@@ -60,7 +60,19 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      float blur=mix(smoothstep(3.2,12.,f)*.003,smoothstep(.64,4.4,f)*.011,portrait);
      vec2 slope=vec2(dFdx(d),dFdy(d))/pixel;
      vec3 normal=normalize(vec3(clamp(slope,-6.,6.),1.));
-     vec3 light=texture2D(colour,coord).rgb;
+     float seen=1.;
+     vec3 cloud=vec3(0.);
+     if(portrait<0.5){
+      vec3 p=(inverse*vec4(coord*2.-1.,texture2D(depth,coord).r*2.-1.,1.)).xyz;
+      vec2 uv=((p.xz-bounds.xy)/unit+0.5)/bounds.zw;
+      seen=texture2D(survey,uv).r;
+      float mist=0.5+0.26*sin(p.x*0.41+p.z*0.23)+0.15*sin(p.z*0.73+sin(p.x*0.33));
+      cloud=mix(vec3(.012,.029,.042),vec3(.055,.105,.113),mist);
+     }
+     // Opaque fog hides the entire composite, including contact shade and blur.
+     vec3 light=cloud;
+     if(seen>.04){
+     light=texture2D(colour,coord).rgb;
      float weights=1.,shade=0.;
      float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(angle),sin(angle));
@@ -84,15 +96,11 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      // A cool falloff at the edges offsets warm hearths and lanterns.
      float fade=smoothstep(.08,.54,dot(offset,offset));
      light*=mix(vec3(1.),vec3(.54,.65,.76),fade);
-     if(portrait<0.5){
-      vec3 p=(inverse*vec4(coord*2.-1.,texture2D(depth,coord).r*2.-1.,1.)).xyz;
-      vec2 uv=((p.xz-bounds.xy)/unit+0.5)/bounds.zw;
-      float seen=texture2D(survey,uv).r;
-      float mist=0.5+0.26*sin(p.x*0.41+p.z*0.23)+0.15*sin(p.z*0.73+sin(p.x*0.33));
-      vec3 cloud=mix(vec3(.012,.029,.042),vec3(.055,.105,.113),mist);
+     if(seen<.94){
       float grey=dot(light,vec3(.22,.6,.18));
       vec3 explored=mix(cloud,mix(light,vec3(grey*.66,grey*.83,grey),.43)*.49,smoothstep(.04,.31,seen));
       light=mix(explored,light,smoothstep(.44,.94,seen));
+    }
     }
     gl_FragColor=vec4(light,1.);
      #include <tonemapping_fragment>

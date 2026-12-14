@@ -1,9 +1,12 @@
 import { saga } from './i18n/saga'
 import { clean } from './match'
-import { campaign } from './data/expansion'
+import { captions } from './i18n/realm'
+import { aimOrder } from './realm'
+import { campaignRules } from './data/saga'
+import { armourCosts, campaign } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Powers } from './court'
-import { industry, recruits, requires, boat, upgrades } from './data/expansion'
+import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { refusal } from './sim/court'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
@@ -64,6 +67,30 @@ function Art({ kind }: { kind: Art }) {
       stroke-linecap="round"
       aria-hidden="true"
     >
+      {kind === 'library' && (
+        <path
+          d="M3 7Q11 4 20 10Q29 4 37 7V32Q29 29 20 35Q11 29 3 32ZM20 10V35"
+          fill="#32696a"
+          stroke="#fdd084"
+          stroke-width="2"
+        />
+      )}
+      {kind === 'forge' && (
+        <path
+          d="M3 12H36L31 20H25L24 28L32 32H10L16 28L15 21Q6 21 3 12ZM18 4L20 9L22 4"
+          fill="#b75739"
+          stroke="#ffe0a2"
+          stroke-width="2"
+        />
+      )}
+      {(kind === 'sanctum' || kind === 'mage') && (
+        <path
+          d="M20 2L25 14L37 19L25 24L20 38L15 24L3 19L15 14Z"
+          fill="#927bcc"
+          stroke="#adfaff"
+          stroke-width="2"
+        />
+      )}
       {kind === 'harbour' && (
         <g>
           <path d="M4 23Q20 29 36 23L31 33H10Z" fill="#d78a42" stroke="#fdd084" />
@@ -347,6 +374,16 @@ function Training({ d }: { d: Desk }) {
           muted={!!trainError(s, c.site, kind)}
         />
       ))}
+      {site.kind === 'barracks' && (
+        <Action
+          kind="berserker"
+          title={captions.recruits[1]!}
+          detail={captions.cost.split(' · ').at(-1)}
+          tip={captions.cost}
+          muted={!s.court.era || s.realm.gold < 15 || s.stock.grain < 20 || population(s) + 2 > beds(s)}
+          action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
+        />
+      )}
       {active && <Action kind="stop" title={war.undo} action={d.withdraw} />}
       <Action kind="guard" title={war.rally} detail="T" action={d.rally} muted={!s.war.army.length} />
     </>
@@ -431,12 +468,81 @@ function Upcoming({ d }: { d: Desk }) {
     </div>
   )
 }
+function Library({ d, site }: { d: Desk; site: Site }) {
+  const s = d.state
+  const list = s.sites.filter(complete)
+  const batch = site.level ?? 1
+  return (
+    <section class="library-list royal-panel">
+      <strong>{ui.catalogue}</strong>
+      {[false, true]
+        .filter((north) => !north || s.captured)
+        .map((north) => {
+          const level = north ? s.northLevel : s.hallLevel
+          const cost = hallUpgrades[level - 1]
+          return (
+            <button
+              disabled={!!refusal(s, { action: 'hall', north })}
+              onClick={() => d.change({ action: 'hall', north })}
+            >
+              {north ? war.keep : ui.hall} · {level}{' '}
+              <small>{cost ? (level > s.court.era ? en.ages[level] : listCost(cost)) : t.error.max}</small>
+            </button>
+          )
+        })}
+      {blueprints.flatMap((kind) =>
+        [1, 2, 3].map((level) => {
+          const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
+          if (!group.length) return null
+          const cost = upgrades[level - 1]
+          const n = cost
+            ? Math.min(
+                batch,
+                group.length,
+                ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
+              )
+            : 0
+          return (
+            <button
+              disabled={!n || level > s.court.era}
+              onClick={() => group.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
+            >
+              {ui[kind]} · {level} × {group.length}
+              <small>
+                {cost
+                  ? level > s.court.era
+                    ? en.ages[level]
+                    : listCost(cost) + (n > 1 ? ' × ' + n : '')
+                  : t.error.max}
+              </small>
+            </button>
+          )
+        }),
+      )}
+    </section>
+  )
+}
 function Property({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
   const [confirm, setConfirm] = useState(false)
   const level = site.level ?? 1,
     upgrade = upgrades[level - 1]
-  const gain = t.benefit[site.kind in t.benefit ? (site.kind as keyof typeof t.benefit) : 'camp']
+  const selected =
+    d.siteGroup.value.length > 1
+      ? d.state.sites.filter(
+          (a) => d.siteGroup.value.includes(a.id) && complete(a) && (a.level ?? 1) === level,
+        )
+      : [site]
+  const count = upgrade
+    ? Math.min(
+        selected.length,
+        ...resources.filter((k) => upgrade[k]).map((k) => Math.floor(d.state.stock[k] / upgrade[k])),
+      )
+    : 0
+  const gain =
+    site.kind === 'tower'
+      ? ui.tier[level]
+      : t.benefit[site.kind in t.benefit ? (site.kind as keyof typeof t.benefit) : 'camp']
   return (
     <div class="property">
       {confirm ? (
@@ -457,15 +563,19 @@ function Property({ d, site }: { d: Desk; site: Site }) {
       ) : (
         <>
           <span>
-            {t.level} {en.numbers[level - 1]}
+            {d.siteGroup.value.length > 1 ? ui.group + ' × ' + d.siteGroup.value.length + ' · ' : ''}
+            {t.level} {en.numbers[level - 1]} {site.kind === 'tower' ? ui.tier[level - 1] : ''}
           </span>
           {upgrade ? (
             <button
               title={gain}
               disabled={!!refusal(d.state, { action: 'upgrade', site: site.id })}
-              onClick={() => d.change({ action: 'upgrade', site: site.id })}
+              onClick={() =>
+                selected.slice(0, count).forEach((v) => d.change({ action: 'upgrade', site: v.id }))
+              }
             >
-              {t.upgrade} · {level > d.state.court.era ? en.ages[level] : listCost(upgrade)} · {gain}
+              {count > 1 ? ui.batch + ' × ' + count : t.upgrade} ·{' '}
+              {level > d.state.court.era ? en.ages[level] : listCost(upgrade)} · {gain}
             </button>
           ) : (
             t.error.max
@@ -520,6 +630,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
     crew = s.workers.filter((w) => d.ids.value.includes(w.id))
   const idle = s.workers.filter((w) => !w.aboard && w.job.type === 'idle').length
   const site = s.sites.find((v) => v.id === d.siteId.value)
+  const armour = s.court.armour ?? 0
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
   const hallLevel = d.northern.value ? s.northLevel : s.hallLevel
@@ -611,6 +722,27 @@ export function Orders({ desk: d }: { desk: Desk }) {
             {blueprints.map((kind) => (
               <Building d={d} kind={kind} />
             ))}
+            {(['wall', 'gate'] as const).map((kind) => (
+              <Action
+                kind={kind === 'wall' ? 'build' : 'hall'}
+                title={captions.works[kind]}
+                detail={campaignRules.building[kind] + ' ' + captions.stone}
+                tip={captions.land}
+                muted={s.realm.stone < campaignRules.building[kind]}
+                action={() => {
+                  if (s.realm.stone >= campaignRules.building[kind]) {
+                    aimOrder.value = {
+                      type: 'realm',
+                      action: 'build',
+                      index: 0,
+                      kind,
+                      crew: [...d.ids.value],
+                    }
+                    d.back()
+                  }
+                }}
+              />
+            ))}
           </div>
         ))}
       {which === 'hall' && (
@@ -642,8 +774,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
             detail={
               hallLevel > s.court.era && hallLevel < 3
                 ? en.ages[hallLevel]
-                : upgrades[hallLevel - 1]
-                  ? listCost(upgrades[hallLevel - 1]!)
+                : hallUpgrades[hallLevel - 1]
+                  ? listCost(hallUpgrades[hallLevel - 1]!)
                   : t.error.max
             }
             muted={!!refusal(s, { action: 'hall', north: d.northern.value })}
@@ -666,6 +798,25 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
           {complete(site) ? (
             <>
+              {site.kind === 'library' && <Library d={d} site={site} />}
+              {site.kind === 'forge' && (
+                <Action
+                  kind="guard"
+                  title={ui.armour + ' · ' + armour + '/3'}
+                  tip={ui.armourHint}
+                  detail={
+                    armourCosts[armour]
+                      ? (site.level ?? 1) <= armour
+                        ? ui.forge + ' ' + (armour + 1)
+                        : s.court.era <= armour
+                          ? en.ages[armour + 1]
+                          : listCost(armourCosts[armour]!)
+                      : t.error.max
+                  }
+                  muted={!!refusal(s, { action: 'armour' })}
+                  action={() => d.change({ action: 'armour' })}
+                />
+              )}
               {site.fleet && <Port d={d} site={site} />}
               {industry[site.kind] && (
                 <Action

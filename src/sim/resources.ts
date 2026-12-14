@@ -15,9 +15,17 @@ export function deposits() {
 }
 export type Deposit = ReturnType<typeof deposits>[number]
 export function closest(s: State, p: Point, kind: Resource, rival = false) {
-  return s.nodes
-    .filter((v) => v.kind === kind && v.amount && (rival || s.chart[cell(v)]))
-    .sort((a, b) => sq(a, p) - sq(b, p))[0]
+  let best: Deposit | undefined,
+    distance = Infinity
+  for (const node of s.nodes) {
+    if (node.kind !== kind || !node.amount || (!rival && !s.chart[cell(node)])) continue
+    const d = sq(node, p)
+    if (d < distance) {
+      distance = d
+      best = node
+    }
+  }
+  return best
 }
 export function harvest(v: Deposit, n: number, tick: number) {
   if (v.kind === 'grain') return n

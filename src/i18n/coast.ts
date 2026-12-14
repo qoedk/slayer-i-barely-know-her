@@ -20,7 +20,7 @@ export const coast = {
   retreat: 'A patrol drove your party back. Bring your queen and two villagers.',
   found: 'Rival post sighted. Hold it with your queen and two villagers.',
   captured: 'Claimed for Ravenfjord',
-  won: 'All four watchposts are ours, darling.',
+  won: 'All four watchposts secured.',
   need: 'Select two villagers or free them from their jobs.',
   guide: 'Click to look around  ·  Right-click to travel  ·  M to return',
   hint: 'Hold a red banner with your queen and two villagers for ' + region.capture + ' seconds.',

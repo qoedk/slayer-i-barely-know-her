@@ -201,6 +201,13 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   )
   ring.rotation.x = -PI / 2
   ring.position.y = 0.033
+  if (kind === 'mage') {
+    const robe = new Batch()
+    robe.rod([0, 0.09, 0], [0, 0.91, 0], 0.39, 0x443175, 0.2, 12)
+    robe.rod([0, 1.15, 0], [0, 1.75, -0.14], 0.29, 0x674da0, 0.018, 10)
+    robe.rod([0, 1.13, 0], [0, 1.18, 0], 0.33, 0xecc173, 0.3, 12)
+    rig.root.add(robe.mesh(), glow(0, 1.8, -0.14, 0.6, 0xb7ffff))
+  }
   if (kind === 'seer') rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
   const magic = glow(0, 1, 0, 2.4, rival ? 0xafeaff : 0xffba57)
   const cast = strike(root, rival)
@@ -208,11 +215,26 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   const body = new T.Group()
   body.add(rig.root, shadowPad, ring, magic)
   root.add(body)
+  const fire = new T.Group()
+  for (let i = 0; i < 5; i++) {
+    const flame = glow(
+      0.26 * Math.sin(i * 2.5),
+      0.4 + i * 0.13,
+      0.26 * Math.cos(i * 2.5),
+      0.87,
+      i % 2 ? 0xff650e : 0xffbb27,
+    )
+    fire.add(flame)
+  }
+  body.add(fire)
   const batch = crowd(root, [rig.root])
   let ride: ReturnType<typeof mount> | undefined
   world.add(root)
   function draw(u: Fighter, s: State, t: number, selected: boolean) {
     root.visible = true
+    fire.visible = (u.burning ?? 0) > s.tick
+    if (fire.visible)
+      for (const [i, m] of fire.children.entries()) m.position.y = 0.35 + ((t * 1.9 + i * 0.22) % 1.1)
     const q: Point | undefined = u.target ?? u.path[0] ?? (u.moving ? u.home : undefined)
     const p = u.position
     const face = q ? Math.atan2(q.x - p.x, q.z - p.z) : 0.55 + sin(t * 0.72 + u.id) * 0.21

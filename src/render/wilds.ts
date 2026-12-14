@@ -44,7 +44,18 @@ function terrain(world: T.Group) {
   const transform = new T.Object3D()
   type Stamp = [V, V, number, T.Color]
   function paint(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast = true) {
-    if (!stamps.length) return
+    // Keep every stamp, but let the camera and shadow frusta reject smaller patches.
+    const groups = new Map<number, Stamp[]>()
+    for (const stamp of stamps) {
+      const [x, , z] = stamp[0]
+      const key = Math.floor((x + 19) / 12) * 100 + Math.floor((z + 138) / 12)
+      const group = groups.get(key)
+      if (group) group.push(stamp)
+      else groups.set(key, [stamp])
+    }
+    for (const group of groups.values()) paintGroup(geo, mat, group, cast)
+  }
+  function paintGroup(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast: boolean) {
     const mesh = new T.InstancedMesh(geo, mat, stamps.length)
     mesh.castShadow = cast
     mesh.receiveShadow = true

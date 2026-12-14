@@ -1,3 +1,4 @@
+import { script } from './yrsa'
 import { resources, type Stock } from '../data/settlement'
 import { ui } from './strategy'
 import { warText } from './battle'
@@ -43,9 +44,9 @@ export const text = {
   },
   persona: { host: 'The Hostess', seer: 'The Oracle', warrior: 'The Valkyrie' },
   voice: {
-    host: 'Oh, a harvest. I assumed it was a light snack.',
-    seer: 'I foresaw a serve. Imagine my disappointment.',
-    warrior: 'Bring your own crown. I collect spares.',
+    host: script['SEL-02'],
+    seer: script['SEL-17'],
+    warrior: script['SEL-13'],
   },
   trait: {
     host: '+4 grain per nearby harvest',
@@ -111,6 +112,8 @@ export const text = {
   boatReady: 'Boat launched',
   cost: 'Cost',
   benefit: {
+    library: 'More buildings per research batch',
+    forge: 'Unlock the next armour tier',
     house: '+1 bed',
     farm: '+10 grain per load',
     mine: '+5 ore per load',

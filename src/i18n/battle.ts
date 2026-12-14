@@ -1,3 +1,4 @@
+import { script } from './yrsa'
 import { ranks, type Troop } from '../data/battle'
 import { resources } from '../data/settlement'
 import { ui } from './strategy'
@@ -10,6 +11,7 @@ export const warText = {
   defender: 'defender',
   fighting: 'In battle',
   guard: 'Shieldmaiden',
+  mage: 'Fjord Mage',
   seer: 'Rune Seer',
   archer: 'Archer',
   catapult: 'Rune catapult',
@@ -39,6 +41,7 @@ export const warText = {
   hint: 'Right-click Frostholm to attack. Raze all buildings and hold the hall for 5s.',
   tooltip: 'Select all troops (T) or open the Barracks',
   troopTip: {
+    mage: 'Storm magic arcs to a second nearby enemy',
     archer: 'Long range · Quick volleys',
     catapult: 'Triple power against buildings',
     berserker: 'Elite front line · Fast and hardy',
@@ -55,11 +58,11 @@ export const warText = {
     raid: 'Hilda is sending raiders. Defend the Great Hall!',
     defeat: 'Ravenfjord has fallen.',
     arrived: 'A new recruit is ready. Press T to select your army.',
-    contact: 'Hilda Grudge  ·  “A delegation? How brave to send the entire guest list.”',
+    contact: 'Hilda Grudge  ·  “' + script['ATK-09'] + '”',
     fallen: 'Hilda has fled. Take her hall before she returns!',
     victory: 'Frostholm is yours! Train villagers at its hall and build in the north.',
     queenFalls: 'Your queen has returned home to recover.',
-    queenBack: 'Hilda is back. Apparently the farewell tour was a lie.',
+    queenBack: 'Hilda Grudge  ·  “' + script['BACK-02'] + '”',
     routed: 'The army has fallen. Train reinforcements at the Barracks.',
   },
   tip: 'Raze all buildings and hold the hall for 5s',

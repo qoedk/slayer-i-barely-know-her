@@ -1,3 +1,4 @@
+import { guild, collapse } from './guilds'
 import { regalia, scars, volleys } from './ages'
 import { cell } from '../sim/terrain'
 import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
@@ -256,6 +257,12 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   const base = new T.Group()
   const shade = shadow(5.5, 5.6, 0.8)
   shade.position.y = 0.045
+  const edge = plotRing()
+  edge.position.y = 0.068
+  edge.material.color.setHex(0x916d49)
+  edge.material.opacity = 0.06
+  edge.children[0]!.visible = false
+  base.add(edge)
   const beams = frame.clone()
   const building = model.clone()
   base.add(building, shade, beams)
@@ -319,10 +326,25 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   function dispose() {
     base.removeFromParent()
     for (const material of masks) material.dispose()
+    edge.geometry.dispose()
+    edge.material.dispose()
+    const outline = edge.children[0] as T.LineSegments<T.EdgesGeometry, T.LineBasicMaterial>
+    outline.geometry.dispose()
+    outline.material.dispose()
     shade.geometry.dispose()
     shade.material.dispose()
   }
-  return { base, update, dispose }
+  return {
+    base,
+    edge,
+    update,
+    dispose,
+    fall: (t: number) => {
+      cut.constant = Math.min(cut.constant, ground + 6 - 13 * t)
+      building.rotation.z = t * t * 0.86
+      if (t > 0.38) base.visible = false
+    },
+  }
 }
 export function homestead(world: T.Group) {
   const root = new T.Group()
@@ -344,6 +366,9 @@ export function homestead(world: T.Group) {
   const nodes: T.Group[] = []
   const rivalCamp = barracks(true)
   const models = {
+    library: guild('library'),
+    forge: guild('forge'),
+    sanctum: guild('sanctum'),
     tower: building('tower', 19),
     barracks: designs.barracks(),
     house: designs.house(),
@@ -415,9 +440,16 @@ export function homestead(world: T.Group) {
   )
   reach.rotation.x = -Math.PI / 2
   root.add(reach)
-  const falling = new Map<number, number>()
+  const falling = new Map<number, { start: number; update: (t: number) => void; group: T.Group }>()
   const builds = new Map<number, ReturnType<typeof newSite>>()
-  function draw(state: State, t: number, selection: Point | undefined, plan?: Plan, p?: Point) {
+  function draw(
+    state: State,
+    t: number,
+    selection: Point | undefined,
+    plan?: Plan,
+    p?: Point,
+    groupIds: number[] = [],
+  ) {
     shots(state)
     const chosen = state.sites.find((q) => q.x === selection?.x && q.z === selection.z)
     const centre = plan ? p : chosen
@@ -461,13 +493,18 @@ export function homestead(world: T.Group) {
     const lots = [...state.sites, ...state.war.town.sites.map((s) => ({ ...s, id: -s.id }))]
     for (const [id, instance] of builds) {
       if (lots.some((v) => v.id === id)) continue
-      if (!falling.has(id)) falling.set(id, t)
-      const elapsed = t - falling.get(id)!
-      if (elapsed < 1) {
-        instance.base.scale.y = 1 - elapsed * elapsed
-        instance.base.rotation.z = 0.24 * elapsed * elapsed
-        continue
+      if (!falling.has(id)) {
+        const group = new T.Group()
+        group.position.copy(instance.base.position)
+        root.add(group)
+        falling.set(id, { start: t, group, update: collapse(group, id) })
       }
+      const effect = falling.get(id)!,
+        elapsed = t - effect.start
+      instance.fall(elapsed)
+      effect.update(elapsed)
+      if (elapsed < 2) continue
+      effect.group.removeFromParent()
       falling.delete(id)
       instance.dispose()
       builds.delete(id)
@@ -484,6 +521,10 @@ export function homestead(world: T.Group) {
         root.add(instance.base)
         builds.set(site.id, instance)
       }
+      const selected = groupIds.includes(site.id)
+      instance.edge.children[0]!.visible = selected || !!plan
+      instance.edge.material.opacity = selected ? 0.28 : 0.06
+      instance.edge.material.color.setHex(selected ? 0xffcd6b : 0x916d49)
       instance.update(site, t, site.id < 0 ? state.war.town.era : state.court.era)
     }
   }

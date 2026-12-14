@@ -37,6 +37,7 @@ export type Worker = {
   job: Job
   pending: Job[]
   wait: number
+  held?: Partial<Stock>
   cargo?: { kind: Resource; amount: number; previous?: boolean }
   destination?: Point
 }
@@ -105,7 +106,7 @@ export type Settlement = ReturnType<typeof settlement>
 type World = State
 export const populationLimit = () => rules.limit
 export function weight(k: Troop | 'queen') {
-  return k === 'catapult' ? 3 : k === 'berserker' ? 2 : 1
+  return k === 'catapult' ? 3 : k === 'berserker' || k === 'mage' ? 2 : 1
 }
 export function population(s: World) {
   return (
@@ -187,7 +188,17 @@ export function placement(s: World, p: Point, kind?: Plan) {
   )
     return 'blocked'
   if ([...s.nodes, ...s.sites, ...s.war.town.sites].some((q) => overlaps(p, q, 4))) return 'blocked'
-  if ([s.position, ...[...s.workers, ...s.war.army].map((w) => w.position)].some((q) => overlaps(p, q, size)))
+  if (
+    [
+      s.position,
+      ...[
+        ...s.workers,
+        ...s.war.army,
+        ...s.war.guards,
+        ...s.realm.towns.flatMap((t) => [...t.army, ...t.hands]),
+      ].map((w) => w.position),
+    ].some((q) => overlaps(p, q, size))
+  )
     return 'occupied'
 }
 const dist = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2
@@ -255,6 +266,12 @@ function assign(s: Settlement, w: Worker, job: Job, append = false) {
     return
   }
   w.pending = []
+  // A direct order takes priority. Keep paid-for cargo until the next real delivery.
+  if (w.cargo) {
+    const held = (w.held ??= {})
+    held[w.cargo.kind] = (held[w.cargo.kind] ?? 0) + w.cargo.amount
+    w.cargo = undefined
+  }
   begin(s, w, job)
 }
 function nextJob(s: Settlement, w: Worker, fallback: Job = { type: 'idle' }) {
@@ -366,7 +383,15 @@ function command(s: World, cmd: Command) {
     const site = { ...target, kind: cmd.kind, progress: 0, id: s.nextSite++ }
     s.sites.push(site)
     // A foundation may close a route which somebody was already using.
-    for (const unit of [s, ...s.workers, ...s.war.army, ...s.war.guards]) {
+    for (const unit of [
+      s,
+      ...s.workers,
+      ...s.war.army,
+      ...s.war.guards,
+      ...s.realm.towns.flatMap((t) => [...t.army, ...t.hands]),
+      ...s.war.town.hands,
+      s.war.town.builder,
+    ]) {
       const end = unit.path.at(-1)
       if (end) unit.path = route(unit.position, landing(end, s.sites).target, s.sites)
     }
@@ -443,6 +468,17 @@ function updateWorker(s: World, w: Worker) {
     const store = s.sites.find(
       (v) => v.kind === 'store' && complete(v) && dist(v, w.position) <= size ** 2 * 2,
     )
+    for (const kind of resources) {
+      const amount = w.held?.[kind] ?? 0
+      if (!amount) continue
+      s.stock[kind] += amount
+      s.realm.delivered[kind] += amount
+      if (kind === 'ore') {
+        s.realm.gold += Math.ceil(amount / 3)
+        s.realm.stone += Math.ceil(amount / 2)
+      }
+    }
+    w.held = undefined
     s.realm.delivered[w.cargo.kind] += w.cargo.amount
     if (w.cargo.kind === 'ore') {
       s.realm.gold += Math.ceil(w.cargo.amount / 3)

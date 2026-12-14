@@ -82,6 +82,30 @@ export function commandDesk(
   const drawBattle = battlefield(view.world, view.camera)
   const w = state.war
   const siteId = signal(0)
+  const siteGroup = signal<number[]>([])
+  function selectSites(id: number) {
+    const source = state.sites.find((v) => v.id === id)
+    if (!source) return
+    select([])
+    siteId.value = id
+    siteGroup.value = [
+      id,
+      ...state.sites
+        .filter((v) => {
+          const p = project(v, 1)
+          return (
+            v.id !== id &&
+            v.kind === source.kind &&
+            p.x >= 0 &&
+            p.x < innerWidth &&
+            p.y >= 0 &&
+            p.y < innerHeight
+          )
+        })
+        .map((v) => v.id),
+    ]
+    panel.value = 'site'
+  }
   const plan = signal<Plan | undefined>(undefined)
   const problem = signal('')
   const pins = signal<Pin[]>([])
@@ -181,12 +205,14 @@ export function commandDesk(
       say(saga.water)
       return true
     }
-    orders.push({ type: 'rally', target, node, site })
+    for (const id of siteGroup.value.length ? siteGroup.value : [site])
+      orders.push({ type: 'rally', target, node, site: id })
     setting.value = false
     say(target ? saga.flag : saga.clearPoint)
     return true
   }
   function select(group: number[]) {
+    siteGroup.value = []
     setting.value = false
     soldiers.value = []
     tracking.value = false
@@ -259,14 +285,15 @@ export function commandDesk(
     if (!append) tracking.value = true
   }
   function enlist(kind: Troop) {
-    const site = siteId.value
+    const site = siteGroup.value.find((id) => !trainError(state, id, kind)) ?? siteId.value
     const error = trainError(state, site, kind)
     if (error) {
       if (error === 'grain' || error === 'ore' || error === 'timber')
         return say(deficit(error, ranks[kind].cost[error] - state.stock[error]))
       return say(war.error[error])
     }
-    orders.push({ type: 'enlist', site, kind })
+    for (const id of siteGroup.value.length ? siteGroup.value : [site])
+      orders.push({ type: 'enlist', site: id, kind })
     say('')
   }
   function withdraw() {
@@ -341,6 +368,31 @@ export function commandDesk(
       height: Math.abs(start.y - end.y),
     }
   }
+  function selectVisibleType(hit: Extract<Hit, { type: 'worker' | 'soldier' }>) {
+    const visible = (p: Screen | undefined) =>
+      p && p.x >= 0 && p.x < innerWidth && p.y >= 0 && p.y < innerHeight
+    if (hit.type === 'worker') {
+      select(
+        state.workers.filter((v) => !v.aboard && visible(people.project(v.id, view.camera))).map((v) => v.id),
+      )
+      return
+    }
+    const source = w.army.find((a) => a.id === hit.id)
+    if (!source) return
+    // Specialists share a base model and combat rank with ordinary troops.
+    selectArmy(
+      w.army
+        .filter(
+          (a) =>
+            a.hp > 0 &&
+            a.kind === source.kind &&
+            a.role === source.role &&
+            !!a.myth === !!source.myth &&
+            visible(project(a.position, 0.82)),
+        )
+        .map((a) => a.id),
+    )
+  }
   function releaseBox(shift: boolean) {
     const bounds = box.value
     box.value = undefined
@@ -357,6 +409,7 @@ export function commandDesk(
     if (squad.length)
       return selectArmy([...new Set([...(shift ? soldiers.value : []), ...squad.map((a) => a.id)])])
     const list = state.workers.filter((w) => {
+      if (w.aboard) return false
       const p = people.project(w.id, view.camera)
       return (
         p &&
@@ -510,6 +563,13 @@ export function commandDesk(
     refresh = w.homeHP ? state.tick + 3 : Infinity
     revision.value++
     saved.value = save() ?? saved.value
+    if (siteGroup.value.length) {
+      const live = siteGroup.value.filter((id) => state.sites.some((v) => v.id === id))
+      if (live.length !== siteGroup.value.length) {
+        siteGroup.value = live
+        if (live.length) siteId.value = live[0]!
+      }
+    }
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (soldiers.value.length) {
       const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
@@ -554,7 +614,7 @@ export function commandDesk(
     const cursor = plan.value && p ? snapPlot(p, plan.value) : undefined
     const error = cursor && placement(state, cursor, plan.value)
     problem.value = error ? ui.error[error] : ''
-    drawMeadow(state, t, active, plan.value, cursor)
+    drawMeadow(state, t, active, plan.value, cursor, siteGroup.value)
     drawBattle(state, t, soldiers.value)
   }
   function markers() {
@@ -684,6 +744,8 @@ export function commandDesk(
     ids,
     panel,
     siteId,
+    siteGroup,
+    selectSites,
     plan,
     box,
     problem,
@@ -699,6 +761,7 @@ export function commandDesk(
     openHall,
     back,
     drawBox,
+    selectVisibleType,
     releaseBox,
     order,
     gather,

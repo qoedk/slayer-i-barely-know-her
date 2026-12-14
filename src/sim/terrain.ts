@@ -1,5 +1,15 @@
-import { lots } from '../data/expansion'
-import { battle, plots, district, wildResources, towers, inVillage } from '../data/battle'
+import { campaignRules as c } from '../data/saga'
+import { lots, north, areas } from '../data/expansion'
+import {
+  battle,
+  sentrySpots,
+  harvesters,
+  plots,
+  district,
+  wildResources,
+  towers,
+  inVillage,
+} from '../data/battle'
 import { region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
 import type { Point } from '../data/harbour'
 
@@ -18,6 +28,41 @@ export function hash(x: number, z: number) {
   a = Math.imul(a ^ (a >>> 13), 0x45d9f3b)
   return ((a ^ (a >>> 16)) >>> 0) / 4294967296
 }
+// The atlas is shared for one match. Keep pre-expansion saves on their original roads.
+function positionCourt(legacy: boolean) {
+  const b = battle,
+    dx = (legacy ? 57 : 173) - b.keep.x
+  if (!dx) return
+  const points: Point[] = [
+    b.builderStart,
+    b.clash,
+    b.gate,
+    b.keep,
+    b.throne,
+    b.door,
+    b.camera,
+    b.rivalSpawn,
+    ...plots,
+    ...district,
+    ...towers,
+    ...sentrySpots,
+    ...wildResources,
+    ...harvesters.flatMap((h) => [h.from, h.to]),
+    ...north,
+    areas.north,
+  ]
+  for (const p of points) p.x += dx
+  const bounds: { west: number; east: number }[] = [b.lane, b.courtyard]
+  for (const box of bounds) {
+    box.west += dx
+    box.east += dx
+  }
+  const lane: { grove: number } = b.lane
+  lane.grove += dx
+  for (const trail of trails.slice(0, 3)) for (const point of trail) (point as [number, number])[0] += dx
+}
+const routes = new Map<string, Point[]>()
+let seats = 0
 let seed = -1,
   bridged = false
 function noise(x: number, z: number, scale: number) {
@@ -61,6 +106,7 @@ function tile(p: Point): Tile {
   if (posts.some((a) => sq(a, p) < 5)) return 'fort'
   const path = road(x, z)
   if (path < 2.8) return 'road'
+  for (let i = 0; i < seats; i++) if (sq(c.camps[i]!, p) <= 100) return 'grass'
   if (posts.some((a) => sq(a, p) < 86) || caches.some((a) => sq(a, p) < 25)) return 'grass'
   const rough = noise(x, z, 7)
   if (
@@ -98,8 +144,19 @@ const reachable = new Uint8Array(length)
 const flood: number[] = []
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = []) {
-  if (seed === value && totalLand && !bridges.length && !bridged) return
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false) {
+  if (
+    seed === value &&
+    totalLand &&
+    !bridges.length &&
+    !bridged &&
+    seats === count &&
+    legacy === (battle.keep.x === 57)
+  )
+    return
+  positionCourt(legacy)
+  routes.clear()
+  seats = count
   bridged = !!bridges.length
   seed = value
   for (let i = 0; i < length; i++) atlas[i] = tile(centre(i))
@@ -124,6 +181,7 @@ export function generate(value: number, bridges: Point[] = []) {
     if (p.x < 31 || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
     if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
       continue
+    if (c.camps.some((a, i) => i < seats && sq(a, p) < 144)) continue
     clearings.push(p)
   }
 }
@@ -146,25 +204,49 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   const blocked = new Set(sites.map(cell))
   const a = cell(nearest(from)),
     b = cell(nearest(to))
+  const key = [a, b, ...blocked].join(',')
+  const known = routes.get(key)
+  if (known) return known.map((p) => ({ ...p }))
   const previous = new Int16Array(length).fill(-1)
   previous[a] = a
   const queue = [a]
+  let goal = a,
+    best = sq(centre(a), to)
   for (let n = 0; n < queue.length && previous[b] === -1; n++) {
     const i = queue[n]!
     for (const j of neighboursByCell[i]!) {
-      if (previous[j] !== -1 || (j !== b && blocked.has(j))) continue
+      if (previous[j] !== -1 || blocked.has(j)) continue
+      // Do not cut diagonally across the corner of a four-unit plot.
+      const dz = Math.sign(j - i) * cols
+      if (Math.abs(j - i) > 1 && Math.abs(j - i) !== cols && (blocked.has(i + dz) || blocked.has(j - dz)))
+        continue
+      if (blocked.has(b)) {
+        const d = sq(centre(j), to)
+        if (d < best) {
+          best = d
+          goal = j
+        }
+      }
       queue.push(j)
       previous[j] = i
     }
   }
-  if (previous[b] === -1) return sites.length ? journey(from, to) : []
+  // A blocked goal ends at its edge. Never retry by ignoring all buildings.
+  if (previous[b] === -1 && !blocked.has(b)) return []
+  if (previous[b] !== -1) goal = b
   const route: Point[] = []
   let last = 0
-  for (let i = b; i !== a; i = previous[i]!) {
+  for (let i = goal; i !== a; i = previous[i]!) {
     const d = i - previous[i]!
     if (d !== last) route.push(centre(i))
     last = d
   }
   route.push(centre(a))
-  return route.reverse()
+  route.reverse()
+  if (routes.size >= 512) routes.clear()
+  routes.set(
+    key,
+    route.map((p) => ({ ...p })),
+  )
+  return route
 }

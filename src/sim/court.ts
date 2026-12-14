@@ -1,12 +1,14 @@
 import { settings as cfg, type Age } from '../data/harbour'
 import {
   boat,
+  armourCosts,
   gowns,
   prizes,
   requires,
   rites,
   spells,
   tech,
+  hallUpgrades,
   upgrades,
   type Power,
   type Study,
@@ -29,6 +31,7 @@ export type Profile = Look & { renown: number; owned: Gown[]; gown: Gown }
 export function court() {
   return {
     era: 0 as Age,
+    armour: 0,
     ceremony: 0,
     studied: [] as Study[],
     profile: {
@@ -47,6 +50,7 @@ export function court() {
 }
 export type Decree =
   | { action: 'advance' }
+  | { action: 'armour' }
   | { action: 'research'; study: Study }
   | { action: 'cast'; power: Power }
   | { action: 'outfit'; gown: Gown }
@@ -58,8 +62,10 @@ export type Decree =
 export function price(s: State, d: Decree): Stock | undefined {
   switch (d.action) {
     case 'hall':
-      return upgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
+      return hallUpgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
 
+    case 'armour':
+      return armourCosts[s.court.armour ?? 0]
     case 'advance':
       return rites[s.court.era]?.cost
     case 'research':
@@ -81,6 +87,13 @@ export function refusal(s: State, d: Decree) {
       break
     }
 
+    case 'armour': {
+      const tier = c.armour ?? 0
+      if (!armourCosts[tier]) return 'max'
+      if (!s.sites.some((v) => v.kind === 'forge' && complete(v) && (v.level ?? 1) > tier)) return 'missing'
+      if (c.era <= tier) return 'age'
+      break
+    }
     case 'advance':
       if (!rites[c.era]) return 'max'
       if (c.ceremony) return 'busy'
@@ -137,6 +150,9 @@ export function decree(s: State, d: Decree) {
       else s.hallLevel++
       break
 
+    case 'armour':
+      c.armour = (c.armour ?? 0) + 1
+      break
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break

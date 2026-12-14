@@ -35,7 +35,7 @@ Hall recruits sent to a known resource start harvesting it. Harbours use open wa
 - **Army** offers line, block and column formations, attack-move, patrol and defence. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
-- Switch sound on for Yrsa's ten original ElevenLabs clips. Adjust voice volume in Pause. Audio files are local to the game.
+- Switch sound on for Yrsa's 27 Royal Library performances by ElevenLabs Lily. Adjust voice volume in Pause. Audio files are local to the game.
 
 ### The battle for Frostholm
 
@@ -81,13 +81,13 @@ match. Untick raids to call off a wave.
 3. Travel on to The Narrows, Saltwick and Grudge Hall. A patrol can send an unsupported group back
    towards the meadow. Supply caches can be collected once each.
 4. Click the minimap or regional chart to look around. **Home** returns the camera to the settlement.
-   **F** finds Yrsa without changing the selection. **K** frames all of Ravenfjord. **V** switches to the harbour close-up.
+   **F** selects Yrsa and centres the camera. **K** frames all of Ravenfjord. **V** switches to the harbour close-up.
 
 ### Grow the village
 
 ![Ravenfjord and the eastern meadow](docs/art/settlement.png)
 
-- Click a worker, Shift-click to add or remove one, drag a box around a group or double-click to select all.
+- Click a worker, Shift-click to add or remove one, drag a box around a group or double-click to select villagers in the current view. Double-click a soldier to select only visible troops of that exact type. **T** still selects the entire army.
   Gold diamonds mark idle workers. The harbour starts with four workers on duty and two idle.
 - Right-click open ground to move, or right-click the barley field, spruce grove or ore seam to work.
   The command bar offers the same jobs. Workers bank each load at the Great Hall or a nearer storehouse.
@@ -95,7 +95,7 @@ match. Untick raids to call off a wave.
 - Hold **Shift** and click another job to queue it. While selected villagers build a house,
   Shift-click the spruce grove. The builders finish the house before gathering Timber. Add Ore
   and they deliver one load of Timber each before switching to mining. The last gathering job repeats.
-  The **Up next** bar shows queued jobs. A normal order replaces the queue, and **Stop** clears it.
+  The **Up next** bar shows queued jobs. A normal order starts immediately. Carried goods count at the next delivery. A new job replaces the queue, and **Stop** clears it.
 - Shift-click ground to queue waypoints for workers, Yrsa or troops. You can also Shift-click an
   unfinished building to queue construction, or hold Shift while placing a foundation to pay and
   reserve it now. Shift-clicking another friendly worker or soldier still changes the selection.
@@ -111,16 +111,25 @@ match. Untick raids to call off a wave.
 
 | Building | Cost | Effect |
 |---|---|---|
+| Royal Library | 35 Grain, 60 Timber and 10 Ore | Manage upgrades for halls and buildings. Upgrade up to one, two or three matching sites per click by Library level |
+| Armour forge | 20 Grain, 55 Timber and 25 Ore | Each armour tier absorbs another 10% of incoming damage for Yrsa and your troops. Requires matching forge level and age |
+| Mage hall | 35 Grain, 65 Timber and 35 Ore | Train a Fjord Mage for 30 Grain, 18 Ore and two population. Storm magic arcs to a nearby second enemy |
 | Barracks | 30 Timber | Trains Shieldmaidens, Rune Seers and, at Legend, Berserkers |
 | House | 25 Timber | Adds 5, 10, 15 or 20 population by age, plus one per reinforcement |
 | Farm | 35 Timber | Doubles the base Grain per load. Builders start harvesting when it opens |
 | Storehouse | 45 Timber and 10 Ore | Accepts nearby deliveries of all three resources |
-| Defence tower | 35 Timber and 10 Ore | Automatically fires on nearby rivals |
+| Defence tower | 35 Timber and 10 Ore | Arrows at I, cannon at II, flaming cannon with four seconds of burning at III |
 | Lumberjack yard | 10 Grain and 20 Timber | Doubles Timber per trip |
 | Ore mine | 30 Timber | Doubles Ore per trip |
 | Harbour | 40 Timber and 5 Ore | Build boats for 20 Timber each. Each delivers 14 Grain or Timber every 23 seconds |
 | Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
 | Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to buildings |
+
+Double-click a building to select matching buildings in view. Set shared rally points or train across selected camps. Group upgrades apply to matching levels within budget. Demolition affects the one building you clicked.
+
+**B** includes Wall and Gate. Drag the wall line or click to place a gate. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
+
+The level II Great Hall costs 40 Grain, 80 Timber and 30 Ore. Level III costs 100 Grain, 160 Timber and 70 Ore. Hilda pays the same prices. New matches start with Frostholm in the east. Older saves keep their original layout.
 
 Builders start gathering at finished farms, mines and yards unless they have more orders.
 Mines and lumber yards improve matching deposits within 16 units. Each grove yields 300 Timber
@@ -137,10 +146,10 @@ Buildings and royal outfits change with each age. Upgrade either hall to level I
 
 | Age | Cost in Grain / Timber / Ore | What opens |
 |---|---|---|
-| Hearth | Starting age | Basic economy, Barracks and Harbour |
-| Banner | 35 / 25 / 10 | Level II buildings, Archers, research and Rally for 50% more allied damage for 15 seconds |
-| Crown | 60 / 45 / 25 | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
-| Legend | 100 / 80 / 45 | Berserkers and Whiteout to freeze rivals for nine seconds |
+| Hearth | Starting age | Basic economy, Barracks, Library and Harbour |
+| Banner | 80 / 55 / 20 | Level II buildings, Armour forge, Mage hall, Archers, research and Rally for 50% more allied damage for 15 seconds |
+| Crown | 165 / 110 / 50 | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
+| Legend | 300 / 190 / 95 | Berserkers and Whiteout to freeze rivals for nine seconds |
 
 Research costs 15 Grain, 10 Timber and 10 Ore per unit type. It covers your existing units
 and future recruits. Workers carry four extra goods, boats bring eight extra per voyage and

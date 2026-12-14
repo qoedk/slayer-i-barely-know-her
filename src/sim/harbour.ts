@@ -1,4 +1,5 @@
-import { realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
+import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
+import { meadow } from '../data/settlement'
 import { generate } from './terrain'
 import { decree, courtTick, type Decree } from './court'
 import { battleTick, skirmish, type MilitaryOrder } from './battle'
@@ -19,13 +20,16 @@ export type Order =
   | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
-  generate(setup.seed)
+  generate(setup.seed, [], setup.mode)
   const war = skirmish()
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper
+  const map = realm(setup),
+    village = settlement()
+  supplyCamps(map, village.nodes)
   return {
-    realm: realm(setup),
-    ...settlement(),
+    realm: map,
+    ...village,
     war,
     ...expedition(),
     village: harbourDay(),
@@ -85,6 +89,26 @@ export function step(s: State, orders: Order[] = []) {
   if (advance) walk(s.position, s.path, cfg.speed / cfg.tick)
   councilTick(s)
   battleTick(s, military)
+  // Pursuit, knockback and formation spacing can move units off the navigation grid.
+  if (s.sites.length) {
+    const outside = (p: Point) => {
+      for (const v of s.sites) {
+        const x = p.x - v.x,
+          z = p.z - v.z
+        if (Math.abs(x) >= meadow.clearance || Math.abs(z) >= meadow.clearance) continue
+        if (Math.abs(x) > Math.abs(z)) p.x = v.x + Math.sign(x) * meadow.clearance
+        else p.z = v.z + (z < 0 ? -1 : 1) * meadow.clearance
+      }
+    }
+    outside(s.position)
+    for (const a of s.war.army) outside(a.position)
+    for (const a of s.war.guards) outside(a.position)
+    for (const a of s.workers) if (!a.aboard && a.job.type !== 'home') outside(a.position)
+    for (const town of s.realm.towns) {
+      for (const a of town.army) outside(a.position)
+      for (const a of town.hands) outside(a.position)
+    }
+  }
   scout(s)
   s.tick++
 }

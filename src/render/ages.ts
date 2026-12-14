@@ -121,16 +121,19 @@ export function scars(root: T.Group) {
 }
 export function volleys(world: T.Group) {
   const pool: T.Mesh[] = []
+  const arrow = new T.ConeGeometry(0.084, 0.94, 5).rotateX(PI / 2),
+    orb = new T.IcosahedronGeometry(0.23, 1)
   return (s: State) => {
     for (const m of pool) m.visible = false
     s.war.shots.forEach((v, i) => {
       let m = pool[i]
       if (!m) {
-        m = new T.Mesh(new T.ConeGeometry(0.084, 0.94, 5).rotateX(PI / 2), new T.MeshBasicMaterial())
+        m = new T.Mesh(arrow, new T.MeshBasicMaterial())
         pool.push(m)
         world.add(m)
       }
       m.visible = true
+      m.geometry = (v.tier ?? 1) > 1 ? orb : arrow
       const f = (s.tick - v.tick) / 10
       m.position.set(
         v.from.x + (v.to.x - v.from.x) * f,
@@ -141,7 +144,9 @@ export function volleys(world: T.Group) {
         new T.Vector3(0, 0, 1),
         new T.Vector3(v.to.x - v.from.x, -3 + PI * cos(PI * f), v.to.z - v.from.z).normalize(),
       )
-      ;(m.material as T.MeshBasicMaterial).color.setHex(v.enemy ? 0xff8047 : 0xffe684)
+      ;(m.material as T.MeshBasicMaterial).color.setHex(
+        v.tier === 3 ? 0xff591e : v.tier === 2 ? 0x434357 : v.enemy ? 0xff8047 : 0xffe684,
+      )
     })
   }
 }

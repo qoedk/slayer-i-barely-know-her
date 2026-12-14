@@ -90,6 +90,8 @@ export function newMatch() {
   generate(
     s.realm.setup.seed,
     s.realm.works.filter((a) => a.kind === 'bridge'),
+    s.realm.matched ? s.realm.setup.mode : 0,
+    !s.realm.matched,
   )
   const style = s.court.profile.style
   restore(s.court.profile)

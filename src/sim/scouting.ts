@@ -76,6 +76,11 @@ export function scout(s: World) {
     for (const [i, f] of s.forts.entries()) if (f.banner) reveal(s.chart, posts[i]!, r.watch, s.memory)
     for (const u of s.war.army)
       reveal(s.chart, u.position, u.role === 3 ? battle.sight * 2 : battle.sight, s.memory)
+    for (const town of s.realm.towns)
+      if (town.ally && town.hp) {
+        reveal(s.chart, town, r.watch, s.memory)
+        for (const unit of town.army) reveal(s.chart, unit.position, battle.sight, s.memory)
+      }
     for (const v of s.realm.ships) reveal(s.chart, v, r.sight, s.memory)
     for (const w of s.workers) if (!w.aboard) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {

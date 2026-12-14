@@ -1,9 +1,18 @@
 import type { Point } from './harbour'
 import type { Plan, Resource } from './settlement'
 
-export const troops = ['guard', 'seer', 'archer', 'catapult', 'berserker'] as const
+export const troops = ['guard', 'seer', 'archer', 'catapult', 'berserker', 'mage'] as const
 export type Troop = (typeof troops)[number]
 export const ranks = {
+  mage: {
+    hp: 68,
+    damage: 26,
+    range: 7,
+    cooldown: 36,
+    speed: 3.55,
+    cost: { grain: 30, timber: 0, ore: 18 },
+    seconds: 9,
+  },
   guard: {
     hp: 110,
     damage: 15,

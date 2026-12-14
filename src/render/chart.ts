@@ -247,6 +247,8 @@ export function cartographer() {
     }
     for (const t of s.realm.towns)
       if (t.hp) {
+        for (const u of t.army)
+          if (t.ally || s.chart[cell(u.position)] === 255) dot(u.position, 3, t.ally ? '#59cdab' : '#ff8480')
         flag(t, t.ally ? '#59cdab' : '#b22349')
         dot(t, 6, t.ally ? '#59cdab' : '#ff8480')
       }

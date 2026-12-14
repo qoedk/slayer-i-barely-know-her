@@ -117,6 +117,9 @@ test('manual jobs replace old routes, reserve loads until delivery and keep carg
   expect(w.cargo?.kind).toBe('ore')
   expect(s.stock.ore).toBe(0)
   step(s, [{ type: 'gather', ids: [4], resource: 'timber' }])
+  expect(w.held?.ore).toBe(economy.load.ore)
+  expect(w.destination?.z).toBeLessThan(-6)
+  expect(s.stock.ore).toBe(0)
   advance(s, 25)
   expect(s.stock.ore).toBe(economy.load.ore)
   expect(s.stock.timber).toBeGreaterThan(economy.stock.timber)
@@ -308,7 +311,7 @@ test('orders for individual units, hold and recall leave the rest of the army an
 test('a small raid can be lost and its places are released', () => {
   const s = raiseArmy(4)
   step(s, [{ type: 'assault', ids: s.war.army.map((u) => u.id) }])
-  advance(s, 60)
+  advance(s, 105)
   expect(s.war.losses).toBe(4)
   expect(s.war.events).toContain('routed')
   expect(s.war.town.hall).toBeGreaterThan(0)
@@ -319,7 +322,7 @@ test('a mixed force can take Frostholm, end recruitment and march home', () => {
   const s = raiseArmy(8)
   const ids = s.war.army.map((u) => u.id)
   step(s, [{ type: 'assault', ids }])
-  advance(s, 60)
+  advance(s, 110)
   expect(s.war.town.hall).toBe(0)
   expect(s.war.events).toContain('contact')
   expect(s.war.events).toContain('fallen')
@@ -336,11 +339,11 @@ test('a mixed force can take Frostholm, end recruitment and march home', () => {
   expect(s.war.events.filter((k) => k === 'victory')).toHaveLength(1)
 })
 
-test('Yrsa joins combat in the courtyard, falls back home and recovers', () => {
+test('Yrsa joins combat in the courtyard, falls back home and recovers', { timeout: 30000 }, () => {
   const s = start()
   advance(s, 135)
   step(s, [{ type: 'move', target: battle.clash }])
-  advance(s, 32)
+  advance(s, 75)
   expect(s.war.yrsa.attack).toBeGreaterThan(0)
   expect(s.war.events).toContain('queenFalls')
   expect(s.war.yrsaReturn).toBeGreaterThan(0)
@@ -360,11 +363,11 @@ test('recalling an assault mid-battle disengages the survivors and ends pursuit'
   const s = raiseArmy(8)
   const ids = s.war.army.map((u) => u.id)
   step(s, [{ type: 'assault', ids, focus: battle.queenId }])
-  advance(s, 14)
+  for (let n = 0; n < 75 * settings.tick && !s.war.contact; n++) step(s)
   expect(s.war.contact).toBe(true)
   expect(s.war.army.some((u) => u.target && sq(u.target, battle.throne) === 0)).toBe(true)
   step(s, [{ type: 'recall', ids }])
-  advance(s, 45)
+  advance(s, 90)
   expect(s.war.army.length).toBeGreaterThan(0)
   expect(s.war.army.every((u) => inside(u.position) && !u.target)).toBe(true)
   expect(s.war.guards.every((u) => inVillage(u.position) && !u.target)).toBe(true)
@@ -634,7 +637,7 @@ test('the three production buildings train distinct units, with faster upgrades,
 test('capturing Frostholm requires razing its buildings, workers train locally and can rebuild', () => {
   const s = raiseArmy(8)
   step(s, [{ type: 'assault', ids: s.war.army.map((u) => u.id) }])
-  advance(s, 65)
+  advance(s, 110)
   expect(s.captured).toBe(true)
   expect(s.war.town.sites).toHaveLength(0)
   expect(s.sites).toHaveLength(1)
@@ -648,7 +651,7 @@ test('capturing Frostholm requires razing its buildings, workers train locally a
   step(s, [{ type: 'place', kind: 'yard', target: point, ids: [6] }])
   advance(s, 20)
   expect(complete(s.sites.at(-1)!)).toBe(true)
-  expect(s.workers[6]!.job).toMatchObject({ resource: 'timber', target: { x: 45, z: -44 } })
+  expect(s.workers[6]!.job).toMatchObject({ resource: 'timber', target: { x: battle.lane.grove, z: -44 } })
 })
 test('aggressive Hilda dispatches real defenders, can be recalled, and can win against an empty village', () => {
   const s = start()
@@ -658,11 +661,11 @@ test('aggressive Hilda dispatches real defenders, can be recalled, and can win a
   advance(s, campaign.waves[1]! + 4)
   expect(s.war.guards.filter((g) => g.raid)).toHaveLength(campaign.waveSize[1]!)
   act(s, { action: 'raids', on: false })
-  advance(s, 15)
+  advance(s, 75)
   expect(s.war.guards.every((g) => !g.raid && inVillage(g.position))).toBe(true)
   step(s, [{ type: 'move', target: east[0]! }])
   act(s, { action: 'raids', on: true })
-  advance(s, campaign.waves[1]! + 65)
+  advance(s, campaign.waves[1]! + 115)
   expect(s.war.homeHP).toBe(0)
   expect(s.war.events.filter((e) => e === 'defeat')).toHaveLength(1)
   const tick = s.tick
@@ -843,4 +846,126 @@ test('Legend houses, divine patronage and a mythical recruit use shared housing'
   expect(s.war.army[0]?.myth).toBe(true)
   direct(s, { type: 'realm', action: 'storm', index: 0 })
   expect(s.court.active.frost).toBeGreaterThan(s.tick)
+})
+
+import { generate } from '../src/sim/terrain'
+import { campaignRules } from '../src/data/saga'
+import { hallUpgrades } from '../src/data/expansion'
+test('Frostholm moves with its roads and deposits while old maps keep the old court', () => {
+  generate(0, [], 0, true)
+  expect(battle.keep.x).toBe(57)
+  const s = start()
+  expect(battle.keep.x - region.home.x).toBeGreaterThan(140)
+  expect(s.nodes[3]!.x).toBe(battle.lane.grove)
+  const path = journey(region.gate, battle.gate)
+  expect(path.at(-1)).toEqual(battle.gate)
+  path[0]!.x = 999
+  expect(journey(region.gate, battle.gate)[0]).toEqual(region.gate)
+})
+test('Great Hall charges its full price and refuses an underfunded upgrade', () => {
+  const s = start()
+  s.court.era = 1
+  s.stock = { ...hallUpgrades[0]! }
+  s.stock.ore--
+  expect(refusal(s, { action: 'hall', north: false })).toBe('cost')
+  s.stock.ore++
+  act(s, { action: 'hall', north: false })
+  expect(s.hallLevel).toBe(2)
+  expect(s.stock).toEqual({ grain: 0, timber: 0, ore: 0 })
+})
+test('allied and rival villages have matched resources, shared vision and simultaneous damage', () => {
+  const s = start({ ...standard, mode: 2, seed: 981, temper: 2 })
+  const [enemy, friend] = s.realm.towns
+  for (const t of s.realm.towns) {
+    for (const kind of ['grain', 'timber', 'ore'])
+      expect(s.nodes.some((n) => n.kind === kind && sq(n, t) === 64)).toBe(true)
+  }
+  s.realm.delivered.grain = 11
+  s.tick = 30 * settings.tick
+  const a = fighter('guard', s.war.next++, friend!),
+    b = fighter('guard', s.war.next++, friend!)
+  a.hp = b.hp = 1
+  friend!.army.push(a)
+  enemy!.army.push(b)
+  step(s)
+  expect(s.realm.income.grain).toBe(22)
+  expect(s.chart[cell(friend!)]).toBe(255)
+  expect(a.hp).toBe(0)
+  expect(b.hp).toBe(0)
+  start()
+})
+test('a garrison cannot bypass intact buildings and must hold the cleared hall continuously', () => {
+  const s = start({ ...standard, mode: 2, seed: 981 })
+  const town = s.realm.towns[0]!
+  town.buildings = 1
+  const a = fighter('guard', s.war.next++, town)
+  s.war.army.push(a)
+  const f = campaignRules.frontier
+  advance(s, 2)
+  expect(town.hp).toBe(f.hallHP)
+  expect(town.occupation).toBe(0)
+  town.buildings = 0
+  advance(s, 2)
+  expect(town.hp).toBeLessThan(f.hallHP)
+  a.position = { ...region.home }
+  step(s)
+  expect(town.occupation).toBe(0)
+  a.position = { x: town.x, z: town.z }
+  advance(s, f.holdSeconds)
+  expect(town.hp).toBe(0)
+  expect(s.war.events).not.toContain('victory')
+  start()
+})
+
+test('forge tiers gate permanent armour and mage halls train a distinct army type', () => {
+  const s = rich()
+  s.court.era = 2
+  expect(refusal(s, { action: 'armour' })).toBe('missing')
+  s.sites.push(
+    { kind: 'forge', id: 10, x: 19, z: -6, progress: 999 },
+    { kind: 'sanctum', id: 11, x: 25, z: -5, progress: 999 },
+    { kind: 'house', id: 12, x: 15, z: -6, progress: 999 },
+  )
+  act(s, { action: 'armour' })
+  expect(s.court.armour).toBe(1)
+  expect(refusal(s, { action: 'armour' })).toBe('missing')
+  act(s, { action: 'upgrade', site: 10 })
+  act(s, { action: 'armour' })
+  expect(s.court.armour).toBe(2)
+  step(s, [{ type: 'enlist', kind: 'mage', site: 11 }])
+  advance(s, ranks.mage.seconds)
+  expect(s.war.army[0]?.kind).toBe('mage')
+})
+test('tower shots progress through three tiers and only the final tier ignites', () => {
+  for (const level of [1, 2, 3]) {
+    const s = rich()
+    const t = { kind: 'tower' as const, id: 1, x: 19, z: -5, level, progress: 999 }
+    s.sites.push(t)
+    const enemy = fighter('guard', s.war.next++, { x: 24, z: -5 })
+    s.war.guards.push(enemy)
+    step(s)
+    expect(s.war.shots[0]?.tier).toBe(level)
+    expect(!!enemy.burning).toBe(level === 3)
+    const hp = enemy.hp
+    s.sites = []
+    advance(s, 1)
+    expect(enemy.hp).toBe(level === 3 ? hp - campaign.burnDamage : hp)
+  }
+})
+test('a remote foundation blocks its centre and diagonal corner cuts', () => {
+  const target = { x: 57, z: -18 }
+  const p = journey(region.gate, target)
+  const lot = p[Math.floor(p.length / 2)]!
+  const route = journey(region.gate, lot, [lot])
+  expect(route.length).toBeGreaterThan(0)
+  expect(route.at(-1)).not.toEqual(lot)
+  for (let i = 1; i < route.length; i++) {
+    const a = route[i - 1]!,
+      b = route[i]!
+    for (let n = 0; n <= 100; n++) {
+      const x = a.x + ((b.x - a.x) * n) / 100,
+        z = a.z + ((b.z - a.z) * n) / 100
+      expect(Math.abs(x - lot.x) >= 2 || Math.abs(z - lot.z) >= 2).toBe(true)
+    }
+  }
 })

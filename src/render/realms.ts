@@ -1,3 +1,4 @@
+import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
 import { longship } from './ships'
@@ -47,6 +48,7 @@ export function realms(root: T.Group) {
   const crown = mark.mesh()
   crown.add(glow(0, 0.1, 0, 3, 0xffad29))
   root.add(crown)
+  const batches: (() => void)[] = []
   const workers: ReturnType<typeof makeVillager>[] = []
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
@@ -101,6 +103,7 @@ export function realms(root: T.Group) {
         if (!workers[id]) {
           workers[id] = makeVillager('porter', 20 + id)
           root.add(workers[id]!.root)
+          batches.push(crowd(root, [workers[id]!.root]))
         }
         const a = workers[id]!
         a.root.visible = true
@@ -108,6 +111,7 @@ export function realms(root: T.Group) {
         a.animate(time, h.path.length ? 'walk' : 'work')
       }
     }
+    for (const update of batches) update()
     for (const u of s.war.army)
       if (u.myth) {
         const wings = show(

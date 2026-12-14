@@ -385,8 +385,8 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     const item = desk.hit(e.clientX, e.clientY)
-    if (item?.type === 'worker') desk.all()
-    if (item?.type === 'soldier') desk.rally()
+    if (item?.type === 'site') desk.selectSites(item.id)
+    if (item?.type === 'worker' || item?.type === 'soldier') desk.selectVisibleType(item)
   }
   cameraInput(canvas, {
     blocked: () => guide.value || regional.value || !!drag,
@@ -488,7 +488,10 @@ export function play(canvas: HTMLCanvasElement) {
       keys.clear()
       desk.council.value = true
     }
-    if (k === 'f') centre()
+    if (k === 'f') {
+      desk.selectQueen()
+      centre()
+    }
     if (k === 'm' && !e.repeat) map()
     if (k === 'k' && !e.repeat) local()
     if (k === 'home') home()
@@ -567,7 +570,7 @@ export function play(canvas: HTMLCanvasElement) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
-      speak('age')
+      speak('age', state.court.era - 1)
       say(en.ages[lastEra] + ' · ' + text.chapters[lastEra])
       chime(lastEra)
     }

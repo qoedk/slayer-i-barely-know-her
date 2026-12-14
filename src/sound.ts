@@ -113,13 +113,19 @@ import { lines } from './i18n/yrsa'
 export const voiceVolume = signal(0.8)
 let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
-export function speak(key: keyof typeof lines) {
+const spoken = new Map<string, number>()
+export function speak(key: keyof typeof lines, variant?: number) {
   if (!audible.value || !voiceVolume.value) return
   const now = performance.now()
   if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return
   lastCall = now
   voice?.pause()
-  voice = new Audio(new URL('./yrsa/' + key + '.mp3', document.baseURI).href)
+  const choices = lines[key],
+    index = variant ?? spoken.get(key) ?? 0
+  spoken.set(key, index + 1)
+  voice = new Audio(
+    new URL('./yrsa/' + choices[Math.max(0, index) % choices.length] + '.mp3', document.baseURI).href,
+  )
   voice.volume = voiceVolume.value
   void voice.play().catch(() => {})
 }
