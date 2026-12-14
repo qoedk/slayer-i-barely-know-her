@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · join zigzag walls and enforce gate locks with stone and arrow upgrades
+
+sim/barriers.ts checks movement against walls and gate access, including existing paths. sim/realm.ts workLine, realm.tsx, game.ts, render/realms.ts, sim/paths.ts, sim/harbour.ts and sim/battle.ts support two-click placement, stone at fort tier two and Legend arrows. data/saga.ts arrowCost and i18n updated. tests/sim.test.ts covers diagonals, detours and all three gate modes. Dense sieges need playtesting. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · let idle crews and troops step aside for passing columns
 
 sim/harbour.ts looks ahead along the approach and moves idle people at battle.yieldSpeed. sim/battle.ts, sim/settlement.ts, render/war.ts and render/workforce.ts carry sidestep direction into the walk cycle. tests/sim.test.ts verifies sideways motion and retained orders. Tight crowds may overlap. Checked with bun run verify.

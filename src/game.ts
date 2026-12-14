@@ -1,5 +1,5 @@
 import { saga } from './i18n/saga'
-import { aimOrder, aim, aimStart, lineWork, table } from './realm'
+import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
 import { realms } from './render/realms'
 import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
@@ -417,6 +417,13 @@ export function play(canvas: HTMLCanvasElement) {
         return say(en.noPath)
       travel(hit, e.shiftKey)
       speech.value = ''
+      return
+    }
+    const section = state.realm.works.find(v => (v.kind==='wall'||v.kind==='gate') &&
+      [0.8,1.6,2.4].some(h=>{const p=desk.project(v,h);return Math.hypot(p.x-e.clientX,p.y-e.clientY)<innerHeight/zoomHeight}))
+    if(section && !over && item?.type!=='soldier' && item?.type!=='worker'){
+      selectedWork.value={x:section.x,z:section.z}
+      table.value=5
       return
     }
     if (over) {

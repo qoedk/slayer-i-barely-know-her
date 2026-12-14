@@ -52,7 +52,7 @@ export function clear(p: Point, sites: Point[]) {
   return (
     inside(p) &&
     !sources.some((q) => overlaps(q, p, m.clearance)) &&
-    !sites.some((q) => overlaps(q, p, m.clearance))
+    !sites.some((q) => overlaps(q, p, 'kind' in q && (q.kind === 'wall' || q.kind === 'gate') ? region.unit/2 + m.cell/2 : m.clearance))
   )
 }
 export function landing(p: Point, sites: Point[] = []) {

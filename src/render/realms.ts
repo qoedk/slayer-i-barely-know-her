@@ -37,6 +37,57 @@ function segment(k: Structure) {
   }
   return g.mesh()
 }
+const neighbours = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+] as const
+function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
+  const g = new Batch()
+  const tones = stone ? [0x697483, 0x899093, 0x596579, 0x989d99] : [0x63321f, 0xa3592c, 0x804121, 0x985732]
+  const h = stone ? 2 : 1.55
+  if (gate) {
+    for (const sign of [-1, 1]) {
+      for (let j = 0; j < 6; j++) g.box([sign * 0.87, (j + 0.5) * 0.34, 0], [0.38, 0.33, 0.72], tones[j % 4]!)
+      g.box([sign * 0.87, 2.1, 0], [0.54, 0.22, 0.85], 0xc29a51)
+    }
+    g.box([0, 2, 0], [2.12, 0.34, 0.68], tones[0]!)
+    g.box([0, 2.06, 0.36], [0.31, 0.45, 0.12], 0xf1ba57)
+  } else {
+    g.box([0, h / 2, 0], [0.6, h, 0.6], tones[0]!)
+    g.box([0, h + 0.1, 0], [0.63, 0.2, 0.63], tones[1]!)
+    for (const [i, [dx, dz]] of neighbours.entries()) {
+      if (!(mask & (1 << i))) continue
+      for (let j = 0; j < (stone ? 5 : 3); j++) {
+        const d = stone ? 0.65 : 0.37 + j * 0.265
+        const w = stone ? 0.76 : 0.26
+        g.box(
+          [dx * d, stone ? (j + 0.5) * 0.39 : h / 2, dz * d],
+          [dx ? w : 0.48, stone ? 0.38 : h, dz ? w : 0.48],
+          tones[(j + i) % 4]!,
+        )
+        if (!stone) g.box([dx * d, h + 0.06, dz * d], [0.2, 0.2, 0.2], 0xcc8e51)
+      }
+      if (!stone) g.box([dx * 0.61, 1, dz * 0.61], [dx ? 0.88 : 0.54, 0.16, dz ? 0.88 : 0.54], 0xd18c45)
+      else g.box([dx * 0.72, 2.05, dz * 0.72], [0.34, 0.32, 0.34], tones[2]!)
+    }
+    if (turret) {
+      g.box([0, h + 0.27, 0], [1.55, 0.28, 1.55], 0x523731)
+      for (const x of [-0.56, 0.56])
+        for (const z of [-0.56, 0.56]) g.box([x, h + 0.85, z], [0.19, 1.2, 0.19], 0xae7741)
+      for (let j = 0; j < 4; j++)
+        g.box(
+          [0, h + 1.5 + j * 0.23, 0],
+          [1.95 - j * 0.46, 0.25, 1.95 - j * 0.46],
+          j % 2 ? 0x773339 : 0x9e4340,
+        )
+      g.box([0, h + 0.78, 0.53], [0.14, 0.16, 1.55], 0xe8c472)
+      g.box([0, h + 0.78, 0.88], [1.23, 0.16, 0.17], 0xbc7d36)
+    }
+  }
+  return g.mesh()
+}
 export function realms(root: T.Group) {
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
@@ -53,6 +104,11 @@ export function realms(root: T.Group) {
   const batches: (() => void)[] = []
   const workers: ReturnType<typeof makeVillager>[] = []
   const connected = new Set<string>()
+  const forts = new Map<string, T.Mesh>()
+  const bars = new Batch()
+  for (let i = -2; i <= 2; i++) bars.box([i * 0.27, 0.88, 0], [0.15, 1.8, 0.16], 0x374150)
+  for (const y of [0.37, 1.33]) bars.box([0, y, 0], [1.45, 0.14, 0.23], 0xcc994a)
+  const grille = bars.mesh()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
     if (!model) {
@@ -149,11 +205,38 @@ export function realms(root: T.Group) {
         halo.scale.setScalar(3 + 0.55 * Math.sin(time * 3))
       }
     connected.clear()
-    for (const q of s.realm.works) connected.add(q.x + ',' + q.z)
+    for (const q of s.realm.works) if (q.kind === 'wall' || q.kind === 'gate') connected.add(q.x + ',' + q.z)
     for (const v of s.realm.works) {
+      if (v.kind === 'wall' || v.kind === 'gate') {
+        const gate = v.kind === 'gate',
+          stone = s.realm.path.fort >= 2
+        const mask = neighbours.reduce(
+          (n, [x, z], i) => n | (connected.has(v.x + 2 * x + ',' + (v.z + 2 * z)) ? 1 << i : 0),
+          0,
+        )
+        const key = [gate, stone, mask, !!v.arrows].join('/')
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows))
+        const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
+        section.scale.y = 1 + 0.09 * s.realm.path.fort
+        if (gate) {
+          section.rotation.y = mask & 10 ? Math.PI / 2 : 0
+          const near = (a: { position: Point }) => Math.hypot(a.position.x - v.x, a.position.z - v.z) < 2.6
+          const open =
+            v.access !== 2 &&
+            ((s.war.yrsa.hp && near(s)) ||
+              s.workers.some((w) => !w.aboard && near(w)) ||
+              s.war.army.some(near) ||
+              (!v.access && s.realm.towns.some((t) => t.ally && (t.army.some(near) || t.hands.some(near)))))
+          const door = show('grille' + v.x + ',' + v.z, () => grille.clone(), v.x, v.z)
+          door.rotation.y = section.rotation.y
+          door.scale.y = open ? 0.08 : 1
+          door.position.y += open ? 1.76 : 0
+        }
+        continue
+      }
       if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind))
       const m = show(v.kind + v.x + ',' + v.z, () => pieces.get(v.kind)!.clone(), v.x, v.z)
-      if (v.kind === 'wall' || v.kind === 'gate') m.scale.y = 1 + 0.22 * s.realm.path.fort
+
       m.rotation.y =
         connected.has(v.x + ',' + (v.z + 2)) || connected.has(v.x + ',' + (v.z - 2)) ? Math.PI / 2 : 0
     }

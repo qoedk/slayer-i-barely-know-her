@@ -13,7 +13,7 @@ import { strength, fighter, muster, type Fighter } from './battle'
 import { type Deposit, closest, harvest } from './resources'
 import { beds, population, weight, complete } from './settlement'
 export type Structure = keyof typeof c.building
-type Work = Point & { kind: Structure; hp: number }
+export type Work = Point & { kind: Structure; hp: number; access?: number; arrows?: boolean }
 export type Ship = Point & {
   id: number
   kind: number
@@ -136,7 +136,7 @@ export function realm(setup: Setup) {
     favour: 0,
     works: [] as Work[],
     ships: [] as Ship[],
-    recruits: [] as {unit:Fighter; left:number; camp?:number}[],
+    recruits: [] as { unit: Fighter; left: number; camp?: number }[],
     patrons: [] as number[],
     formation: 0,
     // Attack-move by default: troops engage whatever they meet on the way.
@@ -161,6 +161,8 @@ export type Directive = {
     | 'invoke'
     | 'shrine'
     | 'fortify'
+    | 'access'
+    | 'arrows'
     | 'engines'
     | 'sail'
     | 'load'
@@ -364,18 +366,30 @@ function voyage(v: Point, p: Point) {
 // The renderer previews the same list, so the ghost always matches the result.
 export function workLine(s: State, kind: Structure, p: Point, q: Point) {
   const r = s.realm
-  const n =
-    kind === 'temple' || kind === 'gate' ? 0 : Math.min(40, Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 2))
+  const start = centre(cell(p)),
+    end = centre(cell(q))
+  const dx = (end.x - start.x) / region.unit,
+    dz = (end.z - start.z) / region.unit
+  const fence = kind === 'wall' || kind === 'gate'
+  const span = Math.abs(dx) + Math.abs(dz)
+  const n = kind === 'temple' ? 0 : Math.min(c.lineLimit, fence ? span : Math.round(Math.hypot(dx, dz)))
   const spots: (Point & { ok: boolean })[] = []
   for (let j = 0; j <= n; j++) {
-    const t = j / (n || 1),
-      a = centre(cell({ x: p.x + t * (q.x - p.x), z: p.z + t * (q.z - p.z) }))
+    const t = j / (n || 1)
+    // Each grid step shares a full edge with the previous section, even at 45 degrees.
+    const across = Math.round((j * Math.abs(dx)) / (span || 1))
+    const a = fence
+      ? {
+          x: start.x + Math.sign(dx) * across * region.unit,
+          z: start.z + Math.sign(dz) * (j - across) * region.unit,
+        }
+      : centre(cell({ x: p.x + t * (q.x - p.x), z: p.z + t * (q.z - p.z) }))
     if (spots.some((b) => b.x === a.x && b.z === a.z)) continue
     const ok =
       !!s.chart[cell(a)] &&
       a.x >= 12 &&
       (a.z <= 2 || kind === 'bridge') &&
-      !r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall')) &&
+      !r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall' && !x.arrows)) &&
       ![...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5) &&
       (kind === 'bridge' ? atlas[cell(a)] === 'sea' : ['grass', 'road', 'village'].includes(atlas[cell(a)]!))
     spots.push({ ...a, ok })
@@ -388,6 +402,18 @@ export function direct(s: State, d: Directive) {
     { action, index: i, p, kind } = d,
     v = r.ships.find((a) => a.id === i)
   pathOrder(s, action, i)
+  const work = p && r.works.find((a) => sq(a, p) === 0)
+  if (action === 'access' && work?.kind === 'gate' && [0, 1, 2].includes(i)) work.access = i
+  if (
+    action === 'arrows' &&
+    work?.kind === 'wall' &&
+    !work.arrows &&
+    s.court.era === 3 &&
+    r.stone >= c.arrowCost
+  ) {
+    r.stone -= c.arrowCost
+    work.arrows = true
+  }
   if (action === 'speed' && c.speed[i]) r.setup.speed = i
   if (action === 'formation') r.formation = i
   if (action === 'stance') r.stance = i
@@ -440,7 +466,15 @@ export function direct(s: State, d: Directive) {
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
       cost = c.ships[i]
-    if (!port?.fleet || port.fleet.build || !cost || s.stock.timber < cost.timber || s.stock.ore < cost.ore || !mooring(port)) return
+    if (
+      !port?.fleet ||
+      port.fleet.build ||
+      !cost ||
+      s.stock.timber < cost.timber ||
+      s.stock.ore < cost.ore ||
+      !mooring(port)
+    )
+      return
     s.stock.timber -= cost.timber
     s.stock.ore -= cost.ore
     port.fleet.build = c.shipSeconds[i]! * cfg.tick
@@ -516,7 +550,7 @@ export function direct(s: State, d: Directive) {
     s.stock.grain -= 25
     const u = fighter(faction(s).champion, w.next++, s.position)
     u.myth = true
-    r.recruits.push({unit:u,left:c.summonSeconds * cfg.tick})
+    r.recruits.push({ unit: u, left: c.summonSeconds * cfg.tick })
   }
   if (action === 'storm' && s.court.era === 3 && r.favour >= 50 && w.yrsa.hp && s.tick >= r.storm) {
     r.favour -= 50
@@ -525,7 +559,9 @@ export function direct(s: State, d: Directive) {
     s.court.active.rally = s.court.active.frost = r.stormEnd
   }
   if (
-    action === 'train' && i >= 0 && i < 3 &&
+    action === 'train' &&
+    i >= 0 &&
+    i < 3 &&
     s.court.era &&
     r.gold >= 15 &&
     s.stock.grain >= 20 &&
@@ -541,32 +577,33 @@ export function direct(s: State, d: Directive) {
     u.home = { ...u.position }
     r.gold -= 15
     s.stock.grain -= 20
-    r.recruits.push({unit:u, camp:camp.id, left:c.musterSeconds * cfg.tick})
+    r.recruits.push({ unit: u, camp: camp.id, left: c.musterSeconds * cfg.tick })
   }
 }
 export function councilTick(s: State) {
   const r = s.realm,
     w = s.war
   const busy = new Set<number | undefined>()
-  if (r.recruits.length) r.recruits = r.recruits.filter(job => {
-    if (busy.has(job.camp)) return true
-    busy.add(job.camp)
-    if (--job.left > 0) return true
-    const u = job.unit
-    if (job.camp === undefined) {
-      if (!w.yrsa.hp) return true
-      u.position = {...s.position}
-      u.home = {...u.position}
-    } else {
-      const flag = s.rallies[job.camp]
-      if (flag) {
-        u.home = muster(s, flag, u)
-        u.path = route(u.position, u.home, s.sites)
+  if (r.recruits.length)
+    r.recruits = r.recruits.filter((job) => {
+      if (busy.has(job.camp)) return true
+      busy.add(job.camp)
+      if (--job.left > 0) return true
+      const u = job.unit
+      if (job.camp === undefined) {
+        if (!w.yrsa.hp) return true
+        u.position = { ...s.position }
+        u.home = { ...u.position }
+      } else {
+        const flag = s.rallies[job.camp]
+        if (flag) {
+          u.home = muster(s, flag, u)
+          u.path = route(u.position, u.home, s.sites)
+        }
       }
-    }
-    w.army.push(u)
-    return false
-  })
+      w.army.push(u)
+      return false
+    })
   if (s.tick && s.tick % (cfg.tick * 30) === 0)
     for (const k of resources) {
       r.income[k] = r.delivered[k] * 2

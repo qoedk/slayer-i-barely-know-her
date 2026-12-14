@@ -48,7 +48,7 @@ export const dynastyText = {
   engines: 'Siege engines',
   forge: 'Build a Siege workshop',
   stone: 'stone',
-  more: 'Each level grants 85 structure health or 25% siege power. Unlock one level per age.',
+  more: 'Reinforce at Banner, rebuild in stone at Crown, then add arrow turrets on individual walls at Legend. Each level adds 85 health to walls and gates.',
   horizon:
     'Obelisks speed nearby construction and repairs, produce 0.35 Aether/s and extend High Noon. One per age, at least 14 apart.',
   disabled: 'Below half health',

@@ -56,7 +56,7 @@ test('only one bonus per trip, with the work continuing while the queen moves', 
     step(s, [{ type: 'assist' }, { type: 'move', target: { x: 6.8, z: 2.55 } }])
   expect(s.village.fish).toBe(5)
   expect(s.village.timber).toBe(0)
-  expect(s.workers.map(w => w.job.type)).toEqual(Array(6).fill('idle'))
+  expect(s.workers.map((w) => w.job.type)).toEqual(Array(6).fill('idle'))
   expect(s.position.x).toBeCloseTo(6.8)
 })
 
@@ -392,7 +392,7 @@ test('builders finish a house, exhaust the grove, then keep mining', () => {
   expect(complete(s.sites[0]!)).toBe(true)
   for (const id of ids) expect(s.workers[id]!.job).toMatchObject({ type: 'gather', resource: 'timber' })
   advance(s, 60)
-  const grove = s.nodes.find(n => n.kind === 'timber')!
+  const grove = s.nodes.find((n) => n.kind === 'timber')!
   expect(grove.amount).toBeGreaterThan(0)
   expect(grove.amount).toBeLessThan(2500 - 2 * economy.load.timber)
   expect(s.stock.ore).toBe(0)
@@ -503,8 +503,8 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   expect(placement(s, plot, 'range')).toBe('age')
   step(s, [{ type: 'place', ids: [4, 5], kind: 'house', target: plot }])
   advance(s, 12)
-  expect(refusal(s, {action:'advance'})).toBe('missing')
-  step(s,[{type:'place',ids:[4,5],kind:'yard',target:east[0]!}])
+  expect(refusal(s, { action: 'advance' })).toBe('missing')
+  step(s, [{ type: 'place', ids: [4, 5], kind: 'yard', target: east[0]! }])
   advance(s, 22)
   const before = s.stock.ore
   act(s, { action: 'advance' })
@@ -618,10 +618,15 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
 })
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
   const s = rich()
-  s.stock = {grain:5000, timber:5000, ore:5000}
+  s.stock = { grain: 5000, timber: 5000, ore: 5000 }
   for (const rite of rites) {
-    expect(refusal(s,{action:'advance'})).toBe('missing')
-    s.sites = rite.needs.map((kind,i) => ({...east[i]!,kind,id:i+1,progress:plans[kind].seconds * settings.tick}))
+    expect(refusal(s, { action: 'advance' })).toBe('missing')
+    s.sites = rite.needs.map((kind, i) => ({
+      ...east[i]!,
+      kind,
+      id: i + 1,
+      progress: plans[kind].seconds * settings.tick,
+    }))
     act(s, { action: 'advance' })
     advance(s, rite.seconds)
   }
@@ -825,8 +830,8 @@ test('paid ferries reserve population and return workers to land', () => {
   step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
   advance(s, 20)
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
-  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
-  advance(s,campaignRules.shipSeconds[0]!)
+  expect(s.realm.ships.some((v) => v.kind === 0)).toBe(false)
+  advance(s, campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   direct(s, { type: 'realm', action: 'load', index: v.id, crew: [4, 5] })
   expect(cargo(v)).toBe(2)
@@ -846,8 +851,8 @@ test('new ships rally at sea, embarked archers fire and sinking costs all passen
   advance(s, 20)
   step(s, [{ type: 'rally', site: 1, target: { x: 45, z: 10 } }])
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
-  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
-  advance(s,campaignRules.shipSeconds[0]!)
+  expect(s.realm.ships.some((v) => v.kind === 0)).toBe(false)
+  advance(s, campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   expect(v.path.at(-1)).toMatchObject({ x: 45, z: 10 })
   s.war.army.push(fighter('archer', s.war.next++, v))
@@ -881,7 +886,7 @@ test('Legend houses, divine patronage and a mythical recruit use shared housing'
   expect(s.realm.patrons).toEqual([1])
   expect(population(s)).toBe(10)
   expect(s.war.army).toHaveLength(0)
-  advance(s,campaignRules.summonSeconds)
+  advance(s, campaignRules.summonSeconds)
   expect(s.war.army[0]?.myth).toBe(true)
   direct(s, { type: 'realm', action: 'storm', index: 0 })
   expect(s.court.active.frost).toBeGreaterThan(s.tick)
@@ -1204,7 +1209,7 @@ test('a second Great Hall far from home houses, trains and receives villagers', 
   const s = start()
   s.chart.fill(255)
   s.court.era = 2
-  expect(placement(s,plot,'hall')).toBe('age')
+  expect(placement(s, plot, 'hall')).toBe('age')
   s.court.era = 3
   s.stock = { grain: 900, timber: 900, ore: 900 }
   let spot: { x: number; z: number } | undefined
@@ -1246,8 +1251,8 @@ test('troops walk aboard a transport, which lands them on a far beach; a warship
   advance(s, 20)
   const port = s.sites[0]!
   direct(s, { type: 'realm', action: 'ship', index: 0, crew: [port.id] })
-  expect(s.realm.ships.some(v=>v.kind===0)).toBe(false)
-  advance(s,campaignRules.shipSeconds[0]!)
+  expect(s.realm.ships.some((v) => v.kind === 0)).toBe(false)
+  advance(s, campaignRules.shipSeconds[0]!)
   const v = s.realm.ships[0]!
   const troops = [0, 1].map((i) => fighter('guard', s.war.next++, landing({ x: 22 + i, z: -3 }).target))
   s.war.army.push(...troops)
@@ -1266,8 +1271,8 @@ test('troops walk aboard a transport, which lands them on a far beach; a warship
     ),
   ).toBe(true)
   direct(s, { type: 'realm', action: 'ship', index: 1, crew: [port.id] })
-  expect(s.realm.ships.some(v=>v.kind===1)).toBe(false)
-  advance(s,campaignRules.shipSeconds[1]!)
+  expect(s.realm.ships.some((v) => v.kind === 1)).toBe(false)
+  advance(s, campaignRules.shipSeconds[1]!)
   const longship = s.realm.ships.find((a) => a.kind === 1)!
   direct(s, { type: 'realm', action: 'sail', index: longship.id, p: { x: 45, z: 10 } })
   advance(s, 10)
@@ -1281,8 +1286,8 @@ test('ships lift the fog along their course', () => {
   step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
   advance(s, 20)
   direct(s, { type: 'realm', action: 'ship', index: 2, crew: [s.sites[0]!.id] })
-  expect(s.realm.ships.some(v=>v.kind===2)).toBe(false)
-  advance(s,campaignRules.shipSeconds[2]!)
+  expect(s.realm.ships.some((v) => v.kind === 2)).toBe(false)
+  advance(s, campaignRules.shipSeconds[2]!)
   const v = s.realm.ships[0]!
   const far = { x: 61, z: 10 }
   expect(s.memory[cell(far)]).toBe(0)
@@ -1313,31 +1318,85 @@ test('a hard Hilda grows her economy and army, attacks in gathered waves and fou
 }, 60000)
 
 test('Frostholm assaults can enter from the north, east and west without visiting the southern gate', () => {
-  for (const [dx,dz] of [[0,-14], [20,2], [-20,2]] as const) {
+  for (const [dx, dz] of [
+    [0, -14],
+    [20, 2],
+    [-20, 2],
+  ] as const) {
     const s = start()
-    const u = fighter('guard', s.war.next++, {x:battle.keep.x + dx,z:battle.keep.z + dz})
+    const u = fighter('guard', s.war.next++, { x: battle.keep.x + dx, z: battle.keep.z + dz })
     s.war.army.push(u)
-    step(s,[{type:'assault',ids:[u.id],focus:battle.hallId}])
+    step(s, [{ type: 'assault', ids: [u.id], focus: battle.hallId }])
     expect(u.path.length).toBeGreaterThan(0)
-    expect(u.path.every(p=>p.z < battle.gate.z)).toBe(true)
-    for (let n=0;n<settings.tick*10 && !u.sieging;n++) step(s)
+    expect(u.path.every((p) => p.z < battle.gate.z)).toBe(true)
+    for (let n = 0; n < settings.tick * 10 && !u.sieging; n++) step(s)
     expect(u.sieging).toBe(true)
     expect(u.position.z).toBeLessThan(battle.gate.z)
   }
 })
 
 test('idle villagers walk sideways before a column reaches them and keep their job', () => {
-  const s=start(), a=s.workers[0]!, b=s.workers[1]!
-  a.position={x:19,z:-6}
-  b.position={x:17,z:-6}
-  b.path=[{x:23,z:-6}]
-  b.job={type:'walk',target:b.path[0]!}
+  const s = start(),
+    a = s.workers[0]!,
+    b = s.workers[1]!
+  a.position = { x: 19, z: -6 }
+  b.position = { x: 17, z: -6 }
+  b.path = [{ x: 23, z: -6 }]
+  b.job = { type: 'walk', target: b.path[0]! }
   step(s)
   expect(a.position.x).toBe(19)
-  expect(Math.abs(a.position.z+6)).toBeGreaterThan(0)
-  expect(Math.abs(a.position.z+6)).toBeLessThan(0.2)
-  advance(s,3)
+  expect(Math.abs(a.position.z + 6)).toBeGreaterThan(0)
+  expect(Math.abs(a.position.z + 6)).toBeLessThan(0.2)
+  advance(s, 3)
   expect(a.job.type).toBe('idle')
-  expect(Math.abs(a.position.z+6)).toBeGreaterThan(0.8)
+  expect(Math.abs(a.position.z + 6)).toBeGreaterThan(0.8)
   expect(b.position.x).toBe(23)
+})
+
+import { workLine } from '../src/sim/realm'
+import { guardMovement } from '../src/sim/barriers'
+test('diagonal palisades join edge to edge, upgrade in place and accept Legend turrets', () => {
+  const s = start(),
+    p = { x: 19, z: -6 }
+  const line = workLine(s, 'wall', p, { x: 25, z: -12 })
+  expect(line.length).toBe(7)
+  expect(line.every((v, i) => !i || sq(v, line[i - 1]!) === 4)).toBe(true)
+  s.realm.stone = 500
+  direct(s, { type: 'realm', action: 'build', index: 0, p, kind: 'wall', crew: [1] })
+  const wall = s.realm.works[0]!,
+    hp = wall.hp
+  s.court.era = 2
+  for (let i = 0; i < 2; i++) direct(s, { type: 'realm', action: 'fortify', index: 0 })
+  expect(wall.hp).toBeGreaterThan(hp)
+  direct(s, { type: 'realm', action: 'arrows', index: 0, p })
+  expect(wall.arrows).toBeUndefined()
+  s.court.era = 3
+  direct(s, { type: 'realm', action: 'arrows', index: 0, p })
+  expect(wall.arrows).toBe(true)
+})
+test('locked gates intercept old routes and auto gates admit allies but never enemies', () => {
+  const s = start({ ...standard, mode: 2 }),
+    p = { x: 19, z: -6 }
+  const own = s.workers[0]!,
+    ally = s.realm.towns.find((t) => t.ally)!.hands[0]!,
+    enemy = s.war.hilda
+  for (const kind of ['wall', 'gate'] as const)
+    direct(s, { type: 'realm', action: 'build', index: 0, p, kind, crew: [1] })
+  expect(s.realm.works).toHaveLength(1)
+  for (const index of [0, 1, 2]) {
+    direct(s, { type: 'realm', action: 'access', index, p })
+    const units = [own, ally, enemy]
+    for (const u of units) u.position = { x: 17, z: -6 }
+    const enforce = guardMovement(s)!
+    for (const u of units) u.position.x = 21
+    enforce()
+    expect(units.map((u) => u.position.x)).toEqual([index === 2 ? 17 : 21, index === 0 ? 21 : 17, 17])
+  }
+  own.position = { x: 17, z: -6 }
+  step(s, [{ type: 'go', ids: [own.id], target: { x: 23, z: -6 } }])
+  for (let i = 0; i < settings.tick * 5; i++) {
+    step(s)
+    expect(Math.max(Math.abs(own.position.x - 19), Math.abs(own.position.z + 6))).toBeGreaterThanOrEqual(1)
+  }
+  expect(own.position.x).toBe(23)
 })

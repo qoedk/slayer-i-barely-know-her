@@ -345,12 +345,16 @@ function command(s: World, cmd: MilitaryOrder) {
       slot++
     } else if (cmd.type === 'assault') {
       // A focused attack approaches the actual target. An army already on a flank stays there.
-      const building = targets(war.town).find(v => -1000 - v.id === cmd.focus)
-      const foe = [war.hilda,...war.guards].find(v=>v.id === cmd.focus && v.hp)
+      const building = targets(war.town).find((v) => -1000 - v.id === cmd.focus)
+      const foe = [war.hilda, ...war.guards].find((v) => v.id === cmd.focus && v.hp)
       const flank = !homeTerritory(a.position) && a.position.z < b.gate.z
-      target = building ?? foe?.position ?? (flank || cmd.focus === b.hallId ? b.door :
-        { x: b.gate.x + region.unit * ((i % 3) - 1), z: b.gate.z })
-      target = {x:target.x,z:target.z}
+      target =
+        building ??
+        foe?.position ??
+        (flank || cmd.focus === b.hallId
+          ? b.door
+          : { x: b.gate.x + region.unit * ((i % 3) - 1), z: b.gate.z })
+      target = { x: target.x, z: target.z }
     }
     if (cmd.type === 'march' && s.realm.stance === 2) a.patrol = [{ ...a.position }, target]
     const append = cmd.append && (a.path.length || a.action === 'attack')
@@ -626,7 +630,13 @@ function faceOff(
     u.action = 'hold'
     u.path = []
   }
-  if (attacker && u.action === 'attack' && (inCourt(u.position) || (inVillage(u.position) && (!u.path.length || u.focus !== undefined || u.path.at(-1)!.z < b.gate.z)))) u.sieging = true
+  if (
+    attacker &&
+    u.action === 'attack' &&
+    (inCourt(u.position) ||
+      (inVillage(u.position) && (!u.path.length || u.focus !== undefined || u.path.at(-1)!.z < b.gate.z)))
+  )
+    u.sieging = true
   const march =
     attacker &&
     !queen &&
@@ -1101,6 +1111,7 @@ function combat(s: World) {
       })
       return true
     }
+    for (const work of s.realm.works) if (work.arrows && work.kind === 'wall') fire(work, 1, false, true)
     if (s.hallLevel >= 2) fire(meadow.hall, s.hallLevel - 1, false)
     if (s.captured && s.northLevel >= 2) fire(b.keep, s.northLevel - 1, false)
     if (!s.captured && w.town.level >= 2) fire(b.keep, w.town.level - 1, true)

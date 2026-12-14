@@ -32,6 +32,8 @@ export const campaignRules = {
   ],
   building: { road: 1, wall: 4, gate: 6, bridge: 8, temple: 25 },
   // Palisades must survive a raiding party for a while, not a single swing.
+  arrowCost: 30,
+  lineLimit: 40,
   workHP: { road: 100, wall: 260, gate: 320, bridge: 200, temple: 300 },
   camps: [
     { x: 143, z: -70 },

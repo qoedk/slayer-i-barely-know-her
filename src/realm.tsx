@@ -1,3 +1,4 @@
+import { en } from './i18n/en'
 import { warText } from './i18n/battle'
 import { Paths } from './paths-panel'
 import { dynastyText as lore } from './i18n/dynasty'
@@ -16,7 +17,8 @@ import { cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export const aimOrder = signal<Directive | undefined>(undefined)
 // The first click of a wall or road. The second click finishes the line.
 export const aimStart = signal<Point | undefined>(undefined)
-export const lineWork = (a: Directive | undefined) => !!a?.kind && a.kind !== 'gate' && a.kind !== 'temple'
+export const lineWork = (a: Directive | undefined) => !!a?.kind && a.kind !== 'temple'
+export const selectedWork = signal<Point | undefined>(undefined)
 export const table = signal(-1)
 export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   d.issue({ ...a, p, q })
@@ -90,6 +92,7 @@ export function Table({ d }: { d: Desk }) {
     tab = table.value,
     crew = d.ids.value,
     army = d.soldiers.value
+  const work = r.works.find((v) => v.x === selectedWork.value?.x && v.z === selectedWork.value?.z)
   const issue = (action: Directive['action'], index = 0) =>
     d.issue({ type: 'realm', action, index, crew, army })
   const port = d.panel.value === 'site' && s.sites.find((v) => v.id === d.siteId.value && v.fleet)
@@ -138,7 +141,42 @@ export function Table({ d }: { d: Desk }) {
             {t.gold} {r.gold}　{t.stone} {r.stone}　{t.favour} {r.favour}
           </strong>
           {s.war.crown && <button onClick={() => d.pan(s.war.crown!, true)}>{t.crown}</button>}
-          {tab === 5 && <Paths d={d} />}
+          {tab === 5 && (
+            <>
+              <h3>{lore.fort}</h3>
+              {work && (work.kind === 'wall' || work.kind === 'gate') ? (
+                <div>
+                  <strong>
+                    {t.works[work.kind]} · {work.hp} ♥
+                  </strong>
+                  {work.kind === 'gate' ? (
+                    t.access.map((label, i) => (
+                      <button
+                        aria-pressed={(work.access ?? 0) === i}
+                        onClick={() =>
+                          d.issue({ type: 'realm', action: 'access', index: i, p: { x: work.x, z: work.z } })
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))
+                  ) : (
+                    <button
+                      disabled={work.arrows || s.court.era < 3 || r.stone < c.arrowCost}
+                      onClick={() =>
+                        d.issue({ type: 'realm', action: 'arrows', index: 0, p: { x: work.x, z: work.z } })
+                      }
+                    >
+                      {t.arrows} · {work.arrows ? '✓' : en.ages[3] + ' · ' + c.arrowCost + ' ' + t.stone}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <small>{t.selectWork}</small>
+              )}
+              <Paths d={d} />
+            </>
+          )}
           {tab === 0 && (
             <>
               <small>
@@ -214,7 +252,13 @@ export function Table({ d }: { d: Desk }) {
               {row('formation', t.forms, r.formation)}
               {row('stance', t.stances, r.stance)}
               <h3>{t.extra}</h3>
-              <small>{t.cost} · {r.recruits.filter(q=>q.camp!==undefined).map(q=>Math.ceil(q.left / settings.tick)+'s').join(' ')}</small>
+              <small>
+                {t.cost} ·{' '}
+                {r.recruits
+                  .filter((q) => q.camp !== undefined)
+                  .map((q) => Math.ceil(q.left / settings.tick) + 's')
+                  .join(' ')}
+              </small>
               {row(
                 'train',
                 t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText.chariot : n)),
@@ -247,7 +291,11 @@ export function Table({ d }: { d: Desk }) {
                 }
                 onClick={() => issue('summon')}
               >
-                {r.setup.faction ? warText.colossus : t.valk} {r.recruits.filter(q=>q.unit.myth).map(q=>Math.ceil(Math.max(0,q.left) / settings.tick)+'s').join(' ')}
+                {r.setup.faction ? warText.colossus : t.valk}{' '}
+                {r.recruits
+                  .filter((q) => q.unit.myth)
+                  .map((q) => Math.ceil(Math.max(0, q.left) / settings.tick) + 's')
+                  .join(' ')}
               </button>
               <button
                 disabled={r.favour < 50 || s.court.era < 3 || r.storm > s.tick || !s.war.yrsa.hp}

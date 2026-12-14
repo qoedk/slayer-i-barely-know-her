@@ -1,3 +1,4 @@
+import { guardMovement } from './barriers'
 import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
 import { homeTerritory } from '../data/realm'
 import { economy, meadow } from '../data/settlement'
@@ -48,26 +49,40 @@ export type State = ReturnType<typeof start>
 // Give a marching column room before shoulders meet. Idle units keep their jobs and
 // take a short walk perpendicular to the approaching route, never a shove along it.
 function makeRoom(s: State) {
-  const people = [...s.workers.filter(w => !w.aboard), ...s.war.army]
-  const movers = [...people, s].filter(u => u.path.length)
+  const people = [...s.workers.filter((w) => !w.aboard), ...s.war.army]
+  const movers = [...people, s].filter((u) => u.path.length)
   for (const a of people) {
     a.sidestep = undefined
-    if (a.path.length || ('job' in a ? a.job.type !== 'idle' : a.action !== 'hold' || a.target || a.moving)) continue
+    if (a.path.length || ('job' in a ? a.job.type !== 'idle' : a.action !== 'hold' || a.target || a.moving))
+      continue
     for (const v of movers) {
-      if (sq(a.position,v.position) > battle.yieldAhead ** 2) continue
-      const q = v.path[0]!, dx=q.x-v.position.x, dz=q.z-v.position.z
-      const len = Math.sqrt(dx*dx+dz*dz)
+      if (sq(a.position, v.position) > battle.yieldAhead ** 2) continue
+      const q = v.path[0]!,
+        dx = q.x - v.position.x,
+        dz = q.z - v.position.z
+      const len = Math.sqrt(dx * dx + dz * dz)
       if (!len) continue
-      const x=a.position.x-v.position.x, z=a.position.z-v.position.z
-      const along=(x*dx+z*dz)/len, across=(z*dx-x*dz)/len
+      const x = a.position.x - v.position.x,
+        z = a.position.z - v.position.z
+      const along = (x * dx + z * dz) / len,
+        across = (z * dx - x * dz) / len
       if (along < 0 || along > len + battle.gap || Math.abs(across) >= battle.gap) continue
       const side = Math.sign(across) || (a.id % 2 ? 1 : -1)
-      const stride = Math.min(battle.gap - Math.abs(across),battle.yieldSpeed/cfg.tick) * side / len
-      const p={x:a.position.x-dz*stride,z:a.position.z+dx*stride}
-      if (homeTerritory(p) ? !clear(p,s.sites) : !passable(cell(p))) continue
-      if (people.some(b=>b!==a && b!==v && sq(p,b.position)<economy.separation**2 && sq(p,b.position)<sq(a.position,b.position))) continue
-      a.sidestep={x:-dz*side,z:dx*side}
-      a.position=p
+      const stride = (Math.min(battle.gap - Math.abs(across), battle.yieldSpeed / cfg.tick) * side) / len
+      const p = { x: a.position.x - dz * stride, z: a.position.z + dx * stride }
+      if (homeTerritory(p) ? !clear(p, s.sites) : !passable(cell(p))) continue
+      if (
+        people.some(
+          (b) =>
+            b !== a &&
+            b !== v &&
+            sq(p, b.position) < economy.separation ** 2 &&
+            sq(p, b.position) < sq(a.position, b.position),
+        )
+      )
+        continue
+      a.sidestep = { x: -dz * side, z: dx * side }
+      a.position = p
       break
     }
   }
@@ -113,6 +128,7 @@ export function step(s: State, orders: Order[] = []) {
   }
   if (!s.path.length && s.waypoints.length)
     s.path = route(s.position, landing(s.waypoints.shift()!, s.sites).target, s.sites)
+  const enforce = guardMovement(s)
   const advance = economyTick(
     s,
     commands,
@@ -146,5 +162,6 @@ export function step(s: State, orders: Order[] = []) {
     }
   }
   scout(s)
+  enforce?.()
   s.tick++
 }

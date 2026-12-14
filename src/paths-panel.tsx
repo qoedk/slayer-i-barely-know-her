@@ -81,7 +81,7 @@ export function Paths({ d }: { d: Desk }) {
       ))}
       {tree(true)}
       {tree(false)}
-      <h3>{t.fort}</h3>
+
       <small>{t.more}</small>
       <button
         disabled={p.fort >= s.court.era || r.stone < rules.fortCost * (1 + p.fort)}
