@@ -308,7 +308,7 @@ export function cartographer() {
       g.stroke()
       g.setLineDash([])
     }
-    dot(s.position, 7, '#ffdd72')
+    if (s.war.yrsa.hp) dot(s.position, 7, '#ffdd72')
     g.beginPath()
     for (const p of corners) g.lineTo(px(p.x), py(p.z))
     g.closePath()

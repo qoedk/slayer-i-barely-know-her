@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-14 · Codex · hide fallen queen and stage her return
+
+game.ts, strategy.ts, main.tsx and render/chart.ts guard selection, show crown recovery and yrsaReturn progress, then replay the reveal. Visual timing needs playtesting. Checked with bun run verify.
+
 ## 2026-12-14 · Codex · show the running version and revision
 
 index.html, vite.config.ts and style.css show the Pages commit. Ignored personal notes. Dedicated cavalry remains open. Checked with bun run verify.

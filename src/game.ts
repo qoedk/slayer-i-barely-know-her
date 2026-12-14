@@ -1,7 +1,7 @@
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, table } from './realm'
 import { realms } from './render/realms'
-import { effects } from './render/effects'
+import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
 import { paused, result, checkMatch, newMatch } from './match'
@@ -66,6 +66,7 @@ export function play(canvas: HTMLCanvasElement) {
   let accum = 0,
     last = 0,
     clock = 0,
+    returning = !!state.war.yrsaReturn,
     reveal = -5,
     walk = 0,
     heading = 0.18,
@@ -255,6 +256,7 @@ export function play(canvas: HTMLCanvasElement) {
     return hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
   }
   function overQueen(x: number, y: number) {
+    if (!state.war.yrsa.hp) return false
     const head = desk.project(pos, currentAge === 3 ? 1.55 : 1.29)
     const h = innerHeight / zoomHeight
     return Math.abs(head.x - x) < h * (currentAge === 3 ? 1.34 : 0.74) && Math.abs(head.y - y) < h * 1.3
@@ -559,7 +561,7 @@ export function play(canvas: HTMLCanvasElement) {
       keys.clear()
       desk.council.value = true
     }
-    if (k === 'f') {
+    if (k === 'f' && state.war.yrsa.hp) {
       desk.selectQueen()
       centre()
     }
@@ -766,6 +768,14 @@ export function play(canvas: HTMLCanvasElement) {
       view.aim(focus, zoomHeight, display ? 0.119 : pitch)
       updateCamera = false
     }
+    if (returning && state.war.yrsa.hp) {
+      reveal = clock
+      burst('flash', pos.x, 1, pos.z, 8)
+      burst('sparks', pos.x, 2, pos.z, 36, 1.4)
+      speak('return')
+    }
+    returning = !!state.war.yrsaReturn
+    if (returning) hero.marker.visible = false
     hero.group.visible = display || !!state.war.yrsa.hp
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)

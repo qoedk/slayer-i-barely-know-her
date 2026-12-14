@@ -292,6 +292,7 @@ export function commandDesk(
     return true
   }
   function selectQueen() {
+    if (!w.yrsa.hp) return
     select([])
     panel.value = 'queen'
     speak('select')
@@ -372,6 +373,7 @@ export function commandDesk(
     return state.workers.filter((w) => !w.aboard && w.job.type === 'idle').map((w) => w.id)
   }
   function party() {
+    if (!w.yrsa.hp) return
     if (escort.value) {
       select([])
       return
@@ -719,6 +721,7 @@ export function commandDesk(
         if (live.length) siteId.value = live[0]!
       }
     }
+    if (!w.yrsa.hp && queenSelected.value) select(ids.value)
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (ids.value.length) {
       const live = ids.value.filter((id) => !state.workers[id]?.aboard)

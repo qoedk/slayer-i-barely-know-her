@@ -9,7 +9,7 @@ import { text, name } from './i18n/court'
 import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
 import { graphicsModes } from './data/graphics'
 import { graphicsMode, setGraphicsMode } from './graphics'
-import { defences } from './data/battle'
+import { battle, defences } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { complete } from './sim/settlement'
 import { rivalView, lowView } from './game'
@@ -226,6 +226,17 @@ function Report() {
     </div>
   )
 }
+function Summoning() {
+  void game.desk.revision.value
+  const w = game.desk.state.war
+  if (!w.yrsaReturn) return null
+  const total = battle.queenReturn * settings.tick
+  return <div class="profile" style={{pointerEvents:'none'}}>
+    <span class="name"><QueenStatus />
+      <progress max={total} value={total - w.yrsaReturn} />
+    </span>
+  </div>
+}
 function QueenStatus() {
   void game.desk.revision.value
   const rest = game.desk.state.war.yrsaReturn
@@ -323,6 +334,7 @@ function Hud() {
               />
             )}
           </div>
+          {!studio && <Summoning />}
           {(studio || game.desk.queenSelected.value) && (
             <button
               class="profile"
