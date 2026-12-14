@@ -7,7 +7,7 @@ import { region } from '../data/realm'
 import type { State } from './harbour'
 import { atlas, generate, cell, centre, nearest, sq, cols } from './terrain'
 import { route, walk, landing } from './paths'
-import { strength, fighter, type Fighter } from './battle'
+import { strength, fighter, muster, type Fighter } from './battle'
 import { type Deposit, closest, harvest } from './resources'
 import { beds, population, weight, complete } from './settlement'
 export type Structure = keyof typeof c.building
@@ -74,7 +74,8 @@ export function realm(setup: Setup) {
     ships: [] as Ship[],
     patrons: [] as number[],
     formation: 0,
-    stance: 0,
+    // Attack-move by default: troops engage whatever they meet on the way.
+    stance: 1,
     truce: 0,
     flirt: 0,
     scandal: 0,
@@ -310,7 +311,11 @@ export function direct(s: State, d: Directive) {
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
-    if (s.rallies[camp.id]) u.path = route(u.position, s.rallies[camp.id]!, s.sites)
+    const flag = s.rallies[camp.id]
+    if (flag) {
+      u.home = muster(s, flag, u)
+      u.path = route(u.position, u.home, s.sites)
+    }
     r.gold -= 15
     s.stock.grain -= 20
     w.army.push(u)

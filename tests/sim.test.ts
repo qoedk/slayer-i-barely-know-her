@@ -1099,3 +1099,51 @@ test('troops standing on one spot in the field ease apart', () => {
   advance(s, 1)
   expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
 })
+test('idle troops engage an enemy in sight and bring their comrades', () => {
+  const s = start()
+  const near = fighter('guard', s.war.next++, { x: 41, z: -10 }),
+    back = fighter('guard', s.war.next++, { x: 36, z: -10 }),
+    enemy = fighter('guard', s.war.next++, { x: 46, z: -10 })
+  s.war.army.push(near, back)
+  s.war.guards.push(enemy)
+  expect(s.realm.stance).toBe(1)
+  step(s)
+  expect(near.foe).toBe(enemy.id)
+  expect(back.foe).toBe(enemy.id)
+  advance(s, 4)
+  expect(enemy.hp).toBeLessThan(ranks.guard.hp)
+})
+test('villagers struck by a raider fight back alongside their neighbours', () => {
+  const s = start()
+  const victim = s.workers[4]!,
+    friend = s.workers[5]!
+  friend.position = { x: victim.position.x + 1, z: victim.position.z }
+  const raider = fighter('guard', s.war.next++, { x: victim.position.x + 0.8, z: victim.position.z + 0.5 })
+  raider.raid = true
+  s.war.guards.push(raider)
+  advance(s, 2)
+  expect(friend.foe ?? victim.foe).toBe(raider.id)
+  advance(s, 3)
+  expect(raider.hp).toBeLessThan(ranks.guard.hp)
+})
+test('troops trained to a rally flag fall in side by side instead of on one spot', () => {
+  const s = withBarracks()
+  s.stock.grain = 900
+  s.sites.push(
+    { id: 98, kind: 'house', x: 19, z: -5, progress: 9999 },
+    { id: 97, kind: 'house', x: 23, z: -9, progress: 9999 },
+  )
+  const flag = { x: 22, z: -4 }
+  step(s, [
+    { type: 'rally', site: 1, target: flag },
+    ...Array.from({ length: 5 }, () => ({ type: 'enlist' as const, kind: 'guard' as const, site: 1 })),
+  ])
+  advance(s, 60)
+  const army = s.war.army
+  expect(army).toHaveLength(5)
+  for (const a of army)
+    for (const b2 of army)
+      if (a !== b2)
+        expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
+  expect(army.every((u) => Math.hypot(u.position.x - flag.x, u.position.z - flag.z) < 5)).toBe(true)
+})

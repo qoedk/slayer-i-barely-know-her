@@ -43,6 +43,10 @@ export type Worker = {
   // Missing health is stored only once a villager is hurt, so older saves stay valid.
   hp?: number
   struck?: number
+  // A villager who was attacked answers the attacker until this tick.
+  foe?: number
+  alert?: number
+  swing?: number
 }
 export type Site = Point & {
   id: number
@@ -615,6 +619,8 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
   const waitUntil = rear - region.formationGap
   for (const w of s.workers) {
     if (w.aboard) continue
+    // Fighting back takes priority over the day's work. The job resumes afterwards.
+    if (w.alert !== undefined && w.alert >= s.tick) continue
     if (travellers.includes(w) && w.path.length && remaining(w) < waitUntil) continue
     updateWorker(s, w)
   }

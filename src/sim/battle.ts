@@ -181,10 +181,31 @@ function spawn(s: World, camp: Barracks, site: Site) {
   const spots = homeTerritory(site)
     ? places.filter((q) => clear(q, s.sites))
     : places.map((q) => landing(q, s.sites).target)
-  const dest = s.rallies[site.id] ?? spots.sort((x, y) => score(x) - score(y))[0] ?? p
+  const flag = s.rallies[site.id]
+  const dest = flag ? muster(s, flag, a) : (spots.sort((x, y) => score(x) - score(y))[0] ?? p)
   a.path = route(a.position, dest, s.sites)
   a.home = dest
   s.war.events.push('arrived')
+}
+// Rows fill behind the front, then in front of it, then further out each way,
+// so a crowded flag near the shore or a wall still finds room.
+const rank = (r: number) => (r < 2 ? r : r % 2 ? (r - 1) / 2 + 1 : -r / 2)
+// New troops fall in beside those already at the flag instead of all
+// standing on its one spot: rows of the usual formation width, front first.
+export function muster(s: World, flag: Point, self: Fighter) {
+  const home = homeTerritory(flag)
+  const gap = home ? b.yardGap : region.unit
+  const taken = s.war.army.filter((u) => u !== self && u.hp > 0).map((u) => u.path.at(-1) ?? u.position)
+  for (let k = 0; k < 48; k++) {
+    const j = k % b.formation
+    const q = {
+      x: flag.x + (j % 2 ? (j + 1) / 2 : -j / 2) * gap,
+      z: flag.z + rank(Math.floor(k / b.formation)) * gap,
+    }
+    const spot = landing(q, s.sites).target
+    if (!taken.some((p) => close(p, spot, b.gap))) return spot
+  }
+  return landing(flag, s.sites).target
 }
 export function scoutError(s: World) {
   if ((s.war.scouting ?? 0) > 0 || s.war.army.some((u) => u.kind === 'scout')) return 'busy'
@@ -199,8 +220,9 @@ function riders(s: World) {
   const u = fighter('scout', w.next++, p)
   const rally = s.rallies[0]
   if (rally) {
-    u.path = route(u.position, rally, s.sites)
-    u.home = { x: rally.x, z: rally.z }
+    const spot = muster(s, rally, u)
+    u.path = route(u.position, spot, s.sites)
+    u.home = { ...spot }
   }
   w.army.push(u)
   w.events.push('scout')
@@ -229,6 +251,9 @@ function command(s: World, cmd: MilitaryOrder) {
   }
   if (cmd.type === 'march' && !valid(cmd.target)) return
   const group = war.army.filter((u) => cmd.ids.includes(u.id))
+  // Two slots that snap to the same ground cell would stack their troops. Skip to the next free slot.
+  const assigned: Point[] = []
+  let slot = 0
   for (const [i, a] of group.entries()) {
     a.patrol = undefined
     if (cmd.type === 'halt') {
@@ -240,13 +265,22 @@ function command(s: World, cmd: MilitaryOrder) {
     const goal = cmd.type === 'march' ? cmd.target : b.homeRally
     const cols = Math.min(group.length, s.realm.formation ? c.formations[s.realm.formation]! : b.formation)
     const gap = homeTerritory(goal) ? b.spacing : region.unit
-    const target =
-      action === 'attack'
-        ? { x: b.gate.x + region.unit * ((i % 3) - 1), z: b.gate.z }
-        : {
-            x: goal.x + Math.round((i % cols) - (cols - 1) / 2) * gap,
-            z: goal.z + Math.floor(i / cols) * gap,
-          }
+    const place = (k: number) => ({
+      x: goal.x + Math.round((k % cols) - (cols - 1) / 2) * gap,
+      z: goal.z + rank(Math.floor(k / cols)) * gap,
+    })
+    let target = place(slot)
+    if (action !== 'attack') {
+      for (let k = slot; k < slot + 40; k++) {
+        const spot = landing(place(k), s.sites).target
+        if (assigned.some((p) => close(p, spot, b.gap))) continue
+        target = place(k)
+        slot = k
+        assigned.push(spot)
+        break
+      }
+      slot++
+    } else target = { x: b.gate.x + region.unit * ((i % 3) - 1), z: b.gate.z }
     if (cmd.type === 'march' && s.realm.stance === 2) a.patrol = [{ ...a.position }, target]
     const append = cmd.append && (a.path.length || a.action === 'attack')
     if (!append) a.pending = []
@@ -377,6 +411,7 @@ function faceOff(
   u.target = undefined
   if (u.cool > 0) u.cool--
   if (u.hp <= 0 || (!attacker && s.court.active.frost > s.tick)) return
+  if (attacker) acquire(s, u, enemies, index)
   if (retaliate(s, u, attacker, damage, index)) return
   if (u.mission !== undefined) {
     if (s.forts[u.mission]!.rival) {
@@ -560,8 +595,16 @@ export function provoke(s: World, index: Map<number, Fighter>, victim: number, b
   if (unit) {
     mark(unit)
     spot = unit.position
-  } else if (victim <= -5000 && victim > -6000) spot = s.workers[-5000 - victim]?.position
-  else if (victim <= -6000 && victim > -7000) spot = w.town.hands[-6000 - victim]?.position
+  } else if (victim <= -5000 && victim > -6000) {
+    spot = s.workers[-5000 - victim]?.position
+    // The villager and everyone working beside them turn on the raider.
+    if (spot)
+      for (const v of s.workers)
+        if (!v.aboard && v.job.type !== 'home' && close(v.position, spot, m.villagerCall)) {
+          v.foe = by.id
+          v.alert = until
+        }
+  } else if (victim <= -6000 && victim > -7000) spot = w.town.hands[-6000 - victim]?.position
   else if (victim <= -2000 && victim > -3000) {
     spot = s.sites.find((v) => v.id === -2000 - victim)
     radius = m.buildingCall
@@ -590,7 +633,7 @@ function retaliate(
     foe.hp <= 0 ||
     (u.alert ?? 0) < s.tick ||
     !close(foe.position, u.position, m.leash) ||
-    (attacker && u.action === 'move' && u.path.length > 0)
+    (attacker && u.path.length > 0 && !engages(s, u))
   ) {
     u.foe = undefined
     u.alert = undefined
@@ -609,6 +652,29 @@ function retaliate(
   damage.set(foe.id, (damage.get(foe.id) ?? 0) + strength(s, u, attacker, foe))
   provoke(s, index, foe.id, u, attacker)
   return true
+}
+// A recall disengages and a plain March walks through trouble.
+// Attack-move, patrol and defend stances fight on the way.
+function engages(s: World, u: Fighter) {
+  if (!u.path.length) return true
+  if (u.action === 'return') return false
+  return u.action !== 'move' || s.realm.stance !== 0
+}
+// Troops left to themselves engage the nearest enemy in sight and call
+// the comrades around them, as if they had been struck first.
+function acquire(s: World, u: Fighter, enemies: Fighter[], index: Map<number, Fighter>) {
+  if (u.kind === 'queen' || u.kind === 'scout' || u.hp <= 0) return
+  if (u.foe !== undefined && (u.alert ?? 0) >= s.tick) return
+  // Only idle troops and those on an ordinary move look for a fight. Assaults and recalls keep their orders.
+  if (u.path.length ? u.action !== 'move' || !engages(s, u) : u.action !== 'hold') return
+  // The courtyard is a siege, which the assault order already handles.
+  const foe = nearestOf(
+    u.position,
+    enemies.filter((v) => v.hp > 0 && (inCourt(u.position) || !inCourt(v.position))),
+    (v) => v.position,
+    m.acquire,
+  )
+  if (foe) provoke(s, index, u.id, foe, false)
 }
 function nearestOf<T>(from: Point, list: T[], where: (v: T) => Point, reach: number) {
   let best: T | undefined,
@@ -697,6 +763,39 @@ function casualties(s: World, damage: Map<number, number>) {
     w.events.push('hand')
   }
 }
+// Villagers who were attacked swing tools at the raider, then go back to work.
+function militia(s: World, damage: Map<number, number>, index: Map<number, Fighter>) {
+  for (const v of s.workers) {
+    if (v.foe === undefined) continue
+    const foe = index.get(v.foe)
+    if (
+      v.aboard ||
+      (v.alert ?? 0) < s.tick ||
+      !foe ||
+      foe.hp <= 0 ||
+      !close(foe.position, v.position, m.villagerLeash)
+    ) {
+      v.foe = undefined
+      v.alert = undefined
+      continue
+    }
+    const gap = Math.sqrt(sq(v.position, foe.position))
+    if (gap > m.villagerRange) {
+      const step = Math.min(gap - m.villagerRange * 0.9, m.villagerSpeed / cfg.tick) / gap
+      const p = {
+        x: v.position.x + (foe.position.x - v.position.x) * step,
+        z: v.position.z + (foe.position.z - v.position.z) * step,
+      }
+      if (standable(s, v.position, p)) v.position = p
+      continue
+    }
+    if (s.tick - (v.swing ?? -m.villagerCooldown) < m.villagerCooldown) continue
+    v.swing = s.tick
+    damage.set(foe.id, (damage.get(foe.id) ?? 0) + m.villagerDamage)
+    // Each blow is a fresh call for help: neighbours and nearby troops join in.
+    provoke(s, index, -5000 - v.id, foe, false)
+  }
+}
 function recover(s: World) {
   if (s.tick % cfg.tick) return
   for (const v of s.workers)
@@ -779,6 +878,7 @@ function combat(s: World) {
   for (const u of rivals) faceOff(s, u, allies, false, damage, index)
   frontier(s, damage)
   hunt(s, damage, index, [...rivals, ...hostileArmy])
+  militia(s, damage, index)
   if (s.tick % cfg.tick === 0) {
     const defenders = [...allies, ...friends],
       invaders = [...rivals, ...hostileArmy]

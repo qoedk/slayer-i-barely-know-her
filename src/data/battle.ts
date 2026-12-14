@@ -126,6 +126,14 @@ export const melee = {
   heal: 2,
   calm: 5,
   handReturn: 40,
+  // Idle and attack-moving troops engage any enemy this close without orders.
+  acquire: 7,
+  // A struck villager and neighbours this close down tools and fight back.
+  villagerCall: 4.5,
+  villagerLeash: 9,
+  villagerRange: 1.3,
+  villagerCooldown: 24,
+  villagerSpeed: 2.6,
 } as const
 export const plots: (Point & { kind: Plan })[] = [
   { kind: 'house', x: 65, z: -44 },
