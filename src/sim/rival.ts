@@ -73,9 +73,11 @@ function bringGoods(t: Town, s: State) {
       walk(w.position, w.path, economy.speed / cfg.tick)
       continue
     }
-    const { from, kind, to } = harvesters[i]!
-    const home = s.nodes[3 + i]!
-    const node = s.nodes[w.node ?? 3 + i]!
+    // Extra harvesters hired later share the three original rounds.
+    const round = i % harvesters.length
+    const { from, kind, to } = harvesters[round]!
+    const home = s.nodes[3 + round]!
+    const node = s.nodes[w.node ?? 3 + round]!
     if (w.cargo) {
       t.stock[kind] += w.amount!
       w.cargo = undefined

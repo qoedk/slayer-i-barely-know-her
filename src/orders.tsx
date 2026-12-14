@@ -10,7 +10,8 @@ import { useState } from 'preact/hooks'
 import { Fragment, type JSX } from 'preact'
 import { Powers } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
-import { refusal } from './sim/court'
+import { refusal, boats } from './sim/court'
+import { cargo, fisher } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
@@ -453,15 +454,17 @@ function Army({ d }: { d: Desk }) {
       <div class="focus-label">
         <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
         <em>
-          {units.some((u) => u.target)
-            ? war.fighting
-            : action === 'attack'
-              ? war.advance
-              : action === 'return'
-                ? war.return
-                : action === 'move'
-                  ? war.move
-                  : war.defence}
+          {units.some((u) => u.explore)
+            ? war.exploring
+            : units.some((u) => u.target)
+              ? war.fighting
+              : action === 'attack'
+                ? war.advance
+                : action === 'return'
+                  ? war.return
+                  : action === 'move'
+                    ? war.move
+                    : war.defence}
         </em>
       </div>
       {d.state.war.town.hall > 0 && (
@@ -474,6 +477,9 @@ function Army({ d }: { d: Desk }) {
       )}
       {d.state.war.aggressive && (
         <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
+      )}
+      {units.some((u) => u.kind === 'scout') && (
+        <Action kind="scout" title={war.explore} tip={war.exploreTip} action={d.explore} />
       )}
       <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
       <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />
@@ -660,6 +666,51 @@ function Property({ d, site }: { d: Desk; site: Site }) {
     </div>
   )
 }
+function Fleet({ d }: { d: Desk }) {
+  void d.revision.value
+  const ships = d.state.realm.ships.filter((v) => d.fleet.value.includes(v.id))
+  const one = ships.length === 1 ? ships[0] : undefined
+  if (!ships.length) return null
+  const laden = ships.find((v) => v.kind !== fisher && cargo(v) > 0)
+  const state = (v: (typeof ships)[number]) =>
+    v.kind === fisher
+      ? (v.catch ?? 0) > 0
+        ? captions.hauling
+        : v.timer
+          ? captions.fishing
+          : captions.sailing
+      : v.path.length
+        ? captions.sailing
+        : captions.anchored
+  return (
+    <>
+      <div class="focus-label">
+        <strong>{one ? captions.ships[one.kind] : ships.length + ' · ' + captions.kinds.join(', ')}</strong>
+        <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
+      </div>
+      {laden && (
+        <Action
+          kind="harbour"
+          title={captions.landHere}
+          tip={captions.steer}
+          action={() => {
+            aimStart.value = undefined
+            aimOrder.value = { type: 'realm', action: 'beach', index: laden.id }
+          }}
+        />
+      )}
+      <Action
+        kind="stop"
+        title={captions.anchor}
+        tip={ships.every((v) => v.kind === fisher) ? captions.fishTip : captions.steer}
+        action={() => {
+          for (const v of ships)
+            d.issue({ type: 'realm', action: 'sail', index: v.id, p: { x: v.x, z: v.z } })
+        }}
+      />
+    </>
+  )
+}
 function Port({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
   const fleet = site.fleet!
@@ -668,7 +719,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
     <>
       <div class="focus-label">
         <strong>
-          {t.fleet} · {fleet.trips.length}/{site.level ?? 1}
+          {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
         </strong>
         <em>
           {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
@@ -687,6 +738,20 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         title={fleet.trade ? t.fish : t.trade}
         action={() => d.change({ action: 'trade', site: site.id })}
       />
+      {[0, 1].map((kind) => {
+        const spec = campaignRules.ships[kind]!
+        return (
+          <Action
+            kind={kind ? 'attack' : 'harbour'}
+            title={captions.kinds[kind]!}
+            nickname={clean.value ? undefined : captions.ships[kind]}
+            detail={spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')}
+            tip={captions.navy}
+            muted={d.state.stock.timber < spec.timber || d.state.stock.ore < spec.ore}
+            action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: [site.id] })}
+          />
+        )
+      })}
     </>
   )
 }
@@ -709,6 +774,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
   return (
     <div class={'desk ' + which} aria-label={ui.commands}>
       {which === 'army' && <Army d={d} />}
+      {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
       {which === 'site' && site && recruits[site.kind] && complete(site) && <Training d={d} />}
       {which === 'queen' && (
@@ -850,7 +916,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             title={ui.train}
             detail={economy.recruit + ' ' + ui.grain}
             muted={!!training}
-            action={d.train}
+            action={() => d.train()}
           />
           {!d.northern.value && (
             <Action
@@ -907,7 +973,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     title={ui.train}
                     detail={economy.recruit + ' ' + ui.grain + ' · ' + s.queue}
                     muted={!!training}
-                    action={d.train}
+                    action={() => d.train(site.id)}
                   />
                 </>
               )}
@@ -938,6 +1004,18 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 />
               )}
               {site.fleet && <Port d={d} site={site} />}
+              {site.kind === 'hall' && (
+                <>
+                  <Rally d={d} />
+                  <Action
+                    kind="workers"
+                    title={ui.train}
+                    detail={s.queue ? ui.training + ' ' + trained + '%' : economy.recruit + ' ' + ui.grain}
+                    muted={!!training}
+                    action={() => d.train(site.id)}
+                  />
+                </>
+              )}
               {industry[site.kind] && (
                 <Action
                   kind={industry[site.kind]!}

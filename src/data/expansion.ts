@@ -32,6 +32,7 @@ export const recruits: Partial<Record<Plan, Troop[]>> = {
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
+  hall: 1,
   workshop: 2,
   forge: 1,
   sanctum: 1,
@@ -76,7 +77,15 @@ export const armourCosts: Stock[] = [
   { grain: 90, timber: 60, ore: 95 },
 ]
 export const tech: Stock = { grain: 15, timber: 10, ore: 10 }
-export const boat = { cost: { grain: 0, timber: 20, ore: 0 }, seconds: 7, trip: 23, cargo: 14, improved: 22 }
+// A fishing boat fills its hold for haul seconds on its grounds, then sails the catch home.
+export const boat = {
+  cost: { grain: 0, timber: 20, ore: 0 },
+  seconds: 7,
+  trip: 23,
+  haul: 18,
+  cargo: 14,
+  improved: 22,
+}
 export const prizes = { build: 5, post: 15, hall: 60, era: 20, guard: 3 }
 export const gowns = { fjord: 0, wine: 25, aurora: 60 }
 export const wigs = ['copper', 'silver', 'raven'] as const
@@ -94,6 +103,9 @@ export const rules = {
   homeId: -3,
   homeHP: 480,
   northernBeds: 2,
+  // A second Great Hall houses a household and must stand this far from any other hall.
+  hallBeds: 6,
+  hallSpacing: 34,
   northernLimit: 6,
   salvage: 0.5,
   nameLength: 26,

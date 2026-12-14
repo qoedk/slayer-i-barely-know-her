@@ -77,6 +77,7 @@ export const ui = {
     full: 'Build a house for more villagers.',
     limit: 'Population limit reached.',
     grain: 'Gather more grain to train a villager.',
+    crowded: 'A new Great Hall needs open country, well away from your other halls.',
   },
   gatheringAt: { grain: 'Barley field', timber: 'Spruce grove', ore: 'Ore seam' },
   action: { grain: 'Harvest grain', timber: 'Gather timber', ore: 'Mine ore' },
@@ -96,6 +97,7 @@ export const ui = {
     house: 'Adds ' + economy.beds + ' population per age',
     farm: 'Double grain per trip',
     store: 'Deliver supplies here',
+    hall: 'Drop-off, villagers and arrows',
   },
   comments: {
     outpost: 'Ready for local recruits.',
@@ -113,6 +115,7 @@ export const ui = {
     house: 'Room for three. Four if the hats sleep outside.',
     farm: 'The grain is thriving. So, frankly, am I.',
     store: 'Shorter walks, darling. These shoes are ceremonial.',
+    hall: 'A second hall. One for the week, one for the weekend.',
   },
   recruits: [
     'Sigrid',

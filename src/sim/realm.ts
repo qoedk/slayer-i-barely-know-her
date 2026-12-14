@@ -1,20 +1,37 @@
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
 import { dynasty as dyna, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
-import { campaign, rules } from '../data/expansion'
+import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
-import { battle, ranks } from '../data/battle'
+import { battle, ranks, warlord } from '../data/battle'
 import { meadow, resources } from '../data/settlement'
 import { region } from '../data/realm'
 import type { State } from './harbour'
-import { atlas, generate, cell, centre, nearest, sq, cols } from './terrain'
+import { atlas, generate, cell, centre, nearest, sq, cols, clearings, passable } from './terrain'
 import { route, walk, landing } from './paths'
-import { strength, fighter, type Fighter } from './battle'
+import { strength, fighter, muster, type Fighter } from './battle'
 import { type Deposit, closest, harvest } from './resources'
 import { beds, population, weight, complete } from './settlement'
 export type Structure = keyof typeof c.building
 type Work = Point & { kind: Structure; hp: number }
-type Ship = Point & { id: number; kind: number; hp: number; path: Point[]; army: Fighter[]; crew: number[] }
+export type Ship = Point & {
+  id: number
+  kind: number
+  hp: number
+  path: Point[]
+  army: Fighter[]
+  crew: number[]
+  // The harbour a fishing boat works from, where it fishes and what it has caught.
+  port?: number
+  grounds?: Point
+  catch?: number
+  timer?: number
+  // Where a transport puts its passengers ashore when it arrives.
+  drop?: Point
+}
+export const transport = 0,
+  warship = 1,
+  fisher = 2
 export type Setup = {
   faction?: Faction
   seed: number
@@ -26,46 +43,89 @@ export type Setup = {
 }
 export const standard: Setup = { seed: 0, mode: 0, temper: 0, personality: 0, speed: 1, patron: 0 }
 const f = c.frontier
-export function supplyCamps(map: ReturnType<typeof realm>, nodes: Deposit[]) {
-  for (const town of map.towns)
-    resources.forEach((kind, i) => {
-      const offset = f.deposits[i]!,
-        p = nearest({ x: town.x + offset.x, z: town.z + offset.z })
-      nodes.push({
-        ...p,
-        kind,
-        amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
-        recover: 0,
-      })
+function supply(town: Point, nodes: Deposit[]) {
+  resources.forEach((kind, i) => {
+    const offset = f.deposits[i]!,
+      p = nearest({ x: town.x + offset.x, z: town.z + offset.z })
+    nodes.push({
+      ...p,
+      kind,
+      amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
+      recover: 0,
     })
+  })
+}
+export function supplyCamps(map: ReturnType<typeof realm>, nodes: Deposit[]) {
+  for (const town of map.towns) supply(town, nodes)
+}
+// Walkable cells in the square around a point, which a village needs for its huts.
+function openness(p: Point) {
+  let n = 0
+  for (let dz = -6; dz <= 6; dz += region.unit)
+    for (let dx = -6; dx <= 6; dx += region.unit) if (passable(cell({ x: p.x + dx, z: p.z + dz }))) n++
+  return n
+}
+// Once her hall is strong enough, Hilda founds an outpost in the clearing
+// nearest Frostholm that keeps clear of Ravenfjord, and works it like any village.
+export function settle(s: State) {
+  const w = s.war,
+    d = w.difficulty,
+    t = w.town
+  if (!d || s.captured || !t.hall || s.tick % cfg.tick || s.tick < warlord.outpost[d]! * cfg.tick) return
+  if (s.realm.towns.some((a) => a.outpost && a.hp > 0)) return
+  if (resources.some((k) => t.stock[k] < warlord.outpostCost[k])) return
+  const ours = [meadow.hall, ...s.sites]
+  const spot = clearings
+    .filter(
+      (p) =>
+        sq(p, battle.keep) > 22 ** 2 &&
+        sq(p, battle.keep) < 75 ** 2 &&
+        ours.every((q) => sq(q, p) > 26 ** 2) &&
+        s.realm.towns.every((a) => sq(a, p) > 30 ** 2),
+    )
+    // Prefer open meadow, so the hall and its huts do not stand among trees.
+    .map((p) => ({ p, open: openness(p), d: sq(p, battle.keep) }))
+    .sort((a, b) => b.open - a.open || a.d - b.d || a.p.x - b.p.x || a.p.z - b.p.z)[0]?.p
+  if (!spot) return
+  for (const k of resources) t.stock[k] -= warlord.outpostCost[k]
+  const town = township(spot, false, s.realm.setup.temper || d)
+  town.outpost = true
+  s.realm.towns.push(town)
+  supply(town, s.nodes)
+  w.events.push('outpost')
+}
+function township(p: Point, ally: boolean, temper: number) {
+  const home = nearest(p)
+  return {
+    ...home,
+    ally,
+    // Founded by Hilda during the match rather than present from the start.
+    outpost: false,
+    hp: f.hallHP,
+    damage: 0,
+    rebuild: 0,
+    trained: 0,
+    occupation: 0,
+    buildings: 0,
+    stock: { grain: 0, timber: 0, ore: 0 },
+    army: [] as Fighter[],
+    hands: resources.map((kind) => ({
+      kind,
+      position: { ...home },
+      path: [] as Point[],
+      load: 0,
+      wait: 0,
+      hp: undefined as number | undefined,
+      down: undefined as number | undefined,
+    })),
+    next: (c.launch[temper - 1] ?? 180) * cfg.tick,
+    hold: 0,
+  }
 }
 export function realm(setup: Setup) {
-  const towns = c.camps.slice(0, setup.mode).map((p, i) => {
-    const home = nearest(p)
-    return {
-      ...home,
-      ally: setup.mode === 2 && i === 1,
-      hp: f.hallHP,
-      damage: 0,
-      rebuild: 0,
-      trained: 0,
-      occupation: 0,
-      buildings: 0,
-      stock: { grain: 0, timber: 0, ore: 0 },
-      army: [] as Fighter[],
-      hands: resources.map((kind) => ({
-        kind,
-        position: { ...home },
-        path: [] as Point[],
-        load: 0,
-        wait: 0,
-        hp: undefined as number | undefined,
-        down: undefined as number | undefined,
-      })),
-      next: (c.launch[setup.temper - 1] ?? 180) * cfg.tick,
-      hold: 0,
-    }
-  })
+  const towns = c.camps
+    .slice(0, setup.mode)
+    .map((p, i) => township(p, setup.mode === 2 && i === 1, setup.temper))
   return {
     matched: true,
     path: dynastyState(),
@@ -78,7 +138,8 @@ export function realm(setup: Setup) {
     ships: [] as Ship[],
     patrons: [] as number[],
     formation: 0,
-    stance: 0,
+    // Attack-move by default: troops engage whatever they meet on the way.
+    stance: 1,
     truce: 0,
     flirt: 0,
     scandal: 0,
@@ -113,6 +174,8 @@ export type Directive = {
     | 'court'
     | 'speed'
     | 'train'
+    | 'beach'
+    | 'board'
   index: number
   p?: Point
   q?: Point
@@ -130,6 +193,152 @@ export function water(p: Point) {
     p.z <= region.south &&
     (p.z >= 10 || (p.x <= 27 && p.z >= 4) || atlas[cell(p)] === 'sea')
   )
+}
+// The water cell nearest to a point, within reach. Ships stop here to land
+// troops on a beach or to close on a target ashore.
+export function offshore(p: Point, reach = c.landing - 1) {
+  let best: Point | undefined,
+    d = reach * reach
+  const x0 = Math.round(p.x / region.unit) * region.unit,
+    z0 = Math.round(p.z / region.unit) * region.unit
+  for (let dz = -reach; dz <= reach; dz += region.unit)
+    for (let dx = -reach; dx <= reach; dx += region.unit) {
+      const q = { x: x0 + dx, z: z0 + dz }
+      if (!water(q)) continue
+      const e = sq(q, p)
+      if (e < d) {
+        best = centre(cell(q))
+        d = e
+      }
+    }
+  return best
+}
+// A harbour's mooring: the first open water in front of its quay.
+export function mooring(port: Point) {
+  return Array.from({ length: 6 }, (_, n) => centre(cell({ x: port.x, z: port.z + 4 + 2 * n }))).find(water)
+}
+// A new hull takes the first open water beside the mooring, so two launches never overlap.
+function slipway(s: State, port: Point) {
+  const home = mooring(port)
+  if (!home) return
+  for (const [x, z] of [
+    [0, 0],
+    [2, 0],
+    [-2, 0],
+    [0, 2],
+    [4, 0],
+    [-4, 0],
+    [2, 2],
+    [-2, 2],
+  ] as const) {
+    const q = { x: home.x + x, z: home.z + z }
+    if (water(q) && !s.realm.ships.some((v) => sq(v, q) < 2)) return centre(cell(q))
+  }
+  return home
+}
+export function launch(s: State, port: Point & { id: number }, kind: number) {
+  const position = slipway(s, port)
+  if (!position) return
+  const v: Ship = {
+    ...position,
+    id: s.war.next++,
+    kind,
+    hp: c.ships[kind]!.hp,
+    path: [],
+    army: [],
+    crew: [],
+    port: port.id,
+  }
+  if (kind === fisher) {
+    // Each new boat takes the next free fishing ground in front of its harbour.
+    const used = s.realm.ships.filter((a) => a.kind === fisher && a.port === port.id).length
+    for (let n = 0; n < c.grounds.length && !v.grounds; n++) {
+      const [x, z] = c.grounds[(used + n) % c.grounds.length]!
+      const q = { x: position.x + x!, z: position.z + z! }
+      if (water(q)) v.grounds = centre(cell(q))
+    }
+  } else if (s.rallies[port.id]) v.path = voyage(position, s.rallies[port.id]!)
+  s.realm.ships.push(v)
+  return v
+}
+// Fishing boats shuttle between their grounds and their harbour on their own.
+function fish(s: State, v: Ship) {
+  if (v.path.length) return
+  const port =
+    s.sites.find((a) => a.id === v.port && a.fleet && complete(a)) ??
+    s.sites.find((a) => a.fleet && complete(a))
+  if (!port) return
+  v.port = port.id
+  const home = mooring(port)
+  if (!home) return
+  const load = s.court.studied.includes('boat') ? boat.improved : boat.cargo
+  const due = s.tick % cfg.tick === 0
+  if ((v.catch ?? 0) >= load) {
+    if (sq(v, home) <= c.dock ** 2) {
+      const kind = port.fleet!.trade ? 'timber' : 'grain'
+      s.stock[kind] += v.catch!
+      s.realm.delivered[kind] += v.catch!
+      v.catch = 0
+    } else if (due) v.path = voyage(v, home)
+    return
+  }
+  const ground = v.grounds ?? home
+  if (sq(v, ground) <= c.dock ** 2) {
+    v.timer = (v.timer ?? 0) + 1
+    if (v.timer >= boat.haul * cfg.tick) {
+      v.catch = load
+      v.timer = 0
+    }
+  } else if (due) v.path = voyage(v, ground)
+}
+function unload(s: State, v: Ship, p: Point) {
+  const w = s.war
+  const dest = landing(p, s.sites).target
+  if (sq(dest, v) > c.landing ** 2 || sq(dest, p) > 6) return false
+  for (const [i, u] of v.army.entries()) {
+    // Passengers step ashore side by side rather than onto one spot.
+    u.position = landing({ x: dest.x + ((i % 3) - 1) * region.unit, z: dest.z }, s.sites).target
+    u.action = 'hold'
+    u.path = []
+    u.pending = []
+    u.board = undefined
+    w.army.push(u)
+  }
+  for (const id of v.crew) {
+    const u = s.workers[id]!
+    u.position = { ...dest }
+    u.aboard = undefined
+    u.board = undefined
+  }
+  v.crew = []
+  v.army = []
+  return true
+}
+// Anyone sent to a ship climbs aboard once they reach the water's edge beside it.
+function embark(s: State, v: Ship) {
+  const max = c.ships[v.kind]!.capacity
+  if (!max) return
+  for (const u of [...s.war.army])
+    if (
+      u.board === v.id &&
+      sq(u.position, v) <= c.landing ** 2 &&
+      cargo(v) + (u.myth ? 4 : weight(u.kind)) <= max
+    ) {
+      u.board = undefined
+      u.path = []
+      u.pending = []
+      v.army.push(u)
+      s.war.army.splice(s.war.army.indexOf(u), 1)
+    }
+  for (const u of s.workers)
+    if (u.board === v.id && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
+      u.board = undefined
+      u.aboard = v.id
+      u.job = { type: 'idle' }
+      u.pending = []
+      u.path = []
+      v.crew.push(u.id)
+    }
 }
 function voyage(v: Point, p: Point) {
   const a = cell(v),
@@ -228,26 +437,48 @@ export function direct(s: State, d: Directive) {
       !r.matched,
     )
   if (action === 'ship') {
-    const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet),
+    const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
       cost = c.ships[i]
-    if (!port || !cost || s.stock.timber < cost.timber || s.stock.ore < cost.ore) return
-    const position = Array.from({ length: 6 }, (_, n) =>
-      centre(cell({ x: port.x, z: port.z + 4 + 2 * n })),
-    ).find(water)
-    if (!position) return
+    if (!port || !cost || s.stock.timber < cost.timber || s.stock.ore < cost.ore || !mooring(port)) return
     s.stock.timber -= cost.timber
     s.stock.ore -= cost.ore
-    r.ships.push({
-      ...position,
-      id: w.next++,
-      kind: i,
-      hp: cost.hp,
-      path: s.rallies[port.id] ? voyage(position, s.rallies[port.id]!) : [],
-      army: [],
-      crew: [],
-    })
+    launch(s, port, i)
   }
-  if (v && action === 'sail' && p) v.path = voyage(v, p)
+  if (v && action === 'sail' && p) {
+    const goal = water(p) ? p : offshore(p)
+    if (!goal) return
+    v.path = voyage(v, goal)
+    v.drop = undefined
+    // Steering a fishing boat moves its grounds. It fishes wherever it is sent.
+    if (v.kind === fisher) v.grounds = centre(cell(goal))
+  }
+  // Sail for the nearest water to a shore point and put everyone ashore on arrival.
+  if (v && action === 'beach' && p && c.ships[v.kind]!.capacity) {
+    const goal = offshore(p)
+    if (!goal) return
+    v.path = voyage(v, goal)
+    v.drop = { x: p.x, z: p.z }
+  }
+  if (v && action === 'board' && c.ships[v.kind]!.capacity) {
+    const shore = landing(v, s.sites).target
+    for (const u of w.army)
+      if (d.army?.includes(u.id) && u.kind !== 'queen') {
+        u.board = v.id
+        u.pending = []
+        u.patrol = undefined
+        u.explore = undefined
+        u.action = 'move'
+        u.path = route(u.position, shore, s.sites)
+      }
+    for (const u of s.workers)
+      if (d.crew?.includes(u.id) && !u.aboard) {
+        u.board = v.id
+        u.pending = []
+        u.job = { type: 'walk', target: shore }
+        u.path = route(u.position, shore, s.sites)
+        u.destination = shore
+      }
+  }
   if (v && action === 'load') {
     const max = c.ships[v.kind]!.capacity
     for (const u of [...w.army])
@@ -268,24 +499,7 @@ export function direct(s: State, d: Directive) {
         v.crew.push(u.id)
       }
   }
-  if (v && action === 'land' && p) {
-    const dest = landing(p, s.sites).target
-    if (sq(dest, v) > c.landing ** 2 || sq(dest, p) > 6) return
-    for (const u of v.army) {
-      u.position = { ...dest }
-      u.action = 'hold'
-      u.path = []
-      u.pending = []
-      w.army.push(u)
-    }
-    for (const id of v.crew) {
-      const u = s.workers[id]!
-      u.position = { ...dest }
-      u.aboard = undefined
-    }
-    v.crew = []
-    v.army = []
-  }
+  if (v && action === 'land' && p) unload(s, v, p)
   if (
     action === 'summon' &&
     s.court.era >= (faction(s).sun ? 3 : 2) &&
@@ -323,7 +537,11 @@ export function direct(s: State, d: Directive) {
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
-    if (s.rallies[camp.id]) u.path = route(u.position, s.rallies[camp.id]!, s.sites)
+    const flag = s.rallies[camp.id]
+    if (flag) {
+      u.home = muster(s, flag, u)
+      u.path = route(u.position, u.home, s.sites)
+    }
     r.gold -= 15
     s.stock.grain -= 20
     w.army.push(u)
@@ -365,6 +583,12 @@ export function councilTick(s: State) {
     for (const id of v.crew) {
       const u = s.workers[id]!
       u.position = { x: v.x, z: v.z }
+    }
+    if (v.kind === fisher) fish(s, v)
+    else embark(s, v)
+    if (v.drop && !v.path.length) {
+      unload(s, v, v.drop)
+      v.drop = undefined
     }
   }
   for (const t of r.towns) {

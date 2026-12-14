@@ -4,9 +4,28 @@ export const campaignRules = {
   radius: 9,
   landing: 10,
   shipSpeed: 6,
+  // Transport, warship and fishing boat. Fishing boats carry no passengers.
   ships: [
     { timber: 40, ore: 5, capacity: 12, hp: 120 },
     { timber: 65, ore: 20, capacity: 6, hp: 210 },
+    { timber: 20, ore: 0, capacity: 0, hp: 60 },
+  ],
+  // Everything afloat lifts the fog this far around it.
+  shipSight: 16,
+  // A boat counts as moored or on its grounds within this distance.
+  dock: 1.5,
+  // A warship's own archers, before anyone embarks.
+  warshipArrows: 3,
+  // Default fishing grounds, as offsets from a harbour's mooring. Boats spread across them.
+  grounds: [
+    [0, 6],
+    [6, 4],
+    [-6, 4],
+    [10, 6],
+    [-10, 6],
+    [0, 8],
+    [14, 4],
+    [-14, 4],
   ],
   building: { road: 1, wall: 4, gate: 6, bridge: 8, temple: 25 },
   // Palisades must survive a raiding party for a while, not a single swing.

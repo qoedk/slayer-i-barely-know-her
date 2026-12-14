@@ -17,7 +17,8 @@ import {
 } from '../data/expansion'
 import { resources, type Stock } from '../data/settlement'
 import type { State } from './harbour'
-import { complete } from './settlement'
+import { complete, type Site } from './settlement'
+import { launch, fisher } from './realm'
 
 export type Gown = keyof typeof gowns
 export type Look = {
@@ -120,7 +121,7 @@ export function refusal(s: State, d: Decree) {
         if (level > c.era) return 'age'
       } else {
         if (!site.fleet) return 'missing'
-        if (d.action === 'launch' && (site.fleet.build || site.fleet.trips.length >= level)) return 'full'
+        if (d.action === 'launch' && (site.fleet.build || boats(s, site) >= level)) return 'full'
       }
       break
     }
@@ -200,6 +201,9 @@ export function decree(s: State, d: Decree) {
       break
   }
 }
+// Fishing boats working from a harbour, counting any from an older save.
+export const boats = (s: State, site: Site) =>
+  site.fleet!.trips.length + s.realm.ships.filter((v) => v.kind === fisher && v.port === site.id).length
 export function courtTick(s: State) {
   const c = s.court
   if (c.ceremony && !--c.ceremony) {
@@ -209,7 +213,8 @@ export function courtTick(s: State) {
   for (const v of s.sites) {
     const fleet = v.fleet
     if (!fleet) continue
-    if (fleet.build && !--fleet.build) fleet.trips.push(0)
+    // A finished boat puts to sea as a real fishing boat. Older saves keep their abstract trips.
+    if (fleet.build && !--fleet.build) launch(s, v, fisher)
     for (let i = 0; i < fleet.trips.length; i++) {
       const age = fleet.trips[i]! + 1
       if (age >= boat.trip * cfg.tick) {

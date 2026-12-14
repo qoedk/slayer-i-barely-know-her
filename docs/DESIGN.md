@@ -201,6 +201,12 @@ working titles.
 - Four levels: Easy (slow, forgiving), Normal (no cheats), Hard (better scouting and timing), Slayer (Hard plus a
   modest gather bonus).
 - The balance bots are the same AI at fixed levels, playing each other headless on every faction pair overnight.
+- Built so far (December 2026, Hilda only): a fixed opening build order, an army cap that grows each minute up to a
+  ceiling per temper, extra harvesters bought with grain, a small income bonus on harder tempers, waves that wait for
+  a minimum group, muster outside the gate so they arrive together, grow with each attack and retreat once broken,
+  and an outpost settlement on the most open clearing near Frostholm. All numbers live in `warlord` in
+  `src/data/battle.ts`. This follows common RTS AI practice: difficulty sets caps and timing rather than sharper
+  reflexes, and attacks wait until a group has piled up instead of trickling in one by one.
 
 ## 9. The big technical risks (prototyped first)
 
