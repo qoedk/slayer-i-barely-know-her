@@ -9,6 +9,7 @@ import { Batch, glow, shadow } from './craft'
 import { roundel } from './barracks'
 import { crowd } from './folk/batching'
 import { makeVillager } from './villagers'
+import { burst, fallFx } from './effects'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
@@ -238,7 +239,7 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   const batch = crowd(root, [rig.root])
   let ride: ReturnType<typeof mount> | undefined
   world.add(root)
-  function draw(u: Fighter, s: State, t: number, selected: boolean) {
+  function draw(u: Fighter, s: State, t: number, selected: boolean, dying = 0) {
     root.visible = true
     fire.visible = (u.burning ?? 0) > s.tick
     if (fire.visible)
@@ -263,15 +264,25 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     }
     rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
+    // A fallen fighter topples, settles and sinks away. No gore, just a slow fall.
+    if (dying) {
+      const f = Math.min(1, dying * 1.8)
+      rig.root.rotation.z = (PI / 2) * f * f * (u.id % 2 ? 1 : -1)
+      rig.root.position.y -= Math.max(0, dying - 0.7) * 1.4
+      if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
+      ring.visible = magic.visible = fire.visible = false
+    } else if (ride) ride.horse.rotation.z = 0
     rig.animate(
-      t * 1.24 + u.id * 0.9,
-      u.moving
-        ? 'walk'
-        : lunge
-          ? 'work'
-          : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
-            ? 'celebrate'
-            : 'idle',
+      dying ? 0 : t * 1.24 + u.id * 0.9,
+      dying
+        ? 'idle'
+        : u.moving
+          ? 'walk'
+          : lunge
+            ? 'work'
+            : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
+              ? 'celebrate'
+              : 'idle',
     )
     gear.position.y = (u.moving ? 0.022 : 0.008) * sin(t * 12 + u.id)
     cast(u, s.tick)
@@ -291,7 +302,36 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
     return Math.abs(screen.x) < 1 + radius / camera.right && Math.abs(screen.y) < 1 + radius / camera.top
   }
   const squads = new Map<string, ReturnType<typeof soldier>[]>()
+  // Remember everyone drawn last frame, so a fighter who vanishes can fall.
+  let seen = new Map<number, { u: Fighter; rival: boolean }>()
+  const dying: { u: Fighter; rival: boolean; start: number }[] = []
+  const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
+    const now = new Map<number, { u: Fighter; rival: boolean }>()
+    for (const rival of [false, true])
+      for (const u of [
+        ...(rival ? s.war.guards : s.war.army),
+        ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
+      ])
+        now.set(u.id, { u, rival })
+    const aboard = new Set(s.realm.ships.flatMap((v) => v.army.map((u) => u.id)))
+    for (const [id, was] of seen)
+      if (!now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
+        dying.push({
+          u: { ...was.u, position: { ...was.u.position }, moving: false },
+          rival: was.rival,
+          start: t,
+        })
+        fallFx(was.u.position.x, was.u.position.z)
+      }
+    seen = now
+    for (let i = dying.length - 1; i >= 0; i--) if (t - dying[i]!.start > 1.9) dying.splice(i, 1)
+    // A landed blow kicks up sparks on the target.
+    for (const { u } of now.values()) {
+      if (u.struck > (strikes.get(u.id) ?? -1) && s.tick - u.struck < 2 && visible(u.position, 2))
+        burst('sparks', u.position.x, 1.6, u.position.z, 4, 0.2)
+      strikes.set(u.id, u.struck)
+    }
     rivalTown.visible = visible(b.camera, 22)
     if (rivalTown.visible) {
       town(s, t)
@@ -312,6 +352,12 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
           if (u.kind !== kind || !visible(u.position, 7)) continue
           const actor = pool[n] ?? (pool[n] = soldier(world, kind, rival, u.id + 91))
           actor.draw(u, s, t, ids.includes(u.id))
+          n++
+        }
+        for (const d of dying) {
+          if (d.u.kind !== kind || d.rival !== rival) continue
+          const actor = pool[n] ?? (pool[n] = soldier(world, kind, rival, d.u.id + 91))
+          actor.draw(d.u, s, t, false, Math.max(0.001, t - d.start))
           n++
         }
         for (; n < pool.length; n++) pool[n]!.root.visible = false

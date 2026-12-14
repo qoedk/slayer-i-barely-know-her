@@ -1090,3 +1090,12 @@ test('the play log counts the hits that raze a building and the troops that fall
   expect(log.log.events.some((e) => e.type === 'fallen' && e.kind === 'guard')).toBe(true)
   expect(insights(log.log)).toMatchObject({ ourBuildingsRazed: 1, hitsToRazeOurs: 3, troopsLost: 1 })
 })
+test('troops standing on one spot in the field ease apart', () => {
+  const s = start()
+  const spot = { x: 41, z: -10 }
+  const a = fighter('guard', s.war.next++, spot),
+    b2 = fighter('guard', s.war.next++, spot)
+  s.war.army.push(a, b2)
+  advance(s, 1)
+  expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
+})

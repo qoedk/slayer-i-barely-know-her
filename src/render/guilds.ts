@@ -8,8 +8,9 @@ export function guild(kind: 'library' | 'forge' | 'sanctum') {
     trim = new Batch()
   const gold = 0xffce73,
     oak = 0x663829
-  const hall = kind === 'forge' ? workshop() : building(kind === 'library' ? 'hall' : 'tower', 73)
-  hall.scale.multiplyScalar(kind === 'library' ? 0.53 : kind === 'forge' ? 0.78 : 0.75)
+  if (kind === 'sanctum') return hexHall()
+  const hall = kind === 'forge' ? workshop() : building('hall', 73)
+  hall.scale.multiplyScalar(kind === 'library' ? 0.53 : 0.78)
   root.add(hall)
   if (kind === 'library') {
     for (const d of [-1, 1]) {
@@ -39,26 +40,97 @@ export function guild(kind: 'library' | 'forge' | 'sanctum') {
       trim.box([-0.86, 0.14 + 0.23 * j, 1.34], [1.2 - j * 0.13, 0.23, 0.7], 0x55474a)
     trim.ball([-0.86, 0.75, 1.34], [0.51, 0.13, 0.29], 0xff7735)
     root.add(glow(-0.86, 0.86, 1.34, 1.65, 0xff682f))
-  } else {
-    for (const d of [-1, 1]) {
-      trim.rod([1.21 * d, 0, 1.24], [1.21 * d, 1.88, 1.24], 0.19, 0x453951, 0.11, 7)
-      trim.rod([1.21 * d, 1.8, 1.24], [1.21 * d, 2, 1.24], 0.15, gold, 0.3, 7)
-      trim.rod([1.21 * d, 2, 1.24], [1.21 * d, 2.75, 1.24], 0.26, 0x80e8ea, 0.01, 6)
-      root.add(glow(1.21 * d, 2.29, 1.24, 1.4, 0x69daff))
-    }
-    for (let j = 0; j < 18; j++) {
-      const a = (j * Math.PI) / 9
-      trim.box([Math.cos(a) * 1.6, 0.12, Math.sin(a) * 1.6], [0.22, 0.13, 0.44], j % 3 ? 0x745485 : gold, [
-        0,
-        -a,
-        0,
-      ])
-    }
   }
   root.add(trim.mesh())
   return root
 }
 
+// Hex Appeal: every line of the mage hall has six sides, from the stepped
+// plinth to the spire, and a ring of runes turns slowly above the roof.
+function hexHall() {
+  const root = new T.Group()
+  const stone = new Batch(),
+    glass = new Batch()
+  const hex = (top: number, bottom: number, height: number) => new T.CylinderGeometry(top, bottom, height, 6)
+  const violet = 0x4b2f6e,
+    plum = 0x3d2766,
+    gold = 0xffce73,
+    slate = 0x3a3446,
+    teal = 0x7ff6ff
+  stone.add(hex(1.86, 1.98, 0.22), slate, [0, 0.11, 0])
+  stone.add(hex(1.62, 1.7, 0.2), 0x544b5e, [0, 0.32, 0])
+  stone.add(hex(1.22, 1.32, 1.85), violet, [0, 1.34, 0])
+  stone.add(hex(1.46, 1.46, 0.12), gold, [0, 2.3, 0])
+  stone.add(hex(0.06, 1.38, 2.5), plum, [0, 3.6, 0])
+  stone.add(hex(0.62, 0.7, 0.42), violet, [0, 4.1, 0])
+  stone.add(hex(0.04, 0.6, 0.9), plum, [0, 4.75, 0])
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3,
+      c = Math.cos(a),
+      n = Math.sin(a)
+    // Gilded ribs on every corner, and a tall glowing lancet on every face.
+    stone.rod([1.3 * c, 0.42, 1.3 * n], [1.24 * c, 2.26, 1.24 * n], 0.07, gold, 0.05, 6)
+    const f = a + Math.PI / 6
+    glass.box([1.17 * Math.cos(f), 1.38, 1.17 * Math.sin(f)], [0.3, 1.05, 0.05], teal, [
+      0,
+      -f + Math.PI / 2,
+      0,
+    ])
+    glass.add(
+      hex(0.17, 0.17, 0.04),
+      teal,
+      [1.18 * Math.cos(f), 2.02, 1.18 * Math.sin(f)],
+      [1, 1, 1],
+      [Math.PI / 2, 0, -f + Math.PI / 2],
+    )
+    // Six obelisks stand at the corners of the plot, each capped with a crystal.
+    stone.add(hex(0.1, 0.17, 1.1), plum, [1.95 * c, 0.55, 1.95 * n])
+    glass.add(new T.OctahedronGeometry(0.16), teal, [1.95 * c, 1.25, 1.95 * n], [1, 1.6, 1])
+  }
+  glass.add(new T.OctahedronGeometry(0.3), teal, [0, 5.42, 0], [1, 1.7, 1])
+  const lit = new T.MeshStandardMaterial({
+    vertexColors: true,
+    emissive: 0x2fb7c4,
+    emissiveIntensity: 1.1,
+    roughness: 0.35,
+  })
+  root.add(stone.mesh(), glass.mesh(lit), glow(0, 5.42, 0, 1.9, 0x8ffcff), glow(0, 1.4, 0, 3.6, 0x9a6bff))
+  const sigil = new T.Group()
+  sigil.name = 'sigil'
+  const ring = new T.Mesh(
+    new T.TorusGeometry(2.05, 0.035, 4, 6),
+    new T.MeshBasicMaterial({ color: teal, transparent: true, opacity: 0.85 }),
+  )
+  ring.rotation.x = Math.PI / 2
+  const runes = new Batch()
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3
+    runes.add(
+      hex(0.16, 0.16, 0.05),
+      i % 2 ? gold : 0xd5a6ff,
+      [2.05 * Math.cos(a), 0, 2.05 * Math.sin(a)],
+      [1, 1, 1],
+      [Math.PI / 2, 0, a],
+    )
+  }
+  sigil.add(ring, runes.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false))
+  sigil.position.y = 2.95
+  const floor = new T.Mesh(
+    new T.RingGeometry(1.7, 1.82, 6),
+    new T.MeshBasicMaterial({
+      color: 0xb98cff,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  )
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = 0.43
+  root.add(sigil, floor)
+  root.scale.setScalar(0.86)
+  return root
+}
 // Local ballistic debris keeps the collapse independent of camera angle.
 export function collapse(root: T.Group, id: number) {
   const rand = dice(977 + id),

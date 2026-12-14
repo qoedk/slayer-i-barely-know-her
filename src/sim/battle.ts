@@ -21,7 +21,7 @@ import { resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
-import { sq, openLine, journey } from './terrain'
+import { sq, openLine, journey, passable, cell } from './terrain'
 import { rivalTown, grow } from './rival'
 
 type Rank = Unit | 'queen'
@@ -724,19 +724,29 @@ export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighte
   return Math.round(amount)
 }
 
-function spread(group: Fighter[]) {
+// Bodies do not overlap. Each pair closer than a shoulder's width eases
+// apart, but never onto water, into a building or out of the courtyard.
+function standable(s: World, from: Point, p: Point) {
+  if (inCourt(from)) return inCourt(p)
+  if (homeTerritory(p)) return homeTerritory(from) && landing(p, s.sites).miss < 0.3
+  return passable(cell(p))
+}
+function spread(s: World, group: Fighter[]) {
   for (const [i, a] of group.entries()) {
-    if (!inCourt(a.position) || a.kind === 'queen' || a.hp <= 0) continue
+    if (a.kind === 'queen' || a.hp <= 0) continue
     for (const v of group) {
       if (a === v || v.hp <= 0) continue
-      const dist = sq(a.position, v.position)
+      const x = a.position.x - v.position.x,
+        z = a.position.z - v.position.z
+      if (Math.abs(x) >= b.gap || Math.abs(z) >= b.gap) continue
+      const dist = x * x + z * z
       if (dist >= b.gap * b.gap) continue
       const d = Math.sqrt(dist)
-      const dx = d ? (a.position.x - v.position.x) / d : i % 2 ? 1 : -1
-      const dz = d ? (a.position.z - v.position.z) / d : 0.25
+      const dx = d ? x / d : i % 2 ? 1 : -1
+      const dz = d ? z / d : 0.25
       const n = (b.gap - d) * 0.46
       const p = { x: a.position.x + n * dx, z: a.position.z + n * dz }
-      if (inCourt(p)) a.position = p
+      if (standable(s, a.position, p)) a.position = p
     }
   }
 }
@@ -817,11 +827,13 @@ function combat(s: World) {
   ) {
     for (const u of allies)
       if (u.hp > 0 && s.tick % cfg.tick === 0) u.hp = Math.min(ranks[u.kind].hp, u.hp + b.recovery)
+    spread(s, allies)
     return
   }
   casualties(s, damage)
   const group = [...allies, ...rivals, ...friends, ...hostileArmy]
-  if (allies.some((u) => inCourt(u.position))) spread(group)
+  spread(s, group)
+
   // Resolve a whole tick together, so iteration order cannot prevent a reply.
   for (const u of group) {
     let loss = damage.get(u.id)

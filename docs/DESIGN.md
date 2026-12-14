@@ -14,7 +14,9 @@ previews all four ages. The pause menu offers three named browser saves and a tw
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
 Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
 Coastal harbours run automated fishing and timber routes.
-Buildings can be upgraded twice or dismantled for salvage. Orders accept Shift-click to queue jobs.
+Buildings can be upgraded twice, with **U** or a button, or dismantled for salvage. Orders accept Shift-click to queue jobs.
+Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
+The Great Hall trains one horseback scout at a time. Every match keeps a local play log for balance review.
 
 Hilda Grudge has a separate economy at Frostholm. Her workers build in a fixed order. She replaces
 lost guards as long as she has supplies and holds the hall. Hilda defends her courtyard by default.
