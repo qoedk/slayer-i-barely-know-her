@@ -1,3 +1,5 @@
+import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
+import { dynasty as dyna, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
 import { campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -14,6 +16,7 @@ export type Structure = keyof typeof c.building
 type Work = Point & { kind: Structure; hp: number }
 type Ship = Point & { id: number; kind: number; hp: number; path: Point[]; army: Fighter[]; crew: number[] }
 export type Setup = {
+  faction?: Faction
   seed: number
   mode: number
   temper: number
@@ -63,6 +66,7 @@ export function realm(setup: Setup) {
   })
   return {
     matched: true,
+    path: dynastyState(),
     setup: { ...setup },
     towns,
     gold: 15,
@@ -88,6 +92,12 @@ export type Directive = {
   type: 'realm'
   action:
     | 'build'
+    | 'skill'
+    | 'branch'
+    | 'invoke'
+    | 'shrine'
+    | 'fortify'
+    | 'engines'
     | 'sail'
     | 'load'
     | 'land'
@@ -143,6 +153,7 @@ export function direct(s: State, d: Directive) {
     w = s.war,
     { action, index: i, p, kind } = d,
     v = r.ships.find((a) => a.id === i)
+  pathOrder(s, action, i)
   if (action === 'speed' && c.speed[i]) r.setup.speed = i
   if (action === 'formation') r.formation = i
   if (action === 'stance') r.stance = i
@@ -190,7 +201,7 @@ export function direct(s: State, d: Directive) {
         r.stone < cost ||
         a.x < 12 ||
         (a.z > 2 && kind !== 'bridge') ||
-        r.works.some((x) => sq(x, a) < 1) ||
+        r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall')) ||
         [...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5)
       )
         continue
@@ -198,7 +209,8 @@ export function direct(s: State, d: Directive) {
         kind === 'bridge' ? atlas[cell(a)] !== 'sea' : !['grass', 'road', 'village'].includes(atlas[cell(a)]!)
       )
         continue
-      r.works.push({ ...a, kind, hp: 100 })
+      if (kind === 'gate') r.works = r.works.filter((v) => sq(v, a) >= 1)
+      r.works.push({ ...a, kind, hp: dyna.fortHP + r.path.fort * dyna.upgradeHP })
       r.stone -= cost
     }
   }
@@ -270,7 +282,7 @@ export function direct(s: State, d: Directive) {
   }
   if (
     action === 'summon' &&
-    s.court.era >= 2 &&
+    s.court.era >= (faction(s).sun ? 3 : 2) &&
     r.gold >= 20 &&
     r.favour >= 30 &&
     s.stock.grain >= 25 &&
@@ -280,7 +292,7 @@ export function direct(s: State, d: Directive) {
     r.gold -= 20
     r.favour -= 30
     s.stock.grain -= 25
-    const u = fighter('berserker', w.next++, s.position)
+    const u = fighter(faction(s).champion, w.next++, s.position)
     u.myth = true
     w.army.push(u)
   }
@@ -298,7 +310,7 @@ export function direct(s: State, d: Directive) {
     population(s) + (i === 1 ? 2 : 1) <= beds(s) &&
     s.sites.some((a) => a.kind === 'barracks' && complete(a))
   ) {
-    const u = fighter(i === 1 ? 'berserker' : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop)
+    const u = fighter(i === 1 ? faction(s).mount : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop)
     u.role = i + 1
     const camp =
       s.sites.find((a) => a.kind === 'barracks' && complete(a) && (!d.crew?.length || a.id === d.crew[0])) ??
@@ -320,6 +332,7 @@ export function councilTick(s: State) {
       r.delivered[k] = 0
     }
   if (s.tick % cfg.tick === 0) {
+    schoolTick(s)
     const claims = s.forts.filter((f) => f.banner).length
     r.favour += Math.max(0, claims - r.claims) * 10 + Math.max(0, w.defeated - r.kills) * 2
     r.claims = claims
@@ -473,8 +486,9 @@ export function frontier(s: State, damage: Map<number, number>) {
     u.cool = rank.cooldown
     u.attack = s.tick
     u.aim = { ...target.position }
-    hurt(target.id, amount)
-    if (u.kind === 'mage') {
+    hurt(target.id, (u.hex ?? 0) > s.tick && u.raid ? Math.round(amount * dyna.hex) : amount)
+    spellHit(s, u, target)
+    if (u.kind === 'wizard') {
       const chain = r.towns
         .find((t) => !t.ally)
         ?.army.find((v) => v !== target && v.hp && sq(v.position, target.position) <= campaign.arcRadius ** 2)
@@ -511,6 +525,7 @@ export function frontier(s: State, damage: Map<number, number>) {
     const enemies = other ? [...nearby, ...other.army] : nearby
     for (const u of t.army) {
       if (u.cool) u.cool--
+      if ((u.slow ?? 0) > s.tick && s.tick % 2) continue
       u.moving = false
       u.target = undefined
       if (!t.ally && s.court.active.frost > s.tick) continue

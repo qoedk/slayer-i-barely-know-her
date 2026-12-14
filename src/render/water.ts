@@ -1,11 +1,12 @@
 import * as T from 'three'
 import { settings } from '../data/harbour'
+import type { GraphicsProfile } from '../data/graphics'
 import { vec } from './craft'
 
 // Render the mirrored harbour at reduced resolution. World-space waves keep
 // moving smoothly between reflection updates, even when the camera is still.
 export function fjord() {
-  const reflection = new T.WebGLRenderTarget(800, 500)
+  const reflection = new T.WebGLRenderTarget(1, 1)
   const time = { value: 0 }
   const piers = settings.deck.map(
     ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
@@ -87,7 +88,15 @@ export function fjord() {
   const water = new T.Mesh(geo, material)
   water.receiveShadow = true
   const clipping = [new T.Plane(vec(0, -1, 0), 0.005)]
-  let last = -1
+  let last = -1,
+    idleInterval = 0.16,
+    movingInterval = 0
+  function configure(profile: GraphicsProfile) {
+    reflection.setSize(...profile.reflection)
+    last = -1
+    idleInterval = profile.reflectionIdle
+    movingInterval = profile.reflectionMoving
+  }
   function update(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
@@ -97,7 +106,7 @@ export function fjord() {
     dirty: boolean,
   ) {
     time.value = t
-    if (!dirty && t - last < 0.16) return
+    if (t - last < (dirty ? movingInterval : idleInterval)) return
     last = t
     const oldClip = renderer.clippingPlanes
     const oldShadow = renderer.shadowMap.autoUpdate
@@ -114,5 +123,5 @@ export function fjord() {
     water.visible = true
     root.scale.y = 1
   }
-  return { water, update }
+  return { water, configure, update }
 }

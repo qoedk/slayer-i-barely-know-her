@@ -1,3 +1,4 @@
+import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
@@ -50,6 +51,7 @@ export function realms(root: T.Group) {
   root.add(crown)
   const batches: (() => void)[] = []
   const workers: ReturnType<typeof makeVillager>[] = []
+  const connected = new Set<string>()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
     if (!model) {
@@ -80,10 +82,18 @@ export function realms(root: T.Group) {
       ship.scale.setScalar(v.kind ? 0.54 : 1.28)
       if (v.path[0]) ship.rotation.y = Math.atan2(v.path[0].z - v.z, v.x - v.path[0].x)
     }
-    const connected = new Set(s.realm.works.map((q) => q.x + ',' + q.z))
+    for (const i of s.realm.path.shrines)
+      if (s.forts[i]?.banner) {
+        const p = posts[i]!
+        const halo = show('altar' + i, () => glow(0, 0, 0, 4, 0x68ffef), p.x, p.z, 5.6)
+        halo.scale.setScalar(3 + 0.55 * Math.sin(time * 3))
+      }
+    connected.clear()
+    for (const q of s.realm.works) connected.add(q.x + ',' + q.z)
     for (const v of s.realm.works) {
       if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind))
       const m = show(v.kind + v.x + ',' + v.z, () => pieces.get(v.kind)!.clone(), v.x, v.z)
+      if (v.kind === 'wall' || v.kind === 'gate') m.scale.y = 1 + 0.22 * s.realm.path.fort
       m.rotation.y =
         connected.has(v.x + ',' + (v.z + 2)) || connected.has(v.x + ',' + (v.z - 2)) ? Math.PI / 2 : 0
     }
@@ -113,7 +123,7 @@ export function realms(root: T.Group) {
     }
     for (const update of batches) update()
     for (const u of s.war.army)
-      if (u.myth) {
+      if (u.myth && u.kind !== 'colossus') {
         const wings = show(
           'wings' + u.id,
           () => {

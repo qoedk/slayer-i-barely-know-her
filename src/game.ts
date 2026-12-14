@@ -5,7 +5,7 @@ import { campaignRules } from './data/saga'
 import { speak } from './sound'
 import { paused, result, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
-import { cameraInput } from './cameraInput'
+import { cameraInput, edgeScroll } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
 import { cartographer, chartPoint } from './render/chart'
 import { region, caches, homeTerritory, posts } from './data/realm'
@@ -24,6 +24,7 @@ import { vec } from './render/craft'
 import { day } from './data/life'
 import { town, takings, type Neighbour } from './i18n/town'
 import { en } from './i18n/en'
+import { graphicsMode } from './graphics'
 
 const { sin, cos, exp, abs, atan2 } = Math
 const cam = cfg.camera
@@ -45,9 +46,9 @@ const center = vec(...cam.start)
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
-  const view = stage(canvas)
+  const view = stage(canvas, !!state.realm.setup.faction)
   const drawRealms = realms(view.world)
-  const hero = royal()
+  const hero = royal(!!state.realm.setup.faction)
   view.world.add(hero.group, hero.marker)
   const orders: Order[] = []
 
@@ -72,7 +73,17 @@ export function play(canvas: HTMLCanvasElement) {
     follow = false,
     frameCount = 0
   let drag:
-    { x: number; y: number; tx: number; tz: number; rot: number; id: number; moved: boolean } | undefined
+    {
+      x: number
+      y: number
+      tx: number
+      tz: number
+      rot: number
+      id: number
+      moved: boolean
+      pan: boolean
+    }
+    | undefined
   const desk = commandDesk(state, view, orders, say, (p, wide, height) => {
     follow = false
     target.set(p.x, 1.18, p.z).applyAxisAngle(vec(0, 1, 0), cam.angle)
@@ -141,7 +152,8 @@ export function play(canvas: HTMLCanvasElement) {
   const keys = new Set<string>()
   const replies = new Map<Neighbour, number>()
   let pitch: number = cam.pitch,
-    cursor: { x: number; y: number } | undefined
+    cursor: { x: number; y: number } | undefined,
+    edgeSince: number | undefined
   function overview(wide = lowView.value) {
     lowView.value = !wide
     follow = false
@@ -245,8 +257,17 @@ export function play(canvas: HTMLCanvasElement) {
     const item = desk.hit(event.clientX, event.clientY)
     return { over, who, item, hit, ...landing(hit, state.sites) }
   }
+  const cameraBlocked = () =>
+    paused.value || !!result.value || guide.value || regional.value || desk.council.value
+  let spaceHeld = false,
+    spaceUsed = false
   canvas.onpointerdown = (e) => {
+    if (cameraBlocked()) return
+    if (e.button !== 0 && e.button !== 1 && e.button !== 2) return
+    e.preventDefault()
     cursor = undefined
+    edgeSince = undefined
+    if (spaceHeld) spaceUsed = true
     canvas.setPointerCapture(e.pointerId)
     drag = {
       x: e.clientX,
@@ -256,11 +277,17 @@ export function play(canvas: HTMLCanvasElement) {
       rot: turn,
       id: e.pointerId,
       moved: false,
+      pan: e.button !== 0 || e.ctrlKey || spaceHeld,
     }
   }
-  canvas.onpointercancel = () => {
+  function cancelDrag() {
     drag = undefined
     desk.box.value = undefined
+    canvas.style.cursor = 'default'
+  }
+  canvas.onpointercancel = cancelDrag
+  canvas.onlostpointercapture = () => {
+    if (drag) cancelDrag()
   }
   canvas.onpointermove = (e) => {
     if (aimOrder.value) {
@@ -269,14 +296,6 @@ export function play(canvas: HTMLCanvasElement) {
     }
     if (!drag) {
       cursor = { x: e.clientX, y: e.clientY }
-      const { over, who, miss, item } = location(e)
-      canvas.style.cursor = inspect.value
-        ? 'grab'
-        : desk.plan.value
-          ? 'crosshair'
-          : over || item || who || (desk.hasUnits.value && miss < cfg.pickupRadius)
-            ? 'pointer'
-            : 'grab'
       return
     }
     const dx = e.clientX - drag.x,
@@ -288,7 +307,7 @@ export function play(canvas: HTMLCanvasElement) {
       turn = drag.rot + dx * 0.012
       return
     }
-    if (e.buttons === 1 && !desk.plan.value) {
+    if (!drag.pan && e.buttons === 1 && !desk.plan.value) {
       desk.drawBox(drag, { x: e.clientX, y: e.clientY })
       canvas.style.cursor = 'crosshair'
       return
@@ -299,8 +318,10 @@ export function play(canvas: HTMLCanvasElement) {
   }
   canvas.onpointerleave = () => {
     cursor = undefined
+    edgeSince = undefined
   }
   canvas.oncontextmenu = (e) => e.preventDefault()
+  canvas.onauxclick = (e) => e.preventDefault()
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
     if (aimOrder.value) {
@@ -309,13 +330,14 @@ export function play(canvas: HTMLCanvasElement) {
       drag = undefined
       return
     }
-    const { moved } = drag
+    const { moved, pan } = drag
     drag = undefined
     canvas.style.cursor = 'grab'
     if (moved) {
-      desk.releaseBox(e.shiftKey)
+      if (!pan) desk.releaseBox(e.shiftKey)
       return
     }
+    if (e.button === 1 || (pan && e.button === 0 && !e.ctrlKey)) return
     if (inspect.value) {
       outfit(currentAge)
       return
@@ -389,7 +411,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (item?.type === 'worker' || item?.type === 'soldier') desk.selectVisibleType(item)
   }
   cameraInput(canvas, {
-    blocked: () => guide.value || regional.value || !!drag,
+    blocked: () => cameraBlocked() || !!drag,
     inspecting: () => inspect.value,
     rotate: (delta) => {
       turn += delta
@@ -421,9 +443,18 @@ export function play(canvas: HTMLCanvasElement) {
   window.onblur = () => {
     keys.clear()
     cursor = undefined
+    edgeSince = undefined
+    spaceHeld = false
+    cancelDrag()
   }
   const groups = new Map<string, { army: number[]; crew: number[] }>()
-  window.onkeyup = (e) => keys.delete(e.key.toLowerCase())
+  window.onkeyup = (e) => {
+    keys.delete(e.key.toLowerCase())
+    if (e.key === ' ' && spaceHeld) {
+      spaceHeld = false
+      if (!spaceUsed && !cameraBlocked()) portrait()
+    }
+  }
   window.onkeydown = (e) => {
     if (
       !paused.value &&
@@ -510,7 +541,10 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === ' ') {
       if (e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return
       e.preventDefault()
-      if (!e.repeat) portrait()
+      if (!e.repeat) {
+        spaceHeld = true
+        spaceUsed = !!drag
+      }
     }
     if (k === '+' || k === '=') lens(-2)
     if (k === '-') lens(2)
@@ -518,13 +552,27 @@ export function play(canvas: HTMLCanvasElement) {
   }
   let seen = 0,
     lastLook = '',
-    lastEra = state.court.era
+    lastEra = state.court.era,
+    lastMarkers = -1,
+    lastHover = -1,
+    lastMap = -2,
+    lastMapExpanded = regional.value
+  let chart: HTMLCanvasElement | null = null
+  let lastCursor: typeof cursor
+  function edgeAxis(position: number, length: number) {
+    if (position < cam.input.edgeSize) return position / cam.input.edgeSize - 1
+    if (position > length - cam.input.edgeSize)
+      return 1 - (length - position) / cam.input.edgeSize
+    return 0
+  }
   function frame(now: number) {
     const dt = Math.min(0.12, (now - last) * 0.001)
     last = now
     if (paused.value || result.value) {
       keys.clear()
-      drag = undefined
+      if (drag) cancelDrag()
+      cursor = undefined
+      edgeSince = undefined
       requestAnimationFrame(frame)
       return
     }
@@ -611,18 +659,36 @@ export function play(canvas: HTMLCanvasElement) {
       desk.queenSelected.value,
       state.path.at(-1),
     )
-    if (!display && !guide.value && keys.size) {
+    let edgeX = 0,
+      edgeZ = 0
+    const canPan = !display && !cameraBlocked() && !drag
+    if (canPan && edgeScroll.value && table.value < 0 && !aimOrder.value && !desk.plan.value && cursor) {
+      edgeX = edgeAxis(cursor.x, innerWidth)
+      edgeZ = edgeAxis(cursor.y, innerHeight)
+    }
+    if (edgeX || edgeZ) edgeSince ??= clock
+    else edgeSince = undefined
+    const edgeReady = edgeSince !== undefined && clock - edgeSince >= cam.input.edgeDelay
+    if (canPan && (keys.size || edgeReady)) {
       desk.tracking.value = false
       const pan = dt * zoomHeight * cam.panSpeed
       const down = (key: string, arrow: string) => Number(keys.has(key) || keys.has(arrow))
+      let moveX = down('d', 'arrowright') - down('a', 'arrowleft'),
+        moveZ = down('s', 'arrowdown') - down('w', 'arrowup')
+      if (edgeReady) {
+        moveX += edgeX
+        moveZ += edgeZ
+        manualCamera()
+      }
+      const length = Math.max(1, Math.hypot(moveX, moveZ))
       follow = false
       target.x = clamp(
-        target.x + pan * (down('d', 'arrowright') - down('a', 'arrowleft')),
+        target.x + (pan * moveX) / length,
         cam.panWest,
         cam.panEast,
       )
       target.z = clamp(
-        target.z + pan * (down('s', 'arrowdown') - down('w', 'arrowup')),
+        target.z + (pan * moveZ) / length,
         cam.panNorth,
         cam.panSouth,
       )
@@ -645,12 +711,12 @@ export function play(canvas: HTMLCanvasElement) {
     const goal = display ? vec(0, big ? 1.31 : 1.13, 0) : target
     const height = display ? (big ? cam.legend : cam.inspection) : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch
-    if (
+    const cameraMoved =
       updateCamera ||
       abs(desiredPitch - pitch) > 0.00001 ||
       focus.distanceToSquared(goal) > 0.000001 ||
       abs(height - zoomHeight) > 0.0001
-    ) {
+    if (cameraMoved) {
       focus.lerp(goal, updateCamera ? 1 : factor)
       zoomHeight += (height - zoomHeight) * (updateCamera ? 1 : factor)
       pitch += (desiredPitch - pitch) * (updateCamera ? 1 : factor)
@@ -660,34 +726,52 @@ export function play(canvas: HTMLCanvasElement) {
     hero.group.visible = display || !!state.war.yrsa.hp
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
-    drawRealms(state, clock)
+    if (!display) drawRealms(state, clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
-      if (!regional.value) desk.markers()
-      const chart = document.querySelector<HTMLCanvasElement>('#chart')
-      if (chart)
-        paintMap(
-          chart,
-          state,
-          [ground(0, 0), ground(innerWidth, 0), ground(innerWidth, innerHeight), ground(0, innerHeight)],
-          regional.value,
-          desk.ids.value,
-        )
+      if (!regional.value && (cameraMoved || state.tick !== lastMarkers)) {
+        lastMarkers = state.tick
+        desk.markers()
+      }
+      if (state.tick - lastMap >= 2 || regional.value !== lastMapExpanded) {
+        if (!chart?.isConnected) chart = document.querySelector<HTMLCanvasElement>('#chart')
+        if (chart)
+          paintMap(
+            chart,
+            state,
+            [ground(0, 0), ground(innerWidth, 0), ground(innerWidth, innerHeight), ground(0, innerHeight)],
+            regional.value,
+            desk.ids.value,
+          )
+        lastMap = state.tick
+        lastMapExpanded = regional.value
+      }
     }
-    let name: string | undefined
-    if (cursor && !display && !guide.value && !hidden.value && !desk.plan.value && !regional.value) {
-      const what = desk.hit(cursor.x, cursor.y)
-      const who = view.life.pick(cursor.x, cursor.y, view.camera)
-      if (overQueen(cursor.x, cursor.y))
-        name = (desk.queenSelected.value ? '' : ui.select + ' ') + royalName(profile.name)
-      else if (what?.type === 'worker') name = desk.label(what)
-      else if (who) name = town[who][0]
-      else if (what) name = desk.label(what)
+    if (state.tick !== lastHover || cursor !== lastCursor || cameraMoved) {
+      lastHover = state.tick
+      lastCursor = cursor
+      let name: string | undefined
+      if (cursor && (display || desk.plan.value || aimOrder.value)) {
+        canvas.style.cursor = display ? 'grab' : 'crosshair'
+      } else if (cursor && canPan && !hidden.value) {
+        const what = desk.hit(cursor.x, cursor.y)
+        const who = view.life.pick(cursor.x, cursor.y, view.camera)
+        const queen = overQueen(cursor.x, cursor.y)
+        const interactive =
+          queen || what || who ||
+          (desk.hasUnits.value && landing(ground(cursor.x, cursor.y), state.sites).miss < cfg.pickupRadius)
+        canvas.style.cursor = interactive ? 'pointer' : 'default'
+        if (queen)
+          name = (desk.queenSelected.value ? '' : ui.select + ' ') + royalName(profile.name)
+        else if (what?.type === 'worker') name = desk.label(what)
+        else if (who) name = town[who][0]
+        else if (what) name = desk.label(what)
+      }
+      if (name && cursor) {
+        if (tooltip.value?.name !== name || tooltip.value.x !== cursor.x || tooltip.value.y !== cursor.y)
+          tooltip.value = { name, ...cursor }
+      } else tooltip.value = null
     }
-    if (name && cursor) {
-      if (tooltip.value?.name !== name || tooltip.value.x !== cursor.x || tooltip.value.y !== cursor.y)
-        tooltip.value = { name, ...cursor }
-    } else tooltip.value = null
     frameCount++
     if (!ready.value) {
       ready.value = true
@@ -745,6 +829,7 @@ export function play(canvas: HTMLCanvasElement) {
       inspect: inspect.value,
       turn,
       zoom: zoomHeight,
+      graphics: graphicsMode.value,
       ...view.renderer.info.render,
     }),
   }

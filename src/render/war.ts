@@ -1,6 +1,6 @@
 import { runecart } from './industry'
 import * as T from 'three'
-import { battle as b, troops, type Troop } from '../data/battle'
+import { battle as b, type Troop } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import type { Fighter } from '../sim/battle'
@@ -15,7 +15,7 @@ const gold = 0xffc15e
 function uniform(kind: Troop, rival: boolean) {
   const cloth = rival
     ? b.colours.rival
-    : kind === 'archer'
+    : kind === 'archer' || kind === 'chariot'
       ? 0x26724d
       : kind === 'berserker'
         ? 0x9b4431
@@ -35,7 +35,7 @@ function uniform(kind: Troop, rival: boolean) {
     g.ball([s * 0.199, 0.822, 0], [0.12, 0.066, 0.15], cloth)
     g.ball([s * 0.146, 0.776, 0.134], [0.043, 0.043, 0.039], gold)
   }
-  if (kind === 'archer') {
+  if (kind === 'archer' || kind === 'chariot') {
     g.ball([0, 1.121, -0.061], [0.25, 0.236, 0.26], cloth)
     g.rod([0, 1.12, -0.09], [0, 1.24, -0.51], 0.213, cloth, 0.035)
     g.rope(
@@ -74,7 +74,7 @@ function uniform(kind: Troop, rival: boolean) {
         0xffdfae,
       )
     roundel(g, 0.24, 0.63, 0.3, 0.28, cloth)
-  } else if (kind === 'guard') {
+  } else if (kind === 'guard' || kind === 'warden' || kind === 'colossus') {
     g.ball([0, 1.109, -0.022], [0.224, 0.17, 0.248], 0x526378)
     g.rod([0, 1.074, -0.021], [0, 1.124, -0.021], 0.237, gold, 0.235, 16)
     for (let i = 0; i < 8; i++) {
@@ -201,9 +201,48 @@ function soldier(world: T.Group, kind: Troop, rival: boolean, seed: number) {
   )
   ring.rotation.x = -PI / 2
   ring.position.y = 0.033
-  if (kind === 'mage') {
+  if (kind === 'ram') {
+    rig.root.clear()
+    const frame = new Batch()
+    for (const d of [-1, 1]) {
+      frame.box([d * 0.49, 0.55, 0], [0.12, 0.8, 1.77], 0x834724)
+      for (const z of [-0.61, 0.61])
+        frame.rod([d * 0.45, 0.29, z], [d * 0.63, 0.29, z], 0.31, 0x57432f, 0.31, 12)
+      frame.box([d * 0.35, 1.11, 0], [0.94, 0.11, 2.11], 0x913f2b, [0, 0, -d * 0.61])
+    }
+    frame.rod([0, 0.74, -1], [0, 0.74, 1.5], 0.17, 0xca8b4e)
+    frame.ball([0, 0.74, 1.5], [0.23, 0.22, 0.24], 0x656373)
+    rig.root.add(frame.mesh())
+  }
+  if (kind === 'chariot') {
+    const cart = new Batch()
+    for (const d of [-1, 1]) {
+      cart.rod([d * 0.44, -0.22, -0.33], [d * 0.55, -0.22, -0.33], 0.39, 0xd19c49, 0.39, 12)
+      cart.box([d * 0.35, 0.05, -0.35], [0.12, 0.48, 0.86], 0x177987)
+    }
+    cart.box([0, 0.04, -0.7], [0.8, 0.53, 0.12], 0xf1ba4c)
+    rig.root.add(cart.mesh())
+  }
+  if (kind === 'colossus') rig.root.scale.setScalar(2.1)
+  if (kind === 'warden') rig.root.add(glow(0, 1.21, 0, 0.85, 0xb7dcff))
+  if (['mage', 'solar', 'witch', 'wizard', 'warlock'].includes(kind)) {
     const robe = new Batch()
-    robe.rod([0, 0.09, 0], [0, 0.91, 0], 0.39, 0x443175, 0.2, 12)
+    robe.rod(
+      [0, 0.09, 0],
+      [0, 0.91, 0],
+      0.39,
+      kind === 'solar'
+        ? 0xffc442
+        : kind === 'witch'
+          ? 0x218761
+          : kind === 'warlock'
+            ? 0x911942
+            : kind === 'wizard'
+              ? 0x3171ab
+              : 0x443175,
+      0.2,
+      12,
+    )
     robe.rod([0, 1.15, 0], [0, 1.75, -0.14], 0.29, 0x674da0, 0.018, 10)
     robe.rod([0, 1.13, 0], [0, 1.18, 0], 0.33, 0xecc173, 0.3, 12)
     rig.root.add(robe.mesh(), glow(0, 1.8, -0.14, 0.6, 0xb7ffff))
@@ -282,6 +321,8 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
     return Math.abs(screen.x) < 1 + radius / camera.right && Math.abs(screen.y) < 1 + radius / camera.top
   }
   const squads = new Map<string, ReturnType<typeof soldier>[]>()
+  const counts = new Map<string, number>()
+  const selected = new Set<number>()
   return (s: State, t: number, ids: number[]) => {
     rivalTown.visible = visible(b.camera, 22)
     if (rivalTown.visible) {
@@ -289,24 +330,26 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
       hildaCast(s.war.hilda, s.tick)
     }
     yrsaCast(s.war.yrsa, s.tick)
-    for (const rival of [false, true]) {
-      const group = [
-        ...(rival ? s.war.guards : s.war.army),
-        ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
-      ]
-      for (const kind of troops) {
-        const key = kind + Number(rival)
-        const pool = squads.get(key) ?? []
-        squads.set(key, pool)
-        let n = 0
-        for (const u of group) {
-          if (u.kind !== kind || !visible(u.position, 7)) continue
-          const actor = pool[n] ?? (pool[n] = soldier(world, kind, rival, u.id + 91))
-          actor.draw(u, s, t, ids.includes(u.id))
-          n++
-        }
-        for (; n < pool.length; n++) pool[n]!.root.visible = false
-      }
+    counts.clear()
+    selected.clear()
+    for (const id of ids) selected.add(id)
+    function draw(u: Fighter, rival: boolean) {
+      if (u.kind === 'queen') return
+      if (!visible(u.position, 7)) return
+      const key = u.kind + Number(rival)
+      const pool = squads.get(key) ?? []
+      squads.set(key, pool)
+      const n = counts.get(key) ?? 0
+      const actor = pool[n] ?? (pool[n] = soldier(world, u.kind, rival, u.id + 91))
+      actor.draw(u, s, t, selected.has(u.id))
+      counts.set(key, n + 1)
     }
+    for (const rival of [false, true]) {
+      for (const u of rival ? s.war.guards : s.war.army) draw(u, rival)
+      for (const town of s.realm.towns)
+        if (town.ally !== rival && town.hp) for (const u of town.army) draw(u, rival)
+    }
+    for (const [key, pool] of squads)
+      for (let n = counts.get(key) ?? 0; n < pool.length; n++) pool[n]!.root.visible = false
   }
 }

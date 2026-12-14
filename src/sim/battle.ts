@@ -1,3 +1,5 @@
+import { has, magic, faction, mana, spellHit } from './dynasty'
+import { dynasty as dyn } from '../data/dynasty'
 import { frontier } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign } from '../data/expansion'
@@ -18,6 +20,8 @@ type Rank = Troop | 'queen'
 type Manoeuvre = { action: 'move' | 'return' | 'attack'; target: Point; focus?: number }
 export type Fighter = {
   patrol?: Point[]
+  slow?: number
+  hex?: number
   armourRemainder?: number
   burning?: number
   role?: number
@@ -70,6 +74,7 @@ export function fighter(kind: Rank, id: number, p: Point): Fighter {
 }
 export function skirmish() {
   return {
+    recruit: undefined as Troop | undefined,
     aggressive: false,
     difficulty: 0,
     missionTime: 0,
@@ -112,6 +117,8 @@ export function trainError(s: World, site: number, kind: Troop) {
   const siteData = s.sites.find((v) => v.id === site)
   if (!camp || !siteData || !recruits[siteData.kind]?.includes(kind)) return 'incomplete'
   if ((requires[kind] ?? 0) > s.court.era) return 'age'
+  if ((kind === 'solar' && !faction(s).sun) || (kind === 'wizard' && faction(s).sun)) return 'incomplete'
+  if (s.realm.path.aether < mana(kind)) return 'aether'
   if (camp.queue.length >= b.queue) return 'busy'
   if (reserved(s.war) >= capacity(s) || population(s) + weight(kind) > beds(s)) return 'limit'
   return resources.find((k) => s.stock[k] < ranks[kind].cost[k])
@@ -161,11 +168,15 @@ function command(s: World, cmd: MilitaryOrder) {
     if (!c) return
     if (cmd.type === 'enlist') {
       if (trainError(s, cmd.site, cmd.kind)) return
+      s.realm.path.aether -= mana(cmd.kind)
       pay(s.stock, cmd.kind)
       c.queue.push(cmd.kind)
     } else {
       const k = c.queue.pop()
-      if (k) pay(s.stock, k, 1)
+      if (k) {
+        pay(s.stock, k, 1)
+        s.realm.path.aether = Math.min(dyn.limit, s.realm.path.aether + mana(k))
+      }
       if (!c.queue.length) c.time = 0
     }
     return
@@ -218,6 +229,13 @@ function nextManoeuvre(s: World, a: Fighter) {
     a.action = 'hold'
   }
 }
+function witnesses(s: State) {
+  return s.war.army.filter(
+    (a) =>
+      close(a.position, b.camera, dyn.aiWatch) ||
+      s.war.guards.some((g) => close(a.position, g.position, b.sight)),
+  )
+}
 function defend(s: World) {
   const war = s.war,
     t = war.town
@@ -227,15 +245,24 @@ function defend(s: World) {
     t.rest--
     return
   }
-  const kind = defences[war.reinforcements % defences.length]!
+  const seen = war.difficulty >= 2 ? witnesses(s) : []
+  const kind =
+    war.recruit ??
+    (t.era && seen.filter((a) => magic(a.kind)).length >= dyn.aiBudget
+      ? 'warden'
+      : t.era && seen.some((a) => a.kind === 'ram' || a.kind === 'catapult')
+        ? 'seer'
+        : defences[war.reinforcements % defences.length]!)
   if (!t.training) {
     if (resources.some((k) => t.stock[k] < ranks[kind].cost[k])) return
+    war.recruit = kind
     pay(t.stock, kind)
   }
   if (++t.training >= ranks[kind].seconds * cfg.tick) {
     const u = fighter(kind, war.next++, b.rivalSpawn)
     u.home = sentrySpots.find((p) => war.guards.every((g) => sq(g.home, p) > 0))!
     war.guards.push(u)
+    war.recruit = undefined
     war.reinforcements++
     t.training = 0
     t.rest = cfg.tick * (war.contact ? b.defenceDelay : b.recruitDelay)
@@ -268,6 +295,19 @@ function raids(s: World) {
       w.missionTime = 0
     }
   }
+  if (
+    w.difficulty >= 2 &&
+    s.tick % cfg.tick === 0 &&
+    w.guards.some((g) => g.raid) &&
+    w.army.filter((u) => close(u.position, b.keep, b.visibility)).length >= dyn.aiBudget
+  ) {
+    for (const g of w.guards)
+      if (g.raid) {
+        g.raid = false
+        g.path = route(g.position, g.home, s.sites)
+      }
+    w.raidTimer = 0
+  }
   w.raidTimer += personality === 1 ? 1.25 : personality === 2 ? 0.75 : 1
   if (
     w.raidTimer < campaign.waves[w.difficulty]! * cfg.tick ||
@@ -276,7 +316,10 @@ function raids(s: World) {
   )
     return
   const ready = w.guards.filter((g) => g.mission === undefined)
-  const count = Math.min(campaign.waveSize[w.difficulty]!, ready.length - 1)
+  const count = Math.min(
+    campaign.waveSize[w.difficulty]!,
+    ready.length - (w.difficulty >= 2 && w.town.level < 2 ? 2 : 1),
+  )
   if (count <= 0 || w.army.some((a) => inCourt(a.position))) return
   w.raidTimer = 0
   for (const u of ready.slice(0, count)) {
@@ -298,6 +341,7 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
   u.moving = false
   u.target = undefined
   if (u.cool > 0) u.cool--
+  if ((u.slow ?? 0) > s.tick && s.tick % 2) return
   if (u.hp <= 0 || (!attacker && s.court.active.frost > s.tick)) return
   if (u.mission !== undefined) {
     if (s.forts[u.mission]!.rival) {
@@ -340,6 +384,7 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
       u.position,
       u.path,
       (ranks[u.kind].speed *
+        (s.realm.path.haste > s.tick ? dyn.bonus : 1) *
         (u.role === 2 || u.role === 3 ? 1.6 : 1) *
         (s.realm.patrons.includes(1) ? 1.2 : 1) *
         (s.forts[0]!.banner ? campaign.speed : 1)) /
@@ -439,7 +484,8 @@ function faceOff(s: World, u: Fighter, enemies: Fighter[], attacker: boolean, da
         ? rules.homeId
         : enemy!.id
   const amount = strength(s, u, attacker, enemy, !!siege)
-  if (u.kind === 'mage' && enemy) {
+  if (enemy && !siege) spellHit(s, u, enemy)
+  if ((u.kind === 'wizard' || u.kind === 'mage') && enemy && !siege) {
     const chain = enemies.find(
       (v) => v.hp && v !== enemy && close(v.position, enemy!.position, campaign.arcRadius),
     )
@@ -456,6 +502,12 @@ export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighte
   const w = s.war
   let amount: number = ranks[u.kind].damage
   if (attacker) {
+    if (has(s, 2) && ['guard', 'warden', 'berserker'].includes(u.kind)) amount *= dyn.bonus
+    if (has(s, 3) && ['archer', 'chariot', 'seer'].includes(u.kind)) amount *= dyn.bonus
+    if (has(s, 4) && magic(u.kind)) amount *= dyn.bonus
+    if (siege && (u.kind === 'ram' || u.kind === 'catapult'))
+      amount *= 1 + (s.realm.path.siege * dyn.bonus) / 5
+    if (siege && u.kind === 'ram') amount *= dyn.ramBonus
     if (u.role === 2 && enemy?.kind === 'seer') amount *= 1.5
     if (u.kind === 'archer' && enemy?.kind === 'guard') amount *= 1.2
     if (s.court.studied.includes(u.kind)) amount *= rules.research
@@ -467,6 +519,8 @@ export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighte
   if (attacker && s.realm.setup.patron === 2) amount *= 1.1
   if (attacker && s.verdict === 'recruit') amount *= 1.25
   if (!attacker && w.town.studied.includes(u.kind)) amount *= rules.research
+  if (enemy?.kind === 'warden' && magic(u.kind)) amount *= dyn.magicResist
+  if ((u.hex ?? 0) > s.tick) amount *= dyn.hex
   return Math.round(amount)
 }
 
@@ -546,7 +600,11 @@ function combat(s: World) {
       }
     }
     s.realm.ships = s.realm.ships.filter((v) => v.hp > 0)
-    for (const v of s.sites) if (v.kind === 'tower' && complete(v)) fire(v, v.level ?? 1, false, true)
+    for (const v of s.sites)
+      if (complete(v)) {
+        if (v.kind === 'tower') fire(v, v.level ?? 1, false, true)
+        if (v.kind === 'outpost' && (v.level ?? 1) > 1) fire(v, v.level! - 1, false)
+      }
   }
   w.shots = w.shots.filter((v) => s.tick - v.tick < cfg.tick / 2)
   if (
@@ -568,6 +626,7 @@ function combat(s: World) {
     let loss = damage.get(u.id)
     if (u.hp && u.burning && s.tick <= u.burning && s.tick % cfg.tick === 0)
       loss = (loss ?? 0) + campaign.burnDamage
+    if (loss && s.realm.path.shield > s.tick && allies.includes(u)) loss = Math.ceil(loss * dyn.ward)
     if (loss && s.court.armour && allies.includes(u)) {
       // Carry fractional mitigation forward so small hits also benefit from armour.
       const saved = loss * s.court.armour + (u.armourRemainder ?? 0)

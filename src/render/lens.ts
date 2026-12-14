@@ -1,6 +1,7 @@
 import { cols, rows } from '../sim/terrain'
 import { region } from '../data/realm'
 import { settings } from '../data/harbour'
+import type { GraphicsProfile } from '../data/graphics'
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
@@ -29,6 +30,9 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     height: { value: 0 },
     focus: { value: 0 },
     portrait: { value: 0 },
+    taps: { value: 16 },
+    tapCount: { value: 16 },
+    blurStrength: { value: 1 },
   }
   const shader = new T.ShaderMaterial({
     uniforms,
@@ -51,13 +55,16 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     uniform float height;
     uniform float focus;
     uniform float portrait;
+    uniform int taps;
+    uniform float tapCount;
+    uniform float blurStrength;
     float z(vec2 uv){return texture2D(depth,uv).r*span;}
     void main(){
      float d=z(coord);
      float pixel=height/resolution.y;
      vec2 offset=coord-.5;
      float f=abs(focus-d);
-     float blur=mix(smoothstep(3.2,12.,f)*.003,smoothstep(.64,4.4,f)*.011,portrait);
+     float blur=mix(smoothstep(3.2,12.,f)*.003,smoothstep(.64,4.4,f)*.011,portrait)*blurStrength;
      vec2 slope=vec2(dFdx(d),dFdy(d))/pixel;
      vec3 normal=normalize(vec3(clamp(slope,-6.,6.),1.));
      float seen=1.;
@@ -77,8 +84,9 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(angle),sin(angle));
      for(int i=0;i<16;++i){
+       if(i>=taps) break;
        dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
-       float a=(float(i)+.5)/16.;
+       float a=(float(i)+.5)/tapCount;
        vec2 delta=dir*(a*a*.36+.025);
        float dz=d-z(coord+delta/(pixel*resolution));
        vec3 ray=vec3(delta,dz);
@@ -92,7 +100,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
        }
      }
      light/=weights;
-     light*=max(.4,1.-shade*.129);
+     light*=max(.4,1.-shade*.129*16./tapCount);
      // A cool falloff at the edges offsets warm hearths and lanterns.
      float fade=smoothstep(.08,.54,dot(offset,offset));
      light*=mix(vec3(1.),vec3(.54,.65,.76),fade);
@@ -109,12 +117,31 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
    `,
   })
   const quad = new FullScreenQuad(shader)
-  return function render(scene: T.Scene, focus: number, portrait: number, visibility?: Uint8Array) {
+  let visibilityRevision = -1
+  function configure(profile: GraphicsProfile) {
+    if (buffer.samples !== profile.multisampling) {
+      buffer.samples = profile.multisampling
+      buffer.dispose()
+    }
+    uniforms.taps.value = profile.depthSamples
+    uniforms.tapCount.value = profile.depthSamples
+    uniforms.blurStrength.value = profile.blur
+  }
+  function render(
+    scene: T.Scene,
+    focus: number,
+    portrait: number,
+    visibility?: Uint8Array,
+    revision = -1,
+  ) {
     renderer.getDrawingBufferSize(size)
     buffer.setSize(size.x, size.y)
     if (visibility) {
-      memory.set(visibility)
-      chart.needsUpdate = true
+      if (revision !== visibilityRevision) {
+        memory.set(visibility)
+        chart.needsUpdate = true
+        visibilityRevision = revision
+      }
       uniforms.inverse.value
         .makeRotationY(-settings.camera.angle)
         .multiply(camera.matrixWorld)
@@ -128,4 +155,5 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     renderer.setRenderTarget(null)
     quad.render(renderer)
   }
+  return { configure, render }
 }

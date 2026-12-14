@@ -7,8 +7,10 @@ import { fjord } from './water'
 import { studio } from './studio'
 import { lens } from './lens'
 import { vec } from './craft'
+import { graphicsProfiles, type GraphicsMode } from '../data/graphics'
+import { graphicsMode } from '../graphics'
 
-export function stage(canvas: HTMLCanvasElement) {
+export function stage(canvas: HTMLCanvasElement, horizon = false) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
@@ -29,19 +31,19 @@ export function stage(canvas: HTMLCanvasElement) {
   sun.target.position.x = 9
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -25, right: 25, bottom: -21, top: 21, near: 0.1, far: 48 })
-  sun.shadow.mapSize.set(3072, 3072)
   sun.shadow.bias = -0.00015
   sun.shadow.normalBias = 0.021
   sun.shadow.radius = 2
   const rim = new T.DirectionalLight(0xc1e8ff, 1.4)
   rim.position.set(1, 4, -8)
   scene.add(sky, sun, sun.target, rim)
-  const { world, animate, life } = village()
+  const { world, animate, life } = village(horizon)
   const updateWorld = wilds(world)
   scene.add(world)
   const water = fjord()
   world.add(water.water)
-  let dirty = true
+  let dirty = true,
+    quality = graphicsProfiles[graphicsMode.value]
   function aim(target: T.Vector3, height: number, pitch: number) {
     const w = (height * canvas.clientWidth) / canvas.clientHeight
     camera.top = height * 0.5
@@ -59,22 +61,43 @@ export function stage(canvas: HTMLCanvasElement) {
     dirty = true
   }
   function resize() {
-    renderer.setPixelRatio(Math.min(1.7, devicePixelRatio, Math.sqrt(3300000 / (innerWidth * innerHeight))))
+    renderer.setPixelRatio(
+      Math.min(
+        quality.pixelRatio,
+        devicePixelRatio,
+        Math.sqrt(quality.pixelBudget / (innerWidth * innerHeight)),
+      ),
+    )
     renderer.setSize(innerWidth, innerHeight, false)
-    aim(vec(0, 1.15, 1.45), cfg.camera.normal, cfg.camera.pitch)
   }
-  resize()
+  let applied: GraphicsMode | undefined
+  function applyQuality(mode: GraphicsMode) {
+    if (mode === applied) return
+    applied = mode
+    quality = graphicsProfiles[mode]
+    sun.shadow.mapSize.setScalar(quality.shadowSize)
+    if (sun.shadow.map) {
+      sun.shadow.map.dispose()
+      sun.shadow.map = null
+    }
+    composite.configure(quality)
+    water.configure(quality)
+    resize()
+    dirty = true
+  }
+  graphicsMode.subscribe(applyQuality)
+  aim(vec(0, 1.15, 1.45), cfg.camera.normal, cfg.camera.pitch)
   function draw(t: number, portrait: boolean, hero: T.Vector3, state: State, selected: number[]) {
     renderer.info.reset()
     if (portrait) {
-      composite(room, cfg.camera.distance, 1)
+      composite.render(room, cfg.camera.distance, 1)
       return
     }
     updateWorld(state, t)
     animate(t, hero.x, hero.z, state, selected)
     water.update(renderer, scene, world, camera, t, dirty)
     dirty = false
-    composite(scene, cfg.camera.distance, 0, state.chart)
+    composite.render(scene, cfg.camera.distance, 0, state.chart, state.tick)
   }
   return { renderer, room, scene, world, camera, aim, resize, draw, life }
 }

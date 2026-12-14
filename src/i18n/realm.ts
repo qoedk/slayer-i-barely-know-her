@@ -1,7 +1,7 @@
 export const captions = {
   open: 'War table',
   close: 'Close',
-  tabs: ['Realm', 'Fleet', 'Army', 'Divine', 'Court'],
+  tabs: ['Realm', 'Fleet', 'Army', 'Divine', 'Court', 'Paths'],
   modes: ['Duel', 'Three queens · free-for-all', 'Four queens · 2 vs 2'],
   seed: 'Map seed · 0 for classic',
   setup: 'New skirmish',

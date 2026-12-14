@@ -277,6 +277,81 @@ test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after bu
   expect(errors).toEqual([])
 })
 
+test('edge, drag and physical-wheel panning with graphics choices', async ({ page }) => {
+  const stats = () => page.evaluate(() => window.__game.stats())
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text())
+  })
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+
+  const start = await stats()
+  await page.mouse.move(1, 360)
+  await expect.poll(async () => (await stats()).camera[0]!).toBeLessThan(start.camera[0]! - 0.4)
+  await page.mouse.move(640, 360)
+
+  const beforeRight = await stats()
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(730, 360, { steps: 4 })
+  await page.mouse.up({ button: 'right' })
+  await expect.poll(async () => (await stats()).camera[0]!).toBeLessThan(beforeRight.camera[0]! - 0.5)
+
+  const beforeMiddle = await stats()
+  await page.mouse.down({ button: 'middle' })
+  await page.mouse.move(730, 410, { steps: 4 })
+  await page.mouse.up({ button: 'middle' })
+  await expect.poll(async () => (await stats()).camera[2]!).toBeLessThan(beforeMiddle.camera[2]! - 0.3)
+  const beforeSpace = await stats()
+  await page.keyboard.down('Space')
+  await page.mouse.down()
+  await page.mouse.move(600, 410, { steps: 4 })
+  await page.mouse.up()
+  await page.keyboard.up('Space')
+  await expect.poll(async () => (await stats()).camera[0]!).toBeGreaterThan(beforeSpace.camera[0]! + 1)
+  expect((await stats()).inspect).toBe(false)
+  await page.keyboard.press('Space')
+  expect((await stats()).inspect).toBe(true)
+  await page.keyboard.press('Space')
+
+  await page.getByRole('button', { name: en.guide }).click()
+  const scroll = page.getByRole('group', { name: en.scroll })
+  await page.getByRole('checkbox', { name: en.edgeScroll }).uncheck()
+  await scroll.getByRole('button', { name: en.pan }).click()
+  await page.keyboard.press('Escape')
+  const beforeWheel = await stats()
+  await page.locator('#harbour').dispatchEvent('wheel', {
+    clientX: 640,
+    clientY: 360,
+    deltaMode: 1,
+    deltaY: 3,
+    cancelable: true,
+  })
+  await expect.poll(async () => (await stats()).camera[2]!).toBeGreaterThan(beforeWheel.camera[2]! + 0.4)
+  expect((await stats()).zoom).toBeCloseTo(beforeWheel.zoom)
+  await page.locator('#harbour').dispatchEvent('wheel', { shiftKey: true, deltaMode: 1, deltaY: 3 })
+  await expect.poll(async () => (await stats()).camera[0]!).toBeGreaterThan(beforeWheel.camera[0]! + 1)
+  await page.mouse.move(1, 360)
+  await page.waitForTimeout(600)
+  expect((await stats()).camera[0]!).toBeGreaterThan(beforeWheel.camera[0]! + 1)
+
+  await page.getByRole('button', { name: en.guide }).click()
+  const graphics = page.getByRole('group', { name: en.graphics })
+  const project = () => page.evaluate(() => window.__game.project({ x: 5, z: 0 }))
+  const before = await project()
+  expect((await stats()).graphics).toBe('high')
+  for (const mode of ['low', 'medium', 'high'] as const) {
+    await graphics.getByRole('button', { name: en[mode] }).click()
+    await expect(graphics.getByRole('button', { name: en[mode] })).toHaveAttribute('aria-pressed', 'true')
+    expect((await stats()).graphics).toBe(mode)
+    const after = await project()
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(1)
+  }
+  expect(await page.evaluate(() => localStorage.getItem('ravenfjord.graphics'))).toBe('high')
+  expect(errors).toEqual([])
+})
+
 import { text } from '../src/i18n/court'
 import { berths } from '../src/data/expansion'
 

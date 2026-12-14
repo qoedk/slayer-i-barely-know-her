@@ -1,3 +1,5 @@
+import { dynastyText } from './i18n/dynasty'
+import { dynastyState } from './sim/dynasty'
 import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
 import { start, type State } from './sim/harbour'
@@ -39,6 +41,7 @@ export function decode(raw: string) {
     throw Error()
   s.rallies ??= {}
   s.realm ??= realm(standard)
+  s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)
   s.memory = Uint8Array.from(s.memory)
   return data
@@ -93,8 +96,13 @@ export function newMatch() {
     s.realm.matched ? s.realm.setup.mode : 0,
     !s.realm.matched,
   )
+  if (s.realm.setup.faction && !s.court.profile.name) {
+    s.court.profile.name = dynastyText.queen
+    s.court.profile.beard = false
+    s.court.profile.wig = 'raven'
+  }
   const style = s.court.profile.style
-  restore(s.court.profile)
+  restore(s.court.profile, s.realm.setup.faction)
   if (s.tick) s.court.profile.style = style
   return s
 }

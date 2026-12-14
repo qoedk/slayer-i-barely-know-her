@@ -112,6 +112,8 @@ export const text = {
   boatReady: 'Boat launched',
   cost: 'Cost',
   benefit: {
+    outpost: 'More beds and hall defence',
+    obelisk: 'More Aether',
     library: 'More buildings per research batch',
     forge: 'Unlock the next armour tier',
     house: '+1 bed',

@@ -1,3 +1,4 @@
+import { crown } from './horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
@@ -108,7 +109,12 @@ function arm(s: number, age: Era) {
   return g
 }
 
-export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa', beard = persona === 'Yrsa') {
+export function makeQueen(
+  age: Era,
+  persona: 'Yrsa' | 'Hilda' = 'Yrsa',
+  beard = persona === 'Yrsa',
+  horizon = false,
+) {
   const root = new Group()
   const model = new Group()
   model.scale.setScalar(0.0245)
@@ -117,13 +123,14 @@ export function makeQueen(age: Era, persona: 'Yrsa' | 'Hilda' = 'Yrsa', beard = 
   const upper = new Group()
   model.add(upper)
   const { head, emote } = visage(upper, age, beard)
-  if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
+  if (horizon) crown(head, upper, age)
+  else if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
   bodice(body, age)
-  if (age) fur(body, age)
+  if (age && !horizon) fur(body, age)
   body.addTo(upper)
   const hem = skirt(age).addTo(model, [0, 62, 0], 0.78, true)
-  const train = age === 3 ? sails().addTo(upper, [0, 60, -27]) : null
+  const train = age === 3 && !horizon ? sails().addTo(upper, [0, 60, -27]) : null
   const sides = [-1, 1].map((s) => {
     const foot = new Sculpt()
     foot.ball([s * 11, 3, 4], [5, 3.07, 8.35], 0x482519)

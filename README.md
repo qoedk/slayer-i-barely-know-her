@@ -163,9 +163,12 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
 
 ### Harbour life
 
-- On a Mac, scroll with two fingers to pan. Pinch or hold **Option** while scrolling to zoom around
-  the pointer. The **?** controls let you switch scrolling between pan and zoom. This choice is saved
-  in this browser when local storage is available. You can also right-drag or use **WASD** to pan.
+- Move the pointer to a screen edge, drag with the right or middle button, hold **Space** and drag,
+  or use **WASD** or the arrow keys to pan. Left-drag selects a group.
+- Scrolling pans by default. Hold **Shift** to scroll sideways. Pinch or hold **Alt/Option** while
+  scrolling to zoom around the pointer.
+- Press **?** to disable edge scrolling, switch the wheel to zoom, or choose **High** (default),
+  **Medium** or **Low** graphics. These preferences are saved in this browser when storage is available.
 - Nothing starts selected. Click Yrsa to select her, then right-click a destination. Click empty
   ground or press **Esc** to clear the selection. **Form party** explicitly includes Yrsa.
 - Click animals and harbour folk to greet them. Click the red float for an extra herring per trip.

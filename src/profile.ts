@@ -1,9 +1,12 @@
+const factionKey = (id: number) => (id ? '.horizon' : '')
 import { gowns, rules, styles, wigs } from './data/expansion'
 import type { Gown, Profile } from './sim/court'
 const key = 'ravenfjord.royal.v1'
-export function restore(p: Profile) {
+export function restore(p: Profile, faction = 0) {
   try {
-    const saved: Partial<Profile> | null = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const saved: Partial<Profile> | null = JSON.parse(
+      localStorage.getItem(key + factionKey(faction)) ?? 'null',
+    )
     if (!saved) return
     if (typeof saved.name === 'string') p.name = saved.name.trim().slice(0, rules.nameLength)
     if (saved.pronouns && ['she', 'he', 'they'].includes(saved.pronouns)) p.pronouns = saved.pronouns
@@ -18,14 +21,14 @@ export function restore(p: Profile) {
     /* Ignore damaged saves and storage restrictions. */
   }
 }
-export function persist(profile: Profile) {
+export function persist(profile: Profile, faction = 0) {
   let last = ''
   return () => {
     const value = JSON.stringify(profile)
     if (value === last) return
     last = value
     try {
-      localStorage.setItem(key, value)
+      localStorage.setItem(key + factionKey(faction), value)
       return true
     } catch {
       return false

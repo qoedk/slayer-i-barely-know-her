@@ -1,3 +1,4 @@
+import { courtyard, palms } from './horizon'
 import { regalia } from './ages'
 import { harbourLife } from './life'
 import type { State } from '../sim/harbour'
@@ -10,10 +11,15 @@ import { wharf } from './wharf'
 import { gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
-export function village() {
+export function village(horizon = false) {
   const world = new T.Group()
   world.rotation.y = cfg.camera.angle
-  world.add(land(), forest(), meadow(), wharf())
+  const bank = land()
+  if (horizon)
+    bank.traverse((m) => {
+      if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
+    })
+  world.add(bank, horizon ? palms() : forest(), meadow(), wharf())
   const tiers: ReturnType<typeof regalia>[] = []
   const smokePoints: T.Vector3[] = []
   function house(
@@ -24,10 +30,10 @@ export function village() {
     yaw: number,
     scale = 1,
   ) {
-    const h = building(kind, seed)
+    const h = horizon ? courtyard(kind, seed) : building(kind, seed)
     h.position.set(x, 0.746, z)
     h.rotation.y = yaw
-    h.scale.setScalar(scale)
+    h.scale.multiplyScalar(scale)
     h.updateMatrix()
     for (const p of h.userData.smoke as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
     const s = shadow(7 * scale, 6.6 * scale, 0.88)

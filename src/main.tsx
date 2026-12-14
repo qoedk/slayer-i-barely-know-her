@@ -1,3 +1,4 @@
+import { dynastyText } from './i18n/dynasty'
 import { targets } from './sim/rival'
 import { Menu } from './menu'
 import { Table } from './realm'
@@ -5,7 +6,9 @@ import { paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
 import { text, name } from './i18n/court'
-import { scrollMode, setScrollMode } from './cameraInput'
+import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
+import { graphicsModes } from './data/graphics'
+import { graphicsMode, setGraphicsMode } from './graphics'
 import { defences } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { complete } from './sim/settlement'
@@ -62,6 +65,18 @@ function Help() {
         <span>{en.scroll}</span>
         {(['pan', 'zoom'] as const).map((mode) => (
           <button aria-pressed={scrollMode.value === mode} onClick={() => setScrollMode(mode)}>
+            {en[mode]}
+          </button>
+        ))}
+      </div>
+      <label class="scroll-choice">
+        <span>{en.edgeScroll}</span>
+        <input type="checkbox" checked={edgeScroll.value} onChange={toggleEdgeScroll} />
+      </label>
+      <div class="scroll-choice" role="group" aria-label={en.graphics}>
+        <span>{en.graphics}</span>
+        {graphicsModes.map((mode) => (
+          <button aria-pressed={graphicsMode.value === mode} onClick={() => setGraphicsMode(mode)}>
             {en[mode]}
           </button>
         ))}
@@ -267,7 +282,15 @@ function Hud() {
                   </i>
                 </div>
                 <div class="location">
-                  <h1>{rivalView.value ? war.town : away.value ? coast.title : en.location}</h1>
+                  <h1>
+                    {rivalView.value
+                      ? war.town
+                      : away.value
+                        ? coast.title
+                        : game.desk.state.realm.setup.faction
+                          ? dynastyText.city
+                          : en.location}
+                  </h1>
                   {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
               </>

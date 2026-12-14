@@ -1,9 +1,97 @@
 import type { Point } from './harbour'
 import type { Plan, Resource } from './settlement'
 
-export const troops = ['guard', 'seer', 'archer', 'catapult', 'berserker', 'mage'] as const
+export const troops = [
+  'guard',
+  'seer',
+  'archer',
+  'catapult',
+  'berserker',
+  'mage',
+  'wizard',
+  'witch',
+  'warlock',
+  'warden',
+  'ram',
+  'solar',
+  'chariot',
+  'colossus',
+] as const
 export type Troop = (typeof troops)[number]
 export const ranks = {
+  wizard: {
+    hp: 65,
+    damage: 35,
+    range: 8,
+    cooldown: 36,
+    speed: 3.8,
+    cost: { grain: 25, timber: 5, ore: 12 },
+    seconds: 8,
+  },
+  witch: {
+    hp: 65,
+    damage: 8,
+    range: 6,
+    cooldown: 36,
+    speed: 3.8,
+    cost: { grain: 25, timber: 0, ore: 15 },
+    seconds: 8,
+  },
+  warlock: {
+    hp: 70,
+    damage: 18,
+    range: 6,
+    cooldown: 32,
+    speed: 3.7,
+    cost: { grain: 30, timber: 0, ore: 18 },
+    seconds: 8,
+  },
+  warden: {
+    hp: 150,
+    damage: 19,
+    range: 1.8,
+    cooldown: 23,
+    speed: 4,
+    cost: { grain: 35, timber: 0, ore: 15 },
+    seconds: 8,
+  },
+  ram: {
+    hp: 245,
+    damage: 10,
+    range: 2,
+    cooldown: 43,
+    speed: 2.7,
+    cost: { grain: 10, timber: 55, ore: 10 },
+    seconds: 12,
+  },
+  solar: {
+    hp: 72,
+    damage: 20,
+    range: 7,
+    cooldown: 32,
+    speed: 4,
+    cost: { grain: 30, timber: 0, ore: 20 },
+    seconds: 8,
+  },
+  chariot: {
+    hp: 95,
+    damage: 15,
+    range: 6,
+    cooldown: 22,
+    speed: 4,
+    cost: { grain: 20, timber: 0, ore: 0 },
+    seconds: 7,
+  },
+  colossus: {
+    hp: 300,
+    damage: 38,
+    range: 2,
+    cooldown: 33,
+    speed: 3,
+    cost: { grain: 25, timber: 0, ore: 0 },
+    seconds: 12,
+  },
+
   mage: {
     hp: 68,
     damage: 26,

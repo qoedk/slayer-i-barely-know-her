@@ -35,6 +35,8 @@ export const settings = {
       settle: 0.26,
       transition: 7,
       minAspect: 1.34,
+      edgeSize: 44,
+      edgeDelay: 0.12,
     },
     close: 6.3,
     inspection: 4.08,

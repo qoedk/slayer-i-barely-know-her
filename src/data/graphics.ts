@@ -1,0 +1,51 @@
+export const graphicsModes = ['high', 'medium', 'low'] as const
+export type GraphicsMode = (typeof graphicsModes)[number]
+
+export type GraphicsProfile = {
+  pixelRatio: number
+  pixelBudget: number
+  shadowSize: number
+  multisampling: number
+  depthSamples: number
+  blur: number
+  reflection: readonly [number, number]
+  reflectionIdle: number
+  reflectionMoving: number
+}
+
+export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
+  // High is the original renderer configuration.
+  high: {
+    pixelRatio: 1.7,
+    pixelBudget: 3_300_000,
+    shadowSize: 3072,
+    multisampling: 4,
+    depthSamples: 16,
+    blur: 1,
+    reflection: [800, 500],
+    reflectionIdle: 0.16,
+    reflectionMoving: 0,
+  },
+  medium: {
+    pixelRatio: 1.25,
+    pixelBudget: 2_200_000,
+    shadowSize: 2048,
+    multisampling: 2,
+    depthSamples: 8,
+    blur: 0.62,
+    reflection: [600, 375],
+    reflectionIdle: 0.2,
+    reflectionMoving: 0.08,
+  },
+  low: {
+    pixelRatio: 1,
+    pixelBudget: 1_300_000,
+    shadowSize: 1024,
+    multisampling: 0,
+    depthSamples: 4,
+    blur: 0,
+    reflection: [400, 250],
+    reflectionIdle: 0.28,
+    reflectionMoving: 0.16,
+  },
+}

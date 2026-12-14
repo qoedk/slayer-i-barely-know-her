@@ -44,6 +44,8 @@ Treat the succession crisis with complete sincerity. Let the comedy get glorious
 the confidence to wait for a reply. They read each other's tactics, wardrobes and spectacularly bad decisions.
 Keep the vocabulary heavy on millennial drama, with drag slang, Gen Z understatement and the occasional
 Gen Alpha ambush. Each voice gets its own favourite sayings. Rotate lines and give the player breathing room.
+Use [The Royal Library](DIALOGUE_BIBLE.md) for the sourced vocabulary, reference atlas, original trigger lines,
+reads, double meanings, stage names and editorial guardrails.
 
 **At the first meeting**
 

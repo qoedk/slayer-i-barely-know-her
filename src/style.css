@@ -1596,7 +1596,7 @@ dd {
   padding: 6px;
   cursor: pointer;
 }
-#hud:has(.war-table) .realm-toggle {
+#hud .realm-toggle {
   top: clamp(96px, 19vh, 156px);
 }
 #hud .war-table {
@@ -1655,4 +1655,41 @@ dd {
   max-width: 96vw;
   flex-wrap: wrap;
   justify-content: center;
+}
+.war-table nav {
+  flex-wrap: wrap;
+}
+.war-table:has(.dynasty) {
+  width: min(440px, 92vw);
+  top: 12vh;
+  max-height: 70vh;
+}
+.dynasty .branch {
+  display: grid;
+  grid-template-columns: 64px 1fr 1fr;
+  align-items: stretch;
+}
+.dynasty .branch b {
+  align-self: center;
+  color: #eac48b;
+  font-size: 13px;
+}
+.dynasty h3 {
+  margin: 12px 0 3px;
+  color: #ffd88c;
+}
+.dynasty button[aria-pressed='true']:disabled {
+  opacity: 0.82;
+  color: #ffe9ad;
+}
+.dynasty small {
+  line-height: 1.35;
+}
+.supplies .mana {
+  color: #99e6da;
+}
+.blueprints {
+  grid-template-columns: repeat(6, 1fr);
+  max-height: 52vh;
+  overflow: auto;
 }

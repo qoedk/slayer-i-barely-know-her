@@ -1,3 +1,6 @@
+import { warText } from './i18n/battle'
+import { Paths } from './paths-panel'
+import { dynastyText as lore } from './i18n/dynasty'
 import { signal } from '@preact/signals'
 import { useState } from 'preact/hooks'
 import { captions as t } from './i18n/realm'
@@ -21,7 +24,7 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
       {label}
-      <select value={x[key]} onChange={(e) => set({ ...x, [key]: Number(e.currentTarget.value) })}>
+      <select value={x[key] ?? 0} onChange={(e) => set({ ...x, [key]: Number(e.currentTarget.value) })}>
         {items.map((name, i) => (
           <option value={i}>{name}</option>
         ))}
@@ -60,6 +63,8 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
         {select('temper', t.temper, clean.value ? saga.mild : saga.modes)}
         {select('personality', t.personality, t.styles)}
         {select('patron', t.patron, t.principal)}
+        {select('faction', lore.faction, lore.names)}
+        <small>{x.faction ? lore.egypt : lore.viking}</small>
         <button
           onClick={() =>
             confirm(() => {
@@ -122,6 +127,7 @@ export function Table({ d }: { d: Desk }) {
             {t.gold} {r.gold}　{t.stone} {r.stone}　{t.favour} {r.favour}
           </strong>
           {s.war.crown && <button onClick={() => d.pan(s.war.crown!, true)}>{t.crown}</button>}
+          {tab === 5 && <Paths d={d} />}
           {tab === 0 && (
             <>
               <small>
@@ -198,7 +204,10 @@ export function Table({ d }: { d: Desk }) {
               {row('stance', t.stances, r.stance)}
               <h3>{t.extra}</h3>
               <small>{t.cost}</small>
-              {row('train', t.recruits)}
+              {row(
+                'train',
+                t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText.chariot : n)),
+              )}
             </>
           )}
           {tab === 3 && (
@@ -216,14 +225,18 @@ export function Table({ d }: { d: Desk }) {
                   {n}
                 </button>
               ))}
-              <small>{t.summon}</small>
+              <small>{r.setup.faction ? t.summon.replace('Crown', 'Legend') : t.summon}</small>
               <button
                 disabled={
-                  r.favour < 30 || s.court.era < 2 || r.gold < 20 || s.stock.grain < 25 || !s.war.yrsa.hp
+                  r.favour < 30 ||
+                  s.court.era < (r.setup.faction ? 3 : 2) ||
+                  r.gold < 20 ||
+                  s.stock.grain < 25 ||
+                  !s.war.yrsa.hp
                 }
                 onClick={() => issue('summon')}
               >
-                {t.valk}
+                {r.setup.faction ? warText.colossus : t.valk}
               </button>
               <button
                 disabled={r.favour < 50 || s.court.era < 3 || r.storm > s.tick || !s.war.yrsa.hp}

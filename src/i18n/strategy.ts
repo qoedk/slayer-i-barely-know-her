@@ -26,6 +26,8 @@ export const ui = {
   harbour: 'Harbour',
   range: 'Archery range',
   library: 'Royal Library',
+  outpost: 'Secondary hall',
+  obelisk: 'Obelisk',
   forge: 'Armour forge',
   sanctum: 'Mage hall',
   workshop: 'Siege workshop',
@@ -61,6 +63,9 @@ export const ui = {
   placing: 'Click to place  ·  Esc to cancel',
   select: 'Select',
   error: {
+    culture: 'House of the Horizon only',
+    capstone: 'One Obelisk per age',
+    spacing: 'Leave 14 units between Obelisks',
     unexplored: saga.unexplored,
     outside: saga.unexplored,
     berth: saga.shore,
@@ -75,6 +80,8 @@ export const ui = {
   gatheringAt: { grain: 'Barley field', timber: 'Spruce grove', ore: 'Ore seam' },
   action: { grain: 'Harvest grain', timber: 'Gather timber', ore: 'Mine ore' },
   benefit: {
+    outpost: 'Local training, deliveries and six beds per tier',
+    obelisk: 'Aether and faster nearby construction. Keep at least half health.',
     tower: saga.fire,
     barracks: 'Train troops',
     mine: 'Boost nearby ore · drop-off',
@@ -90,6 +97,8 @@ export const ui = {
     store: 'Deliver supplies here',
   },
   comments: {
+    outpost: 'Ready for local recruits.',
+    obelisk: 'The capstone catches the sun.',
     tower: 'The shade now has a postcode.',
     mine: 'The ore is yours. The shade is complimentary.',
     yard: 'Timber! Even the trees are dropping it low.',

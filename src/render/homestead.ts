@@ -1,3 +1,6 @@
+import { courtyard, monument } from './horizon'
+import { active } from '../sim/dynasty'
+import { dynasty } from '../data/dynasty'
 import { guild, collapse } from './guilds'
 import { regalia, scars, volleys } from './ages'
 import { cell } from '../sim/terrain'
@@ -291,6 +294,13 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   function update(site: Site, t: number, age: number) {
     evolve(complete(site) ? age : 0, t, site.level)
     damage(site, t)
+    if (site.kind === 'obelisk') {
+      const cap = building.getObjectByName('radiance')
+      if (cap) {
+        cap.visible = active(site)
+        cap.scale.setScalar(1.43 + 0.23 * sin(t * 3))
+      }
+    }
     base.position.set(site.x, ground, site.z)
     const finished = complete(site)
     beams.visible = !finished
@@ -346,7 +356,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group) {
+export function homestead(world: T.Group, horizon = false) {
   const root = new T.Group()
   root.add(wildflowers())
   const fenceLine = new Batch()
@@ -365,7 +375,11 @@ export function homestead(world: T.Group) {
   const natural = { grain: field(false), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
   const rivalCamp = barracks(true)
+  const branch = building('hall', 13)
+  branch.scale.setScalar(0.6)
   const models = {
+    outpost: horizon ? courtyard('outpost', 5) : branch,
+    obelisk: monument(),
     library: guild('library'),
     forge: guild('forge'),
     sanctum: guild('sanctum'),
@@ -380,6 +394,12 @@ export function homestead(world: T.Group) {
     range: range(),
     workshop: workshop(),
   }
+  const viking = { ...models }
+  if (horizon)
+    for (const [i, kind] of (
+      ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum'] as const
+    ).entries())
+      models[kind] = courtyard(kind, i)
   models.mine.scale.setScalar(0.62)
   models.yard.scale.setScalar(0.62)
   models.tower.scale.setScalar(0.91)
@@ -454,11 +474,15 @@ export function homestead(world: T.Group) {
     const chosen = state.sites.find((q) => q.x === selection?.x && q.z === selection.z)
     const centre = plan ? p : chosen
     const kind = plan ?? chosen?.kind
-    reach.visible = !!centre && (kind === 'mine' || kind === 'yard' || kind === 'tower')
+    reach.visible = !!centre && (kind === 'obelisk' || kind === 'mine' || kind === 'yard' || kind === 'tower')
     if (centre && reach.visible) {
       reach.position.set(centre.x, ground + 0.12, centre.z)
       reach.scale.setScalar(
-        kind === 'tower' ? campaign.range + (plan ? 1 : (chosen?.level ?? 1)) : campaign.radius,
+        kind === 'obelisk'
+          ? dynasty.radius
+          : kind === 'tower'
+            ? campaign.range + (plan ? 1 : (chosen?.level ?? 1))
+            : campaign.radius,
       )
     }
     state.nodes.forEach((p, i) => {
@@ -513,7 +537,11 @@ export function homestead(world: T.Group) {
       let instance = builds.get(site.id)
       if (!instance) {
         instance = newSite(
-          site.id < 0 && site.kind === 'barracks' ? rivalCamp : models[site.kind],
+          site.id < 0 && site.kind === 'barracks'
+            ? rivalCamp
+            : site.id < 0
+              ? viking[site.kind]
+              : models[site.kind],
           frame,
           flag,
           ship,

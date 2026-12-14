@@ -43,7 +43,7 @@ function medallion() {
   return m
 }
 
-export function royal() {
+export function royal(horizon = false) {
   const group = new T.Group(),
     turn = new T.Group()
   const ring = medallion(),
@@ -103,7 +103,7 @@ export function royal() {
     }
     if (active) turn.remove(active.root)
     age = a
-    active = models.get(a) ?? makeQueen(a, 'Yrsa', profile.beard)
+    active = models.get(a) ?? makeQueen(a, 'Yrsa', profile.beard, horizon)
     if (!models.has(a))
       active.root.traverse((o) => {
         if (!(o instanceof T.Mesh)) return

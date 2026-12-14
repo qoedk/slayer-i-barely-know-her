@@ -179,7 +179,7 @@ choice. For example, Viking players might move a whole workforce by longship to 
 | **Vikings** | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
 | **Samurai** | Japan | Discipline and honour, strong in the open | Samurai, cavalry or foot | Onmyōji (a warlock of paper charms and spirit wards) | Elite infantry keep a stance and do not rout |
 | **Shinobi** | Kanagawa | Stealth, traps and the sea | Ninja (invisible when still, strong against casters) | Wave-mage (summons the great wave across a line) | Decoy buildings mislead scouts |
-| Pharaohs | Egypt | Monuments and the sun | Chariot | Sun-priestess (a wizard of sunfire) | Monuments raise Aether |
+| [House of the Horizon](EGYPTIANS.md) | Egypt | Monuments and the sun | Chariot | Solar Adept (a wizard of sunfire) | Monuments raise Aether |
 | Jaguar Court | Aztec | Jungle and the night | Jaguar warrior | Obsidian-mirror witch | Faster in forest |
 | Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
 | Rajmata's Court | India | Elephants and gardens | War elephant | Stepwell witch | Farms produce more |

@@ -12,7 +12,22 @@ function initialMode(): Mode {
   } catch {
     /* Storage can be disabled in an embedded browser. */
   }
-  return /Mac/i.test(navigator.platform) ? 'pan' : 'zoom'
+  return 'pan'
+}
+const edgeKey = 'ravenfjord.edgeScroll'
+export const edgeScroll = signal(true)
+try {
+  edgeScroll.value = localStorage.getItem(edgeKey) !== 'off'
+} catch {
+  /* Use the default when storage is disabled. */
+}
+export function toggleEdgeScroll() {
+  edgeScroll.value = !edgeScroll.value
+  try {
+    localStorage.setItem(edgeKey, edgeScroll.value ? 'on' : 'off')
+  } catch {
+    /* Keep the choice for this session. */
+  }
 }
 export const scrollMode = signal<Mode>(initialMode())
 export function setScrollMode(mode: Mode) {
@@ -53,13 +68,10 @@ export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
         return
       }
       // Chromium exposes a trackpad pinch as a Ctrl-wheel stream.
-      if (
-        !e.ctrlKey &&
-        !e.altKey &&
-        scrollMode.value === 'pan' &&
-        e.deltaMode === WheelEvent.DOM_DELTA_PIXEL
-      ) {
-        control.pan(dx, dy)
+      if (!e.ctrlKey && !e.altKey && scrollMode.value === 'pan') {
+        // A physical wheel normally reports lines rather than pixels. Shift
+        // turns its single axis sideways, while trackpads keep both axes.
+        control.pan(e.shiftKey ? dx || dy : dx, e.shiftKey ? 0 : dy)
       } else if (dy) {
         const amount = dy * (e.ctrlKey ? input.pinch : input.wheel)
         control.scale(Math.exp(Math.max(-input.maxStep, Math.min(input.maxStep, amount))), {

@@ -25,10 +25,10 @@ export const areas = {
 }
 export const industry: Partial<Record<Plan, Resource>> = { farm: 'grain', mine: 'ore', yard: 'timber' }
 export const recruits: Partial<Record<Plan, Troop[]>> = {
-  barracks: ['guard', 'seer', 'berserker'],
+  barracks: ['guard', 'seer', 'berserker', 'warden'],
   range: ['archer'],
-  workshop: ['catapult'],
-  sanctum: ['mage'],
+  workshop: ['catapult', 'ram'],
+  sanctum: ['mage', 'wizard', 'witch', 'warlock', 'solar'],
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
@@ -36,6 +36,14 @@ export const requires: Partial<Record<Plan | Troop, Age>> = {
   forge: 1,
   sanctum: 1,
   mage: 1,
+  wizard: 1,
+  witch: 1,
+  warlock: 2,
+  solar: 1,
+  warden: 2,
+  ram: 2,
+  chariot: 1,
+  colossus: 3,
   archer: 1,
   catapult: 2,
   berserker: 3,

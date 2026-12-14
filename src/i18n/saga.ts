@@ -77,6 +77,8 @@ export const saga = {
   refuge: 'Hilda’s refuge',
   rival: 'Hilda’s',
   puns: {
+    outpost: 'Hall Pass',
+    obelisk: 'Standing Ovation',
     hall: 'The Motherhouse',
     house: 'Slaybnb',
     farm: 'Hoe & Tell',

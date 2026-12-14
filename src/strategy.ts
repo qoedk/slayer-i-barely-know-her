@@ -49,7 +49,7 @@ export function commandDesk(
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
   const saved = signal(true),
-    save = persist(state.court.profile)
+    save = persist(state.court.profile, state.realm.setup.faction)
   function change(d: Decree) {
     const reason = refusal(state, d)
     if (reason) return say(text.error[reason])
@@ -111,7 +111,7 @@ export function commandDesk(
   const pins = signal<Pin[]>([])
   const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
   const revision = signal(0)
-  const drawMeadow = homestead(view.world)
+  const drawMeadow = homestead(view.world, !!state.realm.setup.faction)
   const people = view.life.crew
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
@@ -195,7 +195,7 @@ export function commandDesk(
         : 0
       : panel.value === 'site' &&
           (state.war.camp.some((c) => c.site === siteId.value) ||
-            state.sites.some((v) => v.id === siteId.value && v.fleet))
+            state.sites.some((v) => v.id === siteId.value && (v.fleet || v.kind === 'outpost')))
         ? siteId.value
         : undefined
   function setPoint(target?: Point, node?: number) {
@@ -477,7 +477,11 @@ export function commandDesk(
   function train() {
     const error = recruitError(state)
     if (error) return say(ui.error[error])
-    orders.push({ type: 'train', north: northern.value })
+    orders.push({
+      type: 'train',
+      north: panel.value === 'hall' && northern.value,
+      site: panel.value === 'site' ? siteId.value : undefined,
+    })
     say('')
   }
   function cancel() {
