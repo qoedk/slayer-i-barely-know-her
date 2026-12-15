@@ -8,6 +8,7 @@ import { complete } from '../sim/settlement'
 import { building } from './buildings'
 import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
 import { marketStand, timberPile } from './market'
+import { courtyard } from './horizon'
 import { makeQueen } from './queen'
 import { makeVillager } from './villagers'
 import { crowd } from './folk/batching'
@@ -48,7 +49,7 @@ function iceQueen() {
   q.root.add(plumes.mesh())
   return q
 }
-export function frostholm(world: T.Group) {
+export function frostholm(world: T.Group, egypt = false) {
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),
@@ -60,11 +61,11 @@ export function frostholm(world: T.Group) {
     shade.position.set(p.x, ground + 0.046, p.z)
     root.add(o, shade)
   }
-  const hall = building('hall', 72)
-  dye(hall)
+  const hall = egypt ? courtyard('hall', 72) : building('hall', 72)
+  if (!egypt) dye(hall)
   place(hall, b.keep, 9, 7)
   const smoke = gradient()
-  const steam = (hall.userData.smoke as T.Vector3[]).flatMap((p) =>
+  const steam = ((hall.userData.smoke ?? []) as T.Vector3[]).flatMap((p) =>
     Array.from({ length: 7 }, (_, i) => {
       const puff = new T.Sprite(
         new T.SpriteMaterial({ map: smoke, color: 0xffe6cc, transparent: true, depthWrite: false }),
@@ -97,13 +98,13 @@ export function frostholm(world: T.Group) {
     })
   }
   for (const p of district) {
-    const o = p.kind === 'house' ? building('house', p.x) : marketStand(p.kind)
+    const o = p.kind === 'house' ? (egypt ? courtyard('house', p.x) : building('house', p.x)) : marketStand(p.kind)
     o.rotation.y = p.kind === 'house' ? -0.13 : p.x < b.keep.x ? 0.48 : -0.48
     suburb(o, p, 4.9)
   }
   for (const p of towers) {
-    const tower = building('tower', p.z + 79)
-    dye(tower)
+    const tower = egypt ? courtyard('tower', p.z + 79) : building('tower', p.z + 79)
+    if (!egypt) dye(tower)
     suburb(tower, p, 4.65)
   }
   place(timberPile(), { x: b.keep.x - 11, z: -46 }, 3.8, 2.1)
@@ -165,7 +166,7 @@ export function frostholm(world: T.Group) {
     decor = trim.mesh()
   flags.position.y = decor.position.y = ground
   root.add(flags, decor)
-  const queen = iceQueen()
+  const queen = egypt ? makeQueen(2, 'Yrsa', false, true) : iceQueen()
   queen.root.position.set(b.throne.x, 0.807, b.throne.z)
   const halo = shadow(2.85, 2.14, 0.91)
   halo.position.set(b.throne.x, 0.847, b.throne.z)

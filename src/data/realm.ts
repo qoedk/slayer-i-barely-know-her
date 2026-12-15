@@ -25,6 +25,11 @@ export const region = {
   formationGap: 1.7,
   tribute: 35,
 } as const
+// The two distributaries meet upstream. The shared roads cross them at fords.
+export const delta = {
+  source: 98, fork: -76, spread: 0.53, width: 4, bend: 9, bank: 8,
+  ridge: 0.78, grove: 0.51, oasis: 0.24,
+} as const
 export const posts = [
   { x: 57, z: -18 },
   { x: 105, z: -70 },

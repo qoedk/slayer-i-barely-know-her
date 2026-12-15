@@ -96,6 +96,7 @@ function MapView() {
   const big = regional.value,
     d = game.desk
   void d.revision.value
+  const egypt = d.state.realm.setup.faction
   const score = d.state.forts.filter((f) => f.banner).length
   const surveyed = big
     ? Math.round((100 * d.state.chart.reduce((n, k) => n + Number(k > 0), 0)) / d.state.chart.length)
@@ -113,7 +114,7 @@ function MapView() {
                 </small>
               </div>
               <button class="back" onClick={() => game.home()}>
-                {coast.home}
+                {egypt ? dynastyText.returnHome : coast.home}
               </button>
               <Tool id="close" title={en.close} action={game.map} />
             </header>
@@ -122,11 +123,11 @@ function MapView() {
         {!big && (
           <button
             class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
-            title={rivalView.value ? war.back : war.view}
+            title={rivalView.value ? (egypt ? dynastyText.returnHome : war.back) : war.view}
             onClick={game.visit}
           >
             <Crest id={2} />
-            {rivalView.value ? war.home : war.town}
+            {rivalView.value ? (egypt ? dynastyText.city : war.home) : war.town}
             <kbd>R</kbd>
           </button>
         )}
@@ -190,7 +191,7 @@ function Report() {
   const w = d.state.war,
     t = w.town,
     site = t.sites.at(-1)
-  const training = defences[w.reinforcements % defences.length]!
+  const training = w.recruit ?? defences[w.reinforcements % defences.length]!
   const activity = w.hildaReturn
     ? war.fallen + ' · ' + Math.ceil(w.hildaReturn / settings.tick) + 's'
     : w.guards.some((u) => u.target) || w.hilda.target
@@ -207,7 +208,7 @@ function Report() {
       {t.hall ? (
         <>
           <strong>
-            {ui.hall} {en.numbers[t.level - 1]} · {en.ages[t.era]}
+            {d.state.realm.setup.rival ? dynastyText.palace : ui.hall} {en.numbers[t.level - 1]} · {en.ages[t.era]}
           </strong>
           <div>
             {targets(t).length
@@ -302,7 +303,7 @@ function Hud() {
                           ? dynastyText.city
                           : en.location}
                   </h1>
-                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : game.desk.state.realm.setup.faction ? dynastyText.names[1] : en.type}</small>}
                 </div>
               </>
             )}

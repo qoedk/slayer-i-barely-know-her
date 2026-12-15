@@ -1,3 +1,4 @@
+import { skirmishText } from './i18n/skirmish'
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
 import { voxelLayer } from './render/voxels'
@@ -49,6 +50,7 @@ const center = vec(...cam.start)
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
+  skirmishText(state.realm.setup)
   const playlog = recorder(state)
   const view = stage(canvas, !!state.realm.setup.faction)
   const drawRealms = realms(view.world)

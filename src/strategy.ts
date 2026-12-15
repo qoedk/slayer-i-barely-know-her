@@ -1,3 +1,4 @@
+import { dynastyText } from './i18n/dynasty'
 import { speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
 import { captions as sea } from './i18n/realm'
@@ -85,7 +86,7 @@ export function commandDesk(
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
   const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
   const tracking = signal(false)
-  const drawBattle = battlefield(view.world, view.camera)
+  const drawBattle = battlefield(view.world, view.camera, !!state.realm.setup.rival)
   const w = state.war
   const siteId = signal(0)
   const siteGroup = signal<number[]>([])
@@ -117,7 +118,7 @@ export function commandDesk(
   const pins = signal<Pin[]>([])
   const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
   const revision = signal(0)
-  const drawMeadow = homestead(view.world, !!state.realm.setup.faction)
+  const drawMeadow = homestead(view.world, !!state.realm.setup.faction, !!state.realm.setup.rival)
   const people = view.life.crew
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
@@ -210,7 +211,7 @@ export function commandDesk(
         (complete(site) ? ui.benefit[site.kind] : ui.resume)
       )
     }
-    return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
+    return (h.north ? war.keep : state.realm.setup.faction ? dynastyText.palace : ui.hall) + '  ·  ' + ui.train
   }
   const setting = signal(false)
   const producer = () =>
@@ -751,7 +752,7 @@ export function commandDesk(
       if (event === 'queenFalls') speak('crown')
       if (event === 'queenBack') speak('return')
       if (event === 'defeat') speak('defeat')
-      if (event === 'victory') speak('win')
+      if (event === 'victory') speak('win', state.realm.setup.rival ? 1 : undefined)
       say(war.event[event])
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
@@ -866,7 +867,7 @@ export function commandDesk(
         ...project(meadow.hall, 5.62),
         key: 'home',
         progress: w.homeHP / rules.homeHP,
-        label: ui.hall,
+        label: state.realm.setup.faction ? dynastyText.palace : ui.hall,
       })
     const id = producer(),
       point = id === undefined ? undefined : state.rallies[id]

@@ -233,6 +233,14 @@ export const melee = {
 // wave and settles an outpost. Harder tempers get a small resource bonus
 // rather than sharper reflexes.
 export const warlord = {
+  horizon: {
+    monument: { dx: 6, z: -52 },
+    school: { dx: 0, z: -56 },
+    gold: 15,
+    tradeTimber: 20,
+    tradeGold: 10,
+    roster: ['chariot', 'solar', 'guard', 'chariot', 'archer', 'solar'] as Troop[],
+  },
   armyBase: [5, 6, 8, 10],
   // Extra troops allowed for every minute of the match.
   armyGrowth: [0, 0.6, 0.9, 1.3],

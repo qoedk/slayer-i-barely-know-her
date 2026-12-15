@@ -14,7 +14,7 @@ import { settings, type Point } from './data/harbour'
 import type { Desk } from './strategy'
 import { clean } from './match'
 import { voiceVolume, speak } from './sound'
-import { cargo, type Directive, type Setup, type Structure } from './sim/realm'
+import { canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export const aimOrder = signal<Directive | undefined>(undefined)
 // The first click of a wall or road. The second click finishes the line.
 export const aimStart = signal<Point | undefined>(undefined)
@@ -27,11 +27,14 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimStart.value = undefined
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
-  const [x, set] = useState({ ...setup })
+  const [x, set] = useState({ ...setup, rival: setup.rival ?? (setup.faction ? 0 : 1) })
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
       {label}
-      <select value={x[key] ?? 0} onChange={(e) => set({ ...x, [key]: Number(e.currentTarget.value) })}>
+      <select value={x[key] ?? 0} onChange={(e) => {
+        const value = Number(e.currentTarget.value)
+        set({ ...x, [key]: value, rival: key === 'faction' ? (value ? 0 : 1) : key === 'rival' ? (value ? 1 : 0) : x.rival })
+      }}>
         {items.map((name, i) => (
           <option value={i}>{name}</option>
         ))}
@@ -53,6 +56,10 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
       </label>
       <details class="setup">
         <summary>{t.setup}</summary>
+        {select('faction', lore.faction, lore.names)}
+        <small>{x.faction ? lore.egypt : lore.viking}</small>
+        {x.faction ? <small>{lore.opponent} · {lore.rivals[0]}</small> : select('rival', lore.opponent, lore.rivals)}
+        {select('terrain', lore.terrain, lore.maps)}
         <small>{t.mount}</small>
         <label>
           {t.seed}
@@ -70,8 +77,6 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
         {select('temper', t.temper, clean.value ? saga.mild : saga.modes)}
         {select('personality', t.personality, t.styles)}
         {select('patron', t.patron, t.principal)}
-        {select('faction', lore.faction, lore.names)}
-        <small>{x.faction ? lore.egypt : lore.viking}</small>
         <button
           onClick={() =>
             confirm(() => {
@@ -281,15 +286,9 @@ export function Table({ d }: { d: Desk }) {
                   {n}
                 </button>
               ))}
-              <small>{r.setup.faction ? t.summon.replace('Crown', 'Legend') : t.summon}</small>
+              <small>{r.setup.faction ? t.summon.replace('Crown', 'Legend') + ' · ' + lore.single : t.summon}</small>
               <button
-                disabled={
-                  r.favour < 30 ||
-                  s.court.era < (r.setup.faction ? 3 : 2) ||
-                  r.gold < 20 ||
-                  s.stock.grain < 25 ||
-                  !s.war.yrsa.hp
-                }
+                disabled={!canSummon(s)}
                 onClick={() => issue('summon')}
               >
                 {r.setup.faction ? warText.colossus : t.valk}{' '}

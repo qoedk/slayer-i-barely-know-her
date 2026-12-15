@@ -338,7 +338,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </span>
         </div>
       ))}
-      <button onClick={() => d.openHall()} title={ui.hall} aria-label={ui.population}>
+      <button onClick={() => d.openHall()} title={faction(s).sun ? lore.palace : ui.hall} aria-label={ui.population}>
         <Art kind="workers" />
         <span>
           <b>{ui.population}</b>
@@ -554,7 +554,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
           disabled={!!refusal(s, { action: 'hall', north })}
           onClick={() => d.change({ action: 'hall', north })}
         >
-          {north ? war.keep : ui.hall} · {level}{' '}
+          {north ? war.keep : faction(s).sun ? lore.palace : ui.hall} · {level}{' '}
           <small>{cost ? (level > s.court.era ? en.ages[level] : listCost(cost)) : t.error.max}</small>
         </button>
       ),
@@ -812,7 +812,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
           />
           <Action kind="workers" title={ui.all} action={d.all} />
           <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
-          <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
+          <Action kind="hall" title={faction(s).sun ? lore.palace : ui.hall} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
         </>
       )}
@@ -1030,7 +1030,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   action={(append) => d.gather(industry[site.kind]!, site.id, append)}
                 />
               )}
-              <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
+              <Action kind="hall" title={faction(s).sun ? lore.palace : ui.hall} action={() => d.openHall()} />
             </>
           ) : (
             <>

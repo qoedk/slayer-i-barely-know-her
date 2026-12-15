@@ -10,7 +10,7 @@ import {
   towers,
   inVillage,
 } from '../data/battle'
-import { region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
+import { delta, region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
 import type { Point } from '../data/harbour'
 
 export const cols = 1 + (r.east - r.west) / r.unit,
@@ -63,6 +63,11 @@ function positionCourt(legacy: boolean) {
 }
 const routes = new Map<string, Point[]>()
 let seats = 0
+export let deltaMap = false
+export function riverDistance(x: number, z: number) {
+  const centre = delta.source + delta.bend * (noise(0, z, 22) - 0.5)
+  return Math.abs(Math.abs(x - centre) - Math.max(0, z - delta.fork) * delta.spread)
+}
 let seed = -1,
   bridged = false
 function noise(x: number, z: number, scale: number) {
@@ -114,11 +119,15 @@ function tile(p: Point): Tile {
     x >= r.east - 2 ||
     x <= r.west + 2 ||
     z < r.north + 3 ||
-    waters.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((z - b) / h) ** 2 < 0.7 + rough * 0.64)
+    (deltaMap ? riverDistance(x, z) < delta.width + rough : waters.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((z - b) / h) ** 2 < 0.7 + rough * 0.64))
   )
     return 'sea'
   if (x <= 29 && z >= -20) return 'ridge'
   const n = noise(x, z, 16) * 0.63 + rough * 0.37
+  if (deltaMap) {
+    if (riverDistance(x, z) < delta.width + delta.bank) return n < delta.grove ? 'forest' : 'grass'
+    return n > delta.ridge ? 'ridge' : n < delta.oasis ? 'forest' : 'grass'
+  }
   if (n > 0.71) return 'ridge'
   if (n < 0.37 || (n < 0.59 && rough > 0.59)) return 'forest'
   return 'grass'
@@ -144,9 +153,9 @@ const reachable = new Uint8Array(length)
 const flood: number[] = []
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false) {
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0) {
   if (
-    seed === value &&
+    seed === value && deltaMap === (terrain === 1) &&
     totalLand &&
     !bridges.length &&
     !bridged &&
@@ -154,6 +163,7 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     legacy === (battle.keep.x === 57)
   )
     return
+  deltaMap = terrain === 1
   positionCourt(legacy)
   routes.clear()
   seats = count

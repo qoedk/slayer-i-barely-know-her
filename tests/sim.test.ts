@@ -1428,3 +1428,69 @@ test('queued cavalry reserve beds but cannot be sent into battle early', () => {
   expect(s.war.army[0]?.role).toBe(2)
   expect(population(s)).toBe(8)
 })
+
+import { troopName } from '../src/i18n/battle'
+import { flow } from '../src/sim/dynasty'
+import { dynasty } from '../src/data/dynasty'
+
+test('Egypt earns Aether at Hearth and fields named Chariots and one Royal Colossus', () => {
+  const s = start({ ...standard, faction: 1 })
+  s.stock = { grain: 900, timber: 1500, ore: 990 }
+  step(s, [{ type: 'place', ids: [4, 5], kind: 'obelisk', target: plot }])
+  advance(s, 25)
+  expect(flow(s)).toBe(dynasty.monument)
+  expect(s.realm.path.aether).toBeGreaterThan(dynasty.start)
+  s.sites[0]!.kind = 'barracks'
+  s.court.era = 1
+  direct(s, { type: 'realm', action: 'train', index: 1 })
+  advance(s, campaignRules.musterSeconds)
+  expect(troopName(s.war.army[0]!)).toBe('Chariot')
+  s.realm.gold = s.realm.favour = 100
+  s.court.era = 2
+  const summon = () => direct(s, { type: 'realm', action: 'summon', index: 0 })
+  summon()
+  expect(s.realm.recruits).toHaveLength(0)
+  s.court.era = 3
+  summon()
+  summon()
+  expect(s.realm.recruits).toHaveLength(1)
+  advance(s, campaignRules.summonSeconds)
+  expect(troopName(s.war.army[1]!)).toBe('Royal Colossus')
+  summon()
+  expect(s.realm.recruits).toHaveLength(0)
+  s.war.army.pop()
+  summon()
+  expect(s.realm.recruits).toHaveLength(1)
+})
+
+test('terrain is independent of faction and the delta keeps both courts connected', () => {
+  start({ ...standard, faction: 0, rival: 1, terrain: 1 })
+  const delta = [...atlas]
+  expect(journey(region.gate, battle.gate).length).toBeGreaterThan(1)
+  for (const post of posts) expect(journey(region.gate, post).length).toBeGreaterThan(1)
+  start({ ...standard, faction: 1, rival: 0, terrain: 1 })
+  expect(atlas).toEqual(delta)
+  start({ ...standard, faction: 1, rival: 0, terrain: 0 })
+  expect(atlas).not.toEqual(delta)
+  generate(0, [], 0, false, 1)
+  expect(atlas).toEqual(delta)
+})
+
+test('the Sun Court funds its Obelisk, trains specialists and launches a raid', () => {
+  const s = start({ ...standard, faction: 0, rival: 1, terrain: 1, temper: 1 })
+  advance(s, 120)
+  const town = s.war.town
+  expect(town.sites.map((v) => v.kind).slice(0, 3)).toEqual(['house', 'barracks', 'obelisk'])
+  expect(town.aether).toBeGreaterThan(dynasty.start)
+  advance(s, 120)
+  expect(s.war.waveCount).toBeGreaterThan(0)
+  expect(s.war.guards.some((u) => u.kind === 'chariot' && u.role === 2)).toBe(true)
+  expect(town.gold).toBe(0)
+  // Let the rival finish its school without ending the match at an undefended hall.
+  s.realm.truce = s.tick + 120 * settings.tick
+  advance(s, 120)
+  expect(s.war.guards.some((u) => u.kind === 'solar')).toBe(true)
+  const saved = decode(snapshot(s, 'Delta')).state
+  expect(saved.realm.setup).toMatchObject({ faction: 0, rival: 1, terrain: 1 })
+  expect(saved.war.town.aether).toBe(town.aether)
+}, 60000)

@@ -4,6 +4,18 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Vikings and Egypt on either terrain
+
+README.md, realm.tsx, menu.tsx, match.ts and sim/realm.ts add independent setup.terrain and setup.rival choices. Old saves default to the coast and Hilda. The local shortcut `?faction=vikings&terrain=delta` starts an Easy duel against NeverTitties. data/realm.ts delta, sim/terrain.ts, sim/harbour.ts, render/chart.ts, village.ts and wilds.ts add the forked river, fords and palms. Bridges and save loads retain the map.
+
+data/battle.ts warlord.horizon, sim/rival.ts and sim/battle.ts add the Sun Court opening, town.gold, town.aether, paid Chariots and Solar Adepts. render/frostholm.ts, homestead.ts, war.ts, game.ts, strategy.ts, main.tsx and i18n/skirmish.ts apply the rival court models and text. Checked all four pairings in Chrome (tests/harbour.spec.ts), targeted simulation tests for routes, AI and saves, typecheck, lint and production build. Later balance, dedicated Egyptian voices and secondary court variety remain open.
+
+## 2026-12-15 · Codex · launch Egypt directly and switch courts from pause
+
+src/match.ts consumes `?faction=egypt` for a standard duel. src/menu.tsx switches faction with confirmation and keeps the map and difficulty. Both use the existing `ravenfjord.saga.2.options` and `setup.faction`. main.tsx, orders.tsx, strategy.ts, render/chart.ts and i18n show Sun Court, Palace, Chariot and Royal Colossus names. sim/realm.ts and realm.tsx enforce one Royal Colossus including training and passengers. No save schema change.
+
+Checked 70 tests in tests/sim.test.ts, the Egypt switch test in tests/harbour.spec.ts in Chrome, typecheck, lint and build. Egypt still shares the coast and Hilda. Faction-specific AI, remaining shared text and balance need further work.
+
 ## 2026-12-15 · Codex · finish training before secondary courts deploy recruits
 
 sim/realm.ts delays frontier units until trained, sim/battle.ts gives Hilda’s extra harvesters hireReady and sim/barriers.ts excludes recovery at the dock and boarded passengers. tests/sim.test.ts checks paid training and cavalry housing. No changes to starting rosters. Checked with typecheck, lint and production build. Pages runs the full simulation suite.

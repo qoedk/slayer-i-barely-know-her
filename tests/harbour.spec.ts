@@ -501,7 +501,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
   await page.keyboard.press('p')
   await page.getByText('New skirmish', { exact: true }).click()
   await page.locator('.setup input').fill('981')
-  await page.locator('.setup select').first().selectOption('2')
+  await page.getByRole('combobox', { name: 'Players', exact: true }).selectOption('2')
   await btn('Start new match').click()
   await Promise.all([page.waitForEvent('load'), btn('Confirm').click()])
   await ready()
@@ -614,5 +614,47 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
   await btn('Confirm demolition').click()
   await page.waitForTimeout(2300)
   expect(await page.evaluate(() => window.__game.desk.state.sites.some((v) => v.id === 6))).toBe(false)
+  expect(errors).toEqual([])
+})
+
+test('Egypt quick start and confirmed faction switches', async ({ page }) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('./?faction=egypt')
+  for (const [index, egypt] of [true, false, true].entries()) {
+    await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+    await expect(page.locator('.location h1')).toHaveText(egypt ? 'Sun Court' : 'Ravenfjord')
+    expect(await page.evaluate(() => window.__game.desk.state.court.profile.name)).toBe(
+      egypt ? 'NeverTitties' : '',
+    )
+    if (index === 2) break
+    await button('Pause game').click()
+    await button(egypt ? 'Play as Vikings' : 'Play as Egypt').click()
+    await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
+  }
+})
+
+test('Sun Delta and coast support both sides of the Viking and Egyptian duel', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('./?faction=vikings&terrain=delta')
+  for (const [i, [faction, terrain]] of ([[0, 1], [1, 1], [0, 0], [1, 0]] as const).entries()) {
+    if (i) {
+      await button('Pause game').click()
+      await page.getByText('New skirmish', { exact: true }).click()
+      await page.getByRole('combobox', { name: 'Civilisation', exact: true }).selectOption(String(faction))
+      await page.getByRole('combobox', { name: 'Terrain', exact: true }).selectOption(String(terrain))
+      await button('Start new match').click()
+      await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
+    }
+    await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+    expect(await page.evaluate(() => window.__game.desk.state.realm.setup)).toMatchObject({
+      faction, rival: 1 - faction, terrain,
+    })
+    await page.keyboard.press('r')
+    await expect(page.locator('.location h1')).toHaveText(faction ? 'Frostholm' : 'Sun Court')
+    await expect(page.locator('.location small')).toHaveText(faction ? 'Hilda Grudge' : 'NeverTitties')
+    await expect(page.locator('.war-report')).toContainText(faction ? 'Great Hall' : 'Palace')
+  }
   expect(errors).toEqual([])
 })

@@ -107,6 +107,7 @@ export function price(kind: Troop | 'scout') {
 // Specialists share a combat rank with ordinary troops. Name them by role,
 // so a Cavalry rider is never announced as a Berserker.
 export function troopName(u: { kind: Troop | 'scout' | 'queen'; role?: number; myth?: boolean }) {
+  if (u.kind === 'colossus' || u.kind === 'chariot') return warText[u.kind]
   if (u.myth) return captions.valk
   if (u.role) return captions.recruits[u.role - 1] ?? warText[u.kind]
   return warText[u.kind]

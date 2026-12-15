@@ -337,10 +337,10 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   }
   return { root, draw }
 }
-export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
+export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt = false) {
   const rivalTown = new T.Group()
   world.add(rivalTown)
-  const town = frostholm(rivalTown),
+  const town = frostholm(rivalTown, egypt),
     hildaCast = strike(rivalTown, true),
     yrsaCast = strike(world, false)
   const screen = new T.Vector3()

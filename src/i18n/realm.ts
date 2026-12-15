@@ -11,7 +11,7 @@ export const captions = {
   patron: 'Principal patron',
   principal: ['Hearth · stronger harvests', 'Tide · passive gold', 'Storm · +10% power'],
   new: 'Start new match',
-  volume: 'Yrsa voice',
+  volume: 'Queen voice',
   speed: 'Game speed',
   land: 'Select villagers, click where the line starts, move and click where it ends. Click twice on one section for a single gate. Click once for a temple. Hold Shift to keep building from the last end. Cost in stone per section.',
   access: ['Auto · own and allies', 'Own units only', 'Lock everyone out'],

@@ -34,6 +34,8 @@ export const transport = 0,
   fisher = 2
 export type Setup = {
   faction?: Faction
+  rival?: Faction
+  terrain?: number
   seed: number
   mode: number
   temper: number
@@ -397,6 +399,15 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
   }
   return spots
 }
+export function canSummon(s: State) {
+  const r = s.realm
+  const living = (u: Fighter) => u.kind === 'colossus' && u.hp > 0
+  if (faction(s).sun && (r.recruits.some((q) => living(q.unit)) ||
+      s.war.army.some(living) || r.ships.some((ship) => ship.army.some(living)))) return false
+  return s.court.era >= (faction(s).sun ? 3 : 2) &&
+    r.gold >= 20 && r.favour >= 30 && s.stock.grain >= 25 &&
+    population(s) + 4 <= beds(s) && s.war.yrsa.hp > 0
+}
 export function direct(s: State, d: Directive) {
   const r = s.realm,
     w = s.war,
@@ -463,6 +474,7 @@ export function direct(s: State, d: Directive) {
       r.works.filter((a) => a.kind === 'bridge'),
       r.matched ? r.setup.mode : 0,
       !r.matched,
+      r.setup.terrain,
     )
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
@@ -537,15 +549,7 @@ export function direct(s: State, d: Directive) {
       }
   }
   if (v && action === 'land' && p) unload(s, v, p)
-  if (
-    action === 'summon' &&
-    s.court.era >= (faction(s).sun ? 3 : 2) &&
-    r.gold >= 20 &&
-    r.favour >= 30 &&
-    s.stock.grain >= 25 &&
-    population(s) + 4 <= beds(s) &&
-    w.yrsa.hp
-  ) {
+  if (action === 'summon' && canSummon(s)) {
     r.gold -= 20
     r.favour -= 30
     s.stock.grain -= 25

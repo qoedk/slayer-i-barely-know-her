@@ -1,6 +1,13 @@
 export const dynastyText = {
   faction: 'Civilisation',
+  terrain: 'Terrain',
+  maps: ['The Shattered Coast', 'The Sun Delta'],
+  opponent: 'Rival court',
+  rivals: ['Vikings · Hilda Grudge', 'Egypt · NeverTitties'],
   names: ['Vikings · Ravenfjord', 'Egypt · House of the Horizon'],
+  play: ['Play as Vikings', 'Play as Egypt'],
+  returnHome: 'Return to Sun Court',
+  single: 'One Royal Colossus at a time.',
   city: 'Sun Court',
   queen: 'NeverTitties',
   palace: 'Palace',

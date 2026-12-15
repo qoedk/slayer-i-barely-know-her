@@ -1,3 +1,4 @@
+import { dynastyText } from './i18n/dynasty'
 import { SetupPanel } from './realm'
 import { useState } from 'preact/hooks'
 import { settings } from './data/harbour'
@@ -60,6 +61,11 @@ export function Menu({ s }: { s: State }) {
   const [names, setNames] = useState(() => slots.map((i) => readSlot(i)?.name ?? ''))
   const w = s.war,
     win = result.value === 'victory'
+  const alternate = s.realm.setup.faction ? 0 : 1
+  const restart = (setup: State['realm']['setup']) => {
+    sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(setup))
+    location.reload()
+  }
   const confirm = (run: () => void, label = t.lose) => setAsk({ run, label })
   return (
     <div class="court-veil match">
@@ -110,6 +116,14 @@ export function Menu({ s }: { s: State }) {
           </>
         ) : (
           <>
+            <button
+              class="verdict"
+              title={dynastyText.names[alternate]}
+              onClick={() => confirm(() => restart({ ...s.realm.setup, faction: alternate, rival: alternate ? 0 : 1 }))}
+            >
+              {dynastyText.play[alternate]}
+            </button>
+            <SetupPanel setup={s.realm.setup} confirm={confirm} />
             <h3>{t.autoInfo}</h3>
             {slots.map((id, i) => {
               const slot = readSlot(id)
@@ -156,7 +170,6 @@ export function Menu({ s }: { s: State }) {
                 </div>
               )
             })}
-            <SetupPanel setup={s.realm.setup} confirm={confirm} />
             <label>
               <input type="checkbox" checked={clean.value} onChange={toggleClean} />
               {t.clean}
@@ -183,10 +196,7 @@ export function Menu({ s }: { s: State }) {
             <>
               <button
                 onClick={() =>
-                  confirm(() => {
-                    sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(s.realm.setup))
-                    location.reload()
-                  })
+                  confirm(() => restart(s.realm.setup))
                 }
               >
                 {t.restart}

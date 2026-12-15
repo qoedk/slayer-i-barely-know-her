@@ -416,27 +416,49 @@ function defend(s: World) {
   const war = s.war,
     t = war.town
   const hall = t.sites.find((v) => v.kind === 'barracks' && complete(v))
-  if (!hall || war.guards.length >= armyCap(s)) return
+  // Leave places for Banner specialists without disbanding the opening guard.
+  const reserve = s.realm.setup.rival && !t.era ? warlord.keep : 0
+  if (!hall || war.guards.length >= armyCap(s) - reserve) return
   if (t.rest > 0) {
     t.rest--
     return
   }
   const roster = war.difficulty ? warlord.roster[Math.min(t.era, warlord.roster.length - 1)]! : defences
   const seen = war.difficulty >= 2 ? witnesses(s) : []
+  const egypt = s.realm.setup.rival === 1
+  const cycle = warlord.horizon.roster
+  const preferred = egypt && t.era
+    ? !war.guards.some((g) => g.kind === 'chariot') ? 'chariot'
+      : !war.guards.some((g) => g.kind === 'solar') ? 'solar' : cycle[war.reinforcements % cycle.length]!
+    : undefined
+  const available = (kind: Site['kind']) => t.sites.some((v) => v.kind === kind && complete(v))
+  if (!war.recruit && preferred === 'solar' && !available('sanctum') && !s.war.razed &&
+      war.guards.length >= armyCap(s) - 1) return
+  const choice = preferred === 'solar' && (!available('sanctum') || t.aether < mana('solar'))
+    ? 'guard' : preferred === 'archer' && !available('range') ? 'guard' : preferred
   const kind =
     war.recruit ??
     (t.era && seen.filter((a) => magic(a.kind)).length >= dyn.aiBudget
       ? 'warden'
       : t.era && seen.some((a) => a.kind === 'ram' || a.kind === 'catapult')
         ? 'seer'
-        : roster[war.reinforcements % roster.length]!)
+        : choice ?? roster[war.reinforcements % roster.length]!)
   if (!t.training) {
     if (resources.some((k) => t.stock[k] < ranks[kind].cost[k])) return
+    if (kind === 'chariot') {
+      const { gold, tradeGold, tradeTimber } = warlord.horizon
+      const trades = Math.max(0, Math.ceil((gold - t.gold) / tradeGold))
+      if (t.stock.timber < trades * tradeTimber) return
+      t.stock.timber -= trades * tradeTimber
+      t.gold += trades * tradeGold - gold
+    }
+    if (kind === 'solar') t.aether -= mana(kind)
     war.recruit = kind
     pay(t.stock, kind)
   }
   if (++t.training >= ranks[kind].seconds * cfg.tick) {
     const u = fighter(kind, war.next++, b.rivalSpawn)
+    if (kind === 'chariot') u.role = 2
     u.home = sentrySpots.find((p) => war.guards.every((g) => sq(g.post ?? g.home, p) > 0)) ?? quarters(s)
     war.guards.push(u)
     war.recruit = undefined
@@ -514,6 +536,7 @@ function raids(s: World) {
   }
   w.raidTimer += personality === 1 ? 1.25 : personality === 2 ? 0.75 : 1
   if (w.wave) return advance(s)
+  if (s.realm.setup.rival && !w.waveCount && !w.guards.some((g) => g.kind === 'chariot')) return
   if (w.raidTimer < campaign.waves[w.difficulty]! * cfg.tick) return
   if (w.army.some((a) => inCourt(a.position))) return
   const ready = w.guards.filter((g) => g.mission === undefined && !g.raid && g.hp > 0)
@@ -529,6 +552,11 @@ function raids(s: World) {
   w.waveCount = (w.waveCount ?? 0) + 1
   const at = landing({ x: b.gate.x + warlord.muster.x, z: b.gate.z + warlord.muster.z }, s.sites).target
   const ids: number[] = []
+  // Put the mobile screen in the first rank and keep spellcasters behind it.
+  if (s.realm.setup.rival) {
+    const rank = (u: Fighter) => u.kind === 'chariot' ? 0 : u.kind === 'solar' ? 2 : 1
+    ready.sort((a, b) => rank(a) - rank(b))
+  }
   for (const [k, u] of ready.slice(0, count).entries()) {
     u.post = { ...u.home }
     u.home = landing(

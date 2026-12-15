@@ -77,6 +77,19 @@ export function loadSlot(id: number) {
 export function newMatch() {
   let s = start()
   try {
+    // Consume the shortcut once so a later restart or save load keeps its own faction.
+    const url = new URL(location.href)
+    const side = url.searchParams.get('faction')
+    if (side === 'egypt' || side === 'vikings') {
+      const terrain = Number(url.searchParams.get('terrain') === 'delta')
+      sessionStorage.setItem(prefix + 'options', JSON.stringify({
+        ...standard, terrain, faction: Number(side === 'egypt'), rival: Number(side === 'vikings'),
+        temper: side === 'vikings' || terrain ? 1 : standard.temper,
+      }))
+      url.searchParams.delete('terrain')
+      url.searchParams.delete('faction')
+      history.replaceState(history.state, '', url)
+    }
     const options = sessionStorage.getItem(prefix + 'options')
     if (options) s = start(JSON.parse(options))
     clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
@@ -96,6 +109,7 @@ export function newMatch() {
     s.realm.works.filter((a) => a.kind === 'bridge'),
     s.realm.matched ? s.realm.setup.mode : 0,
     !s.realm.matched,
+    s.realm.setup.terrain,
   )
   if (s.realm.setup.faction && !s.court.profile.name) {
     s.court.profile.name = dynastyText.queen

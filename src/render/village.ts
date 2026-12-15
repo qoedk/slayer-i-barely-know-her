@@ -1,3 +1,4 @@
+import { deltaMap } from '../sim/terrain'
 import { courtyard, palms } from './horizon'
 import { regalia } from './ages'
 import { harbourLife } from './life'
@@ -15,11 +16,11 @@ export function village(horizon = false) {
   const world = new T.Group()
   world.rotation.y = cfg.camera.angle
   const bank = land()
-  if (horizon)
+  if (deltaMap)
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, horizon ? palms() : forest(), meadow(), wharf())
+  world.add(bank, deltaMap ? palms() : forest(), meadow(), wharf())
   const tiers: ReturnType<typeof regalia>[] = []
   const smokePoints: T.Vector3[] = []
   function house(

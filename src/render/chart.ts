@@ -1,7 +1,8 @@
+import { dynastyText } from '../i18n/dynasty'
 import { saga } from '../i18n/saga'
 import { battle } from '../data/battle'
 import { warText } from '../i18n/battle'
-import { atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
+import { deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
 import type { State } from '../sim/harbour'
 import type { Point } from '../data/harbour'
 import { region as r, posts, caches, trails } from '../data/realm'
@@ -42,7 +43,7 @@ function paper() {
   for (const [i, tile] of atlas.entries()) {
     const p = centre(i)
     if (tile === 'sea' || (tile === 'village' && p.z >= 0)) continue
-    land.fillStyle = tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : '#bfa669'
+    land.fillStyle = tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : deltaMap ? '#e2bb79' : '#bfa669'
     land.beginPath()
     land.arc(px(p.x), py(p.z), 9.2, 0, Math.PI * 2)
     land.fill()
@@ -295,7 +296,7 @@ export function cartographer() {
     for (const u of s.war.guards) if (expanded || u.raid) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
     flag(r.home, '#36c1ae')
-    label(r.home, coast.local, '#fff1c8', -52)
+    label(r.home, s.realm.setup.faction ? dynastyText.city : coast.local, '#fff1c8', -52)
     for (const w of s.workers)
       dot(w.position, group.includes(w.id) ? 5 : 3.4, group.includes(w.id) ? '#ffffd9' : '#60ded1')
     const destination = s.path.at(-1)

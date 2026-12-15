@@ -5,9 +5,12 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
 
-## The Shattered Coast
+## The Shattered Coast and the Sun Delta
 
-Build an army in Ravenfjord, face Hilda Grudge at Frostholm and capture four watchposts with Yrsa Major. The region covers 224 by
+Open **P → New skirmish**. Choose Vikings to face NeverTitties at Sun Court or Egypt to face Hilda Grudge at Frostholm.
+Pick either terrain for either side. The Shattered Coast has rocky inlets and pine woods. The Sun Delta has two river branches, palm groves and road crossings. Press **R** to inspect the rival capital.
+
+Vikings can also choose Hilda for the original Ravenfjord duel. Capture four watchposts with your queen and troops. The region covers 224 by
 124 world units. The chart shows the roads and reported positions of the rival banners. Scout to reveal
 the actual terrain, moving patrols and supply caches.
 
@@ -39,7 +42,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 
 ### The War table
 
-- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Seed 0 uses the classic map. Other seeds vary the wild terrain and deposits around fixed roads, villages and objectives. Select a raid difficulty, personality and principal patron.
+- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Seed 0 uses the default layout for each terrain. Other seeds vary the wild terrain and deposits around fixed roads, villages and objectives. Select a raid difficulty, personality and principal patron.
 - **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads, bridges or walls. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
 - **Fleet** lists every ship. Ships are easier to steer directly (see Ships above). Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.

@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { campaign } from '../data/expansion'
 import { settings } from '../data/harbour'
-import { region as r, posts, caches } from '../data/realm'
+import { delta, region as r, posts, caches } from '../data/realm'
 import type { State } from '../sim/harbour'
-import { atlas, cell, cols, road, hash } from '../sim/terrain'
+import { deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -24,11 +24,24 @@ function height(x: number, z: number) {
 
 // Build small independent pieces of landscape so the renderer can cull distant
 // groves. Only the terrain near the player gets drawn into the water reflection.
+function palm() {
+  const b = new Batch()
+  for (let j = 0; j < 8; j++)
+    b.rod([0, j * 0.1, 0], [0, j * 0.1 + 0.11, 0], 0.055, j % 2 ? 0x916135 : 0xae7844, 0.04, 6)
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4, h = i % 2 ? 0.92 : 1.03
+    const tip: V = [cos(a) * 0.26, h, sin(a) * 0.26]
+    const colour = i % 2 ? 0x427049 : 0x839641
+    b.rod([0, 0.8, 0], tip, 0.026, colour, 0.082, 4)
+    b.rod(tip, [cos(a) * 0.5, h - 0.22, sin(a) * 0.5], 0.082, colour, 0.004, 4)
+  }
+  return b.mesh()
+}
 function terrain(world: T.Group) {
   const base = texture()
   base.repeat.set(1, 1)
   const ground = new T.MeshStandardMaterial({ vertexColors: true, map: base })
-  const spruceTree = spruce(697)
+  const spruceTree = deltaMap ? palm() : spruce(697)
   const stone = new T.DodecahedronGeometry(1)
   const plain = new T.MeshStandardMaterial({ roughness: 0.87 })
   const grass = new Batch()
@@ -69,7 +82,8 @@ function terrain(world: T.Group) {
     }
     world.add(mesh)
   }
-  const sand = new T.Color(0xbf9464),
+  const dune = new T.Color(0xd2995d), crest = new T.Color(0xffdf99), riverBank = new T.Color(0x739249)
+  const sand = new T.Color(deltaMap ? 0xad7244 : 0xbf9464),
     stoneColour = new T.Color(0x736855)
   const pine = new T.Color(0x556b3b),
     grassColour = new T.Color(0x9ca449)
@@ -101,8 +115,10 @@ function terrain(world: T.Group) {
           rand(-0.05, 0.05)
         const path = road(x, z)
         colour
-          .copy(pine)
-          .lerp(grassColour, n)
+          .copy(deltaMap ? dune : pine)
+          .lerp(deltaMap ? crest : grassColour, n)
+        if (deltaMap) colour.lerp(riverBank, clamp((delta.width + delta.bank - riverDistance(x, z)) / delta.bank, 0, 1))
+        colour
           .lerp(sand, clamp((1.66 - path) * 0.86 + sin(x + z) * 0.1, 0, 1))
           .lerp(stoneColour, clamp(Math.abs(y - 0.77) - 0.07, 0, 1))
           .multiplyScalar(1.58)
@@ -142,7 +158,7 @@ function terrain(world: T.Group) {
               tint(crag || coast ? 0x827d73 : 0xc2a677, rand(0.63, 1.25)),
             ])
           }
-          if (!crag && kind !== 'fort' && road(x, z) > 0.88) {
+          if ((!deltaMap || coast || kind === 'forest') && !crag && kind !== 'fort' && road(x, z) > 0.88) {
             const scale = rand(0.29, 1.24)
             flowers.push([
               [x + rand(-0.93, 0.93), y, z + rand(-0.93, 0.93)],

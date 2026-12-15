@@ -363,7 +363,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group, horizon = false) {
+export function homestead(world: T.Group, horizon = false, egyptRival = false) {
   const root = new T.Group()
   root.add(wildflowers())
   const fenceLine = new Batch()
@@ -402,7 +402,10 @@ export function homestead(world: T.Group, horizon = false) {
     workshop: workshop(),
     hall: building('hall', 31),
   }
-  const viking = { ...models }
+  const enemy = { ...models, barracks: rivalCamp }
+  if (egyptRival)
+    for (const [i, kind] of (['house', 'barracks', 'store', 'range', 'sanctum', 'tower'] as const).entries())
+      enemy[kind] = courtyard(kind, i)
   if (horizon)
     for (const [i, kind] of (
       ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum'] as const
@@ -561,11 +564,7 @@ export function homestead(world: T.Group, horizon = false) {
       let instance = builds.get(site.id)
       if (!instance) {
         instance = newSite(
-          site.id < 0 && site.kind === 'barracks'
-            ? rivalCamp
-            : site.id < 0
-              ? viking[site.kind]
-              : models[site.kind],
+          site.id < 0 ? enemy[site.kind] : models[site.kind],
           frame,
           flag,
           ship,
