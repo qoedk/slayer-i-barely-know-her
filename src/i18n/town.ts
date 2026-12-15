@@ -51,5 +51,5 @@ export const town = {
   float: ['Help land a herring', 'An extra herring for the market!', 'Steady, the line’s already full.'],
 } as const
 export type Neighbour = keyof typeof town
-export const takings = (d: Day) =>
-  `Delivered today  ·  ${d.fish} herring  ·  ${d.bread} bread baskets  ·  ${d.timber} timber bundles`
+export const takings = (d: Day, egypt = false) =>
+  `Delivered today  ·  ${d.fish} ${egypt ? 'mullet' : 'herring'}  ·  ${d.bread} bread baskets  ·  ${d.timber} timber bundles`

@@ -88,7 +88,7 @@ function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
   }
   return g.mesh()
 }
-export function realms(root: T.Group) {
+export function realms(root: T.Group, egypt = false) {
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
   const mark = new Batch()
@@ -182,7 +182,7 @@ export function realms(root: T.Group) {
       const working = v.kind === 2 && !v.path.length && (v.timer ?? 0) > 0
       const ship = show(
         'ship' + v.kind + '-' + v.id,
-        v.kind === 1 ? longship : skiff,
+        v.kind === 1 ? () => longship(egypt) : skiff,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),

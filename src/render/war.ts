@@ -194,8 +194,8 @@ function mount(hide = 0x663827) {
   )
   return { horse, legs }
 }
-function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
-  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
+function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:boolean) {
+  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed,false,sun)
   const gear = kind === 'catapult' ? runecart() : caster(kind) ? vestments(kind, rival) : uniform(kind, rival)
   const shadowPad = shadow(1.42, 1.28, 0.86)
   const root = new T.Group()
@@ -400,7 +400,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
       const pool = squads.get(key) ?? []
       squads.set(key, pool)
       const n = counts.get(key) ?? 0
-      const actor = pool[n] ?? (pool[n] = soldier(world, u.kind, rival, u.id + 91))
+      const actor = pool[n] ?? (pool[n] = soldier(world, u.kind, rival, u.id + 91, rival ? egypt : !!s.realm.setup.faction))
       actor.draw(u, s, t, !falling && selected.has(u.id), falling)
       counts.set(key, n + 1)
     }

@@ -56,7 +56,7 @@ export function village(horizon = false) {
   house('tower', 3, 9.44, -8.36, -0.28)
   house('house', 2, -6.3, -8.26, -0.35)
   house('house', 3, -1.27, -9.48, 0.46)
-  const ship = longship()
+  const ship = longship(horizon)
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
@@ -68,7 +68,7 @@ export function village(horizon = false) {
   skiff.rotation.y = 1.69
   const { family, swim } = ducks()
   world.add(ship, boat, skiff, family)
-  const life = harbourLife(world, boat, family)
+  const life = harbourLife(world, boat, family,horizon)
   // The sail can hide the entire western pier. Fade its canvas when Yrsa
   // passes behind it. The hull stays opaque and the mast remains in place.
   const canvas = sail.material as T.MeshStandardMaterial

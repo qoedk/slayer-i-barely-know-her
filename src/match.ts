@@ -1,5 +1,5 @@
 import { warlord } from './data/battle'
-import { dynastyText } from './i18n/dynasty'
+import { horizon } from './i18n/horizon'
 import { dynastyState } from './sim/dynasty'
 import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
@@ -116,9 +116,9 @@ export function newMatch() {
     s.realm.setup.terrain,
   )
   if (s.realm.setup.faction && !s.court.profile.name) {
-    s.court.profile.name = dynastyText.queen
-    s.court.profile.beard = false
-    s.court.profile.wig = 'raven'
+    s.court.profile.name = horizon.queen.name
+    s.court.profile.beard = horizon.queen.design.beard
+    s.court.profile.wig = horizon.queen.design.wig
   }
   const style = s.court.profile.style
   restore(s.court.profile, s.realm.setup.faction)

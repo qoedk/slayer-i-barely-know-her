@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests --max-warnings 0",
-    "test": "vitest run tests/sim.test.ts",
+    "test": "vitest run tests/sim.test.ts tests/civilisation.test.ts",
     "test:e2e": "playwright test",
     "verify": "bun run typecheck && bun run lint && bun run test && bun run build"
   },

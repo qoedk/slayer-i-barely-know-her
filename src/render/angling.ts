@@ -46,9 +46,9 @@ function handline() {
   return { mesh, join }
 }
 const ease = T.MathUtils.smoothstep
-export function fishing(boat: T.Group) {
+export function fishing(boat: T.Group, egypt = false) {
   const root = new T.Group()
-  const haldis = makeVillager('fisher', 91)
+  const haldis = makeVillager('fisher', 91, false, egypt)
   haldis.root.position.set(-0.33, 0.16, 0)
   haldis.root.rotation.y = -1.85
   haldis.root.scale.setScalar(0.91)

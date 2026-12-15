@@ -80,5 +80,5 @@ export const en = {
     ['Esc', 'Return'],
   ],
   error: 'This harbour needs WebGL 2. Try a browser with hardware acceleration enabled.',
-  loading: 'Sailing to Ravenfjord',
+  loading: 'Preparing the royal court',
 } as const

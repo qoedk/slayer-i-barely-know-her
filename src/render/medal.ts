@@ -1,0 +1,40 @@
+import * as T from 'three'
+
+// Photograph the current rig only when the wardrobe changes. Share its geometry
+// and materials and use the game's existing WebGL context.
+export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number) {
+  const size = 192
+  const scene = new T.Scene()
+  scene.background = new T.Color(0x743512)
+  const half = 0.55 + age * 0.017
+  const camera = new T.OrthographicCamera(-half, half, half, -half, 0.1, 10)
+  camera.position.set(0, 2.39 + age * 0.015, 4)
+  const key = new T.DirectionalLight(0xffefd7, 2.4)
+  key.position.set(-2, 3, 5)
+  const rim = new T.DirectionalLight(0xffc662, 2.8)
+  rim.position.set(3, 2, -3)
+  const figure = model.clone()
+  figure.rotation.y = 0.18
+  scene.add(figure, key, rim, new T.HemisphereLight(0xfffaff, 0xffc5ac, 1.64))
+  const target = new T.WebGLRenderTarget(size, size, { colorSpace: T.SRGBColorSpace })
+  const previous = renderer.getRenderTarget()
+  const pixels = new Uint8Array(size * size * 4)
+  try {
+    renderer.setRenderTarget(target)
+    renderer.clear()
+    renderer.render(scene, camera)
+    renderer.readRenderTargetPixels(target, 0, 0, size, size, pixels)
+  } finally {
+    renderer.setRenderTarget(previous)
+    target.dispose()
+  }
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const image = ctx.createImageData(size, size)
+  const stride = size * 4
+  for (let i = 0; i < size; i++)
+    image.data.set(pixels.subarray(i * stride, (i + 1) * stride), (size - 1 - i) * stride)
+  ctx.putImageData(image, 0, 0)
+  return canvas.toDataURL()
+}

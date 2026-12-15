@@ -1,11 +1,12 @@
-import { crown } from './horizon'
+import { blankQueen, type QueenDesign } from '../data/queen'
+import { crown, bobCut } from './queen/horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
 import { coronet, fur, sails } from './queen/regalia'
-import { Sculpt, cream, glint, gold, jewel, skin, teal, type Era, type P } from './queen/sculpt'
+import { Sculpt, cream, glint, gold, jewel, teal, type Era, type P } from './queen/sculpt'
 
-function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P) {
+function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number) {
   const pointing = age === 1
   // Local hand frame. The same fingers can rest on the waist or turn palm up.
   function at(i: number, j: number, k: number): P {
@@ -54,13 +55,13 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P) {
   g.ball(at(4.25, 3.49, 1.37), [0.59, 0.59, 0.59], skin, 8)
 }
 
-function arm(s: number, age: Era) {
+function arm(s: number, age: Era, skin: number, horizon: boolean) {
   const g = new Sculpt()
   const hip = age === 2 ? s > 0 : s < 0
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = age === 0 ? cream : teal
+  const cloth = horizon ? gold : age === 0 ? cream : teal
   g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
@@ -68,7 +69,12 @@ function arm(s: number, age: Era) {
   g.ball(wrist, [2.16, 2.14, 2.3], skin, 10)
   g.line([elbow, fore(0.27), fore(0.51)], [4.42, 4.89, 5.21], cloth, 16, 8, 0.044)
   g.line([fore(0.42), fore(0.52), fore(0.56), fore(0.54)], [5.23, 5.41, 4.41, 2.5], age ? gold : cream, 17, 7)
-  if (age > 0) {
+  if (horizon) {
+    for (let n = 0; n < 4; n++) {
+      const f = 0.63 + 0.07 * n
+      g.line([fore(f), fore(f + 0.07)], 3.28 - n * 0.13, n % 2 ? gold : 0x156989, 16, 2)
+    }
+  } else if (age > 0) {
     for (let i = 0; i < 3; i++) {
       const t = 0.74 + 0.064 * i
       g.line([fore(t), fore(t + 0.061)], [3.24, 3.19], i % 2 ? glint : gold, 14, 1)
@@ -105,32 +111,47 @@ function arm(s: number, age: Era) {
       s < 0,
     )
   }
-  hand(g, s, age, hip, wrist)
+  hand(g, s, age, hip, wrist, skin)
   return g
 }
 
-export function makeQueen(
-  age: Era,
-  persona: 'Yrsa' | 'Hilda' = 'Yrsa',
-  beard = persona === 'Yrsa',
-  horizon = false,
-) {
+export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
+  const { complexion, beard, wig, regalia } = design
+  const horizon = regalia === 'horizon'
+  const fjord = regalia === 'fjord'
   const root = new Group()
   const model = new Group()
   model.scale.setScalar(0.0245)
   root.add(model)
-  root.name = persona
+  root.name = regalia
   const upper = new Group()
   model.add(upper)
-  const { head, emote } = visage(upper, age, beard)
+  const { head, emote } = visage(upper, age, beard, design)
+  if (design.head === 'bob') bobCut(head, wig)
   if (horizon) crown(head, upper, age)
-  else if (age) coronet(age).addTo(head, [0, 0, 0], 0.32)
+  if (fjord && age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
-  bodice(body, age)
-  if (age && !horizon) fur(body, age)
+  if (regalia === 'plain') {
+    body.ball([0, 79, 1], [7, 10, 7], complexion)
+    body.ball([0, 70, 0], [17, 12, 13], cream)
+  } else bodice(body, age, complexion)
+  if (age && fjord) fur(body, age)
   body.addTo(upper)
-  const hem = skirt(age).addTo(model, [0, 62, 0], 0.78, true)
-  const train = age === 3 && !horizon ? sails().addTo(upper, [0, 60, -27]) : null
+  const gown = regalia === 'plain' ? new Sculpt() : skirt(age, horizon)
+  if (regalia === 'plain')
+    gown.surface(
+      48,
+      6,
+      (u, v) => [
+        Math.sin(u * Math.PI * 2) * (22 - 6 * v),
+        2 + 60 * v,
+        Math.cos(u * Math.PI * 2) * (17 - 5 * v),
+      ],
+      cream,
+      true,
+    )
+  const hem = gown.addTo(model, [0, 62, 0], 0.78, true)
+  const train = age === 3 && fjord ? sails().addTo(upper, [0, 60, -27]) : null
   const sides = [-1, 1].map((s) => {
     const foot = new Sculpt()
     foot.ball([s * 11, 3, 4], [5, 3.07, 8.35], 0x482519)
@@ -138,8 +159,8 @@ export function makeQueen(
     foot.ball([s * 11, 7, 1], [4.32, 7.19, 4.85], 0x663617)
     return {
       s,
-      arm: arm(s, age).addTo(upper, [s * 13, 74, 0]),
-      lock: braid(s, age).addTo(upper, [s * 9, 82, 6]),
+      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, horizon).addTo(upper, [s * 13, 74, 0]),
+      lock: design.head !== 'braids' ? undefined : braid(s, age).addTo(upper, [s * 9, 82, 6]),
       boot: foot.addTo(model, [s * 11, 5, 0]),
     }
   })
@@ -152,9 +173,9 @@ export function makeQueen(
     upper.rotation.y = 0.064 * Math.sin(0.82 * time) + step * 0.094
     upper.rotation.z = -0.016 * step
     head.rotation.set(
-      -0.286 + 0.033 * breath - 0.17 * flourish,
+      design.stance + 0.033 * breath - 0.17 * flourish,
       0.136 * Math.sin(1.11 * time) - step * 0.046,
-      0.054 * Math.cos(time * 0.99) + 0.12 * flourish,
+      (horizon ? 0.018 : 0.054) * Math.cos(time * 0.99) + 0.12 * flourish,
     )
     emote(time, flourish)
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)
@@ -172,8 +193,8 @@ export function makeQueen(
       const gesturing = age === 2 ? s < 0 : s > 0
       arm.rotation.x = 0.047 * Math.sin(time * 2 + s) + s * step * 0.15 - (gesturing ? 0.32 : 0.11) * flourish
       arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish)
-      lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
-      lock.rotation.x = 0.037 * breath + 0.079 * step
+      if (lock) lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
+      if (lock) lock.rotation.x = 0.037 * breath + 0.079 * step
       boot.position.z = s * step * 8
       boot.position.y = 5 + walk * Math.max(0, s * Math.cos(beat)) * 3
     }

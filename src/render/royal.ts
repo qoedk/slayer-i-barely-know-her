@@ -1,3 +1,4 @@
+import { fjordQueen, type QueenDesign } from '../data/queen'
 import type { Profile } from '../sim/court'
 import * as T from 'three'
 import { makeQueen } from './queen'
@@ -43,7 +44,8 @@ function medallion() {
   return m
 }
 
-export function royal(horizon = false) {
+export function royal(design: QueenDesign = fjordQueen) {
+  const horizon = design.regalia === 'horizon'
   const group = new T.Group(),
     turn = new T.Group()
   const ring = medallion(),
@@ -103,7 +105,7 @@ export function royal(horizon = false) {
     }
     if (active) turn.remove(active.root)
     age = a
-    active = models.get(a) ?? makeQueen(a, 'Yrsa', profile.beard, horizon)
+    active = models.get(a) ?? makeQueen(a, { ...design, beard: profile.beard, wig: profile.wig })
     if (!models.has(a))
       active.root.traverse((o) => {
         if (!(o instanceof T.Mesh)) return
@@ -115,7 +117,7 @@ export function royal(horizon = false) {
           if (b > r * 1.27 && g > r * 1.12) {
             if (profile.gown === 'wine') colour.setXYZ(i, b * 2.7, r * 0.68, g * 1.3)
             if (profile.gown === 'aurora') colour.setXYZ(i, g * 2.15, b * 1.14, b * 4.4)
-          } else if (r > g * 4 && g > b * 2.9 && r < 0.6) {
+          } else if (!horizon && r > g * 4 && g > b * 2.9 && r < 0.6) {
             if (profile.wig === 'silver') colour.setXYZ(i, 0.28 + r, 0.32 + r, 0.39 + r)
             if (profile.wig === 'raven') colour.setXYZ(i, r * 0.05, r * 0.045, r * 0.12)
           }
@@ -123,6 +125,7 @@ export function royal(horizon = false) {
       })
     models.set(a, active)
     turn.add(active.root)
+    return active.root
     shade.scale.setScalar(age === 3 ? 1.38 : 1)
     ring.scale.setScalar(age === 3 ? 1.29 : 1)
   }

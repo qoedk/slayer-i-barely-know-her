@@ -1,3 +1,5 @@
+import type { Civilisation, Cue } from './i18n/civilisation'
+import type { Look } from './sim/court'
 import { signal } from '@preact/signals'
 
 export const audible = signal(false)
@@ -52,7 +54,10 @@ export async function toggleSound() {
   if (audible.value) {
     chime(0)
     speak('select')
-  } else voice?.pause()
+  } else {
+    voice?.pause()
+    if (customVoice) window.speechSynthesis?.cancel()
+  }
 }
 
 // Short calls use pitch bends rather than looping samples, so animals only
@@ -114,11 +119,35 @@ export const voiceVolume = signal(0.8)
 let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()
+let customVoice: ((cue:Cue, variant?:number)=>void) | undefined
+export function courtVoice(court:Civilisation, style:()=>Look['style'], caption:(text:string)=>void) {
+  customVoice = (cue, variant) => {
+    const persona = style()
+    const pool = court.dialogue[persona][cue]
+    const key = persona + cue
+    const index = variant ?? spoken.get(key) ?? 0
+    spoken.set(key,index+1)
+    const line = court.manuscript[pool[index % pool.length]!]!
+    if (['select','move','attack','ship'].includes(cue)) caption(line)
+    const speech = window.speechSynthesis
+    if (!speech || !audible.value || !voiceVolume.value) return
+    const voices = speech.getVoices().filter(v=>v.localService && v.lang.startsWith('en'))
+    const local = voices.find(v=>v.lang===court.queen.voice) ?? voices[0]
+    if (!local) return
+    const utterance = new SpeechSynthesisUtterance(line)
+    utterance.voice=local
+    utterance.lang=local.lang
+    utterance.volume=voiceVolume.value
+    speech.cancel()
+    speech.speak(utterance)
+  }
+}
 export function speak(key: keyof typeof lines, variant?: number) {
-  if (!audible.value || !voiceVolume.value) return
+  if (!customVoice && (!audible.value || !voiceVolume.value)) return
   const now = performance.now()
   if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return
   lastCall = now
+  if (customVoice) return customVoice(key,variant)
   voice?.pause()
   const choices = lines[key],
     index = variant ?? spoken.get(key) ?? 0

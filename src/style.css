@@ -1772,3 +1772,56 @@ dd {
   cursor: pointer;
 }
 .unit-job button:hover { background: #964539 }
+
+/* The player's court owns the navigation palette. Team and warning colours stay independent. */
+:root[data-court="horizon"] {
+  --border: 0 0 0 2px #32180e, 0 0 0 3px var(--rim), 0 6px 16px #21130fb5;
+}
+[data-court="horizon"] .portrait {
+  background: #743512 var(--medal) center / cover no-repeat;
+}
+[data-court="horizon"] .standard:not(.frost):before,
+[data-court="horizon"] .standard:not(.frost) i {
+  background: var(--banner);
+}
+[data-court="horizon"] :is(.war-table,.realm-toggle,.blueprints h4,.match .council,.loading) {
+  background: var(--ink);
+}
+[data-court="horizon"] :is(.crew-count,.council .advance,.royal-panel button[aria-pressed=true],
+  .royal-panel button:hover:enabled,.match footer button:last-child,.rival-toggle.home) {
+  background: var(--accent);
+}
+[data-court="horizon"] :is(.setup select,.setup input,.slot input,.war-table button,.royal-panel button) {
+  background-color: #58301f;
+  border-color: #c38b4e;
+}
+[data-court="horizon"] .war-table button[aria-pressed=true] {
+  background: var(--accent);
+}
+[data-court="horizon"] #hud:not(.studio) {
+  background: linear-gradient(180deg,#32190993,transparent 16%,transparent 79%,#3219099c);
+}
+[data-court="horizon"] .location small {
+  letter-spacing: 1.5px;
+}
+[data-court="horizon"] .location small:after {
+  display: none;
+}
+@media (min-width: 1161px) and (max-width: 1450px) {
+  [data-court="horizon"] #hud:not(.studio) .profile {
+    gap: 9px;
+    left: 1.4vw;
+  }
+  [data-court="horizon"] .profile .name {
+    max-width: 140px;
+    font-size: 23px;
+  }
+  [data-court="horizon"] .profile .name small {
+    white-space: normal;
+    letter-spacing: 1px;
+    display: block;
+  }
+  [data-court="horizon"] .desk.queen {
+    zoom: 0.82;
+  }
+}

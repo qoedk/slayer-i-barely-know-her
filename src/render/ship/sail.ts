@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Shipyard, type Point, fabric, tar, hemp, red, ivory, pine, gold, tau } from './yard'
 import { railHeight, railWidth } from './hull'
 
-function weave() {
+function weave(egypt: boolean) {
   const panel = document.createElement('canvas')
   panel.width = 1152
   panel.height = 768
@@ -12,7 +12,7 @@ function weave() {
     amber = '#e5a545',
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
-    ctx.fillStyle = i % 2 ? cream : brick
+    ctx.fillStyle = egypt ? (i === 0 || i === 8 ? '#155379' : cream) : i % 2 ? cream : brick
     ctx.fillRect(i * 128, 0, 128, 768)
     const pleat = ctx.createLinearGradient(i * 128, 0, i * 128 + 128, 0)
     pleat.addColorStop(0, 'rgba(63,20,7,.35)')
@@ -31,30 +31,45 @@ function weave() {
   ctx.lineWidth = 3
   ctx.strokeRect(26, 26, 1100, 716)
   ctx.translate(576, 397)
-  ctx.rotate(Math.PI / 4)
-  ctx.fillStyle = ink
-  ctx.fillRect(-142, -142, 284, 284)
-  ctx.lineWidth = 10
-  ctx.strokeStyle = cream
-  ctx.strokeRect(-152, -152, 304, 304)
-  ctx.strokeStyle = amber
-  ctx.strokeRect(-133, -133, 266, 266)
-  ctx.rotate(-Math.PI / 4)
-  ctx.beginPath()
-  ctx.moveTo(-94, -47)
-  ctx.lineTo(-45, 0)
-  ctx.lineTo(0, -95)
-  ctx.lineTo(45, 0)
-  ctx.lineTo(94, -47)
-  ctx.lineTo(62, 43)
-  ctx.lineTo(-62, 43)
-  ctx.closePath()
-  ctx.fillStyle = cream
-  ctx.fill()
-  ctx.fillStyle = amber
-  ctx.fillRect(-58, 56, 116, 12)
-  ctx.rotate(Math.PI / 4)
-  ctx.fillRect(-14, -14, 28, 28)
+  if (egypt) {
+    ctx.fillStyle = '#c15017'
+    ctx.beginPath()
+    ctx.arc(0, 0, 124, 0, tau)
+    ctx.fill()
+    ctx.strokeStyle = amber
+    ctx.lineWidth = 15
+    ctx.stroke()
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = i % 2 ? '#155379' : amber
+      ctx.fillRect(-10, 156, 20, i % 2 ? 62 : 95)
+      ctx.rotate(tau / 24)
+    }
+  } else {
+    ctx.rotate(Math.PI / 4)
+    ctx.fillStyle = ink
+    ctx.fillRect(-142, -142, 284, 284)
+    ctx.lineWidth = 10
+    ctx.strokeStyle = cream
+    ctx.strokeRect(-152, -152, 304, 304)
+    ctx.strokeStyle = amber
+    ctx.strokeRect(-133, -133, 266, 266)
+    ctx.rotate(-Math.PI / 4)
+    ctx.beginPath()
+    ctx.moveTo(-94, -47)
+    ctx.lineTo(-45, 0)
+    ctx.lineTo(0, -95)
+    ctx.lineTo(45, 0)
+    ctx.lineTo(94, -47)
+    ctx.lineTo(62, 43)
+    ctx.lineTo(-62, 43)
+    ctx.closePath()
+    ctx.fillStyle = cream
+    ctx.fill()
+    ctx.fillStyle = amber
+    ctx.fillRect(-58, 56, 116, 12)
+    ctx.rotate(Math.PI / 4)
+    ctx.fillRect(-14, -14, 28, 28)
+  }
   ctx.resetTransform()
   ctx.fillStyle = 'rgba(65,30,7,.075)'
   for (let i = 0; i < 1152; i += 4) ctx.fillRect(i, 0, 1.3, 768)
@@ -66,7 +81,7 @@ function weave() {
   return tex
 }
 
-export function rig(yard: Shipyard) {
+export function rig(yard: Shipyard, egypt = false) {
   const angle = 0.52
   const toShip = (x: number, y: number, z: number): Point => [
     x * Math.cos(angle) - z * Math.sin(angle),
@@ -120,7 +135,7 @@ export function rig(yard: Shipyard) {
   const cloth = new T.Mesh(
     calm,
     new T.MeshStandardMaterial({
-      map: weave(),
+      map: weave(egypt),
       side: T.DoubleSide,
       roughness: 0.93,
     }),

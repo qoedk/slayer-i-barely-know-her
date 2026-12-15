@@ -1,3 +1,4 @@
+import { fjordQueen, horizonQueen } from '../data/queen'
 import { regalia, scars } from './ages'
 import * as T from 'three'
 import { collapseFx, fallFx } from './effects'
@@ -37,7 +38,7 @@ function dye(model: T.Group, hair = false) {
   })
 }
 function iceQueen() {
-  const q = makeQueen(2, 'Hilda'),
+  const q = makeQueen(2, { ...fjordQueen, beard: false }),
     plumes = new Batch()
   dye(q.root, true)
   for (let i = -6; i <= 6; i++) {
@@ -166,7 +167,7 @@ export function frostholm(world: T.Group, egypt = false) {
     decor = trim.mesh()
   flags.position.y = decor.position.y = ground
   root.add(flags, decor)
-  const queen = egypt ? makeQueen(2, 'Yrsa', false, true) : iceQueen()
+  const queen = egypt ? makeQueen(2, horizonQueen) : iceQueen()
   queen.root.position.set(b.throne.x, 0.807, b.throne.z)
   const halo = shadow(2.85, 2.14, 0.91)
   halo.position.set(b.throne.x, 0.847, b.throne.z)
@@ -180,7 +181,7 @@ export function frostholm(world: T.Group, egypt = false) {
     'carpenter' as const,
   ]
   const staff = roles.map((role, i) => {
-    const rig = makeVillager(role, 181 + i, true),
+    const rig = makeVillager(role, 181 + i, true, egypt),
       shade = shadow(1.38, 1.23, 0.84)
     shade.position.y = 0.045
     rig.root.add(shade)

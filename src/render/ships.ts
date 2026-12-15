@@ -14,12 +14,37 @@ function coil(yard: Shipyard, x: number, y: number, z: number, radius: number) {
 }
 
 // Both boats are centred at the waterline, bow pointing along local -X.
-export function longship(): T.Group {
+export function longship(egypt = false): T.Group {
   const yard = new Shipyard()
   hull(yard, false)
-  shields(yard)
-  ends(yard)
-  rig(yard)
+  if (egypt) {
+    for (const side of [-1, 1]) {
+      const curve: Point[] = [
+        [side * 2.7, 0.84, 0],
+        [side * 3.35, 1.35, 0],
+        [side * 3.66, 1.94, 0],
+        [side * 3.6, 2.34, 0],
+      ]
+      yard.curl(curve, 0.12, pine)
+      for (let j = -2; j <= 2; j++)
+        yard.spar(
+          [side * 3.6, 2.2, 0],
+          [side * (3.6 + j * 0.12), 2.6 - Math.abs(j) * 0.08, 0],
+          0.06,
+          j % 2 ? 0x196471 : gold,
+          0.095,
+        )
+      for (let j = -6; j <= 6; j++) {
+        const x = j * 0.42,
+          z = side * (0.968 - 0.075 * x * x)
+        yard.plank([0.3, 0.15, 0.065], [x, 0.59 + 0.013 * x * x, z], j % 2 ? gold : 0x196471)
+      }
+    }
+  } else {
+    shields(yard)
+    ends(yard)
+  }
+  rig(yard, egypt)
   coil(yard, -2.5, 0.98, 0, 0.26)
   return yard.finish()
 }

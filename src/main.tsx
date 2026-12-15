@@ -1,3 +1,4 @@
+import { opposingCourt } from './i18n/skirmish'
 import { dynastyText } from './i18n/dynasty'
 import { targets } from './sim/rival'
 import { Menu } from './menu'
@@ -191,15 +192,16 @@ function Report() {
   const w = d.state.war,
     t = w.town,
     site = t.sites.at(-1)
+  const rival = opposingCourt(!!d.state.realm.setup.rival)
   const training = w.recruit ?? defences[w.reinforcements % defences.length]!
   const activity = w.hildaReturn
     ? war.fallen + ' · ' + Math.ceil(w.hildaReturn / settings.tick) + 's'
     : w.guards.some((u) => u.target) || w.hilda.target
       ? war.fighting
       : site && !complete(site)
-        ? war.building + ' · ' + ui[site.kind]
+        ? war.building + ' · ' + rival.buildings[site.kind]
         : t.training
-          ? ui.training + ' · ' + war[training]
+          ? ui.training + ' · ' + rival.units[training]
           : w.aggressive
             ? text.aggressive
             : war.peaceful
@@ -208,7 +210,7 @@ function Report() {
       {t.hall ? (
         <>
           <strong>
-            {d.state.realm.setup.rival ? dynastyText.palace : ui.hall} {en.numbers[t.level - 1]} · {en.ages[t.era]}
+            {rival.buildings.hall} {en.numbers[t.level - 1]} · {en.ages[t.era]}
           </strong>
           <div>
             {targets(t).length
@@ -298,7 +300,7 @@ function Hud() {
               <>
                 <div class={rivalView.value ? 'standard frost' : 'standard'}>
                   <i>
-                    <Crest id={4} />
+                    <Crest id={4} sun={!!(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)} />
                   </i>
                 </div>
                 <div class="location">
@@ -311,7 +313,7 @@ function Hud() {
                           ? dynastyText.city
                           : en.location}
                   </h1>
-                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : game.desk.state.realm.setup.faction ? dynastyText.names[1] : en.type}</small>}
+                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
               </>
             )}
@@ -373,7 +375,7 @@ function Hud() {
                   aria-pressed={i === current}
                   onClick={() => game.outfit(i)}
                 >
-                  <Crest id={i} />
+                  <Crest id={i} sun={!!game.desk.state.realm.setup.faction && i === 3} />
                   <span>{en.ages[i]}</span>
                 </button>
               ))}

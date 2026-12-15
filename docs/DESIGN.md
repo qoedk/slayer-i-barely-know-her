@@ -3,7 +3,7 @@
 A desktop browser real-time strategy game, the sister of *Tower… I Barely Know Her!*: gather, build, rise through four
 ages and break the other queen's hold on the map. Armies mix the real (spears, bows, horse, catapults) with the
 magical (wizards, mages, warlocks, witches). Every faction comes from a culture in Tower and is led by a queen who
-fights on the field.
+fights on the field. See the [civilisation template](CIVILISATION_TEMPLATE.md) for the blank queen, content slots and integration checklist.
 
 **Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
 and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and

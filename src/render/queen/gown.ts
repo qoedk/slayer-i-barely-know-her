@@ -7,7 +7,6 @@ import {
   bronze,
   glint,
   cream,
-  skin,
   teal,
   hair,
   copper,
@@ -15,8 +14,35 @@ import {
   type P,
 } from './sculpt'
 
-export function skirt(age: Era) {
+export function skirt(age: Era, horizon = false) {
   const g = new Sculpt()
+  if (horizon) {
+    const linen = shade(0xffe6bb)
+    const fold = (a: number, v: number, extra = 0): P => {
+      const flute = Math.cos(36 * a) * (0.25 + 0.7 * (1 - v))
+      const r = 16 + 5 * (1 - v) ** 4 + 2 * Math.sin(v * Math.PI) + flute + extra
+      return [r * Math.sin(a), 1.4 + v * 61, r * 0.87 * Math.cos(a)]
+    }
+    g.surface(
+      180,
+      22,
+      (u, v) => fold(u * tau, v),
+      (u, v) => linen(0.85 + 0.16 * Math.cos(36 * u * tau) - 0.12 * v),
+      true,
+    )
+    for (const edge of [0.02, 0.07, 0.89, 0.95])
+      g.surface(
+        180,
+        3,
+        (u, v) => fold(u * tau, edge + v * 0.04, 0.28),
+        edge === 0.07 || edge === 0.89 ? teal : gold,
+        true,
+      )
+    const sash = (u: number, v: number): P => fold((u - 0.5) * (0.48 + 0.38 * (1 - v)), 0.1 + v * 0.86, 1)
+    g.surface(40, 24, sash, (u, v) => (u < 0.08 || u > 0.92 || (v * 12) % 1 < 0.15 ? gold : teal))
+    for (let i = 0; i < age + 2; i++) jewel(g, sash(0.5, 0.85 - i * 0.16), 1.6)
+    return g
+  }
   const tone = shade(age === 0 ? 0x374247 : teal),
     linen = shade(cream)
   const point = (a: number, v: number, pad = 0): P => {
@@ -258,7 +284,7 @@ export function skirt(age: Era) {
   return g
 }
 
-export function bodice(g: Sculpt, age: Era) {
+export function bodice(g: Sculpt, age: Era, skin: number) {
   g.ball([0, 79, 1], [7.42, 12, 7.44], skin, 17)
   g.ball([0, 75.2, 0], [16.36, 6.17, 10.43], age ? skin : cream, 24)
   const low = age === 0

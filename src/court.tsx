@@ -184,7 +184,7 @@ export function Powers({ d }: Props) {
             disabled={!!refusal(s, { action: 'cast', power })}
             onClick={() => d.change({ action: 'cast', power })}
           >
-            <Crest id={spell.era} />
+            <Crest id={spell.era} sun={!!s.realm.setup.faction && spell.era === 3} />
             {t.powers[power]}
             <em>{label}</em>
           </button>
@@ -207,7 +207,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   return (
     <>
       <button class="court-key" aria-label={t.open} onClick={() => (d.council.value = true)}>
-        <Crest id={c.era} />
+        <Crest id={c.era} sun={!!s.realm.setup.faction && c.era === 3} />
         <span>
           {en.ages[c.era]}
           {c.ceremony ? ' · ' + seconds(c.ceremony) : ''}
@@ -234,7 +234,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           >
             <>
               <header>
-                <Crest id={c.era} />
+                <Crest id={c.era} sun={!!s.realm.setup.faction && c.era === 3} />
                 <h2>
                   {t.title}
                   <small>

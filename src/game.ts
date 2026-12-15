@@ -1,3 +1,6 @@
+import { horizon } from './i18n/horizon'
+import { courtVoice } from './sound'
+import { medal } from './render/medal'
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
 import { voxelLayer } from './render/voxels'
@@ -51,11 +54,18 @@ const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
   skirmishText(state.realm.setup)
+  const egypt = !!state.realm.setup.faction
+  const html = document.documentElement
+  html.dataset.court = egypt ? horizon.id : 'fjord'
+  if (egypt) {
+    for (const [key,value] of Object.entries(horizon.theme)) html.style.setProperty('--'+key,value)
+    courtVoice(horizon, () => state.court.profile.style, say)
+  }
   const playlog = recorder(state)
   window.addEventListener('pagehide', playlog.save)
   const view = stage(canvas, !!state.realm.setup.faction)
-  const drawRealms = realms(view.world)
-  const hero = royal(!!state.realm.setup.faction)
+  const drawRealms = realms(view.world,egypt)
+  const hero = royal(egypt ? horizon.queen.design : undefined)
   const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
@@ -203,7 +213,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (n === 'float') {
       line = state.village.assisted ? words[2] : words[1]
       orders.push({ type: 'assist' })
-    } else if (n === 'fish' || n === 'bread' || n === 'timber') line = takings(state.village)
+    } else if (n === 'fish' || n === 'bread' || n === 'timber') line = takings(state.village, egypt)
     else {
       const visits = replies.get(n) ?? 0
       replies.set(n, visits + 1)
@@ -715,7 +725,8 @@ export function play(canvas: HTMLCanvasElement) {
     }
     if (wanted !== currentAge || lastLook !== look) {
       currentAge = age.value = wanted
-      hero.outfit(currentAge, profile)
+      const model = hero.outfit(currentAge, profile)
+      if (egypt) document.documentElement.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge) + ')')
       lastLook = look
       reveal = clock
     }

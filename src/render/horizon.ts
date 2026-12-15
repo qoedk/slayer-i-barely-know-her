@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { Batch, dice, glow, type V } from './craft'
-import { Sculpt, gold, glint, type P } from './queen/sculpt'
 const stone = 0xe6bf83,
   cream = 0xffe6ae,
   lapis = 0x1a5268,
@@ -136,58 +135,4 @@ export function palms() {
     }
   }
   return g.mesh()
-}
-export function crown(head: T.Group, upper: T.Group, age: number) {
-  const ornament = new Sculpt(),
-    collar = new Sculpt()
-  const blue = 0x116584
-  for (let n = 0; n < 5; n++) {
-    const arc = (a: number): P => [
-      Math.sin(a) * (12 + n * 0.94),
-      80 - n * 1.27 - Math.cos(a) * 3.2,
-      Math.cos(a) * (8 + n * 0.76) + 1.2,
-    ]
-    collar.line(
-      Array.from({ length: 21 }, (_, j) => arc((j - 10) * 0.15)),
-      0.86,
-      n % 2 ? blue : glint,
-      7,
-    )
-  }
-  for (let j = 0; j < 21; j++) {
-    const a = (Math.PI * j) / 10
-    ornament.ball([Math.sin(a) * 11.8, 9, Math.cos(a) * 9.4], [2.25, 1.28, 1.72], j % 2 ? gold : blue)
-  }
-  const h = 12 + age * 1.85
-  ornament.ball([0, h, 10], [3 + age, 3 + age, 0.75], glint, 24)
-  ornament.ball([0, h, 10.6], [2 + age, 2 + age, 0.5], 0xd77423, 24)
-  for (let j = -4 - age; j <= 4 + age; j++) {
-    const a = j * 0.21,
-      L = 7 + age * 3
-    ornament.line(
-      [
-        [Math.sin(a) * 8, 9 + Math.cos(a) * 4, 1],
-        [Math.sin(a) * (9 + L), 8 + Math.cos(a) * (6 + L), -1],
-      ],
-      [1.7, 0.3],
-      j % 2 ? blue : gold,
-      8,
-    )
-  }
-  if (age === 3)
-    for (let j = -12; j <= 12; j++) {
-      const a = j * 0.121
-      collar.line(
-        [
-          [0, 61, -15],
-          [Math.sin(a) * 43, 62 + Math.cos(a) * 55, -19],
-          [Math.sin(a) * 58, 65 + Math.cos(a) * 65, -20],
-        ],
-        [1.7, 3.7, 0.25],
-        j % 2 ? blue : gold,
-        8,
-      )
-    }
-  collar.addTo(upper)
-  ornament.addTo(head)
 }

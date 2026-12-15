@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Sun Court identity and blank civilisation
+
+Added [the authoring checklist](CIVILISATION_TEMPLATE.md), src/i18n/civilisation.ts blankCivilisation() and src/data/queen.ts blankQueen. The Horizon example in i18n/horizon.ts, horizon-lines.ts and skirmish.ts covers theme, queen.design, dialogue, villagers, town, units, buildings, puns, comments, fleet and powers. No new save keys. match.ts uses the court's queen defaults. sound.ts routes Sun Court to local English speech when available. Player and rival labels are separate in strategy.ts and main.tsx.
+
+render/queen.ts, queen/face, gown and horizon, royal, frostholm and medal cover the plain rig, bob, tall crown, collar, fan and wardrobe portrait. game.ts, court.tsx, icons.tsx and style.css apply the warm HUD. Village, workforce, angling, war, folk/costume, ships and ship/sail carry the faction through clothing and fleet art.
+
+Checked typecheck, lint, production build, 86 Vitest tests including tests/civilisation.test.ts and the four-age browser run in tests/horizon.spec.ts. Inspected harbour and Legend at 1280 × 720. Open work includes dedicated Egyptian recordings, a full match and save/load pass across both terrains, and converting remaining two-way setup, AI and art branches before registering a third faction. The template is intentionally absent from match selection.
+
 ## 2026-12-15 · Codex · slower progression, rival expansion and battlefield controls
 
 src/data/expansion.ts sets rites to 60/90/120 seconds, raises rite and tech prices and defines research.seconds and slots. sim/court.ts, court.tsx, orders.tsx and style.css share three prepaid court.projects with countdowns, including armour and building upgrades. Great Hall upgrades use the first two rite durations. data/battle.ts minimumTraining caps production bonuses. data/saga.ts specialCost and summonCost, sim/battle.ts, harbour.ts, realm.ts and realm.tsx support individual unit refunds.

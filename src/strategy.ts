@@ -1,3 +1,4 @@
+import { opposingCourt } from './i18n/skirmish'
 import { dynastyText } from './i18n/dynasty'
 import { speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
@@ -50,6 +51,7 @@ export function commandDesk(
   say: (s: string) => void,
   pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
+  const rival = opposingCourt(!!state.realm.setup.rival)
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
@@ -184,10 +186,10 @@ export function commandDesk(
     if (h.type === 'soldier' || h.type === 'enemy') {
       const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
       if (fort)
-        return saga.rival + ' ' + ui[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
+        return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
       return u
-        ? troopName(u) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
+        ? (u === w.hilda ? war.name : h.type === 'enemy' && u.kind !== 'queen' ? rival.units[u.kind] : troopName(u)) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
         : war.keep + ' · ' + w.town.hall + ' / ' + b.hallHP
     }
     if (h.type === 'worker') {
@@ -755,7 +757,6 @@ export function commandDesk(
       const event = w.events[events++]!
       if (event === 'raid') speak('raid')
       if (event === 'queenFalls') speak('crown')
-      if (event === 'queenBack') speak('return')
       if (event === 'defeat') speak('defeat')
       if (event === 'victory') speak('win', state.realm.setup.rival ? 1 : undefined)
       say(war.event[event])
