@@ -185,7 +185,7 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, e
       implementsByJob.set(kind, prop)
     }
   let previousReach = 0
-  const offset = seed * 2.347
+  let offset = seed * 2.347
   function animate(
     t: number,
     action: VillagerAction,
@@ -285,5 +285,9 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, e
     return impact
   }
   animate(0, 'idle')
-  return { root, animate, cargo, rightHand: right.hand, leftHand: left.hand }
+  function pose(t: number, action: VillagerAction, actorSeed: number) {
+    offset = actorSeed * 2.347
+    animate(t, action)
+  }
+  return { root, animate, pose, cargo, rightHand: right.hand, leftHand: left.hand }
 }

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Phase 4 army rendering and route searches
+
+src/render/war.ts, villagers.ts and folk/formation.ts batch guards, archers, berserkers, chariots and selection rings in pages of 64 (src/data/graphics.ts troopPageSize). Preserve individual poses, camera-specific bounds, shadows and sorted ground pads. Create transient combat effects on demand. src/sim/terrain.ts indexes reachable rows with the original flood tie order. src/sim/paths.ts reuses meadow connectivity until obstacles change. No save keys, music, graphics settings or game rules changed.
+
+package.json includes tests/formation.test.ts. tools/forest.ts, tools/performance.mjs and docs/PERFORMANCE.md cover 300-guard marches. Typecheck, lint, 93 tests, build and 15 Chrome scenarios passed. Six fixed-clock images matched b744548. The two march snapshots differed only in draw calls. Army state matched through 200 simulated ticks per layout. Still open: 60 FPS with 300 units. Profile GPU passes separately before changing reflection or shadow work.
+
 ## 2026-12-15 · Codex · Great Hall release verified on GitHub Pages
 
 Published [b744548](https://github.com/qoedk/slayer-i-barely-know-her/commit/b744548e4988d3e91e806364e5fe401bc3a8eadd). The [Pages build and deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49619871473) passed. The public home page showed b744548 and the JavaScript SHA-256 matched the tested build. This release covers the hall and AI changes below. Separate civilisation registry and rendering changes were outside the release.

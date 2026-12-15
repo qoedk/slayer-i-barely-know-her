@@ -11,11 +11,11 @@ node tools/performance.mjs test-results/perf/after test-results/perf/after-run
 diff -rq test-results/perf/before test-results/perf/after-run
 ```
 
-The two report.json files should differ. Compare the four other JSON files and PNGs on the same machine and browser. The runner replaces the build label, seeds cosmetic randomness and advances eight 50 ms frames per view for these reference captures only. The JSON files include camera, simulation and rendering observations. Run `bun run test` for the ten-minute deterministic replays and effect buffer regression.
+The two report.json files should differ. Compare all six PNGs and their corresponding JSON files on the same machine and browser. Review draw counts separately from simulation state. Batching can change draw counts with identical pixels. The runner replaces the build label, seeds cosmetic randomness and advances eight 50 ms frames per view for these reference captures only. The JSON files include camera, simulation and rendering observations. Run `bun run test` for the ten-minute deterministic replays and effect buffer regression.
 
 The timing run uses real animation frames at 1280 × 720, a fresh browser context, the default graphics profile and an ephemeral loopback port. Cold and warm times in milliseconds include the wait for the game's ready marker. The second navigation reuses the context. Browser and OS caches can vary. The asset inventory counts built bytes, including files a match may never request.
 
-The four ordinary views are followed by a synthetic stress test. It adds 300 guards in a grid near the harbour and issues a normal group march towards (39, -6). This bypasses recruitment and population limits. It does not certify the full forest crossing target. No player saves are loaded.
+Two synthetic stress tests follow the four ordinary views. Each bypasses recruitment and population limits and issues a normal group march with 300 guards. The harbour grid marches towards (39, -6). The forest run starts a fresh coast map on distinct reachable tiles near (57, -42) from tools/forest.ts, marches towards (113, -58) and centres the camera on the army. These samples cover the start of the march. The fixed-clock screenshots cover the town, portrait and harbour march on both maps. No player saves are loaded.
 
 Each scene settles for 1.2 seconds. Set `SAMPLE_MS=10000` for longer samples. Compare median and 95th percentile frame times in milliseconds across several quiet runs. Calls and triangles are the final frame's workload, which varies with reflection updates. Heap bytes are point samples of used JavaScript memory and may fall after collection. These counters cannot establish GPU time or a leak. Inspect a browser performance trace and retained heap over a long match before drawing those conclusions.
 
@@ -41,3 +41,14 @@ On the shared Apple A18 Pro machine, headless Chrome with Metal, High at 1280 ×
 | Overview | 27.1 | 27.7 |
 
 These short samples show no clear overall FPS change. The known gains are smaller asset transfer, fewer temporary allocations and fewer bytes submitted per active effect. Each quad updates 80 bytes across two attributes after allocation, compared with the previous full 40,960-byte buffer pair. This does not measure total GPU traffic. Measure large battles, reflections and long-session memory separately before changing detail or rendering policy.
+
+## Phase 4 measurements, 15 December 2026
+
+Compared production builds against b744548 on the same host and High profile. Six fixed-clock PNGs matched byte for byte. At matching ticks, the 300-guard coast frame went from 2,419 to 709 draw calls and the delta frame from 2,393 to 683. Triangle counts and the other recorded fields matched. A separate coast capture with all guards selected dropped from 2,719 calls to 714. Six of 921,600 pixels changed by one level in green or blue, with identical simulation state.
+
+| Synthetic march, 15 seconds | Baseline FPS | Phase 4 FPS | Baseline median frame | Phase 4 median frame |
+| --- | ---: | ---: | ---: | ---: |
+| Harbour | 2.52 | 9.79 | 400 ms | 50 ms |
+| Forest | 1.31 | 3.62 | 567 ms | 250 ms |
+
+One pair of timed runs, Phase 4 first. Load fluctuated. A three-second forest sample even went from 2.5 to 1.95 FPS with eight frames each. The 15-second forest samples captured 20 and 55 frames. The armies reach different ticks in real time, so visibility changes over the march. These numbers cannot predict sustained performance with all 300 units onscreen. The 60 FPS target remains open. Profile the main, shadow and reflection passes individually. The forest sample still submits over eight million triangles on some frames.

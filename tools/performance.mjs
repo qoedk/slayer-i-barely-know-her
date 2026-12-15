@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { chromium } from '@playwright/test'
 import { preview } from 'vite'
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises'
@@ -34,30 +35,38 @@ try {
     const ext = gl.getExtension('WEBGL_debug_renderer_info')
     return ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
   })
-  for (const name of ['harbour', 'overview', 'studio', 'return', 'march300']) {
+  function march(starts) {
+    // Synthetic crowd in this throwaway browser context only. Use the normal march order.
+    const { desk } = window.__game
+    const w = desk.state.war
+    const ids = []
+    for (let i = 0; i < 300; i++) {
+      const position = starts?.[i] ?? { x: -7 + (i % 20) * 0.75, z: -9 + Math.floor(i / 20) * 0.65 }
+      const id = w.next++
+      ids.push(id)
+      w.army.push({
+        ...structuredClone(w.yrsa),
+        kind: 'guard',
+        id,
+        position,
+        home: { ...position },
+        hp: 70,
+      })
+    }
+    desk.soldiers.value = ids
+    desk.march(starts ? { x: 113, z: -58 } : { x: 39, z: -6 })
+    desk.soldiers.value = []
+    if (starts) desk.rally()
+  }
+  for (const name of ['harbour', 'overview', 'studio', 'return', 'march300', 'forest300']) {
+    if (name === 'forest300') {
+      const starts = JSON.parse(execFileSync('bun', ['tools/forest.ts'], { encoding: 'utf8' }))
+      await page.goto(url + '?faction=vikings&terrain=coast')
+      await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+      await page.evaluate(march, starts)
+    }
+    if (name === 'march300') await page.evaluate(march)
     await page.evaluate((name) => {
-      if (name === 'march300') {
-        // Synthetic crowd in this throwaway browser context only. Use the normal march order.
-        const { desk } = window.__game
-        const w = desk.state.war
-        const ids = []
-        for (let i = 0; i < 300; i++) {
-          const position = { x: -7 + (i % 20) * 0.75, z: -9 + Math.floor(i / 20) * 0.65 }
-          const id = w.next++
-          ids.push(id)
-          w.army.push({
-            ...structuredClone(w.yrsa),
-            kind: 'guard',
-            id,
-            position,
-            home: { ...position },
-            hp: 70,
-          })
-        }
-        desk.soldiers.value = ids
-        desk.march({ x: 39, z: -6 })
-        desk.soldiers.value = []
-      }
       if (name === 'overview') window.__game.overview()
       if (name === 'studio' || name === 'return') window.__game.portrait()
     }, name)
@@ -80,6 +89,7 @@ try {
         const { calls, triangles, tick, graphics, inspect } = window.__game.stats()
         return {
           army: window.__game.desk.state.war.army.length,
+          moving: window.__game.desk.state.war.army.filter((u) => u.moving).length,
           calls,
           triangles,
           tick,
@@ -93,6 +103,7 @@ try {
       },
       Number(process.env.SAMPLE_MS ?? 3000),
     )
+    if (name.endsWith('300') && sample.army !== 300) throw Error('Unexpected crowd size in ' + name)
     sample.heapBytes = (await session.send('Runtime.getHeapUsage')).usedSize
     results.scenes[name] = sample
     console.log(name, sample)
@@ -118,7 +129,11 @@ try {
       window.advance()
     })
     await page.evaluate(() => document.fonts.ready)
-    for (const scene of ['town', 'portrait']) {
+    for (const scene of ['town', 'portrait', 'march300']) {
+      if (scene === 'march300') {
+        await page.evaluate(() => window.__game.portrait(false))
+        await page.evaluate(march)
+      }
       const snapshot = await page.evaluate((scene) => {
         if (scene === 'portrait') window.__game.portrait()
         for (let i = 0; i < 8; i++) window.advance()

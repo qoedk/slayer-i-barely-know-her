@@ -15,17 +15,19 @@ const areas = [lane, ...docks]
 const clamp = (v: number, l: number, h: number) => Math.max(l, Math.min(v, h))
 const distance = (a: Point, b: Point) => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2)
 export function quay(p: Point) {
-  let best = Infinity,
-    target: Point = { ...cfg.spawn }
-  for (const [x0, x1, z0, z1] of areas) {
-    const q = { x: clamp(p.x, x0, x1), z: clamp(p.z, z0, z1) }
-    const d = distance(p, q)
+  let best = Infinity, x: number = cfg.spawn.x, z: number = cfg.spawn.z
+  for (let i = 0; i < areas.length; i++) {
+    const rect = areas[i]!
+    const u = clamp(p.x, rect[0], rect[1]), v = clamp(p.z, rect[2], rect[3])
+    const d = Math.sqrt((p.x - u) ** 2 + (p.z - v) ** 2)
     if (d < best) {
       best = d
-      target = q
+      x = u
+      z = v
+      if (best === 0) break
     }
   }
-  return { target, miss: best }
+  return { target: { x, z }, miss: best }
 }
 // The three jetties join on a single waterfront lane. Turn on its centre line
 // when crossing between them, so even interrupted orders cannot cut over water.
@@ -84,6 +86,38 @@ const point = (i: number) => ({
   x: m.gate.x + (i % width) * m.cell,
   z: m.north + Math.floor(i / width) * m.cell,
 })
+// A group order often searches the same meadow hundreds of times. Cache only the
+// current layout, never a path or a reference to mutable simulation objects.
+const directions = [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
+const cells = Array.from({ length: width * depth }, (_, i) => point(i))
+let layout: string | undefined
+const links: number[][] = []
+function meadowLinks(sites: Point[]) {
+  const key = sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
+  if (layout !== key) {
+    layout = key
+    links.length = 0
+  }
+  return (current: number) => {
+    if (links[current]) return links[current]
+    const a = cells[current]!
+    const next: number[] = []
+    for (const delta of directions) {
+      const i = current + delta
+      const b = cells[i]
+      if (!b || Math.abs(b.x - a.x) > m.cell || !clear(b, sites)) continue
+      if (
+        a.x !== b.x &&
+        a.z !== b.z &&
+        (!clear({ x: a.x, z: b.z }, sites) || !clear({ x: b.x, z: a.z }, sites))
+      )
+        continue
+      next.push(i)
+    }
+    links[current] = next
+    return next
+  }
+}
 function cross(from: Point, to: Point, sites: Point[]) {
   const start = landing(from, sites).target
   const origin = index(inside(start) ? snap(start) : m.gate),
@@ -91,20 +125,11 @@ function cross(from: Point, to: Point, sites: Point[]) {
   const previous = new Int16Array(width * depth).fill(-1)
   previous[origin] = origin
   const queue = [origin]
+  const neighbours = meadowLinks(sites)
   for (let i = 0; i < queue.length && previous[end] === -1; i++) {
-    const current = queue[i]!,
-      a = point(current)
-    for (const delta of [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]) {
-      const next = current + delta
+    const current = queue[i]!
+    for (const next of neighbours(current)) {
       if (previous[next] !== -1) continue
-      const b = point(next)
-      if (Math.abs(b.x - a.x) > m.cell || !clear(b, sites)) continue
-      if (
-        a.x !== b.x &&
-        a.z !== b.z &&
-        (!clear({ x: a.x, z: b.z }, sites) || !clear({ x: b.x, z: a.z }, sites))
-      )
-        continue
       queue.push(next)
       previous[next] = current
     }

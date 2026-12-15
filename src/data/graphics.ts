@@ -49,3 +49,6 @@ export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
     reflectionMoving: 0.16,
   },
 }
+
+// A small page bounds allocation for rare troop types and lets each camera cull whole groups.
+export const troopPageSize = 64

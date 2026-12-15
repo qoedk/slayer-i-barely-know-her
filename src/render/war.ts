@@ -8,6 +8,7 @@ import type { Fighter } from '../sim/battle'
 import { frostholm } from './frostholm'
 import { Batch, glow, shadow } from './craft'
 import { roundel } from './barracks'
+import { formation } from './folk/formation'
 import { crowd } from './folk/batching'
 import { makeVillager } from './villagers'
 import { burst, fallFx } from './effects'
@@ -194,23 +195,15 @@ function mount(hide = 0x663827) {
   )
   return { horse, legs }
 }
-function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:boolean) {
+function model(kind: Unit, rival: boolean, seed: number, sun: boolean) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed,false,sun)
   const gear = kind === 'catapult' ? runecart() : caster(kind) ? vestments(kind, rival) : uniform(kind, rival)
-  const shadowPad = shadow(1.42, 1.28, 0.86)
-  const root = new T.Group()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
-  const ring = new T.Mesh(
-    new T.RingGeometry(0.54, 0.603, 32),
-    new T.MeshBasicMaterial({ color: 0xffe279, side: T.DoubleSide }),
-  )
-  ring.rotation.x = -PI / 2
-  ring.position.y = 0.033
   if (kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
@@ -260,12 +253,41 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:b
   if (kind === 'warden') rig.root.add(glow(0, 1.21, 0, 0.85, 0xb7dcff))
   if (caster(kind)) rig.root.add(glow(0, 1.52, -0.13, 0.77, schools[kind][1]))
   if (kind === 'seer') rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
-  const magic = glow(0, 1, 0, 2.4, rival ? 0xafeaff : 0xffba57)
-  const cast = strike(root, rival, kind)
-  // Effects use world coordinates, while the figure travels in its own local frame.
-  const body = new T.Group()
-  body.add(rig.root, shadowPad, ring, magic)
-  root.add(body)
+  return { rig, gear }
+}
+
+function regiment(world: T.Group, kind: Unit, rival: boolean, sun: boolean) {
+  // These uniforms have no attached sprites or seed-dependent geometry.
+  const shared = kind === 'guard' || kind === 'archer' || kind === 'berserker' || kind === 'chariot'
+    ? model(kind, rival, 0, sun)
+    : undefined
+  const instances = shared && formation(world, shared.rig.root)
+  const shadowPad = shadow(1.42, 1.28, 0.86)
+  const ring = new T.Mesh(
+    new T.RingGeometry(0.54, 0.603, 32),
+    new T.MeshBasicMaterial({ color: 0xffe279, side: T.DoubleSide }),
+  )
+  ring.rotation.x = -PI / 2
+  ring.position.y = 0.033
+  const rings = formation(world, new T.Group().add(ring))
+  const markers = { shadowPad, rings }
+  const pool: ReturnType<typeof soldier>[] = []
+  let used = 0
+  function draw(u: Fighter, s: State, t: number, selected: boolean, falling: number) {
+    const actor = pool[used] ?? (pool[used] = soldier(world, kind, rival, u.id + 91, sun, markers, shared, instances))
+    used++
+    actor.draw(u, s, t, selected, falling)
+  }
+  function finish() {
+    instances?.finish()
+    rings.finish()
+    for (let n = used; n < pool.length; n++) pool[n]!.root.visible = false
+    used = 0
+  }
+  return { draw, finish }
+}
+
+function flames(body: T.Group) {
   const fire = new T.Group()
   for (let i = 0; i < 5; i++) {
     const flame = glow(
@@ -278,13 +300,34 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:b
     fire.add(flame)
   }
   body.add(fire)
-  const batch = crowd(root, [rig.root])
+  return fire
+}
+
+function soldier(
+  world: T.Group, kind: Unit, rival: boolean, seed: number, sun: boolean,
+  markers: { shadowPad: T.Mesh; rings: ReturnType<typeof formation> },
+  shared?: ReturnType<typeof model>, instances?: ReturnType<typeof formation>,
+) {
+  const { rig, gear } = shared ?? model(kind, rival, seed, sun)
+  const root = new T.Group()
+  const shadowPad = markers.shadowPad.clone()
+  let magic: T.Sprite | undefined
+  let cast: ReturnType<typeof strike> | undefined
+  // Effects use world coordinates, while the figure travels in its own local frame.
+  const body = new T.Group()
+  if (!shared) body.add(rig.root)
+  body.add(shadowPad)
+  root.add(body)
+  let fire: T.Group | undefined
+  const batch = instances ? () => instances.pose(body.position) : crowd(root, [rig.root])
   let ride: ReturnType<typeof mount> | undefined
   world.add(root)
   function draw(u: Fighter, s: State, t: number, selected: boolean, dying = 0) {
     root.visible = true
-    fire.visible = (u.burning ?? 0) > s.tick
-    if (fire.visible)
+    const burning = !dying && (u.burning ?? 0) > s.tick
+    if (burning && !fire) fire = flames(body)
+    if (fire) fire.visible = burning
+    if (fire?.visible)
       for (const [i, m] of fire.children.entries()) m.position.y = 0.35 + ((t * 1.9 + i * 0.22) % 1.1)
     const q: Point | undefined = u.target ?? u.path[0] ?? (u.moving ? u.home : undefined)
     const p = u.position
@@ -296,8 +339,13 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:b
     const swing = (s.tick - u.attack) / (b.arcTime * cfg.tick)
     const lunge = swing < 1 ? sin(PI * swing) : 0
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
-    magic.visible = (rival ? s.court.active.frost : s.court.active.rally) > s.tick
-    ring.visible = selected
+    const enchanted = !dying && (rival ? s.court.active.frost : s.court.active.rally) > s.tick
+    if (enchanted && !magic) {
+      magic = glow(0, 1, 0, 2.4, rival ? 0xafeaff : 0xffba57)
+      body.add(magic)
+    }
+    if (magic) magic.visible = enchanted
+    if (selected && !dying) markers.rings.pose(body.position)
     const mounted = u.role === 2 || u.kind === 'scout'
     if (mounted && !ride) {
       ride = mount(u.kind === 'scout' ? 0xb9ab95 : undefined)
@@ -317,9 +365,8 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:b
       rig.root.rotation.z = (PI / 2) * f * f * (u.id % 2 ? 1 : -1)
       rig.root.position.y -= Math.max(0, dying - 0.7) * 1.4
       if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
-      ring.visible = magic.visible = fire.visible = false
     } else if (ride) ride.horse.rotation.z = 0
-    rig.animate(
+    rig.pose(
       dying ? 0 : t * 1.24 + u.id * 0.9,
       dying
         ? 'idle'
@@ -330,9 +377,12 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number, sun:b
             : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
               ? 'celebrate'
               : 'idle',
+      seed,
     )
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
-    cast(u, s.tick)
+    if (!cast && (s.tick - u.attack <= cfg.tick * b.arcTime || s.tick - u.struck <= cfg.tick * b.hitFlash))
+      cast = strike(root, rival, kind)
+    cast?.(u, s.tick)
     batch()
   }
   return { root, draw }
@@ -348,8 +398,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
     screen.set(p.x, 1.8, p.z).applyMatrix4(world.matrixWorld).project(camera)
     return Math.abs(screen.x) < 1 + radius / camera.right && Math.abs(screen.y) < 1 + radius / camera.top
   }
-  const squads = new Map<string, ReturnType<typeof soldier>[]>()
-  const counts = new Map<string, number>()
+  const squads = new Map<string, ReturnType<typeof regiment>>()
   const selected = new Set<number>()
   // Remember everyone drawn last frame, so a fighter who vanishes can fall.
   type Drawn = { u: Fighter; rival: boolean }
@@ -401,19 +450,18 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
       hildaCast(s.war.hilda, s.tick)
     }
     yrsaCast(s.war.yrsa, s.tick)
-    counts.clear()
     selected.clear()
     for (const id of ids) selected.add(id)
     function draw(u: Fighter, rival: boolean, falling = 0) {
       if (u.kind === 'queen') return
       if (!visible(u.position, 7)) return
       const key = u.kind + Number(rival)
-      const pool = squads.get(key) ?? []
-      squads.set(key, pool)
-      const n = counts.get(key) ?? 0
-      const actor = pool[n] ?? (pool[n] = soldier(world, u.kind, rival, u.id + 91, rival ? egypt : !!s.realm.setup.faction))
-      actor.draw(u, s, t, !falling && selected.has(u.id), falling)
-      counts.set(key, n + 1)
+      let squad = squads.get(key)
+      if (!squad) {
+        squad = regiment(world, u.kind, rival, rival ? egypt : !!s.realm.setup.faction)
+        squads.set(key, squad)
+      }
+      squad.draw(u, s, t, !falling && selected.has(u.id), falling)
     }
     for (const rival of [false, true]) {
       for (const u of rival ? s.war.guards : s.war.army) draw(u, rival)
@@ -421,7 +469,6 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
         if (town.ally !== rival && town.hp) for (const u of town.army) draw(u, rival)
     }
     for (const d of dying) draw(d.u, d.rival, Math.max(0.001, t - d.start))
-    for (const [key, pool] of squads)
-      for (let n = counts.get(key) ?? 0; n < pool.length; n++) pool[n]!.root.visible = false
+    for (const squad of squads.values()) squad.finish()
   }
 }

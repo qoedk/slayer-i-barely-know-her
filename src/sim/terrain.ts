@@ -151,6 +151,10 @@ function neighbours(i: number) {
 const neighboursByCell: number[][] = []
 const reachable = new Uint8Array(length)
 const flood: number[] = []
+// Movement orders can request hundreds of blocked or out-of-map formation slots.
+// Keep the original breadth-first tie order even when searching the nearest rows first.
+const landRows = Array.from({ length: rows }, () => [] as number[])
+const floodOrder = new Int32Array(length)
 export let totalLand = 0
 export const clearings: Point[] = []
 export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0) {
@@ -184,6 +188,11 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     }
   }
   totalLand = flood.length
+  for (const row of landRows) row.length = 0
+  for (const [order, i] of flood.entries()) {
+    landRows[Math.floor(i / cols)]!.push(i)
+    floodOrder[i] = order
+  }
   // Spread harvestable clearings across the connected mainland, away from travel objectives.
 
   for (const i of flood) {
@@ -201,13 +210,21 @@ export function nearest(p: Point) {
     dd = Infinity
   const start = cell(p)
   if (reachable[start] && sq(centre(start), p) <= r.unit ** 2) return centre(start)
-  for (const i of flood) {
-    const distance = sq(p, centre(i))
-    if (distance < dd) {
-      best = i
-      dd = distance
+  const first = Math.max(0, Math.min(rows - 1, Math.round((p.z - r.north) / r.unit)))
+  function search(row: number) {
+    const dz = (p.z - (r.north + row * r.unit)) ** 2
+    if (dz > dd) return false
+    for (const i of landRows[row]!) {
+      const distance = (p.x - (r.west + (i % cols) * r.unit)) ** 2 + dz
+      if (distance < dd || (distance === dd && floodOrder[i]! < floodOrder[best]!)) {
+        best = i
+        dd = distance
+      }
     }
+    return true
   }
+  for (let row = first; row >= 0; row--) if (!search(row)) break
+  for (let row = first + 1; row < rows; row++) if (!search(row)) break
   return centre(best)
 }
 export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
