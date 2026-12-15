@@ -45,90 +45,97 @@ export function guild(kind: 'library' | 'forge' | 'sanctum') {
   return root
 }
 
-// Hex Appeal: every line of the mage hall has six sides, from the stepped
-// plinth to the spire, and a ring of runes turns slowly above the roof.
+// A stepped observatory with a glowing entrance and a rotating brass orrery.
 function hexHall() {
-  const root = new T.Group()
-  const stone = new Batch(),
-    glass = new Batch()
-  const hex = (top: number, bottom: number, height: number) => new T.CylinderGeometry(top, bottom, height, 6)
-  const violet = 0x4b2f6e,
-    plum = 0x3d2766,
-    gold = 0xffce73,
-    slate = 0x3a3446,
-    teal = 0x7ff6ff
-  stone.add(hex(1.86, 1.98, 0.22), slate, [0, 0.11, 0])
-  stone.add(hex(1.62, 1.7, 0.2), 0x544b5e, [0, 0.32, 0])
-  stone.add(hex(1.22, 1.32, 1.85), violet, [0, 1.34, 0])
-  stone.add(hex(1.46, 1.46, 0.12), gold, [0, 2.3, 0])
-  stone.add(hex(0.06, 1.38, 2.5), plum, [0, 3.6, 0])
-  stone.add(hex(0.62, 0.7, 0.42), violet, [0, 4.1, 0])
-  stone.add(hex(0.04, 0.6, 0.9), plum, [0, 4.75, 0])
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3,
-      c = Math.cos(a),
-      n = Math.sin(a)
-    // Gilded ribs on every corner, and a tall glowing lancet on every face.
-    stone.rod([1.3 * c, 0.42, 1.3 * n], [1.24 * c, 2.26, 1.24 * n], 0.07, gold, 0.05, 6)
-    const f = a + Math.PI / 6
-    glass.box([1.17 * Math.cos(f), 1.38, 1.17 * Math.sin(f)], [0.3, 1.05, 0.05], teal, [
-      0,
-      -f + Math.PI / 2,
-      0,
-    ])
-    glass.add(
-      hex(0.17, 0.17, 0.04),
-      teal,
-      [1.18 * Math.cos(f), 2.02, 1.18 * Math.sin(f)],
-      [1, 1, 1],
-      [Math.PI / 2, 0, -f + Math.PI / 2],
-    )
-    // Six obelisks stand at the corners of the plot, each capped with a crystal.
-    stone.add(hex(0.1, 0.17, 1.1), plum, [1.95 * c, 0.55, 1.95 * n])
-    glass.add(new T.OctahedronGeometry(0.16), teal, [1.95 * c, 1.25, 1.95 * n], [1, 1.6, 1])
+  const root = new T.Group(),
+    masonry = new Batch(),
+    lit = new Batch(),
+    orbit = new Batch()
+  const indigo = 0x32304e,
+    brass = 0xe6a751,
+    timber = 0x54283a,
+    aqua = 0x5cfce9
+  const tiles = [0x23575f, 0x297780, 0x193e57, 0x498b8a]
+  const stone = [0x847b91, 0x67637d, 0x535575, 0x787589]
+  // Alternating masonry courses wrap around the central tower.
+  for (let j = 0; j < 10; j++)
+    for (let i = 0; i < 16; i++) {
+      const a = ((i + (j % 2) * 0.5) * Math.PI) / 8,
+        x = Math.sin(a),
+        z = Math.cos(a)
+      const r = j < 2 ? 1.57 : 1.32
+      masonry.box([x * r, 0.115 + 0.23 * j, z * r], [0.39 * r, 0.22, 0.33], stone[(i * 3 + j) % 4]!, [
+        0,
+        a,
+        0,
+      ])
+    }
+  for (const [h, r] of [
+    [0.42, 1.77],
+    [2.28, 1.58],
+    [2.48, 1.7],
+  ] as const)
+    masonry.rod([0, h, 0], [0, h + 0.12, 0], r, brass, r, 16)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4,
+      x = Math.sin(a),
+      z = Math.cos(a)
+    masonry.box([x * 1.48, 1.37, z * 1.48], [0.5, 1.54, 0.18], timber, [0, a, 0])
+    lit.box([x * 1.59, 1.44, z * 1.59], [0.28, 0.92, 0.07], aqua, [0, a, 0])
+    masonry.box([x * 1.64, 1.44, z * 1.64], [0.38, 0.06, 0.08], brass, [0, a, 0])
+    for (const d of [-1, 1])
+      masonry.box([x * 1.57 + d * 0.2 * z, 1.99, z * 1.57 - d * 0.2 * x], [0.14, 0.63, 0.18], brass, [
+        0,
+        a,
+        d * 0.67,
+      ])
   }
-  glass.add(new T.OctahedronGeometry(0.3), teal, [0, 5.42, 0], [1, 1.7, 1])
-  const lit = new T.MeshStandardMaterial({
-    vertexColors: true,
-    emissive: 0x2fb7c4,
-    emissiveIntensity: 1.1,
-    roughness: 0.35,
-  })
-  root.add(stone.mesh(), glass.mesh(lit), glow(0, 5.42, 0, 1.9, 0x8ffcff), glow(0, 1.4, 0, 3.6, 0x9a6bff))
+  for (let j = 0; j < 4; j++)
+    masonry.box([0, 0.075 + j * 0.135, 2.1 - j * 0.16], [1.68 - j * 0.12, 0.15, 0.46], stone[j]!)
+  masonry.box([0, 1.24, 1.62], [1.18, 1.63, 0.18], indigo)
+  lit.box([0, 1.2, 1.74], [0.78, 1.48, 0.08], 0x7736db)
+  for (const d of [-1, 1]) {
+    masonry.box([d * 0.49, 1.2, 1.78], [0.16, 1.55, 0.24], brass)
+    masonry.box([d * 0.25, 1.99, 1.78], [0.16, 0.83, 0.24], brass, [0, 0, d * 0.8])
+    const x = d * 1.32,
+      z = 0.98
+    for (let j = 0; j < 8; j++) masonry.box([x, 0.15 + j * 0.3, z], [0.69, 0.294, 0.69], stone[(j + 1) % 4]!)
+    for (const side of [-1, 1]) lit.box([x + side * 0.16, 1.81, z + 0.35], [0.13, 0.53, 0.04], aqua)
+    for (let j = 0; j < 5; j++)
+      masonry.box(
+        [x, 2.4 + j * 0.21, z],
+        [1.04 - 0.19 * j, 0.24, 1.04 - 0.19 * j],
+        j === 0 ? brass : tiles[j % 4]!,
+      )
+    lit.add(new T.OctahedronGeometry(0.17), aqua, [x, 3.54, z], [1, 1.7, 1])
+    root.add(glow(x, 3.52, z, 0.92, aqua))
+  }
+  for (let j = 0; j < 5; j++) {
+    const r = 1.84 - j * 0.21
+    masonry.rod([0, 2.6 + j * 0.16, 0], [0, 2.79 + j * 0.16, 0], r, tiles[j % 4]!, r - 0.27, 16)
+  }
+  masonry.rod([0, 3.36, 0], [0, 3.5, 0], 0.84, brass, 0.89, 12)
   const sigil = new T.Group()
   sigil.name = 'sigil'
-  const ring = new T.Mesh(
-    new T.TorusGeometry(2.05, 0.035, 4, 6),
-    new T.MeshBasicMaterial({ color: teal, transparent: true, opacity: 0.85 }),
-  )
-  ring.rotation.x = Math.PI / 2
-  const runes = new Batch()
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3
-    runes.add(
-      hex(0.16, 0.16, 0.05),
-      i % 2 ? gold : 0xd5a6ff,
-      [2.05 * Math.cos(a), 0, 2.05 * Math.sin(a)],
-      [1, 1, 1],
-      [Math.PI / 2, 0, a],
+  for (const tilt of [0.43, -0.69, 1.57])
+    orbit.add(new T.TorusGeometry(0.92, 0.048, 5, 24), brass, [0, 0, 0], [1, 1, 1], [tilt, 0, 0])
+  for (let i = 0; i < 8; i++)
+    orbit.box(
+      [0.92 * Math.cos((i * Math.PI) / 4), 0, 0.92 * Math.sin((i * Math.PI) / 4)],
+      [0.16, 0.16, 0.16],
+      i % 2 ? brass : aqua,
+      [0, (i * Math.PI) / 4, 0.78],
     )
-  }
-  sigil.add(ring, runes.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false))
-  sigil.position.y = 2.95
-  const floor = new T.Mesh(
-    new T.RingGeometry(1.7, 1.82, 6),
-    new T.MeshBasicMaterial({
-      color: 0xb98cff,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-      side: T.DoubleSide,
-    }),
+  orbit.add(new T.OctahedronGeometry(0.42), aqua, [0, 0, 0], [1, 1.6, 1])
+  sigil.add(orbit.mesh(), glow(0, 0, 0, 2.2, aqua))
+  sigil.position.y = 4.46
+  root.add(
+    masonry.mesh(),
+    lit.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false),
+    sigil,
+    glow(0, 1.23, 1.94, 1.58, 0xb484ff),
   )
-  floor.rotation.x = -Math.PI / 2
-  floor.position.y = 0.43
-  root.add(sigil, floor)
-  root.scale.setScalar(0.86)
+  root.scale.setScalar(0.85)
   return root
 }
 // Local ballistic debris keeps the collapse independent of camera angle.

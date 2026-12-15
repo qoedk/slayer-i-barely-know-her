@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · rebuild the mage hall as a twin-spired observatory
+
+render/guilds.ts and render/homestead.ts replace the cone with layered stone courses, brass arches, lit windows, tiled turrets and a floating orrery. Construction reveals the full height. No save keys changed. Check readability at distant zoom. Checked with typecheck, lint and production build. Pages runs the full simulation suite.
+
 ## 2026-12-15 · Codex · give each magic school its own silhouette and detail the ram
 
 render/regalia.ts and render/war.ts replace the shared pointed hat and staff with five school outfits, layered cloth and coloured casting effects. The ram has individually shaded planks, roof tiles, rims, spokes and ironwork. No save keys changed. Long battle performance unmeasured. Chrome model preview, typecheck, lint, build and 67 tests passed with a 60s local test timeout after two default timeouts.

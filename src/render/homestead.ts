@@ -329,11 +329,11 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     })
     cut.constant = finished
       ? 12
-      : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
+      : ground + 0.09 + ((sigil ? 4.7 : 3.03) * site.progress) / (plans[site.kind].seconds * cfg.tick)
     if (sigil) {
       sigil.visible = finished
       sigil.rotation.y = t * 0.55
-      sigil.position.y = 2.95 + 0.12 * sin(t * 1.7)
+      sigil.position.y = 4.46 + 0.12 * sin(t * 1.7)
     }
     if (sails) {
       sails.visible = finished
