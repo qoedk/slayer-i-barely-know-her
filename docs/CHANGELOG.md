@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Editable map seed
+
+Scoped the 17px council sizing to checkboxes in src/style.css. The New skirmish seed now fits six digits.
+In src/realm.tsx focus selects the value and clearing leaves it blank until blur, when an empty field shows
+classic 0. No changes to realm.setup.seed or saves. The Chrome team match in tests/harbour.spec.ts checks
+width, clearing, zero and keyboard replacement through match start. Typecheck, lint, 112 tests, build and
+that scenario passed on the release branch. Separate local map and simulation work stays outside this fix.
+
 ## 2026-12-15 · Codex · Sun Court silhouettes and The Sun Also Slays
 
 Egypt keeps its sandstone, linen, lapis and gold. In src/render, nile, horizon, homestead and village separate the original Palace from the stepped annex, workshops, courts and stores. Wilds, realms, wharf, industry and ships cover foliage, defences and boats. Delta-guard, war and folk/costume distinguish soldiers, specialists, the hippo patrol and villagers. Queen/horizon, queen, frostholm, medal and game.ts stage the four ages, including hinged falcon wings, a sunwheel and a fishtail train at Legend.

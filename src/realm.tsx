@@ -29,6 +29,7 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
   const [x,set]=useState({...setup,rival:setup.rival??otherFaction(setup.faction)})
+  const [seedEmpty, setSeedEmpty] = useState(false)
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
       {label}
@@ -68,10 +69,14 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
             type="number"
             min={0}
             max={999999}
-            value={x.seed}
-            onInput={(e) =>
-              set({ ...x, seed: Math.min(999999, Math.max(0, Math.floor(+e.currentTarget.value))) })
-            }
+            value={seedEmpty ? '' : x.seed}
+            onFocus={(e) => e.currentTarget.select()}
+            onInput={(e) => {
+              const value = e.currentTarget.value
+              setSeedEmpty(value === '')
+              set({ ...x, seed: Math.min(999999, Math.max(0, Math.floor(+value))) })
+            }}
+            onBlur={() => setSeedEmpty(false)}
           />
         </label>
         {select('mode', t.team, t.modes)}

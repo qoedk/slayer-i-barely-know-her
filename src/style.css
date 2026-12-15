@@ -1221,7 +1221,7 @@ dd {
 .council label {
   cursor: pointer;
 }
-.council input {
+.council input[type='checkbox'] {
   accent-color: #c49d57;
   vertical-align: middle;
   margin: 0 10px 0 0;
@@ -1583,6 +1583,13 @@ dd {
 }
 .war-table button:disabled {
   opacity: 0.55;
+}
+.setup input[type='number'] {
+  width: 10ch;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+  user-select: text;
 }
 .setup summary {
   cursor: pointer;

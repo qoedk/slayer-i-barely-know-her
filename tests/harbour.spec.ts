@@ -528,7 +528,17 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.keyboard.press('p')
   await page.getByText('New skirmish', { exact: true }).click()
-  await page.locator('.setup input').fill('981')
+  const seed = page.getByRole('spinbutton', { name: /Map seed/ })
+  await seed.click()
+  expect((await seed.boundingBox())!.width).toBeGreaterThan(70)
+  await page.keyboard.press('Backspace')
+  await expect(seed).toHaveValue('')
+  await page.keyboard.type('0')
+  await seed.press('Tab')
+  await expect(seed).toHaveValue('0')
+  await seed.click()
+  await page.keyboard.type('981234')
+  await expect(seed).toHaveValue('981234')
   await page.getByRole('combobox', { name: 'Players', exact: true }).selectOption('2')
   await btn('Start new match').click()
   await Promise.all([page.waitForEvent('load'), btn('Confirm').click()])
@@ -537,7 +547,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
     false,
     true,
   ])
-  expect(await page.evaluate(() => window.__game.desk.state.realm.setup.seed)).toBe(981)
+  expect(await page.evaluate(() => window.__game.desk.state.realm.setup.seed)).toBe(981234)
   expect(errors).toEqual([])
 })
 
