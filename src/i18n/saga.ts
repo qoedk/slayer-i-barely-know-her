@@ -1,3 +1,4 @@
+import { campaign } from '../data/expansion'
 export const saga = {
   water: 'Choose open water for naval rally points.',
   setPoint: 'Set rally point',
@@ -56,7 +57,7 @@ export const saga = {
   defence: 'Hall defence',
   arrows: 'Arrow watch',
   fortify: 'Reinforce',
-  siege: 'Raze every building, then hold the hall for 5 seconds.',
+  siege: `Raze every building, then hold the hall for ${campaign.hold} seconds.`,
   remaining: 'Buildings left',
   holding: 'Claiming the hall',
   tower: 'Defence tower',

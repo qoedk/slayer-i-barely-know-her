@@ -129,6 +129,7 @@ export function skirmish() {
     shots: [] as { from: Point; to: Point; tick: number; enemy: boolean; tier?: number }[],
     raidTimer: 0,
     homeHP: rules.homeHP as number,
+    hallDamage: 0,
     town: rivalTown(),
     camp: [] as Barracks[],
     army: [] as Fighter[],
@@ -484,7 +485,9 @@ function defend(s: World) {
     war.recruit = undefined
     war.reinforcements++
     t.training = 0
-    t.rest = cfg.tick * (war.contact ? b.defenceDelay : b.recruitDelay)
+    const funded = t.era === 3 && resources.every((k) => t.stock[k] >= b.reserveStock[k])
+    const delay = funded ? b.fundedDelay[war.difficulty]! : b.defenceDelay
+    t.rest = cfg.tick * (war.contact ? delay : b.recruitDelay)
   }
 }
 // Her bonus income, and a new harvester now and then while grain allows.
@@ -1189,9 +1192,16 @@ function combat(s: World) {
       return true
     }
     for (const work of s.realm.works) if (work.arrows && work.kind === 'wall') fire(work, 1, false, true)
-    if (s.hallLevel >= 2) fire(meadow.hall, s.hallLevel - 1, false)
-    if (s.captured && s.northLevel >= 2) fire(b.keep, s.northLevel - 1, false)
-    if (!s.captured && w.town.level >= 2) fire(b.keep, w.town.level - 1, true)
+    // An injured hall mans the battlements even at level one. Double the volley at half health.
+    const defendHall = (at: Point, level: number, hostile: boolean, hp: number, max: number) => {
+      const power = hp < max ? level : level - 1
+      if (power > 0) fire(at, power, hostile)
+      if (hp <= max * rules.lastStand) fire(at, level, hostile)
+    }
+    defendHall(meadow.hall, s.hallLevel, false, w.homeHP, rules.homeHP)
+    if (s.captured) {
+      if (s.northLevel >= 2) fire(b.keep, s.northLevel - 1, false)
+    } else defendHall(b.keep, w.town.level, true, w.town.hall, b.hallHP)
     for (const v of targets(w.town)) if (v.kind === 'tower' && complete(v)) fire(v, v.level ?? 1, true, true)
     for (const v of s.realm.ships) {
       const n = v.army.filter((a) => a.kind === 'archer').length + (v.kind === warship ? c.warshipArrows : 0)
@@ -1310,8 +1320,13 @@ function combat(s: World) {
   w.guards = w.guards.filter((u) => u.hp)
   w.defeated += count - w.guards.length
   s.court.profile.renown += (count - w.guards.length) * prizes.guard
+  // All armies share the same breach limit, including troops from frontier outposts.
+  if (s.tick % cfg.tick === 0) w.hallDamage = 0
   if (damage.has(rules.homeId)) {
-    w.homeHP = Math.max(0, w.homeHP - damage.get(rules.homeId)!)
+    const limit = rules.hallDamagePerSecond[s.hallLevel - 1]!
+    const loss = Math.min(damage.get(rules.homeId)!, Math.max(0, limit - w.hallDamage))
+    w.hallDamage += loss
+    w.homeHP = Math.max(0, w.homeHP - loss)
     if (!w.homeHP) {
       w.events.push('defeat')
       return

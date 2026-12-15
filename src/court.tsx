@@ -202,6 +202,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
     next = c.era + 1
   const raiding = w.guards.some((u) => u.raid)
   const wait = campaign.waves[w.difficulty]! * settings.tick - w.raidTimer
+  const lastStand = w.homeHP > 0 && w.homeHP <= rules.homeHP * rules.lastStand
   const warning = raiding ? t.incoming : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
   const close = () => (d.council.value = false)
   return (
@@ -219,9 +220,9 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
         </div>
       )}
-      {w.aggressive && (
+      {(w.aggressive || lastStand) && (
         <div class="raid-clock">
-          {warning} · {w.homeHP}/{rules.homeHP}
+          {lastStand ? t.lastStand : warning} · {w.homeHP}/{rules.homeHP}
         </div>
       )}
       {d.council.value && w.homeHP > 0 && (

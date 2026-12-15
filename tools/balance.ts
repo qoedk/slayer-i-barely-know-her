@@ -1,6 +1,7 @@
 // Run with bun tools/balance.ts. Same map, resources and commands for each rival setting.
 import { start, step, type Order } from '../src/sim/harbour'
 import { settings } from '../src/data/harbour'
+import { rules } from '../src/data/expansion'
 import { saga } from '../src/i18n/saga'
 const results = []
 for (const opening of ['economy', 'garrison', 'rush'])
@@ -49,7 +50,7 @@ for (const opening of ['economy', 'garrison', 'rush'])
         }
       step(s, commands)
       if (!firstRaid && w.guards.some((g) => g.raid)) firstRaid = Math.ceil(now)
-      if (!firstHit && w.homeHP < 480) firstHit = Math.ceil(now)
+      if (!firstHit && w.homeHP < rules.homeHP) firstHit = Math.ceil(now)
       if (!firstAge && t.era) firstAge = Math.ceil(now)
     }
     results.push({

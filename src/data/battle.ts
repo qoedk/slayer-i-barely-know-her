@@ -202,6 +202,9 @@ export const battle = {
   rivalSpawn: { x: 51, z: -40 },
   recruitDelay: 4,
   defenceDelay: 16,
+  // Spend a surplus on reinforcements after contact, keeping supplies for rebuilding.
+  fundedDelay: [16, 16, 14, 13],
+  reserveStock: { grain: 300, timber: 200, ore: 80 },
   colours: { home: 0x106169, rival: 0x972d4a },
 } as const
 // Skirmish reflexes: who answers an attack, how far they chase and how

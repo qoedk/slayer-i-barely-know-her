@@ -1,3 +1,4 @@
+import { campaign } from '../data/expansion'
 import { script } from './yrsa'
 import { ranks, type Troop } from '../data/battle'
 import { resources } from '../data/settlement'
@@ -51,7 +52,7 @@ export const warText = {
   secured: 'Held by Ravenfjord',
   fallen: 'Regrouping',
   recover: 'Recovering',
-  hint: 'Right-click Frostholm to attack. Raze all buildings and hold the hall for 5s.',
+  hint: `Right-click Frostholm to attack. Raze all buildings and hold the hall for ${campaign.hold}s.`,
   tooltip: 'Select all troops (T) or open the Barracks',
   troopTip: {
     wizard: 'Lightning arcs between two enemies',
@@ -95,7 +96,7 @@ export const warText = {
     retreat: 'Hilda’s wave is broken. The survivors fall back to Frostholm.',
     outpost: 'Hilda has founded an outpost in the wilds.',
   },
-  tip: 'Raze all buildings and hold the hall for 5s',
+  tip: `Raze all buildings and hold the hall for ${campaign.hold}s`,
 }
 export function price(kind: Troop | 'scout') {
   const c = ranks[kind].cost

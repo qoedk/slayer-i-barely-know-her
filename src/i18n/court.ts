@@ -92,6 +92,7 @@ export const text = {
   aggressive: 'Let Hilda raid Ravenfjord',
   passive: 'Hilda defends her village unless raids are enabled.',
   wave: 'Next raid in',
+  lastStand: 'Last stand · double volleys',
   incoming: 'Raid on the road',
   mobilising: 'Hilda is gathering troops',
   defend: 'Defend hall',

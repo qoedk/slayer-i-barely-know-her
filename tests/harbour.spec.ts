@@ -474,6 +474,9 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
   const frozen = await tick()
   await page.waitForTimeout(400)
   expect(await tick()).toBe(frozen)
+  await page.evaluate(() => {
+    window.__game.desk.state.war.homeHP = 960
+  })
   await page.getByLabel('Chronicle 1').fill('Storm watch')
   await button('Save').click()
   await expect(button('Saved')).toBeVisible()
@@ -484,6 +487,7 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
   await page.keyboard.press('p')
   await reload('Load')
   expect(await page.evaluate(() => window.__game.desk.state.stock.ore)).toBeLessThan(5555)
+  await expect(page.locator('.raid-clock')).toContainText('Last stand · double volleys · 960/1920')
   await page.evaluate(() => {
     window.__game.desk.state.war.homeHP = 0
   })

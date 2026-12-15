@@ -1646,3 +1646,82 @@ test('a sunken transport sends the queen into recovery without stranding her cro
   expect(s.war.yrsaReturn).toBe(battle.queenReturn * settings.tick)
   expect(s.position).toEqual(settings.spawn)
 })
+
+test('a massed raid shares one damage limit per second and the last stand doubles hall fire', () => {
+  for (const [i, limit] of rules.hallDamagePerSecond.entries()) {
+    const s = start({ ...standard, temper: 1 })
+    s.hallLevel = i + 1
+    s.position = { x: -8, z: 2 }
+    s.war.homeHP = rules.homeHP * rules.lastStand
+    for (let j = 0; j < 12; j++) {
+      const raider = fighter('archer', s.war.next++, { ...meadow.drop })
+      raider.raid = true
+      s.war.guards.push(raider)
+    }
+    const hp = s.war.homeHP
+    step(s)
+    expect(s.war.homeHP).toBe(hp - limit)
+    expect(s.war.shots.filter((v) => sq(v.from, meadow.hall) === 0)).toHaveLength(2)
+    for (const g of s.war.guards) g.cool = 0
+    step(s)
+    expect(s.war.homeHP).toBe(hp - limit)
+    while (s.tick < settings.tick) step(s)
+    for (const g of s.war.guards) g.cool = 0
+    step(s)
+    expect(s.war.homeHP).toBe(hp - 2 * limit)
+  }
+})
+
+test('old saves keep the fraction of hall health and new saves keep this second’s damage', () => {
+  const s = start()
+  const legacy = JSON.parse(snapshot(s, 'Old hall'))
+  delete legacy.homeMax
+  delete legacy.state.war.hallDamage
+  legacy.state.war.homeHP = rules.legacyHomeHP / 2
+  const loaded = decode(JSON.stringify(legacy)).state
+  expect(loaded.war.homeHP).toBe(rules.homeHP / 2)
+  expect(loaded.war.hallDamage).toBe(0)
+  loaded.war.hallDamage = 21
+  expect(decode(snapshot(loaded, 'New hall')).state.war).toMatchObject({ homeHP: rules.homeHP / 2, hallDamage: 21 })
+})
+
+test('only well supplied Legend rivals accelerate recruitment after contact', () => {
+  for (const [temper, era, ore, delay] of [[1, 3, 500, 16], [2, 3, 500, 14], [3, 3, 500, 13],
+    [3, 2, 500, 16], [3, 3, 0, 16]] as const) {
+    const s = start({ ...standard, temper })
+    const t = s.war.town
+    s.war.contact = true
+    t.era = era
+    t.stock = { grain: 800, timber: 800, ore }
+    t.sites.push({ kind: 'barracks', id: 12, x: 45, z: -56, progress: 999 })
+    s.war.recruit = 'guard'
+    t.training = ranks.guard.seconds * settings.tick - 1
+    step(s)
+    expect(t.rest).toBe(delay * settings.tick)
+  }
+})
+
+test('the rival hall fires back and needs a continuous occupation after its buildings fall', () => {
+  const s = start()
+  const w = s.war
+  w.town.perimeter = []
+  w.town.stock = { grain: 0, timber: 0, ore: 0 }
+  w.hilda.hp = 0
+  w.hildaReturn = 60 * settings.tick
+  const guard = fighter('guard', w.next++, { ...battle.door })
+  guard.action = 'attack'
+  guard.hp = 1000
+  w.army.push(guard)
+  advance(s, 5)
+  expect(guard.hp).toBeLessThan(1000)
+  expect(s.captured).toBe(false)
+  guard.action = 'hold'
+  step(s)
+  expect(w.occupation).toBe(0)
+  expect(w.town.hall).toBe(battle.hallHP)
+  guard.action = 'attack'
+  for (let i = 1; i < campaign.hold * settings.tick; i++) step(s)
+  expect(s.captured).toBe(false)
+  step(s)
+  expect(s.captured).toBe(true)
+})

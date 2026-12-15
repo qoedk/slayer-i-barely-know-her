@@ -1,3 +1,4 @@
+import { rules } from './data/expansion'
 import { warlord } from './data/battle'
 import { horizon } from './i18n/horizon'
 import { dynastyState } from './sim/dynasty'
@@ -20,6 +21,7 @@ export function snapshot(s: State, name: string) {
   return JSON.stringify({
     name,
     time: Date.now(),
+    homeMax: rules.homeHP,
     state: {
       ...s,
       chart: Array.from(s.chart),
@@ -30,7 +32,7 @@ export function snapshot(s: State, name: string) {
   })
 }
 export function decode(raw: string) {
-  const data = JSON.parse(raw) as { name: string; time: number; state: State }
+  const data = JSON.parse(raw) as { name: string; time: number; homeMax?: number; state: State }
   const s = data.state
   if (
     s.chart.length !== length ||
@@ -41,6 +43,10 @@ export function decode(raw: string) {
     !Number.isSafeInteger(s.tick)
   )
     throw Error()
+  // Preserve the fraction of health remaining when loading pre-fortification saves.
+  const previous = data.homeMax ?? rules.legacyHomeHP
+  if (previous !== rules.homeHP) s.war.homeHP = Math.ceil((s.war.homeHP * rules.homeHP) / previous)
+  s.war.hallDamage ??= 0
   s.court.projects ??= []
   s.war.town.surveyed ??= []
   s.rallies ??= {}

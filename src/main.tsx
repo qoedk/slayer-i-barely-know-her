@@ -21,6 +21,7 @@ import { Orders, Supply, Markers } from './orders'
 import { render } from 'preact'
 import { signal } from '@preact/signals'
 import { en } from './i18n/en'
+import { campaign } from './data/expansion'
 import { settings, ages } from './data/harbour'
 import { tooltip, age, guide, inspect, hidden, ready, failed, zoom, speech, play } from './game'
 import { Crest, Icon, type SymbolName } from './icons'
@@ -216,7 +217,7 @@ function Report() {
             {targets(t).length
               ? saga.remaining + ' · ' + targets(t).length
               : w.occupation
-                ? saga.holding
+                ? saga.holding + ' · ' + Math.ceil(campaign.hold - w.occupation / settings.tick) + 's'
                 : saga.siege}
           </div>
           <div>

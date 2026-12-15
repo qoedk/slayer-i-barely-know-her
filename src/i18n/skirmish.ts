@@ -1,3 +1,4 @@
+import { campaign } from '../data/expansion'
 import { horizon } from './horizon'
 import { manuscript } from './horizon-lines'
 import { en } from './en'
@@ -38,7 +39,7 @@ export function skirmishText(setup: Setup) {
   warText.keep = 'Sun Court Palace'
   warText.attack = 'March on Sun Court'
   warText.view = 'Visit Sun Court (R)'
-  warText.hint = 'Right-click Sun Court to attack. Raze all buildings and hold the Palace for 5s.'
+  warText.hint = `Right-click Sun Court to attack. Raze all buildings and hold the Palace for ${campaign.hold}s.`
   Object.assign(warText.event, {
     raid: queen + ' is sending raiders. Defend the Great Hall!',
     contact: queen + '  ·  “' + manuscript['ATK-08'] + '”',

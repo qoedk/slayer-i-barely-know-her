@@ -351,7 +351,8 @@ export function salvage(site: Site) {
   return stock
 }
 export function durability(v: Site) {
-  return (v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints) + ((v.level ?? 1) - 1) * campaign.levelHP
+  const base = v.kind === 'hall' ? extras.extraHallHP : v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints
+  return base + ((v.level ?? 1) - 1) * campaign.levelHP
 }
 function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>) {
   if (cmd.node !== undefined) return s.nodes[cmd.node]

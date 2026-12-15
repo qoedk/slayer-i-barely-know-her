@@ -102,7 +102,11 @@ export const rules = {
   siege: 3,
   vision: 7,
   homeId: -3,
-  homeHP: 480,
+  homeHP: 1920,
+  legacyHomeHP: 480,
+  extraHallHP: 960,
+  lastStand: 0.5,
+  hallDamagePerSecond: [96, 80, 64],
   northernBeds: 2,
   // A second Great Hall houses a household and must stand this far from any other hall.
   hallBeds: 6,
@@ -119,7 +123,7 @@ export const campaign = {
   // Buildings must outlast a small raid. Playtests found three volleys razed a house.
   hitPoints: 150,
   levelHP: 75,
-  hold: 5,
+  hold: 12,
   range: 9,
   arrow: 4,
   armourDivisor: 10,
