@@ -8,6 +8,7 @@ export const dynastyText = {
   aether: 'Aether',
   skills: 'Queen powers',
   tech: 'Age technologies',
+  chooseTech: 'Choose one per age for this match. No supplies needed.',
   level: 'Hall',
   permanent: 'Choose one per row for this match. Activate a chosen power with Aether.',
   school: 'Ley Stones',

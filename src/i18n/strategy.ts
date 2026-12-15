@@ -91,7 +91,7 @@ export const ui = {
     yard: 'Boost nearby wood · drop-off',
     harbour: 'Build fishing and trade boats',
     range: 'Train archers',
-    library: 'Manage building upgrades',
+    library: 'Research improvements and manage building upgrades',
     forge: 'Research army armour',
     sanctum: 'Train Fjord Mages',
     workshop: 'Train rune catapults',

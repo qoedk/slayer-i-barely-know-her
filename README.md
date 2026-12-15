@@ -117,7 +117,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
    Raze every building except the hall, then keep an attacking unit at the door for twelve uninterrupted seconds. The rival hall fires back and doubles its volleys at half health.
    Banish Hilda, demand her stores or recruit her for 25% extra army power. If she holds a post you can
    let her escape. Reclaim her refuge to stop new raids.
-   Click the captured hall to train villagers locally. Both halls share your supplies and training queue.
+   Click the captured hall to train villagers locally. Both halls draw from the same supplies and train independently.
    Frostholm adds two beds and opens its courtyard for rebuilding. Its fields, ore and trees are available for work.
 
 [The barracks and training yard](docs/art/barracks.png) · [Battle at the gates](docs/art/battle.png)
@@ -179,7 +179,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 
 | Building | Cost | Effect |
 |---|---|---|
-| Royal Library | 35 Grain, 60 Timber and 10 Ore | Manage upgrades for halls and buildings. Upgrade up to one, two or three matching sites per click by Library level |
+| Royal Library | 35 Grain, 60 Timber and 10 Ore | Research general improvements. Upgrade up to one, two or three matching sites per click by Library level |
 | Armour forge | 20 Grain, 55 Timber and 25 Ore | Each armour tier absorbs another 10% of incoming damage for Yrsa and your troops. Requires matching forge level and age |
 | Mage hall | 35 Grain, 65 Timber and 35 Ore | Train a Fjord Mage for 30 Grain, 18 Ore and two population. Storm magic arcs to a nearby second enemy |
 | Barracks | 30 Timber | Trains Shieldmaidens, Rune Seers and, at Legend, Berserkers |
@@ -222,9 +222,17 @@ Buildings and royal outfits change with each age. Upgrade either main hall to le
 | Crown | 490 / 330 / 150 | Barracks and farm, 90 s | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
 | Legend | 1080 / 685 / 340 | Storehouse and archery range, 120 s | Berserkers and Whiteout to freeze rivals for nine seconds |
 
-The Court and Reading Room share three project slots, including the active project. Research, armour and
-building upgrades take 30 seconds each in sequence. Great Hall upgrades take 60 and 90 seconds.
-Age ceremonies run separately. All timings use game time.
+General research is available only at a completed Reading Room (Royal Library). Each one has
+three research slots, including the active study. Build a second library to research another
+improvement at the same time. Each study applies across your settlement and can only be bought once.
+Age technologies share those slots. Choose one per age at no resource cost. The Armour forge
+handles armour and the Siege workshop queues siege research alongside unit training.
+The upgrade catalogue sends orders to the buildings you choose, leaving research slots free.
+
+Select a building to upgrade it directly, even when the Reading Room is full. Training and
+upgrades at the same building follow the order you give them. Other buildings keep working.
+Construction and age ceremonies run separately. Studies, armour and ordinary upgrades take
+30 seconds each. Great Hall upgrades take 60 and 90 seconds. All timings use game time.
 
 Research costs 30 Grain, 20 Timber and 15 Ore per unit type. It covers your existing units
 and future recruits. Workers carry four extra goods, boats bring eight extra per voyage and

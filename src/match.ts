@@ -1,3 +1,5 @@
+import { resources } from './data/settlement'
+import { restoreProduction } from './sim/production'
 import { ruse } from './sim/shinobi'
 import { rules } from './data/expansion'
 import { warlord } from './data/battle'
@@ -52,7 +54,12 @@ export function decode(raw: string) {
   s.war.ruse ??= ruse()
   s.war.enemyRuse ??= ruse()
   s.war.hallDamage ??= 0
-  s.court.projects ??= []
+  // Old Court studies had no workplace. Return their payment without changing completed studies.
+  s.court.projects = (s.court.projects ?? []).filter(job => {
+    if (job.action !== 'research' || job.library !== undefined) return true
+    for (const k of resources) s.stock[k] += job.paid[k]
+    return false
+  })
   s.war.town.surveyed ??= []
   s.rallies ??= {}
   s.realm ??= realm(standard)
@@ -60,6 +67,7 @@ export function decode(raw: string) {
   house(s.realm.setup.faction)
   house(s.realm.setup.rival)
   s.realm.recruits ??= []
+  restoreProduction(s)
   s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)
   s.memory = Uint8Array.from(s.memory)

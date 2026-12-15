@@ -1,3 +1,4 @@
+import { dynastyText } from '../src/i18n/dynasty'
 import { test, expect } from '@playwright/test'
 import type { play } from '../src/game'
 import { town } from '../src/i18n/town'
@@ -423,12 +424,8 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   await btn(text.confirm).click()
   await expect.poll(async () => (await stats()).sites.length).toBe(0)
   await btn(text.open).click()
-  await btn(text.study + ' ' + text.boat).click()
-  await expect(page.locator('.study-queue progress')).toBeVisible()
-  await page.evaluate(() => {
-    window.__game.desk.state.court.projects[0]!.left = 1
-  })
-  await expect(btn(text.study + ' ' + text.boat)).toHaveAttribute('aria-pressed', 'true')
+  await expect(btn(text.study + ' ' + text.boat)).toHaveCount(0)
+  await expect(page.locator('.study-queue')).toHaveCount(0)
   await btn(text.openWardrobe).click()
   await btn(text.roll).click()
   await page.getByLabel(text.name).fill('Móðir of Fjords')
@@ -641,7 +638,8 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
   await pick(1)
   await expect(page.locator('.library-list')).toBeVisible()
   await page.locator('.library-list button').filter({ hasText: ui.house }).click()
-  await expect(page.locator('.library-list progress')).toBeVisible()
+  await expect(page.locator('.library-list .study-queue')).toContainText('0/3')
+  await page.waitForFunction(() => window.__game.desk.state.court.projects.length === 1)
   await page.evaluate(() => {
     window.__game.desk.state.court.projects[0]!.left = 1
   })
@@ -737,13 +735,25 @@ test('research countdown, unit cancellation, placement zoom and frozen aftermath
     s.sites.push(
       { kind: 'library', id: 1, x: 19, z: -12, progress: 999 },
       { kind: 'house', id: 2, x: 23, z: -12, progress: 999 },
+      { kind: 'workshop', id: 3, x: 28, z: -12, progress: 999 },
     )
-    s.nextSite = 3
+    s.nextSite = 4
     d.click({ type: 'site', id: 1 }, false, false)
   })
   await page.locator('.library-list button').filter({ hasText: ui.house }).click()
-  await expect(page.locator('.library-list progress')).toBeVisible()
+  const room = page.locator('.library-list')
+  await room.getByRole('button', { name: text.study + ' ' + text.boat }).click()
+  await expect(room.locator('progress')).toBeVisible()
+  await room.getByRole('button', { name: text.study + ' ' + text.worker }).click()
+  await expect(room.locator('.study-queue')).toContainText('2/3')
+  await room.getByRole('button', { name: dynastyText.branches[0]! }).click()
+  await expect(room.locator('.study-queue')).toContainText('3/3')
+  await page.evaluate(() => window.__game.desk.click({ type: 'site', id: 3 }, false, false))
+  await page.getByRole('button', { name: dynastyText.engines + ' · 0/3' }).click()
+  await expect(page.locator('.study-queue')).toContainText(dynastyText.engines)
+  await expect(page.locator('.study-queue progress')).toBeVisible()
   await page.evaluate(() => window.__game.desk.openHall())
+  await expect(page.locator('.study-queue')).toHaveCount(0)
   await page.getByRole('button', { name: ui.train, exact: true }).first().click()
   await page.locator('.unit-job button').first().click()
   await expect.poll(() => page.evaluate(() => window.__game.desk.state.queue)).toBe(0)

@@ -1,3 +1,4 @@
+import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
 import { house,allows } from '../data/dynasty'
 import { has, magic, faction, mana, spellHit } from './dynasty'
@@ -189,10 +190,11 @@ function pay(stock: Stock, kind: Troop, direction = -1) {
 }
 function spawn(s: World, camp: Barracks, site: Site) {
   const kind = camp.queue[0]
-  if (!kind) return
+  if (!kind || !ready(s, camp.site, 'troop')) return
   camp.time += Math.min(ranks[kind].seconds / minimumTraining, 1 + ((site.level ?? 1) - 1) * rules.production)
   if (camp.time < cfg.tick * ranks[kind].seconds) return
   camp.queue.shift()
+  removeTask(s, camp.site, 'troop')
   camp.time = 0
   const p = landing({ x: site.x, z: site.z + meadow.clearance }, s.sites).target
   const a = fighter(kind, s.war.next++, p)
@@ -255,8 +257,9 @@ export function scoutError(s: World) {
 }
 function riders(s: World) {
   const w = s.war
-  if (!w.scouting) return
+  if (!w.scouting || !ready(s, 0, 'scout')) return
   if (--w.scouting) return
+  removeTask(s, 0, 'scout')
   const p = landing({ x: meadow.drop.x + 1, z: meadow.drop.z }, s.sites).target
   const u = fighter('scout', w.next++, p)
   const rally = s.rallies[0]
@@ -286,11 +289,11 @@ function explore(s: World) {
     if (!u.path.length) {
       u.explore = undefined
       s.war.events.push('explored')
-      command(s, { type: 'recall', ids: [u.id] })
+      militaryCommand(s, { type: 'recall', ids: [u.id] })
     }
   }
 }
-function command(s: World, cmd: MilitaryOrder) {
+export function militaryCommand(s: World, cmd: MilitaryOrder) {
   if(cmd.type==='decoy'){
     const agent=s.war.army.find(u=>cmd.ids.includes(u.id)&&shinobi(s,u))
     if(agent)deploy(s,agent,false)
@@ -300,6 +303,7 @@ function command(s: World, cmd: MilitaryOrder) {
   if (cmd.type === 'scout') {
     if (scoutError(s)) return
     for (const k of resources) s.stock[k] -= ranks.scout.cost[k]
+    enqueue(s, 0, 'scout')
     war.scouting = ranks.scout.seconds * cfg.tick
     return
   }
@@ -311,6 +315,7 @@ function command(s: World, cmd: MilitaryOrder) {
       s.realm.path.aether -= mana(cmd.kind)
       pay(s.stock, cmd.kind)
       c.queue.push(cmd.kind)
+      enqueue(s, c.site, 'troop')
     } else {
       const index = cmd.index ?? c.queue.length - 1
       if (!Number.isInteger(index) || index < 0 || index >= c.queue.length) return
@@ -319,6 +324,7 @@ function command(s: World, cmd: MilitaryOrder) {
         pay(s.stock, k, 1)
         s.realm.path.aether = Math.min(dyn.limit, s.realm.path.aether + mana(k))
       }
+      removeTask(s, c.site, 'troop', index)
       if (!index) c.time = 0
     }
     return
@@ -1405,13 +1411,17 @@ function combat(s: World) {
     }
   }
 }
-export function battleTick(s: World, commands: MilitaryOrder[]) {
+export function registerCamps(s: World) {
   const w = s.war
   for (const site of s.sites) {
     if (!recruits[site.kind] || !complete(site)) continue
     if (!w.camp.some((c) => c.site === site.id)) w.camp.push({ site: site.id, queue: [], time: 0 })
   }
-  for (const cmd of commands) command(s, cmd)
+}
+export function battleTick(s: World, commands: MilitaryOrder[]) {
+  const w = s.war
+  registerCamps(s)
+  for (const cmd of commands) militaryCommand(s, cmd)
   riders(s)
   explore(s)
   for (const c of w.camp)

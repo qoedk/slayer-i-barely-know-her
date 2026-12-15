@@ -601,7 +601,8 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   expect(s.stock.grain - control.stock.grain).toBe(boat.cargo)
   expect(s.realm.ships.length).toBeGreaterThan(control.realm.ships.length)
   s.court.era = 2
-  act(s, { action: 'research', study: 'boat' })
+  s.sites.push({ kind: 'library', id: 2, x: 19, z: -6, progress: 999 })
+  act(s, { action: 'research', study: 'boat', library: 2 })
   advance(s, 30)
   act(s, { action: 'upgrade', site: 1 })
   advance(s, 30)
@@ -612,7 +613,7 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   expect(boats()).toHaveLength(2)
   expect(s.stock.timber - timber).toBeGreaterThanOrEqual(boat.improved)
   step(s, [{ type: 'demolish', site: 1 }])
-  expect(s.sites).toHaveLength(0)
+  expect(s.sites.map(v => v.kind)).toEqual(['library'])
   // With no harbour left, the boats keep their catch instead of delivering it.
   const ashore = structuredClone(s)
   ashore.realm.ships = []
@@ -635,15 +636,16 @@ test('the three production buildings train distinct units, with faster upgrades,
     advance(s, rite.seconds)
   }
   expect(s.court.era).toBe(3)
-  s.sites = []
+  s.sites = [{ kind: 'library', id: 10, x: 19, z: -6, progress: 999 }]
   for (const study of studies) {
     const ore = s.stock.ore
-    act(s, { action: 'research', study })
-    act(s, { action: 'research', study })
+    act(s, { action: 'research', study, library: 10 })
+    act(s, { action: 'research', study, library: 10 })
     for (let i=0;i<30*settings.tick;i++) courtTick(s)
     expect(s.stock.ore).toBe(ore - tech.ore)
   }
   expect(s.court.studied).toEqual(studies)
+  s.sites = []
   step(s, [
     { type: 'place', kind: 'range', target: east[1]!, ids: [3] },
     { type: 'place', kind: 'workshop', target: east[4]!, ids: [4] },
@@ -1516,12 +1518,13 @@ test('the Sun Court funds its Obelisk, trains specialists and launches a raid', 
   expect(saved.war.town.aether).toBe(town.aether)
 }, 60000)
 
-test('research reserves three paid places and completes in sequence across saves', () => {
+test('each Reading Room reserves three paid places and completes in sequence across saves', () => {
   const s = rich()
   expect(rites.map((r) => r.seconds)).toEqual([60, 90, 120])
   s.court.era = 2
+  s.sites.push({ kind: 'library', id: 1, x: 19, z: -6, progress: 999 })
   const ore = s.stock.ore
-  for (const study of ['worker', 'boat', 'queen', 'guard'] as const) act(s, { action: 'research', study })
+  for (const study of ['worker', 'boat', 'queen', 'guard'] as const) act(s, { action: 'research', study, library: 1 })
   expect(s.stock.ore).toBe(ore - 3 * tech.ore)
   expect(s.court.projects).toHaveLength(3)
   expect(s.court.studied).toEqual([])
@@ -1849,4 +1852,151 @@ test('Blossom Sound ferries can land workers at the Fan Cape cache', () => {
     expect(cargo(v)).toBe(0)
   }
   start()
+})
+
+test('general research needs a finished Reading Room and cannot bypass it through the Court', () => {
+  const s = rich()
+  s.court.era = 2
+  const stock = { ...s.stock }
+  s.sites.push(
+    { kind: 'library', id: 1, x: 19, z: -6, progress: 0 },
+    { kind: 'house', id: 2, x: 23, z: -6, progress: 999 },
+  )
+  for (const library of [1, 2, 3]) act(s, { action: 'research', study: 'worker', library })
+  act(s, { action: 'research', study: 'worker' } as Decree)
+  expect(s.stock).toEqual(stock)
+  expect(s.court.projects).toHaveLength(0)
+  s.sites[0]!.progress = 999
+  act(s, { action: 'research', study: 'worker', library: 1 })
+  const legacy = JSON.parse(snapshot(s, 'Court')) as { state: { court: { projects: { library?: number }[] } } }
+  delete legacy.state.court.projects[0]!.library
+  const saved = decode(JSON.stringify(legacy)).state
+  expect(saved.stock).toEqual(stock)
+  expect(saved.court.projects).toHaveLength(0)
+})
+
+test('a full Reading Room leaves other libraries and direct upgrades free', () => {
+  const s = rich()
+  s.court.era = 2
+  for (const id of [1, 2, 3, 4, 5, 6])
+    s.sites.push({ kind: id <= 2 ? 'library' : 'house', id, x: 10 + id * 4, z: -6, progress: 999 })
+  for (const study of ['worker', 'boat', 'queen'] as const) act(s, { action: 'research', study, library: 1 })
+  expect(refusal(s, { action: 'research', study: 'guard', library: 1 })).toBe('queueFull')
+  expect(refusal(s, { action: 'research', study: 'queen', library: 2 })).toBe('queued')
+  act(s, { action: 'research', study: 'guard', library: 2 })
+  for (const site of [3, 4, 5, 6]) act(s, { action: 'upgrade', site })
+  for (let i = 0; i < 30 * settings.tick; i++) courtTick(s)
+  expect(s.court.studied).toEqual(['worker', 'guard'])
+  expect(s.sites.slice(2).map(v => v.level)).toEqual([2, 2, 2, 2])
+  step(s, [{ type: 'demolish', site: 1 }])
+  const ore = s.stock.ore
+  courtTick(s)
+  expect(s.stock.ore).toBe(ore + 2 * tech.ore)
+  expect(s.court.projects).toHaveLength(0)
+  expect(refusal(s, { action: 'research', study: 'queen', library: 2 })).toBeUndefined()
+})
+
+test('a Reading Room upgrades in order between its own studies', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push({ kind: 'library', id: 1, x: 19, z: -6, progress: 999 })
+  act(s, { action: 'research', study: 'worker', library: 1 })
+  act(s, { action: 'upgrade', site: 1 })
+  act(s, { action: 'research', study: 'queen', library: 1 })
+  for (const job of s.court.projects) job.left = 1
+  courtTick(s)
+  expect(s.court.studied).toEqual(['worker'])
+  expect(s.sites[0]!.level).toBeUndefined()
+  courtTick(s)
+  expect(s.sites[0]!.level).toBe(2)
+  expect(s.court.studied).toEqual(['worker'])
+  courtTick(s)
+  expect(s.court.studied).toEqual(['worker', 'queen'])
+})
+
+test('barracks train in order around upgrades and other buildings progress independently', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push(
+    { kind: 'barracks', id: 1, x: 19, z: -6, progress: 999 },
+    { kind: 'house', id: 2, x: 23, z: -6, progress: 999 },
+    { kind: 'hall', id: 3, x: 28, z: -6, progress: 999 },
+  )
+  step(s, [
+    { type: 'enlist', site: 1, kind: 'guard' },
+    { type: 'court', decree: { action: 'upgrade', site: 1 } },
+    { type: 'enlist', site: 1, kind: 'guard' },
+    { type: 'court', decree: { action: 'upgrade', site: 2 } },
+    { type: 'train' }, { type: 'train', site: 3 },
+  ])
+  const saved = decode(snapshot(s, 'Local')).state
+  step(saved)
+  const [camp, house] = saved.court.projects
+  expect(camp!.left).toBe(camp!.total)
+  expect(house!.left).toBe(house!.total - 1)
+  expect(saved.production[0]!.training).toBe(2)
+  expect(saved.production[3]!.training).toBe(2)
+  step(saved, [{ type: 'withdraw', site: 1, index: 0 }])
+  step(saved)
+  expect(camp!.left).toBe(camp!.total - 1)
+  expect(saved.war.camp[0]!.time).toBe(0)
+  camp!.left = 1
+  step(saved)
+  expect(saved.sites[0]!.level).toBe(2)
+  expect(saved.war.camp[0]!.time).toBeGreaterThan(0)
+})
+
+test('older saves keep paid training and upgrades at their original buildings', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push({ kind: 'house', id: 1, x: 19, z: -6, progress: 999 })
+  step(s, [{ type: 'train' }, { type: 'court', decree: { action: 'upgrade', site: 1 } }])
+  const legacy = JSON.parse(snapshot(s, 'Before')) as { state: { production?: unknown; training: number } }
+  delete legacy.state.production
+  legacy.state.training = 27
+  const loaded = decode(JSON.stringify(legacy)).state
+  step(loaded)
+  expect(loaded.production[0]!.training).toBe(28)
+  expect(loaded.court.projects[0]!.left).toBe(30 * settings.tick - 1)
+  expect(loaded.stock).toEqual(s.stock)
+})
+
+test('age technologies share the local study queue and lock the other choice', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push({ kind: 'library', id: 1, x: 19, z: -6, progress: 999 })
+  act(s, { action: 'research', study: 'queen', library: 1 })
+  act(s, { action: 'branch', index: 0, library: 1 })
+  expect(refusal(s, { action: 'branch', index: 1, library: 1 })).toBe('queued')
+  for (const job of s.court.projects) job.left = 1
+  courtTick(s)
+  expect(s.realm.path.tech).toEqual([])
+  courtTick(s)
+  expect(s.realm.path.tech).toEqual([0])
+  expect(refusal(s, { action: 'branch', index: 1, library: 1 })).toBe('done')
+})
+
+test('workshop research queues between units without a library', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push(
+    { kind: 'workshop', id: 1, x: 19, z: -6, progress: 999 },
+    { kind: 'house', id: 2, x: 24, z: -6, progress: 999 },
+  )
+  const ore = s.stock.ore
+  step(s, [
+    { type: 'enlist', site: 1, kind: 'ram' },
+    { type: 'court', decree: { action: 'engines', site: 1 } },
+    { type: 'enlist', site: 1, kind: 'ram' },
+  ])
+  expect(s.production[1]!.order).toEqual(['troop', 'engines', 'troop'])
+  expect(s.stock.ore).toBe(ore - 2 * ranks.ram.cost.ore - dynasty.siegeCost)
+  const job = s.court.projects[0]!
+  job.left = 1
+  step(s, [{ type: 'withdraw', site: 1, index: 0 }])
+  expect(s.realm.path.siege).toBe(0)
+  expect(s.war.camp[0]!.time).toBe(0)
+  step(s)
+  expect(s.realm.path.siege).toBe(1)
+  expect(s.war.camp[0]!.time).toBeGreaterThan(0)
 })

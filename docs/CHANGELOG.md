@@ -4,6 +4,40 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · General research belongs to Reading Rooms
+
+src/sim/court.ts requires a completed library for research and branch orders. Each library
+has research.slots places for studies and age technologies. Each building advances its own
+first project. Catalogue shortcuts use the target building's queue. Siege engines use
+dynasty.siegeCost and queue at the selected workshop with its troops and upgrades.
+Age choices stay free. Both use research.seconds. src/sim/production.ts, dynasty.ts and
+realm.ts handle the new engines task and retire the instant Royal Paths commands.
+src/match.ts refunds unfinished Court studies without a library on load. Existing studied,
+path.tech and path.siege values persist.
+
+Updated src/court.tsx, orders.tsx, paths-panel.tsx, style.css, i18n/strategy and dynasty,
+tools/teams.ts, README.md, docs/DESIGN.md and tests/sim.test.ts and harbour.spec.ts.
+Typecheck, lint, build and all 128 Vitest tests passed. Three Chrome scenarios passed,
+including starting workshop research with a full Reading Room and checking that the Court
+has no study buttons. Full-match research pacing remains open for playtesting.
+
+## 2026-12-15 · Codex · Local research and building orders
+
+Each Reading Room now uses its own research.slots for studies and catalogue upgrades.
+Court studies run independently. Direct upgrades, forge armour and unit production follow
+the order given at each building. Construction and age ceremonies stay separate.
+src/sim/production.ts, court, harbour, battle, settlement and realm coordinate
+production[id].order and training. court.projects records the optional library and armour
+site. src/match.ts restores older saves with paid units ahead of upgrades where the old
+save recorded no ordering. src/court.tsx, orders.tsx, style.css and i18n/court.ts show
+local progress and individual Court countdowns. Updated README.md and docs/DESIGN.md.
+
+Checked tests/sim.test.ts for concurrent work, mixed orders, cancellation, demolition
+and save migration. Typecheck, lint and build passed. Fixed scout recall and reran
+it and two timed-out map and faction checks successfully. Three tests/harbour.spec.ts
+Chrome scenarios passed again with the final queue display. Balance of parallel
+Court studies in a full match remains open.
+
 ## 2026-12-15 · Codex · NeverTitties, ElevenLabs voice E
 
 Saved audition E and rendered EG-01 through EG-38 with Eleven v3 in public/egypt.

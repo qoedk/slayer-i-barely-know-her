@@ -7,8 +7,8 @@ fights on the field. See the [civilisation template](CIVILISATION_TEMPLATE.md) f
 
 **Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
 and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
-Ore to fund ten building types and three age ceremonies. The Royal Court manages research,
-raids and age advancement. The queen's name, look, personality and Renown persist locally. The wardrobe
+Ore to fund ten building types and three age ceremonies. The Royal Court manages raids and
+age advancement. The Reading Room handles general research. The queen's name, look, personality and Renown persist locally. The wardrobe
 previews all four ages. The pause menu offers three named browser saves and a two-minute autosave.
 
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
@@ -33,8 +33,12 @@ Buildings can be upgraded twice, with **U** or a button, or dismantled for salva
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
 The Great Hall trains one horseback scout at a time. When the rider runs out of reachable unexplored ground,
 it returns to the home rally. The queen can board a transport with a right-click and disembark on a beach.
-Research, armour and building upgrades share three paid slots, including the active project. Projects run
-one at a time for 30 seconds, except Great Hall upgrades, which take 60 and 90 seconds. Age ceremonies
+General studies and age technologies require a completed Reading Room. Each one queues three studies including the active
+one. Multiple Reading Rooms work in parallel. Each building processes its own upgrades, specialist
+research and units in order. Catalogue shortcuts send upgrades to the target building without using
+research slots. The forge handles armour and the workshop handles siege research.
+Construction runs separately. Studies, armour and building
+upgrades take 30 seconds, except Great Hall upgrades, which take 60 and 90 seconds. Age ceremonies
 run separately for 60, 90 and 120 seconds. All durations use simulation time. Training takes at least five
 seconds even after upgrades. Cancelling an unfinished unit returns its payment.
 

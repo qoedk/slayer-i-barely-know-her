@@ -7,12 +7,12 @@ import { battle } from '../data/battle'
 import { targets } from './rival'
 import { generate, cell, passable, sq } from './terrain'
 import { decree, courtTick, type Decree } from './court'
-import { battleTick, skirmish, type MilitaryOrder } from './battle'
+import { registerCamps, militaryCommand, battleTick, skirmish, type MilitaryOrder } from './battle'
 import { expedition, scout } from './scouting'
 import { harbourDay } from './life'
 import { settings as cfg, type Point, type Age } from '../data/harbour'
 import { clear, landing, route, walk } from './paths'
-import { settlement, economyTick, type Command } from './settlement'
+import { settlementCommand, settlement, economyTick, type Command } from './settlement'
 export { landing } from './paths'
 
 export type Order =
@@ -102,6 +102,16 @@ export function step(s: State, orders: Order[] = []) {
       if (cmd.action !== 'cancelShip') direct(s, cmd)
       continue
     }
+    // Mixed production commands must keep their input order within a tick.
+    if (cmd.type === 'train') {
+      settlementCommand(s, cmd)
+      continue
+    }
+    if (cmd.type === 'enlist' || cmd.type === 'withdraw' || cmd.type === 'scout') {
+      if (cmd.type === 'enlist') registerCamps(s)
+      militaryCommand(s, cmd)
+      continue
+    }
     if (cmd.type === 'assist') continue
     if (cmd.type === 'court') decree(s, cmd.decree)
     else if (cmd.type === 'age') s.age = cmd.age
@@ -123,12 +133,9 @@ export function step(s: State, orders: Order[] = []) {
     } else if (
       cmd.type === 'march' ||
       cmd.type === 'assault' ||
-      cmd.type === 'enlist' ||
-      cmd.type === 'withdraw' ||
       cmd.type === 'recall' ||
       cmd.type === 'decoy' ||
       cmd.type === 'halt' ||
-      cmd.type === 'scout' ||
       cmd.type === 'explore'
     )
       military.push(cmd)

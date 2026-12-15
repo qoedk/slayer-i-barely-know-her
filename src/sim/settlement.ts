@@ -1,3 +1,4 @@
+import { enqueue, ready, removeTask, workplace, type Production } from './production'
 import { harbourFacing, offset } from './ports'
 import { faction, has, mana, radiant } from './dynasty'
 import { dynasty as d } from '../data/dynasty'
@@ -110,7 +111,7 @@ export function settlement() {
     stock: { ...rules.stock } as Stock,
     sites: [] as Site[],
     nextSite: 1,
-    training: 0,
+    production: {} as Production,
     queue: 0,
   }
 }
@@ -372,6 +373,13 @@ export function demolish(s: World, id: number, destroyed = false) {
   const site = s.sites.find((v) => v.id === id)
   if (!site || (!destroyed && !complete(site))) return
   delete s.rallies[id]
+  delete s.production[id]
+  s.births = s.births.filter(birth => {
+    if (birth !== id) return true
+    s.queue--
+    s.stock.grain += rules.recruit
+    return false
+  })
   s.realm.recruits = s.realm.recruits.filter(job => {
     if (job.camp !== id) return true
     if (!destroyed) {s.realm.gold += 15; s.stock.grain += 20}
@@ -403,7 +411,7 @@ export function demolish(s: World, id: number, destroyed = false) {
       deliver(s, w)
   }
 }
-function command(s: World, cmd: Command) {
+export function settlementCommand(s: World, cmd: Command) {
   if (cmd.type === 'rally') {
     if (cmd.target && Number.isFinite(cmd.target.x + cmd.target.z))
       s.rallies[cmd.site] = {
@@ -424,6 +432,7 @@ function command(s: World, cmd: Command) {
     )
       return
     s.births.push(cmd.site ?? !!cmd.north)
+    enqueue(s, workplace(cmd.site ?? !!cmd.north), 'worker')
     s.stock.grain -= rules.recruit
     s.queue++
     return
@@ -658,7 +667,7 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
       node.amount = campaign.wood
       node.recover = 0
     }
-  for (const cmd of commands) command(s, cmd)
+  for (const cmd of commands) settlementCommand(s, cmd)
   const { bread, timber, fish } = s.village
   const away = s.workers.flatMap((w) => (w.resident && w.job.type !== 'home' ? [w.resident] : []))
   work(s.village, s.tick, assist, away)
@@ -679,9 +688,12 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
     if (travellers.includes(w) && w.path.length && remaining(w) < waitUntil) continue
     updateWorker(s, w)
   }
-  if (s.queue > 0 && ++s.training >= rules.training * cfg.tick) {
+  for (const birth of new Set(s.births)) {
+    const key = workplace(birth)
+    if (!ready(s, key, 'worker')) continue
+    if (++s.production[key]!.training < rules.training * cfg.tick) continue
     const id = s.workers.find((a) => a.aboard === -1)?.id ?? s.workers.length
-    const birth = s.births.shift()
+    s.births.splice(s.births.indexOf(birth), 1)
     const hall = typeof birth === 'number' ? s.sites.find((v) => v.id === birth && complete(v)) : undefined
     const north = birth === true
     const door = hall ? landing({ x: hall.x, z: hall.z + (hall.kind === 'outpost' ? size : rules.hallDoor) }, s.sites).target : undefined
@@ -701,7 +713,7 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
             ? { x: battle.throne.x + ((id % 3) - 1) * region.unit, z: battle.throne.z + region.unit }
             : { x: meadow.drop.x + ((id % rules.beds) - 1) * rules.separation, z: homeZ() + cfg.shoreBounds[3] }),
       })
-    s.training = 0
+    removeTask(s, key, 'worker')
     s.queue--
   }
   return queen >= waitUntil

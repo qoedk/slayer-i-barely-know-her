@@ -36,7 +36,7 @@ export const text = {
     cost: 'Gather the missing supplies first.',
     done: 'Already claimed.',
     max: 'Fully upgraded.',
-    queueFull: 'Research queue full.',
+    queueFull: 'Library queue full.',
     queued: 'Already queued.',
     busy: 'Ceremony in progress.',
     missing: 'Finish construction first.',
@@ -117,7 +117,7 @@ export const text = {
   benefit: {
     outpost: 'More beds and hall defence',
     obelisk: 'More Aether',
-    library: 'More buildings per research batch',
+    library: 'More buildings per upgrade batch',
     forge: 'Unlock the next armour tier',
     house: '+1 bed',
     farm: '+4 grain per load',

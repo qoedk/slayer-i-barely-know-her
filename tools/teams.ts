@@ -51,8 +51,17 @@ export function orders(s: State, opening: string): Order[] {
       if (second) a.push({ type: 'enlist', kind: 'seer', site: second.id })
     }
     if ((opening === 'reserve' || opening === 'expand') && s.court.era) {
-      for (const study of ['guard', 'seer'] as const)
-        if (!s.court.studied.includes(study)) a.push({ type: 'court', decree: { action: 'research', study } })
+      const library = s.sites.find(v => v.kind === 'library')
+      if (!library) {
+        a.push(
+          { type: 'place', kind: 'library', ids: [0], target: { x: 24, z: -12 } },
+          { type: 'gather', ids: [0], resource: 'timber', append: true },
+        )
+      } else if (complete(library)) {
+        for (const study of ['guard', 'seer'] as const)
+          if (!s.court.studied.includes(study))
+            a.push({ type: 'court', decree: { action: 'research', study, library: library.id } })
+      }
       if (w.army.some((u) => u.target)) a.push({ type: 'court', decree: { action: 'cast', power: 'rally' } })
     }
     const ids = w.army.filter((u) => u.action === 'hold' && !u.path.length).map((u) => u.id)

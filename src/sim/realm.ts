@@ -1,3 +1,4 @@
+import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
 export { water, mooring } from './ports'
 import { fooled } from './shinobi'
@@ -166,13 +167,11 @@ export type Directive = {
   action:
     | 'build'
     | 'skill'
-    | 'branch'
     | 'invoke'
     | 'shrine'
     | 'fortify'
     | 'access'
     | 'arrows'
-    | 'engines'
     | 'sail'
     | 'load'
     | 'land'
@@ -436,12 +435,14 @@ export function direct(s: State, d: Directive) {
     { action, index: i, p, kind } = d,
     v = r.ships.find((a) => a.id === i)
   if (action === 'cancelWorker' && Number.isInteger(i) && i >= 0 && i < s.queue) {
+    const birth = s.births[i]!
+    removeTask(s, workplace(birth), 'worker', s.births.slice(0, i).filter(b => b === birth).length)
     s.births.splice(i, 1)
     s.queue--
-    if (!i) s.training = 0
     s.stock.grain += economy.recruit
   }
   if (action === 'cancelScout' && w.scouting) {
+    removeTask(s, 0, 'scout')
     w.scouting = 0
     for (const k of resources) s.stock[k] += ranks.scout.cost[k]
   }
@@ -451,6 +452,7 @@ export function direct(s: State, d: Directive) {
     const cost = fleet.hull === undefined ? boat.cost : c.ships[fleet.hull]!
     s.stock.timber += cost.timber
     s.stock.ore += cost.ore
+    removeTask(s, i, 'ship')
     fleet.build = 0
     fleet.hull = undefined
   }
@@ -458,6 +460,8 @@ export function direct(s: State, d: Directive) {
     const index = r.recruits.findIndex((q) => q.unit.id === i)
     if (index < 0) return
     const job = r.recruits.splice(index, 1)[0]!
+    if (job.camp !== undefined)
+      removeTask(s, job.camp, 'special', r.recruits.slice(0, index).filter(q => q.camp === job.camp).length)
     const cost = job.unit.myth ? c.summonCost : c.specialCost
     r.gold += cost.gold
     s.stock.grain += cost.grain
@@ -541,6 +545,7 @@ export function direct(s: State, d: Directive) {
       return
     s.stock.timber -= cost.timber
     s.stock.ore -= cost.ore
+    enqueue(s, port.id, 'ship')
     port.fleet.build = c.shipSeconds[i]! * cfg.tick
     port.fleet.hull = i
   }
@@ -654,6 +659,7 @@ export function direct(s: State, d: Directive) {
     u.home = { ...u.position }
     r.gold -= c.specialCost.gold
     s.stock.grain -= c.specialCost.grain
+    enqueue(s, camp.id, 'special')
     r.recruits.push({ unit: u, camp: camp.id, left: c.musterSeconds * cfg.tick })
   }
 }
@@ -663,7 +669,7 @@ export function councilTick(s: State) {
   const busy = new Set<number | undefined>()
   if (r.recruits.length)
     r.recruits = r.recruits.filter((job) => {
-      if (busy.has(job.camp)) return true
+      if (busy.has(job.camp) || (job.camp !== undefined && !ready(s, job.camp, 'special'))) return true
       busy.add(job.camp)
       if (job.left > 0 && --job.left > 0) return true
       const u = job.unit
@@ -672,6 +678,7 @@ export function councilTick(s: State) {
         u.position = { ...s.position }
         u.home = { ...u.position }
       } else {
+        removeTask(s, job.camp, 'special')
         const flag = s.rallies[job.camp]
         if (flag) {
           u.home = muster(s, flag, u)

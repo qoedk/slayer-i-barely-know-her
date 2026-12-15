@@ -65,16 +65,8 @@ export function pathOrder(s: State, action: string, i: number) {
     r.stone -= d.fortCost * (1 + p.fort++)
     for (const v of r.works) if (v.kind === 'wall' || v.kind === 'gate') v.hp += d.upgradeHP
   }
-  if (
-    action === 'engines' &&
-    p.siege < s.court.era &&
-    s.stock.ore >= d.siegeCost * (1 + p.siege) &&
-    s.sites.some((v) => v.kind === 'workshop' && complete(v))
-  )
-    s.stock.ore -= d.siegeCost * (1 + p.siege++)
   if (i >= d.blessing.length) return
   if (action === 'skill' && tier === p.skills.length && tier < s.hallLevel) p.skills.push(i)
-  if (action === 'branch' && tier === p.tech.length && tier < s.court.era) p.tech.push(i)
   if (
     action !== 'invoke' ||
     p.skills[tier] !== i ||

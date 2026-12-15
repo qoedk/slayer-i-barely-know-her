@@ -1,5 +1,5 @@
-import {allows,house} from './data/dynasty'
-import {courtFor} from './i18n/registry'
+import { allows, house } from './data/dynasty'
+import { courtFor } from './i18n/registry'
 import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
@@ -22,7 +22,9 @@ import {
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import type { Gown } from './sim/court'
-import { refusal } from './sim/court'
+import { ready } from './sim/production'
+import { dynastyText as lore } from './i18n/dynasty'
+import { refusal, projectSite, projectTask, isStudy } from './sim/court'
 import { en } from './i18n/en'
 import { text as t, name, listCost, studyNames } from './i18n/court'
 import { warText } from './i18n/battle'
@@ -31,42 +33,122 @@ import { Crest, Icon } from './icons'
 
 const seconds = (ticks: number) => Math.ceil(ticks / settings.tick) + 's'
 type Props = { d: Desk }
-export function ResearchQueue({ d }: Props) {
+export function ProjectProgress({
+  d,
+  building,
+  library = false,
+}: Props & { building: number; library?: boolean }) {
   void d.revision.value
-  const s = d.state,
-    jobs = s.court.projects ?? []
+  const s = d.state
+  const jobs = s.court.projects.filter((job) => projectSite(job) === building)
+  if (!library && !jobs.length) return null
+  const studies = jobs.filter(isStudy).length
   return (
     <div class="study-queue">
-      <small>
-        {t.study} · {jobs.length}/{research.slots}
-      </small>
+      {library && (
+        <small>
+          {ui.library} · {studies}/{research.slots}
+        </small>
+      )}
       {jobs.map((job, i) => {
         const site = job.action === 'upgrade' ? s.sites.find((v) => v.id === job.site) : undefined
-        const title =
-          job.action === 'research'
-            ? studyNames[job.study]
-            : job.action === 'armour'
-              ? ui.armour
-              : job.action === 'hall'
-                ? job.north
-                  ? warText.keep
-                  : ui.hall
-                : site
-                  ? ui[site.kind]
-                  : t.upgrade
+        const task = projectTask(job)
+        const active = i === 0 && (!task || ready(s, building, task))
+        const title = (() => {
+          switch (job.action) {
+            case 'research':
+              return studyNames[job.study]
+            case 'branch':
+              return lore.branches[job.index]
+            case 'engines':
+              return lore.engines
+            case 'armour':
+              return ui.armour
+            case 'hall':
+              return job.north ? warText.keep : ui.hall
+            case 'upgrade':
+              return site ? ui[site.kind] : t.upgrade
+          }
+        })()
         return (
           <div>
-            {i + 1}. {title}{' '}
-            {i === 0 && (
-              <>
-                <progress max={job.total} value={job.total - job.left} />
-              </>
-            )}{' '}
+            {library ? i + 1 + '. ' : task === 'upgrade' ? t.upgrade + ' · ' : ''}
+            {title} {active ? <progress max={job.total} value={job.total - job.left} /> : ui.queued}{' '}
             {seconds(job.left)}
           </div>
         )
       })}
     </div>
+  )
+}
+export function Studies({ d, library }: Props & { library: number }) {
+  void d.revision.value
+  const s = d.state,
+    c = s.court
+  return (
+    <>
+      <h3>
+        {t.study}
+        <span>
+          {listCost(tech)} · {research.seconds}s
+        </span>
+      </h3>
+      <div class="research">
+        {studies
+          .filter((k) => allows(house(s.realm.setup.faction), k))
+          .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
+          .map((study) => {
+            const pending = c.projects.some((q) => q.action === 'research' && q.study === study)
+            const unlocked = c.studied.includes(study)
+            const era =
+              study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
+            const benefit =
+              study === 'queen' || study === 'worker' || study === 'boat' ? t.perk[study] : t.perk.combat
+            return (
+              <button
+                aria-label={t.study + ' ' + studyNames[study]}
+                disabled={!!refusal(s, { action: 'research', study, library })}
+                aria-pressed={unlocked}
+                onClick={() => d.change({ action: 'research', study, library })}
+              >
+                {studyNames[study]}
+                <small>
+                  {pending
+                    ? ui.queued
+                    : unlocked
+                      ? '✓ ' + t.researched
+                      : c.era < era
+                        ? en.ages[era] + ' · ' + benefit
+                        : benefit}
+                </small>
+              </button>
+            )
+          })}
+      </div>
+      <h3>
+        {lore.tech} · {research.seconds}s
+      </h3>
+      <small>{lore.chooseTech}</small>
+      {en.ages.slice(1).map((age, tier) => (
+        <div>
+          <strong>{age}</strong>
+          <div class="research">
+            {[tier * 2, tier * 2 + 1].map((index) => {
+              const order = { action: 'branch', index, library } as const
+              const picked = s.realm.path.tech[tier] === index
+              const pending = c.projects.some((q) => q.action === 'branch' && q.index === index)
+              return (
+                <button disabled={!!refusal(s, order)} aria-pressed={picked} onClick={() => d.change(order)}>
+                  {picked && '✓ '}
+                  {lore.branches[index]}
+                  {pending && <small>{ui.queued}</small>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </>
   )
 }
 export function Dress({ d }: Props) {
@@ -289,47 +371,6 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
               ) : (
                 <strong>{t.max}</strong>
               )}
-              <h3>
-                {t.study}
-                <span>
-                  {listCost(tech)} · {research.seconds}s
-                </span>
-              </h3>
-              <ResearchQueue d={d} />
-              <div class="research">
-                {studies
-                  .filter(
-                    (k) =>
-                      allows(house(s.realm.setup.faction),k),
-                  )
-                  .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
-                  .map((study) => {
-                    const unlocked = c.studied.includes(study)
-                    const era =
-                      study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
-                    const benefit =
-                      study === 'queen' || study === 'worker' || study === 'boat'
-                        ? t.perk[study]
-                        : t.perk.combat
-                    return (
-                      <button
-                        aria-label={t.study + ' ' + studyNames[study]}
-                        disabled={!!refusal(s, { action: 'research', study })}
-                        aria-pressed={unlocked}
-                        onClick={() => d.change({ action: 'research', study })}
-                      >
-                        {studyNames[study]}
-                        <small>
-                          {unlocked
-                            ? '✓ ' + t.researched
-                            : c.era < era
-                              ? en.ages[era] + ' · ' + benefit
-                              : benefit}
-                        </small>
-                      </button>
-                    )
-                  })}
-              </div>
               <h3>
                 {warText.name}
                 <span>

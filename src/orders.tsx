@@ -1,5 +1,5 @@
 import { shinobi } from './sim/shinobi'
-import {allows} from './data/dynasty'
+import {allows, dynasty} from './data/dynasty'
 import {courtFor} from './i18n/registry'
 import { portrait, Voxel } from './voxel-icon'
 import type { Sequence } from './data/voxels'
@@ -10,11 +10,12 @@ import { clean } from './match'
 import { captions } from './i18n/realm'
 import { aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
-import { armourCosts, campaign, research, rites } from './data/expansion'
+import { armourCosts, campaign, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Fragment, type JSX } from 'preact'
-import { Powers, ResearchQueue } from './court'
+import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
+import { workplace } from './sim/production'
 import { refusal, boats } from './sim/court'
 import { cargo, fisher } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
@@ -415,15 +416,36 @@ function CancelUnit({ name, cancel }: { name: string; cancel: () => void }) {
     </span>
   )
 }
-function Workers({ d }: { d: Desk }) {
+function LocalOrders({ d, id }: { d: Desk; id: number }) {
+  const s = d.state
+  const order = s.production[id]?.order
+  if (!order?.length) return null
+  const births = s.births.flatMap((birth, i) => workplace(birth) === id ? [i] : [])
+  const troops = s.war.camp.find(c => c.site === id)?.queue ?? []
+  const specials = s.realm.recruits.filter(q => q.camp === id)
+  let worker = 0, troop = 0, special = 0
   return (
     <div class="unit-jobs">
-      {d.state.births.map((_, i) => (
-        <CancelUnit
-          name={t.worker + ' ' + (i + 1)}
-          cancel={() => d.issue({ type: 'realm', action: 'cancelWorker', index: i })}
-        />
-      ))}
+      {order.map(task => {
+        if (task === 'worker') {
+          const index = births[worker++]!
+          return <CancelUnit name={t.worker + ' ' + worker}
+            cancel={() => d.issue({ type: 'realm', action: 'cancelWorker', index })} />
+        }
+        if (task === 'scout')
+          return <CancelUnit name={war.scout}
+            cancel={() => d.issue({ type: 'realm', action: 'cancelScout', index: 0 })} />
+        if (task === 'troop') {
+          const index = troop++
+          return <CancelUnit name={war[troops[index]!]} cancel={() => d.withdraw(index)} />
+        }
+        if (task === 'special') {
+          const unit = specials[special++]!.unit
+          return <CancelUnit name={troopName(unit)}
+            cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: unit.id })} />
+        }
+        return order.length > 1 && <span class="unit-job">{task === 'engines' ? lore.engines : t.upgrade}</span>
+      })}
     </div>
   )
 }
@@ -433,7 +455,7 @@ function Training({ d }: { d: Desk }) {
     c = s.war.camp.find((a) => a.site === d.siteId.value)
   if (!c) return null
   const site = s.sites.find((v) => v.id === c.site)!
-  const active = c.queue[0]
+  const active = s.production[c.site]?.order[0] === 'troop' ? c.queue[0] : undefined
   const progress = active ? Math.floor((100 * c.time) / (ranks[active].seconds * settings.tick)) : 0
   return (
     <>
@@ -442,21 +464,9 @@ function Training({ d }: { d: Desk }) {
           {ui[site.kind]} · {reserved(s.war)}/{capacity(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
-          {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : war.ready}
+          {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : c.queue.length ? ui.queued : war.ready}
         </em>
-        <div class="unit-jobs">
-          {c.queue.map((kind, i) => (
-            <CancelUnit name={war[kind]} cancel={() => d.withdraw(i)} />
-          ))}
-          {s.realm.recruits
-            .filter((q) => q.camp === site.id)
-            .map((q) => (
-              <CancelUnit
-                name={troopName(q.unit)}
-                cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: q.unit.id })}
-              />
-            ))}
-        </div>
+        <LocalOrders d={d} id={site.id} />
         {active && (
           <div class="training-line">
             <i style={{ width: progress + '%' }} />
@@ -478,6 +488,17 @@ function Training({ d }: { d: Desk }) {
           muted={!!trainError(s, c.site, kind)}
         />
       ))}
+      {site.kind === 'workshop' && (
+        <Action
+          kind="workshop"
+          title={lore.engines + ' · ' + s.realm.path.siege + '/3'}
+          detail={s.realm.path.siege >= 3 ? t.error.max : s.realm.path.siege >= s.court.era
+            ? en.ages[s.realm.path.siege + 1]
+            : dynasty.siegeCost * (1 + s.realm.path.siege) + ' ' + ui.ore}
+          muted={!!refusal(s, { action: 'engines', site: site.id })}
+          action={() => d.change({ action: 'engines', site: site.id })}
+        />
+      )}
       {site.kind === 'barracks' && (
         <Action
           picture="mounted"
@@ -601,6 +622,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   const s = d.state
   const list = s.sites.filter(complete)
   const batch = site.level ?? 1
+  const library = site.id
   // Finished upgrades sink to the bottom, so the ones still to buy stay at the top.
   const rows: { key: string; done: boolean; node: JSX.Element }[] = []
   for (const north of [false, true]) {
@@ -639,7 +661,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
       const cost = upgrades[level - 1]
       const n = cost
         ? Math.min(
-            batch, research.slots - (s.court.projects?.length ?? 0),
+            batch,
             group.length,
             ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
           )
@@ -667,8 +689,9 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   rows.sort((a, b) => Number(a.done) - Number(b.done))
   return (
     <section class="library-list royal-panel">
+      <ProjectProgress d={d} building={library} library />
+      <Studies d={d} library={library} />
       <strong>{ui.catalogue}</strong>
-      <ResearchQueue d={d}/>
       {rows.map((r) => (
         <Fragment key={r.key}>{r.node}</Fragment>
       ))}
@@ -688,7 +711,7 @@ function Property({ d, site }: { d: Desk; site: Site }) {
       : [site]
   const count = upgrade
     ? Math.min(
-        selected.length, research.slots - (d.state.court.projects?.length ?? 0),
+        selected.length,
         ...resources.filter((k) => upgrade[k]).map((k) => Math.floor(d.state.stock[k] / upgrade[k])),
       )
     : 0
@@ -863,16 +886,19 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
   const hallLevel = d.northern.value ? s.northLevel : s.hallLevel
-  const trained = Math.floor((100 * s.training) / (settings.tick * economy.training))
+  const building = which === 'hall' ? workplace(d.northern.value) : site?.id
+  const line = building === undefined ? undefined : s.production[building]
+  const workers = line?.order.filter(task => task === 'worker').length ?? 0
+  const trained = Math.floor((100 * (line?.training ?? 0)) / (settings.tick * economy.training))
+  const workerStatus = line?.order[0] === 'worker' ? ui.training + ' ' + trained + '%' : ui.queued
   const training = recruitError(s)
   const titles = crew.map(task)
   const working = crews(s)
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
   return (
     <div class={'desk ' + which} aria-label={ui.commands}>
-      {!d.council.value &&
-        !!s.court.projects?.length &&
-        (which === 'hall' || (which === 'site' && site?.kind !== 'library')) && <ResearchQueue d={d} />}
+      {!d.council.value && building !== undefined && (which === 'hall' || (which === 'site' && site?.kind !== 'library')) &&
+        <ProjectProgress d={d} building={building} />}
       {which === 'army' && <Army d={d} />}
       {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
@@ -1011,15 +1037,9 @@ export function Orders({ desk: d }: { desk: Desk }) {
               · {en.numbers[hallLevel - 1]}
             </strong>
             <em>
-              <Workers d={d} />
-              {!!s.war.scouting && (
-                <CancelUnit
-                  name={war.scout}
-                  cancel={() => d.issue({ type: 'realm', action: 'cancelScout', index: 0 })}
-                />
-              )}
-              {s.queue
-                ? ui.training + ' ' + trained + '%  ·  ' + s.queue
+              <LocalOrders d={d} id={workplace(d.northern.value)} />
+              {workers
+                ? workerStatus + ' · ' + workers
                 : training
                   ? ui.error[training]
                   : ui.ready}
@@ -1074,7 +1094,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           <div class="focus-label">
-            {(site.kind === 'hall' || site.kind === 'outpost') && <Workers d={d} />}
+            {(site.kind === 'hall' || site.kind === 'outpost') && <LocalOrders d={d} id={site.id} />}
             <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
           </div>
@@ -1086,7 +1106,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   <Action
                     kind="workers"
                     title={ui.train}
-                    detail={economy.recruit + ' ' + ui.grain + ' · ' + s.queue}
+                    detail={economy.recruit + ' ' + ui.grain + ' · ' + workers}
                     muted={!!training}
                     action={() => d.train(site.id)}
                   />
@@ -1114,8 +1134,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
                           : listCost(armourCosts[armour]!)
                       : t.error.max
                   }
-                  muted={!!refusal(s, { action: 'armour' })}
-                  action={() => d.change({ action: 'armour' })}
+                  muted={!!refusal(s, { action: 'armour', site: site.id })}
+                  action={() => d.change({ action: 'armour', site: site.id })}
                 />
               )}
               {site.fleet && <Port d={d} site={site} />}
@@ -1125,7 +1145,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   <Action
                     kind="workers"
                     title={ui.train}
-                    detail={s.queue ? ui.training + ' ' + trained + '%' : economy.recruit + ' ' + ui.grain}
+                    detail={workers ? workerStatus : economy.recruit + ' ' + ui.grain}
                     muted={!!training}
                     action={() => d.train(site.id)}
                   />
