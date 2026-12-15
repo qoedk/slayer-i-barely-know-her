@@ -509,6 +509,8 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
     page.getByRole('button', { name, exact: typeof name === 'string' }).first()
   await page.goto('./?seed=0')
   await ready()
+  await expect(page.locator('.supplies > div').filter({ hasText: 'Villagers' }).locator('strong')).toHaveText('6')
+  await expect(btn('Army').locator('strong')).toHaveText('0')
   await btn('Population').click()
   await btn(/Set rally point/).click()
   await page.mouse.click(670, 370)

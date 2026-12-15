@@ -170,11 +170,6 @@ export type War = ReturnType<typeof skirmish>
 type World = State
 const close = (a: Point, p: Point, r: number) => sq(a, p) <= r * r
 const valid = (p: Point) => Number.isFinite(p.x) && Number.isFinite(p.z)
-export const capacity = (s: World) =>
-  Math.min(b.limit, s.sites.filter((v) => recruits[v.kind] && complete(v)).length * b.capacity)
-// The hall's scout rider does not take a barracks place.
-export const reserved = (war: War) =>
-  war.army.filter((u) => u.kind !== 'scout').length + war.camp.reduce((n, c) => n + c.queue.length, 0)
 export function trainError(s: World, site: number, kind: Troop) {
   const camp = s.war.camp.find((c) => c.site === site)
   const siteData = s.sites.find((v) => v.id === site)
@@ -183,7 +178,7 @@ export function trainError(s: World, site: number, kind: Troop) {
   if (!allows(faction(s),kind)) return 'incomplete'
   if (s.realm.path.aether < mana(kind)) return 'aether'
   if (camp.queue.length >= b.queue) return 'busy'
-  if (reserved(s.war) >= capacity(s) || population(s) + weight(kind) > beds(s)) return 'limit'
+  if (population(s) + weight(kind) > beds(s)) return 'limit'
   return resources.find((k) => s.stock[k] < ranks[kind].cost[k])
 }
 function pay(stock: Stock, kind: Troop, direction = -1) {

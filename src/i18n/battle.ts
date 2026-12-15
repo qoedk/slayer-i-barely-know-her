@@ -82,7 +82,7 @@ export const warText = {
     aether: 'Hold a watchpost, then click Aether to raise a shrine.',
     age: 'Advance your age in the Royal Court.',
     busy: 'Training queue full',
-    limit: 'Army at capacity',
+    limit: 'Not enough population space',
     incomplete: 'Finish the Barracks first',
     riding: 'Your scout is already in the saddle.',
   },

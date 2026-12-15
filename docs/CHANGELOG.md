@@ -4,6 +4,20 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Shared player population
+
+Removed the separate player army check from src/sim/battle.ts. Replaced battle.capacity
+and battle.limit in src/data/battle.ts with economy.barracksBeds in src/data/settlement.ts
+and the existing economy.limit of 200. src/sim/settlement.ts counts living villagers,
+including passengers. src/orders.tsx and src/i18n/{strategy,battle}.ts show villagers,
+field army and shared population separately. Updated README.md and docs/DESIGN.md.
+
+tests/sim.test.ts covers six villagers and 193 guards reserving and releasing the last
+bed at one Barracks. Chrome passed the rally points HUD test in tests/harbour.spec.ts.
+Build passed. Three tests timed out on the concurrent run. All 149 passed with one
+worker and a 90-second timeout. Unit weights and AI recruitment targets are unchanged.
+Late-game balance with larger player armies remains untested.
+
 ## 2026-12-15 · Codex · Pages release for settlements and logging
 
 Prepared the renderer, trace and play log changes together for GitHub Pages from

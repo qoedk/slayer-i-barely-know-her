@@ -9,6 +9,7 @@ export const ui = {
   timber: 'Timber',
   ore: 'Ore',
   population: 'Population',
+  populationTip: 'Villagers, troops, scouts and queued recruits share housing. Heavier units use extra space. Click to open the Great Hall.',
   onJob: 'villagers on this resource',
   stores: 'Village stores',
   idle: 'Idle',

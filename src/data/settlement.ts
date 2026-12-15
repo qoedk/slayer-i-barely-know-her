@@ -61,6 +61,7 @@ export const economy = {
     { x: 13.55, z: -1.5 },
   ] as Point[],
   housing: 6,
+  barracksBeds: 10,
   beds: 5,
   limit: 200,
   recruit: 25,

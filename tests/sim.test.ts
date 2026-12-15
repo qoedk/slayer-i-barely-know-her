@@ -213,7 +213,7 @@ test('the first expedition stays together throughout the patrol cycle', () => {
 })
 
 import { battle, plots, ranks, inVillage, warlord } from '../src/data/battle'
-import { capacity, reserved, trainError } from '../src/sim/battle'
+import { trainError } from '../src/sim/battle'
 
 function withBarracks() {
   const s = start()
@@ -221,7 +221,7 @@ function withBarracks() {
   expect(s.stock.timber).toBe(economy.stock.timber - plans.barracks.cost.timber)
   expect(trainError(s, 1, 'guard')).toBe('incomplete')
   advance(s, 12)
-  expect(capacity(s)).toBe(battle.capacity)
+  expect(beds(s)).toBe(economy.housing + economy.barracksBeds)
   return s
 }
 
@@ -232,7 +232,7 @@ test('Barracks take payment once, reserve places, and refund the last order', ()
   const order = { type: 'enlist', site: 1, kind: 'guard' } as const
   step(s, [order, order, order])
   expect(s.stock.grain).toBe(grain - 2 * ranks.guard.cost.grain)
-  expect(reserved(s.war)).toBe(2)
+  expect(population(s)).toBe(villagers(s) + 2)
   advance(s, 1)
   const beforeRefund = s.stock.grain
   step(s, [{ type: 'withdraw', site: 1 }])
@@ -241,7 +241,7 @@ test('Barracks take payment once, reserve places, and refund the last order', ()
   expect(s.war.army).toHaveLength(0)
   advance(s, ranks.guard.seconds - 1)
   expect(s.war.army).toHaveLength(1)
-  expect(reserved(s.war)).toBe(1)
+  expect(population(s)).toBe(villagers(s) + 1)
   const p = s.war.army[0]!.position
   expect(clear(p, s.sites)).toBe(true)
   s.stock.grain = 500
@@ -254,7 +254,25 @@ test('Barracks take payment once, reserve places, and refund the last order', ()
   step(s, [order])
   advance(s, ranks.guard.seconds)
   expect(trainError(s, 1, 'guard')).toBe('limit')
-  expect(reserved(s.war)).toBe(capacity(s))
+  expect(population(s)).toBe(beds(s))
+})
+
+test('one Barracks can fill all remaining housing up to 200 shared population', () => {
+  const s = withBarracks()
+  s.stock.grain = 5000
+  for (let i = 0; i < 40; i++)
+    s.sites.push({ id: 10 + i, kind: 'house', x: 20 + i, z: -5, progress: 9999 })
+  expect(beds(s)).toBe(200)
+  expect(villagers(s)).toBe(6)
+  for (let i = 0; i < 193; i++) s.war.army.push(fighter('guard', s.war.next++, battle.homeRally))
+  expect(trainError(s, 1, 'guard')).toBeUndefined()
+  step(s, [{ type: 'enlist', site: 1, kind: 'guard' }])
+  expect(population(s)).toBe(200)
+  expect(trainError(s, 1, 'guard')).toBe('limit')
+  expect(recruitError(s)).toBe('limit')
+  step(s, [{ type: 'withdraw', site: 1 }])
+  expect(population(s)).toBe(199)
+  expect(recruitError(s)).toBeUndefined()
 })
 test('Hilda needs deliveries, builds all five plots and leaves Ravenfjord alone', () => {
   const s = start()
@@ -317,7 +335,7 @@ test('a small raid can be lost and its places are released', () => {
   expect(s.war.losses).toBe(4)
   expect(s.war.events).toContain('routed')
   expect(s.war.town.hall).toBeGreaterThan(0)
-  expect(reserved(s.war)).toBe(0)
+  expect(population(s)).toBe(villagers(s))
   expect(s.war.guards.every((u) => inVillage(u.position))).toBe(true)
 })
 test('a mixed force can take Frostholm, end recruitment and march home', () => {
@@ -574,7 +592,7 @@ test('demolition releases capacity and refunds only salvage and paid orders, onc
   expect(s.stock.timber).toBe(before.timber + salvage(v).timber)
   expect(s.stock.grain).toBe(before.grain)
   expect(s.war.camp).toHaveLength(0)
-  expect(capacity(s)).toBe(0)
+  expect(beds(s)).toBe(economy.housing)
   expect(placement(s, plot, 'house')).toBeUndefined()
   advance(s, 14)
   expect(s.war.army).toHaveLength(0)
@@ -789,7 +807,7 @@ test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it'
 })
 
 import { standard, direct, cargo, fisher } from '../src/sim/realm'
-import { population } from '../src/sim/settlement'
+import { population, recruitError, villagers } from '../src/sim/settlement'
 import { atlas } from '../src/sim/terrain'
 test('independent hall and troop rally points survive reload, dispatch and clearing', () => {
   const s = withBarracks()

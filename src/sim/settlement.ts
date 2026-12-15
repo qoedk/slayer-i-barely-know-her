@@ -128,9 +128,12 @@ export function weight(k: Troop | 'scout' | 'queen') {
         ? 2
         : 1
 }
+export function villagers(s: Settlement) {
+  return s.workers.filter((v) => v.aboard !== -1).length
+}
 export function population(s: World) {
   return (
-    s.workers.filter((v) => v.aboard !== -1).length +
+    villagers(s) +
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
     s.realm.recruits.reduce((n,j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
     s.queue +
@@ -153,7 +156,7 @@ export function beds(s: Settlement) {
             : a.kind === 'house'
               ? rules.beds * (1 + s.court.era) + (a.level ?? 1) - 1
               : a.kind === 'barracks'
-                ? battle.capacity
+                ? rules.barracksBeds
                 : a.kind === 'hall'
                   ? extras.hallBeds
                   : 0),

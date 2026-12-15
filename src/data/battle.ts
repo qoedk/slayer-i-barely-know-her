@@ -162,8 +162,6 @@ export const ranks = {
 export type Unit = Troop | 'scout'
 
 export const battle = {
-  capacity: 10,
-  limit: 200,
   queue: 8,
   hallHP: 325,
   queenReturn: 60,

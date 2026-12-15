@@ -22,13 +22,13 @@ import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
 import { ranks, type Troop } from './data/battle'
-import { capacity, reserved, trainError, scoutError } from './sim/battle'
+import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
 import { coast } from './i18n/coast'
 import { economy, resources, blueprints, groups, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
-import { population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
+import { villagers, population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
 import { cost, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
 
@@ -345,8 +345,14 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </span>
         </div>
       ))}
-      <button onClick={() => d.openHall()} title={ui.hall} aria-label={ui.population}>
+      <div>
         <Art kind="workers" />
+        <span>
+          <b>{ui.workers}</b>
+          <strong>{villagers(s)}</strong>
+        </span>
+      </div>
+      <button onClick={() => d.openHall()} title={ui.populationTip} aria-label={ui.population}>
         <span>
           <b>{ui.population}</b>
           <strong>
@@ -370,7 +376,6 @@ export function Supply({ desk: d }: { desk: Desk }) {
           <b>{war.army}</b>
           <strong>
             {s.war.army.filter((u) => u.kind !== 'scout').length}
-            <i> / {capacity(s)}</i>
           </strong>
         </span>
       </button>
@@ -461,7 +466,7 @@ function Training({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>
-          {ui[site.kind]} · {reserved(s.war)}/{capacity(s)}
+          {ui[site.kind]} · {ui.population} {population(s)}/{beds(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
           {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : c.queue.length ? ui.queued : war.ready}

@@ -174,7 +174,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 - Click a finished building and press **U**, or use its button, to upgrade it. **U** also upgrades the selected Great Hall.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
   rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
-  Existing workers and troops stay if housing or army capacity falls. Build more space to resume recruitment.
+  Existing workers and troops stay if housing falls. Build more space to resume recruitment.
   The two halls and decorative buildings are permanent.
 
 | Building | Cost | Effect |
@@ -206,7 +206,7 @@ Builders start gathering at finished farms, mines and yards unless they have mor
 Mines and lumber yards improve matching deposits within 16 units. Each grove yields 2,500 Timber
 and regrows 80 seconds after depletion. Each seam yields 2,500 Ore and stays empty once mined.
 Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
-Each training building supports ten troops subject to shared housing. Berserkers and cavalry cost two population, catapults three and Valkyries four.
+Villagers, troops, scouts and queued recruits share up to 200 population. Barracks add ten beds. There is no separate army cap. Berserkers and cavalry cost two population, catapults three and Valkyries four.
 Each harbour starts with room for one fishing boat, one more per level. Choose **Trade timber** or **Fish for grain**
 to switch what its boats bring home. Fishing boats work on their own and can be steered to new grounds.
 
