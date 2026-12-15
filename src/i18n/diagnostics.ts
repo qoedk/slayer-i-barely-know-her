@@ -3,7 +3,7 @@ export const diagnosticsText = {
   monitor: 'Record performance',
   overlay: 'Performance overlay',
   modes: ['Off', 'FPS', 'Detailed'],
-  note: 'Local to this match. Nothing is uploaded. Reports include hardware, map seed and performance counters. No names, saves or input history. Download before leaving.',
+  note: 'The play log saves a performance timeline on this device. Download the detailed report before leaving the match for hardware and recent frame timings. Nothing is uploaded.',
   help: 'F3 toggles FPS. Shift + F3 marks a slowdown. Pause to download the report.',
   mark: 'Mark moment',
   marked: 'Moment marked',
@@ -29,7 +29,7 @@ export const diagnosticsText = {
   fields:
     'Frame percentiles and the slowest 1% and 0.1% FPS estimates use millisecond bins capped at 5,000 ms. CPU and simulation times are wall-clock measurements. Draw submission includes CPU work and possible GPU waits. GPU time is unavailable. Blank heap readings indicate unsupported browsers.',
   retention:
-    'Includes up to 3,600 intervals, 100 incidents and the last 60 seconds of frame times (up to 24,000 frames). Context covers up to ten seconds on either side within the available timeline.',
+    'match-performance.json covers the full recording in intervals of about ten seconds or longer. Detailed files include up to 3,600 recent intervals, 100 incidents and the last 60 seconds of frame times (up to 24,000 frames). Context covers up to ten seconds on either side within the available timeline.',
   timing:
     'CPU, draw, simulation and clamped times are totals per interval. Scene counts are snapshots at interval end.',
 }

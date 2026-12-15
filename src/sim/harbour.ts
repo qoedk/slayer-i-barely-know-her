@@ -1,3 +1,4 @@
+import type { MatchTrace } from './trace'
 import { conceal } from './shinobi'
 import { guardMovement } from './barriers'
 import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
@@ -90,7 +91,7 @@ function makeRoom(s: State) {
     }
   }
 }
-export function step(s: State, orders: Order[] = []) {
+export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   if (!s.war.homeHP) return
   // A cancellation placed on the last tick still reaches the shipyard before launch.
   for (const cmd of orders) if (cmd.type === 'realm' && cmd.action === 'cancelShip') direct(s, cmd)
@@ -113,8 +114,11 @@ export function step(s: State, orders: Order[] = []) {
       continue
     }
     if (cmd.type === 'assist') continue
-    if (cmd.type === 'court') decree(s, cmd.decree)
-    else if (cmd.type === 'age') s.age = cmd.age
+    if (cmd.type === 'court') {
+      const before = s.war.difficulty
+      decree(s, cmd.decree)
+      if (before !== s.war.difficulty) trace?.difficulty(before, s.war.difficulty)
+    } else if (cmd.type === 'age') s.age = cmd.age
     else if (cmd.type === 'stopQueen') {
       s.war.yrsa.board = undefined
       s.path = []
@@ -148,10 +152,11 @@ export function step(s: State, orders: Order[] = []) {
     s,
     commands,
     orders.some((cmd) => cmd.type === 'assist'),
+    trace,
   )
   if (advance) walk(s.position, s.path, cfg.speed / cfg.tick)
   councilTick(s)
-  battleTick(s, military)
+  battleTick(s, military, trace)
   makeRoom(s)
   // Pursuit, knockback and formation spacing can move units off the navigation grid.
   // Nobody stands inside a building, ours or Frostholm's.

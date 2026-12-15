@@ -1,9 +1,12 @@
+import { historyLimits as limits } from './data/diagnostics'
+import type { MatchTrace, StructureTarget } from './sim/trace'
+import type { history } from './monitor'
 import { settings } from './data/harbour'
 import { ranks } from './data/battle'
 import { rites } from './data/expansion'
 import { resources } from './data/settlement'
 import type { State, Order } from './sim/harbour'
-import { crews, complete, durability, population, beds, type Site } from './sim/settlement'
+import { crews, complete, population, beds, type Site } from './sim/settlement'
 import { targets } from './sim/rival'
 
 // A play log watches the simulation from outside and never changes it. It
@@ -11,9 +14,15 @@ import { targets } from './sim/rival'
 // instead of guesswork: how fast buildings fall, which units die, where time
 // is lost. Logs stay in this browser until the player downloads them.
 const key = 'ravenfjord.playlog.1'
-const keep = 10,
-  maxEvents = 4000,
-  every = 30
+const { matches: keep, events: maxEvents, sampleSeconds: every } = limits
+type Hit = { source: string; id: number; amount: number }
+type Damage = StructureTarget & {
+  tick: number
+  before: number
+  after: number
+  max?: number
+  hits: Hit[]
+}
 type Sample = {
   t: number
   era: number
@@ -30,10 +39,20 @@ type Sample = {
   rivalHall: number
   rivalEra?: number
   researchCount?: number
+  difficulty?: number
+  towns?: { town: number; hp: number; buildings: number; army: number; workers: number; damage: number }[]
 }
 type Event = { t: number; type: string } & Record<string, string | number | boolean>
 export type PlayLog = {
-  version: 1
+  version: 1 | 2
+  build?: string
+  startTick?: number
+  difficulty?: number
+  finalStock?: Record<string, number>
+  performance?: ReturnType<typeof history>
+  damage?: Damage[]
+  omittedEvents?: number
+  omittedDamage?: number
   id: number
   started: string
   updated: string
@@ -44,7 +63,6 @@ export type PlayLog = {
   samples: Sample[]
   events: Event[]
 }
-type Wound = { kind: string; first: number; last: number; hits: number; loss: number; max: number }
 function load(): PlayLog[] {
   try {
     const raw = localStorage.getItem(key)
@@ -53,9 +71,15 @@ function load(): PlayLog[] {
     return []
   }
 }
-export function recorder(s: State) {
+export function recorder(s: State, performanceHistory?: typeof history, build?: string) {
   const log: PlayLog = {
-    version: 1,
+    version: 2,
+    build,
+    startTick: s.tick,
+    difficulty: s.war.difficulty,
+    damage: [],
+    omittedEvents: 0,
+    omittedDamage: 0,
     id: Date.now(),
     started: new Date().toISOString(),
     updated: new Date().toISOString(),
@@ -68,10 +92,121 @@ export function recorder(s: State) {
   }
   const seconds = () => Math.round((10 * s.tick) / settings.tick) / 10
   const push = (type: string, detail: Record<string, string | number | boolean> = {}) => {
-    if (log.events.length < maxEvents) log.events.push({ t: seconds(), type, ...detail })
+    if (log.events.length >= maxEvents) {
+      // Prefer milestones over routine transactions in unusually long matches.
+      log.omittedEvents!++
+      if (type === 'orderBalance') return
+      const i = log.events.findIndex((e) => e.type === 'orderBalance')
+      log.events.splice(i < 0 ? 0 : i, 1)
+    }
+    log.events.push({ t: seconds(), tick: s.tick, type, ...detail })
   }
-  const ours = new Map<number, Wound>(),
-    theirs = new Map<number, Wound>()
+  const pending = new Map<number | string, Hit[]>()
+  const wounds = new Map<string, { first: number; hits: number; damage: number }>()
+  const targetKey = (v: StructureTarget) => [v.side, v.town, v.id].join('/')
+  const trace: MatchTrace = {
+    difficulty(from, to) {
+      log.difficulty = to
+      push('difficulty', { from, to })
+    },
+    dismantle({ id, kind, x, z }) {
+      wounds.delete(targetKey({ side: 'ours', id, kind, x, z }))
+      push('dismantled', { side: 'ours', id, kind, x, z })
+    },
+    hit(key, source, amount) {
+      const hits = pending.get(key) ?? []
+      hits.push({ source: source.kind, id: source.id, amount })
+      pending.set(key, hits)
+    },
+    resolve(key, target, before, after, max) {
+      const hits = pending.get(key) ?? []
+      pending.delete(key)
+      const id = targetKey(target)
+      const wound = wounds.get(id) ?? { first: s.tick, hits: 0, damage: 0 }
+      wound.hits += hits.length
+      wound.damage += before - after
+      wounds.set(id, wound)
+      const rows = log.damage!
+      if (rows.length === limits.damageRows) {
+        rows.shift()
+        log.omittedDamage!++
+      }
+      rows.push({ ...target, tick: s.tick, before, after, max, hits })
+      if (after === 0) {
+        wounds.delete(id)
+        push('razed', {
+          ...target,
+          hits: wound.hits,
+          damage: wound.damage,
+          hp: max ?? wound.damage,
+          firstTick: wound.first,
+          seconds: (s.tick - wound.first) / settings.tick,
+        })
+      }
+    },
+  }
+  const towns: { buildings: number; hp: number; occupying: boolean }[] = []
+  let occupying = !!s.war.occupation
+  function settlements(initial = false) {
+    for (const [town, t] of s.realm.towns.entries()) {
+      const old = towns[town]
+      const side = t.ally ? 'ally' : 'rival'
+      if (!old || old.buildings !== t.buildings || !!old.hp !== !!t.hp || old.occupying !== !!t.occupation) {
+        const action = !old
+          ? initial
+            ? 'present'
+            : 'founded'
+          : !t.hp
+            ? 'captured'
+            : old.buildings !== t.buildings
+              ? old.buildings < t.buildings
+                ? 'built'
+                : 'razed'
+              : t.occupation
+                ? 'occupation'
+                : 'repelled'
+        push('town', {
+          town,
+          action,
+          side,
+          faction: (t.ally ? s.realm.setup.faction : s.realm.setup.rival) ?? 0,
+          x: t.x,
+          z: t.z,
+          outpost: t.outpost,
+          buildings: t.buildings,
+          hp: t.hp,
+          army: t.army.length,
+          workers: t.hands.length,
+        })
+      }
+      towns[town] = { buildings: t.buildings, hp: t.hp, occupying: !!t.occupation }
+    }
+    if (occupying !== !!s.war.occupation || (occupying && !s.war.town.hall && !captured)) {
+      occupying = !!s.war.occupation
+      push('capital', { action: s.captured ? 'captured' : occupying ? 'occupation' : 'repelled' })
+    }
+    captured = s.captured
+  }
+  // A rival can rebuild on the same plot with the same numeric site ID.
+  const construction = new WeakMap<Site, boolean>()
+  for (const site of s.war.town.sites) construction.set(site, complete(site))
+  function rivalConstruction() {
+    for (const site of s.war.town.sites) {
+      const was = construction.get(site)
+      const done = complete(site)
+      if (done === was) continue
+      construction.set(site, done)
+      push(done ? 'built' : 'foundation', {
+        side: 'theirs',
+        id: site.id,
+        kind: site.kind,
+        x: site.x,
+        z: site.z,
+      })
+    }
+  }
+  let captured = s.captured
+  settlements(true)
   const born = new Map<number, { kind: string; role: number; t: number; side: string }>()
   const placed = new Map<number, number>()
   let events = s.war.events.length,
@@ -79,39 +214,6 @@ export function recorder(s: State) {
     era = s.court.era,
     hall = s.hallLevel,
     lastSave = 0
-  function wounds(list: Site[], book: Map<number, Wound>, side: string) {
-    const live = new Set<number>()
-    for (const v of list) {
-      live.add(v.id)
-      const loss = v.loss ?? 0
-      const w = book.get(v.id)
-      if (!w) {
-        if (loss)
-          book.set(v.id, { kind: v.kind, first: s.tick, last: s.tick, hits: 1, loss, max: durability(v) })
-        continue
-      }
-      if (loss > w.loss) {
-        w.hits++
-        w.last = s.tick
-      }
-      if (loss < w.loss) w.first = s.tick
-      w.loss = loss
-      if (!loss) book.delete(v.id)
-    }
-    for (const [id, w] of book) {
-      if (live.has(id)) continue
-      book.delete(id)
-      // A building that vanished soon after a hit was razed, not dismantled.
-      if (s.tick - w.last <= settings.tick * 2)
-        push('razed', {
-          side,
-          kind: w.kind,
-          hits: w.hits,
-          seconds: Math.round((10 * (w.last - w.first)) / settings.tick) / 10,
-          hp: w.max,
-        })
-    }
-  }
   function units() {
     const live = new Set<number>()
     const all = [
@@ -152,19 +254,40 @@ export function recorder(s: State) {
       crews: crews(s),
       sites: s.sites.filter(complete).length,
       rivalSites: targets(w.town).length,
+      difficulty: w.difficulty,
+      towns: s.realm.towns.map((t, town) => ({
+        town,
+        hp: t.hp,
+        buildings: t.buildings,
+        army: t.army.length,
+        workers: t.hands.length,
+        damage: t.damage ?? 0,
+      })),
       homeHP: w.homeHP,
       rivalHall: w.town.hall,
       rivalEra: w.town.era,
       researchCount: s.court.studied.length,
     })
   }
-  function save() {
+  function refresh() {
     log.updated = new Date().toISOString()
     log.seconds = seconds()
+    log.performance = performanceHistory?.()
+    log.finalStock = balances()
+  }
+  function save() {
+    refresh()
     try {
       const logs = load().filter((l) => l.id !== log.id)
       logs.push(log)
-      localStorage.setItem(key, JSON.stringify(logs.slice(-keep)))
+      for (let count = Math.min(keep, logs.length); count; count--) {
+        try {
+          localStorage.setItem(key, JSON.stringify(logs.slice(-count)))
+          return
+        } catch {
+          // Retry with less history. A failed write leaves existing logs intact.
+        }
+      }
     } catch {
       // A full store must never interrupt play.
     }
@@ -245,15 +368,26 @@ export function recorder(s: State) {
     }
     if (s.hallLevel !== hall) push('hall', { level: (hall = s.hallLevel) })
     for (const v of s.sites) {
+      if (!v.loss && wounds.size && wounds.delete('ours//' + v.id))
+        push('repaired', { id: v.id, kind: v.kind, side: 'ours' })
       if (!placed.has(v.id)) placed.set(v.id, complete(v) ? -1 : s.tick)
       const at = placed.get(v.id)!
       if (at >= 0 && complete(v)) {
         placed.set(v.id, -1)
-        push('built', { kind: v.kind, seconds: Math.round((s.tick - at) / settings.tick) })
+        push('built', {
+          side: 'ours',
+          id: v.id,
+          x: v.x,
+          z: v.z,
+          kind: v.kind,
+          seconds: Math.round((s.tick - at) / settings.tick),
+        })
       }
     }
-    wounds(s.sites, ours, 'ours')
-    if (!s.captured) wounds(targets(w.town), theirs, 'theirs')
+    pending.clear()
+    if (log.difficulty !== w.difficulty) trace.difficulty(log.difficulty!, w.difficulty)
+    settlements()
+    rivalConstruction()
     units()
     if (s.tick % settings.tick === 0)
       log.idleSeconds += s.workers.filter((v) => !v.aboard && v.job.type === 'idle').length
@@ -261,7 +395,7 @@ export function recorder(s: State) {
     if (result && !log.result) {
       log.result = result
       push('result', { result })
-      sample()
+      if (log.samples.at(-1)?.t !== seconds()) sample()
       save()
     } else if (Date.now() - lastSave > 30000) {
       lastSave = Date.now()
@@ -269,15 +403,20 @@ export function recorder(s: State) {
     }
   }
   active = log
-  return { observe, save, log, balances }
+  refreshActive = refresh
+  return { observe, save, log, balances, trace }
 }
+let refreshActive: (() => void) | undefined
 let active: PlayLog | undefined
 export const activeLog = () => active
 const mean = (list: number[]) =>
   list.length ? Math.round((10 * list.reduce((a, b) => a + b, 0)) / list.length) / 10 : 0
 // Plain findings from one match, worded for a quick read in the pause menu.
 export function insights(log: PlayLog) {
-  const razed = (side: string) => log.events.filter((e) => e.type === 'razed' && e.side === side)
+  const razed = (side: string) =>
+    log.events.filter(
+      (e) => e.type === 'razed' && (e.side === side || e.side === (side === 'ours' ? 'ally' : 'rival')),
+    )
   const fell = (side: string) => log.events.filter((e) => e.type === 'fallen' && e.side === side)
   const ours = razed('ours'),
     theirs = razed('theirs')
@@ -305,13 +444,14 @@ export function insights(log: PlayLog) {
     fundedSeconds: log.events.filter((e) => e.type === 'ageFunded').map((e) => Number(e.elapsed)),
     readySeconds: log.events.filter((e) => e.type === 'ageReady').map((e) => Number(e.elapsed)),
     ages: log.events.filter((e) => e.type === 'age').map((e) => e.t),
-    finalStock: last?.stock ?? {},
+    finalStock: log.finalStock ?? last?.stock ?? {},
   }
 }
 export function playLogs() {
   return load()
 }
 export function download() {
+  refreshActive?.()
   const logs = load().filter((l) => l.id !== active?.id)
   if (active) logs.push(active)
   const body = JSON.stringify(

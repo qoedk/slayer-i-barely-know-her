@@ -1,6 +1,6 @@
 export const playText = {
   title: 'Play log',
-  intro: 'Recorded on this device while you play. Download it to share how matches really went.',
+  intro: 'Includes difficulty changes, building damage, settlements and a match timeline when performance recording is on. Stored on this device.',
   download: 'Download play log',
   funded: 'Time to afford each age',
   ready: 'Time to meet all age requirements',

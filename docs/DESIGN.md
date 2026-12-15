@@ -44,6 +44,14 @@ seconds even after upgrades. Cancelling an unfinished unit returns its payment.
 
 Every match keeps a local play log for balance review. The pause menu compares first affordability with
 the time all prerequisites were met. Exports include net changes in resources during command ticks.
+Play log version 2 records accepted difficulty changes and combat hits at their source. Damage rows
+group attempted hits by target and tick, with HP before and after the group. One ship volley counts
+as one source. Occupation and dismantling are separate from combat destruction. Town events and
+samples use the stable town index. Each load starts a new log with the original simulation tick.
+With monitoring enabled the log keeps the whole active recording in roughly ten-second intervals,
+merging adjacent intervals when 360 fill. Timings are totals and scene counts describe the interval end.
+The ZIP also includes this timeline. Detailed damage retains the latest 2,000 groups. The event log
+favours milestones over order balances at 4,000 entries. Both report omissions.
 After victory or defeat, View aftermath lets the player pan and zoom without advancing the simulation.
 
 Hilda Grudge has a separate economy at Frostholm. Her workers follow an opening build order. She replaces

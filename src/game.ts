@@ -59,14 +59,15 @@ export function play(canvas: HTMLCanvasElement) {
   const localMap = vec(...cam.map).add(origin)
   skirmishText(state.realm.setup)
   const court=courtFor(state.realm.setup.faction)
+  const rival = courtFor(state.realm.setup.rival)
   const html=document.documentElement
   html.dataset.court=court.id
   for(const [key,value] of Object.entries(court.theme)) html.style.setProperty('--'+key,value)
-  courtVoice(court,()=>state.court.profile.style,say,courtFor(state.realm.setup.rival))
-  const playlog = recorder(state)
+  courtVoice(court,()=>state.court.profile.style,say,rival)
+  const playlog = recorder(state, monitor.history, document.querySelector('#revision')?.textContent ?? undefined)
   window.addEventListener('pagehide', playlog.save)
   const view = stage(canvas, court.art)
-  const drawRealms = realms(view.world,court.art.ships)
+  const drawRealms = realms(view.world, court.art, rival.art)
   const hero = royal(court.queen.design)
   const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
@@ -661,6 +662,9 @@ export function play(canvas: HTMLCanvasElement) {
   monitor.attach(view.renderer, state, () => ({
     cameraX: focus.x, cameraZ: focus.z, zoom: zoomHeight, portrait: inspect.peek(),
   }))
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) playlog.save()
+  })
   const maxDelta = 0.12
   function frame(now: number) {
     const dt = Math.min(maxDelta, (now - last) * 0.001)
@@ -674,15 +678,16 @@ export function play(canvas: HTMLCanvasElement) {
       requestAnimationFrame(frame)
       return
     }
-    const measuring = monitor.active()
+    const measuring = !result.value && monitor.active()
     const started = measuring ? performance.now() : 0
     const initialTick = state.tick
+    const playing = !result.value
     if (!result.value) accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)
       const before = orders.length ? playlog.balances() : undefined
-      step(state, orders)
+      step(state, orders, playlog.trace)
       accum -= period
       checkMatch(state)
       playlog.observe(result.value, orders, before)
@@ -918,6 +923,7 @@ export function play(canvas: HTMLCanvasElement) {
     }
     if (measuring)
       monitor.record(now, state.tick, state.tick - initialTick, simulationMs, drawMs, performance.now() - started, maxDelta * 1000)
+    if (playing && result.value) playlog.save()
     frameCount++
     if (!ready.value) {
       ready.value = true

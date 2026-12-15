@@ -7,11 +7,9 @@ import { battle as b, district, towers, warlord, harvesters } from '../data/batt
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete } from '../sim/settlement'
-import { building } from './buildings'
+import { dye, townBuilding } from './town'
 import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
 import { marketStand, timberPile } from './market'
-import { keep } from './japan'
-import { courtyard } from './horizon'
 import { makeQueen } from './queen'
 import { makeVillager } from './villagers'
 import { crowd } from './folk/batching'
@@ -23,22 +21,6 @@ const ground = 0.776,
   red = b.colours.rival
 const { sin, cos, PI } = Math
 
-// Each sculpt owns its vertex colours. Dye only the slate shingles and teal
-// silks, and frost Hilda's copper braids without changing the woven texture.
-function dye(model: T.Group, hair = false) {
-  model.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return
-    const a = o.geometry.getAttribute('color')
-    if (!a) return
-    for (let i = 0; i < a.count; i++) {
-      const r = a.getX(i),
-        g = a.getY(i),
-        blue = a.getZ(i)
-      if (blue > r * 1.27 && g > r * 1.12) a.setXYZ(i, blue * 0.98, r * 0.55, g * 0.62)
-      else if (hair && r > g * 4 && g > blue * 2.9 && r < 0.6) a.setXYZ(i, 0.44 + r, 0.45 + r, 0.53 + r)
-    }
-  })
-}
 function iceQueen(design:QueenDesign) {
   const q = makeQueen(2, { ...design, beard: false }),
     plumes = new Batch()
@@ -60,7 +42,6 @@ function iceQueen(design:QueenDesign) {
   return q
 }
 export function frostholm(world: T.Group, court:Civilisation) {
-  const japan=court.art.architecture==='keep'
   const egypt=court.art.architecture==='courtyard'
   const root = new T.Group()
   world.add(root)
@@ -73,8 +54,7 @@ export function frostholm(world: T.Group, court:Civilisation) {
     shade.position.set(p.x, ground + 0.046, p.z)
     root.add(o, shade)
   }
-  const hall = japan ? keep('hall', 72) : egypt ? courtyard('hall', 72) : building('hall', 72)
-  if (!egypt && !japan) dye(hall)
+  const hall = townBuilding(court.art, 'hall', 72, true)
   place(hall, b.keep, 9, 7)
   const smoke = gradient()
   const steam = ((hall.userData.smoke ?? []) as T.Vector3[]).flatMap((p) =>
@@ -110,13 +90,12 @@ export function frostholm(world: T.Group, court:Civilisation) {
     })
   }
   for (const p of district) {
-    const o = p.kind === 'house' ? (japan ? keep('house', p.x) : egypt ? courtyard('house', p.x) : building('house', p.x)) : marketStand(p.kind)
+    const o = p.kind === 'house' ? townBuilding(court.art, 'house', p.x, true) : marketStand(p.kind)
     o.rotation.y = p.kind === 'house' ? -0.13 : p.x < b.keep.x ? 0.48 : -0.48
     suburb(o, p, 4.9)
   }
   for (const p of towers) {
-    const tower = japan ? keep('tower', p.z + 79) : egypt ? courtyard('tower', p.z + 79) : building('tower', p.z + 79)
-    if (!egypt && !japan) dye(tower)
+    const tower = townBuilding(court.art, 'tower', p.z + 79, true)
     suburb(tower, p, 4.65)
   }
   place(timberPile(), { x: b.keep.x - 11, z: -46 }, 3.8, 2.1)

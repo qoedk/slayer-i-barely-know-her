@@ -2,11 +2,10 @@ import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
-import { courtyard } from './horizon'
-import { keep } from './japan'
+import type { Civilisation } from '../i18n/civilisation'
+import { townBuilding } from './town'
 import { longship } from './ships'
 import { skiff } from './industry'
-import { building } from './buildings'
 import type { State } from '../sim/harbour'
 import { workLine, type Structure } from '../sim/realm'
 import type { Point } from '../data/harbour'
@@ -228,7 +227,8 @@ export function rampart(
   }
   return g.mesh()
 }
-export function realms(root: T.Group, shipStyle = 'longship') {
+export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisation['art']) {
+  const shipStyle = home.ships
   const egypt = shipStyle === 'sun barge'
   const japan = shipStyle === 'coaster'
   const pool = new Map<string, T.Object3D>(),
@@ -410,38 +410,19 @@ export function realms(root: T.Group, shipStyle = 'longship') {
     workers.forEach((a) => (a.root.visible = false))
     for (const [i, t] of s.realm.towns.entries()) {
       if (!t.hp) continue
-      show(
-        'hall' + i,
-        () =>
-          egypt && t.ally
-            ? courtyard('hall', i + 11)
-            : japan && t.ally
-              ? keep('hall', i + 11)
-              : building('hall', i + 11),
-        t.x,
-        t.z,
-      )
+      const art = t.ally ? home : rival
+      show('hall' + i, () => townBuilding(art, 'hall', i + 11, !t.ally), t.x, t.z)
       for (let j = 0; j < t.buildings; j++)
         show(
           'hut' + i + j,
-          () =>
-            egypt && t.ally
-              ? courtyard(j === 3 ? 'tower' : 'house', j + 24)
-              : japan && t.ally
-                ? keep(j === 3 ? 'tower' : 'house', j + 24)
-                : building(j === 3 ? 'tower' : 'house', j + 24),
+          () => townBuilding(art, j === 3 ? 'tower' : 'house', j + 24, !t.ally),
           t.x + (j % 2 ? 5 : -5),
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         const id = i * 3 + j
         if (!workers[id]) {
-          workers[id] = makeVillager(
-            'porter',
-            20 + id,
-            true,
-            egypt && t.ally ? 'linen' : japan && t.ally ? 'indigo' : 'wool',
-          )
+          workers[id] = makeVillager('porter', 20 + id, true, art.villagers)
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }

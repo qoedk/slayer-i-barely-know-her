@@ -29,6 +29,9 @@ let sample: (() => Scene) | undefined
 let renderer: WebGLRenderer
 let paused = false
 let notice = false
+export function history() {
+  return { enabled: monitoring.peek(), ...log.historySnapshot(sample) }
+}
 export function current() {
   return log
 }
@@ -146,6 +149,7 @@ export function message() {
 export async function download(s: State) {
   const { saveReport } = await import('./diagnosticReport')
   const setup = s.realm.setup
+  if (sample) log.flush(sample)
   saveReport(log.snapshot(), renderer, {
     seed: setup.seed,
     terrain: setup.terrain ?? 0,

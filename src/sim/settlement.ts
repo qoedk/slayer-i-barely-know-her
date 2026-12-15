@@ -1,3 +1,4 @@
+import type { MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace, type Production } from './production'
 import { harbourFacing, offset } from './ports'
 import { faction, has, mana, radiant } from './dynasty'
@@ -411,7 +412,7 @@ export function demolish(s: World, id: number, destroyed = false) {
       deliver(s, w)
   }
 }
-export function settlementCommand(s: World, cmd: Command) {
+export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
   if (cmd.type === 'rally') {
     if (cmd.target && Number.isFinite(cmd.target.x + cmd.target.z))
       s.rallies[cmd.site] = {
@@ -423,7 +424,11 @@ export function settlementCommand(s: World, cmd: Command) {
     else delete s.rallies[cmd.site]
     return
   }
-  if (cmd.type === 'demolish') return demolish(s, cmd.site)
+  if (cmd.type === 'demolish') {
+    const site = s.sites.find((v) => v.id === cmd.site)
+    if (site && complete(site)) trace?.dismantle(site)
+    return demolish(s, cmd.site)
+  }
   if (cmd.type === 'train') {
     if (recruitError(s) || (cmd.north && !s.captured)) return
     if (
@@ -661,13 +666,13 @@ function remaining(u: { position: Point; path: Point[] }) {
   return d
 }
 
-export function economyTick(s: World, commands: Command[], assist: boolean) {
+export function economyTick(s: World, commands: Command[], assist: boolean, trace?: MatchTrace) {
   for (const node of s.nodes)
     if (node.recover && node.recover <= s.tick) {
       node.amount = campaign.wood
       node.recover = 0
     }
-  for (const cmd of commands) settlementCommand(s, cmd)
+  for (const cmd of commands) settlementCommand(s, cmd, trace)
   const { bread, timber, fish } = s.village
   const away = s.workers.flatMap((w) => (w.resident && w.job.type !== 'home' ? [w.resident] : []))
   work(s.village, s.tick, assist, away)

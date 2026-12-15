@@ -271,10 +271,13 @@ Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.
 GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
-- Every match keeps a play log on this device: buildings razed and the hits it took, troops and villagers lost,
-  idle time and a sample of the economy every 30 seconds. Compare when you could afford each age with when
-  you also had the required buildings. The download includes net resource changes on turns when you gave orders. Open **Pause → Play log** to read a summary or download
-  every stored match. `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
+- Open **Pause → Play log → Download play log** for up to ten local matches, subject to browser space.
+  The JSON includes difficulty changes, building hits and removals, settlement growth, casualties, age
+  milestones, net order-tick costs and 30-second economic samples. With **Record performance** enabled
+  (the default), each match includes its own performance timeline. For hardware and recent frame times
+  also download **Performance & diagnostics → Download performance report** before leaving the match.
+  Compare the ZIP's `session.json` matchId with the JSON match id. A reload starts a separate recording.
+  `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
 - `bun run test:e2e` exercises the harbour, economy, expedition and army controls at 1280×720. Playwright starts or
   reuses the local server on port 5187. It uses Chrome by default. Set `PW_BROWSER=chromium` for Playwright's installed Chromium.
 - With the server running on port 5187, `node tools/look.mjs m` captures the settlement and regional map

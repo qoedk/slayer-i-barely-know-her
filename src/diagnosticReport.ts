@@ -1,3 +1,4 @@
+import { activeLog } from './telemetry'
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js'
 import type { WebGLRenderer } from 'three'
 import type { Recording, Row } from './diagnostics'
@@ -120,11 +121,13 @@ export function saveReport(data: Snapshot, renderer: WebGLRenderer, settings: Se
   const files = {
     'summary.html': strToU8(dashboard(data)),
     'session.json': json({
-      schema: 1,
+      schema: 2,
+      matchId: activeLog()?.id,
       version: document.querySelector('#revision')?.textContent,
       summary,
       limits,
     }),
+    'match-performance.json': json(data.history),
     'settings.json': json({ ...settings, profile: graphicsProfiles[settings.graphics] }),
     'hardware.json': json(hardware(renderer)),
     'incidents.json': json(events),

@@ -1,4 +1,4 @@
-import { limits as l } from './data/diagnostics'
+import { historyLimits, limits as l } from './data/diagnostics'
 import type { GraphicsMode } from './data/graphics'
 
 export type Scene = {
@@ -131,8 +131,7 @@ export class Recording {
     }
     if (this.period >= l.bucketMs) return this.flush(scene)
   }
-  flush(scene: () => Scene) {
-    if (!this.frames) return
+  private row(scene: () => Scene) {
     const fps = (this.frames * 1000) / this.period
     const row = {
       ...scene(),
@@ -147,6 +146,13 @@ export class Recording {
       cpuMs: this.cpu,
       clampedMs: this.lost,
     }
+    return row
+  }
+  flush(scene: () => Scene) {
+    if (!this.frames) return
+    const row = this.row(scene)
+    const fps = row.fps
+    this.accumulate(row)
     append(this.rows, row, l.rows)
     if (this.period >= l.bucketMs) {
       let severity = 0
@@ -166,7 +172,7 @@ export class Recording {
     this.period = this.frames = this.peak = this.sim = this.draw = this.ticks = this.cpu = this.lost = 0
     return row
   }
-  snapshot() {
+  private summary() {
     const percentile = (q: number) => {
       let rank = Math.ceil(this.count * q)
       for (let i = 0; i < this.histogram.length; i++) if ((rank -= this.histogram[i]!) <= 0) return i
@@ -184,6 +190,56 @@ export class Recording {
       }
       return total ? (1000 * n) / total : 0
     }
+    return {
+      activeMs: this.elapsed,
+      frames: this.count,
+      averageFps: this.average,
+      low1Fps: low(0.01),
+      low01Fps: low(0.001),
+      minFps: this.worst ? 1000 / this.worst : 0,
+      maxFps: 1000 / this.best,
+      p50Ms: percentile(0.5),
+      p95Ms: percentile(0.95),
+      p99Ms: percentile(0.99),
+      p999Ms: percentile(0.999),
+      worstMs: this.worst,
+      over33ms: this.slow[0],
+      over50ms: this.slow[1],
+      over100ms: this.slow[2],
+      incidentCount: this.totalEvents,
+    }
+  }
+  // Keep the whole match even after the one-second detail buffer wraps.
+  private history: Row[] = []
+  private interval: number = historyLimits.intervalMs
+  private accumulate(row: Row) {
+    const last = this.history.at(-1)
+    if (last && last.durationMs < this.interval) this.history[this.history.length - 1] = combine(last, row)
+    else {
+      if (this.history.length >= historyLimits.intervals) {
+        this.history = this.history
+          .filter((_, i) => i % 2 === 0)
+          .map((a, i) => combine(a, this.history[2 * i + 1]!))
+        this.interval *= 2
+      }
+      this.history.push(row)
+    }
+  }
+  historySnapshot(scene?: () => Scene) {
+    const timeline = this.history.slice()
+    if (scene && this.frames) timeline.push(this.row(scene))
+    return {
+      summary: this.summary(),
+      timeline: timeline.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 100) / 100 : v]),
+        ),
+      ),
+      incidents: this.events.slice(),
+      errors: this.errors.slice(),
+    }
+  }
+  snapshot() {
     const detail = []
     for (let i = Math.max(0, this.count - l.frames); i < this.count; i++) {
       const index = i % l.frames
@@ -191,24 +247,8 @@ export class Recording {
         detail.push({ endMs: this.times[index]!, frameMs: this.durations[index]! })
     }
     return {
-      summary: {
-        activeMs: this.elapsed,
-        frames: this.count,
-        averageFps: this.average,
-        low1Fps: low(0.01),
-        low01Fps: low(0.001),
-        minFps: this.worst ? 1000 / this.worst : 0,
-        maxFps: 1000 / this.best,
-        p50Ms: percentile(0.5),
-        p95Ms: percentile(0.95),
-        p99Ms: percentile(0.99),
-        p999Ms: percentile(0.999),
-        worstMs: this.worst,
-        over33ms: this.slow[0],
-        over50ms: this.slow[1],
-        over100ms: this.slow[2],
-        incidentCount: this.totalEvents,
-      },
+      summary: this.summary(),
+      history: this.historySnapshot(),
       rows: this.rows.slice(),
       detail,
       errors: this.errors.slice(),
@@ -219,5 +259,23 @@ export class Recording {
         ),
       })),
     }
+  }
+}
+
+// Work and frame counts are totals. The scene describes the end of the interval.
+function combine(a: Row, b: Row): Row {
+  const durationMs = a.durationMs + b.durationMs
+  const frames = a.frames + b.frames
+  return {
+    ...b,
+    frames,
+    durationMs,
+    fps: (frames * 1000) / durationMs,
+    worstMs: Math.max(a.worstMs, b.worstMs),
+    ticks: a.ticks + b.ticks,
+    simulationMs: a.simulationMs + b.simulationMs,
+    cpuMs: a.cpuMs + b.cpuMs,
+    drawMs: a.drawMs + b.drawMs,
+    clampedMs: a.clampedMs + b.clampedMs,
   }
 }

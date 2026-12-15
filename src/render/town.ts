@@ -1,0 +1,31 @@
+import * as T from 'three'
+import type { Civilisation } from '../i18n/civilisation'
+import { building } from './buildings'
+import { courtyard } from './horizon'
+import { keep } from './japan'
+
+// Each sculpt owns its vertex colours. Dye only the slate shingles and teal
+// silks, and frost Hilda's copper braids without changing the woven texture.
+export function dye(model: T.Group, hair = false) {
+  model.traverse((o) => {
+    if (!(o instanceof T.Mesh)) return
+    const a = o.geometry.getAttribute('color')
+    if (!a) return
+    for (let i = 0; i < a.count; i++) {
+      const r = a.getX(i),
+        g = a.getY(i),
+        blue = a.getZ(i)
+      if (blue > r * 1.27 && g > r * 1.12) a.setXYZ(i, blue * 0.98, r * 0.55, g * 0.62)
+      else if (hair && r > g * 4 && g > blue * 2.9 && r < 0.6) a.setXYZ(i, 0.44 + r, 0.45 + r, 0.53 + r)
+    }
+  })
+}
+
+// Capitals and satellite towns share the same hall, houses and lookout.
+export function townBuilding(art: Civilisation['art'], kind: 'hall' | 'house' | 'tower', seed: number, rival: boolean) {
+  if (art.architecture === 'keep') return keep(kind, seed)
+  if (art.architecture === 'courtyard') return courtyard(kind, seed)
+  const model = building(kind, seed)
+  if (rival && kind !== 'house') dye(model)
+  return model
+}

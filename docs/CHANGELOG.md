@@ -4,6 +4,45 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Pages release for settlements and logging
+
+Prepared the renderer, trace and play log changes together for GitHub Pages from
+5e6c07f. Checked the release diff separately from ongoing AI and voice work.
+Live battle profiling and storage pressure remain open.
+
+## 2026-12-15 · Codex · Whole-match performance and combat logs
+
+src/telemetry.ts writes version 2 under ravenfjord.playlog.1 and still reads version 1.
+src/game.ts, monitor.ts, diagnostics.ts, diagnosticReport.ts and data/diagnostics.ts
+associate performance.timeline, incidents and errors with each match. The ZIP includes
+match-performance.json and session.matchId. Active intervals merge after 360 rows.
+Logs save on hide, page exit, result and periodic checkpoints. Storage retries favour
+recent matches. See README.md, docs/DESIGN.md and i18n/{telemetry,diagnostics}.ts.
+
+src/sim/{trace,harbour,battle,realm,settlement}.ts pass optional observations outside
+saved state. Difficulty changes, hits including lethal groups, HP, dismantling, rival
+construction, town ownership, occupation and growth are recorded. Detailed damage
+keeps 2,000 groups. omittedDamage and omittedEvents flag truncation.
+
+Nine focused checks in tests/{diagnostics,sim}.test.ts passed, including a simulated
+two-hour timeline. Chrome in tests/harbour.spec.ts matched both downloads across a
+reload. Typecheck, lint and build passed with the existing chunk warning. The old
+export still reads in tools/playlog.ts. Long live battles and quota pressure on the
+target device remain unmeasured.
+
+## 2026-12-15 · Codex · Rival settlements and playtest review
+
+src/game.ts passes both courts to src/render/realms.ts. Secondary towns choose
+art.architecture and art.villagers by ally status. src/render/town.ts shares hall,
+house, tower and Viking dye logic with src/render/frostholm.ts. No save keys changed.
+Added a renderer regression in tests/civilisation.test.ts. It and the hard AI outpost
+test passed, as did typecheck, lint and build. Vite still warns about large chunks.
+
+The local playtest review covers the separate startup trace and ten
+sessions. Open work includes profiling the first frame and battles, recording raid
+setting changes, and counting lethal hits and outpost buildings accurately. The exact
+photographed match has not been replayed.
+
 ## 2026-12-15 · Codex · General research belongs to Reading Rooms
 
 src/sim/court.ts requires a completed library for research and branch orders. Each library

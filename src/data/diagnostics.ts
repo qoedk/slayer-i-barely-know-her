@@ -15,3 +15,12 @@ export const limits = {
   errors: 32,
   chartPoints: 480,
 }
+
+export const historyLimits = {
+  intervalMs: 10000,
+  intervals: 360,
+  damageRows: 2000,
+  events: 4000,
+  matches: 10,
+  sampleSeconds: 30,
+}

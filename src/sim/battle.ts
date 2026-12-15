@@ -1,3 +1,4 @@
+import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
 import { house,allows } from '../data/dynasty'
@@ -700,6 +701,7 @@ function faceOff(
   attacker: boolean,
   damage: Map<number, number>,
   index: Map<number, Fighter>,
+  trace?: MatchTrace,
 ) {
   const w = s.war
   u.moving = false
@@ -814,6 +816,7 @@ function faceOff(
     )
     if (wall) {
       if (!u.cool) {
+        if (trace) traceWall(trace, wall, u, rank.damage)
         wall.hp -= rank.damage
         u.cool = rank.cooldown
         u.attack = s.tick
@@ -871,6 +874,7 @@ function faceOff(
     )
     if (chain) damage.set(chain.id, (damage.get(chain.id) ?? 0) + Math.round(amount * campaign.arcPower))
   }
+  if (raidTarget || siege || hitHome) trace?.hit(id, u, Math.round(amount))
   damage.set(id, (damage.get(id) ?? 0) + Math.round(amount))
   provoke(s, index, id, u, attacker)
   if (!w.contact) {
@@ -1176,7 +1180,7 @@ function spread(s: World, group: Fighter[]) {
     }
   }
 }
-function combat(s: World) {
+function combat(s: World, trace?: MatchTrace) {
   const w = s.war
   w.yrsa.position = { ...s.position }
   if (w.town.hall > 0 && w.hildaReturn > 0 && !--w.hildaReturn) {
@@ -1203,9 +1207,9 @@ function combat(s: World) {
   recover(s)
   screens(s)
   const visibleAllies=allies.filter(v=>!v.hidden),visibleRivals=rivals.filter(v=>!v.hidden)
-  for (const u of allies) faceOff(s, u, visibleRivals, true, damage, index)
-  for (const u of rivals) faceOff(s, u, visibleAllies, false, damage, index)
-  frontier(s, damage)
+  for (const u of allies) faceOff(s, u, visibleRivals, true, damage, index, trace)
+  for (const u of rivals) faceOff(s, u, visibleAllies, false, damage, index, trace)
+  frontier(s, damage, trace)
   hunt(s, damage, index, [...rivals, ...hostileArmy])
   militia(s, damage, index)
   if (s.tick % cfg.tick === 0) {
@@ -1245,6 +1249,7 @@ function combat(s: World) {
       if (n && !shot && v.kind === warship && !s.captured && w.town.hall > 0) {
         const near = targets(w.town).find((a) => close(a, v, campaign.range + n))
         if (near) {
+          trace?.hit(-1000 - near.id, { id: v.id, kind: 'warship' }, campaign.arrow * n)
           damage.set(-1000 - near.id, (damage.get(-1000 - near.id) ?? 0) + campaign.arrow * n)
           w.shots.push({
             tier: 1,
@@ -1361,6 +1366,8 @@ function combat(s: World) {
     const limit = rules.hallDamagePerSecond[s.hallLevel - 1]!
     const loss = Math.min(damage.get(rules.homeId)!, Math.max(0, limit - w.hallDamage))
     w.hallDamage += loss
+    trace?.resolve(rules.homeId, { ...meadow.hall, side: 'ours', id: rules.homeId, kind: 'capital' },
+      w.homeHP, Math.max(0, w.homeHP - loss), rules.homeHP)
     w.homeHP = Math.max(0, w.homeHP - loss)
     if (!w.homeHP) {
       w.events.push('defeat')
@@ -1370,6 +1377,7 @@ function combat(s: World) {
   for (const v of s.sites) {
     const loss = damage.get(-2000 - v.id)
     if (loss) {
+      if (trace) recordSite(trace, v, 'ours', -2000 - v.id, loss)
       v.loss = (v.loss ?? 0) + loss
       if (v.loss >= durability(v)) demolish(s, v.id, true)
     }
@@ -1378,6 +1386,7 @@ function combat(s: World) {
   for (const v of targets(w.town)) {
     const loss = damage.get(-1000 - v.id)
     if (!loss) continue
+    if (trace) recordSite(trace, v, 'theirs', -1000 - v.id, loss)
     v.loss = (v.loss ?? 0) + loss
     if (v.loss >= durability(v)) {
       w.razed++
@@ -1418,7 +1427,12 @@ export function registerCamps(s: World) {
     if (!w.camp.some((c) => c.site === site.id)) w.camp.push({ site: site.id, queue: [], time: 0 })
   }
 }
-export function battleTick(s: World, commands: MilitaryOrder[]) {
+function recordSite(trace: MatchTrace, v: Site, side: 'ours' | 'theirs', key: number, loss: number) {
+  const hp = durability(v)
+  const before = hp - (v.loss ?? 0)
+  trace.resolve(key, { id: v.id, kind: v.kind, x: v.x, z: v.z, side }, before, Math.max(0, before - loss), hp)
+}
+export function battleTick(s: World, commands: MilitaryOrder[], trace?: MatchTrace) {
   const w = s.war
   registerCamps(s)
   for (const cmd of commands) militaryCommand(s, cmd)
@@ -1462,5 +1476,5 @@ export function battleTick(s: World, commands: MilitaryOrder[]) {
       }
     }
   }
-  combat(s)
+  combat(s, trace)
 }

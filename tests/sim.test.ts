@@ -1124,26 +1124,49 @@ test('a chase across Frostholm Hall goes round it, never through it', () => {
   expect(hunter.attack).toBeGreaterThan(0)
 })
 import { recorder, insights } from '../src/telemetry'
-import { demolish } from '../src/sim/settlement'
-test('the play log counts the hits that raze a building and the troops that fall', () => {
-  const s = start()
+test('the play log counts same-tick lethal strikes and separates dismantling', () => {
+  const s = start({ ...standard, temper: 1 })
   const log = recorder(s)
-  s.sites.push({ id: 77, kind: 'house', x: 19, z: -5, progress: 9999 })
-  const raider = fighter('guard', s.war.next++, { x: 40, z: -6 })
-  s.war.army.push(raider)
-  for (const loss of [0, 20, 40, 60]) {
-    s.sites.find((v) => v.id === 77)!.loss = loss
-    step(s)
-    log.observe('')
+  s.position = { x: -8, z: 2 }
+  s.sites.push({ id: 77, kind: 'house', ...meadow.drop, progress: 9999, loss: campaign.hitPoints - 1 })
+  for (let i = 0; i < 3; i++) {
+    const raider = fighter('archer', s.war.next++, { ...meadow.drop })
+    raider.raid = true
+    s.war.guards.push(raider)
   }
-  demolish(s, 77, true)
-  raider.hp = 0
-  step(s)
+  const troop = fighter('guard', s.war.next++, { x: 40, z: -6 })
+  s.war.army.push(troop)
+  step(s, [], log.trace)
   log.observe('')
-  const razed = log.log.events.find((e) => e.type === 'razed')
-  expect(razed).toMatchObject({ side: 'ours', kind: 'house', hits: 3 })
-  expect(log.log.events.some((e) => e.type === 'fallen' && e.kind === 'guard')).toBe(true)
+  expect(log.log.damage?.[0]).toMatchObject({side:'ours', id:77, before:1, after:0})
+  expect(log.log.damage?.[0]?.hits).toHaveLength(3)
+  expect(log.log.events.find(e => e.type === 'razed')).toMatchObject({side:'ours',kind:'house',hits:3,damage:1})
+  troop.hp = 0
+  s.sites.push({ id: 78, kind: 'house', x:19,z:-5,progress:9999,loss:20 })
+  step(s, [{type:'demolish',site:78}], log.trace)
+  log.observe('')
+  expect(log.log.events.some(e => e.type === 'dismantled' && e.id === 78)).toBe(true)
   expect(insights(log.log)).toMatchObject({ ourBuildingsRazed: 1, hitsToRazeOurs: 3, troopsLost: 1 })
+})
+
+test('free difficulty changes and outpost milestones survive between samples', () => {
+  const s = start({...standard, rival:2})
+  const log = recorder(s)
+  step(s, [1,3,0].map(difficulty => ({type:'court',decree:{action:'raids',on:!!difficulty,difficulty}})),log.trace)
+  log.observe('')
+  expect(log.log.events.filter(e=>e.type==='difficulty').map(e=>[e.from,e.to])).toEqual([[0,1],[1,3],[3,0]])
+  const town = start({...standard,mode:1}).realm.towns[0]!
+  town.outpost = true
+  s.realm.towns.push(town)
+  log.observe('')
+  town.buildings++
+  log.observe('')
+  town.buildings--
+  log.observe('')
+  town.hp = 0
+  log.observe('')
+  expect(log.log.events.filter(e=>e.type==='town').map(e=>e.action)).toEqual(['founded','built','razed','captured'])
+  expect(log.log.events.find(e=>e.type==='town')).toMatchObject({faction:2,side:'rival',outpost:true,x:town.x,z:town.z})
 })
 test('troops standing on one spot in the field ease apart', () => {
   const s = start()

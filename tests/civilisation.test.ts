@@ -519,3 +519,42 @@ test('Yrsa reveals three independently moving sails only at Legend', () => {
   expect(sails[0]!.scale.x).toBeGreaterThan(folded * 2)
   expect(new Set(sails.map((s) => s.rotation.z)).size).toBe(3)
 }, 30000)
+
+import { Group } from 'three'
+import { realms } from '../src/render/realms'
+import * as norseBuildings from '../src/render/buildings'
+import * as egyptBuildings from '../src/render/horizon'
+import * as japanBuildings from '../src/render/japan'
+import * as villagers from '../src/render/villagers'
+
+test('frontier settlements use their own court for buildings and workers', () => {
+  const builders = [
+    vi.spyOn(norseBuildings, 'building'),
+    vi.spyOn(egyptBuildings, 'courtyard'),
+    vi.spyOn(japanBuildings, 'keep'),
+  ]
+  const workers = vi.spyOn(villagers, 'makeVillager')
+  const glow = vi.spyOn(craft, 'glow').mockImplementation(() => new Sprite())
+  const shadow = vi.spyOn(craft, 'shadow').mockImplementation(() => new Mesh(new PlaneGeometry(), new MeshBasicMaterial()))
+  try {
+    for (const rival of factions) {
+      const faction = factions[(rival + 1) % factions.length]!
+      const state = start({ ...standard, mode: 2, faction, rival })
+      state.realm.towns[0]!.outpost = true
+      for (const town of state.realm.towns) town.buildings = 4
+      const draw = realms(new Group(), courtFor(faction).art, courtFor(rival).art)
+      draw(state, 0)
+      draw(state, 1)
+      for (const id of [rival, faction]) {
+        expect(builders[id]!.mock.calls.map(([kind]) => kind)).toEqual(['hall', 'house', 'house', 'house', 'tower'])
+        builders[id]!.mockClear()
+      }
+      expect(workers.mock.calls.map((call) => call[3])).toEqual(
+        state.realm.towns.flatMap((t) => t.hands.map(() => courtFor(t.ally ? faction : rival).art.villagers)),
+      )
+      workers.mockClear()
+    }
+  } finally {
+    for (const spy of [...builders, workers, glow, shadow]) spy.mockRestore()
+  }
+})

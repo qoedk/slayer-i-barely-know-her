@@ -908,3 +908,33 @@ for (const [slug, terrain, title, x, z] of [
     expect(errors).toEqual([])
   })
 }
+
+test('play log keeps performance after a new match and the ZIP identifies the same run', async ({page}) => {
+  const {readFile} = await import('node:fs/promises')
+  const {unzipSync, strFromU8} = await import('three/addons/libs/fflate.module.js')
+  const download = async (label:string) => {
+    const ready = page.waitForEvent('download')
+    await page.getByRole('button',{name:label}).click()
+    return readFile(await (await ready).path())
+  }
+  await page.goto('./?seed=0')
+  await page.waitForSelector('body[data-ready]', {state:'attached',timeout:45000})
+  await page.waitForFunction(()=>window.__game.desk.state.tick > 10)
+  await page.keyboard.press('Escape')
+  await page.locator('.match .perf-panel summary').click()
+  const archive = unzipSync(await download('Download performance report'))
+  const session = JSON.parse(strFromU8(archive['session.json']!))
+  const history = JSON.parse(strFromU8(archive['match-performance.json']!))
+  expect(history.summary.frames).toBeGreaterThan(0)
+  expect(history.timeline.length).toBeGreaterThan(0)
+  await page.reload()
+  await page.waitForSelector('body[data-ready]', {state:'attached',timeout:45000})
+  await page.keyboard.press('Escape')
+  await page.locator('.match .play-log summary').click()
+  const {matches} = JSON.parse((await download('Download play log')).toString())
+  const previous = matches.find((m: { id: number }) => m.id === session.matchId)
+  expect(matches.at(-1).id).not.toBe(session.matchId)
+  expect(previous.performance.summary.frames).toBe(history.summary.frames)
+  expect(previous.performance.timeline).toEqual(history.timeline)
+  expect(previous.version).toBe(2)
+})

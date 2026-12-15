@@ -1,3 +1,4 @@
+import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
 export { water, mooring } from './ports'
@@ -855,7 +856,7 @@ function nearestEnemy(u: Fighter, enemies: Fighter[], reach: number) {
   return best
 }
 // Use the main combat damage ledger so both sides can retaliate on the same tick.
-export function frontier(s: State, damage: Map<number, number>) {
+export function frontier(s: State, damage: Map<number, number>, trace?: MatchTrace) {
   const r = s.realm,
     w = s.war
   if (!r.towns.length) return
@@ -917,6 +918,7 @@ export function frontier(s: State, damage: Map<number, number>) {
         )
         if (wall) {
           if (!u.cool) {
+            if (trace) traceWall(trace, wall, u, rank.damage)
             wall.hp -= rank.damage
             u.cool = rank.cooldown
             u.attack = s.tick
@@ -949,10 +951,15 @@ export function frontier(s: State, damage: Map<number, number>) {
       if (!u.raid) continue
       if (sq(u.home, meadow.drop) < 4) {
         const site = s.sites.find((v) => sq(v, u.position) <= (rank.range + 1) ** 2)
-        hurt(site ? -2000 - site.id : rules.homeId, rank.damage)
+        const key = site ? -2000 - site.id : rules.homeId
+        trace?.hit(key, u, rank.damage)
+        hurt(key, rank.damage)
       } else if (sq(u.home, battle.door) < 4 && w.town.hall) {
         const site = w.town.perimeter[0] ?? w.town.sites[0]
-        if (site) hurt(-1000 - site.id, rank.damage)
+        if (site) {
+          trace?.hit(-1000 - site.id, u, rank.damage)
+          hurt(-1000 - site.id, rank.damage)
+        }
       }
     }
     for (const a of nearby) {
@@ -975,8 +982,11 @@ export function frontier(s: State, damage: Map<number, number>) {
       t.rebuild = s.tick + f.rebuildDelay * cfg.tick
       if (d <= f.arrival ** 2) holding = true
       if (tick && !a.cool && a.hidden) a.attack=s.tick
-      if (tick && !a.cool)
-        power += other?.army.includes(a) ? ranks[a.kind].damage : strength(s, a, true, undefined, true)
+      if (tick && !a.cool) {
+        const amount = other?.army.includes(a) ? ranks[a.kind].damage : strength(s, a, true, undefined, true)
+        power += amount
+        if (t.buildings) trace?.hit('frontier', a, amount)
+      }
     }
     if (tick && t.buildings === f.buildings) {
       const target = attackers.find((a) => a.hp && !a.hidden && sq(a.position, t) < f.watch ** 2)
@@ -992,6 +1002,14 @@ export function frontier(s: State, damage: Map<number, number>) {
       }
     }
     if (t.buildings) {
+      if (trace && power) {
+        const slot = t.buildings - 1
+        const before = f.structureHP - (t.damage ?? 0)
+        trace.resolve('frontier', {
+          town: r.towns.indexOf(t), side: t.ally ? 'ally' : 'rival', id: slot,
+          kind: slot === 3 ? 'tower' : 'house', x: t.x + (slot % 2 ? 5 : -5), z: t.z + (slot < 2 ? 4 : -4),
+        }, before, Math.max(0, before - power), f.structureHP)
+      }
       t.damage = (t.damage ?? 0) + power
       if (t.damage >= f.structureHP) {
         t.damage = 0
