@@ -1,3 +1,4 @@
+import { Voxel } from './voxel-icon'
 import { en } from './i18n/en'
 import { warText } from './i18n/battle'
 import { Paths } from './paths-panel'
@@ -198,7 +199,7 @@ export function Table({ d }: { d: Desk }) {
                   disabled={!crew.length || r.stone < c.building[k]}
                   onClick={() => choose('build', 0, k)}
                 >
-                  {t.works[k]} · {c.building[k]}
+                  <Voxel kind={k}/> {t.works[k]} · {c.building[k]}
                 </button>
               ))}
               <h3>{t.market}</h3>

@@ -371,7 +371,10 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera) {
           rival: was.rival,
           start: t,
         })
-        fallFx(was.u.position.x, was.u.position.z)
+        const k=was.u.kind
+        fallFx(was.u.position.x, was.u.position.z,
+          k==='ram'||k==='catapult'||k==='chariot'?'wreck':
+          k==='scout'||was.u.role===2?'mount':k==='queen'?'crown':caster(k)||k==='seer'?'arcane':'valour')
       }
     seen = now
     for (let i = dying.length - 1; i >= 0; i--) if (t - dying[i]!.start > 1.9) dying.splice(i, 1)

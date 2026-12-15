@@ -1,3 +1,5 @@
+import { Voxel } from './voxel-icon'
+import type { Sequence } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
@@ -279,6 +281,7 @@ function Art({ kind }: { kind: Art }) {
 }
 
 type ActionProps = {
+  voxel?:Sequence
   kind: Art
   title: string
   nickname?: string
@@ -288,7 +291,7 @@ type ActionProps = {
   muted?: boolean
   count?: number
 }
-function Action({ kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
+function Action({ voxel, kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
   return (
     <button
       class={'act' + (muted ? ' muted' : '')}
@@ -297,7 +300,7 @@ function Action({ kind, title, nickname, detail, tip, action, muted, count }: Ac
       aria-label={title}
       aria-disabled={!!muted}
     >
-      <Art kind={kind} />
+      {voxel?<Voxel kind={voxel}/>:<Art kind={kind} />}
       {count !== undefined && (
         <sup class="crew-count" title={ui.onJob}>
           {count}
@@ -326,7 +329,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           }
         >
           <span class="stock-art">
-            <Art kind={k} />
+            <Voxel kind={k} />
             <sup class="crew-count">{working[k]}</sup>
           </span>
           <span>
@@ -371,6 +374,7 @@ function Building({ d, kind }: { d: Desk; kind: Plan }) {
   void d.revision.value
   return (
     <Action
+      voxel={kind}
       kind={kind}
       title={ui[kind]}
       nickname={clean.value ? undefined : saga.puns[kind]}
@@ -730,7 +734,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
       </div>
       <Rally d={d} />
       <Action
-        kind="harbour"
+        kind="harbour" voxel="fish"
         title={t.launch}
         detail={fleet.build && fleet.hull === undefined ? Math.ceil(fleet.build / settings.tick) + 's' : listCost(boat.cost)}
         muted={!!refusal(d.state, { action: 'launch', site: site.id })}
@@ -745,7 +749,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         const spec = campaignRules.ships[kind]!
         return (
           <Action
-            kind={kind ? 'attack' : 'harbour'}
+            kind={kind ? 'attack' : 'harbour'} voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
             detail={fleet.build && fleet.hull === kind ? Math.ceil(fleet.build / settings.tick) + 's' : spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')}
@@ -800,14 +804,14 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'none' && (
         <>
           <Action
-            kind="idle"
+            kind="idle" voxel="idle"
             title={ui.idle + '  ·  ' + idle}
             tip={ui.selectIdle}
             action={d.showIdle}
             muted={!idle}
           />
           <Action kind="workers" title={ui.all} action={d.all} />
-          <Action kind="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
+          <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
           <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
         </>
@@ -820,14 +824,14 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
           {resources.map((k) => (
             <Action
-              kind={k}
+              kind={k} voxel={k}
               title={ui[k]}
               tip={ui.action[k] + ' · ' + working[k] + ' ' + ui.onJob}
               count={working[k]}
               action={(append) => d.gather(k, undefined, append)}
             />
           ))}
-          <Action kind="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
+          <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
           <Action kind="stop" title={ui.stop} action={() => d.order({ type: 'stop' })} />
         </>
       )}
@@ -848,7 +852,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 ),
               )}
             </div>
-            <Art kind={plan} />
+            <Voxel kind={plan} />
             <span>
               <strong>
                 {ui[plan]} · {cost(plan)}
@@ -865,7 +869,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             {list.includes('tower') && (['wall', 'gate'] as const).map((kind) => (
               <Action
                 kind={kind === 'wall' ? 'build' : 'hall'}
-                title={captions.works[kind]}
+                voxel={kind} title={captions.works[kind]}
                 detail={campaignRules.building[kind] + ' ' + captions.stone}
                 tip={captions.land}
                 muted={s.realm.stone < campaignRules.building[kind]}
@@ -957,7 +961,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             detail={en.ages[s.court.era]}
             action={() => (d.council.value = true)}
           />
-          <Action kind="build" title={ui.build} action={d.openBuild} />
+          <Action kind="build" voxel="build" title={ui.build} action={d.openBuild} />
         </>
       )}
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (

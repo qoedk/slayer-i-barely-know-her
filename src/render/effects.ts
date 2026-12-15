@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { voxelBurst } from './voxels'
+import type { Sequence } from '../data/voxels'
 import { gradient } from './craft'
 
 // One pooled particle system for every flourish: wood chips, sparks, dust,
@@ -182,13 +184,15 @@ function update(time: number) {
 
 /** The full show for a building coming down: flash, debris, dust and embers. */
 export function collapseFx(x: number, z: number) {
+  voxelBurst('rubble',x,z)
   burst('flash', x, 2.2, z, 1, 0)
   burst('debris', x, 1.6, z, 34, 1.2)
   burst('dust', x, 1, z, 30, 1.6)
   burst('embers', x, 1.4, z, 22, 1)
 }
 /** Somebody falls: a puff of dust and a soft light that drifts upwards. */
-export function fallFx(x: number, z: number) {
+export function fallFx(x: number, z: number,kind:Sequence='spirit') {
+  voxelBurst(kind,x,z)
   burst('dust', x, 0.9, z, 7, 0.35)
   burst('soul', x, 1.3, z, 3, 0.15)
 }

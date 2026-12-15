@@ -1,5 +1,6 @@
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
+import { voxelLayer } from './render/voxels'
 import { realms } from './render/realms'
 import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
@@ -52,6 +53,7 @@ export function play(canvas: HTMLCanvasElement) {
   const view = stage(canvas, !!state.realm.setup.faction)
   const drawRealms = realms(view.world)
   const hero = royal(!!state.realm.setup.faction)
+  const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
   const orders: Order[] = []
@@ -808,6 +810,7 @@ export function play(canvas: HTMLCanvasElement) {
         : undefined,
     )
     drawEffects(clock)
+    if (!display)drawVoxels(state,clock,desk.ids.value,hidden.value)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     if (!display && !hidden.value) {
       if (!regional.value && (cameraMoved || state.tick !== lastMarkers)) {
