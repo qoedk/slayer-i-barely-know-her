@@ -85,7 +85,7 @@ function wildflowers() {
   b.add(geo, 0xffffff)
   return b.mesh(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), false)
 }
-function field(mill: boolean, rice = false) {
+export function field(mill: boolean, rice = false) {
   const root = new T.Group(),
     b = new Batch(),
     r = dice(154)
@@ -407,7 +407,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
     yard: yard(),
     harbour: port(),
     range: range(),
-    workshop: workshop(homeStyle==='keep'),
+    workshop: workshop(),
     hall: building('hall', 31),
   }
   const enemy = { ...models, barracks: rivalCamp }
@@ -429,7 +429,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
           'hall',
           'house',
           'outpost',
-          'forge',
+          'forge','mine','yard','workshop','obelisk','harbour',
           'barracks',
           'tower',
           'range',
@@ -441,10 +441,10 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
         set[kind] = keep(kind, i)
   if (homeStyle === 'keep') models.farm = field(false, true)
   if (rivalStyle === 'keep') enemy.farm = field(false, true)
-  models.mine.scale.setScalar(0.62)
+  if(homeStyle!=='keep') models.mine.scale.setScalar(0.62)
   // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
   models.hall.scale.setScalar(0.66)
-  models.yard.scale.setScalar(0.62)
+  if(homeStyle!=='keep') models.yard.scale.setScalar(0.62)
   models.tower.scale.setScalar(0.91)
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
@@ -490,7 +490,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff()
+    ship = skiff(homeStyle==='keep'?'fishing':'')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

@@ -103,7 +103,7 @@ export function blankCivilisation() {
     champion: '',
     trait: '',
 
-    art: { villagers: '', architecture: '', ships: '', units: '', icons: '', effects: '' },
+    art: { scout:'', villagers: '', architecture: '', ships: '', units: '', icons: '', effects: '' },
   }
 }
 export type Civilisation = ReturnType<typeof blankCivilisation>

@@ -2,6 +2,7 @@ import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
+import { keep } from './japan'
 import { longship } from './ships'
 import { skiff } from './industry'
 import { building } from './buildings'
@@ -10,8 +11,35 @@ import { workLine, type Structure } from '../sim/realm'
 import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
-function segment(k: Structure) {
+export function segment(k: Structure, japan: boolean) {
   const g = new Batch()
+  if (japan && k === 'bridge')
+    for (const s of [-1, 1]) {
+      for (const f of [-1, 1]) g.box([s * 0.98, 0.35, f * 0.89], [0.13, 0.75, 0.13], 0xbc3232)
+      g.box([s * 0.98, 0.62, 0], [0.12, 0.13, 2.1], 0xcf3a33)
+    }
+  if (japan && k === 'temple') {
+    g.rod([0, 0, 0], [0, 0.67, 0], 1.22, 0x535377, 0.85)
+    g.rod([0, 0.68, 0], [0, 2.51, 0], 0.28, 0xb03649)
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        x = Math.sin(a),
+        z = Math.cos(a)
+      g.rod([0, 2.51, 0], [x, 2.07, z], 0.081, 0x55303a)
+      g.ball([x, 1.72, z], [0.19, 0.36, 0.19], i % 2 ? 0xffbe55 : 0xff839c)
+    }
+    return g.mesh()
+  }
+  if (japan && k === 'road') {
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 4; j++)
+        g.box(
+          [(i - 1) * 0.68, 0.053, (j - 1.5) * 0.51],
+          [0.65, 0.115, 0.48],
+          (i + j) % 3 ? 0xaf998b : 0x938685,
+        )
+    return g.mesh()
+  }
   if (k === 'road' || k === 'bridge') {
     for (let j = 0; j < 6; j++)
       g.box(
@@ -43,10 +71,15 @@ const neighbours = [
   [-1, 0],
   [0, -1],
 ] as const
-function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
+export function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean, japan: boolean) {
   const g = new Batch()
   const tones = stone ? [0x697483, 0x899093, 0x596579, 0x989d99] : [0x63321f, 0xa3592c, 0x804121, 0x985732]
   const h = stone ? 2 : 1.55
+  if (japan && gate)
+    for (const s of [-1, 1]) {
+      g.box([0, 2.47, s * 0.32], [2.65, 0.17, 0.89], 0x334067, [s * 0.47, 0, 0])
+      g.ball([s * 0.9, 1.75, 0.52], [0.18, 0.27, 0.18], 0xe44c32)
+    }
   if (gate) {
     for (const sign of [-1, 1]) {
       for (let j = 0; j < 6; j++) g.box([sign * 0.87, (j + 0.5) * 0.34, 0], [0.38, 0.33, 0.72], tones[j % 4]!)
@@ -69,6 +102,10 @@ function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
         )
         if (!stone) g.box([dx * d, h + 0.06, dz * d], [0.2, 0.2, 0.2], 0xcc8e51)
       }
+      if (japan) {
+        g.box([dx * 0.53, h + 0.16, dz * 0.53], [dx ? 1.05 : 0.78, 0.18, dz ? 1.05 : 0.78], 0x364263)
+        g.box([dx * 0.53, h - 0.19, dz * 0.53], [dx ? 1.05 : 0.57, 0.43, dz ? 1.05 : 0.57], 0xffe6cd)
+      }
       if (!stone) g.box([dx * 0.61, 1, dz * 0.61], [dx ? 0.88 : 0.54, 0.16, dz ? 0.88 : 0.54], 0xd18c45)
       else g.box([dx * 0.72, 2.05, dz * 0.72], [0.34, 0.32, 0.34], tones[2]!)
     }
@@ -88,7 +125,8 @@ function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
   }
   return g.mesh()
 }
-export function realms(root: T.Group, shipStyle='longship') {
+export function realms(root: T.Group, shipStyle = 'longship') {
+  const japan = shipStyle === 'coaster'
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
   const mark = new Batch()
@@ -112,7 +150,9 @@ export function realms(root: T.Group, shipStyle='longship') {
   // Only last frame's active models need hiding. Ship clones share immutable GPU resources.
   const active: T.Object3D[] = []
   let transport: T.Group | undefined, warship: T.Group | undefined
-  const makeTransport = () => (transport ??= skiff()).clone()
+  let fishing: T.Group | undefined
+  const makeFishing = () => (fishing ??= skiff('fishing')).clone()
+  const makeTransport = () => (transport ??= skiff(shipStyle)).clone()
   const makeWarship = () => (warship ??= longship(shipStyle)).clone()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
@@ -164,7 +204,7 @@ export function realms(root: T.Group, shipStyle='longship') {
     const vertical =
       preview && Math.abs(preview.to.z - preview.from.z) > Math.abs(preview.to.x - preview.from.x)
     for (const [i, p] of spots.entries()) {
-      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind))
+      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind, japan))
       let ghost = ghosts[i]
       const geometry = pieces.get(preview!.kind)!.geometry
       if (!ghost) {
@@ -195,7 +235,7 @@ export function realms(root: T.Group, shipStyle='longship') {
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        v.kind === 1 ? makeWarship : makeTransport,
+        v.kind === 1 ? makeWarship : v.kind === 2 && japan ? makeFishing : makeTransport,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -238,7 +278,7 @@ export function realms(root: T.Group, shipStyle='longship') {
           0,
         )
         const key = [gate, stone, mask, !!v.arrows].join('/')
-        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows))
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan))
         const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
         section.scale.y = 1 + 0.09 * s.realm.path.fort
         if (gate) {
@@ -257,7 +297,7 @@ export function realms(root: T.Group, shipStyle='longship') {
         }
         continue
       }
-      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind))
+      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind, japan))
       const m = show(v.kind + v.x + ',' + v.z, () => pieces.get(v.kind)!.clone(), v.x, v.z)
 
       m.rotation.y =
@@ -266,18 +306,21 @@ export function realms(root: T.Group, shipStyle='longship') {
     workers.forEach((a) => (a.root.visible = false))
     for (const [i, t] of s.realm.towns.entries()) {
       if (!t.hp) continue
-      show('hall' + i, () => building('hall', i + 11), t.x, t.z)
+      show('hall' + i, () => (japan && t.ally ? keep('hall', i + 11) : building('hall', i + 11)), t.x, t.z)
       for (let j = 0; j < t.buildings; j++)
         show(
           'hut' + i + j,
-          () => building(j === 3 ? 'tower' : 'house', j + 24),
+          () =>
+            japan && t.ally
+              ? keep(j === 3 ? 'tower' : 'house', j + 24)
+              : building(j === 3 ? 'tower' : 'house', j + 24),
           t.x + (j % 2 ? 5 : -5),
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         const id = i * 3 + j
         if (!workers[id]) {
-          workers[id] = makeVillager('porter', 20 + id,true)
+          workers[id] = makeVillager('porter', 20 + id, true, japan && t.ally ? 'indigo' : 'wool')
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }
@@ -299,7 +342,7 @@ export function realms(root: T.Group, shipStyle='longship') {
     }
     for (const update of batches) update()
     for (const u of s.war.army)
-      if (u.myth && u.kind !== 'colossus') {
+      if (!japan && u.myth && u.kind !== 'colossus') {
         const wings = show(
           'wings' + u.id,
           () => {

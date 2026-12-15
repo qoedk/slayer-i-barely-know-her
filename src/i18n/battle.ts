@@ -27,7 +27,7 @@ export const warText = {
   archer: 'Archer',
   catapult: 'Rune catapult',
   berserker: 'Berserker',
-  scout: 'Scout rider',
+  scout: 'Fjord pony scout',
   explore: 'Auto-scout',
   exploreTip: 'Ride out alone to the nearest unexplored ground, again and again (E)',
   exploring: 'Scouting the unknown',

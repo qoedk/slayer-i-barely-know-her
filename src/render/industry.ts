@@ -147,9 +147,42 @@ export function port() {
   root.add(g.mesh())
   return root
 }
-export function skiff() {
+export function skiff(style = '') {
   const root = rowboat(),
     g = new Batch()
+  if (style === 'coaster' || style === 'fishing' || style === 'bream') {
+    if (style === 'coaster') {
+      // Covered passenger cabin, railings and lanterns.
+      for (const s of [-1, 1]) {
+        for (let i = -2; i <= 2; i++) g.box([i * 0.24, 0.56, s * 0.26], [0.04, 0.63, 0.04], bark)
+        g.box([0, 0.42, s * 0.26], [1, 0.19, 0.04], red)
+        g.ball([-0.57, 0.66, s * 0.29], [0.085, 0.14, 0.085], red)
+      }
+      for (let j = -4; j <= 4; j++)
+        g.box([0, 1 - j * j * 0.012, j * 0.097], [1.37, 0.066, 0.12], j % 2 ? 0x364572 : 0x516aa1, [
+          0.19 * j,
+          0,
+          0,
+        ])
+    } else {
+      // The angler keeps the bow open for the cast.
+      for (let j = 0; j < 4; j++)
+        g.rod([0.25, 0.25 + j * 0.065, 0], [0.25, 0.3 + j * 0.065, 0], 0.18, j % 2 ? 0xdb9952 : linen)
+      for (const s of [-1, 1]) g.rod([-0.2, 0.28, s * 0.3], [0.99, 0.16, s * 0.68], 0.027, wood, 0.053)
+      if (style === 'fishing') {
+        g.rod([-0.29, 0.2, 0], [-0.29, 1.56, 0], 0.04, bark)
+        for (let j = -4; j <= 4; j++)
+          g.box(
+            [-0.32, 1.07, j * 0.11],
+            [0.044, 0.82 - Math.abs(j) * 0.103, 0.116],
+            j % 2 ? 0x2d8079 : 0x72bcaa,
+          )
+        g.ball([-0.29, 1.57, 0], [0.1, 0.1, 0.1], red)
+      }
+    }
+    root.add(g.mesh())
+    return root
+  }
   g.rod([-0.18, 0.12, 0], [-0.18, 1.74, 0], 0.038, bark)
   for (let i = 0; i < 8; i++)
     g.box(

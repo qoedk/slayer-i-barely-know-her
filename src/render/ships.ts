@@ -18,6 +18,18 @@ export function longship(style = 'longship'): T.Group {
   const yard = new Shipyard()
   hull(yard, false)
   if (style === 'coaster') {
+    // Planked stern pavilion, rowing galleries and high curved prow.
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 6; j++) {
+        const x = -1.87 + j * 0.54
+        yard.spar([x, 0.72, s * 0.79], [x + 0.48, 0.05, s * 1.72], 0.046, pine, 0.084)
+      }
+      for (const x of [1.19, 1.65, 2.1]) yard.spar([x, 0.8, s * 0.44], [x, 1.88, s * 0.44], 0.052, red)
+      yard.plank([1.13, 0.45, 0.06], [1.65, 1.25, s * 0.44], ivory)
+      yard.spar([-2.36, 0.88, 0], [-3.63, 1.77, s * 0.26], 0.147, red, 0.058)
+    }
+    for (let i = -4; i <= 4; i++)
+      yard.plank([1.57, 0.097, 0.18], [1.65, 2.11 - 0.021 * i * i, i * 0.16], i % 2 ? 0x29716b : 0x418487)
     for (const s of [-1, 1]) {
       for (let j = -5; j <= 5; j++) {
         const x = j * 0.48

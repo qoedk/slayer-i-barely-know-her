@@ -17,27 +17,29 @@ import { ui } from './strategy'
 // Keep exported dictionary references stable for Preact and reset nested values on rematch.
 const tables = { coast, ui, warText, text, studyNames, captions, saga, en, lore, town }
 const original = structuredClone(tables)
+export let commandArt = courtFor(0).art
 export function skirmishText(setup: Setup) {
   const home = courtFor(setup.faction),
     enemy = courtFor(setup.rival)
+  commandArt = home.art
   const clean = structuredClone(original)
   for (const k of Object.keys(tables) as (keyof typeof tables)[]) Object.assign(tables[k], clean[k])
   applyCourt(structuredClone(home))
   coast.title = lore.maps[setup.terrain ?? 0]!
-  if(setup.terrain===2){
-    coast.names=['Silk Landing','Heron Pass','Lantern Bend','Cloudspire']
-    coast.path='The Five Bridges'
-    coast.waters='C R A N E   S T R A I T'
-    ui.gatheringAt.timber='Cedar grove'
+  if (setup.terrain === 2) {
+    coast.names = ['Silk Landing', 'Heron Pass', 'Lantern Bend', 'Cloudspire']
+    coast.path = 'The Five Bridges'
+    coast.waters = 'C R A N E   S T R A I T'
+    ui.gatheringAt.timber = 'Cedar grove'
   }
-  if (setup.terrain===1) {
+  if (setup.terrain === 1) {
     coast.names = ['Reed Ford', 'The Fork', 'East Bank', 'Amber Heights']
     coast.path = 'The Reed Road'
     coast.waters = 'S U N   D E L T A'
     ui.gatheringAt.timber = 'Palm grove'
   }
   const { name, short, city: capital, keep, contact, return: back } = enemy.rival
-  const city = capital===home.city ? 'North '+capital : capital
+  const city = capital === home.city ? 'North ' + capital : capital
   warText.name = warText.queen = name
   warText.town = captions.home = text.zone.north = city
   warText.keep = keep
@@ -102,7 +104,10 @@ function applyCourt(c: Civilisation) {
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'
+  captions.recruits[0] = c.id === 'japan' ? 'Kampō herbalist' : 'Healer'
   captions.recruits[1] = c.mount
+  captions.recruits[2] = c.units.scout + ' patrol'
+  warText.event.scout = c.units.scout + ' ready for the trail.'
   captions.summon = c.summon
   Object.assign(en, {
     moves: c.moves.map((key) => c.manuscript[key]!),

@@ -108,7 +108,7 @@ let pool: Particle[] = []
 let nextFree = 0
 let root: T.Group | undefined
 let last = 0
-const map = gradient()
+
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a)
 export function effects(world: T.Group) {
   root = new T.Group()
@@ -123,7 +123,7 @@ function spare() {
     if (p.age >= p.life) return p
   }
   if (!root || pool.length >= 900) return
-  const sprite = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false }))
+  const sprite = new T.Sprite(new T.SpriteMaterial({ map: gradient(), transparent: true, depthWrite: false }))
   root.add(sprite)
   const p: Particle = { sprite, vx: 0, vy: 0, vz: 0, life: 0, age: 0, size: 0, grow: 0, gravity: 0, fade: 1 }
   pool.push(p)

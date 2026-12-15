@@ -1774,44 +1774,44 @@ Everyone wants a place on the right side of it.
 
 | ID | Voice | Cue | Line |
 | --- | --- | --- | --- |
-| JP-01 | Tea Mistress | select | `You may approach. Mind the train.` |
+| JP-01 | Tea Mistress | select | `Kneel on the tatami, darling. The silk creases. You’ll recover.` |
 | JP-02 | Tea Mistress | select | `I said bring a fan. Why is there a queue?` |
-| JP-03 | Tea Mistress | move | `To the gate. Make it look like a procession.` |
-| JP-04 | Tea Mistress | attack | `Show them out. Through whichever wall is nearest.` |
-| JP-05 | Tea Mistress | raid | `Raiders at the gate. Fetch the chipped cups.` |
-| JP-06 | Tea Mistress | age | `I wore silk. They wore out their welcome.` |
-| JP-07 | Tea Mistress | crown | `Send my crown up to my room.` |
-| JP-08 | Tea Mistress | return | `Did nobody think to keep the tea hot?` |
-| JP-09 | Tea Mistress | win | `We shall keep the castle. Send back the curtains.` |
-| JP-10 | Tea Mistress | defeat | `They’ve taken the house. I still have the silver.` |
-| JP-11 | Tea Mistress | ship | `A private crossing. Just me and the entire court.` |
-| JP-12 | Spymistress | select | `Quiet, darling. The walls are taking notes.` |
-| JP-13 | Spymistress | select | `I know what she’s wearing underneath. Panic.` |
-| JP-14 | Spymistress | move | `By the side door. I have a key to most people.` |
+| JP-03 | Tea Mistress | move | `Slide that screen back. I’m about to make an entrance.` |
+| JP-04 | Tea Mistress | attack | `Samurai, show her out. Keep the good china.` |
+| JP-05 | Tea Mistress | raid | `Raiders at the gate. Whisk the tea. I’ll handle the froth.` |
+| JP-06 | Tea Mistress | age | `That’s hand-dyed silk. She’s gone green all by herself.` |
+| JP-07 | Tea Mistress | crown | `My crown! Put a tea bowl over it. Nobody saw.` |
+| JP-08 | Tea Mistress | return | `Back so soon? The matcha’s still got a head on it.` |
+| JP-09 | Tea Mistress | win | `Her castle is mine. Leave a pair of slippers by the tradesmen’s door.` |
+| JP-10 | Tea Mistress | defeat | `She took my castle. Let’s see her get the tea stains out.` |
+| JP-11 | Tea Mistress | ship | `Mind the lacquer on that ferry. It took longer to finish than the admiral.` |
+| JP-12 | Spymistress | select | `Quiet, darling. These paper walls take excellent minutes.` |
+| JP-13 | Spymistress | select | `Three layers of silk and I can still see her intentions.` |
+| JP-14 | Spymistress | move | `Behind the screen. I do my best work in silhouette.` |
 | JP-15 | Spymistress | attack | `Samurai, take a bow. Shinobi, take the room.` |
-| JP-16 | Spymistress | raid | `Raiders. And here I am without my surprised face.` |
-| JP-17 | Spymistress | age | `Even my shadow has a train now.` |
-| JP-18 | Spymistress | crown | `If anyone asks, that was a decoy.` |
-| JP-19 | Spymistress | return | `Did you miss me? Excellent cover.` |
-| JP-20 | Spymistress | win | `She never saw me coming. I do like to finish discreetly.` |
-| JP-21 | Spymistress | defeat | `Burn the letters. Especially the good ones.` |
-| JP-22 | Spymistress | ship | `Let the tide take the blame.` |
+| JP-16 | Spymistress | raid | `Raiders! My paper double looks absolutely devastated.` |
+| JP-17 | Spymistress | age | `An obi for my shadow too. We’re both booked tonight.` |
+| JP-18 | Spymistress | crown | `That crown was folded paper. Try looking impressed.` |
+| JP-19 | Spymistress | return | `Surprise, darling. You buried the understudy.` |
+| JP-20 | Spymistress | win | `She bowed to my decoy. I took her castle mid-curtsy.` |
+| JP-21 | Spymistress | defeat | `Fold the surrender into a crane. Let’s see if it flies.` |
+| JP-22 | Spymistress | ship | `Hide me in the sake barrels. Start with the full one.` |
 | JP-23 | General | select | `Yumi first. You lot, a close second.` |
-| JP-24 | General | select | `Yes, I’m in full armour. It’s an informal occasion.` |
-| JP-25 | General | move | `March. I want that hill before my feet complain.` |
-| JP-26 | General | attack | `Hold the line. I’ve paid for both ends.` |
-| JP-27 | General | raid | `Raiders! Give them a proper standing ovation.` |
-| JP-28 | General | age | `That’s real gold. Try not to dent me.` |
-| JP-29 | General | crown | `Crown down. Standards still very high.` |
-| JP-30 | General | return | `Up again. Who had a minute in the sweepstake?` |
-| JP-31 | General | win | `Her best defence was the staircase.` |
-| JP-32 | General | defeat | `Well fought. I shall deny saying that.` |
-| JP-33 | General | ship | `All aboard. I want a broadside and a good side.` |
+| JP-24 | General | select | `Lacquered from brow to boot. And still the glossiest thing here is my lip.` |
+| JP-25 | General | move | `Over the bridge. If a single sandal gets wet, somebody’s carrying me.` |
+| JP-26 | General | attack | `Samurai, hold the line. I want that pleat razor sharp.` |
+| JP-27 | General | raid | `Raiders! Beat the drums. Give the girls a proper entrance.` |
+| JP-28 | General | age | `Gold on the helmet. Gold on the hem. Subtlety has left the Dojo.` |
+| JP-29 | General | crown | `Crown down. Hairpins holding. Priorities.` |
+| JP-30 | General | return | `Back on my feet. Who put the steps back in this bloody castle?` |
+| JP-31 | General | win | `Her castle had five floors. I served on every one.` |
+| JP-32 | General | defeat | `She earned that bow. Tell her I was checking my sandals.` |
+| JP-33 | General | ship | `Raise the blossom sail. I want her to see me coming for miles.` |
 | JP-34 | Court | Hearth | `One pin holds the lot. Nobody sneeze.` |
 | JP-35 | Court | Banner | `My sleeves have arrived. I’m just behind them.` |
 | JP-36 | Court | Crown | `A gold comb. Now let’s go through her defences.` |
 | JP-37 | Court | Legend | `When this fan opens, half the court gets shade.` |
-| JP-38 | Court | contact | `You brought an army to a private audience?` |
-| JP-39 | Court | return | `I left by the gate. I came back through your wardrobe.` |
-| JP-40 | Court | fjord | `All those oars and she still couldn’t get a grip.` |
-| JP-41 | Court | horizon | `She built a monument. I made a point.` |
+| JP-38 | Court | contact | `All those troops and only one tea bowl. You’ll have to share.` |
+| JP-39 | Court | return | `Check behind the screen, darling. I’m on my second entrance.` |
+| JP-40 | Court | fjord | `Her longship had forty oars. My fan made more waves.` |
+| JP-41 | Court | horizon | `She brought the sun. I brought a fan. Guess who’s still immaculate.` |

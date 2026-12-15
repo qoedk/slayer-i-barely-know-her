@@ -1,3 +1,4 @@
+import { district } from './district'
 import { Group } from 'three'
 import { Batch } from './craft'
 import type { Unit } from '../data/battle'
@@ -11,18 +12,16 @@ const ink = 0x23233c,
 
 // Each roof course narrows towards the ridge. Lift the outer tiles at the corners.
 export function keep(kind: string, seed: number) {
+  if (kind !== 'hall') return district(kind, seed)
   const root = new Group(),
     g = new Batch()
   root.userData.smoke = []
-  const main = kind === 'hall',
-    tower = kind === 'tower',
-    dojo = kind === 'barracks'
-  const levels = main ? 3 : tower || kind === 'outpost' || kind === 'library' ? 2 : 1
-  let w = main ? 2.94 : tower ? 1.13 : dojo ? 2.12 : 1.75,
+  let w = 2.94,
     y = 0
-  const h = tower ? 1.93 : main ? 1.55 : 1.46
-  const accent = dojo || main ? red : seed % 2 ? tile : timber
-  for (let j = 0; j < (main ? 4 : 2); j++) {
+  const h = 1.55,
+    accent = red,
+    levels = 3
+  for (let j = 0; j < 4; j++) {
     g.box(
       [0, y + 0.105, 0],
       [2 * w + 0.42 - j * 0.12, 0.22, w * 1.6 + 0.42 - j * 0.12],
@@ -69,8 +68,7 @@ export function keep(kind: string, seed: number) {
     g.box([0, y, 0], [(w - d + 0.6) * 2, 0.15, 0.37], ink)
     w *= 0.74
   }
-  if (main || tower)
-    for (const s of [-1, 1]) g.rod([s * 0.6, y, 0], [s * 0.88, y + 0.45, 0], 0.14, gold, 0.025)
+  for (const s of [-1, 1]) g.rod([s * 0.6, y, 0], [s * 0.88, y + 0.45, 0], 0.14, gold, 0.025)
   root.add(g.mesh())
   root.name = 'keep-' + kind
   return root
@@ -91,17 +89,75 @@ export function cherry() {
   return g.mesh()
 }
 
-export function armour(kind: Unit, rival: boolean) {
+export function armour(kind: Unit, rival: boolean, role = 0) {
   const g = new Batch(),
     trim = rival ? 0xff5945 : 0x56e6d9,
     lacquer = rival ? 0x912735 : tile
-  if (kind === 'seer') {
+  if (role === 1) {
+    // Herbalist with a medicine chest and a folded white head wrap.
+    g.box([0, 0.66, -0.28], [0.62, 0.65, 0.29], timber)
+    for (let i = 0; i < 3; i++) g.box([0, 0.46 + i * 0.19, -0.44], [0.54, 0.15, 0.035], gold)
+    g.rod([0, 0.3, 0], [0, 0.88, 0], 0.36, 0x679979, 0.23)
+    g.ball([0, 1.17, 0], [0.29, 0.21, 0.29], paper)
+    g.box([0, 1.21, 0.26], [0.16, 0.16, 0.05], trim, [0, 0, 0.785])
+  } else if (kind === 'scout' || kind === 'archer') {
+    const rider = kind === 'scout' || role === 3
+    g.rod([0, 1.2, 0], [0, 1.49, 0], rider ? 0.31 : 0.49, rider ? 0x366954 : 0xd9a343, 0.06, 14)
+    g.rod([0, 1.17, 0], [0, 1.21, 0], rider ? 0.32 : 0.5, trim)
+    g.rod([0, 0.4, 0], [0, 0.82, 0], 0.28, rider ? 0x35736b : 0x9b4437, 0.25)
+    if (rider) {
+      g.rod([-0.28, 0.49, -0.2], [-0.28, 1.94, -0.2], 0.023, timber)
+      for (let j = 0; j < 2; j++) g.box([-0.28, 1.81 - j * 0.22, -0.46], [0.05, 0.14, 0.53], j ? gold : trim)
+      g.rod([0.28, 0.6, -0.19], [0.28, 0.67, 0.47], 0.079, gold, 0.12)
+    } else {
+      g.rope(
+        [
+          [-0.35, 0.17, 0.19],
+          [-0.42, 0.84, 0.57],
+          [-0.37, 1.86, 0.24],
+        ],
+        0.039,
+        timber,
+      )
+      g.rod([-0.35, 0.17, 0.19], [-0.37, 1.86, 0.24], 0.01, paper)
+      for (let i = 0; i < 4; i++) g.rod([0.09, 0.49, -0.27], [0.22 + i * 0.056, 1.38, -0.3], 0.019, ink, 0.04)
+    }
+  } else if (kind === 'warden') {
+    g.rod([0, 1.18, 0], [0, 1.52, 0], 0.25, 0x506372, 0.19, 6)
+    for (const s of [-1, 1]) {
+      g.box([s * 0.31, 0.55, 0.19], [0.34, 0.9, 0.29], 0x506372, [0, -s * 0.28, 0])
+      for (let i = 0; i < 4; i++)
+        g.box([s * 0.31, 0.25 + i * 0.19, 0.35], [0.35, 0.051, 0.056], i === 3 ? trim : gold, [
+          0,
+          -s * 0.28,
+          0,
+        ])
+    }
+  } else if (kind === 'seer') {
     g.ball([0, 1.06, -0.035], [0.255, 0.26, 0.23], ink)
+    g.ball([0, 1.039, 0.213], [0.157, 0.056, 0.046], 0xefaa78)
+    for (const s of [-1, 1]) g.ball([s * 0.068, 1.036, 0.255], [0.022, 0.028, 0.012], ink)
     g.ball([0, 0.94, 0.13], [0.207, 0.085, 0.12], ink)
     g.rod([0, 1.1, 0], [0, 1.16, 0], 0.254, trim)
     g.rod([0, 0.46, 0], [0, 0.88, 0], 0.26, ink, 0.23)
     for (const s of [-1, 1]) g.rod([0, 1.1, -0.2], [s * 0.14, 0.96, -0.55], 0.045, trim, 0.027)
   } else {
+    if (kind === 'berserker') {
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 4; i++)
+          g.rod(
+            [s * 0.15, 1.24, 0],
+            [s * (0.47 - i * 0.064), 1.62 + i * 0.07, -0.24],
+            0.084,
+            role === 4 ? paper : red,
+            0.018,
+          )
+        g.box([s * 0.34, 0.57, 0], [0.19, 0.47, 0.47], red, [0, 0, s * 0.22])
+        if (role === 4)
+          for (let i = 0; i < 5; i++)
+            g.rod([s * 0.21, 0.76, -0.22], [s * (0.82 - i * 0.1), 0.85 + i * 0.18, -0.46], 0.112, paper, 0.02)
+      }
+    }
     g.ball([0, 1.12, -0.03], [0.248, 0.2, 0.26], ink)
     g.rod([0, 1.11, 0], [0, 1.17, 0], 0.32, lacquer, 0.25)
     for (const s of [-1, 1]) {
@@ -111,9 +167,11 @@ export function armour(kind: Unit, rival: boolean) {
     }
     for (let i = 0; i < 6; i++)
       g.rod([0, 0.35 + i * 0.08, 0], [0, 0.42 + i * 0.08, 0], 0.274, i === 4 ? trim : lacquer, 0.25, 8)
-    g.rod([0.22, 0.42, -0.26], [0.22, 1.72, -0.26], 0.016, timber)
-    g.box([0.22, 1.42, -0.42], [0.036, 0.56, 0.32], trim)
-    g.rod([0.19, 1.49, -0.42], [0.25, 1.49, -0.42], 0.088, ink)
+    if (kind === 'guard') {
+      g.rod([0.22, 0.42, -0.26], [0.22, 1.72, -0.26], 0.016, timber)
+      g.box([0.22, 1.42, -0.42], [0.036, 0.56, 0.32], trim)
+      g.rod([0.19, 1.49, -0.42], [0.25, 1.49, -0.42], 0.088, ink)
+    }
   }
   return g.mesh()
 }

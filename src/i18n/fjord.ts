@@ -93,6 +93,7 @@ export const fjord: Civilisation = structuredClone<Civilisation>({
   champion: captions.valk,
   trait: 'Raiding · Longships · Berserkers',
   art: {
+    scout: 'fjord',
     villagers: 'wool',
     architecture: 'timber',
     ships: 'longship',

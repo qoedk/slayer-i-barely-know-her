@@ -48,6 +48,7 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
+    scout: ['sika', 'hippo', 'fjord'],
     architecture: ['courtyard', 'timber', 'keep'],
     ships: ['longship', 'sun barge', 'coaster'],
     villagers: ['linen', 'wool', 'indigo'],
@@ -78,6 +79,8 @@ export function gaps(c: Civilisation, rule: House) {
 export function validateRegistry() {
   for (const field of ['id', 'slug', 'profileSuffix'] as const)
     if (new Set(houses.map((h) => h[field])).size !== houses.length) throw Error('Duplicate ' + field)
+  if (new Set(factions.map((i) => courtFor(i).art.scout)).size !== factions.length)
+    throw Error('Duplicate scout animal')
   for (const i of factions) {
     const errors = gaps(courtFor(i), house(i))
     if (errors.length) throw Error(house(i).id + ' missing ' + errors.join(', '))

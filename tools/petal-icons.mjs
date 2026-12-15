@@ -1,0 +1,93 @@
+// Run node tools/petal-icons.mjs from the repository root to regenerate the HUD atlas.
+import { createServer } from 'vite'
+import { chromium } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
+await server.listen()
+const browser = await chromium.launch({
+  channel: process.env.PW_BROWSER ?? 'chrome',
+  args: process.platform === 'darwin' ? ['--use-angle=metal'] : [],
+})
+try {
+  const page = await browser.newPage()
+  await page.route('**/preview.html', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<body></body>' }),
+  )
+  await page.goto(server.resolvedUrls.local[0] + 'preview.html')
+  const png = await page.evaluate(async () => {
+    const { rampart, segment } = await import('/src/render/realms.ts')
+    const { makeVillager } = await import('/src/render/villagers.ts')
+    const { keep } = await import('/src/render/japan.ts')
+    const { field } = await import('/src/render/homestead.ts')
+    const { model, mount } = await import('/src/render/war.ts')
+    const { skiff } = await import('/src/render/industry.ts')
+    const { longship } = await import('/src/render/ships.ts')
+    const { courtFor } = await import('/src/i18n/registry.ts')
+    const { portraits } = await import('/src/data/portraits.ts')
+    const { frames } = await import('/src/data/voxels.ts')
+    const T = await import('/node_modules/three/build/three.module.js')
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+    const size = 64
+    renderer.setSize(size, size)
+    const sheet = document.createElement('canvas')
+    sheet.width = size * frames
+    sheet.height = portraits.length * size
+    const ctx = sheet.getContext('2d')
+    const japan = courtFor(2)
+    function sculpt(key) {
+      if (key === 'wall' || key === 'gate') return rampart(5, false, key === 'gate', false, true)
+      if (['temple', 'bridge', 'road'].includes(key)) return segment(key, true)
+      if (key === 'workers') return makeVillager('fisher', 1, false, 'indigo').root
+      if (key === 'farm') return field(false, true)
+      if (key in japan.buildings) return keep(key, 1)
+      if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'fishing' : 'coaster')
+      if (key === 'warship') return longship('coaster')
+      if (['sika', 'fjord', 'hippo', 'mounted'].includes(key))
+        return mount(key === 'mounted' ? 'horse' : key).horse
+      const root = model(key, false, 0, japan.art).rig.root
+      root.traverse((p) => {
+        if (p.isSprite) p.visible = false
+      })
+      return root
+    }
+    for (const [row, key] of portraits.entries()) {
+      const sc = new T.Scene(),
+        l = new T.DirectionalLight(0xffeed9, 2.4),
+        o = sculpt(key)
+      l.position.set(3, 8, 5)
+      sc.add(o, l, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
+      const c = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+      c.position.set(
+        ['sika', 'fjord', 'hippo', 'mounted'].includes(key) ? 10 : 4,
+        key in japan.units ? 2 : 5,
+        8,
+      )
+      c.lookAt(0, 0, 0)
+      c.updateMatrixWorld()
+      for (let f = 0; f < frames; f++) {
+        o.rotation.y = 0.36 * Math.sin((f * Math.PI * 2) / frames)
+        const box = new T.Box3()
+        o.updateMatrixWorld()
+        o.traverseVisible((p) => {
+          if (!p.isMesh) return
+          const a = p.geometry.attributes.position,
+            m = new T.Matrix4().multiplyMatrices(c.matrixWorldInverse, p.matrixWorld),
+            v = new T.Vector3()
+          for (let i = 0; i < a.count; i++) box.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(m))
+        })
+        const centre = box.getCenter(new T.Vector3()),
+          d = box.getSize(new T.Vector3())
+        c.zoom = 1.89 / Math.max(d.x, d.y)
+        c.position.add(new T.Vector3(centre.x, centre.y, 0).applyQuaternion(c.quaternion))
+        c.updateProjectionMatrix()
+        renderer.render(sc, c)
+        ctx.drawImage(renderer.domElement, f * size, row * size)
+      }
+    }
+    return sheet.toDataURL()
+  })
+  await writeFile('public/petal-atlas.png', Buffer.from(png.split(',')[1], 'base64'))
+} finally {
+  await browser.close()
+  await server.close()
+}

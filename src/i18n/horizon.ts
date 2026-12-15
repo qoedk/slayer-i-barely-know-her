@@ -230,7 +230,7 @@ export const horizon: Civilisation = {
     solar: 'Solar Adept',
     chariot: 'Chariot',
     colossus: 'Royal Colossus',
-    scout: 'Scout rider',
+    scout: 'Hippo scout',
   },
   buildings: {
     hall: 'Palace',
@@ -299,6 +299,7 @@ export const horizon: Civilisation = {
   trait: 'Builders · Aether · Chariots',
 
   art: {
+    scout: 'hippo',
     villagers: 'linen',
     architecture: 'courtyard',
     ships: 'sun barge',

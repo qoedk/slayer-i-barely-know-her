@@ -1,7 +1,7 @@
 import { shinobi } from './sim/shinobi'
 import {allows} from './data/dynasty'
 import {courtFor} from './i18n/registry'
-import { Voxel } from './voxel-icon'
+import { portrait, Voxel } from './voxel-icon'
 import type { Sequence } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
@@ -49,6 +49,8 @@ type Art =
   | 'store'
   | 'scout'
 function Art({ kind }: { kind: Art }) {
+  const figure = portrait(kind)
+  if (figure) return figure
   if (kind === 'outpost') return <Art kind="hall" />
   if (kind === 'obelisk')
     return (
@@ -284,6 +286,7 @@ function Art({ kind }: { kind: Art }) {
 }
 
 type ActionProps = {
+  picture?:string
   voxel?:Sequence
   kind: Art
   title: string
@@ -294,7 +297,7 @@ type ActionProps = {
   muted?: boolean
   count?: number
 }
-function Action({ voxel, kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
+function Action({ picture, voxel, kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
   return (
     <button
       class={'act' + (muted ? ' muted' : '')}
@@ -303,7 +306,7 @@ function Action({ voxel, kind, title, nickname, detail, tip, action, muted, coun
       aria-label={title}
       aria-disabled={!!muted}
     >
-      {voxel?<Voxel kind={voxel}/>:<Art kind={kind} />}
+      {(picture && portrait(picture)) || (voxel?<Voxel kind={voxel}/>:<Art kind={kind} />)}
       {count !== undefined && (
         <sup class="crew-count" title={ui.onJob}>
           {count}
@@ -449,7 +452,7 @@ function Training({ d }: { d: Desk }) {
             .filter((q) => q.camp === site.id)
             .map((q) => (
               <CancelUnit
-                name={q.unit.role === 2 ? captions.recruits[1]! : war[q.unit.kind]}
+                name={troopName(q.unit)}
                 cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: q.unit.id })}
               />
             ))}
@@ -477,6 +480,7 @@ function Training({ d }: { d: Desk }) {
       ))}
       {site.kind === 'barracks' && (
         <Action
+          picture="mounted"
           kind="berserker"
           title={captions.recruits[1]!}
           detail={
@@ -830,6 +834,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         return (
           <Action
             kind={kind ? 'attack' : 'harbour'}
+            picture={kind ? "warship" : "ferry"}
             voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}

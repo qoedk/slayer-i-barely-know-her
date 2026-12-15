@@ -185,7 +185,7 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
   }
   if (fabric === 'indigo') {
     g.ball([0, 9, -3], [20, 12, 18], hair, 14)
-    if (role === 'fisher' || role === 'carpenter') {
+    if (role === 'fisher') {
       g.surface(
         24,
         5,
@@ -194,6 +194,23 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
         true,
       )
       ring(g, 11, 30, 30, 1.7, 0x965738)
+    } else if (role === 'carpenter') {
+      ring(g, 7, 21, 21, 6, cream)
+      for (const s of [-1, 1]) g.ball([s * 7, 8, -20], [9, 4, 4], cream, 8, s * 0.4)
+    } else if (role === 'baker') {
+      g.ball([0, 14, -4], [21, 12, 20], cream, 14)
+      ring(g, 8, 21, 20, 3, 0xa43e52)
+    } else if (role === 'weaver') {
+      g.ball([0, 19, -7], [12, 10, 9], hair, 14)
+      g.line(
+        [
+          [-22, 10, -3],
+          [26, 22, -3],
+        ],
+        1.37,
+        gold,
+      )
+      g.ball([23, 21, -3], [5, 5, 4], 0xff7299, 9)
     } else if (role === 'child') {
       for (const s of [-1, 1]) g.ball([s * 16, 13, -4], [8, 8, 8], hair, 10)
     } else {

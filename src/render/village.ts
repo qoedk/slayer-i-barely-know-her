@@ -7,6 +7,7 @@ import { harbourLife } from './life'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
 import { building } from './buildings'
+import { skiff as craft } from './industry'
 import { longship, rowboat } from './ships'
 import { forest, land, meadow } from './land'
 import { ducks } from './birds'
@@ -24,7 +25,7 @@ export function village(art:Civilisation['art']) {
     })
   world.add(bank, deltaMap ? palms() : forest(japanMap), meadow(), wharf())
   const tiers: ReturnType<typeof regalia>[] = []
-  if(art.architecture==='keep')for(const [x,z] of [[-6,-3],[6.9,-4],[.3,-7],[-10,-8]] as const){
+  if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[11.9,-6.5],[.3,-8.8],[-10,-8]] as const){
     const tree=cherry()
     tree.position.set(x,.76,z)
     world.add(tree)
@@ -67,10 +68,10 @@ export function village(art:Civilisation['art']) {
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
-  const boat = rowboat()
+  const boat = art.ships==='coaster'?craft('bream'):rowboat()
   boat.position.set(4.15, 0, 3.15)
   boat.rotation.y = 1.28
-  const skiff = boat.clone()
+  const skiff = art.ships==='coaster'?craft('coaster'):boat.clone()
   skiff.position.set(-10, 0, 3.1)
   skiff.rotation.y = 1.69
   const { family, swim } = ducks()

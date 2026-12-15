@@ -86,25 +86,31 @@ export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D
   return t
 }
 // Shared by smoke, shadows and particles. Callers vary material colour and opacity only.
+let blot: T.CanvasTexture | undefined
 export function gradient() {
-  return blot
+  return (blot ??= canvasTexture(128, (ctx) => {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    for (const [a, b] of [
+      [0, 1],
+      [0.28, 0.72],
+      [0.6, 0.24],
+      [1, 0],
+    ] as const)
+      g.addColorStop(a, 'rgba(255,255,255,' + b + ')')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 128, 128)
+  }))
 }
-const blot = canvasTexture(128, (ctx) => {
-  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  for (const [a, b] of [
-    [0, 1],
-    [0.28, 0.72],
-    [0.6, 0.24],
-    [1, 0],
-  ] as const)
-    g.addColorStop(a, 'rgba(255,255,255,' + b + ')')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, 128, 128)
-})
 export function shadow(w: number, d: number, opacity: number) {
   const m = new T.Mesh(
     new T.PlaneGeometry(w, d),
-    new T.MeshBasicMaterial({ map: blot, color: 0x26130e, transparent: true, opacity, depthWrite: false }),
+    new T.MeshBasicMaterial({
+      map: gradient(),
+      color: 0x26130e,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+    }),
   )
   m.rotation.x = -Math.PI * 0.5
   return m
@@ -112,7 +118,7 @@ export function shadow(w: number, d: number, opacity: number) {
 export function glow(x: number, y: number, z: number, w: number, c: Hue = 0xffaa42) {
   const m = new T.Sprite(
     new T.SpriteMaterial({
-      map: blot,
+      map: gradient(),
       color: c,
       transparent: true,
       depthWrite: false,

@@ -60,6 +60,9 @@ if (command === 'check' && !id) {
     }
     write(rules, 'dynasty', 'House', { ...blankHouse(), id, slug: id, profileSuffix: '.' + id })
     write(content, 'civilisation', 'Civilisation', { ...blankCivilisation(), id })
+    console.log(
+      'Follow docs/CIVILISATION_TEMPLATE.md before drawing or writing. Give every role a unique silhouette, material and local voice. Compare all four queen stages, ships and scout animals in play.',
+    )
     console.log('Created unpublished draft', rules, content)
   } else {
     const rule: House = (await import(rules)).default
@@ -67,6 +70,8 @@ if (command === 'check' && !id) {
     const missing = [...gaps(court, rule), ...assets(court)]
     if (rule.id !== id || houses.some((h) => h.slug === rule.slug || h.profileSuffix === rule.profileSuffix))
       missing.push('rules.identity')
+    if (courts.some((c) => c.id !== id && c.art.scout === court.art.scout))
+      missing.push('art.scout already assigned')
     if (missing.length) {
       console.error('Incomplete draft', id, missing.join(', '))
       process.exitCode = 1

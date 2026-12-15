@@ -1,5 +1,5 @@
 import { blankQueen, type QueenDesign } from '../data/queen'
-import { indigo, pins, robe, silk } from './queen/japan'
+import { brocade, pins, robe, silk } from './queen/japan'
 import { crown, bobCut } from './queen/horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
@@ -63,7 +63,7 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = regalia==='japan'?indigo:horizon ? gold : age === 0 ? cream : teal
+  const cloth = regalia==='japan'?brocade[age]:horizon ? gold : age === 0 ? cream : teal
   g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P

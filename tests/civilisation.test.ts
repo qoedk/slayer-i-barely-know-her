@@ -312,3 +312,63 @@ test('Legacy saves get empty decoy slots and ordinary seers cannot raise lookout
   expect(restored.war.ruse).toEqual({ ready: 0 })
   expect(restored.war.enemyRuse).toEqual({ ready: 0 })
 })
+
+import { Mesh, Box3, Vector3, type Object3D } from 'three'
+import { keep, armour } from '../src/render/japan'
+import { mount } from '../src/render/war'
+import { skiff } from '../src/render/industry'
+
+test('Petal Bay roles differ in geometry even with all colours and labels removed', () => {
+  function shape(obj: Object3D) {
+    const size = new Box3().setFromObject(obj).getSize(new Vector3())
+    expect(size.toArray().every((n) => Number.isFinite(n) && n > 0)).toBe(true)
+    let vertices = 0
+    obj.traverse((o) => {
+      if (o instanceof Mesh) vertices += o.geometry.attributes.position.count
+    })
+    return [vertices, ...size.toArray().map((n) => n.toFixed(2))].join('/')
+  }
+  function distinct(models: Object3D[]) {
+    expect(new Set(models.map(shape)).size).toBe(models.length)
+  }
+  distinct(
+    [...Object.keys(courtFor(2).buildings).filter((k) => k !== 'farm'), 'boathouse'].map((k) => keep(k, 1)),
+  )
+  distinct([
+    armour('archer', false),
+    armour('guard', false),
+    armour('berserker', false),
+    armour('warden', false),
+    armour('seer', false),
+    armour('seer', false, 1),
+    armour('scout', false),
+    armour('berserker', false, 4),
+  ])
+  distinct([skiff('fishing'), skiff('coaster'), skiff('bream')])
+  distinct(factions.map((f) => mount(courtFor(f).art.scout).horse))
+  const queens = ([0, 1, 2, 3] as const).map((i) => makeQueen(i, courtFor(2).queen.design).root)
+  distinct(queens)
+  const widths = queens.map((o) => new Box3().setFromObject(o).getSize(new Vector3()).x)
+  expect(widths[3]!).toBeGreaterThan(1.5 * Math.max(...widths.slice(0, 3)))
+}, 30000)
+
+test('Japan has an original cast and the scout announcement follows the court', () => {
+  const japan = courtFor(2)
+  for (const rows of [
+    japan.villagers,
+    japan.queen.rolls,
+    japan.ships,
+    Object.values(japan.puns),
+    Object.values(japan.manuscript),
+  ])
+    expect(new Set(rows).size).toBe(rows.length)
+  for (const f of factions) {
+    skirmishText({ ...standard, faction: f })
+    expect(warText.event.scout).toContain(courtFor(f).units.scout)
+    if (f !== 2)
+      expect(
+        Object.values(japan.manuscript).some((line) => Object.values(courtFor(f).manuscript).includes(line)),
+      ).toBe(false)
+  }
+  skirmishText(standard)
+})

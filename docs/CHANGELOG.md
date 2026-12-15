@@ -4,6 +4,23 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Petal Bay silhouettes and court voices
+
+render/district, japan, homestead and realms distinguish the Castle, working buildings, wharf, walls
+and lookout. Paper tower intentionally imitates the lookout. render/queen, queen/japan, folk/costume,
+war, ships, industry and village separate Yumi’s four silhouettes, the cast, military roles and boats.
+Art key scout selects sika, hippo or fjord. The i18n packs, registry, battle and skirmish bind scout
+names and validate species. JP-01 through JP-41 stay keyed to DIALOGUE_BIBLE. Revised names and puns.
+orders, voxel-icon, data/portraits, tools/petal-icons.mjs and public/petal-atlas.png present six-frame
+portraits of the models. craft and effects create the shared glow texture on first use so model tests
+can run without a DOM. No change to save IDs, simulation or scout stats.
+
+Reviewed rendered models side by side and split the wharf from the boathouse and the lookout from
+the castle. tests/civilisation.test.ts checks model differences, Legend width, names and dialogue.
+tools/civilisation.ts and CIVILISATION_TEMPLATE require a visual and writing review for future courts.
+Verified 108 tests, typecheck, lint, production build and Chrome scenarios for both sides on all three maps, decoy orders and the build menu.
+Open work includes recorded dialogue and independent player readability testing.
+
 ## 2026-12-15 · Codex · Petal Bay, Shinobi stealth and Paper tower
 
 src/data/crane.ts and sim/terrain.ts add terrain 2 with five crossings, coastal and mountain roads.
