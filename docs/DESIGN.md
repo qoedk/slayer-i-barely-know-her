@@ -14,9 +14,11 @@ previews all four ages. The pause menu offers three named browser saves and a tw
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
 Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
 Coastal harbours run automated fishing and timber routes.
-Fresh skirmishes roll a seed. The home court has four western shore positions, the rival has four
-eastern positions and each additional camp has four inland positions. The seed also selects the
-connecting roads. Seed zero and older saves keep the classic starts. The main objectives stay fixed.
+Fresh skirmishes roll a seed. Both courts can start in any quadrant, with at least 100 world
+units between the main halls. Extra camps start at least 48 units from each hall and one another.
+The generator reserves room for each settlement, connects gates to roads and checks access to the
+rival, camps and fixed objectives. Blossom Sound also requires a ferry route to Fan Cape.
+Seed zero keeps the classic starts. Older saves keep their original placement rules.
 The harbour preview picks a quarter turn with space for a pier and boats. The site keeps that facing
 through construction and reloads. See [the map plan](MAP_GENERATION.md) for the later stages.
 

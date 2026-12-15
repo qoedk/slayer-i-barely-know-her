@@ -1,4 +1,4 @@
-import { homeZ, homeTerritory, region } from '../data/realm'
+import { homeX, homeZ, homeTerritory, region } from '../data/realm'
 import { journey, nearest } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { meadow as m, sources } from '../data/settlement'
@@ -18,7 +18,7 @@ export function quay(p: Point) {
   let best = Infinity, x: number = cfg.spawn.x, z: number = cfg.spawn.z
   for (let i = 0; i < areas.length; i++) {
     const rect = areas[i]!
-    const u = clamp(p.x, rect[0], rect[1]), v = clamp(p.z, homeZ() + rect[2], homeZ() + rect[3])
+    const u = clamp(p.x, homeX() + rect[0], homeX() + rect[1]), v = clamp(p.z, homeZ() + rect[2], homeZ() + rect[3])
     const d = Math.sqrt((p.x - u) ** 2 + (p.z - v) ** 2)
     if (d < best) {
       best = d
@@ -33,11 +33,11 @@ export function quay(p: Point) {
 // when crossing between them, so even interrupted orders cannot cut over water.
 function onPier(from: Point, to: Point) {
   const same = areas.some(([l, r, b, t]) =>
-    [from, to].every((p) => p.x >= l && p.x <= r && p.z >= homeZ() + b && p.z <= homeZ() + t),
+    [from, to].every((p) => p.x >= homeX() + l && p.x <= homeX() + r && p.z >= homeZ() + b && p.z <= homeZ() + t),
   )
   if (same) return [to]
   // The last section of the royal pier narrows between two cargo stacks.
-  if ([from, to].every((p) => Math.abs(p.x) <= docks[0]![1])) return [{ x: 0, z: homeZ() + cfg.cargoStart }, to]
+  if ([from, to].every((p) => Math.abs(p.x - homeX()) <= docks[0]![1])) return [{ x: homeX(), z: homeZ() + cfg.cargoStart }, to]
   const z = homeZ() + (lane[2] + lane[3]) / 2
   return [...(from.z > homeZ() + lane[3] ? [{ x: from.x, z }] : []), ...(to.z > homeZ() + lane[3] ? [{ x: to.x, z }] : []), to]
 }
@@ -93,9 +93,9 @@ let cells: Point[] = []
 let layout: string | undefined
 const links: number[][] = []
 function meadowLinks(sites: Point[]) {
-  const key = m.north + ":" + sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
+  const key = m.gate.x + ":" + m.north + ":" + sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
   if (layout !== key) {
-    if (cells[0]?.z !== m.north) cells = Array.from({ length: width * depth }, (_, i) => point(i))
+    if (cells[0]?.z !== m.north || cells[0]?.x !== m.gate.x) cells = Array.from({ length: width * depth }, (_, i) => point(i))
     layout = key
     links.length = 0
   }

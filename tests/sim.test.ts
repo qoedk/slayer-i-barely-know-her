@@ -159,7 +159,7 @@ test(
   },
 )
 
-import { caches, posts, region } from '../src/data/realm'
+import { caches, posts, region, starts } from '../src/data/realm'
 import { cell, journey, passable, sq } from '../src/sim/terrain'
 test('the Salt Road connects every cache and rival fort to the harbour', () => {
   for (const p of [...caches, ...posts]) {
@@ -1784,6 +1784,36 @@ import { harbourFacing, mooring, offset, water } from '../src/sim/ports'
 import { launch } from '../src/sim/realm'
 import { nearest } from '../src/sim/terrain'
 
+test('either court can start in any quadrant without losing its gate or harbour', () => {
+  const quadrants = [new Set<string>(), new Set<string>()]
+  for (const seed of [1, 2, 3, 9, 12]) {
+    const s = start({ ...standard, seed })
+    expect(s.realm.setup.starts).toBe(starts.version)
+    expect(sq(meadow.hall, battle.keep)).toBeGreaterThanOrEqual(starts.hallGap ** 2)
+    for (const [i, p] of [meadow.hall, battle.keep].entries())
+      quadrants[i]!.add([p.x > (region.east + region.west) / 2, p.z > (region.north + region.south) / 2].join())
+    expect(landing(s.position).miss).toBe(0)
+    expect(inside(s.workers[0]!.position)).toBe(true)
+    expect(journey(region.gate, battle.door).at(-1)).toEqual(nearest(battle.door))
+    for (const p of berths) expect(mooring(p)).toBeDefined()
+  }
+  expect(quadrants.map(q => q.size)).toEqual([4, 4])
+  const match = start({ ...standard, seed: 9, terrain: 2, mode: 2 })
+  const { seed, mode, terrain, starts: version } = match.realm.setup
+  const bridge = centre(atlas.indexOf('sea'))
+  const tiles = atlas.slice()
+  start()
+  generate(seed, [bridge], mode, false, terrain, version)
+  expect(settings.spawn).toEqual(match.position)
+  expect(battle.throne).toEqual(match.war.hilda.position)
+  tiles[cell(bridge)] = 'road'
+  expect(atlas).toEqual(tiles)
+  const old = start({ ...standard, seed: 1, starts: 1 })
+  expect(old.position).toEqual({ x: 0, z: -69.6 })
+  expect(old.war.hilda.position.z).toBe(-40)
+  start()
+}, 30000)
+
 test('all four starting settlements move reproducibly and retain access to the map', () => {
   const seats = Array.from({ length: 4 }, () => new Set<string>())
   for (const terrain of [0, 1, 2]) {
@@ -1791,6 +1821,9 @@ test('all four starting settlements move reproducibly and retain access to the m
       const setup = { ...standard, mode: 2, seed, terrain }
       const s = start(setup)
       const positions = [s.position, s.war.hilda.position, ...s.realm.towns]
+      for (const [i, town] of s.realm.towns.entries())
+        for (const other of [meadow.hall, battle.keep, ...s.realm.towns.slice(0,i)])
+          expect(sq(town, other)).toBeGreaterThanOrEqual(starts.campGap ** 2)
       positions.forEach(({x,z}, i) => seats[i]!.add(x + ',' + z))
       expect(s.position).toEqual(settings.spawn)
       expect(s.war.hilda.position).toEqual(battle.throne)
@@ -1803,7 +1836,7 @@ test('all four starting settlements move reproducibly and retain access to the m
       const layout = atlas.join()
       const saved = decode(snapshot(s, 'Shuffle')).state.realm.setup
       start()
-      generate(saved.seed, [], saved.mode, false, saved.terrain, !!saved.starts)
+      generate(saved.seed, [], saved.mode, false, saved.terrain, saved.starts)
       expect(atlas.join()).toBe(layout)
       expect(settings.spawn).toEqual(s.position)
     }

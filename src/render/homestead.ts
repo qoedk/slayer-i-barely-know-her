@@ -1,4 +1,4 @@
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import {palm} from './wilds'
 import {deltaMap} from '../sim/terrain'
 import { keep } from './japan'
@@ -351,7 +351,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   const horizon = homeStyle === 'courtyard'
   const root = new T.Group()
   const flowers = wildflowers()
-  flowers.position.z = homeZ()
+  flowers.position.set(homeX(), 0, homeZ())
   root.add(flowers)
   const fenceLine = new Batch()
   for (const [x, z, len, angle] of [
@@ -363,7 +363,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   ] as const)
     fence(fenceLine, x, z, len, angle)
   const rails = fenceLine.mesh()
-  rails.position.set(0, ground, homeZ())
+  rails.position.set(homeX(), ground, homeZ())
   root.add(rails)
   const shots = volleys(world)
   const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }

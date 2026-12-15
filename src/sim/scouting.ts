@@ -4,7 +4,7 @@ import { east, north, rules, prizes } from '../data/expansion'
 import { battle } from '../data/battle'
 import type { War } from './battle'
 import { settings as cfg, type Point } from '../data/harbour'
-import { homeZ, caches, posts, region as r } from '../data/realm'
+import { homeX, homeZ, caches, posts, region as r } from '../data/realm'
 import type { Settlement } from './settlement'
 import { cols, rows, length, cell, sq, centre, journey, nearest } from './terrain'
 import { walk, route } from './paths'
@@ -14,7 +14,7 @@ export function expedition() {
   const chart = new Uint8Array(length)
   for (let i = 0; i < length; i++) {
     const p = centre(i)
-    if (p.x <= 31 && p.z >= homeZ() - 22 && p.z <= homeZ() + 12) chart[i] = 100
+    if (p.x >= homeX() - 17 && p.x <= homeX() + 31 && p.z >= homeZ() - 22 && p.z <= homeZ() + 12) chart[i] = 100
   }
   for (const p of east) reveal(chart, p, 6)
   reveal(chart, battle.camera, battle.visibility)

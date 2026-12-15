@@ -844,26 +844,28 @@ test('fresh matches roll starts and a shifted village keeps its camera, queen an
   await ready()
   const seed = await page.evaluate(() => window.__game.desk.state.realm.setup.seed)
   expect(seed).toBeGreaterThan(0)
-  await page.goto('./?seed=1&terrain=japan&faction=japan')
+  await page.goto('./?seed=9&terrain=japan&faction=japan')
   await ready()
   const queen = await page.evaluate(() => {
     const game = window.__game
     const s = game.desk.state
     s.stock = { grain: 500, timber: 500, ore: 300 }
-    return { z: s.position.z, screen: game.project(s.position, 1.26) }
+    return { ...s.position, enemy: s.war.hilda.position.x, screen: game.project(s.position, 1.26) }
   })
-  expect(queen.z).toBeCloseTo(-69.6)
+  expect(queen.x).toBeGreaterThan(99)
+  expect(queen.z).toBeLessThan(-50)
+  expect(queen.enemy).toBeLessThan(99)
   await page.mouse.click(queen.screen.x, queen.screen.y)
   await expect.poll(() => page.evaluate(() => window.__game.stats().queenSelected)).toBe(true)
   await page.keyboard.press('b')
   await page.getByRole('button', { name: 'Wharf', exact: true }).click()
   await page.waitForTimeout(1400)
-  const p = await page.evaluate(() => window.__game.project({ x: 16.5, z: -70.5 }))
+  const p = await page.evaluate(({x,z}) => window.__game.project({ x: x + 16.5, z: z - 0.9 }), queen)
   await page.mouse.click(p.x, p.y)
   await expect.poll(() => page.evaluate(() => window.__game.desk.state.sites[0]?.facing)).toBe(0)
   await page.reload()
   await ready()
-  expect(await page.evaluate(() => window.__game.desk.state.position.z)).toBeCloseTo(queen.z)
+  expect(await page.evaluate(() => window.__game.desk.state.position)).toEqual({ x: queen.x, z: queen.z })
 })
 
 for (const [slug, terrain, title, x, z] of [

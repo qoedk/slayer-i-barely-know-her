@@ -1,4 +1,4 @@
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 
 import { saga } from '../i18n/saga'
 import { battle } from '../data/battle'
@@ -67,7 +67,7 @@ function paper() {
     const p = centre(i)
     const u = px(p.x) + hash(i, 87) * 7 - 3,
       v = py(p.z) + hash(i, 17) * 7 - 3
-    if (tile === 'forest' || (tile === 'village' && p.z < homeZ() - 10 && p.x < 12)) {
+    if (tile === 'forest' || (tile === 'village' && p.z < homeZ() - 10 && p.x < homeX() + 12)) {
       if (landscape && (landscape.tree === 'olive' || landscape.tree === 'kapok')) {
         const olive = landscape.tree === 'olive'
         g.fillStyle = '#503c32'

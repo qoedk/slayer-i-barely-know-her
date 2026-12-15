@@ -1,3 +1,4 @@
+import { starts } from './data/realm'
 import { portrait,Voxel } from './voxel-icon'
 import { en } from './i18n/en'
 import {courtFor,pickerNames,rivalNames} from './i18n/registry'
@@ -29,7 +30,7 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimStart.value = undefined
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
-  const [x, set] = useState(() => ({ ...setup, starts: 1, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }))
+  const [x, set] = useState(() => ({ ...setup, starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }))
   const landscape = landscapesText[(x.terrain ?? 0) - 3]
   const [seedEmpty, setSeedEmpty] = useState(false)
   const select = (key: keyof Setup, label: string, items: string[]) => (

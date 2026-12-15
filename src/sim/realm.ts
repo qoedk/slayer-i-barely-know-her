@@ -1,6 +1,7 @@
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
+export { offshore } from './terrain'
 export { water, mooring } from './ports'
 import { fooled } from './shinobi'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
@@ -10,9 +11,9 @@ import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
 import { battle, ranks, warlord } from '../data/battle'
 import { economy, meadow, resources } from '../data/settlement'
-import { region } from '../data/realm'
+import { region, homeX, homeZ, homeTerritory } from '../data/realm'
 import type { State } from './harbour'
-import { atlas, generate, cell, centre, nearest, sq, cols, clearings, passable } from './terrain'
+import { atlas, offshore, voyage, generate, cell, centre, nearest, sq, clearings, passable } from './terrain'
 import { route, walk, landing } from './paths'
 import { strength, fighter, muster, type Fighter } from './battle'
 import { type Deposit, closest, harvest } from './resources'
@@ -199,25 +200,6 @@ export type Directive = {
 }
 export const cargo = (v: Ship) =>
   Number(!!v.queen) + v.crew.length + v.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0)
-// The water cell nearest to a point, within reach. Ships stop here to land
-// troops on a beach or to close on a target ashore.
-export function offshore(p: Point, reach = c.landing - 1) {
-  let best: Point | undefined,
-    d = reach * reach
-  const x0 = Math.round(p.x / region.unit) * region.unit,
-    z0 = Math.round(p.z / region.unit) * region.unit
-  for (let dz = -reach; dz <= reach; dz += region.unit)
-    for (let dx = -reach; dx <= reach; dx += region.unit) {
-      const q = { x: x0 + dx, z: z0 + dz }
-      if (!water(q)) continue
-      const e = sq(q, p)
-      if (e < d) {
-        best = centre(cell(q))
-        d = e
-      }
-    }
-  return best
-}
 // A new hull takes the first open water beside the mooring, so two launches never overlap.
 function slipway(s: State, port: Port) {
   const home = mooring(port)
@@ -362,25 +344,6 @@ function embark(s: State, v: Ship) {
       v.crew.push(u.id)
     }
 }
-function voyage(v: Point, p: Point) {
-  const a = cell(v),
-    b = cell(p)
-  if (!water(p) || !water(centre(b))) return []
-  const prev = new Int16Array(atlas.length).fill(-1),
-    queue = [a]
-  prev[a] = a
-  for (let n = 0; n < queue.length && prev[b] === -1; n++)
-    for (const d of [1, -1, cols, -cols]) {
-      const j = queue[n]! + d
-      if (prev[j] !== -1 || Math.abs((j % cols) - (queue[n]! % cols)) > 1 || !water(centre(j))) continue
-      queue.push(j)
-      prev[j] = queue[n]!
-    }
-  if (prev[b] === -1) return []
-  const path = [p]
-  for (let i = b; i !== a; i = prev[i]!) path.push(centre(i))
-  return path.reverse()
-}
 // The sections a wall, road or bridge would occupy between two clicks.
 // The renderer previews the same list, so the ghost always matches the result.
 export function workLine(s: State, kind: Structure, p: Point, q: Point) {
@@ -406,7 +369,7 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
     if (spots.some((b) => b.x === a.x && b.z === a.z)) continue
     const ok =
       !!s.chart[cell(a)] &&
-      a.x >= 12 &&
+      (homeTerritory(a) ? a.x >= homeX() + 12 && a.z <= homeZ() + 2 : a.x >= region.west) &&
       (a.z <= 2 || kind === 'bridge') &&
       !r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall' && !x.arrows)) &&
       ![...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5) &&
@@ -530,7 +493,7 @@ export function direct(s: State, d: Directive) {
       r.matched ? r.setup.mode : 0,
       !r.matched,
       r.setup.terrain,
-      !!r.setup.starts,
+      r.setup.starts,
     )
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),

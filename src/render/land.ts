@@ -1,4 +1,5 @@
-import { landscape } from '../sim/terrain'
+import { homeX } from '../data/realm'
+import { landscape, scattered } from '../sim/terrain'
 import { nativeTree } from './landscapes'
 import { cherry } from './japan'
 import { berths } from '../data/expansion'
@@ -53,9 +54,10 @@ export function texture() {
 export function land() {
   const root = new T.Group()
   const r = dice(cfg.seed)
-  const g = new T.PlaneGeometry(60, 30, 240, 120)
+  const width = scattered ? 44 : 60
+  const g = new T.PlaneGeometry(width, 30, width * 4, 120)
   g.rotateX(-PI / 2)
-  g.translate(-1, 0, -3)
+  g.translate(29 - width / 2, 0, -3)
   const pos = g.getAttribute('position')
   const hues = new Float32Array(pos.count * 3)
   for (let i = 0; i < pos.count; i++) {
@@ -98,10 +100,10 @@ export function land() {
   for (let i = 0; i < 1300; i++) {
     const x = r(-20, 36),
       z = shore(x) + r(-0.48, 1.08)
-    if (x > 29) continue
+    if (x > 29 || (scattered && x < -15)) continue
     if (cfg.deck.some(([u, , w]) => Math.abs(u - x) < w / 2 - 0.24)) continue
     const rad = r(0.07, 0.53)
-    const underPier = berths.some((p) => Math.abs(p.x - x) < 1.17)
+    const underPier = berths.some((p) => Math.abs(p.x - homeX() - x) < 1.17)
     b.rock(
       [x, Math.max(-0.13, elevation(x, z) - (underPier ? 0.58 : 0.13)), z],
       [rad * 1.4, rad, rad],
@@ -123,7 +125,7 @@ export function land() {
   for (let i = 0; i < 240; i++) {
     const x = r(-26, 26),
       z = r(-19, -8)
-    if (x > 8.5 && z > -16) continue
+    if ((scattered && x < -15) || (x > 8.5 && z > -16)) continue
     const w = r(0.6, 2.5)
     b.rock([x, elevation(x, z) - 1, z], [w, w * r(0.7, 1.15), w], tint(0x645d50, r(0.6, 1.4)), [
       0.06,
@@ -135,7 +137,7 @@ export function land() {
   for (let i = 0; i < 142; i++) {
     const x = (i % 2 ? 1 : -1) * r(13.45, 23.5),
       z = shore(x) + r(-0.21, 1.66)
-    if (x > 0) continue
+    if (x > 0 || (scattered && x < -15)) continue
     const w = r(0.26, 0.97)
     b.rock(
       [x, Math.max(-0.22, elevation(x, z) - 0.35), z],
@@ -243,7 +245,7 @@ export function forest(blossom=false) {
     const pink=blossom && j===1
     const proto = pink?cherry():spruce(130 + j)
     if(pink)proto.geometry.scale(.235,.235,.235)
-    const list = spots.filter(([x, z], k) => k % 4 === j && x < 29 && !(x >= 27 && Math.abs(z + 6) < 3.1))
+    const list = spots.filter(([x, z], k) => k % 4 === j && (!scattered || (x >= -15 && z >= -18)) && x < 29 && !(x >= 27 && Math.abs(z + 6) < 3.1))
     const pines = new T.InstancedMesh(proto.geometry, proto.material, list.length)
     pines.receiveShadow = true
     pines.castShadow = true

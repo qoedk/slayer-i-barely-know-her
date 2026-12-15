@@ -1,6 +1,8 @@
 import type { Point } from '../data/harbour'
-import { homeTerritory, homeZ, region } from '../data/realm'
-import { atlas, cell, centre, nearest, passable, sq } from './terrain'
+import { homeTerritory, homeX, homeZ, region } from '../data/realm'
+import { water, cell, centre, nearest, passable, sq } from './terrain'
+
+export { water } from './terrain'
 
 // Quarter turns from the model's +Z bow. Old saves used that direction throughout.
 export type Port = Point & { facing?: number }
@@ -8,13 +10,6 @@ const directions = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const
 export function offset(p: Point, facing: number, across: number, ahead: number) {
   const [x, z] = directions[facing]!
   return { x: p.x + x * ahead + z * across, z: p.z + z * ahead - x * across }
-}
-
-export function water(p: Point) {
-  return (
-    p.x >= 13 && p.x <= region.east && p.z >= region.north && p.z <= region.south &&
-    (p.z >= 10 || (p.x <= 27 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
-  )
 }
 
 export function mooring(port: Port) {
@@ -30,7 +25,7 @@ export function mooring(port: Port) {
 // Prefer a clear channel and room to turn. Ties use fixed compass order.
 // Check the pier itself so a quay cannot jump over a spit of land.
 export function harbourFacing(p: Point, sites: Port[]) {
-  if (homeTerritory(p)) return p.z === homeZ() + 1.5 && p.x >= 13 && p.x <= 25 ? 0 : undefined
+  if (homeTerritory(p)) return p.z === homeZ() + 1.5 && p.x >= homeX() + 13 && p.x <= homeX() + 25 ? 0 : undefined
   let best: number | undefined
   let score = -1
   for (const facing of directions.keys()) {

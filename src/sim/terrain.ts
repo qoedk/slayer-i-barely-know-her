@@ -4,6 +4,7 @@ import { campaignRules as c } from '../data/saga'
 import { lots, north, areas, berths, east } from '../data/expansion'
 import {
   battle,
+  warlord,
   sentrySpots,
   harvesters,
   plots,
@@ -15,7 +16,7 @@ import {
 import { delta, region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
 import { settings, type Point } from '../data/harbour'
 import { meadow, sources, economy } from '../data/settlement'
-import { starts, homeZ } from '../data/realm'
+import { starts, homeX, homeZ } from '../data/realm'
 
 export const cols = 1 + (r.east - r.west) / r.unit,
   rows = 1 + (r.south - r.north) / r.unit
@@ -41,27 +42,74 @@ const homePoints: Point[] = [
   areas.meadow, areas.east, areas.berths,
 ]
 const { north: meadowNorth, south: meadowSouth } = meadow
-const originalZ = homePoints.map(p => p.z)
+const originals = homePoints.map(p => ({ ...p }))
 const originalCamps = c.camps.map(p => ({...p}))
-function positionStarts(value: number, legacy: boolean) {
+const objectives = [...posts, ...caches]
+const originalAnnexes = east.map(p => ({ ...p }))
+const originalHall = { ...meadow.hall }
+const originalKeep = { ...battle.keep }
+
+// Draw on the navigation grid. Reserve the actual footprints before stamping
+// either town so a cache, crossing or extra camp never ends up under a building.
+type Bounds = readonly [number, number, number, number]
+function drawStarts(value: number, count: number) {
+  let stream = 0
+  const coordinate = (min: number, max: number) =>
+    min + r.unit * Math.floor(hash(value, ++stream) * (1 + (max - min) / r.unit))
+  function draw([left, right, top, bottom]: Bounds, valid: (p: Point) => boolean) {
+    for (let i = 0; i < starts.draws; i++) {
+      const p = { x: coordinate(left, right), z: coordinate(top, bottom) }
+      if (valid(p)) return p
+    }
+  }
+  const landmarks = japanMap ? [...objectives, ...crane.bridges] : objectives
+  function fits(at: Point, [left, right, top, bottom]: Bounds) {
+    return landmarks.every(p => p.x < at.x + left || p.x > at.x + right ||
+      p.z < at.z + top || p.z > at.z + bottom)
+  }
+  function clearsAnnexes(at: Point, p: Point, gap: number) {
+    return originalAnnexes.every(q => sq(p, { x: q.x + at.x, z: q.z + at.z }) >= gap ** 2)
+  }
+  const harbour = draw(starts.harbourBounds, h => fits(h, starts.harbourClearance) &&
+    landmarks.every(p => clearsAnnexes(h, p, starts.annexGap)))
+  if (!harbour) return
+  const hall = { x: harbour.x + originalHall.x, z: harbour.z + originalHall.z }
+  const keep = draw(starts.keepBounds, k =>
+    sq(hall, k) >= starts.hallGap ** 2 && fits(k, starts.keepClearance))
+  if (!keep) return
+  const camps: Point[] = []
+  for (let i = 0; i < count; i++) {
+    const camp = draw(starts.campBounds, p =>
+      [hall, keep, ...camps].every(q => sq(p, q) >= starts.campGap ** 2) &&
+      landmarks.every(q => sq(p, q) >= starts.landmarkGap ** 2) &&
+      clearsAnnexes(harbour, p, starts.landmarkGap))
+    if (!camp) return
+    camps.push(camp)
+  }
+  return { harbour, keep, camps }
+}
+function positionStarts(value: number, legacy: boolean, layout?: ReturnType<typeof drawStarts>) {
   function pick<T>(choices: readonly T[], stream: number) {
     return choices[value ? Math.floor(hash(value, stream) * choices.length) : 0]!
   }
-  const offset = pick(starts.home, 1)
-  homePoints.forEach((p,i) => { p.z = originalZ[i]! + offset })
-  const bounds: { north: number; south: number } = meadow
-  bounds.north = offset + meadowNorth
-  bounds.south = offset + meadowSouth
+  const { x, z } = layout?.harbour ?? { x: 0, z: pick(starts.home, 1) }
+  homePoints.forEach((p,i) => {
+    p.x = originals[i]!.x + x
+    p.z = originals[i]!.z + z
+  })
+  const bounds: { north: number; south: number; east: number } = meadow
+  bounds.north = z + meadowNorth
+  bounds.south = z + meadowSouth
+  bounds.east = r.gate.x
   for (const [i, camp] of c.camps.entries()) {
     const [x,z] = pick<readonly [number, number]>(i ? starts.ally : starts.enemy, 3+i)
-    Object.assign(camp, value ? {x,z} : originalCamps[i])
+    Object.assign(camp, layout?.camps[i] ?? (value ? {x,z} : originalCamps[i]))
   }
-  positionCourt(legacy ? 57 : pick(starts.rival, 2))
+  positionCourt(layout?.keep ?? { x: legacy ? originalKeep.x : pick(starts.rival, 2), z: originalKeep.z })
 }
-function positionCourt(x: number) {
-  const b = battle,
-    dx = x - b.keep.x
-  if (!dx) return
+function positionCourt({ x, z }: Point) {
+  const b = battle, dx = x - b.keep.x, dz = z - b.keep.z
+  if (!dx && !dz) return
   const points: Point[] = [
     b.builderStart,
     b.clash,
@@ -78,17 +126,29 @@ function positionCourt(x: number) {
     ...wildResources,
     ...harvesters.flatMap((h) => [h.from, h.to]),
     ...north,
+    ...warlord.estates,
     areas.north,
   ]
-  for (const p of points) p.x += dx
+  for (const p of points) {
+    p.x += dx
+    p.z += dz
+  }
+  const court: {north: number; south: number} = b.courtyard
+  court.north += dz
+  court.south += dz
   const bounds: { west: number; east: number }[] = [b.lane, b.courtyard]
   for (const box of bounds) {
     box.west += dx
     box.east += dx
   }
-  const lane: { grove: number } = b.lane
+  const lane: { grove: number; z: number } = b.lane
   lane.grove += dx
-  for (const trail of trails.slice(0, 3)) for (const point of trail) (point as [number, number])[0] += dx
+  lane.z += dz
+  for (const trail of trails.slice(0, 3)) for (const point of trail) {
+    const street = point as [number, number]
+    street[0] += dx
+    street[1] += dz
+  }
 }
 const routes = new Map<string, Point[]>()
 let seats = 0
@@ -170,7 +230,7 @@ function tile(p: Point): Tile {
   const { x, z } = p
   if (x === r.gate.x && z === r.gate.z) return 'road'
   if (homeTerritory(p)) return 'village'
-  if (x <= r.gate.x && z > homeZ() + 12) return 'sea'
+  if (!scattered && x <= r.gate.x && z > homeZ() + 12) return 'sea'
   if (lots.some((q) => sq(q, p) < 4)) return 'fort'
   if (inVillage(p)) {
     if (Math.abs(x - battle.keep.x) <= 2 && Math.abs(z - battle.keep.z) <= 2) return 'fort'
@@ -199,7 +259,7 @@ function tile(p: Point): Tile {
     (!island && (deltaMap ? riverDistance(x, z) < delta.width + rough : byPool(1)))
   )
     return 'sea'
-  if (x <= 29 && z >= homeZ() - 20) return 'ridge'
+  if (!scattered && x <= 29 && z >= homeZ() - 20) return 'ridge'
   const n = noise(x, z, 16) * 0.63 + rough * 0.37
   if (landscape) {
     if (path < landscape.verge || landscape.glades.some(([u,v,w,h]) =>
@@ -221,10 +281,11 @@ function tile(p: Point): Tile {
   if (n < 0.37 || (n < 0.59 && rough > 0.59)) return 'forest'
   return 'grass'
 }
+export let scattered = false
 export const atlas = Array.from({ length }, (_, i) => tile(centre(i)))
 export const passable = (i: number) => atlas[i] === 'grass' || atlas[i] === 'road'
 let gate = cell(r.gate)
-let randomStarts = false
+let layoutVersion = 0, oldMap = false
 function neighbours(i: number) {
   const next: number[] = []
   for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]) {
@@ -247,26 +308,54 @@ const landRows = Array.from({ length: rows }, () => [] as number[])
 const floodOrder = new Int32Array(length)
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, shuffled = false) {
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0) {
   if (
-    randomStarts === shuffled && seed === value && terrainId === terrain &&
+    layoutVersion === version && seed === value && terrainId === terrain &&
     totalLand &&
     !bridges.length &&
     !bridged &&
     seats === count &&
-    legacy === (battle.keep.x === 57)
+    legacy === oldMap
   )
     return
   terrainId = terrain
   landscape = landscapes[terrain]
   deltaMap = terrain === 1
   japanMap=terrain===2
-  randomStarts = shuffled
-  positionStarts(shuffled ? value : 0, legacy)
-  gate = cell(r.gate)
-  roads = landscape ? [...trails.slice(0,3), ...scenicRoads(landscape, value)]
+  layoutVersion = version
+  oldMap = legacy
+  routes.clear()
+  seats = count
+  bridged = !!bridges.length
+  seed = value
+  const base = landscape ? [...trails.slice(0,3), ...scenicRoads(landscape, value)]
     : japanMap ? [...trails.slice(0,3), ...crane.trails] : trails
-  if (shuffled || landscape) {
+  scattered = version === starts.version && !!value && !legacy
+  if (scattered) {
+    // Validate the unmodified map first. Player-built bridges must never
+    // change which candidate wins when regenerating a save.
+    for (let attempt = 0; attempt < starts.attempts; attempt++) {
+      const layout = drawStarts(value + attempt * starts.seedStride, count)
+      if (!layout) continue
+      positionStarts(value, false, layout)
+      const exit = { x: r.gate.x + starts.approach, z: r.gate.z }
+      const connect = (p: Point): typeof trails[number] => {
+        const q = objectives.reduce((a, b) => sq(p, a) <= sq(p, b) ? a : b)
+        return [[p.x, p.z], [q.x, q.z]]
+      }
+      roads = [...base, [[r.gate.x,r.gate.z],[exit.x,exit.z]], connect(exit),
+        connect(battle.gate), ...layout.camps.map(connect)]
+      buildAtlas([])
+      if ([...objectives, battle.door, ...layout.camps].some(p => sq(nearest(p), p) > starts.approach ** 2)) continue
+      if (terrain === 6 && !capeRoute()) continue
+      if (bridges.length) buildAtlas(bridges)
+      return
+    }
+    scattered = false
+  }
+  positionStarts(version ? value : 0, legacy)
+  roads = base
+  if (version || landscape) {
     const z = r.gate.z
     roads = [...roads,
       [[27,z],[37,z],[39,-6]],
@@ -274,10 +363,11 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
       ...c.camps.slice(0,count).map((p,i): typeof trails[number] => [[p.x,p.z],i ? [85,-96] : [133,-66]]),
     ]
   }
-  routes.clear()
-  seats = count
-  bridged = !!bridges.length
-  seed = value
+  buildAtlas(bridges)
+}
+
+function buildAtlas(bridges: Point[]) {
+  gate = cell(r.gate)
   for (let i = 0; i < length; i++) atlas[i] = tile(centre(i))
   for (const p of bridges) atlas[cell(p)] = 'road'
   for (let i = 0; i < length; i++) neighboursByCell[i] = passable(i) ? neighbours(i) : []
@@ -302,14 +392,13 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
 
   for (const i of flood) {
     const p = centre(i)
-    if (p.x < 31 || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
+    if ((!scattered && p.x < 31) || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
     if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
       continue
     if (c.camps.some((a, i) => i < seats && sq(a, p) < 144)) continue
     clearings.push(p)
   }
 }
-generate(0)
 export function nearest(p: Point) {
   let best = gate,
     dd = Infinity
@@ -423,3 +512,56 @@ export function seek(
     }
   }
 }
+
+export function water(p: Point) {
+  return (
+    p.x >= (scattered ? r.west : 13) && p.x <= r.east && p.z >= r.north && p.z <= r.south &&
+    (p.z >= 10 || (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
+  )
+}
+
+// The water cell nearest to a point, within reach. Ships stop here to land
+// troops on a beach or to close on a target ashore.
+export function offshore(p: Point, reach = c.landing - 1) {
+  let best: Point | undefined,
+    d = reach * reach
+  const x0 = Math.round(p.x / r.unit) * r.unit,
+    z0 = Math.round(p.z / r.unit) * r.unit
+  for (let dz = -reach; dz <= reach; dz += r.unit)
+    for (let dx = -reach; dx <= reach; dx += r.unit) {
+      const q = { x: x0 + dx, z: z0 + dz }
+      if (!water(q)) continue
+      const e = sq(q, p)
+      if (e < d) {
+        best = centre(cell(q))
+        d = e
+      }
+    }
+  return best
+}
+export function voyage(v: Point, p: Point) {
+  const a = cell(v),
+    b = cell(p)
+  if (!water(p) || !water(centre(b))) return []
+  const prev = new Int16Array(atlas.length).fill(-1),
+    queue = [a]
+  prev[a] = a
+  for (let n = 0; n < queue.length && prev[b] === -1; n++)
+    for (const d of [1, -1, cols, -cols]) {
+      const j = queue[n]! + d
+      if (prev[j] !== -1 || Math.abs((j % cols) - (queue[n]! % cols)) > 1 || !water(centre(j))) continue
+      queue.push(j)
+      prev[j] = queue[n]!
+    }
+  if (prev[b] === -1) return []
+  const path = [p]
+  for (let i = b; i !== a; i = prev[i]!) path.push(centre(i))
+  return path.reverse()
+}
+
+function capeRoute() {
+  const port = berths[0]!
+  const beach = offshore(caches[3]!)
+  return beach && voyage({ x: port.x, z: port.z + 4 }, beach).length
+}
+generate(0)

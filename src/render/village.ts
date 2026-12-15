@@ -1,4 +1,4 @@
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import type {Civilisation} from '../i18n/civilisation'
 import { deltaMap,japanMap,landscape } from '../sim/terrain'
 import { keep, cherry } from './japan'
@@ -22,7 +22,7 @@ export function village(art:Civilisation['art']) {
   scene.rotation.y = cfg.camera.angle
   const world = new T.Group()
   scene.add(world)
-  world.position.z = homeZ()
+  world.position.set(homeX(), 0, homeZ())
   const bank = land()
   if (deltaMap)
     bank.traverse((m) => {
@@ -106,6 +106,7 @@ export function village(art:Civilisation['art']) {
     }),
   )
   function animate(t: number, queenX: number, queenZ: number, state: State, selected: number[]) {
+    queenX -= world.position.x
     queenZ -= world.position.z
     tiers.forEach((fn, i) => fn(state.court.era, t, i ? 1 : state.hallLevel))
     swim(t)

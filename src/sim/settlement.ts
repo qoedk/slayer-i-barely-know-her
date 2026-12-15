@@ -12,7 +12,7 @@ import { battle, ranks, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
 import { court } from './court'
 import type { State } from './harbour'
-import { region, homeZ, homeTerritory } from '../data/realm'
+import { region, homeX, homeZ, homeTerritory } from '../data/realm'
 import { nearest } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { locals, type Resident } from '../data/life'
@@ -183,7 +183,7 @@ export function snapPlot(p: Point, kind: Plan) {
   if (kind === 'harbour') {
     const berth = berths.find((q) => overlaps(p, q, extras.snap))
     if (berth) return { ...berth }
-    if (homeTerritory(p) && p.x >= 13 && p.z >= homeZ() && p.z < homeZ() + 4) return { x: snap(p).x, z: homeZ() + 1.5 }
+    if (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() && p.z < homeZ() + 4) return { x: snap(p).x, z: homeZ() + 1.5 }
   }
   return homeTerritory(p) ? snap(p) : centre(cell(p))
 }
@@ -532,7 +532,7 @@ function updateWorker(s: World, w: Worker) {
   const job = w.job
   if (job.type === 'home' && w.resident) {
     const { x, z } = routine(locals.indexOf(w.resident), s.tick + 1)
-    w.position = { x, z: z + homeZ() }
+    w.position = { x: x + homeX(), z: z + homeZ() }
     return
   }
   if (w.path.length) {

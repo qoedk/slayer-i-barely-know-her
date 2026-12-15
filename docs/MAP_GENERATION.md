@@ -4,8 +4,12 @@ Design and implementation notes · 15 December 2026
 
 **Playable locally** · Coast, Delta, Petal Bay, Bronze Downs, Midnight Canopy, Jade Stair,
 Blossom Sound, Monsoon Gardens and Mistbound Mount. The last six use terrain IDs 3–8 in [landscapes.ts](../src/data/landscapes.ts). Every current court
-can play them. Starts move within regional slots. Watchposts and caches retain their coordinates.
-The remaining map families, seat swaps and automated fairness limits below are proposals.
+can play them. Both courts can start in any quadrant. Watchposts and caches retain their coordinates.
+New matches use setup.starts version 2. A seeded draw places the harbour, keep and extra camps on
+the navigation grid. The two main halls must be at least 100 units apart. Extra camps have a
+48-unit exclusion radius. Each candidate must pass the route checks before player bridges are
+applied. After 32 unsuccessful layouts the generator uses the regional starts as a fallback.
+The remaining map families and further fairness limits below are proposals.
 
 **Blossom Sound, Gardens and Mount** · Tested all three modes with seeds 0–39 on each map.
 All 360 layouts passed checks for reachable objectives, extra camp supplies and home berths.

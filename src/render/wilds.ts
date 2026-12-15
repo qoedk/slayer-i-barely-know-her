@@ -1,4 +1,4 @@
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { campaign } from '../data/expansion'
 import { settings } from '../data/harbour'
@@ -8,7 +8,7 @@ import {crane} from '../data/crane'
 import {bamboo,driftingPetals,strait} from './crane'
 import {keep,cherry} from './japan'
 import { lotus, localKeep, seaMist, sentryStone } from './landscapes'
-import { landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
+import { scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -17,8 +17,12 @@ import { makeVillager } from './villagers'
 
 const { sin, cos } = Math
 const clamp = T.MathUtils.clamp
+function inHarbour(x: number, z: number) {
+  return x >= homeX() - 15 && x <= homeX() + 29 && z >= homeZ() - 18 && z <= homeZ() + 12
+}
 function height(x: number, z: number) {
-  if (x <= 29 && z >= homeZ() - 18) return elevation(x, z - homeZ())
+  if (scattered && inHarbour(x,z)) return elevation(x - homeX(), z - homeZ())
+  if (!scattered && x <= 29 && z >= homeZ() - 18) return elevation(x, z - homeZ())
   const i = cell({ x, z })
   if (x < r.west || z < r.north || x > r.east || z > r.south) return -1
   const dirt = 0.76 + 0.027 * sin(x * 3 + z) + 0.018 * cos(z * 4)
@@ -118,7 +122,7 @@ function terrain(world: T.Group) {
   }
   for (let ox = -19; ox < 215; ox += 24)
     for (let oz = -138; oz < 12; oz += 24) {
-      if (ox < 29 && oz >= homeZ() - 18) continue
+      if (!scattered && ox < 29 && oz >= homeZ() - 18) continue
       const trees: Stamp[] = [],
         lilies: Stamp[] = [], pink:Stamp[]=[], canes:Stamp[]=[],
         rocks: Stamp[] = [],
@@ -156,6 +160,17 @@ function terrain(world: T.Group) {
           .multiplyScalar(1.58)
           .toArray(colours, i * 3)
       }
+      // Cut the village footprint out of intersecting landscape patches.
+      // Keep boundary vertices at the same elevation as the detailed harbour.
+      if (scattered && ox < homeX()+29 && ox+24 > homeX()-15 && oz < homeZ()+12 && oz+24 > homeZ()-18) {
+        const indices = shape.getIndex()!
+        const outside: number[] = []
+        for (let i = 0; i < indices.count; i += 3) {
+          const a = indices.getX(i), b = indices.getX(i+1), c = indices.getX(i+2)
+          if (![a,b,c].every(j => inHarbour(pos.getX(j), pos.getZ(j)))) outside.push(a,b,c)
+        }
+        shape.setIndex(outside)
+      }
       shape.setAttribute('color', new T.BufferAttribute(colours, 3))
       shape.computeVertexNormals()
       const mesh = new T.Mesh(shape, ground)
@@ -163,6 +178,7 @@ function terrain(world: T.Group) {
       world.add(mesh)
       for (let x = ox; x < ox + 24; x += 2)
         for (let z = oz; z < oz + 24; z += 2) {
+          if (scattered && inHarbour(x,z)) continue
           if (x < r.west || z < r.north || x > r.east || z > r.south) continue
           const i = cell({ x, z }),
             kind = atlas[i]

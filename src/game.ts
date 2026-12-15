@@ -14,7 +14,7 @@ import { name as royalName, text } from './i18n/court'
 import { cameraInput, edgeScroll } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
 import { cartographer, chartPoint } from './render/chart'
-import { region, caches, homeZ, homeTerritory, posts } from './data/realm'
+import { region, caches, homeX, homeZ, homeTerritory, posts } from './data/realm'
 import { coast } from './i18n/coast'
 import { commandDesk } from './strategy'
 import { ui, nameOf } from './i18n/strategy'
@@ -53,7 +53,7 @@ export const age = signal<Age>(cfg.initialAge),
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
-  const origin = vec(0, 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
+  const origin = vec(homeX(), 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
   const center = vec(...cam.start).add(origin)
   const harbour = vec(...cam.harbour).add(origin)
   const localMap = vec(...cam.map).add(origin)

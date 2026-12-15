@@ -2,7 +2,7 @@ import type { MatchTrace } from './trace'
 import { conceal } from './shinobi'
 import { guardMovement } from './barriers'
 import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
-import { homeTerritory } from '../data/realm'
+import { homeTerritory, starts } from '../data/realm'
 import { economy, meadow } from '../data/settlement'
 import { battle } from '../data/battle'
 import { targets } from './rival'
@@ -26,8 +26,8 @@ export type Order =
   | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
-  setup = { ...setup, starts: setup.seed ? (setup.starts ?? 1) : 0 }
-  generate(setup.seed, [], setup.mode, false, setup.terrain, !!setup.starts)
+  setup = { ...setup, starts: setup.seed ? (setup.starts ?? starts.version) : 0 }
+  generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts)
   const war = skirmish(setup.rival)
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper

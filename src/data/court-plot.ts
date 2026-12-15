@@ -8,6 +8,8 @@ export function courtPlot(kind: (typeof plots)[number]['kind'], dx: number, z: n
     get x() {
       return battle.keep.x + dx
     },
-    z,
+    get z() {
+      return battle.keep.z + (z + 44)
+    },
   }
 }

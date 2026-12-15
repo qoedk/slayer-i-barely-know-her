@@ -1,4 +1,4 @@
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { economy, meadow } from '../data/settlement'
 import { locals, type Gesture } from '../data/life'
@@ -68,7 +68,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       const away = !!w.aboard
       if (away && wasAway.get(w.id) === false && w.aboard === -1) {
         fallen.set(w.id, t)
-        fallFx(root.position.x, root.position.z + homeZ())
+        fallFx(root.position.x + homeX(), root.position.z + homeZ())
       }
       wasAway.set(w.id, away)
       const since = fallen.get(w.id)
@@ -129,7 +129,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
         else offsetZ += shift
       }
       const foot = vec(
-        x + T.MathUtils.clamp(offsetX, -0.38, 0.38),
+        x - homeX() + T.MathUtils.clamp(offsetX, -0.38, 0.38),
         atPier ? 0.835 : 0.789,
         z - homeZ() + T.MathUtils.clamp(offsetZ, -0.39, 0.39),
       )
@@ -150,7 +150,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       )
       if (impact) {
         const job = w.job
-        const hx = root.position.x + Math.sin(root.rotation.y) * 0.82
+        const hx = root.position.x + homeX() + Math.sin(root.rotation.y) * 0.82
         const hz = root.position.z + homeZ() + Math.cos(root.rotation.y) * 0.82
         if (job.type === 'gather' && job.resource === 'timber') burst('chips', hx, 1.3, hz, 4, 0.15)
         else if (job.type === 'gather' && job.resource === 'ore') burst('sparks', hx, 1, hz, 4, 0.15)

@@ -117,12 +117,28 @@ export const waters = [
   [174, -18, 14, 15],
   [207, -80, 9, 21],
 ] as const
-// The coastal village occupies whole 24-unit landscape patches.
+// Versions 0 and 1 retain the classic and regional starts for saved games.
 export const starts = {
+  version: 2,
+  hallGap: 100,
+  campGap: 48,
+  attempts: 32,
+  draws: 512,
+  seedStride: 1000000,
+  landmarkGap: 16,
+  annexGap: 6,
+  approach: 4,
+  harbourClearance: [-19, 33, -23, 16],
+  keepClearance: [-19, 23, -17, 22],
+  // Inclusive grid bounds leave room for the meadow, annexes and courtyard.
+  harbourBounds: [0, 162, -90, 0],
+  keepBounds: [5, 189, -96, -18],
+  campBounds: [1, 197, -98, -10],
   home: [0, -24, -48, -72],
   rival: [173, 179, 185, 191],
   enemy: [[143,-70],[141,-86],[153,-80],[127,-86]],
   ally: [[67,-84],[73,-70],[61,-94],[85,-76]],
 } as const
+export const homeX = () => region.gate.x - 27
 export const homeZ = () => region.gate.z + 6
-export const homeTerritory = (p: Point) => p.x <= region.gate.x && p.z >= homeZ() - 18 && p.z <= homeZ() + 12
+export const homeTerritory = (p: Point) => p.x >= homeX() - 13 && p.x <= region.gate.x && p.z >= homeZ() - 18 && p.z <= homeZ() + 12

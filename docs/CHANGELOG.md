@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Pages release for random starting positions
+
+Prepared the skirmish placement changes below against 9334d86 for GitHub Pages.
+Kept unrelated AI, voice and performance work out of this release. Petal Bay seed 9
+is the upper-right harbour check. Existing matches keep their recorded layout.
+
 ## 2026-12-15 · Codex · Shared player population
 
 Removed the separate player army check from src/sim/battle.ts. Replaced battle.capacity
@@ -17,6 +23,23 @@ bed at one Barracks. Chrome passed the rally points HUD test in tests/harbour.sp
 Build passed. Three tests timed out on the concurrent run. All 149 passed with one
 worker and a 90-second timeout. Unit weights and AI recruitment targets are unchanged.
 Late-game balance with larger player armies remains untested.
+
+## 2026-12-15 · Codex · Skirmish starts across the map
+
+New nonzero seeds use realm.setup.starts 2 in src/realm.tsx, sim/harbour.ts, match.ts and
+sim/realm.ts. Version 1 retains regional starts and zero retains classic starts.
+src/data/realm.ts sets starts.hallGap to 100 and starts.campGap to 48. sim/terrain.ts
+draws positions, connects roads and checks access before applying player bridges. After
+32 unsuccessful attempts it falls back to regional positions. Blossom Sound checks Fan Cape
+by water. Updated data/court-plot.ts, sim/{paths,ports,scouting,settlement}.ts, game.ts,
+strategy.ts and the village, court, chart, terrain, water and worker renderers for both axes.
+Updated docs/DESIGN.md, docs/MAP_GENERATION.md, tests/sim.test.ts and tests/harbour.spec.ts.
+
+Checked seeds 1–60 on all nine maps, cycling modes. Both main halls appeared in every quadrant
+on each map. All 540 layouts kept the gap, berths and camp supplies without falling back.
+Chrome passed Petal Bay seed 9 for selection, wharf placement and reload. Typecheck, lint,
+build and all 148 Vitest tests passed with one worker and a 90-second default test timeout.
+Earlier concurrent runs timed out. Full-match balance and raid timing remain open.
 
 ## 2026-12-15 · Codex · Pages release for settlements and logging
 

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { landscape } from '../sim/terrain'
-import { homeZ } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import { settings } from '../data/harbour'
 import type { GraphicsProfile } from '../data/graphics'
 import { vec } from './craft'
@@ -89,7 +89,7 @@ export function fjord() {
   geo.rotateX(-Math.PI * 0.5)
   const pos = geo.getAttribute('position'),
     uv = geo.getAttribute('uv')
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i) - homeZ())
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) - homeX(), pos.getZ(i) - homeZ())
   const water = new T.Mesh(geo, material)
   water.receiveShadow = true
   const clipping = [new T.Plane(vec(0, -1, 0), 0.005)]

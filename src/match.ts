@@ -149,7 +149,7 @@ export function newMatch() {
     s.realm.matched ? s.realm.setup.mode : 0,
     !s.realm.matched,
     s.realm.setup.terrain,
-    !!s.realm.setup.starts,
+    s.realm.setup.starts,
   )
   if (!s.court.profile.name) {
     const court=courtFor(s.realm.setup.faction)

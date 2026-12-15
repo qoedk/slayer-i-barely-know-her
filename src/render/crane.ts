@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { crane } from '../data/crane'
 import type { Point } from '../data/harbour'
-import { homeZ, posts } from '../data/realm'
+import { homeX, homeZ, posts } from '../data/realm'
 import { Batch, dice } from './craft'
 
 // Decks sit on the same plane as the simulation roads. Only the rails arch.
@@ -65,7 +65,7 @@ export function strait(world: T.Group) {
 export function driftingPetals(world: T.Group, spots: readonly Point[]) {
   // Small windblown clusters around known groves and the four lookout paths.
   const rand = dice(319)
-  const anchors = [{ x: 3, z: homeZ()-5 }, { x: 17, z: homeZ()-10 }, ...posts, ...spots]
+  const anchors = [{ x: homeX()+3, z: homeZ()-5 }, { x: homeX()+17, z: homeZ()-10 }, ...posts, ...spots]
   const field = new T.InstancedMesh(
     new T.CircleGeometry(0.066, 5),
     new T.MeshBasicMaterial({ color: 0xffcedb, side: T.DoubleSide }),
