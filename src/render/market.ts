@@ -185,6 +185,17 @@ export function marketStand(kind: 'fish' | 'bread') {
   }
   const base = shadow(2.6, 1.19, 0.86)
   base.position.y = 0.019
+  if(fish){
+    for(const s of [-1,1]){
+      b.rod([s*.76,1.47,-.32],[s*.76,1.98,-.32],.045,oak)
+      b.rod([s*.76,1.98,-.32],[0,2.19,-.32],.035,honey)
+      for(let j=0;j<3;j++){
+        const x=s*(.17+.21*j)
+        b.rod([x,2.16-j*.06,-.32],[x,1.92-j*.06,-.32],.012,honey)
+        b.ball([x,1.87-j*.048,-.32],[.062,.129,.048],0x81b3ba)
+      }
+    }
+  }
   root.add(b.mesh(), canopy(fish), base)
   return root
 }

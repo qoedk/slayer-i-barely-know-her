@@ -222,6 +222,49 @@ export function skiff(style = '') {
   }
   const root = rowboat(),
     g = new Batch()
+  if (style === 'trawler') {
+    for (const s of [-1, 1]) {
+      g.rod([-0.64, 0.27, s * 0.26], [-0.64, 1.04, s * 0.48], 0.035, bark)
+      g.rod([-0.64, 1.02, s * 0.48], [0.48, 0.29, s * 0.32], 0.024, linen)
+      for (let i = 0; i < 7; i++) {
+        const x = -0.6 + i * 0.16
+        g.rod([x, 0.98 - i * 0.1, s * (0.48 - i * 0.024)], [x, 0.25, s * 0.31], 0.016, teal)
+        g.ball([x, 0.29, s * 0.34], [0.072, 0.075, 0.069], i % 2 ? red : linen)
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      g.rod([0.16 + i * 0.35, 0.2, 0], [0.16 + i * 0.35, 0.49, 0], 0.15, wood, 0.18, 10)
+      g.rock([0.16 + i * 0.35, 0.54, 0], [0.19, 0.079, 0.084], 0x95c6ca)
+    }
+    g.rod([-0.64, 1.02, -0.48], [-0.64, 1.02, 0.48], 0.044, wood)
+    root.add(g.mesh())
+    return root
+  }
+  if (style === 'longship') {
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 3; j++)
+        g.box([0.24, 0.39 + j * 0.134, s * 0.27], [0.71, 0.13, 0.15], j % 2 ? wood : bark)
+      g.rod([0.41, 0.63, s * 0.15], [0.41, 0.63, s * 0.37], 0.104, brass)
+      g.rod([-0.89, 0.36, 0], [-0.18, 1.69, s * 0.59], 0.014, linen)
+      for (let i = 0; i < 4; i++)
+        g.rod([-0.71 + i * 0.32, 0.24, s * 0.27], [-0.42 + i * 0.32, 0.08, s * 0.71], 0.026, wood, 0.045)
+    }
+    const hull = new Group()
+    root.add(g.mesh())
+    root.scale.set(1.13, 1.12, 1.46)
+    hull.add(root)
+    const sail = new Batch()
+    sail.rod([-0.18, 0.12, 0], [-0.18, 1.69, 0], 0.042, bark)
+    for (let i = -5; i <= 5; i++)
+      sail.box(
+        [-0.05 - 0.006 * i * i, 1.15, i * 0.145],
+        [0.062, 0.91, 0.15],
+        Math.abs(i) === 5 ? brass : i % 2 ? teal : linen,
+      )
+    sail.rod([-0.18, 1.62, -0.91], [-0.18, 1.62, 0.91], 0.042, wood)
+    hull.add(sail.mesh())
+    return hull
+  }
   if (style === 'coaster' || style === 'fishing' || style === 'bream') {
     if (style === 'coaster') {
       // Covered passenger cabin, railings and lanterns.

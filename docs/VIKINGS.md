@@ -5,12 +5,16 @@ The names, lines and gameplay effects below are first drafts for playtesting.
 
 ## Four ages of Yrsa Major
 
-![Yrsa in four stages of Viking drag, from a wool apron dress to a train of unfurled longship sails](art/viking-queen-ages.png)
+![Yrsa in four stages of Viking drag, from a wool apron dress to a train of unfurled longship sails](art/fjord-wardrobe.png)
+
+[Compare the harbour, troops, workers and ships](art/fjord-assets.png) at the same thumbnail size.
+The [original costume study](art/viking-queen-ages.png) remains available for reference.
 
 Yrsa brings her own crown. By Legend she has brought most of the navy.
 
 Keep the copper braids, knowing eyebrow and amber brooches at every age. The silhouette grows from a narrow
-column to a great fan of sails. Those sails should tell the player what the queen can do.
+column to a fleet of three striped sails. Each yard tilts independently, drawing in when she walks.
+Gold prows and rows of shields echo the flagship moored in the harbour.
 
 | Age | Reveal | Power choice |
 |---|---|---|

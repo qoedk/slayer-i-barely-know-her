@@ -83,19 +83,45 @@ export function segment(k: Structure, japan: boolean, egypt = false) {
         )
     return g.mesh()
   }
-  if (k === 'road' || k === 'bridge') {
-    for (let j = 0; j < 6; j++)
-      g.box(
-        [0, 0.045, j * 0.34 - 0.85],
-        [2.12, 0.1, 0.325],
-        k === 'road' ? 0x9f8052 : j % 2 ? 0xa05f36 : 0x86422d,
+  if (!japan && k === 'bridge')
+    for (const s of [-1, 1]) {
+      for (const z of [-0.88, 0.88]) g.rod([s * 0.94, 0.08, z], [s * 0.94, 0.69, z], 0.081, 0x563422)
+      g.rope(
+        [
+          [s * 0.94, 0.61, -0.88],
+          [s * 0.94, 0.41, 0],
+          [s * 0.94, 0.61, 0.88],
+        ],
+        0.041,
+        0xe6b973,
       )
+    }
+  if (k === 'road') {
+    g.box([0, 0.045, 0], [2.05, 0.092, 2.06], 0x98724b)
+    for (const s of [-1, 1]) {
+      g.box([s * 0.51, 0.094, 0], [0.12, 0.02, 2.04], 0x815e40)
+      for (let j = 0; j < 5; j++)
+        g.rock(
+          [s * (0.87 + 0.04 * Math.sin(j)), 0.09, j * 0.42 - 0.84],
+          [0.16, 0.07, 0.19],
+          j % 2 ? 0xa38b70 : 0x736359,
+        )
+    }
+    return g.mesh()
+  }
+  if (k === 'bridge') {
+    for (let j = 0; j < 6; j++)
+      g.box([0, 0.045, j * 0.34 - 0.85], [2.12, 0.1, 0.325], j % 2 ? 0xa05f36 : 0x86422d)
   } else if (k === 'temple') {
     for (const a of [-1, 1])
       for (const b of [-1, 1]) {
         g.rod([a, 0, b], [a, 2.7, b], 0.16, 0x596062)
         g.rock([a, 2.82, b], [0.25, 0.49, 0.25], 0x57f7e6)
       }
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5
+      g.rock([1.51 * Math.sin(a), 0.25, 1.51 * Math.cos(a)], [0.31, 0.47, 0.29], 0x787581)
+    }
     g.rod([0, 0, 0], [0, 0.43, 0], 1.3, 0x655b54)
     g.rod([0, 0.46, 0], [0, 1.3, 0], 0.53, 0xffbc53, 0.24)
   } else {
@@ -131,6 +157,12 @@ export function rampart(
       ? [0x697483, 0x899093, 0x596579, 0x989d99]
       : [0x63321f, 0xa3592c, 0x804121, 0x985732]
   const h = stone ? 2 : 1.55
+  if (!japan && !egypt && gate)
+    for (const d of [-1, 1]) {
+      g.rod([0, 2.91, 0], [d * 1.35, 2.21, 0], 0.14, 0xb87a3d)
+      g.rod([d * 0.74, 2.24, 0], [0, 2.88, 0], 0.12, 0x63321f)
+      g.box([d * 0.87, 1.4, 0.38], [0.22, 0.93, 0.062], 0x146269)
+    }
   if (egypt && gate) {
     for (const s of [-1, 1]) {
       g.box([s * 0.87, 1.41, 0], [0.47, 2.82, 0.89], 0xeac88d)
@@ -165,7 +197,9 @@ export function rampart(
           [dx ? w : 0.48, stone ? 0.38 : h, dz ? w : 0.48],
           tones[(j + i) % 4]!,
         )
-        if (!stone) g.box([dx * d, h + 0.06, dz * d], [0.2, 0.2, 0.2], 0xcc8e51)
+        if (!stone && !egypt && !japan)
+          g.rod([dx * d, h, dz * d], [dx * d, h + 0.42, dz * d], 0.15, 0xc18951, 0.015, 5)
+        else if (!stone) g.box([dx * d, h + 0.06, dz * d], [0.2, 0.2, 0.2], 0xcc8e51)
       }
       if (egypt) {
         g.box([dx * 0.53, h + 0.16, dz * 0.53], [dx ? 1.06 : 0.68, 0.13, dz ? 1.06 : 0.68], 0x1e6085)
@@ -221,7 +255,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
   const active: T.Object3D[] = []
   let transport: T.Group | undefined, warship: T.Group | undefined
   let fishing: T.Group | undefined
-  const makeFishing = () => (fishing ??= skiff(egypt ? 'net' : 'fishing')).clone()
+  const makeFishing = () => (fishing ??= skiff(egypt ? 'net' : japan ? 'fishing' : 'trawler')).clone()
   const makeTransport = () => (transport ??= skiff(shipStyle)).clone()
   const makeWarship = () => (warship ??= longship(shipStyle)).clone()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
@@ -305,7 +339,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        v.kind === 1 ? makeWarship : v.kind === 2 && (egypt || japan) ? makeFishing : makeTransport,
+        v.kind === 1 ? makeWarship : v.kind === 2 ? makeFishing : makeTransport,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -428,28 +462,6 @@ export function realms(root: T.Group, shipStyle = 'longship') {
       }
     }
     for (const update of batches) update()
-    for (const u of s.war.army)
-      if (!japan && u.myth && u.kind !== 'colossus') {
-        const wings = show(
-          'wings' + u.id,
-          () => {
-            const g = new Batch()
-            for (const d of [-1, 1])
-              for (let n = 0; n < 7; n++)
-                g.rod(
-                  [d * 0.2, 1.15, 0],
-                  [d * (1.55 - n * 0.12), 2.3 - n * 0.23, 0],
-                  0.115,
-                  n % 2 ? 0x75edda : 0xf9d77a,
-                  0.016,
-                )
-            return g.mesh()
-          },
-          u.position.x,
-          u.position.z,
-        )
-        wings.scale.x = 1 + 0.22 * Math.sin(time * 5)
-      }
     for (const u of s.war.army)
       if (u.role) {
         show(

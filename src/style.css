@@ -1627,6 +1627,13 @@ dd {
 #hud .realm-toggle {
   top: clamp(96px, 19vh, 156px);
 }
+#hud:has(.war-report) .realm-toggle {
+  top: max(202px, 24vh);
+}
+#hud:has(.war-report) .war-table {
+  top: calc(max(202px, 24vh) + 3rem);
+  max-height: max(160px, calc(100vh - max(202px, 24vh) - 232px));
+}
 #hud .war-table {
   top: calc(clamp(96px, 19vh, 156px) + 3rem);
   max-height: max(170px, calc(100vh - clamp(96px, 19vh, 156px) - 232px));

@@ -73,6 +73,86 @@ export function outfit(role: VillagerRole, fabric = 'wool') {
   ring(g, hem + 0.3, flare + 1.35, flare * 0.8 + 1.3, 1.8, sash)
   ring(g, hem + 3.1, flare + 1.2, flare * 0.8 + 1.1, 0.75, gold)
   g.ball([0, 82, 0], [10, 8, 9], skin, 8)
+  if (fabric === 'wool') {
+    if (role === 'porter') {
+      for (const s of [-1, 1]) {
+        g.line(
+          [
+            [s * 13, 42, -21],
+            [s * 13, 86, -21],
+            [s * 13, 95, -21],
+          ],
+          2.5,
+          leather,
+        )
+        g.line(
+          [
+            [s * 12, 43, 14],
+            [s * 12, 78, 15],
+            [s * 12, 82, -21],
+          ],
+          2.3,
+          leather,
+        )
+      }
+      for (let j = 0; j < 4; j++)
+        g.line(
+          [
+            [-16, 48 + 11 * j, -22],
+            [16, 48 + 11 * j, -22],
+          ],
+          2.3,
+          0xba7549,
+        )
+    } else if (role === 'fisher') {
+      g.surface(14, 8, (u, v) => tunic((u - 0.5) * 0.37, v * 0.85, 2.1), 0x935232)
+      for (let j = -2; j <= 2; j++) g.ball([j * 6, 56, 19 - j * j], [2.6, 3, 2.6], j % 2 ? cream : sash)
+    } else if (role === 'weaver') {
+      for (let j = 0; j < 5; j++)
+        g.line(
+          [
+            [-17, 81 - j * 3, 11],
+            [-1, 72 - j * 3, 20],
+            [17, 63 - j * 3, 12],
+          ],
+          1.81,
+          j % 2 ? glint : sash,
+        )
+      for (let j = 0; j < 3; j++) g.ball([21, 49 + j * 5, 9], [5, 4, 5], j % 2 ? cloth : sash)
+    } else if (role === 'child') {
+      ring(g, 81, 20, 19, 7, 0xb9412d)
+      g.line(
+        [
+          [10, 79, 16],
+          [19, 71, 20],
+          [25, 54, 10],
+        ],
+        4,
+        0xb9412d,
+      )
+    } else if (role === 'carpenter') {
+      for (let j = 0; j < 4; j++)
+        g.line(
+          [
+            [14 + j * 2, 43, -5],
+            [18 + j * 2, 65, -6],
+          ],
+          1.5,
+          j % 2 ? gold : leather,
+        )
+    } else if (role === 'baker') {
+      g.line(
+        [
+          [-11, 56, 19],
+          [0, 52, 21],
+          [14, 50, 16],
+        ],
+        2,
+        glint,
+      )
+      for (let j = 0; j < 5; j++) g.ball([9 * Math.sin(j * 3), 29 + j * 4, 20], [1.5, 1.2, 1], 0xffffff)
+    }
+  }
   if (fabric === 'indigo') {
     for (const s of [-1, 1])
       g.line(

@@ -86,6 +86,10 @@ export function vestments(k: School, rival: boolean, japan = false) {
     return g.mesh()
   }
   if (k === 'witch') {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.69
+      g.rock([0.34 * Math.sin(a), 1.31, 0.34 * Math.cos(a)], [0.079, 0.11, 0.08], i % 3 ? 0x72974a : 0xbf484b)
+    }
     // Wide floppy brim, bent tip and a bottle on a leather sling.
     g.rod([0, 1.22, 0], [0, 1.29, 0], 0.55, 0x18312e, 0.5, 10)
     g.rod([0, 1.29, 0], [0.07, 1.61, 0], 0.32, cloth, 0.16, 8)
@@ -101,6 +105,9 @@ export function vestments(k: School, rival: boolean, japan = false) {
       ])
     g.rod([-0.37, 0.38, -0.3], [-0.37, 1.5, 0.18], 0.035, 0x693720)
   } else if (k === 'wizard') {
+    g.box([0.36, 0.62, 0.18], [0.25, 0.354, 0.17], 0x834326, [0, 0, 0.24])
+    g.box([0.36, 0.64, 0.27], [0.21, 0.26, 0.036], 0xffdea1, [0, 0, 0.24])
+    g.rod([0, 1.17, 0], [0, 1.23, 0], 0.4, 0x2a2049, 0.4, 12)
     for (let j = 0; j < 6; j++) {
       const r = 0.31 - 0.045 * j
       g.rod(
@@ -147,6 +154,14 @@ export function vestments(k: School, rival: boolean, japan = false) {
           4,
         )
   } else if (k === 'warlock') {
+    for (const s of [-1, 1])
+      for (let j = 0; j < 6; j++)
+        g.rock(
+          [s * (0.33 + j * 0.047), 0.86 - j * 0.077, -0.09],
+          [0.116, 0.24, 0.135],
+          j % 2 ? 0x1d172d : 0x422143,
+          [0, 0, s * 0.66],
+        )
     g.ball([0, 1.13, -0.08], [0.31, 0.32, 0.28], 0x281729)
     for (const d of [-1, 1]) {
       g.rod([d * 0.22, 1.21, 0], [d * 0.5, 1.39, 0], 0.115, 0x995137, 0.083, 6)

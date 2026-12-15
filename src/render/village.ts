@@ -9,6 +9,7 @@ import type { State } from '../sim/harbour'
 import * as T from 'three'
 import { building } from './buildings'
 import { skiff as craft } from './industry'
+import {fjordSite} from './ravenfjord'
 import { longship, rowboat } from './ships'
 import { forest, land, meadow } from './land'
 import { ducks } from './birds'
@@ -43,12 +44,12 @@ export function village(art:Civilisation['art']) {
     yaw: number,
     scale = 1,
   ) {
-    const h = art.architecture==='keep'?keep(kind,seed):art.architecture==='courtyard' ? courtyard(kind, seed) : building(kind, seed)
+    const h = art.architecture==='keep'?keep(kind,seed):art.architecture==='courtyard' ? courtyard(kind, seed) : kind==='boathouse'?fjordSite(kind):building(kind, seed)
     h.position.set(x, 0.746, z)
     h.rotation.y = yaw
     h.scale.multiplyScalar(scale)
     h.updateMatrix()
-    for (const p of h.userData.smoke as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
+    for (const p of (h.userData.smoke??[]) as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
     const s = shadow(7 * scale, 6.6 * scale, 0.88)
     s.position.set(x, 0.812, z)
     const root = new T.Group()

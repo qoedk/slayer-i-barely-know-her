@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Ravenfjord trades, ships and Sails of frost
+
+The timber court in src/render/ravenfjord, buildings, homestead and village now has distinct sites, rooflines and working yards. Industry, realms and market separate the trawler, ferry, roads, defences and stalls. War, regalia, folk/costume, villagers and workforce distinguish Viking ranks, the Valkyrie, Fjord pony and gathering jobs. Queen, queen/gown, queen/regalia, frostholm and game stage Yrsa's three moving sails, amber regalia and Hilda's ice train. Existing names, manuscript IDs, save data and balance remain unchanged.
+
+src/data/portraits, voxel-icon, realm.tsx, i18n/skirmish, style.css and tools/petal-icons.mjs bind fjordPortraits to public/fjord-atlas.png and separate the rival report from the war table. See VIKINGS, CIVILISATION_TEMPLATE and docs/art/fjord-*.png. Tests in civilisation.test.ts cover geometry and sails. The Hilda scenario in harbour.spec.ts explicitly selects a Viking rival because the seed shortcut otherwise selects Egypt.
+
+Typecheck, lint, production build and 118 tests passed with one worker and extended local timeout. Reviewed the model sheet, wardrobe, harbour, Frostholm and build menu. Four targeted Chrome scenarios passed after the fixture fix, including battle, guilds, Egypt and Japan. The earlier full browser run was interrupted after the fixture mismatch. A complete browser rerun and large-army performance measurements remain open.
+
 ## 2026-12-15 · Codex · Nine-map Pages release
 
 Combined the six new landscapes, seeded starts and harbour facing with the editable seed fix.

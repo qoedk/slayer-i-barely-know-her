@@ -1,4 +1,4 @@
-// Run node tools/petal-icons.mjs from the repository root to regenerate the HUD atlas. Pass egypt to render the Sun Court.
+// Run node tools/petal-icons.mjs from the repository root to regenerate the HUD atlas. Pass egypt or vikings for the other courts.
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
@@ -15,102 +15,129 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'preview.html')
   const egypt = process.argv[2] === 'egypt'
-  const png = await page.evaluate(async (egypt) => {
-    const { courtyard } = await import('/src/render/horizon.ts')
-    const { rampart, segment } = await import('/src/render/realms.ts')
-    const { makeVillager } = await import('/src/render/villagers.ts')
-    const { keep } = await import('/src/render/japan.ts')
-    const { field } = await import('/src/render/homestead.ts')
-    const { model, mount } = await import('/src/render/war.ts')
-    const { skiff } = await import('/src/render/industry.ts')
-    const { longship } = await import('/src/render/ships.ts')
-    const { courtFor } = await import('/src/i18n/registry.ts')
-    const rows = await import('/src/data/portraits.ts')
-    const portraits = egypt ? rows.deltaPortraits : rows.portraits
-    const { frames } = await import('/src/data/voxels.ts')
-    const T = await import('/node_modules/three/build/three.module.js')
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
-    const size = 64
-    renderer.setSize(size, size)
-    const sheet = document.createElement('canvas')
-    sheet.width = size * frames
-    sheet.height = portraits.length * size
-    const ctx = sheet.getContext('2d')
-    const court = courtFor(egypt ? 1 : 2)
-    function sculpt(key) {
-      if (key === 'wall' || key === 'gate') return rampart(5, false, key === 'gate', false, !egypt, egypt)
-      if (['temple', 'bridge', 'road'].includes(key)) return segment(key, !egypt, egypt)
-      if (key === 'workers') return makeVillager('fisher', 1, false, court.art.villagers).root
-      if (egypt) {
-        if (key in court.buildings) return courtyard(key === 'hall' ? 'annex' : key, 1)
-        if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'net' : 'sun barge')
-        if (key === 'warship') return longship('sun barge')
-        if (key === 'hippo' || key === 'patrol' || key === 'chariot') {
-          const cart = key === 'chariot'
-          const root = mount(cart ? 'horse' : 'hippo').horse
-          const rider = model(
-            cart ? 'chariot' : key === 'patrol' ? 'archer' : 'scout',
-            false,
-            0,
-            court.art,
-            cart ? 2 : key === 'patrol' ? 3 : 0,
-          ).rig.root
-          rider.position.set(0, cart ? 0.63 : 0.82, cart ? -1.55 : 0)
-          root.add(rider)
-          return root
+  const vikings = process.argv[2] === 'vikings'
+  const png = await page.evaluate(
+    async ({ egypt, vikings }) => {
+      const { fjordSite } = await import('/src/render/ravenfjord.ts')
+      const { courtyard } = await import('/src/render/horizon.ts')
+      const { rampart, segment } = await import('/src/render/realms.ts')
+      const { makeVillager } = await import('/src/render/villagers.ts')
+      const { keep } = await import('/src/render/japan.ts')
+      const { field } = await import('/src/render/homestead.ts')
+      const { model, mount } = await import('/src/render/war.ts')
+      const { skiff } = await import('/src/render/industry.ts')
+      const { longship } = await import('/src/render/ships.ts')
+      const { courtFor } = await import('/src/i18n/registry.ts')
+      const rows = await import('/src/data/portraits.ts')
+      const portraits = vikings ? rows.fjordPortraits : egypt ? rows.deltaPortraits : rows.portraits
+      const { frames } = await import('/src/data/voxels.ts')
+      const T = await import('/node_modules/three/build/three.module.js')
+      const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+      const size = 64
+      renderer.setSize(size, size)
+      const sheet = document.createElement('canvas')
+      sheet.width = size * frames
+      sheet.height = portraits.length * size
+      const ctx = sheet.getContext('2d')
+      const court = courtFor(vikings ? 0 : egypt ? 1 : 2)
+      function sculpt(key) {
+        if (key === 'wall' || key === 'gate')
+          return rampart(5, false, key === 'gate', false, !egypt && !vikings, egypt)
+        if (['temple', 'bridge', 'road'].includes(key)) return segment(key, !egypt && !vikings, egypt)
+        if (key === 'workers') return makeVillager('fisher', 1, false, court.art.villagers).root
+        if (vikings) {
+          if (key === 'farm') return field(true)
+          if (key in court.buildings) return fjordSite(key)
+          if (key === 'warship') return longship()
+          if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'trawler' : 'longship')
+          if (key === 'herbalist') return model('seer', false, 0, court.art, 1).rig.root
+          if (key === 'valkyrie') return model('berserker', false, 0, court.art, 4).rig.root
+          if (['mounted', 'patrol', 'fjord'].includes(key)) {
+            const horse = mount(key === 'mounted' ? 'horse' : 'fjord').horse
+            const rider = model(
+              key === 'mounted' ? 'berserker' : key === 'patrol' ? 'archer' : 'scout',
+              false,
+              0,
+              court.art,
+              key === 'mounted' ? 2 : key === 'patrol' ? 3 : 0,
+            ).rig.root
+            rider.position.y = 0.66
+            horse.add(rider)
+            return horse
+          }
         }
-        if (key === 'herbalist') return model('seer', false, 0, court.art, 1).rig.root
-      }
-      if (key === 'farm') return field(false, true)
-      if (key in court.buildings) return keep(key, 1)
-      if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'fishing' : 'coaster')
-      if (key === 'warship') return longship('coaster')
-      if (['sika', 'fjord', 'hippo', 'mounted'].includes(key))
-        return mount(key === 'mounted' ? 'horse' : key).horse
-      const root = model(key, false, 0, court.art).rig.root
-      root.traverse((p) => {
-        if (p.isSprite) p.visible = false
-      })
-      return root
-    }
-    for (const [row, key] of portraits.entries()) {
-      const sc = new T.Scene(),
-        l = new T.DirectionalLight(0xffeed9, 2.4),
-        o = sculpt(key)
-      l.position.set(3, 8, 5)
-      sc.add(o, l, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
-      const c = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
-      c.position.set(
-        ['sika', 'fjord', 'hippo', 'mounted', 'chariot', 'patrol'].includes(key) ? 10 : 4,
-        key in court.units ? 2 : 5,
-        8,
-      )
-      c.lookAt(0, 0, 0)
-      c.updateMatrixWorld()
-      for (let f = 0; f < frames; f++) {
-        o.rotation.y = 0.36 * Math.sin((f * Math.PI * 2) / frames)
-        const box = new T.Box3()
-        o.updateMatrixWorld()
-        o.traverseVisible((p) => {
-          if (!p.isMesh) return
-          const a = p.geometry.attributes.position,
-            m = new T.Matrix4().multiplyMatrices(c.matrixWorldInverse, p.matrixWorld),
-            v = new T.Vector3()
-          for (let i = 0; i < a.count; i++) box.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(m))
+        if (egypt) {
+          if (key in court.buildings) return courtyard(key === 'hall' ? 'annex' : key, 1)
+          if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'net' : 'sun barge')
+          if (key === 'warship') return longship('sun barge')
+          if (key === 'hippo' || key === 'patrol' || key === 'chariot') {
+            const cart = key === 'chariot'
+            const root = mount(cart ? 'horse' : 'hippo').horse
+            const rider = model(
+              cart ? 'chariot' : key === 'patrol' ? 'archer' : 'scout',
+              false,
+              0,
+              court.art,
+              cart ? 2 : key === 'patrol' ? 3 : 0,
+            ).rig.root
+            rider.position.set(0, cart ? 0.63 : 0.82, cart ? -1.55 : 0)
+            root.add(rider)
+            return root
+          }
+          if (key === 'herbalist') return model('seer', false, 0, court.art, 1).rig.root
+        }
+        if (key === 'farm') return field(false, true)
+        if (key in court.buildings) return keep(key, 1)
+        if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'fishing' : 'coaster')
+        if (key === 'warship') return longship('coaster')
+        if (['sika', 'fjord', 'hippo', 'mounted'].includes(key))
+          return mount(key === 'mounted' ? 'horse' : key).horse
+        const root = model(key, false, 0, court.art).rig.root
+        root.traverse((p) => {
+          if (p.isSprite) p.visible = false
         })
-        const centre = box.getCenter(new T.Vector3()),
-          d = box.getSize(new T.Vector3())
-        c.zoom = 1.89 / Math.max(d.x, d.y)
-        c.position.add(new T.Vector3(centre.x, centre.y, 0).applyQuaternion(c.quaternion))
-        c.updateProjectionMatrix()
-        renderer.render(sc, c)
-        ctx.drawImage(renderer.domElement, f * size, row * size)
+        return root
       }
-    }
-    return sheet.toDataURL()
-  }, egypt)
+      for (const [row, key] of portraits.entries()) {
+        const sc = new T.Scene(),
+          l = new T.DirectionalLight(0xffeed9, 2.4),
+          o = sculpt(key)
+        l.position.set(3, 8, 5)
+        sc.add(o, l, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
+        const c = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+        c.position.set(
+          ['sika', 'fjord', 'hippo', 'mounted', 'chariot', 'patrol'].includes(key) ? 10 : 4,
+          key in court.units ? 2 : 5,
+          8,
+        )
+        c.lookAt(0, 0, 0)
+        c.updateMatrixWorld()
+        for (let f = 0; f < frames; f++) {
+          o.rotation.y = 0.36 * Math.sin((f * Math.PI * 2) / frames)
+          const box = new T.Box3()
+          o.updateMatrixWorld()
+          o.traverseVisible((p) => {
+            if (!p.isMesh) return
+            const a = p.geometry.attributes.position,
+              m = new T.Matrix4().multiplyMatrices(c.matrixWorldInverse, p.matrixWorld),
+              v = new T.Vector3()
+            for (let i = 0; i < a.count; i++) box.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(m))
+          })
+          const centre = box.getCenter(new T.Vector3()),
+            d = box.getSize(new T.Vector3())
+          c.zoom = 1.89 / Math.max(d.x, d.y)
+          c.position.add(new T.Vector3(centre.x, centre.y, 0).applyQuaternion(c.quaternion))
+          c.updateProjectionMatrix()
+          renderer.render(sc, c)
+          ctx.drawImage(renderer.domElement, f * size, row * size)
+        }
+      }
+      return sheet.toDataURL()
+    },
+    { egypt, vikings },
+  )
   await writeFile(
-    egypt ? 'public/delta-atlas.png' : 'public/petal-atlas.png',
+    vikings ? 'public/fjord-atlas.png' : egypt ? 'public/delta-atlas.png' : 'public/petal-atlas.png',
     Buffer.from(png.split(',')[1], 'base64'),
   )
 } finally {

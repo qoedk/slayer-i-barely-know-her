@@ -5,14 +5,14 @@ import { keep } from './japan'
 import { courtyard, monument } from './horizon'
 import { active } from '../sim/dynasty'
 import { dynasty } from '../data/dynasty'
-import { guild, collapse } from './guilds'
+import { collapse } from './guilds'
 import { collapseFx } from './effects'
 import { regalia, scars, volleys } from './ages'
 import { harbourFacing } from '../sim/ports'
 import { cell } from '../sim/terrain'
-import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
+import { standard, skiff } from './industry'
 import { berths, boat, campaign } from '../data/expansion'
-import { barracks } from './barracks'
+import { fjordSite } from './ravenfjord'
 import * as T from 'three'
 import { meadow as m, plans, type Plan } from '../data/settlement'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -210,28 +210,6 @@ function mine() {
   root.add(b.mesh())
   return root
 }
-function warehouse() {
-  const root = new T.Group(),
-    shed = building('boathouse', 9),
-    logs = timberPile()
-  shed.scale.setScalar(0.81)
-  shed.position.z = -0.26
-  logs.position.set(1, 0, 1.32)
-  logs.scale.setScalar(0.84)
-  root.add(shed, logs)
-  const b = new Batch()
-  for (let i = 0; i < 3; i++) {
-    const x = -1.24 + (i === 2 ? 0.27 : i * 0.55),
-      y = i === 2 ? 0.77 : 0.26
-    b.box([x, y, 1.37], [0.5, 0.5, 0.49], wood)
-    for (const s of sides) b.box([x + s * 0.21, y, 1.635], [0.067, 0.51, 0.05], 0xe2ab60)
-    b.box([x, y, 1.638], [0.56, 0.074, 0.049], 0xf1ba76, [0, 0, 0.79])
-  }
-  b.box([0, 1.79, 1.39], [0.58, 0.53, 0.084], 0x184648)
-  b.box([0, 1.79, 1.453], [0.286, 0.286, 0.081], gold, [0, 0, 0.785])
-  root.add(b.mesh())
-  return root
-}
 function scaffold() {
   const b = new Batch()
   b.box([0, 0, 0], [3.35, 0.17, 3.28], 0x8e6940)
@@ -252,12 +230,7 @@ function scaffold() {
     b.rod([0.37, 0.23 + i * 0.237, 1.84 - i * 0.04], [0.83, 0.23 + i * 0.237, 1.84 - i * 0.04], 0.028, wood)
   return b.mesh()
 }
-function house() {
-  const h = building('house', 1)
-  h.scale.setScalar(0.92)
-  return h
-}
-const designs = { barracks, house, farm: () => field(true), store: warehouse }
+
 function plotRing() {
   const g = new T.PlaneGeometry(3.96, 3.96)
   const mat = new T.MeshBasicMaterial({ transparent: true, opacity: 0.26, depthWrite: false })
@@ -375,8 +348,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   }
 }
 export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'timber') {
-  const horizon = homeStyle === 'courtyard',
-    egyptRival = rivalStyle === 'courtyard'
+  const horizon = homeStyle === 'courtyard'
   const root = new T.Group()
   const flowers = wildflowers()
   flowers.position.z = homeZ()
@@ -396,58 +368,28 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   const shots = volleys(world)
   const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
-  const rivalCamp = barracks(true)
-  const branch = building('hall', 13)
-  branch.scale.setScalar(0.6)
-  const models = {
-    outpost: branch,
-    obelisk: monument(),
-    library: guild('library'),
-    forge: guild('forge'),
-    sanctum: guild('sanctum'),
-    tower: building('tower', 19),
-    barracks: designs.barracks(),
-    house: designs.house(),
-    farm: designs.farm(),
-    store: designs.store(),
-    mine: quarry(),
-    yard: yard(),
-    harbour: port(),
-    range: range(),
-    workshop: workshop(),
-    hall: building('hall', 31),
+  function settlement(style:string,rival:boolean) {
+    const keys=['outpost','obelisk','library','forge','sanctum','tower','barracks','house','farm','store','mine','yard','harbour','range','workshop','hall'] as const
+    function site(kind:typeof keys[number],i:number){
+      if(style==='courtyard')return courtyard(kind==='hall'?'annex':kind,i)
+      if(style==='keep')return kind==='farm'?field(false,true):keep(kind,i)
+      if(kind==='farm')return field(true)
+      if(kind==='obelisk')return monument()
+      return fjordSite(kind,rival)
+    }
+    const set=Object.fromEntries(keys.map((k,i)=>[k,site(k,i)])) as Record<typeof keys[number],T.Group>
+    if(style==='timber'){
+      set.mine.scale.setScalar(.62)
+      set.yard.scale.setScalar(.62)
+    }
+    set.hall.scale.setScalar(style==='keep'?.66:.96)
+    set.tower.scale.setScalar(.91)
+    return set
   }
-  const enemy = { ...models, barracks: rivalCamp }
-  for(const [egypt,set] of [[horizon,models],[egyptRival,enemy]] as const){
-    if(egypt) for(const [i,kind] of (Object.keys(set) as (keyof typeof models)[]).entries())set[kind]=courtyard(kind==='hall'?'annex':kind,i)
-  }
-  for (const [style, set] of [
-    [homeStyle, models],
-    [rivalStyle, enemy],
-  ] as const)
-    if (style === 'keep')
-      for (const [i, kind] of (
-        [
-          'hall',
-          'house',
-          'outpost',
-          'forge','mine','yard','workshop','obelisk','harbour',
-          'barracks',
-          'tower',
-          'range',
-          'store',
-          'library',
-          'sanctum',
-        ] as const
-      ).entries())
-        set[kind] = keep(kind, i)
-  if (homeStyle === 'keep') models.farm = field(false, true)
-  if (rivalStyle === 'keep') enemy.farm = field(false, true)
-  if(homeStyle==='timber') models.mine.scale.setScalar(0.62)
-  // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
-  models.hall.scale.setScalar(horizon?.96:.66)
-  if(homeStyle==='timber') models.yard.scale.setScalar(0.62)
-  models.tower.scale.setScalar(0.91)
+  const models=settlement(homeStyle,false)
+  const enemy=homeStyle!==rivalStyle?settlement(rivalStyle,true):homeStyle==='timber'
+    ? {...models,barracks:fjordSite('barracks',true),outpost:fjordSite('outpost',true),hall:fjordSite('hall',true)}
+    :models
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
     tile = plotRing()
@@ -492,7 +434,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='keep'?'fishing':horizon?'net':'')
+    ship = skiff(homeStyle==='keep'?'fishing':horizon?'net':'trawler')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

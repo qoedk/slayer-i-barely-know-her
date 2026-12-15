@@ -73,6 +73,11 @@ export function skirt(age: Era, horizon = false) {
     true,
   )
 
+  if(age===1){
+    const sash=(u:number,v:number)=>point(.47+u*4.74,1-v*(.45+.19*Math.sin(u*4.6)),.9+v*5)
+    g.surface(90,14,sash,(u,v)=>v>.91||u<.02||u>.98?gold:0x27606a)
+    g.line(Array.from({length:42},(_,i)=>sash(i/41,1)),.54,glint)
+  }
   // Each decorative strip follows the pleats and shares their movement.
   function border(h: number, width: number, paint: number) {
     g.surface(160, 1, (u, v) => point(tau * u, h + width * v, 0.25), paint, true)

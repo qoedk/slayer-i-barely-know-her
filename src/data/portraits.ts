@@ -49,3 +49,10 @@ export const deltaPortraits = [
   'herbalist',
   'patrol',
 ]
+
+export const fjordPortraits = [
+  ...portraits.filter((k) => !['sika', 'hippo', 'obelisk'].includes(k)),
+  'herbalist',
+  'valkyrie',
+  'patrol',
+]

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import * as craft from '../src/render/craft'
-import { Sprite } from 'three'
+import { Sprite, PlaneGeometry, MeshBasicMaterial } from 'three'
 import { expect, test, vi } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
@@ -145,7 +145,17 @@ test('every player and rival pair restores its own town, army, map and save', ()
         expect(warText.town).toBe(c.city === capital ? 'North ' + capital : capital)
         expect(warText.event.raid).toContain(c.palace)
         expect(coast.names[0]).toBe(
-          ['Fox Pass', 'Reed Ford', 'Silk Landing', 'Mare’s Rest', 'Firefly Bank', 'Cloud Gate', 'Silk Cove', 'Saffron Wharf', 'Saltwick'][terrain],
+          [
+            'Fox Pass',
+            'Reed Ford',
+            'Silk Landing',
+            'Mare’s Rest',
+            'Firefly Bank',
+            'Cloud Gate',
+            'Silk Cove',
+            'Saffron Wharf',
+            'Saltwick',
+          ][terrain],
         )
         expect(decode(snapshot(start(setup), 'roundtrip')).state.realm.setup).toMatchObject(setup)
       }
@@ -318,7 +328,8 @@ test('Legacy saves get empty decoy slots and ordinary seers cannot raise lookout
 
 import { Mesh, Box3, Vector3, type Object3D } from 'three'
 import { keep, armour } from '../src/render/japan'
-import { mount } from '../src/render/war'
+import { fjordSite } from '../src/render/ravenfjord'
+import { mount, model } from '../src/render/war'
 import { skiff } from '../src/render/industry'
 
 import { courtyard } from '../src/render/horizon'
@@ -422,3 +433,66 @@ test('Japan has an original cast and the scout announcement follows the court', 
   }
   skirmishText(standard)
 })
+
+test('Ravenfjord trades, boats and specialist roles have different silhouettes', () => {
+  const vikings = courtFor(0)
+  const glow = vi.spyOn(craft, 'glow').mockImplementation(() => new Sprite())
+  const shadow = vi
+    .spyOn(craft, 'shadow')
+    .mockImplementation(() => new Mesh(new PlaneGeometry(), new MeshBasicMaterial()))
+  try {
+    distinct(
+      [
+        'house',
+        'store',
+        'boathouse',
+        'barracks',
+        'range',
+        'library',
+        'outpost',
+        'hall',
+        'tower',
+        'sanctum',
+        'workshop',
+        'forge',
+        'yard',
+        'mine',
+        'harbour',
+      ].map((k) => fjordSite(k)),
+    )
+    distinct([skiff('longship'), skiff('trawler'), skiff()])
+    distinct(
+      (
+        [
+          ['guard', 0],
+          ['warden', 0],
+          ['seer', 0],
+          ['seer', 1],
+          ['berserker', 0],
+          ['berserker', 2],
+          ['berserker', 4],
+          ['archer', 0],
+          ['archer', 3],
+          ['scout', 0],
+        ] as const
+      ).map(([k, role]) => model(k, false, 0, vikings.art, role).gear),
+    )
+  } finally {
+    glow.mockRestore()
+    shadow.mockRestore()
+  }
+}, 30000)
+
+test('Yrsa reveals three independently moving sails only at Legend', () => {
+  const looks = ([0, 1, 2, 3] as const).map((age) => makeQueen(age, courtFor(0).queen.design))
+  distinct(looks.map((q) => q.root))
+  for (const q of looks.slice(0, 3)) expect(q.root.getObjectByName('royal-sail')).toBeUndefined()
+  const legend = looks[3]!,
+    sails = legend.root.getObjectsByProperty('name', 'royal-sail')
+  expect(sails).toHaveLength(3)
+  legend.animate(0, 0, 0, 0)
+  const folded = sails[0]!.scale.x
+  legend.animate(1, 0, 0, 1)
+  expect(sails[0]!.scale.x).toBeGreaterThan(folded * 2)
+  expect(new Set(sails.map((s) => s.rotation.z)).size).toBe(3)
+}, 30000)

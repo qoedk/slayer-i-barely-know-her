@@ -19,7 +19,7 @@ import { burst, fallFx } from './effects'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
-function uniform(kind: Unit, rival: boolean) {
+function uniform(kind: Unit, rival: boolean, role: number) {
   const cloth = rival
     ? b.colours.rival
     : kind === 'archer' || kind === 'chariot'
@@ -44,7 +44,104 @@ function uniform(kind: Unit, rival: boolean) {
     g.ball([s * 0.199, 0.822, 0], [0.12, 0.066, 0.15], cloth)
     g.ball([s * 0.146, 0.776, 0.134], [0.043, 0.043, 0.039], gold)
   }
-  if (kind === 'scout') {
+  const snow = 0xffecc8,
+    steel = 0x41516a,
+    ice = 0x8debe8
+  if (role === 4) {
+    // Layered feathers turn with the champion, including when she is on the far shore.
+    for (const s of [-1, 1])
+      for (let i = 0; i < 9; i++) {
+        const x = 1.34 - i * 0.088,
+          y = 1.79 - i * 0.158
+        g.rod([s * 0.19, 0.82, -0.19], [s * x, y, -0.39], 0.118, i % 2 ? snow : ice, 0.019, 6)
+        g.rod(
+          [s * 0.18, 0.83, -0.17],
+          [s * x * 0.79, y * 0.83 + 0.16, -0.25],
+          0.087,
+          i % 2 ? gold : 0x358b98,
+          0.023,
+          6,
+        )
+      }
+    // Platinum braids, winged diadem, and overlapping metal skirt.
+    for (let i = 0; i < 14; i++) {
+      const a = (i * Math.PI) / 7,
+        x = sin(a),
+        z = cos(a)
+      g.rod(
+        [x * 0.19, 0.73, z * 0.19],
+        [x * 0.38, 0.12 + 0.07 * cos(2 * a), z * 0.38],
+        0.074,
+        i % 2 ? gold : 0x28657d,
+        0.099,
+        5,
+      )
+    }
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 8; j++)
+        g.ball(
+          [s * (0.22 + 0.04 * sin(j * 2)), 1.08 - j * 0.068, 0.164],
+          [0.065, 0.084, 0.057],
+          j % 3 ? snow : gold,
+        )
+      for (let j = 0; j < 4; j++) {
+        g.rod(
+          [s * 0.14, 1.14, -0.04],
+          [s * (0.24 + j * 0.07), 1.69 - j * 0.107, -0.14],
+          0.081,
+          j % 2 ? snow : gold,
+          0.009,
+        )
+        g.rock([s * (0.23 + j * 0.05), 0.86 - j * 0.054, 0.01], [0.14, 0.083, 0.234], j % 2 ? ice : gold)
+      }
+    }
+    g.rod([0, 1.1, 0], [0, 1.32, 0], 0.25, gold, 0.19, 12)
+    g.rock([0, 1.28, 0.21], [0.086, 0.16, 0.069], ice)
+  } else if (role === 1) {
+    g.rod([0, 0.27, 0], [0, 0.86, 0], 0.314, snow, 0.214, 10)
+    g.ball([0, 1.15, 0], [0.26, 0.19, 0.256], snow)
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5
+      g.rock([0.25 * sin(a), 1.17, 0.25 * cos(a)], [0.083, 0.076, 0.085], i % 2 ? 0xa9d559 : 0xe78ba8)
+    }
+    g.box([-0.32, 0.57, 0], [0.24, 0.33, 0.41], 0x965127)
+    for (let i = 0; i < 5; i++)
+      g.rock([-0.32, 0.8, 0.084 * i - 0.19], [0.078, 0.17, 0.061], i % 2 ? 0x388452 : 0x9eca50, [
+        i * 0.28,
+        0,
+        0.22,
+      ])
+    g.rod([-0.16, 0.86, 0.16], [0.27, 0.39, 0.27], 0.034, 0x85482a)
+  } else if (role === 2) {
+    g.ball([0, 1.16, 0], [0.243, 0.2, 0.26], steel)
+    g.rod([0, 1.12, 0], [0, 1.19, 0], 0.252, gold)
+    g.rope(
+      [
+        [0, 1.29, 0],
+        [0, 1.57, -0.16],
+        [0, 1.39, -0.52],
+      ],
+      0.105,
+      cloth,
+    )
+    for (const s of [-1, 1]) {
+      g.rock([s * 0.28, 0.83, 0], [0.19, 0.12, 0.19], steel)
+      g.box([s * 0.28, 0.53, -0.42], [0.22, 0.71, 0.12], cloth, [0.68, 0, 0])
+    }
+    roundel(g, 0.24, 0.63, 0.3, 0.22, gold)
+  } else if (kind === 'warden') {
+    g.rod([0, 1.09, 0], [0, 1.42, 0], 0.25, steel, 0.196, 8)
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 3; i++)
+        g.box([s * (0.24 + i * 0.04), 0.86 - i * 0.075, 0], [0.24, 0.104, 0.48], i === 1 ? gold : steel)
+      g.rod([s * 0.172, 1.27, 0], [s * 0.38, 1.58, -0.12], 0.086, snow, 0.016)
+    }
+    g.box([0.17, 0.58, 0.31], [0.59, 0.84, 0.16], steel)
+    for (const s of [-1, 1]) g.box([0.17 + 0.24 * s, 0.58, 0.401], [0.056, 0.82, 0.055], gold)
+    g.box([0.17, 0.58, 0.41], [0.26, 0.26, 0.055], trim, [0, 0, 0.785])
+  } else if (kind === 'scout') {
+    g.box([0, 0.69, -0.32], [0.56, 0.45, 0.28], 0x85442d)
+    g.rod([-0.32, 0.94, -0.31], [0.32, 0.94, -0.31], 0.097, snow)
     // A light rider: felt cap, long pennant and a horn for signalling.
     g.ball([0, 1.13, -0.03], [0.23, 0.15, 0.25], 0x8a5a2b)
     g.rod([0, 1.2, -0.03], [0.05, 1.42, -0.18], 0.06, 0x8a5a2b, 0.01)
@@ -52,6 +149,11 @@ function uniform(kind: Unit, rival: boolean) {
     g.box([0.3, 1.78, -0.12], [0.02, 0.18, 0.3], trim)
     g.rod([-0.24, 0.84, 0.1], [-0.32, 0.98, 0.26], 0.05, 0xe8d6a8, 0.02)
   } else if (kind === 'archer' || kind === 'chariot') {
+    if (role === 3) {
+      g.rod([-0.28, 0.26, -0.32], [-0.28, 1.84, -0.32], 0.023, 0x6a371c)
+      g.box([-0.28, 1.63, -0.61], [0.06, 0.39, 0.61], 0xc55029)
+      for (const s of [-1, 1]) g.ball([s * 0.28, 0.819, 0], [0.16, 0.14, 0.218], snow)
+    }
     g.ball([0, 1.121, -0.061], [0.25, 0.236, 0.26], cloth)
     g.rod([0, 1.12, -0.09], [0, 1.24, -0.51], 0.213, cloth, 0.035)
     g.rope(
@@ -89,8 +191,14 @@ function uniform(kind: Unit, rival: boolean) {
         0.069,
         0xffdfae,
       )
+    for (const s of [-1, 1]) {
+      g.ball([s * 0.166, 1.34, -0.03], [0.105, 0.12, 0.096], 0x693822)
+      g.ball([s * 0.081, 1.22, 0.219], [0.025, 0.027, 0.02], 0x231821)
+    }
+    g.ball([0, 1.16, 0.21], [0.103, 0.065, 0.083], 0xb37449)
+    g.ball([0, 1.18, 0.283], [0.049, 0.037, 0.041], 0x281a16)
     roundel(g, 0.24, 0.63, 0.3, 0.28, cloth)
-  } else if (kind === 'guard' || kind === 'warden' || kind === 'colossus') {
+  } else if (kind === 'guard' || kind === 'colossus') {
     g.ball([0, 1.109, -0.022], [0.224, 0.17, 0.248], 0x526378)
     g.rod([0, 1.074, -0.021], [0, 1.124, -0.021], 0.237, gold, 0.235, 16)
     for (let i = 0; i < 8; i++) {
@@ -101,6 +209,13 @@ function uniform(kind: Unit, rival: boolean) {
         0,
       ])
     }
+    for (const s of [-1, 1])
+      for (let i = 0; i < 6; i++)
+        g.ball(
+          [s * (0.19 + 0.023 * sin(i * 2)), 1.02 - i * 0.069, 0.17],
+          [0.053, 0.066, 0.059],
+          i === 4 ? gold : 0xab4a24,
+        )
     roundel(g, 0.223, 0.638, 0.295, 0.324, cloth)
   } else {
     g.ball([0, 1.118, -0.048], [0.231, 0.205, 0.251], cloth)
@@ -204,6 +319,15 @@ export function mount(animal = 'horse') {
           coat.ball([s * 0.31, 0.88 + 0.09 * (i % 2), -0.38 + 0.095 * i], [0.046, 0.043, 0.043], 0xffe6c6)
         coat.ball([s * 0.111, 0.81, -0.63], [0.14, 0.18, 0.12], 0xfde5c5)
       }
+    if (pony) {
+      coat.ball([0, 0.73, 0], [0.436, 0.425, 0.65], hide)
+      for (const s of [-1, 1]) {
+        coat.box([s * 0.424, 0.821, -0.14], [0.052, 0.38, 0.55], 0x197777)
+        coat.box([s * 0.455, 0.736, -0.14], [0.045, 0.055, 0.55], tack)
+        coat.box([s * 0.455, 0.856, -0.14], [0.037, 0.123, 0.123], 0xffdea6, [0.785, 0, 0])
+        coat.ball([s * 0.155, 1.575, 0.76], [0.074, 0.159, 0.059], hide)
+      }
+    }
     if (pony)
       for (let i = 0; i < 7; i++) {
         coat.ball([0, 1.03 + i * 0.076, 0.29 + i * 0.043], [0.15, 0.22, 0.11], i % 2 ? 0x413039 : 0xf7deab)
@@ -238,6 +362,7 @@ export function mount(animal = 'horse') {
       leg.rod([0, 0, 0], [0, -0.55, 0], 0.088, hide, 0.054)
       leg.box([0, -0.606, 0.014], [0.14, 0.11, 0.17], mane)
       const m = leg.mesh()
+      if (pony) m.scale.set(1.38, 0.96, 1.38)
       if (hippo) m.scale.set(2, 1, 1.84)
       m.position.set(d * (hippo ? 0.32 : 0.19), 0.68, f * 0.47)
       horse.add(m)
@@ -247,7 +372,12 @@ export function mount(animal = 'horse') {
   return { horse, legs }
 }
 export function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art'], role = 0) {
-  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed, false, art.villagers)
+  const rig = makeVillager(
+    kind === 'guard' || (role === 4 && art.units === 'cavalry') ? 'weaver' : 'porter',
+    seed,
+    false,
+    art.villagers === 'wool' ? 'uniform' : art.villagers,
+  )
   const egypt = art.units === 'chariot'
   const gear = egypt
     ? deltaGear(kind, rival, role)
@@ -257,7 +387,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
         ? runecart(art.units === 'samurai')
         : caster(kind)
           ? vestments(kind, rival, art.units === 'samurai')
-          : uniform(kind, rival)
+          : uniform(kind, rival, role)
   if (egypt && (kind === 'colossus' || kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
@@ -320,6 +450,15 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
           )
         }
       }
+    if (art.units === 'cavalry') {
+      frame.ball([0, 0.72, 1.64], [0.36, 0.34, 0.28], 0x754534)
+      frame.ball([0, 0.65, 1.88], [0.24, 0.15, 0.11], 0xc28661)
+      for (const s of [-1, 1]) {
+        frame.ball([s * 0.151, 0.849, 1.88], [0.041, 0.042, 0.03], gold)
+        frame.ball([s * 0.097, 0.646, 1.981], [0.036, 0.051, 0.02], 0x432121)
+        frame.rod([s * 0.22, 0.52, 1.74], [s * 0.39, 0.84, 1.95], 0.069, 0xffe6ce, 0.011)
+      }
+    }
     rig.root.add(frame.mesh())
   }
   if (!egypt && kind === 'chariot') {
@@ -488,6 +627,7 @@ function soldier(
               : 'idle',
       seed,
     )
+    if (role === 4 && art.units === 'cavalry') gear.scale.x = 1 + 0.088 * sin(t * 4.9)
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
     if (!cast && (s.tick - u.attack <= cfg.tick * b.arcTime || s.tick - u.struck <= cfg.tick * b.hitFlash))
       cast = strike(root, rival, kind, art.effects === 'petals' && kind === 'seer')

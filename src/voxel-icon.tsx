@@ -1,5 +1,5 @@
 import { commandArt } from './i18n/skirmish'
-import { portraits, deltaPortraits } from './data/portraits'
+import { portraits, deltaPortraits, fjordPortraits } from './data/portraits'
 import { sequences, frames, type Sequence } from './data/voxels'
 
 function sprite(file: string, row: number, rows: number) {
@@ -17,6 +17,11 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
+  if (commandArt.architecture === 'timber') {
+    const key = kind === 'scout' ? 'fjord' : kind
+    const index = fjordPortraits.indexOf(key)
+    return index < 0 ? null : sprite('fjord-atlas.png', index, fjordPortraits.length)
+  }
   if (commandArt.architecture === 'courtyard') {
     const key = kind === 'scout' ? 'hippo' : kind === 'mounted' ? 'chariot' : kind
     const index = deltaPortraits.indexOf(key)

@@ -176,7 +176,7 @@ test('build Barracks, train troops, inspect Hilda and send the army into battle'
   page.on('pageerror', (e) => errors.push(e.message))
   const stats = () => page.evaluate(() => window.__game.stats())
   const click = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
-  await page.goto('./?seed=0')
+  await page.goto('./?seed=0&faction=vikings&rival=vikings')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   await page.keyboard.press('b')
   await click(ui.barracks)

@@ -122,7 +122,7 @@ export function Table({ d }: { d: Desk }) {
     <div>
       {options.map((n, i) => (
         <button aria-pressed={i === active} onClick={() => issue(action, i)}>
-          {action==='train'&&courtFor(s.realm.setup.faction).id==='horizon'&&portrait(['herbalist','chariot','patrol'][i]!)}{n}
+          {action==='train'&&portrait(['herbalist','mounted','patrol'][i]!)}{n}
         </button>
       ))}
     </div>
@@ -314,7 +314,7 @@ export function Table({ d }: { d: Desk }) {
                 {t.summon}
               </small>
               <button disabled={!canSummon(s)} onClick={() => issue('summon')}>
-                {portrait('colossus')}{t.valk}{' '}
+                {portrait(courtFor(s.realm.setup.faction).id==='fjord'?'valkyrie':'colossus')}{t.valk}{' '}
                 {r.recruits
                   .filter((q) => q.unit.myth)
                   .map((q) => Math.ceil(Math.max(0, q.left) / settings.tick) + 's')

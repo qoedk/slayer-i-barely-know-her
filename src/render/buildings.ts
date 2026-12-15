@@ -283,6 +283,15 @@ function cottage(g: Joinery, boat: boolean, seed: number) {
     const s = seed % 2 ? 1 : -1
     casement(g, s * 0.901, 0.989, half + 0.071, 0.366, 0.505)
     lantern(g, -s * 0.797, 1.061, half + 0.287)
+    if(seed%3===2){
+      // A covered porch opens onto the harbour.
+      for(const sign of sides)g.box(sign*.66,.74,half+.54,.11,1.48,.11,timber)
+      roof(g,.79,half+.32,.37,1.39,.51,0x557044)
+    }else if(seed%3===0){
+      for(const sign of sides)g.box(sign*.71,.71,half+.31,.07,1.42,.07,honey)
+      g.box(0,1.41,half+.31,1.58,.075,.069,dark)
+      for(let j=-2;j<=2;j++)g.box(j*.29,1.21,half+.31,.245,.35,.04,j%2?pine:0xffe6bc)
+    }
     chimney(g, -s * 0.738, -0.778, 3.004)
   }
 }

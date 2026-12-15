@@ -16,7 +16,7 @@ export function coronet(age: Era) {
     g.line([at(a - 0.11, 1.35), at(a, 2.52), at(a + 0.11, 1.35)], 0.2, glint, 5, 4)
     g.ball(at(a, 1.68), [0.39, 0.51, 0.4], 0xe88014, 7)
   }
-  if (age === 2)
+  if (age >= 2)
     for (let j = 0; j < 12; j++) {
       const a = (j * tau) / 12,
         h = 12 + Math.cos(a * 2) * 2.2 + (j % 2 ? -1.7 : 0)
@@ -180,64 +180,142 @@ export function fur(g: Sculpt, age: Era) {
   }
 }
 
-export function sails() {
-  const g = new Sculpt()
-  for (const s of [-1, 1])
-    for (let i = 0; i < 3; i++) {
-      const at = (u: number, v: number): P => {
-        const a = i * 0.68 - 1.58 + u * 0.72 + 0.16 * Math.sin(v * Math.PI) * (1 - i * 0.95)
-        const r =
-          18 +
-          (39 + Math.cos(u * Math.PI * 2 + 0.57 * i) * 4.1 + s * 2.6 - i * 1.1) * v +
-          Math.sin(v * Math.PI) * 8
-        return [
-          s * (r * Math.cos(a)),
-          60 - r * Math.sin(a) - 3 * Math.sin(u * tau) * v,
-          -10 -
-            12 * v +
-            i * 3 -
-            16 * Math.sin(u * Math.PI) -
-            6 * Math.sin(v * Math.PI) +
-            0.3 * Math.cos(v * tau * 7),
-        ]
-      }
-      const root: P = [s * 7, 67, -8]
-      g.line([root, at(0, 0), at(0, 0.5), at(0, 1)], [1.08, 0.86, 0.62, 0.54], bronze, 8, 9)
-      if (i === 2) g.line([root, at(1, 0), at(1, 0.5), at(1, 1)], [0.97, 0.78, 0.57, 0.45], gold, 8, 9)
-      const ink = shade(i % 2 ? 0x638284 : cream)
-      g.surface(
-        18,
-        30,
-        at,
-        (u, v) => ink((1 - 0.32 * Math.sin(Math.PI * u)) * (0.91 + 0.09 * Math.sin(v * tau * 7))),
-        false,
-        s < 0,
+// A tiny fleet rigged to the train. Each yard tilts independently as it catches the wind.
+export function fleet(upper: import('three').Group) {
+  const hull = new Sculpt(),
+    blue = 0x143745,
+    foam = 0xa9fff2
+  for (const s of [-1, 1]) {
+    const at = (u: number, v: number): P => [
+      s * (10 + 53 * u),
+      32 + 20 * v + 23 * u ** 3,
+      -27 + 15 * u + 6 * Math.sin(v * Math.PI),
+    ]
+    hull.surface(32, 16, at, (_, v) => (v < 0.09 || v > 0.9 ? gold : (v * 6) % 1 < 0.15 ? bronze : blue))
+    for (let j = 0; j < 5; j++) {
+      const [x, y, z] = at(0.16 + j * 0.166, 0.6)
+      hull.ball([x, y, z + 1], [5, 5, 1.3], gold)
+      hull.ball([x, y, z + 2], [4.4, 4.4, 1.2], j % 2 ? 0xa73126 : 0x146d76)
+      hull.ball([x, y, z + 3], [1.55, 1.55, 1], glint)
+    }
+    // Carved dragon neck, snout and swept horns.
+    hull.line(
+      [
+        [s * 48, 48, -18],
+        [s * 61, 62, -13],
+        [s * 62, 78, -12],
+        [s * 71, 81, -10],
+      ],
+      [8, 6, 5, 3],
+      gold,
+    )
+    hull.line(
+      [
+        [s * 49, 46, -11],
+        [s * 60, 61, -7],
+        [s * 62, 78, -6],
+      ],
+      1.3,
+      bronze,
+    )
+    hull.ball([s * 65, 79, -10], [7, 5, 5], gold)
+    hull.ball([s * 72, 77, -10], [5, 2.1, 3], glint)
+    for (let j = 0; j < 4; j++)
+      hull.line(
+        [
+          [s * (57 + j), 69 + j * 3, -11],
+          [s * (50 + j), 73 + j * 3, -10],
+        ],
+        [2.65, 0.1],
+        j % 2 ? blue : gold,
       )
-      for (const edge of [0, 1]) {
+    hull.ball([s * 66, 80, -5], [1.45, 1.6, 1], blue)
+    hull.line(
+      [
+        [s * 61, 80, -10],
+        [s * 56, 84, -10],
+        [s * 55, 89, -10],
+      ],
+      [3, 1.9, 0.12],
+      glint,
+    )
+    for (let i = 0; i < 3; i++) {
+      const path = (u: number, v: number): P => [
+        s * (19 + 47 * u + 5 * Math.sin(3.9 * u) * u),
+        20 + i * 5 + 17 * u + 5 * Math.sin(u * 7 + i) + 4 * v * (1 - u ** 6),
+        -12 - 16 * u,
+      ]
+      hull.surface(28, 3, path, i === 2 ? foam : i ? 0x379fbb : blue)
+      hull.line(
+        Array.from({ length: 18 }, (_, j) => path(j / 17, 1)),
+        0.41,
+        glint,
+      )
+      for (let j = 0; j < 4; j++)
+        hull.ball([s * (60 + j * 2), 38 + i * 5 + Math.sin(j) * 4, -27], [0.71, 0.89, 0.71], glint)
+    }
+  }
+  const keel = hull.addTo(upper, [0, 45, -22], 0.31)
+  const yards = [-1, 0, 1].map((s) => {
+    const g = new Sculpt(),
+      x = s * 44,
+      h = s ? 109 : 136,
+      w = s ? 24 : 29,
+      z = s ? -32 : -49
+    const cloth = (u: number, v: number): P => [
+      x + (u - 0.5) * 2 * w * (1 + 0.11 * Math.sin(v * Math.PI)),
+      h - v * (s ? 50 : 49) + 5 * v * Math.sin(Math.PI * u) + s * 6 * (u - 0.5),
+      z + 12 * Math.sin(v * Math.PI) + 1.5 * Math.sin(6 * Math.PI * u) * v,
+    ]
+    g.surface(48, 22, cloth, (u, v) =>
+      u < 0.03 || u > 0.97 || v > 0.95 ? gold : Math.floor(u * 8) % 2 ? cream : s ? 0x16616c : 0x952f32,
+    )
+    g.line(
+      [
+        [x, 43, z - 1],
+        [x, h, z - 1],
+        [x, h + 7, z - 1],
+      ],
+      1.47,
+      bronze,
+    )
+    g.line([cloth(-0.1, 0), cloth(0.5, 0), cloth(1.1, 0)], 1.35, gold)
+    g.ball([x, h + 7, z - 1], [2, 3.8, 2], glint)
+    g.line([cloth(0, 0), [x, h + 6, z - 1], cloth(1, 0)], 0.43, gold)
+    for (const edge of [0, 1]) {
+      g.line(
+        Array.from({ length: 11 }, (_, j) => cloth(edge, j / 10)),
+        0.79,
+        glint,
+      )
+    }
+    if (s) {
+      // A stitched knot on each sail.
+      for (const d of [-1, 1])
         g.line(
-          Array.from({ length: 10 }, (_, k) => at(k / 9, edge)),
-          0.59,
+          Array.from({ length: 33 }, (_, j): P => {
+            const a = (j * tau) / 32,
+              [aX, aY, aZ] = cloth(0.5 + 0.21 * Math.sin(a + d * 0.58), 0.48 + 0.235 * Math.sin(a * 2))
+            return [aX, aY, aZ + 1]
+          }),
+          0.85,
           gold,
-          7,
-          15,
-        )
-        g.line(
-          Array.from({ length: 10 }, (_, k) => at(edge, k / 9)),
-          0.46,
-          glint,
-          6,
-          12,
-        )
-      }
-      for (let k = 0; k < 8; k++) g.ball(at(k / 7, 1), [0.48, 0.53, 0.49], glint, 6)
-      for (let k = 1; k < 7; k++)
-        g.line(
-          Array.from({ length: 9 }, (_, j) => at(j / 8, k / 7)),
-          0.16,
-          cream,
-          4,
-          10,
         )
     }
-  return g
+    const yard = g.addTo(upper, [x, 55, z], 0.7, true)
+    yard.name = 'royal-sail'
+    return { yard, s, x }
+  })
+  return (time: number, walk: number, flourish: number, reveal: number) => {
+    const a = Math.min(1, reveal * 1.6),
+      open = a * a * (3 - 2 * a)
+    const spread = (0.25 + 0.75 * open) * (1 - 0.18 * walk + 0.035 * flourish)
+    keel.scale.x = spread
+    for (const { yard, s, x } of yards) {
+      yard.position.x = x * spread
+      yard.scale.set(spread, 0.13 + 0.87 * open, 1)
+      yard.rotation.z = s * 0.135 + 0.04 * Math.sin(time * 1.65 + s)
+      yard.rotation.y = -s * (0.19 + walk * 0.38) + 0.08 * Math.sin(time * 1.9 + s)
+    }
+  }
 }

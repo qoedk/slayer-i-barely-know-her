@@ -10,7 +10,7 @@ import type { Gesture as VillagerAction } from '../data/life'
 const { sin, cos, max } = Math
 
 function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric: string) {
-  const { skin, cloth, sash } = wardrobe(role,fabric)
+  const { skin, cloth, sash } = wardrobe(role, fabric)
   const sleeve = new Sculpt(),
     arm = new Sculpt(),
     leg = new Sculpt()
@@ -135,14 +135,14 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
   root.add(figure)
   figure.add(body)
   figure.scale.setScalar(clothes[role].size * 0.01)
-  outfit(role,fabric).addTo(body, [0, 0, 0], 0.82, true)
-  const face = head(role, seed,fabric).addTo(body)
+  outfit(role, fabric).addTo(body, [0, 0, 0], 0.82, true)
+  const face = head(role, seed, fabric).addTo(body)
   const child = role === 'child'
   face.position.set(0, child ? 99 : 102, 0)
   if (child) face.scale.setScalar(1.13)
   const cargo = cargoFor(role).addTo(body)
-  const right = limbs(role, -1, body, figure,fabric),
-    left = limbs(role, 1, body, figure,fabric)
+  const right = limbs(role, -1, body, figure, fabric),
+    left = limbs(role, 1, body, figure, fabric)
   const joints = [right, left]
   const loads = worker
     ? {
@@ -160,6 +160,27 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
     hammer.add(b.mesh())
     left.hand.add(hammer)
   }
+  const workwear = new Map<Resource, Group>()
+  if (worker && fabric === 'wool')
+    for (const kind of ['grain', 'timber', 'ore'] as const) {
+      const kit = new Group(),
+        g = new Batch()
+      if (kind === 'grain') {
+        g.rod([0, 118, 0], [0, 122, 0], 34, 0xd39844, 32, 12)
+        g.rod([0, 121, 0], [0, 137, 0], 23, 0xeabb68, 8, 12)
+      } else if (kind === 'ore') {
+        g.ball([0, 116, 0], [24, 18, 24], 0x404b5f)
+        g.rod([0, 118, 21], [0, 118, 26], 7, 0xffbf47)
+        g.box([0, 119, 27], [7, 7, 2], 0xffefa8)
+      } else {
+        for (let j = 0; j < 10; j++)
+          g.rock([23 * sin(0.628 * j), 83, 19 * cos(0.628 * j)], [9, 9, 10], j % 2 ? 0x845431 : 0xb28957)
+      }
+      kit.add(g.mesh())
+      kit.visible = false
+      body.add(kit)
+      workwear.set(kind, kit)
+    }
   const implementsByJob = new Map<Resource, Group>()
   if (worker)
     for (const kind of ['timber', 'ore', 'grain'] as const) {
@@ -193,8 +214,9 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
     load?: Resource,
     tool = role === 'carpenter',
     movingLoad = true,
-    task?:Resource,
+    task?: Resource,
   ) {
+    for (const [kind, kit] of workwear) kit.visible = (task??load) === kind
     const carry = action === 'carry',
       moving = action === 'walk' || (carry && movingLoad)
     const working = action === 'work',

@@ -86,6 +86,22 @@ export function skirmishText(setup: Setup) {
 
 function applyCourt(c: Civilisation) {
   const q = c.queen
+  if(c.id==='fjord'){
+    Object.assign(ui.benefit,{
+      library:'Manage building upgrades in the tiered archive.',
+      store:'Deliver grain, timber or ore under the turf roof.',
+      range:'Train Archers at the three straw targets.',
+      forge:'Research army armour at the stone furnace.',
+      barracks:'Train troops behind the row of shields.',
+      harbour:'Launch fishing boats, ferries and longships from the timber crane.',
+    })
+    Object.assign(warText.troopTip,{
+      warden:'Tower shield · Resists magic and curses',
+      guard:'Round shield · High health on the front line',
+      berserker:'Bear hood · Fast, hardy front line',
+      scout:'Fjord pony · Fast, lightly armoured and long-sighted. One at a time.',
+    })
+  }
   if (c.id === 'horizon') {
     Object.assign(ui.benefit, {
       hall: 'Train villagers and a Hippo scout. Receive supplies and defend the court.',

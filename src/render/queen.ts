@@ -4,7 +4,7 @@ import { crown, bobCut, coronation, deltaSilk } from './queen/horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
-import { coronet, fur, sails } from './queen/regalia'
+import { coronet, fur, fleet } from './queen/regalia'
 import { Sculpt, cream, glint, gold, jewel, teal, type Era, type P } from './queen/sculpt'
 
 function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number) {
@@ -141,6 +141,21 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   } else if(regalia==='japan') robe(body,age,complexion)
   else bodice(body, age, complexion)
   if (age && fjord) fur(body, age)
+  if(fjord){
+    for(const s of [-1,1]){
+      if(age===0)jewel(body,[s*10,74,13.3],2.08)
+      if(age===1){
+        jewel(body,[s*14,71,14],3.1)
+        if(s<0)body.surface(20,22,(u,v)=>[-16-14*v+12*Math.cos(u*3.14),71-v*(43+9*u),-10+20*Math.sin(u*3.14)-9*v],(u,v)=>u<.06||v>.91?gold:0x804034)
+      }
+      if(age>=2){
+        for(let i=0;i<4;i++){
+          body.ball([s*(17+i*2.7),74+i*1.8,-1],[5,5.7,8],i%2?gold:glint,10)
+          jewel(body,[s*(17+i*2.7),70+i*1.8,8],1.66)
+        }
+      }
+    }
+  }
   body.addTo(upper)
   const gown = regalia === 'plain' ? new Sculpt() : regalia==='japan' ? silk(age) : horizon&&age?deltaSilk(age):skirt(age, horizon)
   if (regalia === 'plain')
@@ -156,7 +171,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       true,
     )
   const hem = gown.addTo(model, [0, 62, 0], 0.78, true)
-  const train = age === 3 && fjord ? sails().addTo(upper, [0, 60, -27]) : null
+  const train = age === 3 && fjord ? fleet(upper) : null
   const sides = [-1, 1].map((s) => {
     const foot = new Sculpt()
     foot.ball([s * 11, 3, 4], [5, 3.07, 8.35], 0x482519)
@@ -187,14 +202,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)
     hem.rotation.x = (age === 3 ? 0.023 : 0.039) * walk
     hem.position.y = 62 + lift + 0.35 * flourish
-    if (train) {
-      train.rotation.z = 0.048 * Math.sin(time * 1.6)
-      // The pleats open sideways first, then the silk settles with the pose.
-      const fan = Math.min(1, reveal * 1.94)
-      const opening = fan * fan * (3 - 2 * fan)
-      const spread = 0.91 + 0.03 * breath + 0.15 * flourish - 0.17 * walk
-      train.scale.set(spread * (0.18 + 0.82 * opening), spread * (0.62 + 0.38 * opening), spread)
-    }
+    train?.(time,walk,flourish,reveal)
     for (const { s, arm, lock, boot } of sides) {
       const gesturing = age === 2 ? s < 0 : s > 0
       arm.rotation.x = 0.047 * Math.sin(time * 2 + s) + s * step * 0.15 - (gesturing ? 0.32 : 0.11) * flourish

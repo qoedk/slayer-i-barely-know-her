@@ -146,7 +146,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
             w.job.type === 'build' ||
             (w.job.type === 'gather' && w.job.resource !== 'grain')),
         walking,
-        working && w.job.type==='gather' ? w.job.resource : undefined,
+        w.job.type==='gather' ? w.job.resource : undefined,
       )
       if (impact) {
         const job = w.job

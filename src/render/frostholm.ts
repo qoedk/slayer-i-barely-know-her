@@ -49,6 +49,13 @@ function iceQueen(design:QueenDesign) {
     plumes.rod([sin(a) * 0.35, 1.69, -0.21], tip, 0.14, i % 2 ? 0x9cb6cf : 0xe9f9ff, 0.01, 5)
     plumes.rock(tip, [0.044, 0.076, 0.044], gold)
   }
+  for(const s of [-1,1]){
+    for(let j=0;j<6;j++){
+      const x=s*(.38+j*.079)
+      plumes.rock([x,1.71-j*.105,-.18],[.14,.42,.18],j%2?0x799ab9:0xe9f9ff,[0,0,-s*.59])
+      plumes.rod([s*.33,1.25,-.28],[s*(.76+j*.08),.09,-.9+j*.178],.094,j%2?0x496794:0x91bfdc,.17,5)
+    }
+  }
   q.root.add(plumes.mesh())
   return q
 }
