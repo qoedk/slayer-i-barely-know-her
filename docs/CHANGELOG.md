@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · give each magic school its own silhouette and detail the ram
+
+render/regalia.ts and render/war.ts replace the shared pointed hat and staff with five school outfits, layered cloth and coloured casting effects. The ram has individually shaded planks, roof tiles, rims, spokes and ironwork. No save keys changed. Long battle performance unmeasured. Chrome model preview, typecheck, lint, build and 67 tests passed with a 60s local test timeout after two default timeouts.
+
 ## 2026-12-14 · Codex · join zigzag walls and enforce gate locks with stone and arrow upgrades
 
 sim/barriers.ts checks movement against walls and gate access, including existing paths. sim/realm.ts workLine, realm.tsx, game.ts, render/realms.ts, sim/paths.ts, sim/harbour.ts and sim/battle.ts support two-click placement, stone at fort tier two and Legend arrows. data/saga.ts arrowCost and i18n updated. tests/sim.test.ts covers diagonals, detours and all three gate modes. Dense sieges need playtesting. Checked with bun run verify.

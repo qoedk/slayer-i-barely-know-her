@@ -1,3 +1,4 @@
+import { caster, vestments, schools } from './regalia'
 import { runecart } from './industry'
 import * as T from 'three'
 import { battle as b, type Unit } from '../data/battle'
@@ -116,8 +117,8 @@ function uniform(kind: Unit, rival: boolean) {
   }
   return g.mesh()
 }
-function strike(world: T.Group, rival: boolean) {
-  const hue = rival ? 0xff654b : 0x61fffa
+function strike(world: T.Group, rival: boolean, kind?: Unit) {
+  const hue = kind && caster(kind) ? schools[kind][1] : rival ? 0xff654b : 0x61fffa
   const root = new T.Group()
   world.add(root)
   const trail = Array.from({ length: 7 }, (_, i) => {
@@ -195,7 +196,7 @@ function mount(hide = 0x663827) {
 }
 function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed)
-  const gear = kind === 'catapult' ? runecart() : uniform(kind, rival)
+  const gear = kind === 'catapult' ? runecart() : caster(kind) ? vestments(kind, rival) : uniform(kind, rival)
   const shadowPad = shadow(1.42, 1.28, 0.86)
   const root = new T.Group()
   if (kind === 'catapult') {
@@ -214,13 +215,36 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {
-      frame.box([d * 0.49, 0.55, 0], [0.12, 0.8, 1.77], 0x834724)
+      for (let j = 0; j < 4; j++)
+        frame.box([d * 0.49, 0.32 + j * 0.18, 0], [0.12, 0.166, 1.82], j % 2 ? 0x8e4821 : 0x673117)
+      for (const z of [-0.74, 0, 0.74]) {
+        frame.box([d * 0.56, 0.65, z], [0.074, 0.75, 0.115], 0x384553)
+        for (const y of [0.5, 0.91]) frame.box([d * 0.61, y, z], [0.045, 0.055, 0.055], 0xe8a650)
+      }
       for (const z of [-0.61, 0.61])
         frame.rod([d * 0.45, 0.29, z], [d * 0.63, 0.29, z], 0.31, 0x57432f, 0.31, 12)
-      frame.box([d * 0.35, 1.11, 0], [0.94, 0.11, 2.11], 0x913f2b, [0, 0, -d * 0.61])
+      for (const z of [-0.61, 0.61]) {
+        frame.rod([d * 0.63, 0.29, z], [d * 0.67, 0.29, z], 0.26, 0x985230, 0.26, 12)
+        for (let i = 0; i < 4; i++)
+          frame.box([d * 0.68, 0.29, z], [0.05, 0.48, 0.043], 0x482b20, [(i * PI) / 4, 0, 0])
+        frame.rod([d * 0.68, 0.29, z], [d * 0.74, 0.29, z], 0.084, gold)
+      }
+      for (let i = 0; i < 9; i++)
+        frame.box(
+          [d * 0.35, 1.11, (i - 4) * 0.24],
+          [0.94, 0.11, 0.229],
+          [0x9b4332, 0xbc593a, 0x773732][i % 3]!,
+          [0, 0, -d * 0.61],
+        )
+      frame.box([d * 0.73, 0.85, 0], [0.08, 0.14, 2.24], 0xf3b24e)
+      for (const z of [-1, 0, 1])
+        frame.box([d * 0.35, 1.19, z], [0.98, 0.065, 0.09], 0x405169, [0, 0, -d * 0.61])
     }
     frame.rod([0, 0.74, -1], [0, 0.74, 1.5], 0.17, 0xca8b4e)
-    frame.ball([0, 0.74, 1.5], [0.23, 0.22, 0.24], 0x656373)
+    frame.box([0, 1.42, 0], [0.14, 0.14, 2.29], gold)
+    for (const z of [-0.92, 0.98, 1.22, 1.43]) frame.rod([0, 0.74, z], [0, 0.74, z + 0.09], 0.205, 0x374657)
+    frame.rock([0, 0.74, 1.56], [0.28, 0.27, 0.25], 0x8899ac)
+    for (const d of [-1, 1]) frame.box([d * 0.13, 0.82, 1.74], [0.085, 0.06, 0.076], gold)
     rig.root.add(frame.mesh())
   }
   if (kind === 'chariot') {
@@ -234,31 +258,10 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
   }
   if (kind === 'colossus') rig.root.scale.setScalar(2.1)
   if (kind === 'warden') rig.root.add(glow(0, 1.21, 0, 0.85, 0xb7dcff))
-  if (['mage', 'solar', 'witch', 'wizard', 'warlock'].includes(kind)) {
-    const robe = new Batch()
-    robe.rod(
-      [0, 0.09, 0],
-      [0, 0.91, 0],
-      0.39,
-      kind === 'solar'
-        ? 0xffc442
-        : kind === 'witch'
-          ? 0x218761
-          : kind === 'warlock'
-            ? 0x911942
-            : kind === 'wizard'
-              ? 0x3171ab
-              : 0x443175,
-      0.2,
-      12,
-    )
-    robe.rod([0, 1.15, 0], [0, 1.75, -0.14], 0.29, 0x674da0, 0.018, 10)
-    robe.rod([0, 1.13, 0], [0, 1.18, 0], 0.33, 0xecc173, 0.3, 12)
-    rig.root.add(robe.mesh(), glow(0, 1.8, -0.14, 0.6, 0xb7ffff))
-  }
+  if (caster(kind)) rig.root.add(glow(0, 1.52, -0.13, 0.77, schools[kind][1]))
   if (kind === 'seer') rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
   const magic = glow(0, 1, 0, 2.4, rival ? 0xafeaff : 0xffba57)
-  const cast = strike(root, rival)
+  const cast = strike(root, rival, kind)
   // Effects use world coordinates, while the figure travels in its own local frame.
   const body = new T.Group()
   body.add(rig.root, shadowPad, ring, magic)
@@ -285,7 +288,11 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
       for (const [i, m] of fire.children.entries()) m.position.y = 0.35 + ((t * 1.9 + i * 0.22) % 1.1)
     const q: Point | undefined = u.target ?? u.path[0] ?? (u.moving ? u.home : undefined)
     const p = u.position
-    const face = u.sidestep ? Math.atan2(u.sidestep.x,u.sidestep.z) : q ? Math.atan2(q.x - p.x, q.z - p.z) : 0.55 + sin(t * 0.72 + u.id) * 0.21
+    const face = u.sidestep
+      ? Math.atan2(u.sidestep.x, u.sidestep.z)
+      : q
+        ? Math.atan2(q.x - p.x, q.z - p.z)
+        : 0.55 + sin(t * 0.72 + u.id) * 0.21
     const swing = (s.tick - u.attack) / (b.arcTime * cfg.tick)
     const lunge = swing < 1 ? sin(PI * swing) : 0
     body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
@@ -299,7 +306,8 @@ function soldier(world: T.Group, kind: Unit, rival: boolean, seed: number) {
     if (ride) {
       ride.horse.visible = mounted
       ride.horse.rotation.y = face
-      for (const { m, phase } of ride.legs) m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
+      for (const { m, phase } of ride.legs)
+        m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
