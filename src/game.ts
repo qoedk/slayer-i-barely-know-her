@@ -611,7 +611,7 @@ export function play(canvas: HTMLCanvasElement) {
       keys.clear()
       desk.council.value = true
     }
-    if (k === 'f' && state.war.yrsa.hp) {
+    if (k === 'f' && !e.repeat && state.war.yrsa.hp) {
       desk.selectQueen()
       centre()
     }

@@ -2,6 +2,7 @@ import { japanQueen } from '../../data/queen'
 import { economy } from '../../data/settlement'
 import { blankCivilisation, type Civilisation } from '../civilisation'
 
+const clickLines = ['JP-42', 'JP-43', 'JP-44', 'JP-45', 'JP-46', 'JP-47', 'JP-48', 'JP-49', 'JP-50', 'JP-51']
 const queen = 'Yumi First',
   city = 'Petal Bay'
 export default {
@@ -27,9 +28,9 @@ export default {
     return: 'JP-39',
     ice: false,
   },
+  voicePreview: { host: 'JP-01', seer: 'JP-12', warrior: 'JP-23' },
   moves: ['JP-01', 'JP-03', 'JP-15', 'JP-26'],
   debut: ['JP-34', 'JP-35', 'JP-36', 'JP-37'],
-  fullVoicePack: true,
   audio: { recordings: 'yumi', music: 'silent', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#292449',
@@ -60,10 +61,19 @@ export default {
     ],
     outfits: ['The single pin', 'Sleeves of dusk', 'The gilded comb', 'A fan for all seasons'],
     personas: { host: 'The Tea Mistress', seer: 'The Spymistress', warrior: 'The General' },
-    voice: 'en-GB',
     gowns: { fjord: 'Indigo', wine: 'Plum', aurora: 'Wisteria' },
   },
   manuscript: {
+    'JP-42': 'Oh, you picked me. Shall I tell the others it was close?',
+    'JP-43': 'Careful, darling. Two taps on the fan means we’re engaged.',
+    'JP-44': 'Yes? I’ve seen a tea ceremony get to the point quicker.',
+    'JP-45': 'You may kiss the ring. Mind the lacquer. It’s fresher than you.',
+    'JP-46': 'Behind the fan, quickly. Who are we judging?',
+    'JP-47': 'You found me! My decoy’s going to take this terribly.',
+    'JP-48': 'Another audience? At this rate you’ll need your own cushion.',
+    'JP-49': 'Shoes off. Chin down. Now, what was so bloody urgent?',
+    'JP-50': 'You’ve got my ear. The pearl stays on it.',
+    'JP-51': 'Oh, a proposal! How sweet. Fold it into something useful.',
     'JP-01': 'Kneel on the tatami, darling. The silk creases. You’ll recover.',
     'JP-02': 'I said bring a fan. Why is there a queue?',
     'JP-03': 'Slide that screen back. I’m about to make an entrance.',
@@ -108,7 +118,7 @@ export default {
   },
   dialogue: {
     host: {
-      select: ['JP-01', 'JP-02'],
+      select: [...clickLines],
       move: ['JP-03'],
       attack: ['JP-04'],
       raid: ['JP-05'],
@@ -120,7 +130,7 @@ export default {
       ship: ['JP-11'],
     },
     seer: {
-      select: ['JP-12', 'JP-13'],
+      select: [...clickLines],
       move: ['JP-14'],
       attack: ['JP-15'],
       raid: ['JP-16'],
@@ -132,7 +142,7 @@ export default {
       ship: ['JP-22'],
     },
     warrior: {
-      select: ['JP-23', 'JP-24'],
+      select: [...clickLines],
       move: ['JP-25'],
       attack: ['JP-26'],
       raid: ['JP-27'],

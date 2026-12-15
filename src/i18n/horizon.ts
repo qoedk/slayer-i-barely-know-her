@@ -4,6 +4,7 @@ import { economy } from '../data/settlement'
 import { blankCivilisation, type Civilisation } from './civilisation'
 import { manuscript } from './horizon-lines'
 
+const clickLines = ['EG-39', 'EG-40', 'EG-41', 'EG-42', 'EG-43', 'EG-44', 'EG-45', 'EG-46', 'EG-47', 'EG-48']
 const queen = 'NeverTitties',
   city = 'Sun Court'
 export const horizon: Civilisation = {
@@ -26,9 +27,9 @@ export const horizon: Civilisation = {
     return: 'EG-33',
     ice: false,
   },
+  voicePreview: { host: 'EG-05', seer: 'EG-14', warrior: 'EG-23' },
   moves: ['EG-05', 'EG-06', 'EG-16', 'EG-25'],
   debut: ['EG-01', 'EG-02', 'EG-03', 'EG-04'],
-  fullVoicePack: true,
   audio: { recordings: 'egypt', music: 'silent', ambience: 'surf', effects: 'harbour' },
   copy: {
     uiHost: 'The Architect adds ' + economy.extraGrain + ' Grain to nearby harvests.',
@@ -93,14 +94,13 @@ export const horizon: Civilisation = {
     ],
     outfits: ['Pleated linen', 'The lapis collar', 'The gilded sun', 'The Sun Also Slays'],
     personas: { host: 'The Architect', seer: 'The Stargazer', warrior: 'The Living Landmark' },
-    voice: 'en-GB',
     gowns: { fjord: 'Lapis', wine: 'Hibiscus', aurora: 'Amethyst' },
   },
   manuscript,
   victoryAgainst: { japan: ['EG-37'], fjord: ['EG-38'] },
   dialogue: {
     host: {
-      select: ['EG-05', 'EG-34'],
+      select: [...clickLines],
       move: ['EG-06'],
       attack: ['EG-07'],
       raid: ['EG-08'],
@@ -112,7 +112,7 @@ export const horizon: Civilisation = {
       age: ['EG-02', 'EG-03', 'EG-04'],
     },
     seer: {
-      select: ['EG-14', 'EG-35'],
+      select: [...clickLines],
       move: ['EG-15'],
       attack: ['EG-16'],
       raid: ['EG-17'],
@@ -124,7 +124,7 @@ export const horizon: Civilisation = {
       age: ['EG-02', 'EG-03', 'EG-04'],
     },
     warrior: {
-      select: ['EG-23', 'EG-36'],
+      select: [...clickLines],
       move: ['EG-24'],
       attack: ['EG-25'],
       raid: ['EG-26'],

@@ -1,5 +1,15 @@
 // Royal Library manuscript IDs. Keep the text verbatim.
 export const manuscript = {
+  'EG-39': 'You rang? I heard a little ding in my sarcophagus.',
+  'EG-40': 'Darling, I’ve had dynasties shorter than this pause.',
+  'EG-41': 'One finger on the queen and suddenly you’re an archaeologist.',
+  'EG-42': 'Eyes up here. Yes, it’s quite a climb.',
+  'EG-43': 'You picked a national treasure. Do keep the receipt.',
+  'EG-44': 'Closer, darling. I want to see myself in your pupils.',
+  'EG-45': 'Did you have a point, or shall I lend you a pyramid?',
+  'EG-46': 'Is this about the bust? I told him to carve them life-size.',
+  'EG-47': 'Bow a little lower. I can still see the top of your wig.',
+  'EG-48': 'Touch the gold again and I’ll have you weighed on the way out.',
   'EG-01': 'One length of linen. Two hours of pleating. Effortless.',
   'EG-02': 'Lapis at the throat. Now watch her choke.',
   'EG-03': 'Solid gold shoulders. I’m carrying this dynasty.',

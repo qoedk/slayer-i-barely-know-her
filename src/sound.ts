@@ -68,12 +68,10 @@ export async function toggleSound() {
   audible.value = !audible.value
   if (!audible.value) {
     voice?.pause()
-    if (customVoice) window.speechSynthesis?.cancel()
     await audio?.suspend()
   } else {
     await audio?.resume()
     chime(0)
-    if (audible.value) speak('select')
   }
 }
 
@@ -135,16 +133,34 @@ let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()
 let customVoice: ((cue: Cue, variant?: number) => string | undefined) | undefined
-function recording(folder: string, id: string, fallback?: () => void) {
+export const voiceError = signal('')
+function recording(folder: string, id: string, failed?: () => void) {
   if (!audible.value || !voiceVolume.value) return
-  const previous = voice
-  previous?.pause()
-  window.speechSynthesis?.cancel()
-  const clip = new Audio(new URL('./' + folder + '/' + id + '.mp3', document.baseURI).href)
+  voice?.pause()
+  const file = (folder || '?') + '/' + id + '.mp3'
+  if (!folder || !id) {
+    voiceError.value = file
+    return
+  }
+  const clip = new Audio(new URL('./' + file, document.baseURI).href)
   voice = clip
   clip.volume = voiceVolume.value
-  void clip.play().catch(() => {
-    if (voice === clip) fallback?.()
+  let reported = false
+  function report() {
+    if (reported || voice !== clip || !audible.value || !voiceVolume.value) return
+    reported = true
+    voiceError.value = file
+    failed?.()
+  }
+  clip.onerror = report
+  // Replacing a clip or muting mid-load deliberately aborts play().
+  void clip.play().catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === 'NotAllowedError') {
+      // Autoplay policy can block speech before the first interaction.
+      if (voice === clip) failed?.()
+      return
+    }
+    if (!(error instanceof DOMException && error.name === 'AbortError')) report()
   })
   return clip
 }
@@ -178,16 +194,15 @@ export function exchange(lines: Line[]) {
     }
     const clip = recording(line.folder, line.id, finish)
     if (!clip) return finish()
-    clip.onended = clip.onerror = clip.onpause = finish
+    clip.onended = clip.onpause = finish
     timer = setTimeout(finish, banter.timeout)
   }
   play(0)
 }
 
-// Partial packs only cover player cues.
 export function courtAside(court: Civilisation, id: string) {
   clearExchange()
-  if (court.fullVoicePack && court.audio.recordings) recording(court.audio.recordings, id)
+  recording(court.audio.recordings, id)
 }
 
 export function courtVoice(
@@ -196,6 +211,21 @@ export function courtVoice(
   caption: (text: string) => void,
   rival: Civilisation,
 ) {
+  // Keep each personality’s shuffle independent of orders and simulation randomness.
+  const selections = new Map<Look['style'], { remaining: string[]; last?: string }>()
+  function nextSelection(persona: Look['style'], pool: string[]) {
+    const bag = selections.get(persona) ?? { remaining: [] as string[] }
+    if (!bag.remaining.length) {
+      bag.remaining.push(...pool)
+      selections.set(persona, bag)
+    }
+    // A refill must not repeat the previous cycle’s final reply.
+    const options = bag.remaining.filter((id) => id !== bag.last)
+    const id = options[Math.floor(Math.random() * options.length)] ?? bag.remaining[0]!
+    bag.remaining.splice(bag.remaining.indexOf(id), 1)
+    bag.last = id
+    return id
+  }
   clearExchange()
   spoken.clear()
   lastCall = -Infinity
@@ -204,36 +234,21 @@ export function courtVoice(
     const personal = court.dialogue[persona][cue]
     const rivalWins = cue === 'win' && court.victoryAgainst[rival.id]
     // A match normally ends after one win, so cycling from zero would hide the other ending.
-    const mixWins = rivalWins && court.fullVoicePack
-    const pool = rivalWins ? (mixWins ? [...personal, ...rivalWins] : rivalWins) : personal
+    const pool = rivalWins ? [...new Set([...personal, ...rivalWins])] : personal
     const key = persona + cue
-    const index = variant ?? (mixWins ? Math.floor(Math.random() * pool.length) : spoken.get(key) ?? 0)
+    const index = variant ?? (rivalWins ? Math.floor(Math.random() * pool.length) : spoken.get(key) ?? 0)
     spoken.set(key, index + 1)
-    const id = pool[index % pool.length]!
+    const id = cue === 'select' && variant === undefined
+      ? nextSelection(persona, personal)
+      : pool[index % pool.length]!
     const line = court.manuscript[id]!
-    playLine(id, line)
-    if (court.audio.recordings && !court.fullVoicePack) return
-    if (['select', 'move', 'attack', 'ship', 'return'].includes(cue)) caption(line)
-    else return line
-  }
-  function playLine(id: string, line: string) {
-    if (!audible.value || !voiceVolume.value) return
-    if (court.audio.recordings) {
-      recording(court.audio.recordings, id, court.fullVoicePack ? undefined : () => caption(line))
+    recording(court.audio.recordings, id)
+    if (cue === 'select') {
+      caption(line)
       return
     }
-    const speech = window.speechSynthesis
-    if (!speech || !audible.value || !voiceVolume.value) return
-    const voices = speech.getVoices().filter((v) => v.localService && v.lang.startsWith('en'))
-    const local = voices.find((v) => v.lang === court.queen.voice) ?? voices[0]
-    if (!local) return
-    const utterance = new SpeechSynthesisUtterance(line)
-    utterance.voice = local
-    utterance.lang = local.lang
-    utterance.volume = voiceVolume.value
-    voice?.pause()
-    speech.cancel()
-    speech.speak(utterance)
+    if (['move', 'attack', 'ship', 'return'].includes(cue)) caption(line)
+    else return line
   }
 }
 export function speak(key: Cue, variant?: number) {
@@ -243,7 +258,7 @@ export function speak(key: Cue, variant?: number) {
   }
   if (!customVoice && (!audible.value || !voiceVolume.value)) return
   const now = performance.now()
-  if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return
+  if (now - lastCall < 5800 && ['move', 'attack'].includes(key)) return
   lastCall = now
   return customVoice?.(key, variant)
 }

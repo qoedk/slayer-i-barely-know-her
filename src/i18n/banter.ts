@@ -1,3 +1,4 @@
+export const voiceWarning = { message: 'ElevenLabs recording unavailable', dismiss: 'Dismiss' }
 // Royal Library, Battlefield exchanges. Contact and return stay in each court's manuscript.
 export const speakers = { player: 'You', rival: 'Rival' }
 export const exchanges: Record<string, string> = {

@@ -1,7 +1,7 @@
 import {courtFor} from './i18n/registry'
 
 import { rivalry } from './banter'
-import { speak } from './sound'
+import { courtAside, speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
 import { captions as sea } from './i18n/realm'
 import { campaignRules } from './data/saga'
@@ -69,7 +69,10 @@ export function commandDesk(
       chime(state.court.era)
       say(text.effect[d.power])
     }
-    if (d.action === 'look' && d.patch.style) say(text.voice[d.patch.style])
+    if (d.action === 'look' && d.patch.style) {
+      courtAside(home, home.voicePreview[d.patch.style])
+      say(text.voice[d.patch.style])
+    }
   }
   function demolish() {
     orders.push({ type: 'demolish', site: siteId.value })

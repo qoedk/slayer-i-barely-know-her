@@ -9,7 +9,9 @@ impersonation, a string of borrowed catchphrases or a museum of dead memes.
 The game is not for children. Profanity, sexual implication and rude reads are welcome when they serve a voice.
 Identity-based cruelty, uncredited caricature and dialogue that hides urgent gameplay information are not.
 
-### This draft at a glance
+For production, follow the [ElevenLabs recording and playback checks](CIVILISATION_TEMPLATE.md#queen-recordings). Preserve manuscript IDs and exact text. Never substitute device speech for a queen’s performance.
+
+### Original research draft at a glance
 
 - 563 keyed original trigger lines, reads, adult double meanings and ambient lines.
 - 140 pop-culture, reality-television, viral-video and platform reference seeds with transformation notes.
@@ -751,6 +753,16 @@ repetition and sensitivity review before shipping. The tags suggest a speaker, n
 | SEL-22 | VILLAIN | `Your queen is accepting applause and actionable intelligence.` |
 | SEL-23 | VILLAIN | `I have made time between two hostile acquisitions.` |
 | SEL-24 | VILLAIN | `State your case. The sentence is already accessorised.` |
+| SEL-25 | COURT | `A little poke in the fjord? Buy me a mead first.` |
+| SEL-26 | COURT | `You called a council for this? I’ve still got one tit in the bath.` |
+| SEL-27 | COURT | `Hand off the braid, pet. That’s how you start the longship.` |
+| SEL-28 | COURT | `Yes, love? Is it urgent, or did you just miss the view?` |
+| SEL-29 | COURT | `Oh, it’s you! I’ll tell the ravens it was a false alarm.` |
+| SEL-30 | COURT | `Is that a petition in your pocket, or are we raiding?` |
+| SEL-31 | COURT | `Spit it out, love. My herring’s getting warm.` |
+| SEL-32 | COURT | `You chose me! Somewhere, a rival just choked on her own toast.` |
+| SEL-33 | COURT | `That tickled. Try the other side. I’m listing to port.` |
+| SEL-34 | COURT | `Speak up! These earrings are two bloody shields.` |
 
 ### Movement and pathing
 
@@ -1815,6 +1827,16 @@ Everyone wants a place on the right side of it.
 | JP-39 | Court | return | `Check behind the screen, darling. I’m on my second entrance.` |
 | JP-40 | Court | fjord | `Her longship had forty oars. My fan made more waves.` |
 | JP-41 | Court | horizon | `She brought the sun. I brought a fan. Guess who’s still immaculate.` |
+| JP-42 | Court | select | `Oh, you picked me. Shall I tell the others it was close?` |
+| JP-43 | Court | select | `Careful, darling. Two taps on the fan means we’re engaged.` |
+| JP-44 | Court | select | `Yes? I’ve seen a tea ceremony get to the point quicker.` |
+| JP-45 | Court | select | `You may kiss the ring. Mind the lacquer. It’s fresher than you.` |
+| JP-46 | Court | select | `Behind the fan, quickly. Who are we judging?` |
+| JP-47 | Court | select | `You found me! My decoy’s going to take this terribly.` |
+| JP-48 | Court | select | `Another audience? At this rate you’ll need your own cushion.` |
+| JP-49 | Court | select | `Shoes off. Chin down. Now, what was so bloody urgent?` |
+| JP-50 | Court | select | `You’ve got my ear. The pearl stays on it.` |
+| JP-51 | Court | select | `Oh, a proposal! How sweet. Fold it into something useful.` |
 
 ## 18. Egypt · House of the Horizon
 
@@ -1862,6 +1884,16 @@ Landmark believes a procession is a competitive sport.
 | EG-36 | Living Landmark | select | `My measurements? Ask the surveyor. He’s still walking.` |
 | EG-37 | Court | Japan | `She brought a fan to the desert. Bless her little wrists.` |
 | EG-38 | Court | Fjord | `All that fur at high noon. She was always going to wilt.` |
+| EG-39 | Court | select | `You rang? I heard a little ding in my sarcophagus.` |
+| EG-40 | Court | select | `Darling, I’ve had dynasties shorter than this pause.` |
+| EG-41 | Court | select | `One finger on the queen and suddenly you’re an archaeologist.` |
+| EG-42 | Court | select | `Eyes up here. Yes, it’s quite a climb.` |
+| EG-43 | Court | select | `You picked a national treasure. Do keep the receipt.` |
+| EG-44 | Court | select | `Closer, darling. I want to see myself in your pupils.` |
+| EG-45 | Court | select | `Did you have a point, or shall I lend you a pyramid?` |
+| EG-46 | Court | select | `Is this about the bust? I told him to carve them life-size.` |
+| EG-47 | Court | select | `Bow a little lower. I can still see the top of your wig.` |
+| EG-48 | Court | select | `Touch the gold again and I’ll have you weighed on the way out.` |
 
 ### Battlefield exchanges
 

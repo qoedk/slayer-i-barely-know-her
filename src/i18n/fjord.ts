@@ -19,11 +19,6 @@ for (const k of Object.keys(draft.town) as (keyof typeof town)[]) draft.town[k] 
 for (const style of styles) {
   const cues = draft.dialogue[style]
   for (const k of Object.keys(cues) as (keyof typeof cues)[]) cues[k] = [...lines[k]]
-  cues.select = {
-    host: ['SEL-02', 'SEL-04', 'SEL-05'],
-    seer: ['SEL-17', 'SEL-04'],
-    warrior: ['SEL-13', 'SEL-04'],
-  }[style]
   // The Frostholm victory recording applies only against Hilda.
   cues.win = ['WIN-01']
 }
@@ -64,12 +59,12 @@ export const fjord: Civilisation = structuredClone<Civilisation>({
     rolls: text.names,
     outfits: [en.outfits[0]!, en.outfits[1]!, en.outfits[2]!, en.outfits[3]!],
     personas: text.persona,
-    voice: 'en-GB',
     gowns: { fjord: text.fjord, wine: text.wine, aurora: text.aurora },
   },
   audio: { recordings: 'yrsa', music: 'silent', ambience: 'surf', effects: 'harbour' },
   victoryAgainst: { fjord: [...lines.win] },
   manuscript: script,
+  voicePreview: { host: 'SEL-02', seer: 'SEL-17', warrior: 'SEL-13' },
   moves: ['SEL-04', 'MOV-03', 'SEL-13', 'PWR-22'],
   debut: ['AGE-02', 'AGE-08', 'AGE-13', 'AGE-19'],
   villagers: ui.recruits,

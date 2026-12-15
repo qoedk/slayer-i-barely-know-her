@@ -1,34 +1,39 @@
 // Run from the project root with Bun. Drafts are deliberately outside the runtime registry.
-import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, statSync, existsSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { exchanges } from '../src/i18n/banter'
 import { blankHouse, houses, type House } from '../src/data/dynasty'
 import { blankCivilisation, type Civilisation } from '../src/i18n/civilisation'
 import { courts, gaps, validateRegistry } from '../src/i18n/registry'
 
 const library = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8').split('\n')
+function missingClips(folder: string, ids: Iterable<string>) {
+  return Array.from(ids, (id) => join('public', folder, id + '.mp3')).filter((file) => {
+    const stat = statSync(file, { throwIfNoEntry: false })
+    return !stat?.isFile() || !stat.size
+  })
+}
 function assets(c: Civilisation) {
   const missing: string[] = []
   for (const [key, line] of Object.entries(c.manuscript))
     if (!library.some((r) => r.startsWith('| ' + key + ' |') && r.includes('`' + line + '`')))
       missing.push('library.' + key)
-  if (c.audio.recordings) {
-    const cues = [
-      ...(c.fullVoicePack ? Object.keys(c.manuscript) : []),
-      ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
-      ...Object.values(c.victoryAgainst).flat(),
-    ]
-    for (const key of new Set(cues))
-      if (!existsSync(join('public', c.audio.recordings, key + '.mp3'))) missing.push('audio.' + key)
-  }
+  const rival = [c.rival.contact, c.rival.return]
+  const player = new Set([
+    ...Object.keys(c.manuscript).filter((id) => !rival.includes(id)),
+    ...c.moves, ...c.debut, ...Object.values(c.voicePreview),
+    ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
+    ...Object.values(c.victoryAgainst).flat(),
+  ])
+  if (c.audio.recordings.trim()) missing.push(...missingClips(c.audio.recordings, player))
+  missing.push(...missingClips('banter', rival))
   return missing
 }
 const [, , command, id] = process.argv
 if (command === 'check' && !id) {
   validateRegistry()
-  for (const court of courts) {
-    const missing = assets(court)
-    if (missing.length) throw Error(court.id + ' missing ' + missing.join(', '))
-  }
+  const missing = [...courts.flatMap(assets), ...missingClips('banter', Object.keys(exchanges))]
+  if (missing.length) throw Error('Missing ElevenLabs recordings or manuscript entries: ' + missing.join(', '))
   console.log(
     'Registered courts checked',
     houses.map((h) => h.id),

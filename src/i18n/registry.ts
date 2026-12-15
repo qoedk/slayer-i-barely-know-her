@@ -21,7 +21,6 @@ export function gaps(c: Civilisation, rule: House) {
   function check(shape: unknown, value: unknown, path: string) {
     if (
       path === 'queen.profileName' ||
-      path === 'audio.recordings' ||
       (path === 'pathHint' && !rule.monuments)
     )
       return
@@ -38,6 +37,7 @@ export function gaps(c: Civilisation, rule: House) {
   check(blankCivilisation(), c, '')
   for (const id of [
     ...Object.values(c.victoryAgainst).flat(),
+    ...Object.values(c.voicePreview),
     ...c.moves,
     ...c.debut,
     c.rival.contact,

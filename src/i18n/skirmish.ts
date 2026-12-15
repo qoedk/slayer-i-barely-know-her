@@ -150,7 +150,7 @@ function applyCourt(c: Civilisation) {
   })
   Object.assign(coast, { local: c.city, solo: q.name, home: 'Return to ' + c.city })
   for (const style of ['host', 'seer', 'warrior'] as const)
-    text.voice[style] = c.manuscript[c.dialogue[style].select[0]!]!
+    text.voice[style] = c.manuscript[c.voicePreview[style]]!
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'

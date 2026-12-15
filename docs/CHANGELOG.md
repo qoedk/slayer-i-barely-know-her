@@ -4,6 +4,22 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Recorded queen voices only
+
+Removed device speech, queen.voice and fullVoicePack from src/sound.ts and the
+i18n court packs. Added public/yrsa/AGE-02.mp3 from ElevenLabs v3 with Lily.
+Wardrobe and persona previews use recordings in sound.ts and strategy.ts.
+main.tsx, i18n/banter.ts and style.css show a dismissible playback warning.
+i18n/registry.ts, tools/civilisation.ts and package.json require a recording folder
+and check player and banter files on build. Updated
+README.md and CIVILISATION_TEMPLATE.md. No save keys changed.
+
+Decoded 192 MP3s, listened to AGE-02 and confirmed two missing-file fixtures
+fail validation. Typecheck, lint, build and 27 civilisation tests passed.
+A Viking exchange timed out in development. All five tests/banter.spec.ts cases
+passed in Chrome against the production build, including the 404 warning and
+Hearth playback. The existing bundle size warning remains. Prepared for Pages with the 30 selection clips and independent preview IDs.
+
 ## 2026-12-16 · Codex · Sound on at startup
 
 src/main.tsx starts sound when the game loads. src/sound.ts starts the surf,

@@ -4,8 +4,8 @@ import {courtFor} from './i18n/registry'
 import { targets } from './sim/rival'
 import { Menu } from './menu'
 import { Table } from './realm'
-import { speakers } from './i18n/banter'
-import { subtitle } from './sound'
+import { speakers, voiceWarning } from './i18n/banter'
+import { subtitle, voiceError } from './sound'
 import { aftermath, paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
@@ -285,6 +285,12 @@ function Hud() {
   const hover = tooltip.value
   return (
     <div id="hud" class={studio ? 'studio' : ''}>
+      {voiceError.value && (
+        <div class="voice-error" role="alert">
+          {voiceWarning.message} · {voiceError.value}
+          <button onClick={() => (voiceError.value = '')}>{voiceWarning.dismiss}</button>
+        </div>
+      )}
       {!hidden.value && (
         <>
           {!studio && (

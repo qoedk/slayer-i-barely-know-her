@@ -1,3 +1,4 @@
+import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
 import * as craft from '../src/render/craft'
 import { Sprite, PlaneGeometry, MeshBasicMaterial } from 'three'
@@ -44,9 +45,8 @@ test('the plain fitting model and the Egyptian rig share animation without inher
   }
 })
 test('every Egyptian cue points to the exact Royal Library text', () => {
-  expect(horizon.fullVoicePack).toBe(true)
   expect(horizon.audio.recordings).toBe('egypt')
-  expect(Object.keys(horizon.manuscript)).toHaveLength(38)
+  expect(Object.keys(horizon.manuscript)).toHaveLength(48)
   const book = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8')
   for (const persona of Object.values(horizon.dialogue)) {
     for (const pool of Object.values(persona)) {
@@ -59,6 +59,33 @@ test('every Egyptian cue points to the exact Royal Library text', () => {
       book.split('\n').some((row) => row.startsWith('| ' + id + ' |') && row.includes('`' + line + '`')),
     ).toBe(true)
 })
+test('rapid queen clicks shuffle every recorded reply before repeating for each personality', () => {
+  for (const faction of factions) {
+    const court = courtFor(faction)
+    for (const style of styles) {
+      const replies: string[] = []
+      courtVoice(court, () => style, (line) => replies.push(line), courtFor(otherFaction(faction)))
+      const pool = court.dialogue[style].select
+      const expected = new Set(pool.map((id) => court.manuscript[id]))
+      expect(expected.size).toBe(10)
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42]][faction]! as [string, number]
+      expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
+      expect(pool).not.toContain(court.voicePreview[style])
+      for (const { select, ...other } of Object.values(court.dialogue)) {
+        expect(select).toEqual(pool)
+        expect(Object.values(other).flat().some((id) => pool.includes(id))).toBe(false)
+      }
+      for (const id of pool)
+        expect(readFileSync('public/' + court.audio.recordings + '/' + id + '.mp3').length).toBeGreaterThan(0)
+      for (let i = 0; i < 2 * pool.length; i++) speak('select')
+      expect(replies).toHaveLength(2 * pool.length)
+      expect(new Set(replies.slice(0, pool.length))).toEqual(expected)
+      expect(new Set(replies.slice(pool.length))).toEqual(expected)
+      expect(replies[pool.length]).not.toBe(replies[pool.length - 1])
+    }
+  }
+})
+
 test('Egypt keeps persona captions and both rival victory recordings', () => {
   const captions: string[] = []
   for (const [opponent, victory] of [[0, 'EG-38'], [2, 'EG-37']] as const) {
@@ -129,15 +156,14 @@ test('all registered scripts use manuscript text and every routed clip exists', 
         rows.some((r) => r.startsWith('| ' + key + ' |') && r.includes('`' + line + '`')),
         key,
       ).toBe(true)
-    if (c.audio.recordings) {
-      const ids = [
-        ...(c.fullVoicePack ? Object.keys(c.manuscript) : []),
-        ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
-        ...Object.values(c.victoryAgainst).flat(),
-      ]
-      for (const key of new Set(ids))
-        expect(existsSync('public/' + c.audio.recordings + '/' + key + '.mp3'), key).toBe(true)
-    }
+    expect(c.audio.recordings.trim()).toBeTruthy()
+    const ids = [
+      ...c.moves, ...c.debut, ...Object.values(c.voicePreview),
+      ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
+      ...Object.values(c.victoryAgainst).flat(),
+    ]
+    for (const key of new Set(ids))
+      expect(existsSync('public/' + c.audio.recordings + '/' + key + '.mp3'), key).toBe(true)
   }
 })
 test('every player and rival pair restores its own town, army, map and save', () => {
@@ -228,9 +254,8 @@ test('Japan opens with both roles and sends a raid on every terrain', () => {
 import { courtVoice, speak } from '../src/sound'
 test('Yumi keeps event captions with the alert and uses the selected persona', () => {
   const home = courtFor(2)
-  expect(home.fullVoicePack).toBe(true)
   expect(home.audio.recordings).toBe('yumi')
-  expect(Object.keys(home.manuscript)).toHaveLength(41)
+  expect(Object.keys(home.manuscript)).toHaveLength(51)
   const lines: string[] = []
   courtVoice(
     home,
@@ -574,7 +599,8 @@ test('battlefield exchanges retain Royal Library IDs and use distinct rival reco
     const court = courtFor(f)
     for (const id of [court.rival.contact, court.rival.return]) {
       const clip = readFileSync('public/banter/' + id + '.mp3')
-      if (court.fullVoicePack) expect(clip.equals(readFileSync('public/' + court.audio.recordings + '/' + id + '.mp3'))).toBe(false)
+      const player = 'public/' + court.audio.recordings + '/' + id + '.mp3'
+      if (existsSync(player)) expect(clip.equals(readFileSync(player))).toBe(false)
     }
   }
 })

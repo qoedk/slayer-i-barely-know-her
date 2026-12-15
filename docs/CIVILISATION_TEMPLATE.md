@@ -36,13 +36,21 @@ For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages
 
 ## Register a finished draft
 
-1. Run `bun tools/civilisation.ts check sample` and resolve each gap. Use manuscript IDs and exact dialogue from `docs/DIALOGUE_BIBLE.md`. A recordings folder means clips live at `public/<folder>/<ID>.mp3`. Leave it blank for local speech synthesis where available. Use `victoryAgainst` for lines that mention a particular opposing court.
+1. Run `bun tools/civilisation.ts check sample` and resolve each gap. Use manuscript IDs and exact dialogue from `docs/DIALOGUE_BIBLE.md`. A recordings folder means clips live at `public/<folder>/<ID>.mp3`. Complete the [queen recording workflow](#queen-recordings) before registration. Use `victoryAgainst` for lines that mention a particular opposing court.
 2. In `src/data/dynasty.ts`, import the rules from `./civilisations/sample` and append them to `houses`. Keep the order permanent. Vikings use save ID 0 and the original wardrobe key. Egypt uses ID 1 and the suffix `.horizon`. Japan uses ID 2, the slug `japan` and the suffix `.japan`. A new ID needs its own URL slug and profile suffix.
 3. In `src/i18n/registry.ts`, import the content from `./civilisations/sample` and add it to `packs` under its ID. The picker, pause shortcuts, URL routes, rival selector, wardrobe, unit availability, AI and captions read these registrations. The URL accepts independent `faction`, `rival` and `terrain` parameters. Omitted sides on old saves keep their original defaults.
 4. Run `bun tools/civilisation.ts check`, `bun run verify` and the browser tests. Play both sides on both terrains. Test profile changes, save/load, age changes, allied and enemy tooltips, recruitment, raids and victory. Check the rival can afford its opening, reach its sites and launch a raid.
 5. Check every faction-specific detail as a player and an opponent. Numeric role and save keys such as `goose`, `fjord` and `frost` stay stable across cultures. The visible names belong to the selected pack.
 
-## Where new work is needed
+## Queen recordings
+
+1. Write each line in the [Royal Library](DIALOGUE_BIBLE.md) first. Match culture, persona and trigger. Keep the exact text and ID through catalogue, caption and MP3. Separate persona previews, selection replies, event cues, exchanges and opponent-specific victories.
+2. Reuse the approved ElevenLabs voice for an existing queen. For a new queen audition contrasting ElevenLabs voices on the same short script across personas. Choose the voice before rendering the full set. Keep auditions, casting metadata and credentials local.
+3. Render the approved performance with ElevenLabs. Set `audio.recordings` to the folder name. Run `bun tools/civilisation.ts check`. The build checks for missing or empty player and banter files, including wardrobe and persona previews. Rival contact and return use `public/banter`. Flag missing recordings to the user with the queen and exact IDs immediately. Supply the approved recordings before release. Playback failures show a dismissible warning naming the file. Captions remain available. No device speech is used.
+4. Give each queen ten original selection replies shared across her styles. Shuffle without replacement and avoid a repeat across the boundary. Keep `voicePreview` separate. Enabling audio and holding the selection key must not spend extra replies.
+5. Verify file coverage, distinct takes, decoding, levels and pronunciation. Listen in the browser with rapid clicks, each persona, rematches, rival cues, victory variants, mute and captions. Check urgent warnings remain readable during banter.
+
+For main-rival banter, check both speakers separately. Current player voices are Lily (Yrsa), E (NeverTitties) and B (Yumi First). Hilda uses Alice. The Egyptian and Japanese rivals each use their own audition A. Check the exchange IDs in `src/i18n/banter.ts` against the Library and `public/banter`. Test same-court pairs as well as mixed courts. A reply should finish before selection chatter resumes.
 
 ## Art and writing acceptance checks for every new court
 

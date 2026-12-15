@@ -26,6 +26,7 @@ export function blankCivilisation() {
     pathHint: '',
     training: ['', ''],
     rival: { name: '', short: '', city: '', keep: '', contact: '', return: '', ice: false },
+    voicePreview: slots(styles, empty),
     moves: ages(),
     debut: ages(),
     copy: {
@@ -58,7 +59,6 @@ export function blankCivilisation() {
       warTextTooltip: '',
       uiGatheringAtTimber: '',
     },
-    fullVoicePack: false,
     audio: { recordings: '', music: '', ambience: '', effects: '' },
 
     name: '',
@@ -73,7 +73,6 @@ export function blankCivilisation() {
       rolls: [] as string[],
       outfits: ages(),
       personas: slots(styles, empty),
-      voice: '',
       gowns: { fjord: '', wine: '', aurora: '' },
     },
     victoryAgainst: {} as Record<string, string[]>,

@@ -38,6 +38,44 @@ for (const [slug, contact, answer] of [
   })
 }
 
+test('missing voice names the clip and preserves the exchange captions', async ({ page }) => {
+  await page.route('**/banter/ATK-09.mp3', route => route.fulfill({ status: 404 }))
+  await page.goto('./?seed=0&faction=vikings&rival=vikings')
+  await page.waitForSelector('body[data-ready]', { state: 'attached' })
+  await page.keyboard.press('Shift')
+  await page.getByTitle(en.mute, { exact: true }).waitFor()
+  await page.evaluate(() => window.__game.desk.state.war.events.push('contact'))
+  const warning = page.getByRole('alert').filter({ hasText: 'banter/ATK-09.mp3' })
+  await expect(warning).toBeVisible()
+  await expect(page.locator('.exchange.rival')).toBeVisible()
+  await warning.getByRole('button').click()
+  await expect(warning).toHaveCount(0)
+  await expect(page.locator('.exchange:not(.rival)')).toBeVisible()
+})
+
+test('Yrsa plays her recorded Hearth debut in the wardrobe', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.endsWith('/yrsa/AGE-02.mp3'))
+        this.addEventListener('ended', () => document.body.dataset.hearth = 'played', { once: true })
+      return play.call(this)
+    }
+  })
+  await page.goto('./?seed=0&faction=vikings&rival=vikings')
+  await page.waitForSelector('body[data-ready]', { state: 'attached' })
+  await page.keyboard.press('Shift')
+  await page.getByTitle(en.mute, { exact: true }).waitFor()
+  const hero = await page.evaluate(() => window.__game.project({ x: 0, z: 2.4 }, 1.26))
+  await page.mouse.dblclick(hero.x, hero.y)
+  const age = (n: number) => page.getByRole('button', { name: en.ages[n]!, exact: true }).first()
+  await age(1).click()
+  await expect.poll(() => page.evaluate(() => window.__game.stats().age)).toBe(1)
+  await age(0).click()
+  await expect(page.locator('body')).toHaveAttribute('data-hearth', 'played')
+  await expect(page.locator('.voice-error')).toHaveCount(0)
+})
+
 test('sound starts enabled, unlocks on input and respects mute', async ({ page }) => {
   await page.addInitScript(() => {
     const Context = window.AudioContext

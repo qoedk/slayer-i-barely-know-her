@@ -1,5 +1,15 @@
 // Viking court selections from The Royal Library, indexed by manuscript ID.
 export const script = {
+  'SEL-25': 'A little poke in the fjord? Buy me a mead first.',
+  'SEL-26': 'You called a council for this? I’ve still got one tit in the bath.',
+  'SEL-27': 'Hand off the braid, pet. That’s how you start the longship.',
+  'SEL-28': 'Yes, love? Is it urgent, or did you just miss the view?',
+  'SEL-29': 'Oh, it’s you! I’ll tell the ravens it was a false alarm.',
+  'SEL-30': 'Is that a petition in your pocket, or are we raiding?',
+  'SEL-31': 'Spit it out, love. My herring’s getting warm.',
+  'SEL-32': 'You chose me! Somewhere, a rival just choked on her own toast.',
+  'SEL-33': 'That tickled. Try the other side. I’m listing to port.',
+  'SEL-34': 'Speak up! These earrings are two bloody shields.',
   'ATK-09': 'A charge. How energetic of the doomed.',
   'BACK-02': 'Recovery complete. Sympathy unnecessary.',
   'AGE-02': 'Simple wool. Complicated woman.',
@@ -32,7 +42,7 @@ export const script = {
   'PWR-22': 'The fleet has a tailwind and an attitude.',
 }
 export const lines = {
-  select: ['SEL-02', 'SEL-04', 'SEL-05', 'SEL-17', 'SEL-13'],
+  select: ['SEL-25', 'SEL-26', 'SEL-27', 'SEL-28', 'SEL-29', 'SEL-30', 'SEL-31', 'SEL-32', 'SEL-33', 'SEL-34'],
   move: ['MOV-02', 'MOV-03', 'MOV-13', 'MOV-18'],
   attack: ['ATK-01', 'ATK-03', 'ATK-32'],
   raid: ['RAID-05', 'RAID-10'],
