@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · performance baselines, renderer reuse and asset preparation
+
+tools/performance.mjs and docs/PERFORMANCE.md cover production profiling, fixed-clock captures and a synthetic 300-guard march. src/style.css uses the lossless src/viking-queen-ages.webp, saving 977,930 bytes. src/game.ts reuses camera vectors. src/render/war.ts, realms.ts and voxels.ts reuse frame data, ship templates and preview meshes, retire sunk ships and restrict effect updates to active quads. craft.ts shares a gradient, effects.ts reuses particle slots in order and prepare.ts, engine.ts and lens.ts prepare the inspection room after the first world draw or synchronously on early entry. No simulation, save keys, audio or graphics presets changed.
+
+package.json includes tests/render.test.ts. tests/harbour.spec.ts targets the current worker spacing and individual training cancellation. Typecheck, lint, build, 86 Vitest tests (60-second local timeout) and 15 Chrome scenarios passed on the combined Sun Court build. The existing Three.js chunk warning remains. Paired frame timings were similar. The 300-unit target and long-session memory profiling remain open.
+
 ## 2026-12-15 · Codex · Sun Court identity and blank civilisation
 
 Added [the authoring checklist](CIVILISATION_TEMPLATE.md), src/i18n/civilisation.ts blankCivilisation() and src/data/queen.ts blankQueen. The Horizon example in i18n/horizon.ts, horizon-lines.ts and skirmish.ts covers theme, queen.design, dialogue, villagers, town, units, buildings, puns, comments, fleet and powers. No new save keys. match.ts uses the court's queen defaults. sound.ts routes Sun Court to local English speech when available. Player and rival labels are separate in strategy.ts and main.tsx.

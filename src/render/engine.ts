@@ -4,6 +4,7 @@ import * as T from 'three'
 import { settings as cfg } from '../data/harbour'
 import { village } from './village'
 import { fjord } from './water'
+import { deferredAsset } from './prepare'
 import { studio } from './studio'
 import { lens } from './lens'
 import { vec } from './craft'
@@ -22,8 +23,12 @@ export function stage(canvas: HTMLCanvasElement, horizon = false) {
   scene.add(camera)
   scene.background = new T.Color(0x9dbfc3)
   scene.fog = new T.Fog(0xb6ccd1, 37.5, 58)
-  const room = studio()
   const composite = lens(renderer, camera)
+  const inspection = deferredAsset(studio, (room) => {
+    if (renderer.getContext().isContextLost()) return
+    if (room.background instanceof T.Texture) renderer.initTexture(room.background)
+    composite.prepare(room)
+  })
   renderer.info.autoReset = false
   const sky = new T.HemisphereLight(0xd3e7ff, 0xd1a6a0, 1.58)
   const sun = new T.DirectionalLight(0xffe0b3, 2.67)
@@ -90,7 +95,7 @@ export function stage(canvas: HTMLCanvasElement, horizon = false) {
   function draw(t: number, portrait: boolean, hero: T.Vector3, state: State, selected: number[]) {
     renderer.info.reset()
     if (portrait) {
-      composite.render(room, cfg.camera.distance, 1)
+      composite.render(inspection.get(), cfg.camera.distance, 1)
       return
     }
     updateWorld(state, t)
@@ -98,6 +103,19 @@ export function stage(canvas: HTMLCanvasElement, horizon = false) {
     water.update(renderer, scene, world, camera, t, dirty)
     dirty = false
     composite.render(scene, cfg.camera.distance, 0, state.chart, state.tick)
+    inspection.prepare()
   }
-  return { renderer, room, scene, world, camera, aim, resize, draw, life }
+  return {
+    renderer,
+    scene,
+    world,
+    camera,
+    aim,
+    resize,
+    draw,
+    life,
+    get room() {
+      return inspection.get()
+    },
+  }
 }

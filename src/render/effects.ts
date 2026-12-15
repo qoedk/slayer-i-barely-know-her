@@ -104,6 +104,8 @@ const style: Record<
   },
 }
 let pool: Particle[] = []
+// Keep the original first-free order for transparent sprites. Slots only expire in update.
+let nextFree = 0
 let root: T.Group | undefined
 let last = 0
 const map = gradient()
@@ -112,16 +114,20 @@ export function effects(world: T.Group) {
   root = new T.Group()
   world.add(root)
   pool = []
+  nextFree = last = 0
   return update
 }
 function spare() {
-  const free = pool.find((p) => p.age >= p.life)
-  if (free) return free
+  while (nextFree < pool.length) {
+    const p = pool[nextFree++]!
+    if (p.age >= p.life) return p
+  }
   if (!root || pool.length >= 900) return
   const sprite = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false }))
   root.add(sprite)
   const p: Particle = { sprite, vx: 0, vy: 0, vz: 0, life: 0, age: 0, size: 0, grow: 0, gravity: 0, fade: 1 }
   pool.push(p)
+  nextFree = pool.length
   return p
 }
 /** Emit n particles of a kind at world position (x, y, z). */
@@ -157,10 +163,12 @@ export function burst(kind: Kind, x: number, y: number, z: number, n: number, sp
 function update(time: number) {
   const dt = Math.min(0.1, Math.max(0, time - last))
   last = time
-  for (const p of pool) {
+  for (let i = 0; i < pool.length; i++) {
+    const p = pool[i]!
     if (p.age >= p.life) continue
     p.age += dt
     if (p.age >= p.life) {
+      nextFree = Math.min(nextFree, i)
       p.sprite.visible = false
       continue
     }

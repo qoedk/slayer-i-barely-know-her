@@ -85,21 +85,22 @@ export function canvasTexture(size: number, draw: (ctx: CanvasRenderingContext2D
   t.colorSpace = T.SRGBColorSpace
   return t
 }
+// Shared by smoke, shadows and particles. Callers vary material colour and opacity only.
 export function gradient() {
-  return canvasTexture(128, (ctx) => {
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-    for (const [a, b] of [
-      [0, 1],
-      [0.28, 0.72],
-      [0.6, 0.24],
-      [1, 0],
-    ] as const)
-      g.addColorStop(a, 'rgba(255,255,255,' + b + ')')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 128, 128)
-  })
+  return blot
 }
-const blot = gradient()
+const blot = canvasTexture(128, (ctx) => {
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  for (const [a, b] of [
+    [0, 1],
+    [0.28, 0.72],
+    [0.6, 0.24],
+    [1, 0],
+  ] as const)
+    g.addColorStop(a, 'rgba(255,255,255,' + b + ')')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+})
 export function shadow(w: number, d: number, opacity: number) {
   const m = new T.Mesh(
     new T.PlaneGeometry(w, d),

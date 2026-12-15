@@ -88,7 +88,7 @@ function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
   }
   return g.mesh()
 }
-export function realms(root: T.Group, egypt = false) {
+export function realms(root: T.Group, egypt=false) {
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
   const mark = new Batch()
@@ -109,6 +109,11 @@ export function realms(root: T.Group, egypt = false) {
   for (let i = -2; i <= 2; i++) bars.box([i * 0.27, 0.88, 0], [0.15, 1.8, 0.16], 0x374150)
   for (const y of [0.37, 1.33]) bars.box([0, y, 0], [1.45, 0.14, 0.23], 0xcc994a)
   const grille = bars.mesh()
+  // Only last frame's active models need hiding. Ship clones share immutable GPU resources.
+  const active: T.Object3D[] = []
+  let transport: T.Group | undefined, warship: T.Group | undefined
+  const makeTransport = () => (transport ??= skiff()).clone()
+  const makeWarship = () => (warship ??= longship(egypt)).clone()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
     if (!model) {
@@ -116,6 +121,7 @@ export function realms(root: T.Group, egypt = false) {
       pool.set(key, model)
       root.add(model)
     }
+    active.push(model)
     model.visible = true
     model.position.set(x, y, z)
     return model
@@ -144,27 +150,30 @@ export function realms(root: T.Group, egypt = false) {
     depthWrite: false,
   })
   const heading = new Map<number, number>()
+  const shipKeys = new Map<number, string>()
+  const afloat = new Set<number>()
   return (
     s: State,
     time: number,
     chosen: number[] = [],
     preview?: { kind: Structure; from: Point; to: Point },
   ) => {
-    pool.forEach((v) => (v.visible = false))
+    for (const model of active) model.visible = false
+    active.length = 0
     const spots = preview ? workLine(s, preview.kind, preview.from, preview.to) : []
     const vertical =
       preview && Math.abs(preview.to.z - preview.from.z) > Math.abs(preview.to.x - preview.from.x)
     for (const [i, p] of spots.entries()) {
       if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind))
       let ghost = ghosts[i]
-      if (!ghost || ghost.userData.kind !== preview!.kind) {
-        if (ghost) root.remove(ghost)
-        ghost = new T.Mesh(pieces.get(preview!.kind)!.geometry, valid)
-        ghost.userData.kind = preview!.kind
+      const geometry = pieces.get(preview!.kind)!.geometry
+      if (!ghost) {
+        ghost = new T.Mesh(geometry, valid)
         ghost.renderOrder = 5
         ghosts[i] = ghost
         root.add(ghost)
       }
+      ghost.geometry = geometry
       ghost.material = p.ok ? valid : invalid
       ghost.visible = true
       ghost.position.set(p.x, 0.78, p.z)
@@ -177,12 +186,16 @@ export function realms(root: T.Group, egypt = false) {
       crown.position.set(c.x, 3 + 0.23 * Math.sin(time * 2), c.z)
       crown.rotation.y = time
     }
+    afloat.clear()
     for (const v of s.realm.ships) {
+      afloat.add(v.id)
       // Transport: a broad skiff. Warship: a longship. Fishing boat: a small skiff that bobs on its grounds.
       const working = v.kind === 2 && !v.path.length && (v.timer ?? 0) > 0
+      const key = 'ship' + v.kind + '-' + v.id
+      shipKeys.set(v.id, key)
       const ship = show(
-        'ship' + v.kind + '-' + v.id,
-        v.kind === 1 ? () => longship(egypt) : skiff,
+        key,
+        v.kind === 1 ? makeWarship : makeTransport,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -197,6 +210,16 @@ export function realms(root: T.Group, egypt = false) {
         ring.renderOrder = 4
         ring.scale.setScalar(v.kind === 1 ? 1.25 : v.kind === 2 ? 0.8 : 1)
       }
+    }
+    // Retire sunk ships and their selection rings without disposing shared materials.
+    for (const [id, key] of shipKeys) {
+      if (afloat.has(id)) continue
+      for (const name of [key, 'ring' + id]) {
+        pool.get(name)?.removeFromParent()
+        pool.delete(name)
+      }
+      shipKeys.delete(id)
+      heading.delete(id)
     }
     for (const i of s.realm.path.shrines)
       if (s.forts[i]?.banner) {

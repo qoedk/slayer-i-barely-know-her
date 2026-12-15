@@ -275,7 +275,7 @@ h1,
   inset: 4px;
   box-shadow: inset 0 0 0 2px #311e14;
   border-radius: 50%;
-  background-image: url(../docs/art/viking-queen-ages.png);
+  background-image: url(./viking-queen-ages.webp);
   background-repeat: no-repeat;
   background-size: 600% auto;
 }

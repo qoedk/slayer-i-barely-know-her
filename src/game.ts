@@ -226,8 +226,9 @@ export function play(canvas: HTMLCanvasElement) {
     talkUntil = clock + cfg.speechTime
     speech.value = line
   }
+  const upAxis = vec(0, 1, 0), board = new T.Vector3(), queenFocus = new T.Vector3()
   function queenTarget() {
-    return vec(pos.x, 0, pos.z).applyAxisAngle(vec(0, 1, 0), cam.angle)
+    return queenFocus.set(pos.x, 0, pos.z).applyAxisAngle(upAxis, cam.angle)
   }
   function centre() {
     if (inspect.value) portrait(false)
@@ -800,15 +801,17 @@ export function play(canvas: HTMLCanvasElement) {
       const p = desk.formation()
       if (p) target.set(p.x, 1.29, p.z).applyAxisAngle(vec(0, 1, 0), cam.angle)
     }
-    const aim = queenTarget()
     if (!desk.queenSelected.value) follow = false
-    if (follow && !drag?.moved) target.set(aim.x, 1.37, aim.z)
-    const board = target.clone().applyAxisAngle(vec(0, 1, 0), -cam.angle)
+    if (follow && !drag?.moved) {
+      const point = queenTarget()
+      target.set(point.x, 1.37, point.z)
+    }
+    board.copy(target).applyAxisAngle(upAxis, -cam.angle)
     board.x = clamp(board.x, region.west, region.east)
     board.z = clamp(board.z, region.north, region.south)
     rivalView.value = inVillage(board)
     away.value = !homeTerritory(board)
-    target.copy(board.applyAxisAngle(vec(0, 1, 0), cam.angle))
+    target.copy(board.applyAxisAngle(upAxis, cam.angle))
     const big = currentAge === 3
     const goal = display ? vec(0, big ? 1.31 : 1.13, 0) : target
     const height = display ? (big ? cam.legend : cam.inspection) : zoom.value * aspect()

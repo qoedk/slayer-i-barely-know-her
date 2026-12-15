@@ -155,5 +155,15 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     renderer.setRenderTarget(null)
     quad.render(renderer)
   }
-  return { configure, render }
+  function prepare(scene: T.Scene) {
+    // Match the offscreen colour space and tone mapping of the actual studio pass.
+    const previous = renderer.getRenderTarget()
+    try {
+      renderer.setRenderTarget(buffer)
+      renderer.compile(scene, camera)
+    } finally {
+      renderer.setRenderTarget(previous)
+    }
+  }
+  return { configure, render, prepare }
 }

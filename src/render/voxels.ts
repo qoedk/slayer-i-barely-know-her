@@ -57,9 +57,6 @@ export function voxelLayer(world: T.Group, camera: T.OrthographicCamera) {
     rival = true
   return (s: State, t: number) => {
     count = 0
-    world.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-    right.set(1, 0, 0).applyQuaternion(rotation)
-    up.set(0, 1, 0).applyQuaternion(rotation)
     if (queen && !s.war.yrsa.hp && s.war.crown) voxelBurst('crown', s.war.crown.x, s.war.crown.z)
     if (rival && !s.war.hilda.hp && s.chart[cell(s.war.hilda.position)] === 255)
       voxelBurst('crown', s.war.hilda.position.x, s.war.hilda.position.z)
@@ -68,6 +65,13 @@ export function voxelLayer(world: T.Group, camera: T.OrthographicCamera) {
     for (const boat of ships)
       if (!s.realm.ships.some((v) => v.id === boat.id)) voxelBurst('sinking', boat.x, boat.z)
     ships = s.realm.ships
+    if (!cues.length) {
+      layer.visible = false
+      return
+    }
+    world.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+    right.set(1, 0, 0).applyQuaternion(rotation)
+    up.set(0, 1, 0).applyQuaternion(rotation)
     for (let i = cues.length - 1; i >= 0; i--) {
       const c = cues[i]!
       c.start ??= t
@@ -82,8 +86,12 @@ export function voxelLayer(world: T.Group, camera: T.OrthographicCamera) {
     g.setDrawRange(0, count * 6)
     layer.visible = count > 0
     if (count) {
-      positions.needsUpdate = true
-      uv.needsUpdate = true
+      // Replace pending ranges too, including the first upload which allocates the full buffer.
+      for (const attribute of [positions, uv]) {
+        attribute.clearUpdateRanges()
+        attribute.addUpdateRange(0, count * 4 * attribute.itemSize)
+        attribute.needsUpdate = true
+      }
     }
   }
 }

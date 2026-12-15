@@ -352,18 +352,27 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
   const counts = new Map<string, number>()
   const selected = new Set<number>()
   // Remember everyone drawn last frame, so a fighter who vanishes can fall.
-  let seen = new Map<number, { u: Fighter; rival: boolean }>()
+  type Drawn = { u: Fighter; rival: boolean }
+  let seen = new Map<number, Drawn>()
+  let spare = new Map<number, Drawn>()
+  const aboard = new Set<number>()
+  function remember(u: Fighter, rival: boolean) {
+    const old = seen.get(u.id)
+    spare.set(u.id, old && old.u === u && old.rival === rival ? old : { u, rival })
+  }
   const dying: { u: Fighter; rival: boolean; start: number }[] = []
   const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
-    const now = new Map<number, { u: Fighter; rival: boolean }>()
-    for (const rival of [false, true])
-      for (const u of [
-        ...(rival ? s.war.guards : s.war.army),
-        ...s.realm.towns.filter((v) => v.ally !== rival && v.hp).flatMap((v) => v.army),
-      ])
-        now.set(u.id, { u, rival })
-    const aboard = new Set(s.realm.ships.flatMap((v) => v.army.map((u) => u.id)))
+    const now = spare
+    for (const rival of [false, true]) {
+      for (const u of rival ? s.war.guards : s.war.army) remember(u, rival)
+      for (const town of s.realm.towns)
+        if (town.ally !== rival && town.hp)
+          for (const u of town.army) remember(u, rival)
+    }
+    aboard.clear()
+    for (const ship of s.realm.ships)
+      for (const u of ship.army) aboard.add(u.id)
     for (const [id, was] of seen)
       if (!now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
         dying.push({
@@ -376,6 +385,8 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
           k==='ram'||k==='catapult'||k==='chariot'?'wreck':
           k==='scout'||was.u.role===2?'mount':k==='queen'?'crown':caster(k)||k==='seer'?'arcane':'valour')
       }
+    spare = seen
+    spare.clear()
     seen = now
     for (let i = dying.length - 1; i >= 0; i--) if (t - dying[i]!.start > 1.9) dying.splice(i, 1)
     // A landed blow kicks up sparks on the target.
