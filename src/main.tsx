@@ -28,7 +28,7 @@ import { campaign } from './data/expansion'
 import { settings, ages } from './data/harbour'
 import { tooltip, age, guide, inspect, hidden, ready, failed, zoom, speech, play } from './game'
 import { Crest, Icon, type SymbolName } from './icons'
-import { audible, toggleSound } from './sound'
+import { audible, startSound, toggleSound } from './sound'
 import '@fontsource/jost/latin-500.css'
 import './style.css'
 
@@ -471,6 +471,7 @@ document.title = en.title
 requestAnimationFrame(() => {
   try {
     game = play(document.querySelector('canvas')!)
+    startSound()
   } catch (err) {
     failed.value = true
     console.error(err)

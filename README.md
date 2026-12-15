@@ -70,7 +70,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
-- Switch sound on to hear NeverTitties’ 38 recorded lines, Yumi’s 41 or Yrsa’s 27. The ElevenLabs performances ship with the game. Adjust voice volume in Pause.
+- Listen for NeverTitties’ 38 recorded lines, Yumi’s 41 or Yrsa’s 27. The ElevenLabs performances ship with the game. Adjust voice volume in Pause.
 - Your main rival has her own voice even when you both choose the same civilisation. Listen for her first insult and your queen’s reply. Portraits and captions identify both speakers even with sound off.
 
 ### The battle for Frostholm
@@ -259,7 +259,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
   The stalls and timber pile show lifetime harbour deliveries for this session. The top bar shows available stock.
 - Double-click Yrsa, click her selected portrait or press **Space** to inspect the wardrobe. Drag to turn her. Press **1** to **4** to
   preview her outfits. These previews are independent of the economy.
-- **H** hides the interface. **?** opens the controls. Sound starts muted.
+- **H** hides the interface. **?** opens the controls. Sound starts on. If your browser blocks autoplay, click or press a key to hear the game. Use the speaker button to mute it.
 
 Reloading starts a fresh match. Use **P** and **Load** to resume a save. The queen profile persists when browser storage is available.
 

@@ -27,7 +27,7 @@ for (const [slug, contact, answer] of [
     })
     await page.goto('./?seed=0&faction=' + slug + '&rival=' + slug)
     await page.waitForSelector('body[data-ready]', { state: 'attached' })
-    await page.getByTitle(en.sound, { exact: true }).click()
+    await page.keyboard.press('Shift')
     await page.getByTitle(en.mute, { exact: true }).waitFor()
     await page.evaluate(() => window.__game.desk.state.war.events.push('contact'))
     await expect(page.locator('.exchange.rival')).toBeVisible()
@@ -37,3 +37,27 @@ for (const [slug, contact, answer] of [
     await expect(page.locator('.exchange')).toHaveCount(0)
   })
 }
+
+test('sound starts enabled, unlocks on input and respects mute', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Context = window.AudioContext
+    window.AudioContext = class extends Context {
+      constructor() {
+        super()
+        const update = () => { document.body.dataset.audioState = this.state }
+        this.addEventListener('statechange', update)
+        update()
+      }
+    }
+  })
+  await page.goto('./?seed=0')
+  await page.getByTitle(en.mute, { exact: true }).waitFor()
+  const body = page.locator('body')
+  await page.keyboard.press('Shift')
+  await expect(body).toHaveAttribute('data-audio-state', 'running')
+  await page.getByTitle(en.mute, { exact: true }).click()
+  await page.keyboard.press('Shift')
+  await expect(body).toHaveAttribute('data-audio-state', 'suspended')
+  await page.getByTitle(en.sound, { exact: true }).click()
+  await expect(body).toHaveAttribute('data-audio-state', 'running')
+})

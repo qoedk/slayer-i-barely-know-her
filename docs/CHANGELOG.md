@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Sound on at startup
+
+src/main.tsx starts sound when the game loads. src/sound.ts starts the surf,
+resumes a suspended context on browser input and respects manual mute.
+README.md and tests/{banter,harbour}.spec.ts reflect the new default.
+Checked typecheck, lint and build. No save keys changed. Browsers can delay
+playback until input. No change to system volume or browser permissions.
+
 ## 2026-12-16 · Codex · AI operations Pages release
 
 Prepared the four operations, court targeting, balance fixes, warnings, tests and

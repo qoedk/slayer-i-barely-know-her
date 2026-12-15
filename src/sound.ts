@@ -29,7 +29,7 @@ function surf(ctx: AudioContext) {
   waves.start()
 }
 export function chime(age: number) {
-  if (!audio || !audible.value) return
+  if (audio?.state !== 'running' || !audible.value) return
   const ctx = audio
   for (const [i, n] of [1, 1.5, 2, 3.015].entries()) {
     const t = ctx.currentTime + 0.072 * i
@@ -44,27 +44,42 @@ export function chime(age: number) {
     note.stop(t + 2.42)
   }
 }
-export async function toggleSound() {
-  if (!audio) {
-    audio = new AudioContext()
-    surf(audio)
+// The button reflects the player's choice even while autoplay needs a gesture.
+export function startSound() {
+  audible.value = true
+  if (audio || typeof AudioContext === 'undefined') return
+  const ctx = new AudioContext()
+  audio = ctx
+  surf(ctx)
+  if (ctx.state === 'running') return
+  const unlock = new AbortController()
+  function resume() {
+    if (audible.value) void ctx.resume().catch(() => {})
   }
-  if (audible.value) await audio.suspend()
-  else await audio.resume()
-  audible.value = audio.state === 'running'
-  if (audible.value) {
-    chime(0)
-    speak('select')
-  } else {
-    voice?.pause()
-    if (customVoice) window.speechSynthesis?.cancel()
+  ctx.addEventListener('statechange', () => {
+    if (ctx.state === 'running') unlock.abort()
+  }, { signal: unlock.signal })
+  for (const event of ['pointerdown', 'keydown', 'click']) {
+    window.addEventListener(event, resume, { capture: true, signal: unlock.signal })
   }
 }
 
-// Short calls use pitch bends rather than looping samples, so animals only
-// chatter when the player greets them. The harbour remains quiet by default.
+export async function toggleSound() {
+  audible.value = !audible.value
+  if (!audible.value) {
+    voice?.pause()
+    if (customVoice) window.speechSynthesis?.cancel()
+    await audio?.suspend()
+  } else {
+    await audio?.resume()
+    chime(0)
+    if (audible.value) speak('select')
+  }
+}
+
+// Short calls use pitch bends rather than looping samples.
 export function harbourSound(source: string) {
-  if (!audio || !audible.value) return
+  if (audio?.state !== 'running' || !audible.value) return
   const ctx = audio
   function chirp(
     from: number,
