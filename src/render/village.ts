@@ -1,5 +1,4 @@
 import { courtyard, palms } from './horizon'
-import { court, grove, amazons } from './courts'
 import { regalia } from './ages'
 import { harbourLife } from './life'
 import type { State } from '../sim/harbour'
@@ -12,8 +11,7 @@ import { wharf } from './wharf'
 import { gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
-export function village(culture = 0) {
-  const horizon = culture === 1
+export function village(horizon = false) {
   const world = new T.Group()
   world.rotation.y = cfg.camera.angle
   const bank = land()
@@ -21,12 +19,7 @@ export function village(culture = 0) {
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  // The riders' home shore is dry summer grass.
-  if (culture === amazons)
-    bank.traverse((m) => {
-      if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xd9c77a)
-    })
-  world.add(bank, horizon ? palms() : culture ? grove(culture) : forest(), meadow(), wharf())
+  world.add(bank, horizon ? palms() : forest(), meadow(), wharf())
   const tiers: ReturnType<typeof regalia>[] = []
   const smokePoints: T.Vector3[] = []
   function house(
@@ -37,7 +30,7 @@ export function village(culture = 0) {
     yaw: number,
     scale = 1,
   ) {
-    const h = horizon ? courtyard(kind, seed) : culture ? court(culture, kind, seed) : building(kind, seed)
+    const h = horizon ? courtyard(kind, seed) : building(kind, seed)
     h.position.set(x, 0.746, z)
     h.rotation.y = yaw
     h.scale.multiplyScalar(scale)

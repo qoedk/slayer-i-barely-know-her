@@ -1,7 +1,6 @@
 import { courtyard, monument } from './horizon'
-import { court, wagon } from './courts'
 import { active } from '../sim/dynasty'
-import { courts, dynasty } from '../data/dynasty'
+import { dynasty } from '../data/dynasty'
 import { guild, collapse } from './guilds'
 import { collapseFx } from './effects'
 import { regalia, scars, volleys } from './ages'
@@ -294,20 +293,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   })
   const evolve = regalia(base, building),
     damage = scars(base)
-  // Strike Camp: the building folds down, a wagon carries it, and it rises again on the new plot.
-  let cart: T.Mesh | undefined
   function update(site: Site, t: number, age: number) {
-    const camp = site.camp
-    if (camp && !cart) {
-      cart = wagon()
-      base.add(cart)
-    }
-    if (cart) cart.visible = camp?.phase === 1
-    building.visible = camp?.phase !== 1
-    const fold =
-      camp && camp.phase !== 1 ? camp.wait / ((camp.phase ? courts.pitch : courts.pack) * cfg.tick) : 1
-    building.scale.y = camp ? Math.max(0.08, camp.phase ? 1 - fold : fold) : 1
-    if (cart && camp?.path[0]) cart.rotation.y = Math.atan2(camp.path[0].x - site.x, camp.path[0].z - site.z)
     evolve(complete(site) ? age : 0, t, site.level)
     damage(site, t)
     if (site.kind === 'obelisk') {
@@ -319,7 +305,8 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     }
     base.position.set(site.x, ground, site.z)
     const finished = complete(site)
-    beams.visible = !finished && !camp
+    // A struck camp is a finished building on the move, not a building site.
+    beams.visible = !finished && !site.camp
     flags.forEach((f, i) => (f.visible = (site.level ?? 1) > i + 1))
     site.fleet?.trips.forEach((time, i) => {
       let vessel = boats[i]
@@ -341,8 +328,9 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
         0.03 * cos(t * 2.7 + i),
       )
     })
-    cut.constant =
-      finished || camp ? 12 : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
+    cut.constant = finished || site.camp
+      ? 12
+      : ground + 0.09 + (3.03 * site.progress) / (plans[site.kind].seconds * cfg.tick)
     if (sigil) {
       sigil.visible = finished
       sigil.rotation.y = t * 0.55
@@ -376,8 +364,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group, culture = 0) {
-  const horizon = culture === 1
+export function homestead(world: T.Group, horizon = false) {
   const root = new T.Group()
   root.add(wildflowers())
   const fenceLine = new Batch()
@@ -399,7 +386,7 @@ export function homestead(world: T.Group, culture = 0) {
   const branch = building('hall', 13)
   branch.scale.setScalar(0.6)
   const models = {
-    outpost: horizon ? courtyard('outpost', 5) : culture ? court(culture, 'outpost', 5) : branch,
+    outpost: horizon ? courtyard('outpost', 5) : branch,
     obelisk: monument(),
     library: guild('library'),
     forge: guild('forge'),
@@ -415,8 +402,9 @@ export function homestead(world: T.Group, culture = 0) {
     range: range(),
     workshop: workshop(),
     hall: building('hall', 31),
-    dojo: court(3, 'dojo', 7),
-    chinampa: court(4, 'chinampa', 9),
+    // The court buildings have no model of their own yet: they borrow the barracks and the farm.
+    dojo: designs.barracks(),
+    chinampa: designs.farm(),
   }
   const viking = { ...models }
   if (horizon)
@@ -424,11 +412,6 @@ export function homestead(world: T.Group, culture = 0) {
       ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum'] as const
     ).entries())
       models[kind] = courtyard(kind, i)
-  else if (culture)
-    for (const [i, kind] of (
-      ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum', 'hall'] as const
-    ).entries())
-      models[kind] = court(culture, kind, i)
   models.mine.scale.setScalar(0.62)
   // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
   models.hall.scale.setScalar(0.66)

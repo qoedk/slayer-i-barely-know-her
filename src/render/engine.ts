@@ -10,7 +10,7 @@ import { vec } from './craft'
 import { graphicsProfiles, type GraphicsMode } from '../data/graphics'
 import { graphicsMode } from '../graphics'
 
-export function stage(canvas: HTMLCanvasElement, culture = 0) {
+export function stage(canvas: HTMLCanvasElement, horizon = false) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
@@ -37,7 +37,7 @@ export function stage(canvas: HTMLCanvasElement, culture = 0) {
   const rim = new T.DirectionalLight(0xc1e8ff, 1.4)
   rim.position.set(1, 4, -8)
   scene.add(sky, sun, sun.target, rim)
-  const { world, animate, life } = village(culture)
+  const { world, animate, life } = village(horizon)
   const updateWorld = wilds(world)
   scene.add(world)
   const water = fjord()

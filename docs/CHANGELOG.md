@@ -33,12 +33,14 @@ site, target }`, `Site.camp`, `campError`, `wagons` in `src/sim/settlement.ts`):
 - **Names.** Court names, taglines, cities, preset queens, capital names, six realm power names, building puns and
   ship puns are in `src/i18n/dynasty.ts` (`punFor(court, kind)`); troop names and tips in `src/i18n/battle.ts`.
   Clean mode still shows the plain names. Each court keeps its own saved queen (`src/profile.ts`).
-- **Look.** New `src/render/courts.ts`: tent pavilions, tiered halls and stepped temples for the home buildings
-  and the village, home-shore trees, a queen's headdress per court, troop kit, the wagon and the garden. The
-  renderers take a culture number where they took a `horizon` boolean.
+- **Look.** None of their own, at the owner's request: a first set of court models was removed the next day. The
+  three courts wear the northern buildings, trees and queen; their troops wear the shared uniform (casters the
+  robe, Horse Archers and Mounted Samurai the cavalry horse); the Dojo borrows the barracks model and the Floating
+  Garden the farm. A struck camp shows as the building itself moving. Art for all of this is open and the owner's
+  to direct.
 - **Checked.** `bun run verify` passes with 69 sim tests (six new: rosters, Strike Camp, stances and the ward,
   canopy paths and pounce, the garden, and a replay of each court). Loaded all three in headless Chromium with no
-  console errors and looked at the screenshots; drove Strike Camp, stances and the training lists by mouse.
+  console errors; drove Strike Camp, stances and the training lists by mouse.
   Playwright e2e was not run.
 - **Simplified against `docs/CIVILISATIONS.md`, on purpose.** There is no Stable (Horse Archers train at the
   range), no 20% tent health cut and no walls rule; the age techs (Parting Shot, Folded Steel, Cutting Remarks and

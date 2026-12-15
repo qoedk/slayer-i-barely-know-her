@@ -118,7 +118,7 @@ export function commandDesk(
   const pins = signal<Pin[]>([])
   const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
   const revision = signal(0)
-  const drawMeadow = homestead(view.world, state.realm.setup.faction ?? 0)
+  const drawMeadow = homestead(view.world, state.realm.setup.faction === 1)
   const people = view.life.crew
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
