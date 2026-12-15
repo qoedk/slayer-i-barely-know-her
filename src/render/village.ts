@@ -1,15 +1,14 @@
 import { homeX, homeZ } from '../data/realm'
 import type {Civilisation} from '../i18n/civilisation'
 import { deltaMap,japanMap,landscape } from '../sim/terrain'
-import { keep, cherry } from './japan'
-import { courtyard, palms } from './horizon'
+import { cherry } from './japan'
+import { palms } from './horizon'
 import { regalia } from './ages'
 import { harbourLife } from './life'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
-import { building } from './buildings'
+import { townBuilding } from './town'
 import { skiff as craft } from './industry'
-import {fjordSite} from './ravenfjord'
 import { longship, rowboat } from './ships'
 import { forest, land, meadow } from './land'
 import { ducks } from './birds'
@@ -37,14 +36,14 @@ export function village(art:Civilisation['art']) {
   }
   const smokePoints: T.Vector3[] = []
   function house(
-    kind: Parameters<typeof building>[0],
+    kind: Parameters<typeof townBuilding>[1],
     seed: number,
     x: number,
     z: number,
     yaw: number,
     scale = 1,
   ) {
-    const h = art.architecture==='keep'?keep(kind,seed):art.architecture==='courtyard' ? courtyard(kind, seed) : kind==='boathouse'?fjordSite(kind):building(kind, seed)
+    const h = townBuilding(art, kind, seed, false)
     h.position.set(x, 0.746, z)
     h.rotation.y = yaw
     h.scale.multiplyScalar(scale)
@@ -73,10 +72,24 @@ export function village(art:Civilisation['art']) {
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
-  const boat = art.ships==='coaster'?craft('bream'):art.ships==='sun barge'?craft('reed'):rowboat()
+  const boat =
+    art.ships === 'canoe'
+      ? craft('trap')
+      : art.ships === 'coaster'
+        ? craft('bream')
+        : art.ships === 'sun barge'
+          ? craft('reed')
+          : rowboat()
   boat.position.set(4.15, 0, 3.15)
   boat.rotation.y = 1.28
-  const skiff = art.ships==='coaster'?craft('coaster'):art.ships==='sun barge'?craft('sun barge'):boat.clone()
+  const skiff =
+    art.ships === 'canoe'
+      ? craft('canoe')
+      : art.ships === 'coaster'
+        ? craft('coaster')
+        : art.ships === 'sun barge'
+          ? craft('sun barge')
+          : boat.clone()
   skiff.position.set(-10, 0, 3.1)
   skiff.rotation.y = 1.69
   const { family, swim } = ducks()

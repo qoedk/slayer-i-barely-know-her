@@ -2,17 +2,14 @@ import { Diagnostics, PerformanceOverlay } from './diagnosticPanel'
 import {courtFor} from './i18n/registry'
 
 import { targets } from './sim/rival'
-import { Menu } from './menu'
+import { Menu, Preferences } from './menu'
 import { Table } from './realm'
 import { speakers, voiceWarning } from './i18n/banter'
 import { subtitle, voiceError } from './sound'
-import { aftermath, paused, result } from './match'
+import { aftermath, paused, result, entry } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
 import { text, name } from './i18n/court'
-import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
-import { graphicsModes } from './data/graphics'
-import { graphicsMode, setGraphicsMode } from './graphics'
 import { battle, defences } from './data/battle'
 import { warText as war } from './i18n/battle'
 import { complete } from './sim/settlement'
@@ -31,6 +28,7 @@ import { Crest, Icon, type SymbolName } from './icons'
 import { audible, startSound, toggleSound } from './sound'
 import '@fontsource/jost/latin-500.css'
 import './style.css'
+import './menu.css'
 
 let game: ReturnType<typeof play>
 const full = signal(false)
@@ -66,35 +64,8 @@ function Help() {
       <Tool id="close" title={en.close} action={() => (guide.value = false)} />
       <Crest id={2} />
       <h1>{en.guide}</h1>
-      <div class="scroll-choice" role="group" aria-label={en.scroll}>
-        <span>{en.scroll}</span>
-        {(['pan', 'zoom'] as const).map((mode) => (
-          <button aria-pressed={scrollMode.value === mode} onClick={() => setScrollMode(mode)}>
-            {en[mode]}
-          </button>
-        ))}
-      </div>
-      <label class="scroll-choice">
-        <span>{en.edgeScroll}</span>
-        <input type="checkbox" checked={edgeScroll.value} onChange={toggleEdgeScroll} />
-      </label>
-      <div class="scroll-choice" role="group" aria-label={en.graphics}>
-        <span>{en.graphics}</span>
-        {graphicsModes.map((mode) => (
-          <button aria-pressed={graphicsMode.value === mode} onClick={() => setGraphicsMode(mode)}>
-            {en[mode]}
-          </button>
-        ))}
-      </div>
+      <Preferences guide />
       <Diagnostics />
-      <dl>
-        {en.controls.map(([k, a]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{a}</dd>
-          </div>
-        ))}
-      </dl>
     </dialog>
   )
 }
@@ -472,9 +443,11 @@ function App() {
     </>
   )
 }
-render(<App />, document.querySelector('#app')!)
+const root = document.querySelector('#app')!
+const initial = entry()
+render(initial === 'play' ? <App /> : <Menu intro={initial === 'intro'} />, root)
 document.title = en.title
-requestAnimationFrame(() => {
+if (initial === 'play') requestAnimationFrame(() => {
   try {
     game = play(document.querySelector('canvas')!)
     startSound()

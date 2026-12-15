@@ -13,15 +13,19 @@ function weave(style: string) {
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
     ctx.fillStyle =
-      style === 'coaster'
-        ? cream
-        : style === 'sun barge'
-          ? i === 0 || i === 8
-            ? '#155379'
-            : cream
-          : i % 2
-            ? cream
-            : brick
+      style === 'canoe'
+        ? i % 2
+          ? '#096964'
+          : '#158879'
+        : style === 'coaster'
+          ? cream
+          : style === 'sun barge'
+            ? i === 0 || i === 8
+              ? '#155379'
+              : cream
+            : i % 2
+              ? cream
+              : brick
     ctx.fillRect(i * 128, 0, 128, 768)
     const pleat = ctx.createLinearGradient(i * 128, 0, i * 128 + 128, 0)
     pleat.addColorStop(0, 'rgba(63,20,7,.35)')
@@ -40,7 +44,15 @@ function weave(style: string) {
   ctx.lineWidth = 3
   ctx.strokeRect(26, 26, 1100, 716)
   ctx.translate(576, 397)
-  if (style === 'coaster') {
+  if (style === 'canoe') {
+    ctx.fillStyle = amber
+    for (let i = 0; i < 8; i++) {
+      ctx.fillRect(-57, -240, 114, 111)
+      ctx.rotate(tau / 8)
+    }
+    ctx.fillStyle = cream
+    ctx.fillRect(-66, -66, 132, 132)
+  } else if (style === 'coaster') {
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = ink
       ctx.beginPath()

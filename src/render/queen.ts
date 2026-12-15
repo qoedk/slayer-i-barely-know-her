@@ -1,4 +1,5 @@
 import { blankQueen, type QueenDesign } from '../data/queen'
+import { coils,cotton,mantle,monarch,wrap } from './queen/mexicana'
 import { brocade, pins, robe, silk } from './queen/japan'
 import { crown, bobCut, coronation, deltaSilk } from './queen/horizon'
 import { Group } from 'three'
@@ -63,7 +64,16 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = regalia==='japan'?brocade[age]:horizon ? gold : age === 0 ? cream : teal
+  const cloth =
+    regalia === 'mexicana'
+      ? cotton[age]
+      : regalia === 'japan'
+        ? brocade[age]
+        : horizon
+          ? gold
+          : age === 0
+            ? cream
+            : teal
   g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
@@ -129,16 +139,23 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const upper = new Group()
   model.add(upper)
   const { head, emote } = visage(upper, age, beard, design)
-  if (design.head === 'bun') pins(head,age,wig)
+  if (design.head === 'coils') coils(head, age, wig)
+  if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
-  const flight=horizon&&age===3?coronation(upper):undefined
+  const flight =
+    regalia === 'mexicana' && age === 3
+      ? monarch(upper)
+      : horizon && age === 3
+        ? coronation(upper)
+        : undefined
   if (horizon) crown(head, upper, age)
   if (fjord && age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
   if (regalia === 'plain') {
     body.ball([0, 79, 1], [7, 10, 7], complexion)
     body.ball([0, 70, 0], [17, 12, 13], cream)
-  } else if(regalia==='japan') robe(body,age,complexion)
+  } else if (regalia === 'mexicana') mantle(body, age, complexion)
+  else if (regalia === 'japan') robe(body, age, complexion)
   else bodice(body, age, complexion)
   if (age && fjord) fur(body, age)
   if(fjord){
@@ -157,7 +174,16 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     }
   }
   body.addTo(upper)
-  const gown = regalia === 'plain' ? new Sculpt() : regalia==='japan' ? silk(age) : horizon&&age?deltaSilk(age):skirt(age, horizon)
+  const gown =
+    regalia === 'mexicana'
+      ? wrap(age)
+      : regalia === 'plain'
+        ? new Sculpt()
+        : regalia === 'japan'
+          ? silk(age)
+          : horizon && age
+            ? deltaSilk(age)
+            : skirt(age, horizon)
   if (regalia === 'plain')
     gown.surface(
       48,

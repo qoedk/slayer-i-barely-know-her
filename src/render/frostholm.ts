@@ -43,7 +43,7 @@ function iceQueen(design:QueenDesign) {
   return q
 }
 export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer) {
-  const egypt=court.art.architecture==='courtyard'
+  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='terrace'
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),
@@ -158,8 +158,10 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     decor = trim.mesh()
   flags.position.y = decor.position.y = ground
   root.add(flags, decor)
-  let rivalAge=egypt?0:2
-  let queen = court.rival.ice ? iceQueen(court.queen.design) : makeQueen(egypt?0:2,court.queen.design)
+  let rivalAge = followsAge ? 0 : 2
+  let queen = court.rival.ice
+    ? iceQueen(court.queen.design)
+    : makeQueen(followsAge ? 0 : 2, court.queen.design)
   function portrait() {
     const image = medal(renderer, queen.root, rivalAge, court.theme.deep)
     document.documentElement.style.setProperty('--rival-medal', 'url(' + image + ')')
@@ -191,13 +193,18 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
   )
   return (s: State, t: number) => {
     const { town, hilda, lastHit } = s.war
-    if(egypt&&town.era!==rivalAge){
+    if (followsAge && town.era !== rivalAge) {
       root.remove(queen.root)
-      queen.root.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose()}})
-      rivalAge=town.era
-      queen=makeQueen(town.era as 0|1|2|3,court.queen.design)
+      queen.root.traverse((o) => {
+        if (o instanceof T.Mesh) {
+          o.geometry.dispose()
+          o.material.dispose()
+        }
+      })
+      rivalAge = town.era
+      queen = makeQueen(town.era as 0 | 1 | 2 | 3, court.queen.design)
       portrait()
-      queen.root.position.set(b.throne.x,.807,b.throne.z)
+      queen.root.position.set(b.throne.x, 0.807, b.throne.z)
       root.add(queen.root)
     }
     const won = !town.hall

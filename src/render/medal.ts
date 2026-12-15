@@ -6,7 +6,12 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
   const size = 192
   const scene = new T.Scene()
   scene.background = new T.Color(background)
-  const half = model.name === 'horizon' && age === 3 ? 0.89 : 0.55 + age * 0.017
+  const half =
+    model.name === 'mexicana' && age >= 2
+      ? 0.77
+      : model.name === 'horizon' && age === 3
+        ? 0.89
+        : 0.55 + age * 0.017
   const camera = new T.OrthographicCamera(-half, half, half, -half, 0.1, 10)
   camera.position.set(0, model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015, 4)
   const key = new T.DirectionalLight(0xffefd7, 2.4)

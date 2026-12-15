@@ -1,3 +1,6 @@
+import { terrace } from './mexicana'
+import { architecture, missingArchitecture } from '../data/architecture'
+import { fjordSite } from './ravenfjord'
 import * as T from 'three'
 import type { Civilisation } from '../i18n/civilisation'
 import { building } from './buildings'
@@ -22,9 +25,18 @@ export function dye(model: T.Group, hair = false) {
 }
 
 // Capitals and satellite towns share the same hall, houses and lookout.
-export function townBuilding(art: Civilisation['art'], kind: 'hall' | 'house' | 'tower', seed: number, rival: boolean) {
-  if (art.architecture === 'keep') return keep(kind, seed)
-  if (art.architecture === 'courtyard') return courtyard(kind, seed)
+export function townBuilding(
+  art: Civilisation['art'],
+  kind: Parameters<typeof building>[0],
+  seed: number,
+  rival: boolean,
+) {
+  const style = architecture(art.architecture)
+  if (style === 'terrace') return terrace(kind, seed, rival)
+  if (style === 'keep') return keep(kind, seed)
+  if (style === 'courtyard') return courtyard(kind, seed)
+  if (style !== 'timber') return missingArchitecture(style)
+  if (kind === 'boathouse') return fjordSite(kind)
   const model = building(kind, seed)
   if (rival && kind !== 'house') dye(model)
   return model

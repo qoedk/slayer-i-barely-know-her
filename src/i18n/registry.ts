@@ -1,11 +1,19 @@
+import { ownsArchitecture } from '../data/architecture'
 import { factions, house, houses, type House } from '../data/dynasty'
 import { blankCivilisation, type Civilisation } from './civilisation'
 import { fjord } from './fjord'
 import { horizon } from './horizon'
 
+import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
-const packs = { fjord, horizon, japan } satisfies Record<(typeof houses)[number]['id'], Civilisation>
-export const courts = factions.map((i) => packs[houses[i].id])
+const packs = { fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+export const courts = factions.map((i) => {
+  const id = houses[i].id
+  const pack = packs[id]
+  if (pack.id !== id || !ownsArchitecture(id, pack.art.architecture))
+    throw Error('Invalid architecture for court ' + id)
+  return pack
+})
 export function courtFor(id = 0): Civilisation {
   const pack = courts[id]
   if (!pack) throw new RangeError('Unknown court ' + id)
@@ -48,16 +56,17 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
-    scout: ['sika', 'hippo', 'fjord'],
-    architecture: ['courtyard', 'timber', 'keep'],
-    ships: ['longship', 'sun barge', 'coaster'],
-    villagers: ['linen', 'wool', 'indigo'],
-    units: ['chariot', 'cavalry', 'samurai'],
-    icons: ['sun', 'raven', 'blossom'],
-    effects: ['radiance', 'frost', 'petals'],
+    scout: ['sika', 'hippo', 'fjord', 'jaguar'],
+    ships: ['longship', 'sun barge', 'coaster', 'canoe'],
+    villagers: ['linen', 'wool', 'indigo', 'cotton'],
+    units: ['chariot', 'cavalry', 'samurai', 'jaguar'],
+    icons: ['sun', 'raven', 'blossom', 'rosette'],
+    effects: ['radiance', 'frost', 'petals', 'jade'],
   }
   for (const field of Object.keys(supported) as (keyof typeof supported)[])
     if (!supported[field].includes(c.art[field])) missing.push('art.' + field)
+  if (!ownsArchitecture(rule.id, c.art.architecture) && !missing.includes('art.architecture'))
+    missing.push('art.architecture')
   if (c.banner !== c.art.icons) missing.push('banner')
   for (const [key, value] of Object.entries(c.queen.design.makeup))
     if (key !== 'wing' && !Number.isFinite(value)) missing.push('queen.makeup.' + key)

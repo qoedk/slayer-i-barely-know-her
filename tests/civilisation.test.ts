@@ -2,7 +2,7 @@ import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
 import * as craft from '../src/render/craft'
 import { Sprite, PlaneGeometry, MeshBasicMaterial } from 'three'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
 import { courtFor, validateRegistry, gaps } from '../src/i18n/registry'
@@ -68,7 +68,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -141,7 +141,7 @@ test('registered courts are complete and blank drafts stay unpublished', () => {
   )
 })
 
-import { factions, house, factionSlug, otherFaction } from '../src/data/dynasty'
+import { factions, house, houses, factionSlug, otherFaction } from '../src/data/dynasty'
 import { coast } from '../src/i18n/coast'
 import { persist, restore } from '../src/profile'
 import { decode, snapshot } from '../src/match'
@@ -251,7 +251,14 @@ test('Japan opens with both roles and sends a raid on every terrain', () => {
   }
 }, 30000)
 
-import { courtVoice, speak } from '../src/sound'
+import { audible, courtVoice, speak } from '../src/sound'
+
+// These are caption tests in Node. Browser tests exercise the real recordings.
+beforeEach(() => {
+  const previous = audible.value
+  audible.value = false
+  return () => { audible.value = previous }
+})
 test('Yumi keeps event captions with the alert and uses the selected persona', () => {
   const home = courtFor(2)
   expect(home.audio.recordings).toBe('yumi')
@@ -549,30 +556,58 @@ import { Group } from 'three'
 import { realms } from '../src/render/realms'
 import * as norseBuildings from '../src/render/buildings'
 import * as egyptBuildings from '../src/render/horizon'
+import * as lakeBuildings from '../src/render/mexicana'
 import * as japanBuildings from '../src/render/japan'
 import * as villagers from '../src/render/villagers'
 
+import { townBuilding } from '../src/render/town'
+import { homestead } from '../src/render/homestead'
+import { ownsArchitecture } from '../src/data/architecture'
+
+test('drafts cannot borrow another court’s buildings and unknown styles never render', () => {
+  for (const id of factions) {
+    const court = courtFor(id)
+    expect(ownsArchitecture(court.id, court.art.architecture)).toBe(true)
+    const draft = { ...court, id: 'unpublished' }
+    expect(gaps(draft, { ...house(id), id: draft.id })).toContain('art.architecture')
+    for (const other of factions) {
+      if (id === other) continue
+      expect(gaps({ ...court, art: courtFor(other).art }, house(id))).toContain('art.architecture')
+    }
+    for (const style of ['', 'unimplemented']) {
+      const art = { ...court.art, architecture: style }
+      expect(gaps({ ...court, art }, house(id))).toContain('art.architecture')
+      expect(() => townBuilding(art, 'hall', 1, true)).toThrow('Unknown court architecture')
+      expect(() => homestead(new Group(), court.art.architecture, style)).toThrow('Unknown court architecture')
+      expect(() => realms(new Group(), art, court.art)).toThrow('Unknown court architecture')
+    }
+  }
+})
+
 test('frontier settlements use their own court for buildings and workers', () => {
-  const builders = [
-    vi.spyOn(norseBuildings, 'building'),
-    vi.spyOn(egyptBuildings, 'courtyard'),
-    vi.spyOn(japanBuildings, 'keep'),
-  ]
+  const builders = {
+    fjord: vi.spyOn(norseBuildings, 'building'),
+    horizon: vi.spyOn(egyptBuildings, 'courtyard'),
+    mexicana: vi.spyOn(lakeBuildings, 'terrace'),
+    japan: vi.spyOn(japanBuildings, 'keep'),
+  }
   const workers = vi.spyOn(villagers, 'makeVillager')
   const glow = vi.spyOn(craft, 'glow').mockImplementation(() => new Sprite())
   const shadow = vi.spyOn(craft, 'shadow').mockImplementation(() => new Mesh(new PlaneGeometry(), new MeshBasicMaterial()))
   try {
-    for (const rival of factions) {
-      const faction = factions[(rival + 1) % factions.length]!
+    for (const rival of factions) for (const faction of factions) {
       const state = start({ ...standard, mode: 2, faction, rival })
       state.realm.towns[0]!.outpost = true
       for (const town of state.realm.towns) town.buildings = 4
       const draw = realms(new Group(), courtFor(faction).art, courtFor(rival).art)
       draw(state, 0)
       draw(state, 1)
-      for (const id of [rival, faction]) {
-        expect(builders[id]!.mock.calls.map(([kind]) => kind)).toEqual(['hall', 'house', 'house', 'house', 'tower'])
-        builders[id]!.mockClear()
+      for (const id of factions) {
+        const builder = builders[houses[id].id]
+        const expected = [rival, faction].filter(owner => owner === id)
+          .flatMap(() => ['hall', 'house', 'house', 'house', 'tower'])
+        expect(builder.mock.calls.map(([kind]) => kind)).toEqual(expected)
+        builder.mockClear()
       }
       expect(workers.mock.calls.map((call) => call[3])).toEqual(
         state.realm.towns.flatMap((t) => t.hands.map(() => courtFor(t.ally ? faction : rival).art.villagers)),
@@ -580,7 +615,7 @@ test('frontier settlements use their own court for buildings and workers', () =>
       workers.mockClear()
     }
   } finally {
-    for (const spy of [...builders, workers, glow, shadow]) spy.mockRestore()
+    for (const spy of [...Object.values(builders), workers, glow, shadow]) spy.mockRestore()
   }
 })
 
@@ -637,5 +672,133 @@ test('muted opening exchanges cover every pairing and protect the answer from or
     }
   } finally {
     vi.useRealTimers()
+  }
+})
+
+import { marchSpeed } from '../src/sim/march'
+import { centre } from '../src/sim/terrain'
+import { ranks } from '../src/data/battle'
+
+test('forest march belongs to the owner, excludes engines and ends at the tree line', () => {
+  for (const friendly of [true, false]) {
+    const state = start({ ...standard, faction: friendly ? 3 : 2, rival: friendly ? 2 : 3, terrain: 4 })
+    const forest = centre(atlas.indexOf('forest')),
+      road = centre(atlas.indexOf('road'))
+    for (const kind of ['guard', 'scout', 'seer', 'berserker', 'catapult', 'ram'] as const) {
+      const u = fighter(kind, 73, forest)
+      const base = ranks[kind].speed
+      expect(marchSpeed(state, u, friendly)).toBe(['catapult', 'ram'].includes(kind) ? base : base * 1.25)
+      expect(marchSpeed(state, u, !friendly)).toBe(base)
+      u.position = road
+      expect(marchSpeed(state, u, friendly)).toBe(base)
+    }
+  }
+})
+test('Mexicana opens a lodge and dispatches guards across all nine maps', () => {
+  for (let terrain = 0; terrain < 9; terrain++) {
+    const state = start({
+      ...standard,
+      terrain,
+      rival: 3,
+      temper: 2,
+      seed: 981,
+      starts: 2,
+      mode: terrain % 3,
+    })
+    for (let i = 0; i < 6000 && !state.war.waveCount; i++) step(state)
+    expect(state.war.waveCount).toBeGreaterThan(0)
+    expect(state.war.guards.some((u) => u.kind === 'guard')).toBe(true)
+    expect(state.war.town.sites.some((v) => v.kind === 'barracks')).toBe(true)
+  }
+}, 30000)
+
+import { jaguarGear } from '../src/render/jaguars'
+import { battle } from '../src/data/battle'
+import { campaign } from '../src/data/expansion'
+
+test('Mexicana models stay distinct and the two Monarch wings open only at Legend', () => {
+  const pack = courtFor(3)
+  distinct([...Object.keys(pack.buildings), 'boathouse'].map((k) => lakeBuildings.terrace(k, 1)))
+  distinct([skiff('trap'), skiff('canoe')])
+  const jobs = [
+    'guard',
+    'archer',
+    'seer',
+    'berserker',
+    'warden',
+    'witch',
+    'mage',
+    'warlock',
+    'wizard',
+    'scout',
+    'ram',
+    'catapult',
+  ] as const
+  for (const rival of [true, false]) {
+    distinct([
+      ...jobs.map((k) => jaguarGear(k, rival, 0)),
+      jaguarGear('seer', rival, 1),
+      jaguarGear('archer', rival, 3),
+      jaguarGear('berserker', rival, 4),
+    ])
+  }
+  const stages = ([0, 1, 2, 3] as const).map((age) => makeQueen(age, pack.queen.design))
+  distinct(stages.map((q) => q.root))
+  for (const [age, q] of stages.entries()) {
+    const wings = q.root.getObjectsByProperty('name', 'monarch')
+    expect(wings).toHaveLength(age === 3 ? 2 : 0)
+    q.animate(1, 0, 0, 0)
+    const start = wings.map((o) => o.rotation.y)
+    q.animate(1, 0, 0, 1)
+    wings.forEach((o, i) => expect(Math.abs(o.rotation.y - start[i]!)).toBeGreaterThan(1))
+  }
+})
+
+test('Mexicana retains a founded outpost and both sides of a palace capture across reload', () => {
+  const state = start({ ...standard, faction: 2, rival: 3, terrain: 1, temper: 3, seed: 981 })
+  state.war.homeHP = 1e9
+  for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
+  const loaded = decode(snapshot(state, 'Marigold')).state
+  expect(loaded.realm.towns.find((t) => t.outpost)).toMatchObject({ ally: false })
+  expect(courtFor(loaded.realm.setup.rival).art.architecture).toBe('terrace')
+  for (const faction of [0, 3] as const) {
+    const rival = faction === 3 ? 0 : 3
+    const s = start({ ...standard, faction, rival, terrain: 4 })
+    const w = s.war
+    w.town.perimeter = []
+    w.town.stock = { grain: 0, timber: 0, ore: 0 }
+    w.hilda.hp = 0
+    w.hildaReturn = 60 * settings.tick
+    const guard = fighter('guard', w.next++, { ...battle.door })
+    guard.action = 'attack'
+    guard.hp = 1000
+    w.army.push(guard)
+    for (let i = 0; i < campaign.hold * settings.tick; i++) step(s)
+    const after = decode(snapshot(s, 'occupied')).state
+    expect(after.captured).toBe(true)
+    expect(after.realm.setup).toMatchObject({ faction, rival })
+    expect(after.war.town.sites).toEqual([])
+  }
+}, 30000)
+
+test('Reina and Lola retain all their lines and route every manuscript ID', () => {
+  const pack = courtFor(3)
+  const all = [
+    ...pack.debut,
+    ...pack.moves,
+    ...Object.values(pack.voicePreview),
+    pack.rival.contact,
+    pack.rival.return,
+    ...Object.values(pack.dialogue).flatMap((d) => Object.values(d).flat()),
+    ...Object.values(pack.victoryAgainst).flat(),
+  ]
+  expect(new Set(all)).toEqual(new Set(Object.keys(pack.manuscript)))
+  expect(new Set(Object.values(pack.manuscript)).size).toBe(52)
+  const book = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8').split('\n')
+  for (const [id, line] of Object.entries({ ...pack.manuscript, ...exchanges })) {
+    if (!id.startsWith('MX-') && !id.endsWith('-B14')) continue
+    const rows = book.filter((r) => r.startsWith('| ' + id + ' |'))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toContain('`' + line + '`')
   }
 })

@@ -86,6 +86,23 @@ export function skirmishText(setup: Setup) {
 
 function applyCourt(c: Civilisation) {
   const q = c.queen
+  if (c.id === 'mexicana') {
+    Object.assign(ui.benefit, {
+      hall: 'Train villagers and a Jaguar scout. Receive supplies and defend the palace.',
+      range: 'Train Reed archers on the target lane.',
+      forge: 'Research armour at the twin hearths.',
+      library: 'Manage building upgrades in the Folded Archive.',
+      farm: 'Garden islands double the grain from each trip.',
+      barracks: 'Train Jaguar Guards, Lake Seers, Wardens and Jaguar Knights.',
+      harbour: 'Launch fishing boats, ferries and war canoes. Switch fishing crews to trade.',
+    })
+    Object.assign(warText.troopTip, {
+      scout: 'Jaguar rider · Reveals hidden troops and decoys. One at a time.',
+      guard: 'Round reed shield · Durable front line',
+      berserker: 'Spotted hood · Fast elite fighter',
+      witch: 'Obsidian mirror · Heals nearby allies',
+    })
+  }
   if(c.id==='fjord'){
     Object.assign(ui.benefit,{
       library:'Manage building upgrades in the tiered archive.',
@@ -154,7 +171,7 @@ function applyCourt(c: Civilisation) {
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'
-  captions.recruits[0] = c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
+  captions.recruits[0] = c.id === 'mexicana' ? 'Garden healer' : c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
   captions.recruits[1] = c.mount
   captions.recruits[2] = c.units.scout + ' patrol'
   warText.event.scout = c.units.scout + ' ready for the trail.'

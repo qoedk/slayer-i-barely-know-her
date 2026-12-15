@@ -19,6 +19,7 @@ import { water, mooring, offset, type Port } from './ports'
 export { offshore } from './terrain'
 export { water, mooring } from './ports'
 import { fooled } from './shinobi'
+import { marchSpeed } from './march'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
 import { dynasty as dyna, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
@@ -948,13 +949,13 @@ export function frontier(
       if (foe) {
         u.target = foe.position
         if (sq(u.position, foe.position) > rank.range ** 2) {
-          walk(u.position, [foe.position], rank.speed / cfg.tick)
+          walk(u.position, [foe.position], marchSpeed(s, u, t.ally) / cfg.tick)
           u.moving = true
         } else strike(u, foe)
         continue
       }
       if (u.path.length) {
-        walk(u.position, u.path, rank.speed / cfg.tick)
+        walk(u.position, u.path, marchSpeed(s, u, t.ally) / cfg.tick)
         u.moving = true
         continue
       }
@@ -990,7 +991,7 @@ export function frontier(
       const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
       if (!foe) continue
       if (pursue && sq(a.position, foe.position) > rank.range ** 2) {
-        walk(a.position, [foe.position], rank.speed / cfg.tick)
+        walk(a.position, [foe.position], marchSpeed(s, a, w.army.includes(a)) / cfg.tick)
         a.moving = true
       } else strike(a, foe, strength(s, a, !t.ally, foe))
     }

@@ -50,6 +50,7 @@ import { economy, resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
+import { marchSpeed } from './march'
 import { nearest, clearings, sq, openLine, journey, passable, cell, seek } from './terrain'
 import { rivalTown, grow } from './rival'
 
@@ -727,7 +728,7 @@ function advance(s: World) {
 }
 // Close in on a point. Open ground is crossed directly. Anything in the way
 // (a hall, a grove, a ridge or water) is walked around on the travel grid.
-function approach(s: World, u: Fighter, p: Point, range: number) {
+function approach(s: World, u: Fighter, attacker: boolean, p: Point, range: number) {
   const gap = Math.sqrt(sq(u.position, p))
   if (gap <= range) return
   if (!openLine(u.position, p, Math.max(range, 2.2), s.sites)) {
@@ -736,13 +737,13 @@ function approach(s: World, u: Fighter, p: Point, range: number) {
       u.detourGoal = { x: p.x, z: p.z }
     }
     if (u.detour.length) {
-      walk(u.position, u.detour, ranks[u.kind].speed / cfg.tick)
+      walk(u.position, u.detour, marchSpeed(s, u, attacker) / cfg.tick)
       u.moving = true
       return
     }
   }
   u.detour = undefined
-  const step = Math.min(gap - range, ranks[u.kind].speed / cfg.tick) / gap
+  const step = Math.min(gap - range, marchSpeed(s, u, attacker) / cfg.tick) / gap
   u.position.x += (p.x - u.position.x) * step
   u.position.z += (p.z - u.position.z) * step
   u.moving = true
@@ -777,14 +778,14 @@ function faceOff(
       u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
     } else if (!enemies.some((v) => v.hp && close(v.position, u.position, ranks[u.kind].range))) {
       if (u.path.length) {
-        walk(u.position, u.path, ranks[u.kind].speed / cfg.tick)
+        walk(u.position, u.path, marchSpeed(s, u, attacker) / cfg.tick)
         u.moving = true
       }
       return
     }
   }
   if (!attacker && !u.raid && u.mission === undefined && u.path.length) {
-    walk(u.position, u.path, (ranks[u.kind].speed * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
+    walk(u.position, u.path, (marchSpeed(s, u, attacker) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
     u.moving = true
     return
   }
@@ -817,7 +818,7 @@ function faceOff(
     walk(
       u.position,
       u.path,
-      (ranks[u.kind].speed *
+      (marchSpeed(s, u, attacker) *
         (s.realm.path.haste > s.tick ? dyn.bonus : 1) *
         (u.role === 2 || u.role === 3 ? 1.6 : 1) *
         (s.realm.patrons.includes(1) ? 1.2 : 1) *
@@ -891,7 +892,7 @@ function faceOff(
     }
   }
   if (u.raid && !raidTarget && !enemy && u.path.length) {
-    walk(u.position, u.path, (rank.speed * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
+    walk(u.position, u.path, (marchSpeed(s, u, attacker) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
     u.moving = true
     return
   }
@@ -904,21 +905,21 @@ function faceOff(
       : undefined)
   const hitHome = u.raid && (!goal || goal.kind === 'invasion') && !enemy && !raidTarget
   if (goal && !hitHome && !raidTarget && !enemy) {
-    if (goal.kind === 'siege') approach(s, u, goal.at, rank.range)
+    if (goal.kind === 'siege') approach(s, u, attacker, goal.at, rank.range)
     return
   }
   const hitHall = assault && !buildings.length && (!enemy || u.focus === b.hallId)
   const target = raidTarget ?? siege ?? (hitHome ? meadow.drop : hitHall ? b.door : enemy?.position)
   if (!target) {
-    if (!attacker && w.town.hall > 0) approach(s, u, u.home, 0.12)
+    if (!attacker && w.town.hall > 0) approach(s, u, attacker, u.home, 0.12)
     return
   }
   u.target = { x: target.x, z: target.z }
   const reach = hitHall ? 1.6 : rank.range + (siege || raidTarget ? 1 : 0)
   if (!close(u.position, target, reach)) {
     if (!queen) {
-      approach(s, u, target, reach * 0.9)
-      if (!attacker && !u.raid && !close(u.position, b.clash, b.pursuit)) approach(s, u, u.home, 0)
+      approach(s, u, attacker, target, reach * 0.9)
+      if (!attacker && !u.raid && !close(u.position, b.clash, b.pursuit)) approach(s, u, attacker, u.home, 0)
     }
     return
   }
@@ -1019,7 +1020,7 @@ function retaliate(
   const rank = ranks[u.kind]
   u.target = { ...foe.position }
   if (!close(u.position, foe.position, rank.range)) {
-    approach(s, u, foe.position, rank.range * 0.9)
+    approach(s, u, attacker, foe.position, rank.range * 0.9)
     return true
   }
   if (u.cool) return true
@@ -1075,7 +1076,7 @@ function hunt(s: World, damage: Map<number, number>, index: Map<number, Fighter>
     const rank = ranks[u.kind]
     u.target = { ...p }
     if (!close(u.position, p, rank.range)) {
-      if (!u.moving) approach(s, u, p, rank.range * 0.9)
+      if (!u.moving) approach(s, u, false, p, rank.range * 0.9)
       return
     }
     u.attack = s.tick

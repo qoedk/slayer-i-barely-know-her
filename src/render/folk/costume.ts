@@ -12,6 +12,21 @@ export const clothes = {
 }
 export function wardrobe(role: VillagerRole, fabric: string) {
   const local = clothes[role]
+  if (fabric === 'cotton' || fabric === 'quilt')
+    return {
+      ...local,
+      cloth: role === 'child' ? 0xffad31 : 0xffe6bc,
+      sash: {
+        porter: 0x14867a,
+        fisher: 0x1e6177,
+        child: 0x99373a,
+        baker: 0xc84527,
+        weaver: 0xa42960,
+        carpenter: 0xb2651f,
+      }[role],
+      skin: role === 'fisher' ? 0x9b5032 : 0xb76a46,
+      hair: 0x231928,
+    }
   if (fabric === 'indigo')
     return {
       ...local,
@@ -153,6 +168,21 @@ export function outfit(role: VillagerRole, fabric = 'wool') {
       for (let j = 0; j < 5; j++) g.ball([9 * Math.sin(j * 3), 29 + j * 4, 20], [1.5, 1.2, 1], 0xffffff)
     }
   }
+  if (fabric === 'cotton' || fabric === 'quilt') {
+    g.surface(
+      36,
+      8,
+      (u, v) => [
+        (10 + 18 * v) * Math.sin(tau * u),
+        84 - v * (19 + 8 * Math.cos(2 * tau * u)),
+        (9 + 12 * v) * Math.cos(tau * u),
+      ],
+      (u, v) => (v > 0.77 ? gold : Math.floor(u * 24) % 3 ? sash : cream),
+      true,
+    )
+    ring(g, 47, 21, 17, 8, sash)
+    return g
+  }
   if (fabric === 'indigo') {
     for (const s of [-1, 1])
       g.line(
@@ -291,6 +321,35 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
       5,
     )
     if (role === 'weaver' || role === 'baker') g.ball([s * 19, -5.37, 2], [1.44, 2.18, 1.62], gold, 6)
+  }
+  if (fabric === 'cotton' || fabric === 'quilt') {
+    g.ball([0, 8, -5], [20, 12, 18], hair)
+    ring(g, 7, 21, 20, 5, sash)
+    if (fabric === 'quilt') return g
+    if (role === 'fisher') g.ball([0, 14, -3], [32, 5, 29], 0xd79842)
+    if (role === 'porter')
+      g.line(
+        [
+          [-19, 6, 0],
+          [0, 11, 17],
+          [19, 6, 0],
+        ],
+        3,
+        cream,
+      )
+    if (role === 'carpenter') g.ball([0, 13, -16], [10, 12, 11], hair)
+    if (role === 'weaver') for (const s of [-1, 1]) g.ball([s * 17, 11, -7], [9, 10, 8], hair)
+    if (role === 'baker') g.ball([0, 15, -3], [20, 14, 20], cream)
+    if (role === 'child')
+      g.line(
+        [
+          [0, 15, -3],
+          [7, 31, -5],
+        ],
+        [5, 1],
+        sash,
+      )
+    return g
   }
   if (fabric === 'indigo') {
     g.ball([0, 9, -3], [20, 12, 18], hair, 14)

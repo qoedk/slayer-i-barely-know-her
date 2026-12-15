@@ -4,6 +4,27 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Mexicana preview, pending recordings
+
+Added house 3, mexicana, with Reina Check and Lola Lago. See docs/MEXICANA.md
+and docs/art/mexicana-* for the four looks, ranks, buildings and review steps.
+The dynasty, portraits, queen and architecture registries and i18n catalogue
+use the new court. Progress uses ravenfjord.royal.v1.mexicana. The menu and
+architecture work already in the checkout is included for setup, sound
+(ravenfjord.sound and ravenfjord.voiceVolume), save selection and owner art.
+Fixed pause handling and court labels. Added the forest movement bonus in
+sim/march and applied it in battle, courtCombat and realm. Added the lake
+atlas, town, fleet, ranks, queen models and tools/mexicana-look.mjs.
+
+Typecheck and lint passed. 161/164 unit tests passed. All 35 browser cases
+passed across the initial run and retries, with four passing again after
+the last wardrobe change. Checked expansion and capture, 27 Medium starts
+and 18 Hard scenarios repeated three times. New court browser checks used
+muted audio. Three recording tests and the build remain blocked. Obtain
+permission to send the 69 Royal Library lines to ElevenLabs, cast and check
+MX-01 through MX-52, MX-B01 through MX-B14, VK-B14, EG-B14 and JP-B14.
+Add the audible mirror test, verify, deploy and repeat the checks on Pages.
+
 ## 2026-12-16 · Codex · Recorded queen voices only
 
 Removed device speech, queen.voice and fullVoicePack from src/sound.ts and the

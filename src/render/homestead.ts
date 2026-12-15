@@ -1,3 +1,5 @@
+import { terrace } from './mexicana'
+import { architecture, missingArchitecture, type Architecture } from '../data/architecture'
 import { homeX, homeZ } from '../data/realm'
 import {palm} from './wilds'
 import {deltaMap} from '../sim/terrain'
@@ -347,7 +349,9 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'timber') {
+export function homestead(world: T.Group, home: string, opponent: string) {
+  const homeStyle = architecture(home)
+  const rivalStyle = architecture(opponent)
   const horizon = homeStyle === 'courtyard'
   const root = new T.Group()
   const flowers = wildflowers()
@@ -368,28 +372,58 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   const shots = volleys(world)
   const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
-  function settlement(style:string,rival:boolean) {
-    const keys=['outpost','obelisk','library','forge','sanctum','tower','barracks','house','farm','store','mine','yard','harbour','range','workshop','hall'] as const
-    function site(kind:typeof keys[number],i:number){
-      if(style==='courtyard')return courtyard(kind==='hall'?'annex':kind,i)
-      if(style==='keep')return kind==='farm'?field(false,true):keep(kind,i)
-      if(kind==='farm')return field(true)
-      if(kind==='obelisk')return monument()
-      return fjordSite(kind,rival)
+  function settlement(style: Architecture, rival: boolean) {
+    const keys = [
+      'outpost',
+      'obelisk',
+      'library',
+      'forge',
+      'sanctum',
+      'tower',
+      'barracks',
+      'house',
+      'farm',
+      'store',
+      'mine',
+      'yard',
+      'harbour',
+      'range',
+      'workshop',
+      'hall',
+    ] as const
+    function site(kind: (typeof keys)[number], i: number) {
+      if (style === 'courtyard') return courtyard(kind === 'hall' ? 'annex' : kind, i)
+      if (style === 'terrace') return terrace(kind, i, rival)
+      if (style === 'keep') return kind === 'farm' ? field(false, true) : keep(kind, i)
+      if (style !== 'timber') return missingArchitecture(style)
+      if (kind === 'farm') return field(true)
+      if (kind === 'obelisk') return monument()
+      return fjordSite(kind, rival)
     }
-    const set=Object.fromEntries(keys.map((k,i)=>[k,site(k,i)])) as Record<typeof keys[number],T.Group>
-    if(style==='timber'){
-      set.mine.scale.setScalar(.62)
-      set.yard.scale.setScalar(.62)
+    const set = Object.fromEntries(keys.map((k, i) => [k, site(k, i)])) as Record<
+      (typeof keys)[number],
+      T.Group
+    >
+    if (style === 'timber') {
+      set.mine.scale.setScalar(0.62)
+      set.yard.scale.setScalar(0.62)
     }
-    set.hall.scale.setScalar(style==='keep'?.66:.96)
-    set.tower.scale.setScalar(.91)
+    set.hall.scale.setScalar(style === 'keep' || style === 'terrace' ? 0.66 : 0.96)
+    set.tower.scale.setScalar(0.91)
     return set
   }
-  const models=settlement(homeStyle,false)
-  const enemy=homeStyle!==rivalStyle?settlement(rivalStyle,true):homeStyle==='timber'
-    ? {...models,barracks:fjordSite('barracks',true),outpost:fjordSite('outpost',true),hall:fjordSite('hall',true)}
-    :models
+  const models = settlement(homeStyle, false)
+  const enemy =
+    homeStyle !== rivalStyle || homeStyle === 'terrace'
+      ? settlement(rivalStyle, true)
+      : homeStyle === 'timber'
+        ? {
+            ...models,
+            barracks: fjordSite('barracks', true),
+            outpost: fjordSite('outpost', true),
+            hall: fjordSite('hall', true),
+          }
+        : models
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
     tile = plotRing()
@@ -434,7 +468,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='keep'?'fishing':horizon?'net':'trawler')
+    ship = skiff(homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

@@ -578,7 +578,7 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     if (paused.value) {
-      if (k === 'escape' || k === 'p') paused.value = false
+      if (k === 'p' && !e.repeat) paused.value = false
       return
     }
     if (k === 'p' && !e.repeat) {
@@ -600,6 +600,8 @@ export function play(canvas: HTMLCanvasElement) {
       else if (hidden.value) hidden.value = false
       else if (inspect.value) portrait(false)
       else if (!desk.back()) {
+        // The same Escape must not also cancel the newly mounted modal dialog.
+        e.preventDefault()
         keys.clear()
         paused.value = true
       }
@@ -832,7 +834,7 @@ export function play(canvas: HTMLCanvasElement) {
     target.copy(board.applyAxisAngle(upAxis, cam.angle))
     const big = currentAge === 3
     // Leave room for the solar halo below the caption and both wings beside the wardrobe.
-    const winged = big && (court.id === 'horizon' || court.id === 'fjord')
+    const winged = big && (court.id === 'horizon' || court.id === 'fjord' || court.id === 'mexicana')
     const goal = display ? vec(winged && innerWidth >= 960 ? -0.94 : 0, winged ? (court.id === "fjord" ? 1.62 : 1.44) : big ? 1.31 : 1.13, 0) : target
     const height = display ? (winged ? cam.legend * 1.11 : big ? cam.legend : cam.inspection) : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch

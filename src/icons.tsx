@@ -92,14 +92,29 @@ export function Crest({ id, banner }: { id: Age | 4; banner?: string }) {
       fill="none"
       aria-hidden="true"
     >
-      {banner==='blossom' && id>=3 ? <>
-        {Array.from({length:5},(_,i)=><path d="M24 21Q11 10 21 4L24 7L27 4Q37 10 24 21Z" transform={'rotate('+i*72+' 24 24)'} />)}
-        <circle cx="24" cy="24" r="3" fill="currentColor" />
-      </> : banner==='sun' && id>=3 ? <>
-        <circle cx="24" cy="21" r="9" fill="currentColor" />
-        {Array.from({length:9},(_,i)=><path d="M24 7V3" transform={'rotate('+(i-4)*24+' 24 21)'} />)}
-        <path d="M4 31h40M10 36h28M17 41h14" />
-      </> : path[id]}
+      {banner === 'rosette' && id >= 3 ? (
+        <>
+          <path d="M5 8L16 12L24 8L32 12L43 8L39 26L24 41L9 26Z M12 20L20 23 M36 20L28 23 M21 29H27L24 33Z" />
+          <circle cx="24" cy="16" r="3" fill="currentColor" />
+        </>
+      ) : banner === 'blossom' && id >= 3 ? (
+        <>
+          {Array.from({ length: 5 }, (_, i) => (
+            <path d="M24 21Q11 10 21 4L24 7L27 4Q37 10 24 21Z" transform={'rotate(' + i * 72 + ' 24 24)'} />
+          ))}
+          <circle cx="24" cy="24" r="3" fill="currentColor" />
+        </>
+      ) : banner === 'sun' && id >= 3 ? (
+        <>
+          <circle cx="24" cy="21" r="9" fill="currentColor" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <path d="M24 7V3" transform={'rotate(' + (i - 4) * 24 + ' 24 21)'} />
+          ))}
+          <path d="M4 31h40M10 36h28M17 41h14" />
+        </>
+      ) : (
+        path[id]
+      )}
     </svg>
   )
 }

@@ -148,6 +148,36 @@ export function port() {
   return root
 }
 export function skiff(style = '') {
+  if (style === 'canoe' || style === 'trap') {
+    const g = new Batch(),
+      ferry = style === 'canoe'
+    for (let i = -5; i <= 5; i++) {
+      const x = i * 0.28,
+        w = 0.46 - 0.009 * i * i,
+        h = 0.08 + 0.012 * i * i
+      g.box([x, h, 0], [0.31, 0.16, w * 2], 0x9c4929)
+      for (const s of [-1, 1]) g.box([x, h + 0.13, s * w], [0.31, 0.23, 0.09], i % 2 ? 0xffb646 : 0xbe562e)
+    }
+    for (const s of [-1, 1]) {
+      if (ferry) {
+        for (const x of [-0.74, 0.74]) g.rod([x, 0.14, s * 0.37], [x, 1.08, s * 0.37], 0.046, 0x763528)
+        g.box([s * 0.58, 0.31, 0], [0.29, 0.1, 0.79], 0xffca79)
+      } else {
+        for (let j = 0; j < 5; j++)
+          g.rod(
+            [s * 0.58, 0.19 + j * 0.09, 0],
+            [s * 0.58, 0.27 + j * 0.09, 0],
+            0.34 - j * 0.038,
+            j % 2 ? 0xc88231 : 0xffc475,
+          )
+        g.rod([-0.5, 0.48, s * 0.42], [0.34, 0.04, s * 0.88], 0.038, 0x713925, 0.085)
+      }
+    }
+    if (ferry)
+      for (let j = -4; j <= 4; j++)
+        g.box([j * 0.2, 1.22 - 0.01 * j * j, 0], [0.22, 0.11, 1.25], j % 2 ? 0x12837c : 0xffb645)
+    return new Group().add(g.mesh())
+  }
   if (style === 'sun barge' || style === 'net' || style === 'reed') {
     const ferry = style === 'sun barge',
       root = new Group(),

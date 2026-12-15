@@ -2,6 +2,8 @@
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
+const court = process.argv[2] ?? 'japan'
+if (!['japan', 'egypt', 'vikings', 'mexicana'].includes(court)) throw Error('Unknown atlas court: ' + court)
 const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
 await server.listen()
 const browser = await chromium.launch({
@@ -14,10 +16,11 @@ try {
     route.fulfill({ contentType: 'text/html', body: '<body></body>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'preview.html')
-  const egypt = process.argv[2] === 'egypt'
-  const vikings = process.argv[2] === 'vikings'
+  const egypt = court === 'egypt'
+  const lake = court === 'mexicana'
+  const vikings = court === 'vikings'
   const png = await page.evaluate(
-    async ({ egypt, vikings }) => {
+    async ({ egypt, vikings, lake }) => {
       const { fjordSite } = await import('/src/render/ravenfjord.ts')
       const { courtyard } = await import('/src/render/horizon.ts')
       const { rampart, segment } = await import('/src/render/realms.ts')
@@ -29,7 +32,14 @@ try {
       const { longship } = await import('/src/render/ships.ts')
       const { courtFor } = await import('/src/i18n/registry.ts')
       const rows = await import('/src/data/portraits.ts')
-      const portraits = vikings ? rows.fjordPortraits : egypt ? rows.deltaPortraits : rows.portraits
+      const { terrace } = await import('/src/render/mexicana.ts')
+      const portraits = lake
+        ? rows.lakePortraits
+        : vikings
+          ? rows.fjordPortraits
+          : egypt
+            ? rows.deltaPortraits
+            : rows.portraits
       const { frames } = await import('/src/data/voxels.ts')
       const T = await import('/node_modules/three/build/three.module.js')
       const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
@@ -39,12 +49,38 @@ try {
       sheet.width = size * frames
       sheet.height = portraits.length * size
       const ctx = sheet.getContext('2d')
-      const court = courtFor(vikings ? 0 : egypt ? 1 : 2)
+      const court = courtFor(lake ? 3 : vikings ? 0 : egypt ? 1 : 2)
       function sculpt(key) {
         if (key === 'wall' || key === 'gate')
-          return rampart(5, false, key === 'gate', false, !egypt && !vikings, egypt)
-        if (['temple', 'bridge', 'road'].includes(key)) return segment(key, !egypt && !vikings, egypt)
+          return rampart(5, false, key === 'gate', false, !egypt && !vikings && !lake, egypt, lake)
+        if (['temple', 'bridge', 'road'].includes(key))
+          return segment(key, !egypt && !vikings && !lake, egypt, lake)
         if (key === 'workers') return makeVillager('fisher', 1, false, court.art.villagers).root
+        if (lake) {
+          if (key in court.buildings) return terrace(key, 1)
+          if (key === 'warship') return longship('canoe')
+          if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'trap' : 'canoe')
+          const role = ['', 'herbalist', 'mounted', 'patrol', 'valkyrie'].indexOf(key)
+          const kind =
+            role === 1
+              ? 'seer'
+              : role === 3
+                ? 'archer'
+                : role > 0
+                  ? 'berserker'
+                  : key === 'jaguar'
+                    ? 'scout'
+                    : key
+          const actor = model(kind, false, 0, court.art, Math.max(0, role)).rig.root
+          actor.traverse((o) => {
+            if (o.isSprite) o.visible = false
+          })
+          if (role === 2 || role === 3 || key === 'jaguar') {
+            actor.position.y = 0.66
+            return mount(role === 2 ? 'horse' : 'jaguar').horse.add(actor)
+          }
+          return actor
+        }
         if (vikings) {
           if (key === 'farm') return field(true)
           if (key in court.buildings) return fjordSite(key)
@@ -134,10 +170,16 @@ try {
       }
       return sheet.toDataURL()
     },
-    { egypt, vikings },
+    { egypt, vikings, lake },
   )
   await writeFile(
-    vikings ? 'public/fjord-atlas.png' : egypt ? 'public/delta-atlas.png' : 'public/petal-atlas.png',
+    lake
+      ? 'public/lake-atlas.png'
+      : vikings
+        ? 'public/fjord-atlas.png'
+        : egypt
+          ? 'public/delta-atlas.png'
+          : 'public/petal-atlas.png',
     Buffer.from(png.split(',')[1], 'base64'),
   )
 } finally {

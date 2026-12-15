@@ -41,6 +41,9 @@ export const portraits: string[] = [
   'workers',
 ]
 
+export const lakePortraits = portraits
+  .filter((k) => !['sika', 'hippo', 'fjord', 'obelisk'].includes(k))
+  .concat('jaguar', 'herbalist', 'valkyrie', 'patrol')
 export const deltaPortraits = [
   ...portraits.filter((k) => !['wizard', 'sika', 'fjord', 'mounted'].includes(k)),
   'chariot',

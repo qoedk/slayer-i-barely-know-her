@@ -1,5 +1,6 @@
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
+import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
 import { armour, keep } from './japan'
 import { caster, vestments, schools } from './regalia'
@@ -237,16 +238,20 @@ function uniform(kind: Unit, rival: boolean, role: number) {
   }
   return g.mesh()
 }
-function strike(world: T.Group, rival: boolean, kind?: Unit, petals = false) {
-  const hue = petals
+function strike(world: T.Group, rival: boolean, kind?: Unit, petals = false, lake = false) {
+  const hue = lake
     ? rival
-      ? 0xff639b
-      : 0xffb7d5
-    : kind && caster(kind)
-      ? schools[kind][1]
-      : rival
-        ? 0xff654b
-        : 0x61fffa
+      ? 0xff9832
+      : 0x26ff94
+    : petals
+      ? rival
+        ? 0xff639b
+        : 0xffb7d5
+      : kind && caster(kind)
+        ? schools[kind][1]
+        : rival
+          ? 0xff654b
+          : 0x61fffa
   const root = new T.Group()
   world.add(root)
   const trail = Array.from({ length: 7 }, (_, i) => {
@@ -283,15 +288,17 @@ function strike(world: T.Group, rival: boolean, kind?: Unit, petals = false) {
 }
 
 export function mount(animal = 'horse') {
+  const cat = animal === 'jaguar'
   const hippo = animal === 'hippo',
     stag = animal === 'sika',
     pony = animal === 'fjord'
-  const hide = hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
+  const hide = cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
   const horse = new T.Group(),
     mane = 0x322025,
     tack = 0xb99b57
   const coat = new Batch()
-  if (hippo) {
+  if (cat) spotted(coat)
+  else if (hippo) {
     coat.ball([0, 0.67, 0], [0.57, 0.54, 0.91], hide)
     coat.ball([0, 0.83, 0.68], [0.5, 0.4, 0.52], hide)
     coat.ball([0, 0.66, 1.05], [0.52, 0.32, 0.4], 0xa37e8a)
@@ -362,11 +369,12 @@ export function mount(animal = 'horse') {
       leg.rod([0, 0, 0], [0, -0.55, 0], 0.088, hide, 0.054)
       leg.box([0, -0.606, 0.014], [0.14, 0.11, 0.17], mane)
       const m = leg.mesh()
+      if (cat) m.scale.set(1.48, 1, 1.42)
       if (pony) m.scale.set(1.38, 0.96, 1.38)
       if (hippo) m.scale.set(2, 1, 1.84)
       m.position.set(d * (hippo ? 0.32 : 0.19), 0.68, f * 0.47)
       horse.add(m)
-      return { m, phase: d * f }
+      return { m, phase: cat ? f + 0.19 * d : d * f }
     }),
   )
   return { horse, legs }
@@ -376,19 +384,22 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
     kind === 'guard' || (role === 4 && art.units === 'cavalry') ? 'weaver' : 'porter',
     seed,
     false,
-    art.villagers === 'wool' ? 'uniform' : art.villagers,
+    art.units === 'jaguar' ? 'quilt' : art.villagers === 'wool' ? 'uniform' : art.villagers,
   )
   const egypt = art.units === 'chariot'
-  const gear = egypt
-    ? deltaGear(kind, rival, role)
-    : art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
-      ? armour(kind, rival, role)
-      : kind === 'catapult'
-        ? runecart(art.units === 'samurai')
-        : caster(kind)
-          ? vestments(kind, rival, art.units === 'samurai')
-          : uniform(kind, rival, role)
-  if (egypt && (kind === 'colossus' || kind === 'ram')) rig.root.clear()
+  const lake = art.units === 'jaguar'
+  const gear = lake
+    ? jaguarGear(kind, rival, role)
+    : egypt
+      ? deltaGear(kind, rival, role)
+      : art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
+        ? armour(kind, rival, role)
+        : kind === 'catapult'
+          ? runecart(art.units === 'samurai')
+          : caster(kind)
+            ? vestments(kind, rival, art.units === 'samurai')
+            : uniform(kind, rival, role)
+  if ((egypt && kind === 'colossus') || ((egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(
@@ -403,7 +414,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
-  if (!egypt && kind === 'ram') {
+  if (!lake && !egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {
@@ -630,7 +641,7 @@ function soldier(
     if (role === 4 && art.units === 'cavalry') gear.scale.x = 1 + 0.088 * sin(t * 4.9)
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
     if (!cast && (s.tick - u.attack <= cfg.tick * b.arcTime || s.tick - u.struck <= cfg.tick * b.hitFlash))
-      cast = strike(root, rival, kind, art.effects === 'petals' && kind === 'seer')
+      cast = strike(root, rival, kind, art.effects === 'petals' && kind === 'seer',art.effects==='jade')
     cast?.(u, s.tick)
     batch()
   }
@@ -646,8 +657,8 @@ export function battlefield(
   const rivalTown = new T.Group()
   world.add(rivalTown)
   const town = frostholm(rivalTown, enemy, renderer),
-    hildaCast = strike(rivalTown, true, undefined, enemy.art.effects === 'petals'),
-    yrsaCast = strike(world, false, undefined, home.art.effects === 'petals')
+    hildaCast = strike(rivalTown, true, undefined, enemy.art.effects === 'petals',enemy.art.effects==='jade'),
+    yrsaCast = strike(world, false, undefined, home.art.effects === 'petals',home.art.effects==='jade')
   const screen = new T.Vector3()
   function visible(p: Point, radius: number) {
     screen.set(p.x, 1.8, p.z).applyMatrix4(world.matrixWorld).project(camera)

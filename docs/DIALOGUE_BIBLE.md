@@ -1940,3 +1940,79 @@ and WIN-07 when the army breaks or the player queen falls.
 | VK-B13 | Player | rebuild | `I’ll build the next one out of your ships.` |
 | EG-B13 | Player | rebuild | `Fine. I needed somewhere to put your tomb.` |
 | JP-B13 | Player | rebuild | `How thoughtful. Now I can see exactly where to aim.` |
+
+## Mexicana · Jaguar Court
+
+Reina Check sells the whole lake, reads reflections or commands the beat. Lola Lago commands the rival fleet and speaks B01 through B08.
+
+| ID | Cue | Line |
+|---|---|---|
+| MX-01 | Market Queen · preview | `Welcome to my floating market. Even the prices are going up.` |
+| MX-02 | Market Queen · aside | `I deal in cacao. You seem a few beans short.` |
+| MX-03 | Market Queen · move | `Clear the canal. My train has right of way.` |
+| MX-04 | Market Queen · attack | `Take the plaza! Leave the flower stalls to me.` |
+| MX-05 | Market Queen · raid | `Raiders! Shut the market. Double the gate fee.` |
+| MX-06 | Market Queen · age | `Handwoven cotton. It took twelve women to finish me off.` |
+| MX-07 | Market Queen · crown | `My crown! Quick, mark it sold.` |
+| MX-08 | Market Queen · return | `Back in business. Who put me on clearance?` |
+| MX-09 | Market Queen · win | `I bought her palace for a bean. I want change.` |
+| MX-10 | Market Queen · defeat | `She took the market. I still own the boats.` |
+| MX-11 | Market Queen · ship | `Load the flowers first. The admiral can swim.` |
+| MX-12 | Mirror Reader · preview | `Look into my obsidian mirror. Oh dear. Shall we try the other side?` |
+| MX-13 | Mirror Reader · aside | `The lake sees everything. I pay it to forget.` |
+| MX-14 | Mirror Reader · move | `Through the trees. Let her chase my reflection.` |
+| MX-15 | Mirror Reader · attack | `Break their ranks. Mind the mirror, that’s seven years of paperwork.` |
+| MX-16 | Mirror Reader · raid | `Raiders on the causeway. I saw them coming. I was doing my eyes.` |
+| MX-17 | Mirror Reader · age | `The mirror asked for a moment alone with this look.` |
+| MX-18 | Mirror Reader · crown | `Crown in the lake. That makes two of us seeing stars.` |
+| MX-19 | Mirror Reader · return | `My reflection pulled me out. She missed the company.` |
+| MX-20 | Mirror Reader · win | `I showed her the future. She asked for a smaller part.` |
+| MX-21 | Mirror Reader · defeat | `I foretold a glorious victory. I left the name blank.` |
+| MX-22 | Mirror Reader · ship | `Paddle softly. I’m having a word with the moon.` |
+| MX-23 | Drum Major · preview | `One beat for the march. Two for the hips. Keep up.` |
+| MX-24 | Drum Major · aside | `Jaguar print? Darling, these spots are earned.` |
+| MX-25 | Drum Major · move | `Down the causeway. Give those drums a reason.` |
+| MX-26 | Drum Major · attack | `Jaguars, pounce! I want her up a tree by lunch.` |
+| MX-27 | Drum Major · raid | `Raiders! Beat the drums. Louder, she’s brought a choir.` |
+| MX-28 | Drum Major · age | `New plumes. Same claws. Much wider turning circle.` |
+| MX-29 | Drum Major · crown | `Crown down! Drummers, cover me.` |
+| MX-30 | Drum Major · return | `I said a drum roll. Who rolled me down the steps?` |
+| MX-31 | Drum Major · win | `Her army fled on the first beat. I’d rehearsed a whole routine.` |
+| MX-32 | Drum Major · defeat | `She won by a whisker. Check the cat.` |
+| MX-33 | Drum Major · ship | `Paddles in time, girls. We’re making an entrance, not soup.` |
+| MX-34 | Hearth | `A cotton wrap and one little flower. I’m easing you in.` |
+| MX-35 | Banner | `Fringe benefits, darling. Watch the shoulders.` |
+| MX-36 | Crown | `Polished jade. You can see your place from here.` |
+| MX-37 | Legend | `Open the wings! I want a breeze on the far shore.` |
+| MX-38 | Lola contact | `A canoe for one? How many of you expect to get home?` |
+| MX-39 | Lola return | `Miss me? I took the scenic canal.` |
+| MX-40 | Vikings | `I sold her longship as a planter. The beans are thriving.` |
+| MX-41 | Egypt | `She brought the sun. My maize has never looked better.` |
+| MX-42 | select | `You rang? That was the last bell before prices go up.` |
+| MX-43 | select | `Mind the fringe. It’s got a longer reach than you.` |
+| MX-44 | select | `Come closer. I need a second opinion on her eyebrows.` |
+| MX-45 | select | `You’ve picked the ripest fruit in the market.` |
+| MX-46 | select | `Is that a gift, or have you just been peeling mangoes?` |
+| MX-47 | select | `Hold my mirror. Higher. There she is!` |
+| MX-48 | select | `Another tap? At least try to find the beat.` |
+| MX-49 | select | `Who let you in? Give her a raise.` |
+| MX-50 | select | `The jaguar likes you. Stand very still.` |
+| MX-51 | select | `A private audience? Let me just dismiss the lake.` |
+| MX-52 | Japan | `She hid behind a paper fan. Then the rains came.` |
+| MX-B01 | raid | `Here come my paddlers. Try to look worth the trip.` |
+| MX-B02 | raid | `Another boatload! Wave with both hands while you can.` |
+| MX-B03 | retreat | `Back to the lake. This market’s dead.` |
+| MX-B04 | routed | `All that noise for one little splash.` |
+| MX-B05 | building | `Lovely rubble. I’ll send the gardeners.` |
+| MX-B06 | age | `New feathers? I wondered where the birds had gone.` |
+| MX-B07 | siege | `Get off my steps! I’ve only just swept them.` |
+| MX-B08 | fallen | `Crown overboard! Any bids?` |
+| MX-B09 | reply Vikings | `Doomed? I’ve got nine lives and a very good tailor.` |
+| MX-B10 | reply Egypt | `Yes, it’s cotton. No, you can’t borrow it.` |
+| MX-B11 | reply Japan | `Keep your bowl. I brought the whole lake.` |
+| MX-B12 | reply retreat | `Take your stalls with you, love.` |
+| MX-B13 | reply building | `Perfect. I wanted a sunken garden.` |
+| MX-B14 | reply Lola | `One canoe will do. I’m taking your barge.` |
+| VK-B14 | reply Lola | `Keep the canoe. I’ll tow you home.` |
+| EG-B14 | reply Lola | `One for me. The rest are taking your palace.` |
+| JP-B14 | reply Lola | `Just one. My decoy’s an excellent swimmer.` |

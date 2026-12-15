@@ -7,6 +7,7 @@ import { Paths } from './paths-panel'
 import { landscapesText } from './i18n/landscapes'
 import { dynastyText as lore } from './i18n/dynasty'
 import { signal } from '@preact/signals'
+import { menu } from './i18n/menu'
 import { useState } from 'preact/hooks'
 import { captions as t } from './i18n/realm'
 import { saga } from './i18n/saga'
@@ -16,7 +17,7 @@ import { resources } from './data/settlement'
 import { settings, type Point } from './data/harbour'
 import type { Desk } from './strategy'
 import { clean, rollSeed } from './match'
-import { voiceVolume, speak } from './sound'
+import { speak } from './sound'
 import { canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export const aimOrder = signal<Directive | undefined>(undefined)
 // The first click of a wall or road. The second click finishes the line.
@@ -29,14 +30,17 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimOrder.value = undefined
   aimStart.value = undefined
 }
-export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
-  const [x, set] = useState(() => ({ ...setup, starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }))
-  const landscape = landscapesText[(x.terrain ?? 0) - 3]
+export function freshSetup(setup: Setup): Setup {
+  return { ...setup, faction: setup.faction ?? 0, terrain: setup.terrain ?? 0,
+    starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }
+}
+export function SetupPanel({ x, set, start }: { x: Setup; set: (x: Setup) => void; start: () => void }) {
+  const terrain = x.terrain ?? 0
   const [seedEmpty, setSeedEmpty] = useState(false)
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
       {label}
-      <select value={x[key] ?? 0} onChange={(e) => {
+      <select aria-label={label} value={x[key] ?? 0} onChange={(e) => {
         const value = Number(e.currentTarget.value)
         set({ ...x, [key]: value, rival: key === 'faction' ? otherFaction(factions[value]) : key === 'rival' ? factions[value]! : x.rival })
       }}>
@@ -47,26 +51,24 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
     </label>
   )
   return (
-    <>
-      <label>
-        {t.volume}
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step=".05"
-          value={voiceVolume.value}
-          onInput={(e) => (voiceVolume.value = Number(e.currentTarget.value))}
-        />
-      </label>
-      <details class="setup">
-        <summary>{t.setup}</summary>
+    <div class="setup draft">
+      <div class="pair">
         {select('faction', lore.faction, pickerNames)}
-        <small>{courtFor(x.faction).trait}</small>
         {select('rival', lore.opponent, rivalNames)}
+      </div>
+      <small>{courtFor(x.faction).trait}</small>
+      <div class="pair">
         {select('terrain', lore.terrain, lore.maps)}
-        {landscape && <small>{landscape.hint}</small>}
-        <small>{t.mount}</small>
+        {select('mode', t.team, t.modes)}
+      </div>
+      <small>{menu.terrain[terrain] ?? landscapesText[terrain - 3]?.hint}</small>
+      <div class="pair">
+        {select('temper', t.temper, menu.levels.map((level,i)=>clean.value ? level : level+' · '+saga.modes[i]))}
+        {select('personality', t.personality, t.styles)}
+      </div>
+      <details>
+        <summary>{menu.advanced}</summary>
+        {select('patron', t.patron, courtFor(x.faction).copy.captionsPrincipal)}
         <label>
           {t.seed}
           <input
@@ -84,23 +86,10 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
           />
         </label>
         <button onClick={() => set({ ...x, seed: rollSeed() })}>{t.roll}</button>
-        <small>{t.currentSeed} {setup.seed}</small>
-        {select('mode', t.team, t.modes)}
-        {select('temper', t.temper, clean.value ? saga.mild : saga.modes)}
-        {select('personality', t.personality, t.styles)}
-        {select('patron', t.patron, t.principal)}
-        <button
-          onClick={() =>
-            confirm(() => {
-              sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(x))
-              location.reload()
-            })
-          }
-        >
-          {t.new}
-        </button>
+        <small>{t.mount}</small>
       </details>
-    </>
+      <button class="primary" onClick={start}>{t.new}</button>
+    </div>
   )
 }
 export function Table({ d }: { d: Desk }) {
@@ -315,7 +304,7 @@ export function Table({ d }: { d: Desk }) {
                 {t.summon}
               </small>
               <button disabled={!canSummon(s)} onClick={() => issue('summon')}>
-                {portrait(courtFor(s.realm.setup.faction).id==='fjord'?'valkyrie':'colossus')}{t.valk}{' '}
+                {portrait('valkyrie') ?? portrait('colossus') ?? portrait('berserker')}{t.valk}{' '}
                 {r.recruits
                   .filter((q) => q.unit.myth)
                   .map((q) => Math.ceil(Math.max(0, q.left) / settings.tick) + 's')

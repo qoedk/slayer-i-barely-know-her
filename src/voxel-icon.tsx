@@ -1,5 +1,6 @@
+import { architecture, missingArchitecture } from './data/architecture'
 import { commandArt } from './i18n/skirmish'
-import { portraits, deltaPortraits, fjordPortraits } from './data/portraits'
+import { lakePortraits, portraits, deltaPortraits, fjordPortraits } from './data/portraits'
 import { sequences, frames, type Sequence } from './data/voxels'
 
 function sprite(file: string, row: number, rows: number) {
@@ -17,16 +18,22 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
-  if (commandArt.architecture === 'timber') {
+  const style = architecture(commandArt.architecture)
+  if (style === 'timber') {
     const key = kind === 'scout' ? 'fjord' : kind
     const index = fjordPortraits.indexOf(key)
     return index < 0 ? null : sprite('fjord-atlas.png', index, fjordPortraits.length)
   }
-  if (commandArt.architecture === 'courtyard') {
+  if (style === 'courtyard') {
     const key = kind === 'scout' ? 'hippo' : kind === 'mounted' ? 'chariot' : kind
     const index = deltaPortraits.indexOf(key)
     return index < 0 ? null : sprite('delta-atlas.png', index, deltaPortraits.length)
   }
+  if (style === 'terrace') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
+    return index < 0 ? null : sprite('lake-atlas.png', index, lakePortraits.length)
+  }
+  if (style !== 'keep') return missingArchitecture(style)
   const key = kind === 'scout' ? commandArt.scout : commandArt.units === 'samurai' ? kind : ''
   const row = portraits.indexOf(key)
   return row < 0 ? null : sprite('petal-atlas.png', row, portraits.length)
