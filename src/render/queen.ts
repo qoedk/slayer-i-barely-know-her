@@ -1,4 +1,5 @@
 import { blankQueen, type QueenDesign } from '../data/queen'
+import { indigo, pins, robe, silk } from './queen/japan'
 import { crown, bobCut } from './queen/horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
@@ -55,13 +56,14 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: 
   g.ball(at(4.25, 3.49, 1.37), [0.59, 0.59, 0.59], skin, 8)
 }
 
-function arm(s: number, age: Era, skin: number, horizon: boolean) {
+function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia']) {
   const g = new Sculpt()
+  const horizon = regalia === 'horizon'
   const hip = age === 2 ? s > 0 : s < 0
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = horizon ? gold : age === 0 ? cream : teal
+  const cloth = regalia==='japan'?indigo:horizon ? gold : age === 0 ? cream : teal
   g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
@@ -90,7 +92,7 @@ function arm(s: number, age: Era, skin: number, horizon: boolean) {
         w[2] - 5 + u * 7.7 - 5 * v * v,
       ]
     }
-    g.surface(16, 6, drape, teal, false, s > 0)
+    g.surface(16, 6, drape, cloth, false, s > 0)
     g.line(
       Array.from({ length: 13 }, (_, j) => drape(j / 12, 1)),
       0.53,
@@ -121,12 +123,13 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const fjord = regalia === 'fjord'
   const root = new Group()
   const model = new Group()
-  model.scale.setScalar(0.0245)
+  model.scale.set(...design.body).multiplyScalar(0.0245)
   root.add(model)
   root.name = regalia
   const upper = new Group()
   model.add(upper)
   const { head, emote } = visage(upper, age, beard, design)
+  if (design.head === 'bun') pins(head,age,wig)
   if (design.head === 'bob') bobCut(head, wig)
   if (horizon) crown(head, upper, age)
   if (fjord && age) coronet(age).addTo(head, [0, 0, 0], 0.32)
@@ -134,10 +137,11 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if (regalia === 'plain') {
     body.ball([0, 79, 1], [7, 10, 7], complexion)
     body.ball([0, 70, 0], [17, 12, 13], cream)
-  } else bodice(body, age, complexion)
+  } else if(regalia==='japan') robe(body,age,complexion)
+  else bodice(body, age, complexion)
   if (age && fjord) fur(body, age)
   body.addTo(upper)
-  const gown = regalia === 'plain' ? new Sculpt() : skirt(age, horizon)
+  const gown = regalia === 'plain' ? new Sculpt() : regalia==='japan' ? silk(age) : skirt(age, horizon)
   if (regalia === 'plain')
     gown.surface(
       48,
@@ -159,13 +163,13 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     foot.ball([s * 11, 7, 1], [4.32, 7.19, 4.85], 0x663617)
     return {
       s,
-      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, horizon).addTo(upper, [s * 13, 74, 0]),
+      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, regalia).addTo(upper, [s * 13, 74, 0]),
       lock: design.head !== 'braids' ? undefined : braid(s, age).addTo(upper, [s * 9, 82, 6]),
       boot: foot.addTo(model, [s * 11, 5, 0]),
     }
   })
   function animate(time: number, walk: number, flourish: number, reveal = 1) {
-    const beat = time * 9,
+    const beat = time * 9 * design.stride,
       step = Math.sin(beat) * walk,
       breath = Math.sin(time * 2.35)
     const lift = walk * (1 - Math.cos(beat * 2)) * 0.67
@@ -175,7 +179,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     head.rotation.set(
       design.stance + 0.033 * breath - 0.17 * flourish,
       0.136 * Math.sin(1.11 * time) - step * 0.046,
-      (horizon ? 0.018 : 0.054) * Math.cos(time * 0.99) + 0.12 * flourish,
+      design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
     emote(time, flourish)
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)

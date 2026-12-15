@@ -1,6 +1,7 @@
 import { Voxel } from './voxel-icon'
 import { en } from './i18n/en'
-import { warText } from './i18n/battle'
+import {courtFor,pickerNames,rivalNames} from './i18n/registry'
+import {factions,otherFaction} from './data/dynasty'
 import { Paths } from './paths-panel'
 import { dynastyText as lore } from './i18n/dynasty'
 import { signal } from '@preact/signals'
@@ -27,13 +28,13 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimStart.value = undefined
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
-  const [x, set] = useState({ ...setup, rival: setup.rival ?? (setup.faction ? 0 : 1) })
+  const [x,set]=useState({...setup,rival:setup.rival??otherFaction(setup.faction)})
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
       {label}
       <select value={x[key] ?? 0} onChange={(e) => {
         const value = Number(e.currentTarget.value)
-        set({ ...x, [key]: value, rival: key === 'faction' ? (value ? 0 : 1) : key === 'rival' ? (value ? 1 : 0) : x.rival })
+        set({ ...x, [key]: value, rival: key === 'faction' ? otherFaction(factions[value]) : key === 'rival' ? factions[value]! : x.rival })
       }}>
         {items.map((name, i) => (
           <option value={i}>{name}</option>
@@ -56,9 +57,9 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
       </label>
       <details class="setup">
         <summary>{t.setup}</summary>
-        {select('faction', lore.faction, lore.names)}
-        <small>{x.faction ? lore.egypt : lore.viking}</small>
-        {x.faction ? <small>{lore.opponent} · {lore.rivals[0]}</small> : select('rival', lore.opponent, lore.rivals)}
+        {select('faction', lore.faction, pickerNames)}
+        <small>{courtFor(x.faction).trait}</small>
+        {select('rival', lore.opponent, rivalNames)}
         {select('terrain', lore.terrain, lore.maps)}
         <small>{t.mount}</small>
         <label>
@@ -261,13 +262,7 @@ export function Table({ d }: { d: Desk }) {
             .filter((q) => tab === (q.unit.myth ? 3 : 2))
             .map((q) => (
               <button onClick={() => issue('cancelRecruit', q.unit.id)}>
-                {q.unit.myth
-                  ? r.setup.faction
-                    ? warText.colossus
-                    : t.valk
-                  : q.unit.role === 2 && r.setup.faction
-                    ? warText.chariot
-                    : t.recruits[(q.unit.role ?? 1) - 1]}{' '}
+                {q.unit.myth ? t.valk : t.recruits[(q.unit.role ?? 1) - 1]}{' '}
                 · {Math.ceil(q.left / settings.tick)}s ×
               </button>
             ))}
@@ -286,7 +281,7 @@ export function Table({ d }: { d: Desk }) {
               </small>
               {row(
                 'train',
-                t.recruits.map((n, i) => (i === 1 && r.setup.faction ? warText.chariot : n)),
+                t.recruits,
               )}
             </>
           )}
@@ -306,10 +301,10 @@ export function Table({ d }: { d: Desk }) {
                 </button>
               ))}
               <small>
-                {r.setup.faction ? t.summon.replace('Crown', 'Legend') + ' · ' + lore.single : t.summon}
+                {t.summon}
               </small>
               <button disabled={!canSummon(s)} onClick={() => issue('summon')}>
-                {r.setup.faction ? warText.colossus : t.valk}{' '}
+                {t.valk}{' '}
                 {r.recruits
                   .filter((q) => q.unit.myth)
                   .map((q) => Math.ceil(Math.max(0, q.left) / settings.tick) + 's')

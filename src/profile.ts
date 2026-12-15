@@ -1,4 +1,5 @@
-const factionKey = (id: number) => (id ? '.horizon' : '')
+import { house } from './data/dynasty'
+const factionKey = (id:number)=>house(id).profileSuffix
 import { gowns, rules, styles, wigs } from './data/expansion'
 import type { Gown, Profile } from './sim/court'
 const key = 'ravenfjord.royal.v1'

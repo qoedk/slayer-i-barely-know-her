@@ -5,15 +5,16 @@ import { Sculpt, shade, jewel, tau, gold, glint, hair, umber, copper, type Era, 
 const cheek = (x: number, y: number) => Math.exp(-((Math.abs(x) - 5.8) ** 2 + (y + 1.35) ** 2) / 6)
 const faceZ = (x: number, y: number) =>
   9.35 * Math.sqrt(Math.max(0.01, 1 - (x / 10.25) ** 2 - (y / 10.6) ** 2)) + 0.84 * cheek(x, y)
-const iris = 0x35796f,
-  lashes = 0x220f19
+const lashes = 0x220f19
 
-function face(g: Sculpt, horizon: boolean, skin: number) {
+function face(g: Sculpt, design: QueenDesign) {
+  const { complexion: skin, makeup } = design
+  const horizon = design.makeup.wing
   const base = new Color(skin).lerp(new Color(0xffcd9c), 0.09),
-    blush = new Color(horizon ? 0xb84e36 : 0xe85f4b),
-    contour = new Color(horizon ? 0x602617 : 0x9a422e)
+    blush = new Color(makeup.blush),
+    contour = new Color(makeup.contour)
   const c = new Color(),
-    shadow = new Color(horizon ? 0x1e5060 : 0x904439)
+    shadow = new Color(makeup.shadow)
   let x = 0,
     y = 0,
     z = 0
@@ -67,7 +68,7 @@ function face(g: Sculpt, horizon: boolean, skin: number) {
     return [x, crease + edge * (1 - a * a) * v, 10.56 - a * a * 1.41 + Math.sin(v * Math.PI) * 0.52 * (1 - a)]
   }
   g.surface(24, 5, (u, v) => lip(u, v, true), 0xaa1843)
-  g.surface(24, 5, (u, v) => lip(u, v, false), 0xe13d62, false, true)
+  g.surface(24, 5, (u, v) => lip(u, v, false), makeup.lip, false, true)
   g.line(
     [
       [-3.9, -1.89, 9.59],
@@ -91,13 +92,14 @@ function face(g: Sculpt, horizon: boolean, skin: number) {
   g.ball([-0.58, -3.06, 11.06], [0.69, 0.09, 0.06], 0xff8493, 10)
 }
 
-function eye(parent: Group, s: number, horizon: boolean) {
+function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
+  const horizon = palette.wing
   const g = new Sculpt()
   const a = (u: number) => s * (1.56 + u * 5.77)
   const lower = (u: number) => 0.83 + 0.73 * u - 0.38 * Math.sin(Math.PI * u)
   const rim = (u: number) => lower(u) + 1.66 * Math.sin(Math.PI * u)
   const z = (u: number, y: number) => faceZ(a(u), y) + 0.18 + 0.33 * Math.sin(Math.PI * u)
-  const makeup = shade(horizon ? 0x169897 : 0xca7258)
+  const makeup = shade(palette.lid)
   g.surface(
     20,
     5,
@@ -123,7 +125,7 @@ function eye(parent: Group, s: number, horizon: boolean) {
   // Clip iris and pupil to the almond of the lid.
   for (const [w, h, colour, bias] of [
     [1.24, 1.32, 0x331523, 0.05],
-    [1.08, 1.15, horizon ? 0x884619 : iris, 0.1],
+    [1.08, 1.15, palette.iris, 0.1],
     [0.76, 0.86, 0x1e1218, 0.15],
   ] as const) {
     g.surface(
@@ -344,20 +346,18 @@ function coiffure(g: Sculpt, age: Era) {
 }
 
 export function visage(parent: Group, age: Era, bearded: boolean, design: QueenDesign) {
-  const horizon = design.regalia === 'horizon'
-  const { complexion } = design
   const head = new Group()
   parent.add(head)
   head.position.set(0, 89.35, 2.7)
   const g = new Sculpt()
-  face(g, horizon, complexion)
+  face(g, design)
   if (bearded) beard(g)
   else g.ball([4.94, -1.62, 8.94], [0.32, 0.32, 0.28], 0x402333)
   if (design.head === 'braids') coiffure(g, age)
   head.scale.set(...design.scale)
   g.addTo(head)
-  const l = eye(head, -1, horizon),
-    r = eye(head, 1, horizon)
+  const l = eye(head, -1, design.makeup),
+    r = eye(head, 1, design.makeup)
   return {
     head,
     emote(time: number, flourish: number) {

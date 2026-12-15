@@ -1,8 +1,111 @@
-export type Faction = 0 | 1
+import japan from './civilisations/japan'
+import { courtPlot } from './court-plot'
+export { courtPlot } from './court-plot'
+import { plots, warlord, type Troop } from './battle'
+
+// Pure game rules. The numeric position is the persistent save ID. Append only.
+export type House = {
+  id: string
+  slug: string
+  profileSuffix: string
+  shinobi?: boolean
+  escort?: { radius: number; multiplier: number }
+  monuments: boolean
+  mount: Troop
+  champion: Troop
+  championAge: 2 | 3
+  uniqueChampion: boolean
+  excluded: readonly Troop[]
+  trade: { unit: Troop; gold: number; tradeGold: number; tradeTimber: number } | null
+  ai: {
+    opening: typeof plots
+    expansion: typeof plots
+    peacefulExpansion: boolean
+    priorities: readonly Troop[]
+    roster: readonly Troop[][]
+    firstRaid: Troop | null
+  }
+}
+const { school, monument } = warlord.horizon
+const expansion: typeof plots = [
+  courtPlot('mine', 18, -42),
+  courtPlot('range', 6, -56),
+  courtPlot('tower', 0, -56),
+]
+export function blankHouse(): House {
+  return {
+    trade: null,
+    id: '',
+    slug: '',
+    profileSuffix: '',
+    monuments: false,
+    mount: 'berserker',
+    champion: 'berserker',
+    championAge: 2,
+    uniqueChampion: false,
+    excluded: [],
+    ai: { opening: [], expansion: [], peacefulExpansion: false, priorities: [], roster: [], firstRaid: null },
+  }
+}
 export const houses = [
-  { monuments: false, mount: 'berserker', sun: false, capital: 'hall', champion: 'berserker' },
-  { monuments: true, mount: 'chariot', sun: true, capital: 'palace', champion: 'colossus' },
-] as const
+  {
+    ...blankHouse(),
+    id: 'fjord',
+    slug: 'vikings',
+    profileSuffix: '',
+    excluded: ['solar', 'chariot', 'colossus'],
+    ai: {
+      opening: plots,
+      expansion,
+      peacefulExpansion: false,
+      priorities: [],
+      roster: warlord.roster,
+      firstRaid: null,
+    },
+  },
+  {
+    ...blankHouse(),
+    trade: {
+      unit: 'chariot',
+      gold: warlord.horizon.gold,
+      tradeGold: warlord.horizon.tradeGold,
+      tradeTimber: warlord.horizon.tradeTimber,
+    },
+    id: 'horizon',
+    slug: 'egypt',
+    profileSuffix: '.horizon',
+    monuments: true,
+    mount: 'chariot',
+    champion: 'colossus',
+    championAge: 3,
+    uniqueChampion: true,
+    excluded: ['wizard'],
+    ai: {
+      opening: [...plots.slice(0, 2), courtPlot('obelisk', monument.dx, monument.z), ...plots.slice(2)],
+      expansion: [courtPlot('sanctum', school.dx, school.z), ...expansion.slice(0, 2)],
+      peacefulExpansion: true,
+      priorities: ['chariot', 'solar'],
+      roster: [warlord.roster[0]!, warlord.horizon.roster],
+      firstRaid: 'chariot',
+    },
+  },
+  japan,
+] as const satisfies readonly House[]
+type Index<T> = T extends `${infer N extends number}` ? N : never
+export type Faction = Index<keyof typeof houses>
+export const factions = houses.map((_, i) => i as Faction)
+export function house(id: number = 0): House {
+  const rule = houses[id]
+  if (!rule) throw new RangeError('Unknown civilisation ID ' + id)
+  return rule
+}
+export function otherFaction(id: Faction = 0): Faction {
+  return factions.find((other) => other !== id)!
+}
+export const factionSlug = (slug: string | null) => factions.find((i) => houses[i].slug === slug)
+export function allows(rule: House, kind: string) {
+  return !rule.excluded.some((unit) => unit === kind)
+}
 export const dynasty = {
   start: 30,
   limit: 250,

@@ -14,10 +14,10 @@ import {
 } from '../data/expansion'
 import { sq, nearest } from './terrain'
 import { route } from './paths'
-import { dynasty } from '../data/dynasty'
+import { dynasty, house } from '../data/dynasty'
 import { active } from './dynasty'
 import { district, towers, warlord } from '../data/battle'
-import { battle as b, harvesters, plots } from '../data/battle'
+import { battle as b, harvesters } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import { plans, economy, resources, type Resource, type Stock } from '../data/settlement'
 import { complete, shortage, type Site } from './settlement'
@@ -33,11 +33,11 @@ type Hand = {
   hp?: number
   down?: number
 }
-export function rivalTown() {
+export function rivalTown(rival=0) {
   return {
     era: 0,
     aether: dynasty.start as number,
-    gold: warlord.horizon.gold as number,
+    gold: house(rival).trade?.gold??0,
     level: 1,
     surveyed: [] as number[],
     project: undefined as { left: number; study?: Study; site?: number; hall?: boolean } | undefined,
@@ -120,16 +120,9 @@ function buy(t: Town, cost: Stock) {
 }
 export function grow(t: Town, s: State) {
   bringGoods(t, s)
-  const egypt = s.realm.setup.rival === 1
-  const { monument, school } = warlord.horizon
-  const opening = egypt
-    ? [
-        ...plots.slice(0, 2),
-        { kind: 'obelisk' as const, x: b.keep.x + monument.dx, z: monument.z },
-        ...plots.slice(2),
-      ]
-    : plots
-  if (egypt && s.tick % cfg.tick === 0 && t.sites.some(active))
+  const rule=house(s.realm.setup.rival)
+  const {opening,expansion,peacefulExpansion}=rule.ai
+  if (rule.monuments && s.tick % cfg.tick === 0 && t.sites.some(active))
     t.aether = Math.min(dynasty.limit, t.aether + dynasty.monument)
   if (t.project && !--t.project.left) {
     const job = t.project
@@ -144,7 +137,7 @@ export function grow(t: Town, s: State) {
   if (t.ceremony && !--t.ceremony) t.era++
   if (s.war.occupation) return
   if (s.war.razed) {
-    if (!s.war.aggressive || s.war.army.some((u) => sq(u.position, b.keep) < 625)) {
+    if (!s.war.aggressive || s.war.army.some((u) => !u.hidden && sq(u.position, b.keep) < 625)) {
       t.quiet = 0
       return
     }
@@ -194,16 +187,8 @@ export function grow(t: Town, s: State) {
       return
     }
   }
-  const expansion: typeof plots = [
-    { kind: 'mine', x: b.keep.x + 18, z: -42 },
-
-    { kind: 'range', x: b.keep.x + 6, z: -56 },
-    { kind: 'tower', x: b.keep.x + 0, z: -56 },
-  ]
-  if (egypt) expansion.unshift({ kind: 'sanctum', x: b.keep.x + school.dx, z: school.z })
-  if (egypt) expansion.pop()
   const plan =
-    opening[t.built] ?? (egypt || s.war.aggressive ? expansion[t.built - opening.length] : undefined)
+    opening[t.built] ?? (peacefulExpansion || s.war.aggressive ? expansion[t.built - opening.length] : undefined)
   if (!plan || t.era < (requires[plan.kind] ?? 0) || shortage(t.stock, plan.kind)) return
   for (const k of resources) t.stock[k] -= plans[plan.kind].cost[k]
   t.built++

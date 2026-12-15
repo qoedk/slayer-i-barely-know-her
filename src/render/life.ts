@@ -96,14 +96,14 @@ function pets(group: T.Group) {
   return { cat, goose, hen, raven, animate }
 }
 
-export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, egypt=false) {
+export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabric = 'wool') {
   const group = new T.Group()
   world.add(group)
   const hits = new Map<Neighbour, { object: T.Object3D; radius: number; h: number }>()
   function point(name: Neighbour, object: T.Object3D, radius: number, h: number) {
     hits.set(name, { object, radius, h })
   }
-  const fish = fishing(boat, egypt)
+  const fish = fishing(boat, fabric)
   group.add(fish.root)
   point('haldis', fish.haldis, 0.41, 0.62)
   point('float', fish.hook, 0.25, 0.08)
@@ -131,7 +131,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, egypt
   point('timber', logs, 0.48, 0.33)
   const folks = locals.map((name) => {
     const { role, seed } = shifts[name]
-    const person = makeVillager(role, seed, economy.workers.includes(name),egypt)
+    const person = makeVillager(role, seed, economy.workers.includes(name),fabric)
     const shade = shadow(0.84, 0.72, 0.72)
     shade.position.y = 0.015
     person.root.add(shade)
@@ -147,7 +147,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, egypt
     animals.hen.root,
     animals.goose.root,
   ])
-  const crew = workforce(world, folks,egypt)
+  const crew = workforce(world, folks,fabric)
   const responses = new Map<Neighbour, number>()
   let previous = -1,
     clock = 0

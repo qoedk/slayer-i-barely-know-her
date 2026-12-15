@@ -1,4 +1,5 @@
-import { fjordQueen, horizonQueen } from '../data/queen'
+import type {Civilisation} from '../i18n/civilisation'
+import type { QueenDesign } from '../data/queen'
 import { regalia, scars } from './ages'
 import * as T from 'three'
 import { collapseFx, fallFx } from './effects'
@@ -9,6 +10,7 @@ import { complete } from '../sim/settlement'
 import { building } from './buildings'
 import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
 import { marketStand, timberPile } from './market'
+import { keep } from './japan'
 import { courtyard } from './horizon'
 import { makeQueen } from './queen'
 import { makeVillager } from './villagers'
@@ -37,8 +39,8 @@ function dye(model: T.Group, hair = false) {
     }
   })
 }
-function iceQueen() {
-  const q = makeQueen(2, { ...fjordQueen, beard: false }),
+function iceQueen(design:QueenDesign) {
+  const q = makeQueen(2, { ...design, beard: false }),
     plumes = new Batch()
   dye(q.root, true)
   for (let i = -6; i <= 6; i++) {
@@ -50,7 +52,9 @@ function iceQueen() {
   q.root.add(plumes.mesh())
   return q
 }
-export function frostholm(world: T.Group, egypt = false) {
+export function frostholm(world: T.Group, court:Civilisation) {
+  const japan=court.art.architecture==='keep'
+  const egypt=court.art.architecture==='courtyard'
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),
@@ -62,8 +66,8 @@ export function frostholm(world: T.Group, egypt = false) {
     shade.position.set(p.x, ground + 0.046, p.z)
     root.add(o, shade)
   }
-  const hall = egypt ? courtyard('hall', 72) : building('hall', 72)
-  if (!egypt) dye(hall)
+  const hall = japan ? keep('hall', 72) : egypt ? courtyard('hall', 72) : building('hall', 72)
+  if (!egypt && !japan) dye(hall)
   place(hall, b.keep, 9, 7)
   const smoke = gradient()
   const steam = ((hall.userData.smoke ?? []) as T.Vector3[]).flatMap((p) =>
@@ -99,13 +103,13 @@ export function frostholm(world: T.Group, egypt = false) {
     })
   }
   for (const p of district) {
-    const o = p.kind === 'house' ? (egypt ? courtyard('house', p.x) : building('house', p.x)) : marketStand(p.kind)
+    const o = p.kind === 'house' ? (japan ? keep('house', p.x) : egypt ? courtyard('house', p.x) : building('house', p.x)) : marketStand(p.kind)
     o.rotation.y = p.kind === 'house' ? -0.13 : p.x < b.keep.x ? 0.48 : -0.48
     suburb(o, p, 4.9)
   }
   for (const p of towers) {
-    const tower = egypt ? courtyard('tower', p.z + 79) : building('tower', p.z + 79)
-    if (!egypt) dye(tower)
+    const tower = japan ? keep('tower', p.z + 79) : egypt ? courtyard('tower', p.z + 79) : building('tower', p.z + 79)
+    if (!egypt && !japan) dye(tower)
     suburb(tower, p, 4.65)
   }
   place(timberPile(), { x: b.keep.x - 11, z: -46 }, 3.8, 2.1)
@@ -167,7 +171,7 @@ export function frostholm(world: T.Group, egypt = false) {
     decor = trim.mesh()
   flags.position.y = decor.position.y = ground
   root.add(flags, decor)
-  const queen = egypt ? makeQueen(2, horizonQueen) : iceQueen()
+  const queen = court.rival.ice ? iceQueen(court.queen.design) : makeQueen(2,court.queen.design)
   queen.root.position.set(b.throne.x, 0.807, b.throne.z)
   const halo = shadow(2.85, 2.14, 0.91)
   halo.position.set(b.throne.x, 0.847, b.throne.z)
@@ -181,7 +185,7 @@ export function frostholm(world: T.Group, egypt = false) {
     'carpenter' as const,
   ]
   const staff = roles.map((role, i) => {
-    const rig = makeVillager(role, 181 + i, true, egypt),
+    const rig = makeVillager(role, 181 + i, true, court.art.villagers),
       shade = shadow(1.38, 1.23, 0.84)
     shade.position.y = 0.045
     rig.root.add(shade)

@@ -1,3 +1,6 @@
+import type {Civilisation} from '../i18n/civilisation'
+import { cell } from '../sim/terrain'
+import { armour, keep } from './japan'
 import { caster, vestments, schools } from './regalia'
 import { runecart } from './industry'
 import * as T from 'three'
@@ -118,8 +121,8 @@ function uniform(kind: Unit, rival: boolean) {
   }
   return g.mesh()
 }
-function strike(world: T.Group, rival: boolean, kind?: Unit) {
-  const hue = kind && caster(kind) ? schools[kind][1] : rival ? 0xff654b : 0x61fffa
+function strike(world: T.Group, rival: boolean, kind?: Unit, petals=false) {
+  const hue = petals ? (rival ? 0xff639b : 0xffb7d5) : kind && caster(kind) ? schools[kind][1] : rival ? 0xff654b : 0x61fffa
   const root = new T.Group()
   world.add(root)
   const trail = Array.from({ length: 7 }, (_, i) => {
@@ -195,12 +198,19 @@ function mount(hide = 0x663827) {
   )
   return { horse, legs }
 }
-function model(kind: Unit, rival: boolean, seed: number, sun: boolean) {
-  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed,false,sun)
-  const gear = kind === 'catapult' ? runecart() : caster(kind) ? vestments(kind, rival) : uniform(kind, rival)
+function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art']) {
+  const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed, false, art.villagers)
+  const gear =
+    art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer'].includes(kind)
+      ? armour(kind, rival)
+      : kind === 'catapult'
+        ? runecart(art.units==='samurai')
+        : caster(kind)
+          ? vestments(kind, rival,art.units==='samurai')
+          : uniform(kind, rival)
   if (kind === 'catapult') {
     rig.root.clear()
-    rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
+    rig.root.add(glow(0, 1.21, 0, 0.94, art.units==='samurai'?0xffbdd4:0x66fffc))
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
@@ -238,6 +248,13 @@ function model(kind: Unit, rival: boolean, seed: number, sun: boolean) {
     for (const z of [-0.92, 0.98, 1.22, 1.43]) frame.rod([0, 0.74, z], [0, 0.74, z + 0.09], 0.205, 0x374657)
     frame.rock([0, 0.74, 1.56], [0.28, 0.27, 0.25], 0x8899ac)
     for (const d of [-1, 1]) frame.box([d * 0.13, 0.82, 1.74], [0.085, 0.06, 0.076], gold)
+    if(art.units==='samurai')for(const s of [-1,1]){
+      frame.box([s*.61,.75,0],[.045,.56,.67],rival?0x973244:0x273652)
+      for(let j=0;j<5;j++){
+        const a=j*2*PI/5
+        frame.rod([s*.63,.75+.13*cos(a),.13*sin(a)],[s*.67,.75+.13*cos(a),.13*sin(a)],.074,0xffc7cf)
+      }
+    }
     rig.root.add(frame.mesh())
   }
   if (kind === 'chariot') {
@@ -256,10 +273,10 @@ function model(kind: Unit, rival: boolean, seed: number, sun: boolean) {
   return { rig, gear }
 }
 
-function regiment(world: T.Group, kind: Unit, rival: boolean, sun: boolean) {
+function regiment(world: T.Group, kind: Unit, rival: boolean, art: Civilisation['art']) {
   // These uniforms have no attached sprites or seed-dependent geometry.
   const shared = kind === 'guard' || kind === 'archer' || kind === 'berserker' || kind === 'chariot'
-    ? model(kind, rival, 0, sun)
+    ? model(kind, rival, 0, art)
     : undefined
   const instances = shared && formation(world, shared.rig.root)
   const shadowPad = shadow(1.42, 1.28, 0.86)
@@ -274,7 +291,7 @@ function regiment(world: T.Group, kind: Unit, rival: boolean, sun: boolean) {
   const pool: ReturnType<typeof soldier>[] = []
   let used = 0
   function draw(u: Fighter, s: State, t: number, selected: boolean, falling: number) {
-    const actor = pool[used] ?? (pool[used] = soldier(world, kind, rival, u.id + 91, sun, markers, shared, instances))
+    const actor = pool[used] ?? (pool[used] = soldier(world, kind, rival, u.id + 91, art, markers, shared, instances))
     used++
     actor.draw(u, s, t, selected, falling)
   }
@@ -304,11 +321,11 @@ function flames(body: T.Group) {
 }
 
 function soldier(
-  world: T.Group, kind: Unit, rival: boolean, seed: number, sun: boolean,
+  world: T.Group, kind: Unit, rival: boolean, seed: number, art: Civilisation['art'],
   markers: { shadowPad: T.Mesh; rings: ReturnType<typeof formation> },
   shared?: ReturnType<typeof model>, instances?: ReturnType<typeof formation>,
 ) {
-  const { rig, gear } = shared ?? model(kind, rival, seed, sun)
+  const { rig, gear } = shared ?? model(kind, rival, seed, art)
   const root = new T.Group()
   const shadowPad = markers.shadowPad.clone()
   let magic: T.Sprite | undefined
@@ -318,12 +335,18 @@ function soldier(
   if (!shared) body.add(rig.root)
   body.add(shadowPad)
   root.add(body)
+  let veil: T.Sprite | undefined
   let fire: T.Group | undefined
   const batch = instances ? () => instances.pose(body.position) : crowd(root, [rig.root])
   let ride: ReturnType<typeof mount> | undefined
   world.add(root)
   function draw(u: Fighter, s: State, t: number, selected: boolean, dying = 0) {
     root.visible = true
+    if(u.hidden && !veil){
+      veil=glow(0,.65,0,2.1,0xbf83ff)
+      body.add(veil)
+    }
+    if(veil)veil.visible=!!u.hidden
     const burning = !dying && (u.burning ?? 0) > s.tick
     if (burning && !fire) fire = flames(body)
     if (fire) fire.visible = burning
@@ -358,6 +381,7 @@ function soldier(
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     rig.root.position.y = mounted ? 0.66 : u.myth ? 0.38 + 0.15 * Math.sin(t * 5) : 0
+    if(art.units==='samurai' && kind==='seer')rig.root.scale.y=u.hidden?.79:1.16
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
     // A fallen fighter topples, settles and sinks away. No gore, just a slow fall.
     if (dying) {
@@ -381,18 +405,18 @@ function soldier(
     )
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
     if (!cast && (s.tick - u.attack <= cfg.tick * b.arcTime || s.tick - u.struck <= cfg.tick * b.hitFlash))
-      cast = strike(root, rival, kind)
+      cast = strike(root, rival, kind,art.effects==='petals' && kind==='seer')
     cast?.(u, s.tick)
     batch()
   }
   return { root, draw }
 }
-export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt = false) {
+export function battlefield(world: T.Group, camera: T.OrthographicCamera, home:Civilisation, enemy:Civilisation) {
   const rivalTown = new T.Group()
   world.add(rivalTown)
-  const town = frostholm(rivalTown, egypt),
-    hildaCast = strike(rivalTown, true),
-    yrsaCast = strike(world, false)
+  const town = frostholm(rivalTown,enemy),
+    hildaCast = strike(rivalTown, true,undefined,enemy.art.effects==='petals'),
+    yrsaCast = strike(world, false,undefined,home.art.effects==='petals')
   const screen = new T.Vector3()
   function visible(p: Point, radius: number) {
     screen.set(p.x, 1.8, p.z).applyMatrix4(world.matrixWorld).project(camera)
@@ -409,9 +433,33 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
     const old = seen.get(u.id)
     spare.set(u.id, old && old.u === u && old.rival === rival ? old : { u, rival })
   }
+  const screens=[false,true].map(rival=>{
+    const model=keep('tower',2)
+    if(!rival){
+      model.traverse(o=>{
+        if(o instanceof T.Mesh){
+          o.material=o.material.clone()
+          o.material.transparent=true
+          o.material.opacity=.32
+          o.material.depthWrite=false
+          o.castShadow=false
+        }
+      })
+      model.add(glow(0,5,0,1.75,0xff86bf))
+    }
+    world.add(model)
+    return model
+  })
   const dying: { u: Fighter; rival: boolean; start: number }[] = []
   const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
+    screens.forEach((model,i)=>{
+       const p=(i?s.war.enemyRuse:s.war.ruse).tower
+       model.visible=!!p&&(!i||s.chart[cell(p)]===255)
+       if(!p||!model.visible)return
+       model.position.set(p.x,cfg.height,p.z)
+       model.scale.set(.8,.8*Math.min(1,(p.until-s.tick)/cfg.tick*3),.8)
+    })
     const now = spare
     for (const rival of [false, true]) {
       for (const u of rival ? s.war.guards : s.war.army) remember(u, rival)
@@ -423,7 +471,7 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
     for (const ship of s.realm.ships)
       for (const u of ship.army) aboard.add(u.id)
     for (const [id, was] of seen)
-      if (!now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
+      if (!(was.rival && was.u.hidden) && !now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
         dying.push({
           u: { ...was.u, position: { ...was.u.position }, moving: false },
           rival: was.rival,
@@ -453,12 +501,12 @@ export function battlefield(world: T.Group, camera: T.OrthographicCamera, egypt 
     selected.clear()
     for (const id of ids) selected.add(id)
     function draw(u: Fighter, rival: boolean, falling = 0) {
-      if (u.kind === 'queen') return
+      if (u.kind === 'queen'||(rival&&u.hidden)) return
       if (!visible(u.position, 7)) return
       const key = u.kind + Number(rival)
       let squad = squads.get(key)
       if (!squad) {
-        squad = regiment(world, u.kind, rival, rival ? egypt : !!s.realm.setup.faction)
+        squad = regiment(world, u.kind, rival, (rival?enemy:home).art)
         squads.set(key, squad)
       }
       squad.draw(u, s, t, !falling && selected.has(u.id), falling)

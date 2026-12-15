@@ -1,5 +1,5 @@
-import { opposingCourt } from './i18n/skirmish'
-import { dynastyText } from './i18n/dynasty'
+import {courtFor} from './i18n/registry'
+
 import { targets } from './sim/rival'
 import { Menu } from './menu'
 import { Table } from './realm'
@@ -98,7 +98,7 @@ function MapView() {
   const big = regional.value,
     d = game.desk
   void d.revision.value
-  const egypt = d.state.realm.setup.faction
+
   const score = d.state.forts.filter((f) => f.banner).length
   const surveyed = big
     ? Math.round((100 * d.state.chart.reduce((n, k) => n + Number(k > 0), 0)) / d.state.chart.length)
@@ -116,7 +116,7 @@ function MapView() {
                 </small>
               </div>
               <button class="back" onClick={() => game.home()}>
-                {egypt ? dynastyText.returnHome : coast.home}
+                {coast.home}
               </button>
               <Tool id="close" title={en.close} action={game.map} />
             </header>
@@ -125,11 +125,11 @@ function MapView() {
         {!big && (
           <button
             class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
-            title={rivalView.value ? (egypt ? dynastyText.returnHome : war.back) : war.view}
+            title={rivalView.value ? war.back : war.view}
             onClick={game.visit}
           >
             <Crest id={2} />
-            {rivalView.value ? (egypt ? dynastyText.city : war.home) : war.town}
+            {rivalView.value ? war.home : war.town}
             <kbd>R</kbd>
           </button>
         )}
@@ -153,7 +153,7 @@ function MapView() {
             <div>
               <strong>
                 {d.soldiers.value.length
-                  ? d.soldiers.value.length + ' ' + war.troops
+                  ? d.soldiers.value.length + ' ' + (d.soldiers.value.length===1 ? war.troop : war.troops)
                   : d.escort.value
                     ? coast.march
                     : d.ids.value.length
@@ -193,11 +193,12 @@ function Report() {
   const w = d.state.war,
     t = w.town,
     site = t.sites.at(-1)
-  const rival = opposingCourt(!!d.state.realm.setup.rival)
+  const rival = courtFor(d.state.realm.setup.rival)
   const training = w.recruit ?? defences[w.reinforcements % defences.length]!
+  const seenGuards=w.guards.filter(u=>!u.hidden)
   const activity = w.hildaReturn
     ? war.fallen + ' · ' + Math.ceil(w.hildaReturn / settings.tick) + 's'
-    : w.guards.some((u) => u.target) || w.hilda.target
+    : seenGuards.some((u) => u.target) || w.hilda.target
       ? war.fighting
       : site && !complete(site)
         ? war.building + ' · ' + rival.buildings[site.kind]
@@ -221,7 +222,7 @@ function Report() {
                 : saga.siege}
           </div>
           <div>
-            {w.guards.length} {w.guards.length === 1 ? war.defender : war.defenders} · {activity}
+            {seenGuards.length} {seenGuards.length === 1 ? war.defender : war.defenders} · {activity}
           </div>
         </>
       ) : (
@@ -301,7 +302,7 @@ function Hud() {
               <>
                 <div class={rivalView.value ? 'standard frost' : 'standard'}>
                   <i>
-                    <Crest id={4} sun={!!(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)} />
+                    <Crest id={4} banner={courtFor(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction).banner} />
                   </i>
                 </div>
                 <div class="location">
@@ -310,9 +311,7 @@ function Hud() {
                       ? war.town
                       : away.value
                         ? coast.title
-                        : game.desk.state.realm.setup.faction
-                          ? dynastyText.city
-                          : en.location}
+                        : en.location}
                   </h1>
                   {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
@@ -368,7 +367,7 @@ function Hud() {
           )}
           {studio ? (
             <nav class="ages" aria-label={en.agesLabel}>
-              <small>{text.preview}</small>
+              <small>{text.preview} · {en.outfits[current]}</small>
               {ages.map((i) => (
                 <button
                   key={i}
@@ -376,7 +375,7 @@ function Hud() {
                   aria-pressed={i === current}
                   onClick={() => game.outfit(i)}
                 >
-                  <Crest id={i} sun={!!game.desk.state.realm.setup.faction && i === 3} />
+                  <Crest id={i} banner={courtFor(game.desk.state.realm.setup.faction).banner} />
                   <span>{en.ages[i]}</span>
                 </button>
               ))}

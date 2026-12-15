@@ -275,21 +275,7 @@ h1,
   inset: 4px;
   box-shadow: inset 0 0 0 2px #311e14;
   border-radius: 50%;
-  background-image: url(./viking-queen-ages.webp);
-  background-repeat: no-repeat;
-  background-size: 600% auto;
-}
-.p0 {
-  background-position: 0 29%;
-}
-.p1 {
-  background-position: 21.7% 25%;
-}
-.p2 {
-  background-position: 46.5% 19%;
-}
-.p3 {
-  background-position: 89.5% 18%;
+  background: var(--deep) var(--medal) center / cover no-repeat;
 }
 .loupe {
   position: absolute;
@@ -728,8 +714,8 @@ dd {
   top: 99px;
   font-size: 16px;
   padding: 8px 18px;
-  white-space: nowrap;
-  max-width: none;
+  white-space: pre-line;
+  max-width: 54%;
 }
 .select-box {
   position: absolute;
@@ -1310,6 +1296,7 @@ dd {
   background: #7159bd;
 }
 .ages > small {
+  white-space: nowrap;
   position: absolute;
   bottom: calc(100% + 10px);
   left: 50%;
@@ -1774,54 +1761,51 @@ dd {
 .unit-job button:hover { background: #964539 }
 
 /* The player's court owns the navigation palette. Team and warning colours stay independent. */
-:root[data-court="horizon"] {
-  --border: 0 0 0 2px #32180e, 0 0 0 3px var(--rim), 0 6px 16px #21130fb5;
+:root[data-court] {
+  --border: 0 0 0 2px var(--deep), 0 0 0 3px var(--rim), 0 6px 16px #21130fb5;
 }
-[data-court="horizon"] .portrait {
-  background: #743512 var(--medal) center / cover no-repeat;
-}
-[data-court="horizon"] .standard:not(.frost):before,
-[data-court="horizon"] .standard:not(.frost) i {
+[data-court] .standard:not(.frost):before,
+[data-court] .standard:not(.frost) i {
   background: var(--banner);
 }
-[data-court="horizon"] :is(.war-table,.realm-toggle,.blueprints h4,.match .council,.loading) {
+[data-court] :is(.war-table,.realm-toggle,.blueprints h4,.match .council,.loading) {
   background: var(--ink);
 }
-[data-court="horizon"] :is(.crew-count,.council .advance,.royal-panel button[aria-pressed=true],
+[data-court] :is(.crew-count,.council .advance,.royal-panel button[aria-pressed=true],
   .royal-panel button:hover:enabled,.match footer button:last-child,.rival-toggle.home) {
   background: var(--accent);
 }
-[data-court="horizon"] :is(.setup select,.setup input,.slot input,.war-table button,.royal-panel button) {
-  background-color: #58301f;
-  border-color: #c38b4e;
+[data-court] :is(.setup select,.setup input,.slot input,.war-table button,.royal-panel button) {
+  background-color: var(--field);
+  border-color: var(--edge);
 }
-[data-court="horizon"] .war-table button[aria-pressed=true] {
+[data-court] .war-table button[aria-pressed=true] {
   background: var(--accent);
 }
-[data-court="horizon"] #hud:not(.studio) {
-  background: linear-gradient(180deg,#32190993,transparent 16%,transparent 79%,#3219099c);
+[data-court] #hud:not(.studio) {
+  background: linear-gradient(180deg,color-mix(in srgb,var(--shade) 58%,transparent),transparent 16%,transparent 79%,color-mix(in srgb,var(--shade) 61%,transparent));
 }
-[data-court="horizon"] .location small {
+[data-court] .location small {
   letter-spacing: 1.5px;
 }
-[data-court="horizon"] .location small:after {
+[data-court] .location small:after {
   display: none;
 }
 @media (min-width: 1161px) and (max-width: 1450px) {
-  [data-court="horizon"] #hud:not(.studio) .profile {
+  [data-court] #hud:not(.studio) .profile {
     gap: 9px;
     left: 1.4vw;
   }
-  [data-court="horizon"] .profile .name {
+  [data-court] .profile .name {
     max-width: 140px;
     font-size: 23px;
   }
-  [data-court="horizon"] .profile .name small {
+  [data-court] .profile .name small {
     white-space: normal;
     letter-spacing: 1px;
     display: block;
   }
-  [data-court="horizon"] .desk.queen {
+  [data-court] .desk.queen {
     zoom: 0.82;
   }
 }

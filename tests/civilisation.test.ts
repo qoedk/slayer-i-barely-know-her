@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
-import { opposingCourt, skirmishText } from '../src/i18n/skirmish'
+import { courtFor, validateRegistry, gaps } from '../src/i18n/registry'
+import { blankHouse } from '../src/data/dynasty'
+import { skirmishText } from '../src/i18n/skirmish'
 import { town } from '../src/i18n/town'
 import { nameOf, ui } from '../src/i18n/strategy'
 import { text, studyNames } from '../src/i18n/court'
@@ -59,8 +61,8 @@ test('Egyptian player text changes together and keeps Viking opponents distinct'
   expect(s.workers.map(nameOf)).toContain('Hori')
   expect(town.goose[0]).toContain('His Honkness')
   expect(warText.guard).toBe(studyNames.guard)
-  expect(opposingCourt(false).units.guard).toBe('Shieldmaiden')
-  expect(opposingCourt(true).units.guard).toBe('Palace Guard')
+  expect(courtFor(0).units.guard).toBe('Shieldmaiden')
+  expect(courtFor(1).units.guard).toBe('Palace Guard')
   const labels = [
     ui.recruits,
     ui.host,
@@ -85,5 +87,228 @@ test('Egyptian player text changes together and keeps Viking opponents distinct'
     Object.values(labels)
       .flatMap((item) => (typeof item === 'string' ? item : Object.values(item)))
       .join(' '),
-  ).not.toMatch(/Great Hall|Barracks|Valkyrie|Shieldmaiden|Fjord|Rune Seer|Gunnar|Yrsa|Ravenfjord|longship|herring/i)
+  ).not.toMatch(
+    /Great Hall|Barracks|Valkyrie|Shieldmaiden|Fjord|Rune Seer|Gunnar|Yrsa|Ravenfjord|longship|herring/i,
+  )
+})
+
+test('registered courts are complete and blank drafts stay unpublished', () => {
+  validateRegistry()
+  expect(gaps(blankCivilisation(), blankHouse())).toEqual(
+    expect.arrayContaining(['id', 'queen.design', 'rules.ai', 'town.goose.0']),
+  )
+})
+
+import { factions, house, factionSlug, otherFaction } from '../src/data/dynasty'
+import { coast } from '../src/i18n/coast'
+import { persist, restore } from '../src/profile'
+import { decode, snapshot } from '../src/match'
+import { vi } from 'vitest'
+import { existsSync } from 'node:fs'
+
+test('all registered scripts use manuscript text and every routed clip exists', () => {
+  const rows = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8').split('\n')
+  for (const id of factions) {
+    const c = courtFor(id)
+    for (const [key, line] of Object.entries(c.manuscript))
+      expect(
+        rows.some((r) => r.startsWith('| ' + key + ' |') && r.includes('`' + line + '`')),
+        key,
+      ).toBe(true)
+    if (c.audio.recordings) {
+      const ids = [
+        ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
+        ...Object.values(c.victoryAgainst).flat(),
+      ]
+      for (const key of new Set(ids))
+        expect(existsSync('public/' + c.audio.recordings + '/' + key + '.mp3'), key).toBe(true)
+    }
+  }
+})
+test('every player and rival pair restores its own town, army, map and save', () => {
+  for (const faction of [...factions, 0] as const) {
+    const c = courtFor(faction)
+    expect(factionSlug(house(faction).slug)).toBe(faction)
+    expect(otherFaction(faction)).not.toBe(faction)
+    for (const rival of factions)
+      for (const terrain of [2, 1, 0]) {
+        const setup = { ...standard, faction, rival, terrain }
+        skirmishText(setup)
+        expect(en.queen).toBe(c.queen.name)
+        expect(ui.hall).toBe(c.buildings.hall)
+        expect(text.persona).toEqual(c.queen.personas)
+        expect(town.goose).toEqual(c.town.goose)
+        expect(captions.recruits[1]).toBe(c.mount)
+        expect(warText.guard).toBe(c.units.guard)
+        const capital = courtFor(rival).rival.city
+        expect(warText.town).toBe(c.city === capital ? 'North ' + capital : capital)
+        expect(warText.event.raid).toContain(c.palace)
+        expect(coast.names[0]).toBe(terrain === 2 ? 'Silk Landing' : terrain ? 'Reed Ford' : 'Fox Pass')
+        expect(decode(snapshot(start(setup), 'roundtrip')).state.realm.setup).toMatchObject(setup)
+      }
+  }
+}, 30000)
+test('old wardrobe keys stay independent', () => {
+  const storage = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    setItem: (k: string, v: string) => storage.set(k, v),
+    getItem: (k: string) => storage.get(k),
+  })
+  try {
+    const p = start().court.profile
+    for (const f of factions) persist({ ...p, name: courtFor(f).queen.name }, f)()
+    expect(storage.has('ravenfjord.royal.v1')).toBe(true)
+    expect(storage.has('ravenfjord.royal.v1.horizon')).toBe(true)
+    for (const f of factions) {
+      restore(p, f)
+      expect(p.name).toBe(courtFor(f).queen.name)
+    }
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+import { fighter, strength } from '../src/sim/battle'
+import { step } from '../src/sim/harbour'
+
+test('Shinobi gain one escort bonus on either side, only against fighters', () => {
+  for (const attacker of [true, false]) {
+    const s = start({ ...standard, faction: attacker ? 2 : 0, rival: attacker ? 0 : 2 })
+    const at = { x: 0, z: 0 },
+      u = fighter('seer', 31, at),
+      v = fighter('guard', 32, at)
+    const escort = fighter('guard', 33, { x: 4, z: 0 })
+    const side = attacker ? s.war.army : s.war.guards
+    side.splice(0, side.length, u, escort)
+    expect(strength(s, u, attacker, v)).toBe(28)
+    side.push(fighter('berserker', 34, at))
+    expect(strength(s, u, attacker, v)).toBe(28)
+    expect(strength(s, u, attacker, v, true)).toBe(22)
+    escort.hp = 0
+    side[2]!.position.x = 6
+    expect(strength(s, u, attacker, v)).toBe(22)
+  }
+})
+test('Japan opens with both roles and sends a raid on every terrain', () => {
+  for (const terrain of [0, 1, 2]) {
+    const s = start({ ...standard, rival: 2, temper: 2, terrain })
+    for (let i = 0; i < 6000 && !s.war.waveCount; i++) step(s)
+    expect(s.war.guards.map((u) => u.kind)).toEqual(expect.arrayContaining(['seer', 'guard']))
+    expect(s.war.waveCount).toBeGreaterThan(0)
+  }
+}, 30000)
+
+import { courtVoice, speak } from '../src/sound'
+test('Yumi keeps event captions with the alert and uses the selected persona', () => {
+  const home = courtFor(2)
+  const lines: string[] = []
+  courtVoice(
+    home,
+    () => 'seer',
+    (line) => lines.push(line),
+    courtFor(1),
+  )
+  expect(speak('raid')).toBe(home.manuscript['JP-16'])
+  expect(speak('win')).toBe(home.manuscript['JP-41'])
+  speak('ship')
+  expect(lines).toEqual([home.manuscript['JP-22']])
+})
+
+import { crane } from '../src/data/crane'
+import { caches, posts } from '../src/data/realm'
+import { atlas, cell, generate, nearest, passable, sq } from '../src/sim/terrain'
+import { shadows } from '../src/data/shinobi'
+import { settings } from '../src/data/harbour'
+
+test('Petal Bay has connected bridges, watchposts and caches and resets on rematch', () => {
+  for (const seed of [0, 42, 981, 999999])
+    for (const mode of [0, 1, 2]) {
+      generate(seed, [], mode, false, 2)
+      for (const p of [...crane.bridges, ...caches, ...posts]) {
+        expect(sq(p, nearest(p)), JSON.stringify(p)).toBeLessThanOrEqual(16)
+      }
+      for (const p of crane.bridges) expect(passable(cell(p))).toBe(true)
+      expect(atlas[cell(crane.peak)]).toBe('ridge')
+    }
+  generate(0, [], 0, false, 2)
+  const bay = atlas.join()
+  generate(0)
+  expect(atlas.join()).not.toBe(bay)
+  generate(0, [], 0, false, 2)
+  expect(atlas.join()).toBe(bay)
+  generate(0)
+}, 30000)
+
+test('Shinobi hide at rest, reveal on contact and cannot pass stealth to other courts', () => {
+  const s = start({ ...standard, faction: 2, rival: 0, terrain: 2 })
+  const agent = fighter('seer', 800, crane.bridges[0]!)
+  s.war.army.push(agent)
+  const other = fighter('seer', 801, crane.bridges[1]!)
+  s.war.guards.push(other)
+  for (let i = 1; i < shadows.still * settings.tick; i++) step(s)
+  expect(agent.hidden).toBeFalsy()
+  step(s)
+  expect(agent.hidden).toBe(true)
+  expect(other.hidden).toBeFalsy()
+  const scout = fighter('scout', 802, { ...agent.position, x: agent.position.x + 7 })
+  s.war.guards.push(scout)
+  step(s)
+  expect(agent.hidden).toBe(false)
+  s.war.guards = []
+  for (let i = 0; i < shadows.still * settings.tick; i++) step(s)
+  expect(agent.hidden).toBe(true)
+  step(s, [{ type: 'march', ids: [agent.id], target: { x: 99, z: -22 } }])
+  expect(agent.hidden).toBe(false)
+})
+test('Paper tower draws three attacks, persists in saves and respects its shared cooldown', () => {
+  const s = start({ ...standard, faction: 2, rival: 0, terrain: 2 })
+  const agent = fighter('seer', 900, crane.bridges[0]!)
+  s.war.army.push(agent)
+  const order = { type: 'decoy' as const, ids: [agent.id] }
+  step(s, [order])
+  const restored = decode(snapshot(s, 'paper')).state
+  expect(restored.war.ruse).toEqual(s.war.ruse)
+  for (let i = 0; i < shadows.hits; i++) {
+    const foe = fighter('archer', 910 + i, { x: 95 + i, z: -22 })
+    foe.raid = true
+    restored.war.guards.push(foe)
+  }
+  step(restored)
+  expect(restored.war.ruse.tower).toBeUndefined()
+  expect(restored.war.army[0]!.hp).toBe(agent.hp)
+  expect(restored.war.guards.every((u) => u.cool > 0)).toBe(true)
+  step(restored, [order])
+  expect(restored.war.ruse.tower).toBeUndefined()
+})
+test('A hidden defender avoids direct fire until it shoots, then a scout sees through the decoy', () => {
+  const s = start({ ...standard, rival: 2, terrain: 2 })
+  const agent = fighter('seer', 740, crane.bridges[0]!)
+  s.war.guards.push(agent)
+  for (let i = 0; i < shadows.still * settings.tick; i++) step(s)
+  expect(agent.hidden).toBe(true)
+  const archer = fighter('archer', 741, { x: 96, z: -22 })
+  s.war.army.push(archer)
+  s.war.aggressive = true
+  agent.raid = true
+  step(s)
+  expect(archer.attack).toBeLessThan(0)
+  expect(agent.hidden).toBe(false)
+  expect(agent.attack).toBe(s.tick - 1)
+  s.war.difficulty = 1
+  step(s)
+  expect(s.war.enemyRuse.ready).toBeGreaterThan(s.tick)
+  s.war.army.push(fighter('scout', 742, { x: 98, z: -22 }))
+  step(s)
+  expect(s.war.enemyRuse.tower).toBeUndefined()
+})
+test('Legacy saves get empty decoy slots and ordinary seers cannot raise lookouts', () => {
+  const s = start({ ...standard, faction: 1 })
+  s.war.army.push(fighter('seer', 777, { x: 19, z: -6 }))
+  const save = JSON.parse(snapshot(s, 'legacy'))
+  delete save.state.war.ruse
+  delete save.state.war.enemyRuse
+  const restored = decode(JSON.stringify(save)).state
+  step(restored, [{ type: 'decoy', ids: [777] }])
+  expect(restored.war.ruse).toEqual({ ready: 0 })
+  expect(restored.war.enemyRuse).toEqual({ ready: 0 })
 })

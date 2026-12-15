@@ -1,3 +1,5 @@
+import {allows,house} from './data/dynasty'
+import {courtFor} from './i18n/registry'
 import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
@@ -88,8 +90,6 @@ export function Dress({ d }: Props) {
           onBlur={() => setDraft(name(draft.trim()))}
         />
         <button
-          title={t.roll}
-          aria-label={t.roll}
           onClick={() => {
             const pool = t.names.filter((n) => n !== draft)
             rename(pool[Math.floor(Math.random() * pool.length)]!)
@@ -184,7 +184,7 @@ export function Powers({ d }: Props) {
             disabled={!!refusal(s, { action: 'cast', power })}
             onClick={() => d.change({ action: 'cast', power })}
           >
-            <Crest id={spell.era} sun={!!s.realm.setup.faction && spell.era === 3} />
+            <Crest id={spell.era} banner={courtFor(s.realm.setup.faction).banner} />
             {t.powers[power]}
             <em>{label}</em>
           </button>
@@ -208,7 +208,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   return (
     <>
       <button class="court-key" aria-label={t.open} onClick={() => (d.council.value = true)}>
-        <Crest id={c.era} sun={!!s.realm.setup.faction && c.era === 3} />
+        <Crest id={c.era} banner={courtFor(s.realm.setup.faction).banner} />
         <span>
           {en.ages[c.era]}
           {c.ceremony ? ' · ' + seconds(c.ceremony) : ''}
@@ -235,7 +235,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           >
             <>
               <header>
-                <Crest id={c.era} sun={!!s.realm.setup.faction && c.era === 3} />
+                <Crest id={c.era} banner={courtFor(s.realm.setup.faction).banner} />
                 <h2>
                   {t.title}
                   <small>
@@ -298,8 +298,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                 {studies
                   .filter(
                     (k) =>
-                      !['colossus', 'chariot', 'solar', 'wizard'].includes(k) ||
-                      (s.realm.setup.faction ? k !== 'wizard' : k === 'wizard'),
+                      allows(house(s.realm.setup.faction),k),
                   )
                   .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
                   .map((study) => {

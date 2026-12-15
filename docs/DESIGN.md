@@ -185,8 +185,8 @@ The [Viking wardrobe](VIKINGS.md#four-ages-of-yrsa-major) is the first test. Kee
 
 ## 7. Factions
 
-Start with **Vikings**. Add Amazons, Samurai and Shinobi to reach four factions, then expand into the other
-six Tower worlds. Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
+Vikings, Egypt and Japan are playable. Japan fields Samurai and Shinobi together.
+The remaining courts are proposals. Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
 change where players settle, what they build or how they win fights. Unique units and buildings support that
 choice. For example, Viking players might move a whole workforce by longship to start a second settlement.
 
@@ -194,8 +194,7 @@ choice. For example, Viking players might move a whole workforce by longship to 
 |---|---|---|---|---|---|
 | **Amazons** | Greece | Fast, proud, mounted archery | Horse archer | Oracle (a mage who sees through fog) | Cavalry trains faster |
 | **Vikings** | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
-| **Samurai** | Japan | Discipline and honour, strong in the open | Samurai, cavalry or foot | Onmyōji (a warlock of paper charms and spirit wards) | Elite infantry keep a stance and do not rout |
-| **Shinobi** | Kanagawa | Stealth, traps and the sea | Ninja (invisible when still, strong against casters) | Wave-mage (summons the great wave across a line) | Decoy buildings mislead scouts |
+| **Court of Falling Petals** | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |
 | [House of the Horizon](EGYPTIANS.md) | Egypt | Monuments and the sun | Chariot | Solar Adept (a wizard of sunfire) | Monuments raise Aether |
 | Jaguar Court | Aztec | Jungle and the night | Jaguar warrior | Obsidian-mirror witch | Faster in forest |
 | Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
@@ -203,7 +202,21 @@ choice. For example, Viking players might move a whole workforce by longship to 
 | Drowned Crown | Atlantis | The sea and old magic | Tide guard | Coral warlock | Ley Stones on the coast count double |
 | Tidal Mount | Saint-Michel | Tides, abbey walls, sea mist | Knight of the causeway | Mist mage | Walls are cheap and fast |
 
-The Samurai and Shinobi share Japan's culture but play opposite ways: open battle against hidden war.
+**Japan · Petal Bay.** The Castle of Falling Petals overlooks a fishing wharf. Yumi First
+leads one army from the Dojo. Keep a Samurai in front of a ranged Shinobi. The distance
+check is from the Shinobi to a living Samurai or Veteran Samurai, including mounted and
+summoned variants. Extra escorts do not stack and buildings take no bonus damage.
+Both sides use the same rule. After two seconds still and out of combat, Shinobi disappear
+from enemy targeting, selection, the chart and the rival count. Moving, attacking, burning, taking
+damage or carrying a stolen crown breaks cover. Troops detect at three units, towers at six and
+scouts at nine. Paper tower leaves a false lookout at a Shinobi’s feet, even on the march.
+The first three attacks against it consume real cooldowns. It expires after twelve seconds or
+when a scout spots it. Queens, scouts and siege ignore it. The shared cooldown is 35 seconds.
+
+Petal Bay (terrain 2, URL `terrain=japan`) is available to every court. Five bridges cross the
+waterways between Silk Landing, Heron Pass, Lantern Bend and Cloudspire. The ridge road skirts
+a snowy volcanic peak. The seed varies inland cover and shore edges.
+See the [Royal Library](DIALOGUE_BIBLE.md#17-japan--court-of-falling-petals) for the three voices.
 
 **Content rules**, the same as Tower's: no gods or figures sacred to a living religion as units, enemies or jokes; no
 real living people; no real scripts as decoration (invented marks instead); fighting without gore. The names above are
@@ -233,6 +246,8 @@ working titles.
 4. **Determinism:** a test that plays 10 minutes twice and compares a fingerprint, as Tower's pins do.
 
 ## 10. Milestones
+
+See the [current roadmap and civilisation handoff](ROADMAP.md) for the agreed phase scope, implementation status and ownership.
 
 | # | Milestone | Done when |
 |---|---|---|

@@ -1,18 +1,73 @@
 import { horizonQueen } from '../data/queen'
-import { warlord } from '../data/battle'
-import { dynastyText as lore } from './dynasty'
+import { economy } from '../data/settlement'
+
 import { blankCivilisation, type Civilisation } from './civilisation'
 import { manuscript } from './horizon-lines'
 
+const queen = 'NeverTitties',
+  city = 'Sun Court'
 const shared = { age: ['AGE-11', 'AGE-18', 'AGE-21'], ship: ['PWR-20', 'PWR-21'] }
 export const horizon: Civilisation = {
   ...blankCivilisation(),
   id: 'horizon',
+  label: 'Egypt',
+  picker: 'Egypt · House of the Horizon',
+  fish: 'mullet',
+  mount: 'Chariot',
+  summon: 'Legend · 4 population · 25 grain, 20 gold, 30 Favour · One Royal Colossus at a time.',
+  pathHint:
+    'Obelisks speed nearby construction and repairs, produce 0.35 Aether/s and extend High Noon. One per age, at least 14 apart.',
+  training: ['Click the Guard court', 'Train Palace Guards and Sun Seers'],
+  rival: {
+    name: queen,
+    short: queen,
+    city: city,
+    keep: 'Sun Court Palace',
+    contact: 'ATK-08',
+    return: 'BACK-05',
+    ice: false,
+  },
+  moves: ['SEL-06', 'MOV-10', 'SEL-22', 'PWR-07'],
+  debut: ['AGE-04', 'AGE-11', 'AGE-18', 'AGE-21'],
+  audio: { recordings: '', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  copy: {
+    uiHost: 'The Architect adds ' + economy.extraGrain + ' Grain to nearby harvests.',
+    uiErrorCrowded: 'A new Palace needs open land, well away from your other palaces.',
+    captionsCost: 'Banner · Guard court · 15 gold + 20 grain',
+    uiHome: 'Quay duty',
+    uiCrew: 'Quay crew',
+    uiBenefitSanctum: 'Train Solar Adepts and River Mages',
+    uiBenefitWorkshop: 'Train Sun Catapults and siege rams',
+    warTextErrorIncomplete: 'Finish the Guard court first',
+    warTextErrorAether: 'Raise an Obelisk or build a shrine at a held watchpost.',
+    warTextEventRouted: 'The army has fallen. Train reinforcements at the Guard court.',
+    warTextTroopTipSeer: 'Back line · Casts sun bolts from a distance',
+    warTextTroopTipMage: 'River magic slows enemy movement',
+    textEffectFrost: 'Hold all rivals still for 9 seconds.',
+    textEffectReturn: 'Return your queen to the royal quay.',
+    textDefend: 'Defend Palace',
+    textRaven: 'Kohl',
+    textBenefitOutpost: 'More beds and court defence',
+    captionsPort: 'Select a completed river quay to launch a ship.',
+    captionsStorm: 'The Great Eclipse · Legend · 50 Favour',
+    captionsBless: 'Royal Survey · nearby workers build and gather faster. Nearby troops take less damage.',
+    captionsPrincipal: ['Harvest · stronger harvests', 'Flood · passive gold', 'Sun · +10% power'],
+    captionsGods: ['Stone · income', 'River · speed', 'Sun · Favour'],
+    sagaDefence: 'Palace defence',
+    loreLevel: 'Palace',
+    loreForge: 'Build a Siege yard',
+    warTextEmpty: 'Train a Palace Guard or Sun Seer at the Guard court.',
+    warTextTooltip: 'Select all troops (T) or open the Guard court',
+    uiGatheringAtTimber: 'Timber grove',
+  },
   name: 'House of the Horizon',
-  city: lore.city,
-  palace: lore.palace,
+  city: city,
+  palace: 'Palace',
   banner: 'sun',
   theme: {
+    field: '#58301f',
+    edge: '#c38b4e',
+    shade: '#321909',
     gold: '#ffda88',
     rim: '#d99546',
     deep: '#351c16',
@@ -22,9 +77,10 @@ export const horizon: Civilisation = {
   },
   queen: {
     design: horizonQueen,
-    name: lore.queen,
+    profileName: queen,
+    name: queen,
     rolls: [
-      lore.queen,
+      queen,
       'Nile by Mouth',
       'Cleo Pat Back',
       'Sandy Dunes',
@@ -231,7 +287,7 @@ export const horizon: Civilisation = {
     tower: 'Shade Provider',
   },
   ships: ['The Barge Is Mine', 'Rowal Highness', 'Net Profit'],
-  powers: [...lore.powers[1]!],
+  powers: ['Lotus Feast', 'Desert Wind', 'Golden Aegis', 'Brilliant Entrance', 'High Noon', 'River of Life'],
   chapters: [
     'Found Sun Court',
     'Archers, research, level II buildings and Sun Banner',
@@ -240,9 +296,8 @@ export const horizon: Civilisation = {
   ],
   spells: { rally: 'Sun Banner', return: 'Royal Return', frost: 'High Sun' },
   champion: 'Royal Colossus',
-  trait: lore.egypt,
-  opening: ['house', 'barracks', 'obelisk', 'farm', 'store', 'yard'],
-  roster: [...warlord.horizon.roster],
+  trait: 'Builders · Aether · Chariots',
+
   art: {
     villagers: 'linen',
     architecture: 'courtyard',

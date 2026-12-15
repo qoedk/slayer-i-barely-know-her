@@ -114,47 +114,58 @@ export function harbourSound(source: string) {
   } else if (['fish', 'bread', 'timber'].includes(source)) chime(1)
 }
 
-import { lines } from './i18n/yrsa'
 export const voiceVolume = signal(0.8)
 let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()
-let customVoice: ((cue:Cue, variant?:number)=>void) | undefined
-export function courtVoice(court:Civilisation, style:()=>Look['style'], caption:(text:string)=>void) {
+let customVoice: ((cue: Cue, variant?: number) => string | undefined) | undefined
+export function courtVoice(
+  court: Civilisation,
+  style: () => Look['style'],
+  caption: (text: string) => void,
+  rival: Civilisation,
+) {
+  spoken.clear()
+  lastCall = -Infinity
   customVoice = (cue, variant) => {
     const persona = style()
-    const pool = court.dialogue[persona][cue]
+    const pool = (cue === 'win' && court.victoryAgainst[rival.id]) || court.dialogue[persona][cue]
     const key = persona + cue
     const index = variant ?? spoken.get(key) ?? 0
-    spoken.set(key,index+1)
-    const line = court.manuscript[pool[index % pool.length]!]!
-    if (['select','move','attack','ship'].includes(cue)) caption(line)
+    spoken.set(key, index + 1)
+    const id = pool[index % pool.length]!
+    const line = court.manuscript[id]!
+    playLine(id, line)
+    if (court.audio.recordings) return
+    if (['select', 'move', 'attack', 'ship', 'return'].includes(cue)) caption(line)
+    else return line
+  }
+  function playLine(id: string, line: string) {
+    if (!audible.value || !voiceVolume.value) return
+    if (court.audio.recordings) {
+      voice?.pause()
+      voice = new Audio(new URL('./' + court.audio.recordings + '/' + id + '.mp3', document.baseURI).href)
+      voice.volume = voiceVolume.value
+      void voice.play().catch(() => caption(line))
+      return
+    }
     const speech = window.speechSynthesis
     if (!speech || !audible.value || !voiceVolume.value) return
-    const voices = speech.getVoices().filter(v=>v.localService && v.lang.startsWith('en'))
-    const local = voices.find(v=>v.lang===court.queen.voice) ?? voices[0]
+    const voices = speech.getVoices().filter((v) => v.localService && v.lang.startsWith('en'))
+    const local = voices.find((v) => v.lang === court.queen.voice) ?? voices[0]
     if (!local) return
     const utterance = new SpeechSynthesisUtterance(line)
-    utterance.voice=local
-    utterance.lang=local.lang
-    utterance.volume=voiceVolume.value
+    utterance.voice = local
+    utterance.lang = local.lang
+    utterance.volume = voiceVolume.value
     speech.cancel()
     speech.speak(utterance)
   }
 }
-export function speak(key: keyof typeof lines, variant?: number) {
+export function speak(key: Cue, variant?: number) {
   if (!customVoice && (!audible.value || !voiceVolume.value)) return
   const now = performance.now()
   if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return
   lastCall = now
-  if (customVoice) return customVoice(key,variant)
-  voice?.pause()
-  const choices = lines[key],
-    index = variant ?? spoken.get(key) ?? 0
-  spoken.set(key, index + 1)
-  voice = new Audio(
-    new URL('./yrsa/' + choices[Math.max(0, index) % choices.length] + '.mp3', document.baseURI).href,
-  )
-  voice.volume = voiceVolume.value
-  void voice.play().catch(() => {})
+  return customVoice?.(key, variant)
 }

@@ -3,9 +3,9 @@ import { plans } from '../data/settlement'
 import { styles } from '../data/expansion'
 import { blankQueen } from '../data/queen'
 import { town, type Neighbour } from './town'
-import type { lines } from './yrsa'
 
-export type Cue = keyof typeof lines
+export type Cue =
+  'select' | 'move' | 'attack' | 'raid' | 'age' | 'crown' | 'return' | 'win' | 'defeat' | 'ship'
 export type Dialogue = Record<Cue, string[]>
 export type ResidentLines = [string, string, string]
 
@@ -18,13 +18,56 @@ export function blankCivilisation() {
   const ages = () => ['', '', '', ''] as [string, string, string, string]
   return {
     id: '',
+    label: '',
+    picker: '',
+    fish: '',
+    mount: '',
+    summon: '',
+    pathHint: '',
+    training: ['', ''],
+    rival: { name: '', short: '', city: '', keep: '', contact: '', return: '', ice: false },
+    moves: ages(),
+    debut: ages(),
+    copy: {
+      uiHost: '',
+      uiErrorCrowded: '',
+      captionsCost: '',
+      uiHome: '',
+      uiCrew: '',
+      uiBenefitSanctum: '',
+      uiBenefitWorkshop: '',
+      warTextErrorIncomplete: '',
+      warTextErrorAether: '',
+      warTextEventRouted: '',
+      warTextTroopTipSeer: '',
+      warTextTroopTipMage: '',
+      textEffectFrost: '',
+      textEffectReturn: '',
+      textDefend: '',
+      textRaven: '',
+      textBenefitOutpost: '',
+      captionsPort: '',
+      captionsStorm: '',
+      captionsBless: '',
+      captionsPrincipal: ['', '', ''],
+      captionsGods: ['', '', ''],
+      sagaDefence: '',
+      loreLevel: '',
+      loreForge: '',
+      warTextEmpty: '',
+      warTextTooltip: '',
+      uiGatheringAtTimber: '',
+    },
+    audio: { recordings: '', music: '', ambience: '', effects: '' },
+
     name: '',
     city: '',
     palace: '',
     banner: '',
-    theme: { gold: '', rim: '', deep: '', ink: '', accent: '', banner: '' },
+    theme: { field: '', edge: '', shade: '', gold: '', rim: '', deep: '', ink: '', accent: '', banner: '' },
     queen: {
       design: structuredClone(blankQueen),
+      profileName: '',
       name: '',
       rolls: [] as string[],
       outfits: ages(),
@@ -32,6 +75,7 @@ export function blankCivilisation() {
       voice: '',
       gowns: { fjord: '', wine: '', aurora: '' },
     },
+    victoryAgainst: {} as Record<string, string[]>,
     manuscript: {} as Record<string, string>,
     dialogue: slots(styles, (): Dialogue => ({
       select: [],
@@ -58,8 +102,7 @@ export function blankCivilisation() {
     spells: { rally: '', return: '', frost: '' },
     champion: '',
     trait: '',
-    opening: [] as (keyof typeof plans)[],
-    roster: [] as (typeof troops)[number][],
+
     art: { villagers: '', architecture: '', ships: '', units: '', icons: '', effects: '' },
   }
 }

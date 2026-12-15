@@ -9,8 +9,8 @@ export type { VillagerRole }
 import type { Gesture as VillagerAction } from '../data/life'
 const { sin, cos, max } = Math
 
-function limbs(role: VillagerRole, s: number, body: Group, figure: Group, egypt:boolean) {
-  const { skin, cloth, sash } = wardrobe(role,egypt)
+function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric: string) {
+  const { skin, cloth, sash } = wardrobe(role,fabric)
   const sleeve = new Sculpt(),
     arm = new Sculpt(),
     leg = new Sculpt()
@@ -128,21 +128,21 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, egypt:
 
 /** The sculpt uses centimetres locally. The returned hand anchors follow the
  * wrists so handlines can stay attached through the entire catch. */
-export function makeVillager(role: VillagerRole, seed: number, worker = false, egypt=false) {
+export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool') {
   const root = new Group(),
     figure = new Group(),
     body = new Group()
   root.add(figure)
   figure.add(body)
   figure.scale.setScalar(clothes[role].size * 0.01)
-  outfit(role,egypt).addTo(body, [0, 0, 0], 0.82, true)
-  const face = head(role, seed,egypt).addTo(body)
+  outfit(role,fabric).addTo(body, [0, 0, 0], 0.82, true)
+  const face = head(role, seed,fabric).addTo(body)
   const child = role === 'child'
   face.position.set(0, child ? 99 : 102, 0)
   if (child) face.scale.setScalar(1.13)
   const cargo = cargoFor(role).addTo(body)
-  const right = limbs(role, -1, body, figure,egypt),
-    left = limbs(role, 1, body, figure,egypt)
+  const right = limbs(role, -1, body, figure,fabric),
+    left = limbs(role, 1, body, figure,fabric)
   const joints = [right, left]
   const loads = worker
     ? {

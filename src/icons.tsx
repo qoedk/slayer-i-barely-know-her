@@ -34,7 +34,7 @@ export function Icon({ id }: { id: SymbolName }) {
   )
 }
 
-export function Crest({ id, sun = false }: { id: Age | 4; sun?: boolean }) {
+export function Crest({ id, banner }: { id: Age | 4; banner?: string }) {
   const path = [
     <>
       <path
@@ -92,7 +92,10 @@ export function Crest({ id, sun = false }: { id: Age | 4; sun?: boolean }) {
       fill="none"
       aria-hidden="true"
     >
-      {sun ? <>
+      {banner==='blossom' && id>=3 ? <>
+        {Array.from({length:5},(_,i)=><path d="M24 21Q11 10 21 4L24 7L27 4Q37 10 24 21Z" transform={'rotate('+i*72+' 24 24)'} />)}
+        <circle cx="24" cy="24" r="3" fill="currentColor" />
+      </> : banner==='sun' && id>=3 ? <>
         <circle cx="24" cy="21" r="9" fill="currentColor" />
         {Array.from({length:9},(_,i)=><path d="M24 7V3" transform={'rotate('+(i-4)*24+' 24 21)'} />)}
         <path d="M4 31h40M10 36h28M17 41h14" />

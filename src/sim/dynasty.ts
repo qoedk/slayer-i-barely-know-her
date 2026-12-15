@@ -1,4 +1,4 @@
-import { dynasty as d, houses } from '../data/dynasty'
+import { dynasty as d, house } from '../data/dynasty'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from './harbour'
 import { complete, durability, type Site } from './settlement'
@@ -16,7 +16,7 @@ export const dynastyState = () => ({
   siege: 0,
   shrines: [] as number[],
 })
-export const faction = (s: State) => houses[s.realm.setup.faction ?? 0]
+export const faction = (s: State) => house(s.realm.setup.faction)
 export const active = (v: Site) =>
   v.kind === 'obelisk' && complete(v) && (v.loss ?? 0) <= durability(v) * d.threshold
 export const radiant = (s: State, p: Point) =>

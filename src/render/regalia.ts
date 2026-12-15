@@ -12,7 +12,7 @@ export const schools = {
 export type School = keyof typeof schools
 export const caster = (k: Unit): k is School => k in schools
 
-export function vestments(k: School, rival: boolean) {
+export function vestments(k: School, rival: boolean, japan = false) {
   const g = new Batch(),
     [cloth, light] = schools[k],
     hem = rival ? 0xe85437 : gold
@@ -43,6 +43,47 @@ export function vestments(k: School, rival: boolean) {
         0,
         d * 0.28,
       ])
+  }
+  if (japan) {
+    // School colours remain visible on the lapels and pleated paper fans.
+    for (const s of [-1, 1]) {
+      g.box([s * 0.12, 0.91, 0.203], [0.064, 0.43, 0.042], 0xffe6c6, [0, 0, -s * 0.76])
+      g.box([s * 0.34, 0.57, 0], [0.21, 0.53, 0.42], cloth, [0, 0, s * 0.14])
+      g.box([s * 0.34, 0.34, 0], [0.22, 0.04, 0.43], hem)
+    }
+    if (k === 'warlock') {
+      g.rod([0, 1.15, 0], [0, 1.63, -0.055], 0.24, 0x231e36, 0.15, 9)
+      for (let i = -1; i <= 1; i++) {
+        g.box([i * 0.23, 0.66, 0.36], [0.16, 0.41, 0.026], 0xfff0cc, [0, 0, i * 0.19])
+        g.box([i * 0.23, 0.71, 0.38], [0.08, 0.08, 0.025], light, [0, 0, 0.785])
+      }
+    } else if (k === 'witch') {
+      for (let i = 0; i < 5; i++) {
+        const a = (2 * Math.PI * i) / 5
+        g.ball([0.17 * Math.sin(a), 1.29, 0.17 * Math.cos(a)], [0.14, 0.1, 0.14], 0xff6981)
+      }
+      g.ball([0, 1.38, 0], [0.11, 0.064, 0.11], gold)
+    } else if (k === 'wizard') {
+      for (let i = 0; i < 7; i++) {
+        const a = (i - 3) * 0.51,
+          x = 0.47 * Math.sin(a),
+          y = 1.09 + 0.47 * Math.cos(a)
+        g.rod([x, y, -0.39], [x, y, -0.24], 0.126, gold)
+        g.rod([x, y, -0.24], [x, y, -0.22], 0.093, cloth)
+      }
+    } else {
+      for (const s of [-1, 1])
+        for (let i = 0; i < 10; i++) {
+          const a = i * 0.19
+          g.box(
+            [s * (0.23 + 0.46 * Math.sin(a)), 0.74 + 0.46 * Math.cos(a), 0.11],
+            [0.106, 0.23, 0.055],
+            i % 2 ? light : cloth,
+            [0, 0, -s * a],
+          )
+        }
+    }
+    return g.mesh()
   }
   if (k === 'witch') {
     // Wide floppy brim, bent tip and a bottle on a leather sling.

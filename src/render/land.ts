@@ -1,3 +1,4 @@
+import { cherry } from './japan'
 import { berths } from '../data/expansion'
 import * as T from 'three'
 import { Batch, canvasTexture, dice, tint, vec, type V, shadow } from './craft'
@@ -198,7 +199,7 @@ export function spruce(seed: number) {
   b.add(g, 0xffffff)
   return b.mesh(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }))
 }
-export function forest() {
+export function forest(blossom=false) {
   const root = new T.Group(),
     r = dice(132)
   const spots: V[] = []
@@ -236,7 +237,9 @@ export function forest() {
     [7.58, -8.73, 4.7],
   )
   for (let j = 0; j < 4; j++) {
-    const proto = spruce(130 + j)
+    const pink=blossom && j===1
+    const proto = pink?cherry():spruce(130 + j)
+    if(pink)proto.geometry.scale(.235,.235,.235)
     const list = spots.filter(([x, z], k) => k % 4 === j && x < 29 && !(x >= 27 && Math.abs(z + 6) < 3.1))
     const pines = new T.InstancedMesh(proto.geometry, proto.material, list.length)
     pines.receiveShadow = true

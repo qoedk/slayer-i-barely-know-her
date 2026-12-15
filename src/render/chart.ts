@@ -1,11 +1,12 @@
-import { dynastyText } from '../i18n/dynasty'
+
 import { saga } from '../i18n/saga'
 import { battle } from '../data/battle'
 import { warText } from '../i18n/battle'
-import { deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
+import { crane } from '../data/crane'
+import { japanMap,roads,deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
 import type { State } from '../sim/harbour'
 import type { Point } from '../data/harbour'
-import { region as r, posts, caches, trails } from '../data/realm'
+import { region as r, posts, caches } from '../data/realm'
 import { coast } from '../i18n/coast'
 
 const scale = 6,
@@ -43,7 +44,7 @@ function paper() {
   for (const [i, tile] of atlas.entries()) {
     const p = centre(i)
     if (tile === 'sea' || (tile === 'village' && p.z >= 0)) continue
-    land.fillStyle = tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : deltaMap ? '#e2bb79' : '#bfa669'
+    land.fillStyle = japanMap ? (tile==='forest'?'#628477':tile==='ridge'?'#737589':'#c3c28e') : tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : deltaMap ? '#e2bb79' : '#bfa669'
     land.beginPath()
     land.arc(px(p.x), py(p.z), 9.2, 0, Math.PI * 2)
     land.fill()
@@ -66,6 +67,15 @@ function paper() {
     const u = px(p.x) + hash(i, 87) * 7 - 3,
       v = py(p.z) + hash(i, 17) * 7 - 3
     if (tile === 'forest' || (tile === 'village' && p.z < -10 && p.x < 12)) {
+      if(japanMap && hash(i,35)<.52){
+        g.fillStyle='#753e4d'
+        g.fillRect(u-1,v,2,7)
+        for(const [x,y] of [[-4,0],[4,0],[0,-4]] as const){
+          g.fillStyle=y?'#ffced2':'#da8297'
+          g.beginPath();g.arc(u+x,v+y,5,0,Math.PI*2);g.fill()
+        }
+        continue
+      }
       const h = hash(i, 31) * 3
       shape(u, v, '#3c3225', [-1, 3, -1, 8, 1, 8, 1, 3])
       for (let j = 0; j < 3; j++) {
@@ -79,7 +89,7 @@ function paper() {
       shape(u, v, '#f1e4ba', [-6, -4, 0, -14, 6, -5, 1, -7, -1, -4])
     }
   }
-  for (const trail of trails) {
+  for (const trail of roads) {
     g.beginPath()
     for (const [x, z] of trail) g.lineTo(px(x), py(z))
     g.lineJoin = 'round'
@@ -89,6 +99,12 @@ function paper() {
     g.strokeStyle = '#e1bb73'
     g.lineWidth = 2.8
     g.stroke()
+  }
+  if(japanMap)for(const bridge of crane.bridges){
+    const x=px(bridge.x),y=py(bridge.z)
+    g.fillStyle='#702739';g.fillRect(x-30,y-7,60,14)
+    g.fillStyle='#fbbe78';g.fillRect(x-30,y-3,60,6)
+    for(const side of [-26,26])g.fillRect(x+side-2,y-9,4,18)
   }
   for (let i = 0; i < 46000; i++) {
     g.fillStyle = i % 2 ? '#35271216' : '#ffffde13'
@@ -293,10 +309,12 @@ export function cartographer() {
       g.setLineDash([])
     }
     if (expanded) for (const site of s.sites) dot(site, 3.8, '#e1c077')
-    for (const u of s.war.guards) if (expanded || u.raid) dot(u.position, u.raid ? 7 : 4, '#ff553a')
+    for (const u of s.war.guards) if (!u.hidden && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
+    if(s.war.ruse.tower)dot(s.war.ruse.tower,6,'#ffd3e3')
+    if(s.war.enemyRuse.tower && s.chart[cell(s.war.enemyRuse.tower)]===255)dot(s.war.enemyRuse.tower,6,'#ff553a')
     flag(r.home, '#36c1ae')
-    label(r.home, s.realm.setup.faction ? dynastyText.city : coast.local, '#fff1c8', -52)
+    label(r.home, coast.local, '#fff1c8', -52)
     for (const w of s.workers)
       dot(w.position, group.includes(w.id) ? 5 : 3.4, group.includes(w.id) ? '#ffffd9' : '#60ded1')
     const destination = s.path.at(-1)

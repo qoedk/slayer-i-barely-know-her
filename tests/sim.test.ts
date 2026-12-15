@@ -1452,7 +1452,7 @@ test('queued cavalry reserve beds but cannot be sent into battle early', () => {
 
 import { troopName } from '../src/i18n/battle'
 import { flow } from '../src/sim/dynasty'
-import { dynasty } from '../src/data/dynasty'
+import { dynasty, house } from '../src/data/dynasty'
 
 test('Egypt earns Aether at Hearth and fields named Chariots and one Royal Colossus', () => {
   const s = start({ ...standard, faction: 1 })
@@ -1724,4 +1724,14 @@ test('the rival hall fires back and needs a continuous occupation after its buil
   expect(s.captured).toBe(false)
   step(s)
   expect(s.captured).toBe(true)
+})
+
+test('rival construction follows the keep when switching save layouts', () => {
+  const egypt = house(1).ai
+  for (const legacy of [false, true, false]) {
+    generate(0, [], 0, legacy)
+    expect(egypt.opening.find((p) => p.kind === 'obelisk')?.x).toBe(battle.keep.x + warlord.horizon.monument.dx)
+    expect(egypt.expansion.find((p) => p.kind === 'sanctum')?.x).toBe(battle.keep.x + warlord.horizon.school.dx)
+    expect(house(0).ai.expansion.find((p) => p.kind === 'tower')?.x).toBe(battle.keep.x)
+  }
 })

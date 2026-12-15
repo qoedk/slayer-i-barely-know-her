@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Shipyard, type Point, fabric, tar, hemp, red, ivory, pine, gold, tau } from './yard'
 import { railHeight, railWidth } from './hull'
 
-function weave(egypt: boolean) {
+function weave(style: string) {
   const panel = document.createElement('canvas')
   panel.width = 1152
   panel.height = 768
@@ -12,7 +12,16 @@ function weave(egypt: boolean) {
     amber = '#e5a545',
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
-    ctx.fillStyle = egypt ? (i === 0 || i === 8 ? '#155379' : cream) : i % 2 ? cream : brick
+    ctx.fillStyle =
+      style === 'coaster'
+        ? cream
+        : style === 'sun barge'
+          ? i === 0 || i === 8
+            ? '#155379'
+            : cream
+          : i % 2
+            ? cream
+            : brick
     ctx.fillRect(i * 128, 0, 128, 768)
     const pleat = ctx.createLinearGradient(i * 128, 0, i * 128 + 128, 0)
     pleat.addColorStop(0, 'rgba(63,20,7,.35)')
@@ -31,7 +40,19 @@ function weave(egypt: boolean) {
   ctx.lineWidth = 3
   ctx.strokeRect(26, 26, 1100, 716)
   ctx.translate(576, 397)
-  if (egypt) {
+  if (style === 'coaster') {
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = ink
+      ctx.beginPath()
+      ctx.ellipse(0, -143, 74, 108, 0, 0, tau)
+      ctx.fill()
+      ctx.rotate(tau / 5)
+    }
+    ctx.fillStyle = brick
+    ctx.beginPath()
+    ctx.arc(0, 0, 51, 0, tau)
+    ctx.fill()
+  } else if (style === 'sun barge') {
     ctx.fillStyle = '#c15017'
     ctx.beginPath()
     ctx.arc(0, 0, 124, 0, tau)
@@ -81,7 +102,7 @@ function weave(egypt: boolean) {
   return tex
 }
 
-export function rig(yard: Shipyard, egypt = false) {
+export function rig(yard: Shipyard, style = 'longship') {
   const angle = 0.52
   const toShip = (x: number, y: number, z: number): Point => [
     x * Math.cos(angle) - z * Math.sin(angle),
@@ -135,7 +156,7 @@ export function rig(yard: Shipyard, egypt = false) {
   const cloth = new T.Mesh(
     calm,
     new T.MeshStandardMaterial({
-      map: weave(egypt),
+      map: weave(style),
       side: T.DoubleSide,
       roughness: 0.93,
     }),

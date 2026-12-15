@@ -4,11 +4,51 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Petal Bay, Shinobi stealth and Paper tower
+
+src/data/crane.ts and sim/terrain.ts add terrain 2 with five crossings, coastal and mountain roads.
+match.ts accepts terrain=japan. i18n/dynasty and skirmish, render/chart, crane, wilds, land and village
+show the chart, watchposts, bamboo, blossoms, snow, bridges and lanterns. render/regalia, industry,
+homestead and war add Japanese magic and siege details.
+
+The Japan pack uses shinobi in data/dynasty. data/shinobi and sim/shinobi set the hiding and
+detection rules, decoy lifetime and cooldown. sim/harbour, battle, realm and rival handle the decoy
+command, AI and visibility. match.ts restores war.ruse and war.enemyRuse on old saves. Fighter fields
+hidden, still and restAt persist. orders, strategy, main, i18n/battle and the renderers handle controls
+and concealment. README and DESIGN explain the rules.
+
+Checked seeded routes, both sides, save round trips, scout detection, attacks and the decoy order
+in tests/civilisation.test.ts and tests/harbour.spec.ts. The release excludes concurrent random-start
+experiments. Yumi uses on-device English speech and captions. Studio recordings and wider match
+balance remain open.
+
 ## 2026-12-15 · Codex · Phase 4 army rendering and route searches
 
 src/render/war.ts, villagers.ts and folk/formation.ts batch guards, archers, berserkers, chariots and selection rings in pages of 64 (src/data/graphics.ts troopPageSize). Preserve individual poses, camera-specific bounds, shadows and sorted ground pads. Create transient combat effects on demand. src/sim/terrain.ts indexes reachable rows with the original flood tie order. src/sim/paths.ts reuses meadow connectivity until obstacles change. No save keys, music, graphics settings or game rules changed.
 
 package.json includes tests/formation.test.ts. tools/forest.ts, tools/performance.mjs and docs/PERFORMANCE.md cover 300-guard marches. Typecheck, lint, 93 tests, build and 15 Chrome scenarios passed. Six fixed-clock images matched b744548. The two march snapshots differed only in draw calls. Army state matched through 200 simulated ticks per layout. Still open: 60 FPS with 300 units. Profile GPU passes separately before changing reflection or shadow work.
+
+## 2026-12-15 · Codex · Japan, Court of Falling Petals
+
+Registered one Japanese court for Samurai and Shinobi in src/data/dynasty.ts and src/i18n/registry.ts.
+The two civilisations/japan.ts files use save ID 2, slug japan and profile suffix .japan. Shared courtPlot moved
+to data/court-plot.ts. In sim/battle.ts, escort gives Shinobi 25% extra damage against fighters within five
+units of a friendly Samurai or Veteran Samurai. The bonus applies once. Japan has its own opening and raid cycles.
+
+Yumi First, three personas, Petal Bay residents, building jokes, ships and power names use the new pack.
+DIALOGUE_BIBLE.md adds JP-01 through JP-41. sound.ts, game.ts, strategy.ts and style.css keep unrecorded
+event captions with gameplay alerts. main.tsx, court.tsx and icons.tsx show outfit names and blossom crests.
+data/queen.ts, render/queen/japan.ts, queen.ts and royal.ts add the updo, comb, sash, fan and silk.
+render/japan.ts, village, frostholm, homestead, folk/costume, villagers, workforce, life, angling, war, realms,
+ships and ship/sail route the keep, cherry trees, fields, uniforms, work clothes and sails. Updated README,
+DESIGN and CIVILISATION_TEMPLATE.
+
+Checked the registry and manuscript, both maps in Chrome with Japan as player and rival, four wardrobe ages,
+goose interaction, Dojo queues across saves, the escort rule and Medium opening raids. Tests in civilisation.test.ts
+and harbour.spec.ts. Typecheck, lint and production build passed. Default five-second test timeouts varied with machine load.
+All 101 tests passed with one worker and a 30-second timeout. No deployment.
+Local speech depends on installed English voices. Recorded performances, a wider balance pass, custom siege
+and caster models, stealth, decoys and a Japan map remain open.
 
 ## 2026-12-15 · Codex · Great Hall release verified on GitHub Pages
 
@@ -16,9 +56,19 @@ Published [b744548](https://github.com/qoedk/slayer-i-barely-know-her/commit/b74
 
 README.md and DESIGN.md describe the rules. [BALANCE.md](BALANCE.md) compares 24 matched replays with the original 72-game study. HALL_REPLAY_SAMPLES.csv adds 146 checked readings to the 369 baseline observations. Three damaged halls survived to win. Check human recovery time, late-game spending and Easy versus Medium on other seeds. No additional gameplay changes in this documentation update.
 
+## 2026-12-15 · Codex · white-label registry and both court migrations
+
+Added [the authoring workflow](CIVILISATION_TEMPLATE.md) and tools/civilisation.ts new/check. src/data/dynasty.ts houses owns stable IDs, slugs, profileSuffix, recruitment, champion, trade and AI plans. src/i18n/registry.ts binds fjord and horizon by ID, validates required slots, and serves the picker, rival and rematch screens. skirmish.ts resets shared tables before applying each pack. The Viking pack reuses existing English tables. profile.ts and match.ts preserve wardrobe keys and old saves. Quick starts also accept rival.
+
+game.ts, main.tsx, orders, court, realm, paths-panel, strategy, sound, style.css and renderers use court choices for labels, wardrobe, portraits, colours, voice routing and art. data/queen.ts and render/queen add body, stride, sway and makeup. sim/harbour, battle, dynasty, realm and rival use the rules registry. Research visibility follows unit exclusions while historical research orders retain their behaviour. Rival plots use the current keep offset.
+
+Checked typecheck, lint, production build, tests/civilisation.test.ts, simulation and rendering tests, four Chrome scenarios, the two legacy storage keys, manuscript IDs and routed recording files. Generated a temporary third court in an isolated copy using existing assets. Verified rejection of incomplete and duplicate drafts, then registered the fixture, typechecked and launched, stepped and round-tripped saves for 18 combinations. The fixture is absent from the game. New bespoke models, sounds, distinct mechanics, full AI balance and Japan remain separate work. No deployment.
+
 ## 2026-12-15 · Codex · Great Hall last stand and late reinforcements
 
 src/data/expansion.ts and sim/battle.ts set rules.homeHP to 1,920, hallDamagePerSecond to 96/80/64, lastStand to half health and campaign.hold to 12 seconds. sim/settlement.ts uses extraHallHP for secondary Great Halls. data/battle.ts sets reserveStock and fundedDelay for Legend recruitment after contact. match.ts saves homeMax and war.hallDamage and scales legacy health. court.tsx, main.tsx, i18n/court, battle, skirmish and saga display double volleys and occupation timing. Updated tools/balance.ts, tests/sim.test.ts, tests/harbour.spec.ts, README and DESIGN.
+
+The combined Sun Court test exposed static building coordinates in the civilisation rules. src/data/dynasty.ts courtPlot resolves the keep offset at build time. tests/sim.test.ts covers switching between original and expanded layouts.
 
 Checked typecheck, lint, production build, simulation regressions, two Chrome scenarios including a half-health save and 24 [Recovery duels](BALANCE.md). Three damaged halls survived to win. Check human response time, prolonged cleanup and Easy versus Medium on other seeds. No deployment.
 

@@ -1,3 +1,4 @@
+import { crane } from '../data/crane'
 import { campaignRules as c } from '../data/saga'
 import { lots, north, areas } from '../data/expansion'
 import {
@@ -64,6 +65,16 @@ function positionCourt(legacy: boolean) {
 const routes = new Map<string, Point[]>()
 let seats = 0
 export let deltaMap = false
+export let japanMap=false
+export let roads: typeof trails=trails
+export function channelDistance(x:number,z:number){
+  let d=Infinity
+  for(const path of crane.channels)for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1]!,[c,e]=path[i]!
+    if(z>=b&&z<=e)d=Math.min(d,Math.abs(x-a-(c-a)*(z-b)/(e-b)))
+  }
+  return d
+}
 export function riverDistance(x: number, z: number) {
   const centre = delta.source + delta.bend * (noise(0, z, 22) - 0.5)
   return Math.abs(Math.abs(x - centre) - Math.max(0, z - delta.fork) * delta.spread)
@@ -84,7 +95,7 @@ function noise(x: number, z: number, scale: number) {
 }
 export function road(x: number, z: number) {
   let d = Infinity
-  for (const trail of trails) {
+  for (const trail of roads) {
     for (let i = 1; i < trail.length; i++) {
       const [a, b] = trail[i - 1]!,
         [c, e] = trail[i]!
@@ -119,11 +130,17 @@ function tile(p: Point): Tile {
     x >= r.east - 2 ||
     x <= r.west + 2 ||
     z < r.north + 3 ||
-    (deltaMap ? riverDistance(x, z) < delta.width + rough : waters.some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((z - b) / h) ** 2 < 0.7 + rough * 0.64))
+    (japanMap && channelDistance(x,z)<crane.width+rough) ||
+    (deltaMap ? riverDistance(x, z) < delta.width + rough : (japanMap?crane.lakes:waters).some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((z - b) / h) ** 2 < 0.7 + rough * 0.64))
   )
     return 'sea'
   if (x <= 29 && z >= -20) return 'ridge'
   const n = noise(x, z, 16) * 0.63 + rough * 0.37
+  if(japanMap){
+    if(sq(crane.peak,p)<crane.peak.radius**2 || n>crane.ridge)return 'ridge'
+    if(channelDistance(x,z)<crane.bank)return n<.52?'forest':'grass'
+    return n<crane.grove || rough>.75?'forest':'grass'
+  }
   if (deltaMap) {
     if (riverDistance(x, z) < delta.width + delta.bank) return n < delta.grove ? 'forest' : 'grass'
     return n > delta.ridge ? 'ridge' : n < delta.oasis ? 'forest' : 'grass'
@@ -159,7 +176,7 @@ export let totalLand = 0
 export const clearings: Point[] = []
 export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0) {
   if (
-    seed === value && deltaMap === (terrain === 1) &&
+    seed === value && deltaMap === (terrain === 1) && japanMap === (terrain===2) &&
     totalLand &&
     !bridges.length &&
     !bridged &&
@@ -168,7 +185,9 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
   )
     return
   deltaMap = terrain === 1
+  japanMap=terrain===2
   positionCourt(legacy)
+  roads=japanMap?[...trails.slice(0,3),...crane.trails]:trails
   routes.clear()
   seats = count
   bridged = !!bridges.length

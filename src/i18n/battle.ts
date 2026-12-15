@@ -1,3 +1,4 @@
+import { shadows } from '../data/shinobi'
 import { campaign } from '../data/expansion'
 import { script } from './yrsa'
 import { ranks, type Troop } from '../data/battle'
@@ -39,6 +40,12 @@ export const warText = {
   attack: 'March on Frostholm',
   recall: 'Recall',
   halt: 'Hold',
+  hidden: 'Hidden',
+  hiding: 'Taking cover',
+  decoy: 'Paper tower',
+  decoyTip: `Leave a false lookout here while moving or hidden. It draws ${shadows.hits} attacks or lasts ${shadows.duration}s. Scouts expose it. Shared ${shadows.rest}s cooldown.`,
+  hiddenTip: `Still for ${shadows.still}s to hide. Moving, fighting and damage reveal you. Detection range: troops ${shadows.detection}, towers ${shadows.tower}, scouts ${shadows.scout}.`,
+  troop: 'troop',
   move: 'On the move',
   defence: 'Holding ground',
   advance: 'On the march',

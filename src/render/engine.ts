@@ -1,3 +1,4 @@
+import type {Civilisation} from '../i18n/civilisation'
 import { wilds } from './wilds'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
@@ -11,7 +12,7 @@ import { vec } from './craft'
 import { graphicsProfiles, type GraphicsMode } from '../data/graphics'
 import { graphicsMode } from '../graphics'
 
-export function stage(canvas: HTMLCanvasElement, horizon = false) {
+export function stage(canvas: HTMLCanvasElement, art:Civilisation['art']) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
@@ -42,7 +43,7 @@ export function stage(canvas: HTMLCanvasElement, horizon = false) {
   const rim = new T.DirectionalLight(0xc1e8ff, 1.4)
   rim.position.set(1, 4, -8)
   scene.add(sky, sun, sun.target, rim)
-  const { world, animate, life } = village(horizon)
+  const { world, animate, life } = village(art)
   const updateWorld = wilds(world)
   scene.add(world)
   const water = fjord()

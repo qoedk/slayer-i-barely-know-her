@@ -1,3 +1,4 @@
+import { courtFor } from './i18n/registry'
 import { dynasty as rules } from './data/dynasty'
 import { dynastyText as t } from './i18n/dynasty'
 import { en } from './i18n/en'
@@ -12,7 +13,7 @@ export function Paths({ d }: { d: Desk }) {
   const s = d.state,
     r = s.realm,
     p = r.path,
-    f = r.setup.faction ?? 0
+    pack=courtFor(r.setup.faction)
   const order = (action: 'skill' | 'branch' | 'invoke' | 'fortify' | 'engines' | 'shrine', index = 0) =>
     d.issue({ type: 'realm', action, index })
   const tree = (queen: boolean) => {
@@ -38,7 +39,7 @@ export function Paths({ d }: { d: Desk }) {
                     onClick={() => order(queen ? (picked ? 'invoke' : 'skill') : 'branch', i)}
                   >
                     {picked ? '✓ ' : ''}
-                    {queen ? t.powers[f]![i] : t.branches[i]}
+                    {queen ? pack.powers[i] : t.branches[i]}
                     {queen && (
                       <small>
                         {t.effects[i]}
@@ -64,7 +65,7 @@ export function Paths({ d }: { d: Desk }) {
       <small>{t.permanent}</small>
       <h3>{t.school}</h3>
       <small>
-        {t.tip} {f ? t.horizon : ''}
+        {t.tip} {pack.pathHint}
       </small>
       {s.forts.map((v, i) => (
         <button

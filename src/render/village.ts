@@ -1,4 +1,6 @@
-import { deltaMap } from '../sim/terrain'
+import type {Civilisation} from '../i18n/civilisation'
+import { deltaMap,japanMap } from '../sim/terrain'
+import { keep, cherry } from './japan'
 import { courtyard, palms } from './horizon'
 import { regalia } from './ages'
 import { harbourLife } from './life'
@@ -12,7 +14,7 @@ import { wharf } from './wharf'
 import { gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
-export function village(horizon = false) {
+export function village(art:Civilisation['art']) {
   const world = new T.Group()
   world.rotation.y = cfg.camera.angle
   const bank = land()
@@ -20,8 +22,13 @@ export function village(horizon = false) {
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, deltaMap ? palms() : forest(), meadow(), wharf())
+  world.add(bank, deltaMap ? palms() : forest(japanMap), meadow(), wharf())
   const tiers: ReturnType<typeof regalia>[] = []
+  if(art.architecture==='keep')for(const [x,z] of [[-6,-3],[6.9,-4],[.3,-7],[-10,-8]] as const){
+    const tree=cherry()
+    tree.position.set(x,.76,z)
+    world.add(tree)
+  }
   const smokePoints: T.Vector3[] = []
   function house(
     kind: Parameters<typeof building>[0],
@@ -31,7 +38,7 @@ export function village(horizon = false) {
     yaw: number,
     scale = 1,
   ) {
-    const h = horizon ? courtyard(kind, seed) : building(kind, seed)
+    const h = art.architecture==='keep'?keep(kind,seed):art.architecture==='courtyard' ? courtyard(kind, seed) : building(kind, seed)
     h.position.set(x, 0.746, z)
     h.rotation.y = yaw
     h.scale.multiplyScalar(scale)
@@ -56,7 +63,7 @@ export function village(horizon = false) {
   house('tower', 3, 9.44, -8.36, -0.28)
   house('house', 2, -6.3, -8.26, -0.35)
   house('house', 3, -1.27, -9.48, 0.46)
-  const ship = longship(horizon)
+  const ship = longship(art.ships)
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
@@ -68,7 +75,7 @@ export function village(horizon = false) {
   skiff.rotation.y = 1.69
   const { family, swim } = ducks()
   world.add(ship, boat, skiff, family)
-  const life = harbourLife(world, boat, family,horizon)
+  const life = harbourLife(world, boat, family,art.villagers)
   // The sail can hide the entire western pier. Fade its canvas when Yrsa
   // passes behind it. The hull stays opaque and the mast remains in place.
   const canvas = sail.material as T.MeshStandardMaterial

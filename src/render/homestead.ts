@@ -1,3 +1,4 @@
+import { keep } from './japan'
 import { courtyard, monument } from './horizon'
 import { active } from '../sim/dynasty'
 import { dynasty } from '../data/dynasty'
@@ -84,22 +85,27 @@ function wildflowers() {
   b.add(geo, 0xffffff)
   return b.mesh(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), false)
 }
-function field(mill: boolean) {
+function field(mill: boolean, rice = false) {
   const root = new T.Group(),
     b = new Batch(),
     r = dice(154)
-  b.box([0, 0, 0], [3.1, 0.18, 3.04], 0x775332, [0, 0, 0], 0.07)
+  b.box([0, 0, 0], [3.1, 0.18, 3.04], rice ? 0x5d9c99 : 0x775332, [0, 0, 0], 0.07)
   for (let row = 0; row < 8; row++) {
     const x = (row - 3.5) * 0.378
-    b.rock([x, 0.052, 0], [0.27, 0.116, 1.83], tint(0x986135, r(0.7, 1.09)))
+    if (!rice) b.rock([x, 0.052, 0], [0.27, 0.116, 1.83], tint(0x986135, r(0.7, 1.09)))
     for (let j = 0; j < 36; j++) {
       const u = x + r(-0.136, 0.136),
         v = r(-1.37, 1.39)
       if ((mill && u < 0.44 && v < 0.46) || (u > 0.62 && v > 0.88)) continue
       const h = r(0.43, 0.69) + 0.091 * sin(x * 3 + v * 1.6)
       const ear: V = [u + 0.07, h, v - 0.02]
-      b.rod([u, 0.09, v], ear, 0.022, tint(0xd1a142, r(0.72, 1.26)), 0.014, 4)
-      b.rock(ear, [0.059, 0.147, 0.048], tint(j % 3 ? 0xffc54c : 0xe29026, r(0.73, 1.29)), [0.1, 0.1, -0.24])
+      b.rod([u, 0.09, v], ear, 0.022, tint(rice ? 0x739c39 : 0xd1a142, r(0.72, 1.26)), 0.014, 4)
+      b.rock(
+        ear,
+        [0.059, 0.147, 0.048],
+        tint(rice ? 0xbccd59 : j % 3 ? 0xffc54c : 0xe29026, r(0.73, 1.29)),
+        [0.1, 0.1, -0.24],
+      )
     }
   }
   for (const z of [-1.52, 1.52]) fence(b, -1.55, z, z < 0 ? 3.1 : 1.55)
@@ -363,7 +369,9 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group, horizon = false, egyptRival = false) {
+export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'timber') {
+  const horizon = homeStyle === 'courtyard',
+    egyptRival = rivalStyle === 'courtyard'
   const root = new T.Group()
   root.add(wildflowers())
   const fenceLine = new Batch()
@@ -379,7 +387,7 @@ export function homestead(world: T.Group, horizon = false, egyptRival = false) {
   rails.position.y = ground
   root.add(rails)
   const shots = volleys(world)
-  const natural = { grain: field(false), timber: grove(), ore: mine() }
+  const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
   const rivalCamp = barracks(true)
   const branch = building('hall', 13)
@@ -399,7 +407,7 @@ export function homestead(world: T.Group, horizon = false, egyptRival = false) {
     yard: yard(),
     harbour: port(),
     range: range(),
-    workshop: workshop(),
+    workshop: workshop(homeStyle==='keep'),
     hall: building('hall', 31),
   }
   const enemy = { ...models, barracks: rivalCamp }
@@ -411,6 +419,28 @@ export function homestead(world: T.Group, horizon = false, egyptRival = false) {
       ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum'] as const
     ).entries())
       models[kind] = courtyard(kind, i)
+  for (const [style, set] of [
+    [homeStyle, models],
+    [rivalStyle, enemy],
+  ] as const)
+    if (style === 'keep')
+      for (const [i, kind] of (
+        [
+          'hall',
+          'house',
+          'outpost',
+          'forge',
+          'barracks',
+          'tower',
+          'range',
+          'store',
+          'library',
+          'sanctum',
+        ] as const
+      ).entries())
+        set[kind] = keep(kind, i)
+  if (homeStyle === 'keep') models.farm = field(false, true)
+  if (rivalStyle === 'keep') enemy.farm = field(false, true)
   models.mine.scale.setScalar(0.62)
   // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
   models.hall.scale.setScalar(0.66)
@@ -563,12 +593,7 @@ export function homestead(world: T.Group, horizon = false, egyptRival = false) {
     for (const site of lots) {
       let instance = builds.get(site.id)
       if (!instance) {
-        instance = newSite(
-          site.id < 0 ? enemy[site.kind] : models[site.kind],
-          frame,
-          flag,
-          ship,
-        )
+        instance = newSite(site.id < 0 ? enemy[site.kind] : models[site.kind], frame, flag, ship)
         root.add(instance.base)
         builds.set(site.id, instance)
       }

@@ -1,3 +1,4 @@
+import { conceal } from './shinobi'
 import { guardMovement } from './barriers'
 import { supplyCamps, realm, direct, councilTick, standard, type Setup, type Directive } from './realm'
 import { homeTerritory } from '../data/realm'
@@ -25,7 +26,7 @@ export type Order =
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
   generate(setup.seed, [], setup.mode, false, setup.terrain)
-  const war = skirmish()
+  const war = skirmish(setup.rival)
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper
   const map = realm(setup),
@@ -124,6 +125,7 @@ export function step(s: State, orders: Order[] = []) {
       cmd.type === 'enlist' ||
       cmd.type === 'withdraw' ||
       cmd.type === 'recall' ||
+      cmd.type === 'decoy' ||
       cmd.type === 'halt' ||
       cmd.type === 'scout' ||
       cmd.type === 'explore'
@@ -168,5 +170,6 @@ export function step(s: State, orders: Order[] = []) {
   }
   scout(s)
   enforce?.()
+  conceal(s)
   s.tick++
 }

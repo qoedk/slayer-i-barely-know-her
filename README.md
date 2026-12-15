@@ -5,10 +5,17 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
 
-## The Shattered Coast and the Sun Delta
+## The Shattered Coast, the Sun Delta and Petal Bay
 
-Open **P → New skirmish**. Choose Vikings to face NeverTitties at Sun Court or Egypt to face Hilda Grudge at Frostholm.
-Pick either terrain for either side. The Shattered Coast has rocky inlets and pine woods. The Sun Delta has two river branches, palm groves and road crossings. Press **R** to inspect the rival capital.
+Open **P → New skirmish**. Choose Vikings, Egypt or Japan and pick your rival independently.
+Japan brings Yumi First to Petal Bay. Train Samurai and Shinobi together at the Dojo.
+A Shinobi within five units of a friendly Samurai or Veteran Samurai deals 25% more damage to fighters.
+The bonus applies once, even in a crowd. Double-click Yumi to see all four outfits and try her three personas.
+Pick any terrain for either side. **Japan · Petal Bay** has five red bridges, a volcanic peak and two approaches to Lantern Bend.
+A Shinobi hides after two seconds at rest. Moving, attacking or taking damage breaks cover. Scouts spot a hidden Shinobi from nine units away, completed towers from six and opposing troops from three.
+Select a Shinobi and use **Paper tower** to leave a decoy at their feet. It draws up to three attacks over 12 seconds. Scouts expose it immediately. The court can deploy another after 35 seconds.
+
+The Shattered Coast has rocky inlets and pine woods. The Sun Delta has two river branches, palm groves and road crossings. Press **R** to inspect the rival capital.
 
 Vikings can also choose Hilda for the original Ravenfjord duel. Capture four watchposts with your queen and troops. The region covers 224 by
 124 world units. The chart shows the roads and reported positions of the rival banners. Scout to reveal

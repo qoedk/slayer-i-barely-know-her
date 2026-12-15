@@ -1,6 +1,8 @@
+import { ruse } from './sim/shinobi'
 import { rules } from './data/expansion'
 import { warlord } from './data/battle'
-import { horizon } from './i18n/horizon'
+import {courtFor} from './i18n/registry'
+import {factionSlug,otherFaction,house} from './data/dynasty'
 import { dynastyState } from './sim/dynasty'
 import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
@@ -46,11 +48,15 @@ export function decode(raw: string) {
   // Preserve the fraction of health remaining when loading pre-fortification saves.
   const previous = data.homeMax ?? rules.legacyHomeHP
   if (previous !== rules.homeHP) s.war.homeHP = Math.ceil((s.war.homeHP * rules.homeHP) / previous)
+  s.war.ruse ??= ruse()
+  s.war.enemyRuse ??= ruse()
   s.war.hallDamage ??= 0
   s.court.projects ??= []
   s.war.town.surveyed ??= []
   s.rallies ??= {}
   s.realm ??= realm(standard)
+  house(s.realm.setup.faction)
+  house(s.realm.setup.rival)
   s.realm.recruits ??= []
   s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)
@@ -89,13 +95,15 @@ export function newMatch() {
   try {
     // Consume the shortcut once so a later restart or save load keeps its own faction.
     const url = new URL(location.href)
-    const side = url.searchParams.get('faction')
-    if (side === 'egypt' || side === 'vikings') {
-      const terrain = Number(url.searchParams.get('terrain') === 'delta')
+    const side = factionSlug(url.searchParams.get('faction'))
+    if (side !== undefined) {
+      const map=url.searchParams.get('terrain')
+      const terrain=map==='japan'?2:Number(map==='delta')
       sessionStorage.setItem(prefix + 'options', JSON.stringify({
-        ...standard, terrain, faction: Number(side === 'egypt'), rival: Number(side === 'vikings'),
+        ...standard, terrain, faction:side, rival:factionSlug(url.searchParams.get('rival'))??otherFaction(side),
         temper: warlord.defaultTemper,
       }))
+      url.searchParams.delete('rival')
       url.searchParams.delete('terrain')
       url.searchParams.delete('faction')
       history.replaceState(history.state, '', url)
@@ -121,10 +129,11 @@ export function newMatch() {
     !s.realm.matched,
     s.realm.setup.terrain,
   )
-  if (s.realm.setup.faction && !s.court.profile.name) {
-    s.court.profile.name = horizon.queen.name
-    s.court.profile.beard = horizon.queen.design.beard
-    s.court.profile.wig = horizon.queen.design.wig
+  if (!s.court.profile.name) {
+    const court=courtFor(s.realm.setup.faction)
+    s.court.profile.name = court.queen.profileName
+    s.court.profile.beard = court.queen.design.beard
+    s.court.profile.wig = court.queen.design.wig
   }
   const style = s.court.profile.style
   restore(s.court.profile, s.realm.setup.faction)

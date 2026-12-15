@@ -1,5 +1,5 @@
-import { opposingCourt } from './i18n/skirmish'
-import { dynastyText } from './i18n/dynasty'
+import {courtFor} from './i18n/registry'
+
 import { speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
 import { captions as sea } from './i18n/realm'
@@ -27,6 +27,7 @@ import { settings as cfg, type Point } from './data/harbour'
 import { meadow, plans, type Plan, type Resource } from './data/settlement'
 import { nameOf, task, ui, deficit } from './i18n/strategy'
 import type { State, Order } from './sim/harbour'
+import { shadows } from './data/shinobi'
 import { snapPlot } from './sim/settlement'
 import { complete, placement, recruitError, shortage, type Task } from './sim/settlement'
 import type { stage } from './render/engine'
@@ -51,7 +52,7 @@ export function commandDesk(
   say: (s: string) => void,
   pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
-  const rival = opposingCourt(!!state.realm.setup.rival)
+  const rival = courtFor(state.realm.setup.rival), home=courtFor(state.realm.setup.faction)
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
@@ -88,7 +89,7 @@ export function commandDesk(
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
   const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
   const tracking = signal(false)
-  const drawBattle = battlefield(view.world, view.camera, !!state.realm.setup.rival)
+  const drawBattle = battlefield(view.world, view.camera,home,rival)
   const w = state.war
   const siteId = signal(0)
   const siteGroup = signal<number[]>([])
@@ -120,7 +121,7 @@ export function commandDesk(
   const pins = signal<Pin[]>([])
   const box = signal<(Screen & { width: number; height: number }) | undefined>(undefined)
   const revision = signal(0)
-  const drawMeadow = homestead(view.world, !!state.realm.setup.faction, !!state.realm.setup.rival)
+  const drawMeadow = homestead(view.world,home.art.architecture,rival.art.architecture)
   const people = view.life.crew
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
@@ -138,7 +139,7 @@ export function commandDesk(
     }
     const foe = [w.hilda, ...w.guards].find(
       (u) =>
-        u.hp &&
+        u.hp && !u.hidden &&
         near(
           u.position,
           u === w.hilda ? 1.42 : 0.82,
@@ -149,6 +150,8 @@ export function commandDesk(
     const soldier = w.army.find((u) => near(u.position, 0.82, 0.55, 0.85))
     if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
+    const paper=w.enemyRuse.tower
+    if(paper&&state.chart[cell(paper)]===255&&near(paper,1.8,1.6,2.2))return {type:'enemy',id:shadows.towerId}
     // Hulls sit low in the water, below the ground plane the other units stand on.
     const vessel = state.realm.ships.find((v) => near(v, -0.45, 1.45, 1.15))
     if (vessel) return { type: 'ship', id: vessel.id }
@@ -184,6 +187,7 @@ export function commandDesk(
   function label(h: Hit) {
     if (h.type === 'ship') return shipLabel(h.id)
     if (h.type === 'soldier' || h.type === 'enemy') {
+      if(h.id===shadows.towerId)return saga.rival+' '+rival.buildings.tower
       const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
       if (fort)
         return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
@@ -213,7 +217,7 @@ export function commandDesk(
         (complete(site) ? ui.benefit[site.kind] : ui.resume)
       )
     }
-    return (h.north ? war.keep : state.realm.setup.faction ? dynastyText.palace : ui.hall) + '  ·  ' + ui.train
+    return (h.north ? war.keep : ui.hall) + '  ·  ' + ui.train
   }
   const setting = signal(false)
   const producer = () =>
@@ -265,7 +269,7 @@ export function commandDesk(
     if (item?.type === 'enemy') {
       const unit = [w.hilda, ...w.guards].find((u) => u.id === item.id)
       const fort = targets(w.town).find((v) => -1000 - v.id === item.id)
-      goal = unit?.position ?? fort ?? b.keep
+      goal = item.id===shadows.towerId ? w.enemyRuse.tower??p : unit?.position ?? fort ?? b.keep
     }
     const afloat = water(goal)
     for (const [k, v] of ships.entries()) {
@@ -349,7 +353,7 @@ export function commandDesk(
     }
     return centre
   }
-  function command(type: 'assault' | 'recall' | 'halt', focus?: number, append = false) {
+  function command(type: 'assault' | 'recall' | 'halt' | 'decoy', focus?: number, append = false) {
     if (!soldiers.value.length) return
     if (type === 'assault') speak('attack')
     orders.push({ type, ids: [...soldiers.value], focus, append })
@@ -662,7 +666,8 @@ export function commandDesk(
     if (target.type === 'enemy') {
       if (right && soldiers.value.length) {
         const raid = w.guards.find((u) => u.id === target.id && u.raid)
-        if (raid) march(raid.position, shift)
+        if(target.id===shadows.towerId&&w.enemyRuse.tower)march(w.enemyRuse.tower,shift)
+        else if (raid) march(raid.position, shift)
         else command('assault', target.id, shift)
       } else if (!right) say(label(target) + '  ·  ' + war.tip)
       else return false
@@ -755,11 +760,9 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
-      if (event === 'raid') speak('raid')
-      if (event === 'queenFalls') speak('crown')
-      if (event === 'defeat') speak('defeat')
-      if (event === 'victory') speak('win', state.realm.setup.rival ? 1 : undefined)
-      say(war.event[event])
+      const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
+      const line = (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
+      say(war.event[event] + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
     }
@@ -833,6 +836,7 @@ export function commandDesk(
     }
     for (const u of [...w.army, ...w.guards, w.hilda, w.yrsa]) {
       const enemy = u === w.hilda || w.guards.includes(u)
+      if(enemy && u.hidden) continue
       const health = u.hp / ranks[u.kind].hp
       if (
         !u.hp ||
@@ -873,7 +877,7 @@ export function commandDesk(
         ...project(meadow.hall, 5.62),
         key: 'home',
         progress: w.homeHP / rules.homeHP,
-        label: state.realm.setup.faction ? dynastyText.palace : ui.hall,
+        label: ui.hall,
       })
     const id = producer(),
       point = id === undefined ? undefined : state.rallies[id]

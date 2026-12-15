@@ -88,7 +88,7 @@ function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean) {
   }
   return g.mesh()
 }
-export function realms(root: T.Group, egypt=false) {
+export function realms(root: T.Group, shipStyle='longship') {
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
   const mark = new Batch()
@@ -113,7 +113,7 @@ export function realms(root: T.Group, egypt=false) {
   const active: T.Object3D[] = []
   let transport: T.Group | undefined, warship: T.Group | undefined
   const makeTransport = () => (transport ??= skiff()).clone()
-  const makeWarship = () => (warship ??= longship(egypt)).clone()
+  const makeWarship = () => (warship ??= longship(shipStyle)).clone()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
     if (!model) {

@@ -762,3 +762,55 @@ test('research countdown, unit cancellation, placement zoom and frozen aftermath
   await expect(page.getByRole('dialog')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('Japan fields one court on either side of every map', async ({ page }) => {
+  test.setTimeout(180000)
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  for (const terrain of ['coast', 'delta', 'japan']) {
+    await page.goto('./?faction=japan&rival=egypt&terrain=' + terrain)
+    await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+    await expect(page.locator('.location h1')).toHaveText('Petal Bay')
+    expect(await page.evaluate(() => window.__game.desk.state.court.profile.name)).toBe('Yumi First')
+    const p = await page.evaluate(() => window.__game.locate('goose')!)
+    await page.mouse.move(p.x, p.y)
+    await expect(page.locator('.hover')).toContainText('Lord Loosebill')
+    const hero = await page.evaluate(() => window.__game.project({ x: 0, z: 2.4 }, 1.26))
+    await page.mouse.dblclick(hero.x, hero.y)
+    for (const name of en.ages) await page.getByRole('button', { name, exact: true }).first().click()
+    await expect(page.locator('body')).toContainText('A fan for all seasons')
+    await page.goto('./?faction=vikings&rival=japan&terrain=' + terrain)
+    await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+    await page.keyboard.press('r')
+    await expect(page.locator('.location h1')).toHaveText('Petal Bay')
+    await expect(page.locator('.location small')).toHaveText('Yumi First')
+    await expect(page.locator('.war-report')).toContainText('Castle')
+  }
+  expect(errors).toEqual([])
+})
+
+import { fighter } from '../src/sim/battle'
+test('Petal Bay crossings and the Paper tower order', async ({page})=>{
+  const errors:string[]=[]
+  page.on('pageerror',err=>errors.push(err.message))
+  await page.goto('./?faction=japan&rival=japan&terrain=japan')
+  await page.waitForSelector('body[data-ready]',{state:'attached',timeout:45000})
+  const agent=fighter('seer',740,{x:85,z:-52})
+  await page.evaluate(u=>{
+    const d=window.__game.desk
+    d.state.war.army.push(u)
+    d.selectArmy([u.id])
+  },agent)
+  expect(await page.evaluate(()=>window.__game.desk.state.realm.setup.terrain)).toBe(2)
+  await page.keyboard.press('m')
+  const chart=page.locator('#chart')
+  await expect(chart).toBeVisible()
+  const bounds=(await chart.boundingBox())!
+  await page.mouse.click(bounds.x+bounds.width*100/228,bounds.y+bounds.height*62/128)
+  await expect(page.getByText('Hidden',{exact:true})).toBeVisible({timeout:30000})
+  const tower=page.getByRole('button',{name:'Paper tower'})
+  await tower.click()
+  await expect(tower).toHaveAttribute('aria-disabled','true')
+  expect(await page.evaluate(()=>window.__game.desk.state.war.ruse.tower?.hits)).toBe(3)
+  expect(errors).toEqual([])
+})

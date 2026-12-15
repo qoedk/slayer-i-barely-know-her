@@ -1,4 +1,4 @@
-import { horizon } from './i18n/horizon'
+import {courtFor} from './i18n/registry'
 import { courtVoice } from './sound'
 import { medal } from './render/medal'
 import { saga } from './i18n/saga'
@@ -49,23 +49,21 @@ export const age = signal<Age>(cfg.initialAge),
   speech = signal(''),
   ready = signal(false),
   failed = signal(false)
-const center = vec(...cam.start)
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
+  const center=vec(...cam.start)
   skirmishText(state.realm.setup)
-  const egypt = !!state.realm.setup.faction
-  const html = document.documentElement
-  html.dataset.court = egypt ? horizon.id : 'fjord'
-  if (egypt) {
-    for (const [key,value] of Object.entries(horizon.theme)) html.style.setProperty('--'+key,value)
-    courtVoice(horizon, () => state.court.profile.style, say)
-  }
+  const court=courtFor(state.realm.setup.faction)
+  const html=document.documentElement
+  html.dataset.court=court.id
+  for(const [key,value] of Object.entries(court.theme)) html.style.setProperty('--'+key,value)
+  courtVoice(court,()=>state.court.profile.style,say,courtFor(state.realm.setup.rival))
   const playlog = recorder(state)
   window.addEventListener('pagehide', playlog.save)
-  const view = stage(canvas, !!state.realm.setup.faction)
-  const drawRealms = realms(view.world,egypt)
-  const hero = royal(egypt ? horizon.queen.design : undefined)
+  const view = stage(canvas, court.art)
+  const drawRealms = realms(view.world,court.art.ships)
+  const hero = royal(court.queen.design)
   const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
@@ -213,7 +211,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (n === 'float') {
       line = state.village.assisted ? words[2] : words[1]
       orders.push({ type: 'assist' })
-    } else if (n === 'fish' || n === 'bread' || n === 'timber') line = takings(state.village, egypt)
+    } else if (n === 'fish' || n === 'bread' || n === 'timber') line = takings(state.village, court.fish)
     else {
       const visits = replies.get(n) ?? 0
       replies.set(n, visits + 1)
@@ -720,14 +718,14 @@ export function play(canvas: HTMLCanvasElement) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
-      speak('age', state.court.era - 1)
-      say(en.ages[lastEra] + ' · ' + text.chapters[lastEra])
+      const line = speak('age', state.court.era - 1)
+      say(en.ages[lastEra] + ' · ' + text.chapters[lastEra] + (line ? '\n' + line : ''))
       chime(lastEra)
     }
     if (wanted !== currentAge || lastLook !== look) {
       currentAge = age.value = wanted
       const model = hero.outfit(currentAge, profile)
-      if (egypt) document.documentElement.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge) + ')')
+      html.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge,court.theme.deep) + ')')
       lastLook = look
       reveal = clock
     }

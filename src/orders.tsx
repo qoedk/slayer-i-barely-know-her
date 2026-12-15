@@ -1,3 +1,6 @@
+import { shinobi } from './sim/shinobi'
+import {allows} from './data/dynasty'
+import {courtFor} from './i18n/registry'
 import { Voxel } from './voxel-icon'
 import type { Sequence } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
@@ -338,7 +341,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </span>
         </div>
       ))}
-      <button onClick={() => d.openHall()} title={faction(s).sun ? lore.palace : ui.hall} aria-label={ui.population}>
+      <button onClick={() => d.openHall()} title={ui.hall} aria-label={ui.population}>
         <Art kind="workers" />
         <span>
           <b>{ui.population}</b>
@@ -446,7 +449,7 @@ function Training({ d }: { d: Desk }) {
             .filter((q) => q.camp === site.id)
             .map((q) => (
               <CancelUnit
-                name={q.unit.role === 2 && !faction(s).sun ? captions.recruits[1]! : war[q.unit.kind]}
+                name={q.unit.role === 2 ? captions.recruits[1]! : war[q.unit.kind]}
                 cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: q.unit.id })}
               />
             ))}
@@ -458,7 +461,7 @@ function Training({ d }: { d: Desk }) {
         )}
       </div>
       <Rally d={d} />
-      {recruits[site.kind]!.filter((k) => k !== (faction(s).sun ? 'wizard' : 'solar')).map((kind) => (
+      {recruits[site.kind]!.filter((k) => allows(faction(s),k)).map((kind) => (
         <Action
           kind={kind}
           title={war[kind]}
@@ -475,7 +478,7 @@ function Training({ d }: { d: Desk }) {
       {site.kind === 'barracks' && (
         <Action
           kind="berserker"
-          title={faction(s).sun ? war.chariot : captions.recruits[1]!}
+          title={captions.recruits[1]!}
           detail={
             s.realm.recruits.some((q) => q.camp === site.id)
               ? s.realm.recruits.filter((q) => q.camp === site.id).length +
@@ -503,12 +506,16 @@ function Army({ d }: { d: Desk }) {
   void d.revision.value
   const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
   const action = units[0]?.action
+  const agent=units.find(u=>shinobi(d.state,u))
+  const ruse=d.state.war.ruse
+  const wait=Math.max(0,Math.ceil((ruse.ready-d.state.tick)/settings.tick))
+  const paper=ruse.tower
   return (
     <>
       <div class="focus-label">
         <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
         <em>
-          {units.some((u) => u.explore)
+          {agent?.hidden ? war.hidden : agent?.still ? war.hiding : units.some((u) => u.explore)
             ? war.exploring
             : units.some((u) => u.target)
               ? war.fighting
@@ -535,6 +542,9 @@ function Army({ d }: { d: Desk }) {
       {units.some((u) => u.kind === 'scout') && (
         <Action kind="scout" title={war.explore} tip={war.exploreTip} action={d.explore} />
       )}
+      {agent && <Action kind="tower" title={war.decoy} muted={wait>0} tip={war.decoyTip+' '+war.hiddenTip}
+        detail={paper?paper.hits+' · '+Math.ceil((paper.until-d.state.tick)/settings.tick)+'s':wait?wait+'s':undefined}
+        action={()=>{if(!wait)d.command('decoy')}}/>}
       <Action kind="stop" title={war.halt} action={() => d.command('halt')} />
       <Action kind="hall" title={war.recall} action={(append) => d.command('recall', undefined, append)} />
       <Action kind="barracks" title={ui.barracks} action={d.camp} />
@@ -601,7 +611,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
           disabled={!!refusal(s, { action: 'hall', north })}
           onClick={() => d.change({ action: 'hall', north })}
         >
-          {north ? war.keep : faction(s).sun ? lore.palace : ui.hall} · {level}{' '}
+          {north ? war.keep : ui.hall} · {level}{' '}
           <small>
             {cost
               ? level > s.court.era
@@ -891,7 +901,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
           />
           <Action kind="workers" title={ui.all} action={d.all} />
           <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
-          <Action kind="hall" title={faction(s).sun ? lore.palace : ui.hall} action={() => d.openHall()} />
+          <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
         </>
       )}
@@ -990,9 +1000,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             <strong>
               {d.northern.value
                 ? war.keep
-                : faction(s).sun
-                  ? lore.palace
-                  : clean.value
+                : clean.value
                     ? ui.hall
                     : saga.puns.hall}{' '}
               · {en.numbers[hallLevel - 1]}
@@ -1080,7 +1088,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 </>
               )}
               {site.kind === 'obelisk' && (
-                <span title={lore.horizon}>
+                <span title={courtFor(s.realm.setup.faction).pathHint}>
                   {active(site)
                     ? lore.radiant + ' · +' + (0.35 * (1 + ((site.level ?? 1) - 1) / 10)).toFixed(3) + '/s'
                     : lore.disabled}
@@ -1127,7 +1135,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
               )}
               <Action
                 kind="hall"
-                title={faction(s).sun ? lore.palace : ui.hall}
+                title={ui.hall}
                 action={() => d.openHall()}
               />
             </>

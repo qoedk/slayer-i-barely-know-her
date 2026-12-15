@@ -3,7 +3,10 @@ import { campaign } from '../data/expansion'
 import { settings } from '../data/harbour'
 import { delta, region as r, posts, caches } from '../data/realm'
 import type { State } from '../sim/harbour'
-import { deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
+import {crane} from '../data/crane'
+import {bamboo,strait} from './crane'
+import {keep,cherry} from './japan'
+import { japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -18,6 +21,13 @@ function height(x: number, z: number) {
   if (x < r.west || z < r.north || x > r.east || z > r.south) return -1
   const dirt = 0.76 + 0.027 * sin(x * 3 + z) + 0.018 * cos(z * 4)
   if (atlas[i] === 'sea') return -1
+  if(japanMap){
+    if(crane.bridges.some(p=>Math.abs(p.x-x)<5.4&&Math.abs(p.z-z)<3.05))return -1
+    if(atlas[i]==='ridge'){
+      const d=Math.hypot(x-crane.peak.x,z-crane.peak.z)
+      if(d<crane.peak.radius)return 1.55+(.65+.09*sin(x+z))*(crane.peak.radius-d)
+    }
+  }
   if (atlas[i] === 'ridge') return 1.41 + 1.6 * hash(i, 46)
   return dirt
 }
@@ -42,6 +52,10 @@ function terrain(world: T.Group) {
   base.repeat.set(1, 1)
   const ground = new T.MeshStandardMaterial({ vertexColors: true, map: base })
   const spruceTree = deltaMap ? palm() : spruce(697)
+  const blossom=japanMap?cherry():undefined
+  blossom?.geometry.scale(.235,.235,.235)
+  const reeds=japanMap?bamboo():undefined
+  const snow=new T.Color(0xfaf2f4),bank=new T.Color(0x398172)
   const stone = new T.DodecahedronGeometry(1)
   const plain = new T.MeshStandardMaterial({ roughness: 0.87 })
   const grass = new Batch()
@@ -83,14 +97,15 @@ function terrain(world: T.Group) {
     world.add(mesh)
   }
   const dune = new T.Color(0xd2995d), crest = new T.Color(0xffdf99), riverBank = new T.Color(0x739249)
-  const sand = new T.Color(deltaMap ? 0xad7244 : 0xbf9464),
-    stoneColour = new T.Color(0x736855)
-  const pine = new T.Color(0x556b3b),
-    grassColour = new T.Color(0x9ca449)
+  const sand = new T.Color(japanMap?0xe2ba90:deltaMap ? 0xad7244 : 0xbf9464),
+    stoneColour = new T.Color(japanMap?0x55526a:0x736855)
+  const pine = new T.Color(japanMap?0x39594a:0x556b3b),
+    grassColour = new T.Color(japanMap?0xaaba68:0x9ca449)
   for (let ox = -19; ox < 215; ox += 24)
     for (let oz = -138; oz < 12; oz += 24) {
       if (ox < 29 && oz >= -18) continue
       const trees: Stamp[] = [],
+        pink:Stamp[]=[], canes:Stamp[]=[],
         rocks: Stamp[] = [],
         flowers: Stamp[] = []
       const rand = dice(ox * 6754 + oz)
@@ -117,10 +132,12 @@ function terrain(world: T.Group) {
         colour
           .copy(deltaMap ? dune : pine)
           .lerp(deltaMap ? crest : grassColour, n)
+        if(japanMap)colour.lerp(bank,clamp((crane.bank-channelDistance(x,z))/crane.bank,0,1))
         if (deltaMap) colour.lerp(riverBank, clamp((delta.width + delta.bank - riverDistance(x, z)) / delta.bank, 0, 1))
         colour
           .lerp(sand, clamp((1.66 - path) * 0.86 + sin(x + z) * 0.1, 0, 1))
           .lerp(stoneColour, clamp(Math.abs(y - 0.77) - 0.07, 0, 1))
+          .lerp(snow,japanMap?clamp((y-6.1)*.92,0,1):0)
           .multiplyScalar(1.58)
           .toArray(colours, i * 3)
       }
@@ -138,7 +155,9 @@ function terrain(world: T.Group) {
           if (kind === 'forest') {
             for (let j = 0; j < 2; j++) {
               const h = rand(2.4, 5.55)
-              trees.push([
+              const grove=japanMap?hash(i,52):0
+              const stamps=grove>.72?pink:grove>.49?canes:trees
+              stamps.push([
                 [x + rand(-0.58, 0.58), y - 0.16, z + rand(-0.58, 0.58)],
                 [h, h, h],
                 rand(0, 6),
@@ -146,7 +165,7 @@ function terrain(world: T.Group) {
               ])
             }
           }
-          if (kind === 'sea') continue
+          if (kind === 'sea'||(japanMap && y<0)) continue
           const crag = kind === 'ridge'
           const coast = [1, -1, cols, -cols].some((d) => atlas[i + d] === 'sea')
           for (let j = 0; j < (crag ? 4 : coast ? 9 : 5); j++) {
@@ -155,7 +174,7 @@ function terrain(world: T.Group) {
               [x + rand(-1, 1), y - (crag ? 0.34 : 0.028), z + rand(-1, 1)],
               [w, w * (crag ? 1.38 : 0.59), w],
               rand(0, 6),
-              tint(crag || coast ? 0x827d73 : 0xc2a677, rand(0.63, 1.25)),
+              tint(japanMap&&y>6?0xfffaff:japanMap&&crag?0x605973:crag || coast ? 0x827d73 : 0xc2a677, rand(0.63, 1.25)),
             ])
           }
           if ((!deltaMap || coast || kind === 'forest') && !crag && kind !== 'fort' && road(x, z) > 0.88) {
@@ -170,6 +189,8 @@ function terrain(world: T.Group) {
         }
       paint(stone, plain, rocks)
       paint(spruceTree.geometry, spruceTree.material, trees)
+      if(blossom)paint(blossom.geometry,blossom.material,pink)
+      if(reeds)paint(reeds.geometry,reeds.material,canes)
       paint(tuft.geometry, tuft.material, flowers, false)
     }
 }
@@ -187,6 +208,7 @@ function chest() {
 }
 export function wilds(world: T.Group) {
   terrain(world)
+  const breeze=japanMap?strait(world):undefined
   const loot = caches.map((p) => {
     const h = chest()
     h.position.set(p.x, 0.77, p.z)
@@ -194,7 +216,7 @@ export function wilds(world: T.Group) {
     return h
   })
   const outposts = posts.map((p, i) => {
-    const house = building(i === posts.length - 1 ? 'hall' : 'boathouse', i + 6)
+    const house = japanMap?keep((['house','tower','outpost','hall'] as const)[i]!,i):building(i === posts.length - 1 ? 'hall' : 'boathouse', i + 6)
     house.scale.setScalar(i === posts.length - 1 ? 1.05 : 1.13)
     house.position.set(p.x, 0.75, p.z)
     const shade = shadow(7, 7, 0.86)
@@ -225,7 +247,7 @@ export function wilds(world: T.Group) {
     const fabric = new T.MeshStandardMaterial({ color: 0xb72d36 })
     const pennant = flags.mesh(fabric)
     pennant.position.copy(house.position)
-    const soldier = makeVillager('porter', 65 + i)
+    const soldier = makeVillager('porter', 65 + i,false,japanMap?'indigo':'wool')
     const cape = new Batch()
     cape.rod([0, 0.35, 0], [0, 0.91, 0], 0.39, 0xa61e34, 0.22, 10)
     cape.rod([0, 0.81, 0], [0, 0.89, 0], 0.268, 0xfcc281, 0.26)
@@ -238,12 +260,13 @@ export function wilds(world: T.Group) {
     soldier.root.add(feet)
     world.add(house, shade, pennant, poles, soldier.root)
     const draw = crowd(world, [soldier.root])
-    const refuge = building('tower', 22 + i)
+    const refuge = japanMap?keep('tower',22+i):building('tower', 22 + i)
     refuge.position.set(p.x + 2.6, 0.77, p.z - 1.6)
     world.add(refuge)
     return { fabric, soldier, draw, refuge }
   })
   return (s: State, t: number) => {
+    breeze?.(t)
     for (const [i, h] of loot.entries()) h.visible = !s.taken[i] && !!s.chart[cell(caches[i]!)]
     for (const [i, f] of s.forts.entries()) {
       const { fabric, soldier, draw, refuge } = outposts[i]!

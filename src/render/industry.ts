@@ -195,9 +195,9 @@ export function range() {
   root.add(g.mesh())
   return root
 }
-export function runecart() {
+export function runecart(japan = false) {
   const g = new Batch()
-  g.box([0, 0.46, 0], [1, 0.36, 1.17], teal, [0, 0, 0], 0.09)
+  g.box([0, 0.46, 0], [1, 0.36, 1.17], japan ? red : teal, [0, 0, 0], 0.09)
   for (const y of [0.37, 0.65]) g.box([0, y, 0], [1.05, 0.06, 1.23], brass)
   for (const s of [-1, 1]) {
     for (const z of [-0.42, 0.42]) {
@@ -217,15 +217,25 @@ export function runecart() {
     )
     g.rock([s * 0.41, 1.56, 0], [0.09, 0.17, 0.09], linen)
   }
-  g.rock([0, 1.15, 0], [0.33, 0.53, 0.33], 0x64ded1, [0, 0.36, 0])
-  roundel(g, 0, 0.51, 0.63, 0.227, teal)
+  g.rock([0, 1.15, 0], [0.33, 0.53, 0.33], japan ? 0xff94be : 0x64ded1, [0, 0.36, 0])
+  if (japan) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * PI) / 5
+      g.rod(
+        [0.13 * cos(a), 0.51 + 0.13 * sin(a), 0.61],
+        [0.13 * cos(a), 0.51 + 0.13 * sin(a), 0.66],
+        0.085,
+        linen,
+      )
+    }
+  } else roundel(g, 0, 0.51, 0.63, 0.227, teal)
   return g.mesh()
 }
-export function workshop() {
+export function workshop(japan = false) {
   const root = new Group(),
     g = new Batch()
   shed(root, -0.24, -0.56, 0.69, true)
-  const cart = runecart()
+  const cart = runecart(japan)
   cart.position.set(-0.42, 0.02, 1.1)
   root.add(cart)
   for (let i = 0; i < 8; i++)

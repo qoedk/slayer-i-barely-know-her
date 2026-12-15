@@ -1,0 +1,85 @@
+import { factions, house, houses, type House } from '../data/dynasty'
+import { blankCivilisation, type Civilisation } from './civilisation'
+import { fjord } from './fjord'
+import { horizon } from './horizon'
+
+import japan from './civilisations/japan'
+const packs = { fjord, horizon, japan } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+export const courts = factions.map((i) => packs[houses[i].id])
+export function courtFor(id = 0): Civilisation {
+  const pack = courts[id]
+  if (!pack) throw new RangeError('Unknown court ' + id)
+  return pack
+}
+export const pickerNames = courts.map((c) => c.picker)
+export const rivalNames = courts.map((c) => c.label + ' · ' + c.rival.name)
+export const playAs = courts.map((c) => 'Play as ' + c.label)
+
+// Also usable on unpublished drafts. Return all gaps in one pass for authors.
+export function gaps(c: Civilisation, rule: House) {
+  const missing: string[] = []
+  function check(shape: unknown, value: unknown, path: string) {
+    if (
+      path === 'queen.profileName' ||
+      path === 'audio.recordings' ||
+      (path === 'pathHint' && !rule.monuments)
+    )
+      return
+    if (typeof shape === 'string') {
+      if (typeof value !== 'string' || !value.trim()) missing.push(path)
+    } else if (Array.isArray(shape)) {
+      if (!Array.isArray(value) || value.length < Math.max(1, shape.length)) missing.push(path)
+      else value.forEach((v, i) => check(shape[i] ?? '', v, path + '.' + i))
+    } else if (shape && typeof shape === 'object') {
+      for (const [k, v] of Object.entries(shape))
+        check(v, (value as Record<string, unknown>)?.[k], path ? path + '.' + k : k)
+    }
+  }
+  check(blankCivilisation(), c, '')
+  for (const id of [
+    ...Object.values(c.victoryAgainst).flat(),
+    ...c.moves,
+    ...c.debut,
+    c.rival.contact,
+    c.rival.return,
+    ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
+  ])
+    if (!c.manuscript[id]?.trim()) missing.push('manuscript.' + id)
+  for (const [target, ids] of Object.entries(c.victoryAgainst))
+    if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
+  const supported = {
+    architecture: ['courtyard', 'timber', 'keep'],
+    ships: ['longship', 'sun barge', 'coaster'],
+    villagers: ['linen', 'wool', 'indigo'],
+    units: ['chariot', 'cavalry', 'samurai'],
+    icons: ['sun', 'raven', 'blossom'],
+    effects: ['radiance', 'frost', 'petals'],
+  }
+  for (const field of Object.keys(supported) as (keyof typeof supported)[])
+    if (!supported[field].includes(c.art[field])) missing.push('art.' + field)
+  if (c.banner !== c.art.icons) missing.push('banner')
+  for (const [key, value] of Object.entries(c.queen.design.makeup))
+    if (key !== 'wing' && !Number.isFinite(value)) missing.push('queen.makeup.' + key)
+  if (
+    ![...c.queen.design.body, ...c.queen.design.scale, c.queen.design.stride].every(
+      (n) => Number.isFinite(n) && n > 0,
+    )
+  )
+    missing.push('queen.proportions')
+  if (rule.ai.firstRaid && !rule.ai.roster.flat().includes(rule.ai.firstRaid)) missing.push('rules.firstRaid')
+  for (const unit of [rule.mount, rule.champion, ...rule.ai.priorities, ...rule.ai.roster.flat()])
+    if (rule.excluded.includes(unit)) missing.push('rules.excluded.' + unit)
+  if (!rule.id || rule.id !== c.id || !rule.slug) missing.push('rules.identity')
+  if (!rule.ai.opening.length || !rule.ai.roster.length || rule.ai.roster.some((row) => !row.length))
+    missing.push('rules.ai')
+  if (c.queen.design.regalia === 'plain' || c.queen.design.head === 'plain') missing.push('queen.design')
+  return missing
+}
+export function validateRegistry() {
+  for (const field of ['id', 'slug', 'profileSuffix'] as const)
+    if (new Set(houses.map((h) => h[field])).size !== houses.length) throw Error('Duplicate ' + field)
+  for (const i of factions) {
+    const errors = gaps(courtFor(i), house(i))
+    if (errors.length) throw Error(house(i).id + ' missing ' + errors.join(', '))
+  }
+}

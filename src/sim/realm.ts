@@ -1,3 +1,4 @@
+import { fooled } from './shinobi'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
 import { dynasty as dyna, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
@@ -421,11 +422,11 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
 }
 export function canSummon(s: State) {
   const r = s.realm
-  const living = (u: Fighter) => u.kind === 'colossus' && u.hp > 0
-  if (faction(s).sun && (r.recruits.some((q) => living(q.unit)) ||
+  const living = (u: Fighter) => u.kind === faction(s).champion && u.hp > 0
+  if (faction(s).uniqueChampion && (r.recruits.some((q) => living(q.unit)) ||
       s.war.army.some(living) || r.ships.some((ship) => ship.army.some(living)))) return false
   return (
-    s.court.era >= (faction(s).sun ? 3 : 2) &&
+    s.court.era >= faction(s).championAge &&
     r.gold >= c.summonCost.gold &&
     r.favour >= c.summonCost.favour &&
     s.stock.grain >= c.summonCost.grain &&
@@ -899,7 +900,7 @@ export function frontier(s: State, damage: Map<number, number>) {
         a.position.z <= south + radius
       )
     })
-    const enemies = other ? [...nearby, ...other.army] : nearby
+    const enemies = (other ? [...nearby, ...other.army] : nearby).filter(v=>!v.hidden)
     for (const u of t.army) {
       if (u.cool) u.cool--
       if ((u.slow ?? 0) > s.tick && s.tick % 2) continue
@@ -922,6 +923,7 @@ export function frontier(s: State, damage: Map<number, number>) {
           continue
         }
       }
+      if(fooled(s,u,t.ally))continue
       const foe = nearestEnemy(u, enemies, f.reach)
       if (foe) {
         u.target = foe.position
@@ -969,11 +971,12 @@ export function frontier(s: State, damage: Map<number, number>) {
       if (!a.hp || d > f.watch ** 2) continue
       t.rebuild = s.tick + f.rebuildDelay * cfg.tick
       if (d <= f.arrival ** 2) holding = true
+      if (tick && !a.cool && a.hidden) a.attack=s.tick
       if (tick && !a.cool)
         power += other?.army.includes(a) ? ranks[a.kind].damage : strength(s, a, true, undefined, true)
     }
     if (tick && t.buildings === f.buildings) {
-      const target = attackers.find((a) => a.hp && sq(a.position, t) < f.watch ** 2)
+      const target = attackers.find((a) => a.hp && !a.hidden && sq(a.position, t) < f.watch ** 2)
       if (target) {
         hurt(target.id, campaign.arrow)
         w.shots.push({

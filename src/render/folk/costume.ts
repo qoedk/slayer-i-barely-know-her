@@ -10,9 +10,24 @@ export const clothes = {
   carpenter: { cloth: 0x465575, sash: 0x864128, hair: 0xc35221, skin: 0xf3b080, size: 1.04 },
   child: { cloth: 0xe9a235, sash: 0x468378, hair: 0xe2a348, skin: 0xe18b60, size: 0.658 },
 }
-export function wardrobe(role: VillagerRole, egypt: boolean) {
+export function wardrobe(role: VillagerRole, fabric: string) {
   const local = clothes[role]
-  if (!egypt) return local
+  if (fabric === 'indigo')
+    return {
+      ...local,
+      cloth: {
+        fisher: 0x285473,
+        porter: 0x393e66,
+        baker: 0xa43e52,
+        weaver: 0x783969,
+        carpenter: 0x306668,
+        child: 0xee644d,
+      }[role],
+      sash: role === 'child' ? 0x394680 : 0xffbf61,
+      skin: role === 'porter' ? 0xbe7953 : 0xedac83,
+      hair: 0x201c2b,
+    }
+  if (fabric !== 'linen') return local
   const sash = {
     fisher: 0x168181,
     porter: 0xac5324,
@@ -30,9 +45,9 @@ function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number
   g.surface(18, 1, (u, v) => [w * Math.sin(u * tau), y + h * v, d * Math.cos(u * tau) + z], col, true)
 }
 
-export function outfit(role: VillagerRole, egypt = false) {
+export function outfit(role: VillagerRole, fabric = 'wool') {
   const g = new Sculpt()
-  const { cloth, sash, skin } = wardrobe(role, egypt)
+  const { cloth, sash, skin } = wardrobe(role, fabric)
   const dress = role === 'baker' || role === 'weaver'
   const dye = shade(cloth)
   const hem = dress ? 15 : 32
@@ -58,7 +73,22 @@ export function outfit(role: VillagerRole, egypt = false) {
   ring(g, hem + 0.3, flare + 1.35, flare * 0.8 + 1.3, 1.8, sash)
   ring(g, hem + 3.1, flare + 1.2, flare * 0.8 + 1.1, 0.75, gold)
   g.ball([0, 82, 0], [10, 8, 9], skin, 8)
-  if (egypt) {
+  if (fabric === 'indigo') {
+    for (const s of [-1, 1])
+      g.line(
+        [
+          [s * 9, 82, 8],
+          [s * 6, 74, 15],
+          [-s * 9, 57, 17],
+        ],
+        2,
+        cream,
+      )
+    ring(g, 49, 21, 17, 11, sash)
+    ring(g, 53, 21.5, 17.4, 2, cloth)
+    return g
+  }
+  if (fabric === 'linen') {
     for (let i = 0; i < 3; i++)
       g.surface(
         20,
@@ -114,9 +144,9 @@ export function outfit(role: VillagerRole, egypt = false) {
   return g
 }
 
-export function head(role: VillagerRole, seed: number, egypt = false) {
+export function head(role: VillagerRole, seed: number, fabric = 'wool') {
   const g = new Sculpt()
-  const { skin, hair, sash } = wardrobe(role, egypt)
+  const { skin, hair, sash } = wardrobe(role, fabric)
   const beard = role === 'fisher' || role === 'porter' || role === 'carpenter'
   const locks = role === 'fisher' && seed % 2 === 0 ? 0xc7b9a2 : hair
   const fur = shade(locks)
@@ -153,7 +183,26 @@ export function head(role: VillagerRole, seed: number, egypt = false) {
     )
     if (role === 'weaver' || role === 'baker') g.ball([s * 19, -5.37, 2], [1.44, 2.18, 1.62], gold, 6)
   }
-  if (egypt) {
+  if (fabric === 'indigo') {
+    g.ball([0, 9, -3], [20, 12, 18], hair, 14)
+    if (role === 'fisher' || role === 'carpenter') {
+      g.surface(
+        24,
+        5,
+        (u, v) => [30 * v * Math.sin(tau * u), 29 - 18 * v, 30 * v * Math.cos(tau * u)],
+        0xd3a05a,
+        true,
+      )
+      ring(g, 11, 30, 30, 1.7, 0x965738)
+    } else if (role === 'child') {
+      for (const s of [-1, 1]) g.ball([s * 16, 13, -4], [8, 8, 8], hair, 10)
+    } else {
+      g.ball([0, 21, -8], [9, 9, 10], hair, 10)
+      ring(g, 10, 20, 19, 3, sash)
+    }
+    return g
+  }
+  if (fabric === 'linen') {
     const wrap = role === 'baker' || role === 'fisher' || role === 'carpenter'
     const colour = wrap ? cream : hair
     g.ball([0, 10, -1], [19.9, 11, 18.9], colour, 14)

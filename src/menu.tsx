@@ -1,4 +1,5 @@
-import { dynastyText } from './i18n/dynasty'
+import {pickerNames,playAs} from './i18n/registry'
+import {factions} from './data/dynasty'
 import { SetupPanel } from './realm'
 import { useState } from 'preact/hooks'
 import { settings } from './data/harbour'
@@ -64,7 +65,7 @@ export function Menu({ s }: { s: State }) {
   const [names, setNames] = useState(() => slots.map((i) => readSlot(i)?.name ?? ''))
   const w = s.war,
     win = result.value === 'victory'
-  const alternate = s.realm.setup.faction ? 0 : 1
+  const side=s.realm.setup.faction??0
   const restart = (setup: State['realm']['setup']) => {
     sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(setup))
     location.reload()
@@ -128,15 +129,15 @@ export function Menu({ s }: { s: State }) {
           </>
         ) : (
           <>
-            <button
+            {factions.filter(i=>i!==side).map(alternate=><button
               class="verdict"
-              title={dynastyText.names[alternate]}
+              title={pickerNames[alternate]}
               onClick={() =>
-                confirm(() => restart({ ...s.realm.setup, faction: alternate, rival: alternate ? 0 : 1 }))
+                confirm(() => restart({ ...s.realm.setup, faction: alternate, rival:side }))
               }
             >
-              {dynastyText.play[alternate]}
-            </button>
+              {playAs[alternate]}
+            </button>)}
             <SetupPanel setup={s.realm.setup} confirm={confirm} />
             <h3>{t.autoInfo}</h3>
             {slots.map((id, i) => {

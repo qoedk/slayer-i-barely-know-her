@@ -1,16 +1,8 @@
 export const dynastyText = {
   faction: 'Civilisation',
   terrain: 'Terrain',
-  maps: ['The Shattered Coast', 'The Sun Delta'],
+  maps: ['The Shattered Coast', 'The Sun Delta','Japan · Petal Bay'],
   opponent: 'Rival court',
-  rivals: ['Vikings · Hilda Grudge', 'Egypt · NeverTitties'],
-  names: ['Vikings · Ravenfjord', 'Egypt · House of the Horizon'],
-  play: ['Play as Vikings', 'Play as Egypt'],
-  returnHome: 'Return to Sun Court',
-  single: 'One Royal Colossus at a time.',
-  city: 'Sun Court',
-  queen: 'NeverTitties',
-  palace: 'Palace',
   paths: 'Royal paths',
   aether: 'Aether',
   skills: 'Queen powers',
@@ -23,17 +15,6 @@ export const dynastyText = {
   held: 'Active',
   lost: 'Unclaimed',
   cast: 'Cast',
-  powers: [
-    [
-      'Feast of the Fjord',
-      'Following Wind',
-      'Shield Wall',
-      'Raven’s Curse',
-      'Ember Tide',
-      'Return of Spring',
-    ],
-    ['Lotus Feast', 'Desert Wind', 'Golden Aegis', 'Brilliant Entrance', 'High Noon', 'River of Life'],
-  ],
   effects: [
     'Heal 40 nearby',
     'March 25% faster · 15s',
@@ -56,12 +37,8 @@ export const dynastyText = {
   forge: 'Build a Siege workshop',
   stone: 'stone',
   more: 'Reinforce at Banner, rebuild in stone at Crown, then add arrow turrets on individual walls at Legend. Each level adds 85 health to walls and gates.',
-  horizon:
-    'Obelisks speed nearby construction and repairs, produce 0.35 Aether/s and extend High Noon. One per age, at least 14 apart.',
   disabled: 'Below half health',
   radiant: 'Radiance',
   upgrade: 'Upgrade',
   income: 'per second',
-  egypt: 'Builders · Aether · Chariots',
-  viking: 'Raiding · Longships · Berserkers',
 }

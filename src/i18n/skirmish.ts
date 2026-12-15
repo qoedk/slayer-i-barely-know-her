@@ -1,9 +1,8 @@
 import { campaign } from '../data/expansion'
-import { horizon } from './horizon'
-import { manuscript } from './horizon-lines'
+import { courtFor } from './registry'
 import { en } from './en'
 import { town } from './town'
-import { economy } from '../data/settlement'
+
 import type { Civilisation } from './civilisation'
 
 import type { Setup } from '../sim/realm'
@@ -15,62 +14,64 @@ import { captions } from './realm'
 import { saga } from './saga'
 import { ui } from './strategy'
 
-// Each match boots in a fresh document. Set the court names before the HUD mounts.
+// Keep exported dictionary references stable for Preact and reset nested values on rematch.
+const tables = { coast, ui, warText, text, studyNames, captions, saga, en, lore, town }
+const original = structuredClone(tables)
 export function skirmishText(setup: Setup) {
+  const home = courtFor(setup.faction),
+    enemy = courtFor(setup.rival)
+  const clean = structuredClone(original)
+  for (const k of Object.keys(tables) as (keyof typeof tables)[]) Object.assign(tables[k], clean[k])
+  applyCourt(structuredClone(home))
   coast.title = lore.maps[setup.terrain ?? 0]!
-  if (setup.terrain) coast.names = ['Reed Ford', 'The Fork', 'East Bank', 'Amber Heights']
-  if (setup.terrain) {
+  if(setup.terrain===2){
+    coast.names=['Silk Landing','Heron Pass','Lantern Bend','Cloudspire']
+    coast.path='The Five Bridges'
+    coast.waters='C R A N E   S T R A I T'
+    ui.gatheringAt.timber='Cedar grove'
+  }
+  if (setup.terrain===1) {
+    coast.names = ['Reed Ford', 'The Fork', 'East Bank', 'Amber Heights']
     coast.path = 'The Reed Road'
     coast.waters = 'S U N   D E L T A'
     ui.gatheringAt.timber = 'Palm grove'
   }
-  if (setup.faction) {
-    sunCourt()
-    warText.secured = 'Held by Sun Court'
-    warText.event.defeat = text.defeat = 'Sun Court has fallen'
-    warText.event.raid = 'Hilda is sending raiders. Defend the Palace!'
-    coast.captured = 'Claimed for Sun Court'
-    text.aggressive = 'Let Hilda raid Sun Court'
-  }
-  if (!setup.rival) return
-  const queen = lore.queen
-  warText.name = warText.queen = queen
-  warText.town = captions.home = text.zone.north = lore.city
-  warText.keep = 'Sun Court Palace'
-  warText.attack = 'March on Sun Court'
-  warText.view = 'Visit Sun Court (R)'
-  warText.hint = `Right-click Sun Court to attack. Raze all buildings and hold the Palace for ${campaign.hold}s.`
+  const { name, short, city: capital, keep, contact, return: back } = enemy.rival
+  const city = capital===home.city ? 'North '+capital : capital
+  warText.name = warText.queen = name
+  warText.town = captions.home = text.zone.north = city
+  warText.keep = keep
+  warText.attack = 'March on ' + city
+  warText.view = 'Visit ' + city + ' (R)'
+  warText.hint = `Right-click ${city} to attack. Raze all buildings and hold the ${enemy.palace} for ${campaign.hold}s.`
+  warText.secured = 'Held by ' + home.city
+  warText.event.defeat = text.defeat = home.city + ' has fallen'
+  coast.captured = 'Claimed for ' + home.city
   Object.assign(warText.event, {
-    raid: queen + ' is sending raiders. Defend the Great Hall!',
-    contact: queen + '  ·  “' + manuscript['ATK-08'] + '”',
-    fallen: queen + ' has fled. Take her Palace before she returns!',
-    victory: 'Sun Court is yours! Train villagers at the Palace and build in the north.',
-    queenBack: queen + '  ·  “' + manuscript['BACK-05'] + '”',
-    retreat: 'The raiders are falling back to Sun Court.',
-    outpost: queen + ' has founded an outpost in the wilds.',
+    raid: short + ' is sending raiders. Defend the ' + home.palace + '!',
+    contact: name + '  ·  “' + enemy.manuscript[contact] + '”',
+    fallen: short + ' has fled. Take her ' + enemy.palace + ' before she returns!',
+    victory: city + ' is yours! Train villagers at the ' + enemy.palace + ' and build in the north.',
+    queenBack: name + '  ·  “' + enemy.manuscript[back] + '”',
+    retreat: 'The raiders are falling back to ' + city + '.',
+    outpost: short + ' has founded an outpost in the wilds.',
   })
-  saga.victory = 'Sun Court has fallen'
-  saga.fate = 'What becomes of ' + queen + '?'
-  saga.returning = queen + ' is rebuilding at'
-  saga.raiders = queen + ' has returned!'
-  saga.conquered = 'Sun Court is yours'
-  saga.desc[0] = 'Defends Sun Court'
-  saga.lost = queen + ' claimed'
-  saga.rival = queen + '’s'
+  saga.victory = city + ' has fallen'
+  saga.fate = 'What becomes of ' + short + '?'
+  saga.returning = short + ' is rebuilding at'
+  saga.raiders = short + ' has returned!'
+  saga.conquered = city + ' is yours'
+  saga.desc[0] = 'Defends ' + city
+  saga.lost = short + ' claimed'
+  saga.rival = short + '’s'
   saga.refuge = saga.rival + ' refuge'
-  captions.flirt = 'Flirt with ' + queen + ' · 5 gold'
+  captions.flirt = 'Flirt with ' + short + ' · 5 gold'
   captions.outpost = saga.rival + ' outpost'
-  captions.rule = 'Take Sun Court and defeat all rival halls.'
-  text.aggressive = 'Let ' + queen + ' raid Ravenfjord'
-  text.passive = queen + ' defends her city unless raids are enabled.'
-  text.mobilising = queen + ' is gathering troops'
-  ui.error.conquer = 'Claim Sun Court Palace to build here.'
-}
-
-const vikingUnits = { ...warText }
-const vikingBuildings = { ...ui }
-export function opposingCourt(egypt: boolean) {
-  return egypt ? horizon : { units: vikingUnits, buildings: vikingBuildings }
+  captions.rule = 'Take ' + city + ' and defeat all rival halls.'
+  text.aggressive = 'Let ' + short + ' raid ' + home.city
+  text.passive = short + ' defends her city unless raids are enabled.'
+  text.mobilising = short + ' is gathering troops'
+  ui.error.conquer = 'Claim ' + keep + ' to build here.'
 }
 
 function applyCourt(c: Civilisation) {
@@ -98,47 +99,42 @@ function applyCourt(c: Civilisation) {
   Object.assign(coast, { local: c.city, solo: q.name, home: 'Return to ' + c.city })
   for (const style of ['host', 'seer', 'warrior'] as const)
     text.voice[style] = c.manuscript[c.dialogue[style].select[0]!]!
-}
 
-function sunCourt() {
-  applyCourt(horizon)
+  warText.home = c.city
+  warText.back = coast.home + ' (R)'
+  captions.recruits[1] = c.mount
+  captions.summon = c.summon
   Object.assign(en, {
-    moves: [manuscript['SEL-06'], manuscript['MOV-10'], manuscript['SEL-22'], manuscript['PWR-07']],
-    debut: [manuscript['AGE-04'], manuscript['AGE-11'], manuscript['AGE-18'], manuscript['AGE-21']],
-    controls: en.controls.map((row) =>
-      row[0] === 'Click the Barracks' ? ['Click the Guard court', 'Train Palace Guards and Sun Seers'] : row,
-    ),
+    moves: c.moves.map((key) => c.manuscript[key]!),
+    debut: c.debut.map((key) => c.manuscript[key]!),
+    controls: en.controls.map((row) => (row[0] === 'Click the Barracks' ? c.training : row)),
   })
-  ui.host = 'The Architect adds ' + economy.extraGrain + ' Grain to nearby harvests.'
-  if (ui.gatheringAt.timber === 'Spruce grove') ui.gatheringAt.timber = 'Timber grove'
-  ui.error.crowded = 'A new Palace needs open land, well away from your other palaces.'
-  captions.cost = 'Banner · Guard court · 15 gold + 20 grain'
-  ui.home = 'Quay duty'
-  ui.crew = 'Quay crew'
-  ui.benefit.sanctum = 'Train Solar Adepts and River Mages'
-  ui.benefit.workshop = 'Train Sun Catapults and siege rams'
-  Object.assign(warText, {
-    home: lore.city,
-    back: lore.returnHome + ' (R)',
-    empty: 'Train a Palace Guard or Sun Seer at the Guard court.',
-    tooltip: 'Select all troops (T) or open the Guard court',
-  })
-  warText.error.incomplete = 'Finish the Guard court first'
-  warText.error.aether = 'Raise an Obelisk or build a shrine at a held watchpost.'
-  warText.event.routed = 'The army has fallen. Train reinforcements at the Guard court.'
-  warText.troopTip.seer = 'Back line · Casts sun bolts from a distance'
-  warText.troopTip.mage = 'River magic slows enemy movement'
-  text.effect.frost = 'Hold all rivals still for 9 seconds.'
-  text.effect.return = 'Return your queen to the royal quay.'
-  text.defend = 'Defend Palace'
-  text.raven = 'Kohl'
-  text.benefit.outpost = 'More beds and court defence'
-  captions.port = 'Select a completed river quay to launch a ship.'
-  captions.storm = 'The Great Eclipse · Legend · 50 Favour'
-  captions.bless = 'Royal Survey · nearby workers build and gather faster. Nearby troops take less damage.'
-  captions.principal = ['Harvest · stronger harvests', 'Flood · passive gold', 'Sun · +10% power']
-  captions.gods = ['Stone · income', 'River · speed', 'Sun · Favour']
-  saga.defence = 'Palace defence'
-  lore.level = 'Palace'
-  lore.forge = 'Build a Siege yard'
+  ui.host = c.copy.uiHost
+  ui.error.crowded = c.copy.uiErrorCrowded
+  captions.cost = c.copy.captionsCost
+  ui.home = c.copy.uiHome
+  ui.crew = c.copy.uiCrew
+  ui.benefit.sanctum = c.copy.uiBenefitSanctum
+  ui.benefit.workshop = c.copy.uiBenefitWorkshop
+  warText.error.incomplete = c.copy.warTextErrorIncomplete
+  warText.error.aether = c.copy.warTextErrorAether
+  warText.event.routed = c.copy.warTextEventRouted
+  warText.troopTip.seer = c.copy.warTextTroopTipSeer
+  warText.troopTip.mage = c.copy.warTextTroopTipMage
+  text.effect.frost = c.copy.textEffectFrost
+  text.effect.return = c.copy.textEffectReturn
+  text.defend = c.copy.textDefend
+  text.raven = c.copy.textRaven
+  text.benefit.outpost = c.copy.textBenefitOutpost
+  captions.port = c.copy.captionsPort
+  captions.storm = c.copy.captionsStorm
+  captions.bless = c.copy.captionsBless
+  captions.principal = c.copy.captionsPrincipal
+  captions.gods = c.copy.captionsGods
+  saga.defence = c.copy.sagaDefence
+  lore.level = c.copy.loreLevel
+  lore.forge = c.copy.loreForge
+  warText.empty = c.copy.warTextEmpty
+  warText.tooltip = c.copy.warTextTooltip
+  ui.gatheringAt.timber = c.copy.uiGatheringAtTimber
 }
