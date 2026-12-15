@@ -91,12 +91,14 @@ function draw(kind: Sequence, f: number, row: number) {
       box(-1, 1, 3, 3, 1, 1, red)
       break
     case 'sanctum':
-      house(teal, 3)
+      house(teal, 4)
       for (const d of [-1, 1]) {
-        box(d * 3, 1, 2, 1, 5, 1, plum)
-        put(d * 3, 6, 2, cyan)
+        box(d * 3, 0, 3, 1, 2, 1, oak)
+        put(d * 3, 2, 3, cyan)
+        box(d, 6, -2, 1, 1, 6, plum)
+        put(d, 8, 0, gold)
       }
-      put(0, 7 + bob, 0, cyan)
+      put(0, 8 + bob, 0, cyan)
       break
     case 'obelisk':
     case 'temple':

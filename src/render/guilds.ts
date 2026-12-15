@@ -45,76 +45,45 @@ export function guild(kind: 'library' | 'forge' | 'sanctum') {
   return root
 }
 
-// A stepped observatory with a glowing entrance and a rotating brass orrery.
+// The same timber courses, porch and carved roof ends as the Great Hall.
+// Enchanted eaves and crystal lanterns distinguish the school at strategy scale.
 function hexHall() {
   const root = new T.Group(),
-    masonry = new Batch(),
+    trim = new Batch(),
     lit = new Batch(),
     orbit = new Batch()
-  const indigo = 0x32304e,
-    brass = 0xe6a751,
-    timber = 0x54283a,
-    aqua = 0x5cfce9
-  const tiles = [0x23575f, 0x297780, 0x193e57, 0x498b8a]
-  const stone = [0x847b91, 0x67637d, 0x535575, 0x787589]
-  // Alternating masonry courses wrap around the central tower.
-  for (let j = 0; j < 10; j++)
-    for (let i = 0; i < 16; i++) {
-      const a = ((i + (j % 2) * 0.5) * Math.PI) / 8,
-        x = Math.sin(a),
-        z = Math.cos(a)
-      const r = j < 2 ? 1.57 : 1.32
-      masonry.box([x * r, 0.115 + 0.23 * j, z * r], [0.39 * r, 0.22, 0.33], stone[(i * 3 + j) % 4]!, [
-        0,
-        a,
-        0,
-      ])
-    }
-  for (const [h, r] of [
-    [0.42, 1.77],
-    [2.28, 1.58],
-    [2.48, 1.7],
-  ] as const)
-    masonry.rod([0, h, 0], [0, h + 0.12, 0], r, brass, r, 16)
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4,
-      x = Math.sin(a),
-      z = Math.cos(a)
-    masonry.box([x * 1.48, 1.37, z * 1.48], [0.5, 1.54, 0.18], timber, [0, a, 0])
-    lit.box([x * 1.59, 1.44, z * 1.59], [0.28, 0.92, 0.07], aqua, [0, a, 0])
-    masonry.box([x * 1.64, 1.44, z * 1.64], [0.38, 0.06, 0.08], brass, [0, a, 0])
-    for (const d of [-1, 1])
-      masonry.box([x * 1.57 + d * 0.2 * z, 1.99, z * 1.57 - d * 0.2 * x], [0.14, 0.63, 0.18], brass, [
-        0,
-        a,
-        d * 0.67,
-      ])
-  }
-  for (let j = 0; j < 4; j++)
-    masonry.box([0, 0.075 + j * 0.135, 2.1 - j * 0.16], [1.68 - j * 0.12, 0.15, 0.46], stone[j]!)
-  masonry.box([0, 1.24, 1.62], [1.18, 1.63, 0.18], indigo)
-  lit.box([0, 1.2, 1.74], [0.78, 1.48, 0.08], 0x7736db)
+  const brass = 0xf5c268,
+    aqua = 0x6bfded,
+    pine = 0x1d5158
+  const hall = building('hall', 91, true)
+  hall.scale.setScalar(0.61)
+  root.add(hall)
   for (const d of [-1, 1]) {
-    masonry.box([d * 0.49, 1.2, 1.78], [0.16, 1.55, 0.24], brass)
-    masonry.box([d * 0.25, 1.99, 1.78], [0.16, 0.83, 0.24], brass, [0, 0, d * 0.8])
-    const x = d * 1.32,
-      z = 0.98
-    for (let j = 0; j < 8; j++) masonry.box([x, 0.15 + j * 0.3, z], [0.69, 0.294, 0.69], stone[(j + 1) % 4]!)
-    for (const side of [-1, 1]) lit.box([x + side * 0.16, 1.81, z + 0.35], [0.13, 0.53, 0.04], aqua)
-    for (let j = 0; j < 5; j++)
-      masonry.box(
-        [x, 2.4 + j * 0.21, z],
-        [1.04 - 0.19 * j, 0.24, 1.04 - 0.19 * j],
-        j === 0 ? brass : tiles[j % 4]!,
-      )
-    lit.add(new T.OctahedronGeometry(0.17), aqua, [x, 3.54, z], [1, 1.7, 1])
-    root.add(glow(x, 3.52, z, 0.92, aqua))
+    // Twin standing stones, iron cages and floating sea-glass lanterns.
+    const x = d * 1.52
+    trim.box([x, 0.15, 1.56], [0.46, 0.3, 0.46], 0x70625c)
+    trim.box([x, 0.75, 1.56], [0.23, 1.14, 0.23], 0x543529)
+    for (const y of [0.36, 1.12, 1.29]) trim.box([x, y, 1.56], [0.31, 0.075, 0.31], brass)
+    lit.add(new T.OctahedronGeometry(0.15), aqua, [x, 1.55, 1.56], [1, 1.64, 1])
+    root.add(glow(x, 1.55, 1.56, 0.86, aqua))
+    // Gilded edging on the upper gable and a little diamond above each doorpost.
+    trim.rod([d * 1.08, 2.61, 1.57], [0, 3.56, 1.57], 0.041, brass)
+    for (let i = 1; i <= 4; i++) {
+      const r = i / 5
+      lit.box([d * r, 3.39 - 0.89 * r, 1.59], [0.065, 0.065, 0.044], aqua, [0, 0, 0.785])
+    }
+    for (const z of [-1.17, -0.55, 0.07, 0.69, 1.31]) {
+      trim.box([d * 1.77, 1.29, z], [0.12, 0.22, 0.21], pine)
+      lit.box([d * 1.84, 1.26, z], [0.035, 0.112, 0.112], aqua, [0.785, 0, 0])
+    }
   }
-  for (let j = 0; j < 5; j++) {
-    const r = 1.84 - j * 0.21
-    masonry.rod([0, 2.6 + j * 0.16, 0], [0, 2.79 + j * 0.16, 0], r, tiles[j % 4]!, r - 0.27, 16)
-  }
-  masonry.rod([0, 3.36, 0], [0, 3.5, 0], 0.84, brass, 0.89, 12)
+  trim.add(new T.TorusGeometry(0.24, 0.037, 5, 12), brass, [0, 2.98, 1.6])
+  lit.add(new T.OctahedronGeometry(0.137), aqua, [0, 2.98, 1.62], [1, 1.37, 1])
+  root.add(
+    glow(0, 2.98, 1.72, 1.02, aqua),
+    trim.mesh(),
+    lit.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false),
+  )
   const sigil = new T.Group()
   sigil.name = 'sigil'
   for (const tilt of [0.43, -0.69, 1.57])
@@ -129,13 +98,8 @@ function hexHall() {
   orbit.add(new T.OctahedronGeometry(0.42), aqua, [0, 0, 0], [1, 1.6, 1])
   sigil.add(orbit.mesh(), glow(0, 0, 0, 2.2, aqua))
   sigil.position.y = 4.46
-  root.add(
-    masonry.mesh(),
-    lit.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false),
-    sigil,
-    glow(0, 1.23, 1.94, 1.58, 0xb484ff),
-  )
-  root.scale.setScalar(0.85)
+  sigil.scale.setScalar(0.74)
+  root.add(sigil)
   return root
 }
 // Local ballistic debris keeps the collapse independent of camera angle.

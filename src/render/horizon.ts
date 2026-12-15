@@ -83,6 +83,21 @@ export function courtyard(kind: string, seed: number) {
   } else if (!tall) {
     for (let i = 0; i < 4; i++) g.ball([r(-1, 1), height + 0.69, r(-1, 0.43)], [0.18, 0.22, 0.18], red)
   }
+  if (kind === 'sanctum') {
+    // Keep the sun court's lapis roof and carry its colours into the magic.
+    const stars = new Batch()
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4
+      stars.box([0.72 * Math.cos(a), 0.72 * Math.sin(a), 0], [0.26, 0.105, 0.12], brass, [0, 0, a])
+    }
+    stars.add(new T.TorusGeometry(0.51, 0.047, 5, 20), brass)
+    stars.add(new T.OctahedronGeometry(0.31), 0xffd457, [0, 0, 0], [1, 1.4, 1])
+    const ring = new T.Group()
+    ring.name = 'sigil'
+    ring.position.set(0, 4.46, -0.3)
+    ring.add(stars.mesh(), glow(0, 0, 0, 2.1, 0xffb52f))
+    root.add(ring)
+  }
   if (tall || kind === 'sanctum')
     g.rod([0, height + 0.59, -0.3], [0, height + 1.62, -0.3], 1.26, lapis, 0.03, 4)
   root.add(g.mesh())

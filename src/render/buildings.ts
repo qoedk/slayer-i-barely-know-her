@@ -224,15 +224,15 @@ function walls(g: Joinery, w: number, d: number, base: number, eave: number, pai
   g.yaw(0)
 }
 
-function hall(g: Joinery) {
+function hall(g: Joinery, enchanted: boolean) {
   foundation(g, 5.34, 4.25, 0.42)
   walls(g, 5.16, 4.08, 0.42, 2.24, red, true)
-  roof(g, 2.99, 0, 2.272, 2.21, 2.33, 0x445661, 'skirt')
+  roof(g, 2.99, 0, 2.272, 2.21, 2.33, enchanted ? 0x215960 : 0x445661, 'skirt')
   gable(g, 2.21, 2.272, 2.99, 2.33, false)
 
   // A second, narrower lantern storey peeks through the long roof.
   walls(g, 2.76, 4.59, 3.105, 4.27, 0x8c4c33, true)
-  roof(g, 1.814, 0, 2.493, 4.24, 1.594, 0x42616b, 'top')
+  roof(g, 1.814, 0, 2.493, 4.24, 1.594, enchanted ? 0x46406c : 0x42616b, 'top')
   gable(g, 4.24, 2.493, 1.814, 1.594, true)
   for (const s of sides) {
     casement(g, s * 0.875, 3.773, 2.356, 0.38, 0.406)
@@ -255,7 +255,7 @@ function hall(g: Joinery) {
     lantern(g, x, 1.42, 2.784)
     banner(g, s * 2.081, 2.168, 2.336, 0.694, 1.547)
   }
-  roof(g, 1.612, 2.153, 0.516, 2.341, 1.257, 0x42616b, 'porch')
+  roof(g, 1.612, 2.153, 0.516, 2.341, 1.257, enchanted ? 0x46406c : 0x42616b, 'porch')
   gable(g, 2.341, 2.669, 1.612, 1.257, true)
   steps(g, 2.468, 2.06, 4)
 }
@@ -312,9 +312,9 @@ function lookout(g: Joinery) {
 
 /** Front faces +Z. Smoke is returned in building-local space so the harbour can
  * animate all the chimneys with one particle system, even for rotated buildings. */
-export function building(kind: Kind, seed: number): Group {
+export function building(kind: Kind, seed: number, enchanted = false): Group {
   const g = new Joinery(seed)
-  if (kind === 'hall') hall(g)
+  if (kind === 'hall') hall(g, enchanted)
   else if (kind === 'tower') lookout(g)
   else cottage(g, kind === 'boathouse', seed)
   return g.finish()
