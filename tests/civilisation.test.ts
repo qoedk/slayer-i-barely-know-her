@@ -118,6 +118,7 @@ test('all registered scripts use manuscript text and every routed clip exists', 
       ).toBe(true)
     if (c.audio.recordings) {
       const ids = [
+        ...(c.fullVoicePack ? Object.keys(c.manuscript) : []),
         ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
         ...Object.values(c.victoryAgainst).flat(),
       ]
@@ -214,6 +215,9 @@ test('Japan opens with both roles and sends a raid on every terrain', () => {
 import { courtVoice, speak } from '../src/sound'
 test('Yumi keeps event captions with the alert and uses the selected persona', () => {
   const home = courtFor(2)
+  expect(home.fullVoicePack).toBe(true)
+  expect(home.audio.recordings).toBe('yumi')
+  expect(Object.keys(home.manuscript)).toHaveLength(41)
   const lines: string[] = []
   courtVoice(
     home,
@@ -222,9 +226,15 @@ test('Yumi keeps event captions with the alert and uses the selected persona', (
     courtFor(1),
   )
   expect(speak('raid')).toBe(home.manuscript['JP-16'])
-  expect(speak('win')).toBe(home.manuscript['JP-41'])
+  expect(speak('win', 1)).toBe(home.manuscript['JP-41'])
   speak('ship')
-  expect(lines).toEqual([home.manuscript['JP-22']])
+  speak('return')
+  expect(lines).toEqual([home.manuscript['JP-22'], home.manuscript['JP-19']])
+  for (const opponent of [0, 1]) {
+    courtVoice(home, () => 'warrior', () => {}, courtFor(opponent))
+    expect(speak('win', 0)).toBe(home.manuscript['JP-31'])
+    expect(speak('win', 1)).toBe(home.manuscript[opponent ? 'JP-41' : 'JP-40'])
+  }
 })
 
 import { crane } from '../src/data/crane'

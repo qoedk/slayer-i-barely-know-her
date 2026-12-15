@@ -29,7 +29,8 @@ export default {
   },
   moves: ['JP-01', 'JP-03', 'JP-15', 'JP-26'],
   debut: ['JP-34', 'JP-35', 'JP-36', 'JP-37'],
-  audio: { recordings: '', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  fullVoicePack: true,
+  audio: { recordings: 'yumi', music: 'silent', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#292449',
     edge: '#ed97a2',

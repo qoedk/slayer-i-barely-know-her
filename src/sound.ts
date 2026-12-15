@@ -119,6 +119,24 @@ let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()
 let customVoice: ((cue: Cue, variant?: number) => string | undefined) | undefined
+function recording(court: Civilisation, id: string, fallback?: () => void) {
+  if (!audible.value || !voiceVolume.value) return
+  const previous = voice
+  previous?.pause()
+  window.speechSynthesis?.cancel()
+  const clip = new Audio(new URL('./' + court.audio.recordings + '/' + id + '.mp3', document.baseURI).href)
+  voice = clip
+  clip.volume = voiceVolume.value
+  void clip.play().catch(() => {
+    if (voice === clip) fallback?.()
+  })
+}
+
+// Wardrobe and rival lines already have captions. Partial packs only cover player cues.
+export function courtAside(court: Civilisation, id: string) {
+  if (court.fullVoicePack && court.audio.recordings) recording(court, id)
+}
+
 export function courtVoice(
   court: Civilisation,
   style: () => Look['style'],
@@ -129,24 +147,25 @@ export function courtVoice(
   lastCall = -Infinity
   customVoice = (cue, variant) => {
     const persona = style()
-    const pool = (cue === 'win' && court.victoryAgainst[rival.id]) || court.dialogue[persona][cue]
+    const personal = court.dialogue[persona][cue]
+    const rivalWins = cue === 'win' && court.victoryAgainst[rival.id]
+    // A match normally ends after one win, so cycling from zero would hide the other ending.
+    const mixWins = rivalWins && court.fullVoicePack
+    const pool = rivalWins ? (mixWins ? [...personal, ...rivalWins] : rivalWins) : personal
     const key = persona + cue
-    const index = variant ?? spoken.get(key) ?? 0
+    const index = variant ?? (mixWins ? Math.floor(Math.random() * pool.length) : spoken.get(key) ?? 0)
     spoken.set(key, index + 1)
     const id = pool[index % pool.length]!
     const line = court.manuscript[id]!
     playLine(id, line)
-    if (court.audio.recordings) return
+    if (court.audio.recordings && !court.fullVoicePack) return
     if (['select', 'move', 'attack', 'ship', 'return'].includes(cue)) caption(line)
     else return line
   }
   function playLine(id: string, line: string) {
     if (!audible.value || !voiceVolume.value) return
     if (court.audio.recordings) {
-      voice?.pause()
-      voice = new Audio(new URL('./' + court.audio.recordings + '/' + id + '.mp3', document.baseURI).href)
-      voice.volume = voiceVolume.value
-      void voice.play().catch(() => caption(line))
+      recording(court, id, court.fullVoicePack ? undefined : () => caption(line))
       return
     }
     const speech = window.speechSynthesis
@@ -158,6 +177,7 @@ export function courtVoice(
     utterance.voice = local
     utterance.lang = local.lang
     utterance.volume = voiceVolume.value
+    voice?.pause()
     speech.cancel()
     speech.speak(utterance)
   }

@@ -70,7 +70,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
-- Switch sound on for Yrsa's 27 Royal Library performances by ElevenLabs Lily. Adjust voice volume in Pause. Audio files are local to the game.
+- Switch sound on for Yumi’s 41 ElevenLabs performances across three personas and the court, or Yrsa’s 27 Royal Library performances by ElevenLabs Lily. Adjust voice volume in Pause. Audio files are local to the game.
 
 ### The battle for Frostholm
 

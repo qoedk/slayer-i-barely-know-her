@@ -1,5 +1,5 @@
 import {courtFor} from './i18n/registry'
-import { courtVoice } from './sound'
+import { courtAside, courtVoice } from './sound'
 import { medal } from './render/medal'
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
@@ -251,6 +251,7 @@ export function play(canvas: HTMLCanvasElement) {
     chime(a)
     orders.push({ type: 'age', age: a })
     reveal = clock
+    courtAside(court, a === currentAge ? court.moves[a] : court.debut[a])
     say(a === currentAge ? en.moves[a] : en.debut[a])
   }
   let directUntil = 0

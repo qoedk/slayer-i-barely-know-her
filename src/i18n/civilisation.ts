@@ -58,6 +58,7 @@ export function blankCivilisation() {
       warTextTooltip: '',
       uiGatheringAtTimber: '',
     },
+    fullVoicePack: false,
     audio: { recordings: '', music: '', ambience: '', effects: '' },
 
     name: '',

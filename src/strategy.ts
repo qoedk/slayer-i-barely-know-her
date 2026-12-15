@@ -1,6 +1,6 @@
 import {courtFor} from './i18n/registry'
 
-import { speak } from './sound'
+import { courtAside, speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
 import { captions as sea } from './i18n/realm'
 import { campaignRules } from './data/saga'
@@ -760,6 +760,8 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
+      if (event === 'contact') courtAside(rival, rival.rival.contact)
+      if (event === 'queenBack') courtAside(rival, rival.rival.return)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
       const line = (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
       say(war.event[event] + (line ? '\n' + line : ''))

@@ -4,6 +4,20 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Yumi First, ElevenLabs voice B
+
+Saved audition B and rendered JP-01 through JP-41 with Eleven v3 in public/yumi.
+Directed the Tea Mistress with polite disdain, the Spymistress in confidence and
+the General with theatrical commands. The Japan pack sets audio.recordings to
+yumi and fullVoicePack to true. src/i18n/civilisation.ts defaults the flag off.
+src/sound.ts, game.ts and strategy.ts retain captions and play wardrobe, contact
+and queenBack clips as well as persona and victory cues. Updated README.md and
+tests/civilisation.test.ts. Yumi can give her own victory line or the opponent-specific
+one against either rival. No save or manuscript changes.
+
+Checked 41 unique files, MP3 decoding, levels and JP-01 playback in Chrome. Full listening
+review remains open. Local audition files and casting metadata stay out of Git.
+
 ## 2026-12-15 · Codex · Ravenfjord trades, ships and Sails of frost
 
 The timber court in src/render/ravenfjord, buildings, homestead and village now has distinct sites, rooflines and working yards. Industry, realms and market separate the trawler, ferry, roads, defences and stalls. War, regalia, folk/costume, villagers and workforce distinguish Viking ranks, the Valkyrie, Fjord pony and gathering jobs. Queen, queen/gown, queen/regalia, frostholm and game stage Yrsa's three moving sails, amber regalia and Hilda's ice train. Existing names, manuscript IDs, save data and balance remain unchanged.
