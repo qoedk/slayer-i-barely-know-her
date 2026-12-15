@@ -2,6 +2,7 @@ import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
+import { courtyard } from './horizon'
 import { keep } from './japan'
 import { longship } from './ships'
 import { skiff } from './industry'
@@ -11,8 +12,50 @@ import { workLine, type Structure } from '../sim/realm'
 import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
-export function segment(k: Structure, japan: boolean) {
+export function segment(k: Structure, japan: boolean, egypt = false) {
   const g = new Batch()
+  if (egypt) {
+    if (k === 'temple') {
+      for (let j = 0; j < 3; j++)
+        g.rod([0, j * 0.22, 0], [0, j * 0.22 + 0.22, 0], 1.46 - j * 0.27, j % 2 ? 0x1b567a : 0xebc284)
+      g.rod([0, 0.63, 0], [0, 2.29, 0], 0.31, 0xffd791, 0.21)
+      for (let j = 0; j < 9; j++) {
+        const a = (j * 2 * Math.PI) / 9
+        g.rod(
+          [0, 1.88, 0],
+          [0.81 * Math.sin(a), 2.82, 0.81 * Math.cos(a)],
+          0.23,
+          j % 2 ? 0x1a976e : 0x2d8192,
+          0.076,
+        )
+      }
+      g.ball([0, 2.72, 0], [0.45, 0.52, 0.45], 0xffbf47)
+    } else if (k === 'bridge') {
+      for (let j = -5; j <= 5; j++)
+        g.rod([-1.07, 0.07, j * 0.19], [1.07, 0.07, j * 0.19], 0.105, j % 2 ? 0xeabc70 : 0xc79457)
+      for (const x of [-0.91, 0.91]) {
+        for (const z of [-0.86, 0.86]) g.rod([x, 0.07, z], [x, 0.69, z], 0.077, 0x985732)
+        g.rope(
+          [
+            [x, 0.59, -0.86],
+            [x, 0.37, 0],
+            [x, 0.59, 0.86],
+          ],
+          0.038,
+          0xffdf96,
+        )
+      }
+    } else if (k === 'road') {
+      for (let i = 0; i < 4; i++)
+        g.box([0, 0.05, i * 0.5 - 0.75], [2, 0.1, 0.485], i % 2 ? 0xefca86 : 0xdebb85)
+      for (const x of [-0.83, 0.83]) g.box([x, 0.104, 0], [0.09, 0.023, 2], 0xa95d37)
+    } else {
+      for (const x of [-0.85, 0.85]) g.box([x, 1, 0], [0.4, 2, 0.61], 0xdfb472)
+      g.box([0, 2, 0], [2.12, 0.25, 0.76], 0x1e6785)
+      if (k === 'wall') g.box([0, 1, 0], [1.5, 2, 0.43], 0xe8c78b)
+    }
+    return g.mesh()
+  }
   if (japan && k === 'bridge')
     for (const s of [-1, 1]) {
       for (const f of [-1, 1]) g.box([s * 0.98, 0.35, f * 0.89], [0.13, 0.75, 0.13], 0xbc3232)
@@ -71,10 +114,32 @@ const neighbours = [
   [-1, 0],
   [0, -1],
 ] as const
-export function rampart(mask: number, stone: boolean, gate: boolean, turret: boolean, japan: boolean) {
+export function rampart(
+  mask: number,
+  stone: boolean,
+  gate: boolean,
+  turret: boolean,
+  japan: boolean,
+  egypt = false,
+) {
   const g = new Batch()
-  const tones = stone ? [0x697483, 0x899093, 0x596579, 0x989d99] : [0x63321f, 0xa3592c, 0x804121, 0x985732]
+  const tones = egypt
+    ? stone
+      ? [0xead09e, 0xffdeb4, 0xd7b180, 0xe7be85]
+      : [0xc4824e, 0xcb9657, 0xd59962, 0xc38c56]
+    : stone
+      ? [0x697483, 0x899093, 0x596579, 0x989d99]
+      : [0x63321f, 0xa3592c, 0x804121, 0x985732]
   const h = stone ? 2 : 1.55
+  if (egypt && gate) {
+    for (const s of [-1, 1]) {
+      g.box([s * 0.87, 1.41, 0], [0.47, 2.82, 0.89], 0xeac88d)
+      g.box([s * 0.87, 2.85, 0], [0.56, 0.18, 1], 0x195978)
+      g.box([s * 0.87, 1.7, 0.45], [0.14, 1.69, 0.06], 0xce652c)
+    }
+    g.box([0, 2.36, 0], [2.24, 0.22, 0.85], 0x155579)
+    g.rod([0, 2.32, 0.42], [0, 2.32, 0.51], 0.26, 0xffbc39)
+  }
   if (japan && gate)
     for (const s of [-1, 1]) {
       g.box([0, 2.47, s * 0.32], [2.65, 0.17, 0.89], 0x334067, [s * 0.47, 0, 0])
@@ -102,6 +167,10 @@ export function rampart(mask: number, stone: boolean, gate: boolean, turret: boo
         )
         if (!stone) g.box([dx * d, h + 0.06, dz * d], [0.2, 0.2, 0.2], 0xcc8e51)
       }
+      if (egypt) {
+        g.box([dx * 0.53, h + 0.16, dz * 0.53], [dx ? 1.06 : 0.68, 0.13, dz ? 1.06 : 0.68], 0x1e6085)
+        g.box([dx * 0.72, h + 0.34, dz * 0.72], [0.27, 0.31, 0.28], 0xffdba0)
+      }
       if (japan) {
         g.box([dx * 0.53, h + 0.16, dz * 0.53], [dx ? 1.05 : 0.78, 0.18, dz ? 1.05 : 0.78], 0x364263)
         g.box([dx * 0.53, h - 0.19, dz * 0.53], [dx ? 1.05 : 0.57, 0.43, dz ? 1.05 : 0.57], 0xffe6cd)
@@ -126,6 +195,7 @@ export function rampart(mask: number, stone: boolean, gate: boolean, turret: boo
   return g.mesh()
 }
 export function realms(root: T.Group, shipStyle = 'longship') {
+  const egypt = shipStyle === 'sun barge'
   const japan = shipStyle === 'coaster'
   const pool = new Map<string, T.Object3D>(),
     pieces = new Map<Structure, T.Mesh>()
@@ -151,7 +221,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
   const active: T.Object3D[] = []
   let transport: T.Group | undefined, warship: T.Group | undefined
   let fishing: T.Group | undefined
-  const makeFishing = () => (fishing ??= skiff('fishing')).clone()
+  const makeFishing = () => (fishing ??= skiff(egypt ? 'net' : 'fishing')).clone()
   const makeTransport = () => (transport ??= skiff(shipStyle)).clone()
   const makeWarship = () => (warship ??= longship(shipStyle)).clone()
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
@@ -204,7 +274,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
     const vertical =
       preview && Math.abs(preview.to.z - preview.from.z) > Math.abs(preview.to.x - preview.from.x)
     for (const [i, p] of spots.entries()) {
-      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind, japan))
+      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind, japan, egypt))
       let ghost = ghosts[i]
       const geometry = pieces.get(preview!.kind)!.geometry
       if (!ghost) {
@@ -235,7 +305,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        v.kind === 1 ? makeWarship : v.kind === 2 && japan ? makeFishing : makeTransport,
+        v.kind === 1 ? makeWarship : v.kind === 2 && (egypt || japan) ? makeFishing : makeTransport,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -278,7 +348,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
           0,
         )
         const key = [gate, stone, mask, !!v.arrows].join('/')
-        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan))
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan, egypt))
         const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
         section.scale.y = 1 + 0.09 * s.realm.path.fort
         if (gate) {
@@ -297,7 +367,7 @@ export function realms(root: T.Group, shipStyle = 'longship') {
         }
         continue
       }
-      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind, japan))
+      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind, japan, egypt))
       const m = show(v.kind + v.x + ',' + v.z, () => pieces.get(v.kind)!.clone(), v.x, v.z)
 
       m.rotation.y =
@@ -306,21 +376,38 @@ export function realms(root: T.Group, shipStyle = 'longship') {
     workers.forEach((a) => (a.root.visible = false))
     for (const [i, t] of s.realm.towns.entries()) {
       if (!t.hp) continue
-      show('hall' + i, () => (japan && t.ally ? keep('hall', i + 11) : building('hall', i + 11)), t.x, t.z)
+      show(
+        'hall' + i,
+        () =>
+          egypt && t.ally
+            ? courtyard('hall', i + 11)
+            : japan && t.ally
+              ? keep('hall', i + 11)
+              : building('hall', i + 11),
+        t.x,
+        t.z,
+      )
       for (let j = 0; j < t.buildings; j++)
         show(
           'hut' + i + j,
           () =>
-            japan && t.ally
-              ? keep(j === 3 ? 'tower' : 'house', j + 24)
-              : building(j === 3 ? 'tower' : 'house', j + 24),
+            egypt && t.ally
+              ? courtyard(j === 3 ? 'tower' : 'house', j + 24)
+              : japan && t.ally
+                ? keep(j === 3 ? 'tower' : 'house', j + 24)
+                : building(j === 3 ? 'tower' : 'house', j + 24),
           t.x + (j % 2 ? 5 : -5),
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         const id = i * 3 + j
         if (!workers[id]) {
-          workers[id] = makeVillager('porter', 20 + id, true, japan && t.ally ? 'indigo' : 'wool')
+          workers[id] = makeVillager(
+            'porter',
+            20 + id,
+            true,
+            egypt && t.ally ? 'linen' : japan && t.ally ? 'indigo' : 'wool',
+          )
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }

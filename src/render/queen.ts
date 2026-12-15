@@ -1,6 +1,6 @@
 import { blankQueen, type QueenDesign } from '../data/queen'
 import { brocade, pins, robe, silk } from './queen/japan'
-import { crown, bobCut } from './queen/horizon'
+import { crown, bobCut, coronation, deltaSilk } from './queen/horizon'
 import { Group } from 'three'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
@@ -131,6 +131,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const { head, emote } = visage(upper, age, beard, design)
   if (design.head === 'bun') pins(head,age,wig)
   if (design.head === 'bob') bobCut(head, wig)
+  const flight=horizon&&age===3?coronation(upper):undefined
   if (horizon) crown(head, upper, age)
   if (fjord && age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
@@ -141,7 +142,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   else bodice(body, age, complexion)
   if (age && fjord) fur(body, age)
   body.addTo(upper)
-  const gown = regalia === 'plain' ? new Sculpt() : regalia==='japan' ? silk(age) : skirt(age, horizon)
+  const gown = regalia === 'plain' ? new Sculpt() : regalia==='japan' ? silk(age) : horizon&&age?deltaSilk(age):skirt(age, horizon)
   if (regalia === 'plain')
     gown.surface(
       48,
@@ -181,6 +182,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       0.136 * Math.sin(1.11 * time) - step * 0.046,
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
+    flight?.(time,walk,flourish,reveal)
     emote(time, flourish)
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)
     hem.rotation.x = (age === 3 ? 0.023 : 0.039) * walk

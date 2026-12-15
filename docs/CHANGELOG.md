@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Sun Court silhouettes and The Sun Also Slays
+
+Egypt keeps its sandstone, linen, lapis and gold. In src/render, nile, horizon, homestead and village separate the original Palace from the stepped annex, workshops, courts and stores. Wilds, realms, wharf, industry and ships cover foliage, defences and boats. Delta-guard, war and folk/costume distinguish soldiers, specialists, the hippo patrol and villagers. Queen/horizon, queen, frostholm, medal and game.ts stage the four ages, including hinged falcon wings, a sunwheel and a fishtail train at Legend.
+
+src/i18n/horizon, horizon-lines and skirmish use Egypt-specific hints and DIALOGUE_BIBLE EG-01 through EG-38 for the three personas and reveals. realm.tsx, voxel-icon, data/portraits and tools/petal-icons.mjs use public/delta-atlas.png. Updated EGYPTIANS, its age reference and CIVILISATION_TEMPLATE. No save or balance changes. New lines have no new studio recordings.
+
+Checked the side-by-side models, all four wardrobe previews, 18 build icons, three Chrome faction scenarios, registry, typecheck, lint, build and 112 tests including civilisation.test.ts geometry and wing movement. Separate map-generation work remains outside this release.
+
 ## 2026-12-15 · Codex · Local performance recorder D1–D5
 
 [Diagnostics guide](DIAGNOSTICS.md) covers controls and report interpretation. game.ts, monitor.ts and diagnostics.ts sample active frame intervals, simulation, draw submission, gameplay and memory into bounded histories. data/diagnostics.ts owns limits. main.tsx, menu.tsx, diagnosticPanel.tsx, diagnostics.css and i18n/diagnostics.ts add guide, pause and result controls, F3 overlay and Shift+F3 markers. Only ravenfjord.diagnostics (on/off) persists. No automatic uploads or save changes.

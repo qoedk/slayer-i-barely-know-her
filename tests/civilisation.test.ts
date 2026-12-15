@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from 'vitest'
+import * as craft from '../src/render/craft'
+import { Sprite } from 'three'
+import { expect, test, vi } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
 import { courtFor, validateRegistry, gaps } from '../src/i18n/registry'
@@ -103,7 +105,6 @@ import { factions, house, factionSlug, otherFaction } from '../src/data/dynasty'
 import { coast } from '../src/i18n/coast'
 import { persist, restore } from '../src/profile'
 import { decode, snapshot } from '../src/match'
-import { vi } from 'vitest'
 import { existsSync } from 'node:fs'
 
 test('all registered scripts use manuscript text and every routed clip exists', () => {
@@ -318,19 +319,66 @@ import { keep, armour } from '../src/render/japan'
 import { mount } from '../src/render/war'
 import { skiff } from '../src/render/industry'
 
+import { courtyard } from '../src/render/horizon'
+import { deltaGear } from '../src/render/delta-guard'
+
+function shape(obj: Object3D) {
+  const size = new Box3().setFromObject(obj).getSize(new Vector3())
+  expect(size.toArray().every((n) => Number.isFinite(n) && n > 0)).toBe(true)
+  let vertices = 0
+  obj.traverse((o) => {
+    if (o instanceof Mesh) vertices += o.geometry.attributes.position.count
+  })
+  return [vertices, ...size.toArray().map((n) => n.toFixed(2))].join('/')
+}
+function distinct(models: Object3D[]) {
+  expect(new Set(models.map(shape)).size).toBe(models.length)
+}
+
+test('Sun Court buildings, boats, specialists and regalia differ without colour', () => {
+  // Keep the browser-only canvas texture out of the geometry comparison.
+  const glow = vi.spyOn(craft, 'glow').mockImplementation(() => new Sprite())
+  try {
+    distinct([...Object.keys(horizon.buildings), 'boathouse', 'annex'].map((k) => courtyard(k, 1)))
+  } finally {
+    glow.mockRestore()
+  }
+  distinct([skiff('net'), skiff('reed'), skiff('sun barge')])
+  distinct([
+    ...(
+      [
+        'guard',
+        'warden',
+        'archer',
+        'scout',
+        'seer',
+        'berserker',
+        'solar',
+        'witch',
+        'warlock',
+        'mage',
+        'chariot',
+        'colossus',
+        'ram',
+        'catapult',
+      ] as const
+    ).map((k) => deltaGear(k, false, 0)),
+    deltaGear('seer', false, 1),
+    deltaGear('archer', false, 3),
+  ])
+  const queens = ([0, 1, 2, 3] as const).map((i) => makeQueen(i, horizon.queen.design))
+  distinct(queens.map((q) => q.root))
+  const widths = queens.map((q) => new Box3().setFromObject(q.root).getSize(new Vector3()).x)
+  expect(widths[3]!).toBeGreaterThan(1.5 * Math.max(...widths.slice(0, 3)))
+  const legend = queens[3]!,
+    wing = legend.root.getObjectByName('flight')!
+  const open = wing.rotation.y
+  legend.animate(0, 0, 0, 0)
+  expect(Math.abs(open - wing.rotation.y)).toBeGreaterThan(0.5)
+  expect(horizon.debut).toEqual(['EG-01', 'EG-02', 'EG-03', 'EG-04'])
+}, 30000)
+
 test('Petal Bay roles differ in geometry even with all colours and labels removed', () => {
-  function shape(obj: Object3D) {
-    const size = new Box3().setFromObject(obj).getSize(new Vector3())
-    expect(size.toArray().every((n) => Number.isFinite(n) && n > 0)).toBe(true)
-    let vertices = 0
-    obj.traverse((o) => {
-      if (o instanceof Mesh) vertices += o.geometry.attributes.position.count
-    })
-    return [vertices, ...size.toArray().map((n) => n.toFixed(2))].join('/')
-  }
-  function distinct(models: Object3D[]) {
-    expect(new Set(models.map(shape)).size).toBe(models.length)
-  }
   distinct(
     [...Object.keys(courtFor(2).buildings).filter((k) => k !== 'farm'), 'boathouse'].map((k) => keep(k, 1)),
   )

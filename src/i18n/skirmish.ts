@@ -78,6 +78,32 @@ export function skirmishText(setup: Setup) {
 
 function applyCourt(c: Civilisation) {
   const q = c.queen
+  if (c.id === 'horizon') {
+    Object.assign(ui.benefit, {
+      hall: 'Train villagers and a Hippo scout. Receive supplies and defend the court.',
+      range: 'Train Archers in the three target lanes.',
+      library: 'Open the scroll archive to manage building upgrades.',
+      forge: 'Research armour for your queen and troops at the twin furnaces.',
+      farm: 'Irrigated grain beds double each harvest trip.',
+      yard: 'Boost nearby timber gathering and receive deliveries beside the wheel.',
+      mine: 'Increase local ore gathering and take deliveries at the quarry.',
+      store: 'Deliver grain, timber or ore to the four silos.',
+      harbour: 'Launch fishing boats, transports and warships. Switch fishing crews to trade.',
+      barracks: 'Train Palace Guards, Sun Seers, Wardens, Lion Guards and Chariots.',
+    })
+    Object.assign(warText.troopTip, {
+      scout: 'One Hippo scout at a time. Explores, exposes Shinobi and spots decoys.',
+      guard: 'Blue shield · high health for the front line',
+      berserker: 'Lion headdress · fast elite front line',
+      witch: 'Lotus headdress · heals wounded allies nearby',
+      warlock: 'Dark sun disc · reduces enemy power by 30%',
+      solar: 'Gold rays · sunfire sets enemies alight',
+      warden: 'Black and gold helm · resists magic and curses',
+      archer: 'Linen headcloth · quick volleys at long range',
+      ram: 'Lion prow · fourfold damage against buildings',
+      catapult: 'Raised sling · triple damage against buildings',
+    })
+  }
   Object.assign(town, c.town)
   Object.assign(ui.comments, c.comments)
   Object.assign(ui, c.buildings, { recruits: c.villagers, personal: c.replies })
@@ -104,7 +130,7 @@ function applyCourt(c: Civilisation) {
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'
-  captions.recruits[0] = c.id === 'japan' ? 'Kampō herbalist' : 'Healer'
+  captions.recruits[0] = c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
   captions.recruits[1] = c.mount
   captions.recruits[2] = c.units.scout + ' patrol'
   warText.event.scout = c.units.scout + ' ready for the trail.'

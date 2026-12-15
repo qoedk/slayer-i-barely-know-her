@@ -23,11 +23,10 @@ reference for a playable implementation.
 The denser village mock-up explores the wider asset language, not a finished map layout. The Palace, Obelisk,
 chariot court, fields, quay and quarry read separately while ordinary work fills the spaces between.
 
-![NeverTitties in the four ages, progressing from a pleated Hearth column to the Legend horizon fan](art/nevertitties-ages.png)
+![NeverTitties in the four ages, progressing from a pleated Hearth column to the winged Legend reveal](art/sun-court-ages.png)
 
 NeverTitties is an original fictional drag queen with a Nefertiti-inspired stage name, not a portrait or comic
-likeness of the historical Queen Nefertiti. The mock-up tests her repeated collar, braid and linen-column language,
-then expands the silhouette into the planned horizon fan.
+likeness of the historical Queen Nefertiti. Her collar and braids carry through all four stages. The final reveal pairs a jewelled solar halo with articulated falcon wings and a sweeping train.
 
 ## The decision in one page
 
@@ -40,7 +39,7 @@ then expands the silhouette into the planned horizon fan.
 | Unique magic | **Solar Adept**, a Wizard variant whose delayed sunfire damages packed infantry |
 | Legend spectacle | **Royal Colossus**, a single animated monument that protects an advance and helps break buildings |
 | Queen pattern | Construction aura, damage-reducing flash, monument travel, then a realm-wide pulse from every active monument |
-| Visual shape | Low mud-brick courts become pylons, columns and one enormous horizontal fan behind the queen |
+| Visual shape | Low mud-brick courts become pylons, columns and a winged queen framed by the sun |
 | Comedy target | Royal ego, planning committees, procurement, impossible entrances and rival architecture |
 | Explicit exclusions | No mummies, curses, grave robbing, mock accents, slave economy, gods as units or sacred figures as jokes |
 
@@ -194,8 +193,8 @@ larger ceremonial chariot and retain the same tank-and-escort role.
 
 ## The queen
 
-The queen's consistent silhouette is a strong horizontal collar and a narrow linen column that becomes a great
-**horizon fan**. Her face, build, hair, facial hair, pronouns and skin tone stay freely selectable. Offer a range of
+The queen's consistent silhouette is a strong horizontal collar and a narrow linen column that becomes a sweeping
+**fishtail train**. Her face, build, hair, facial hair, pronouns and skin tone stay freely selectable. Offer a range of
 North African and Nile Valley complexions without assigning personality or class to any complexion.
 
 | Age | Look | Power |
@@ -203,7 +202,7 @@ North African and Nile Valley complexions without assigning personality or class
 | **Hearth** | Pleated linen, woven sash, small faience collar and practical sandals | **Royal Survey:** nearby construction and repair are 15% faster |
 | **Banner** | Broader collar, structured overskirt and two polished shoulder panels | **Brilliant Entrance:** a short cone of glare makes affected enemies deal 30% less damage for 5 seconds |
 | **Crown** | Gilded shoulder arc, layered pleats and a trailing panel that reads from army height | **Horizon Gate:** after a 2-second channel, travel to the Palace or an active Obelisk |
-| **Legend** | A folding horizon fan of linen rays and mirror tiles, opened only for reveals and casting | **High Noon:** each active Obelisk emits one expanding pulse, shielding allies for 50 and damaging enemies for 35 |
+| **Legend** | The Sun Also Slays · falcon wings, rotating sunwheel, double lotus crown and a beaded train | **High Noon:** each active Obelisk emits one expanding pulse, shielding allies for 50 and damaging enemies for 35 |
 
 High Noon needs three safeguards: pulses hit a unit only once, damaged Obelisks do not pulse and the UI previews
 every origin before the cast. This keeps the spectacle legible and prevents overlapping monuments from multiplying
@@ -252,7 +251,7 @@ Use ordinary buildings to carry the civilisation. The Palace and Obelisks are la
   value or pattern for colour-blind readability.
 - Avoid a permanent sepia filter. Shade is cool, water is slate-blue and night or fog maps retain their own light.
 
-At army height, prioritise flat rooflines, pylons, column spacing, chariot width and the queen's horizontal fan.
+At army height, prioritise flat rooflines, pylons, column spacing, chariot width and the queen's wingspan.
 Close-up props can include baskets, bread ovens, linen work, carpentry, fishing gear, geese, cattle and donkeys.
 Cats are allowed as ordinary animals, not as the faction's one repeated joke.
 
@@ -283,9 +282,9 @@ Build the smallest match that proves the faction:
 4. Reach Banner and choose a shoulder treatment during the reveal.
 5. Recruit two Chariots and one Solar Adept.
 6. Win by destroying the rival Palace or lose to a strike on the monument economy.
-7. Earn a horizon-fan colourway for the wardrobe and use it in a rematch.
+7. Earn a wing colourway for the wardrobe and use it in a rematch.
 
-The slice needs Hearth and Banner only. Model the Legend fan as an art and selection test early, but do not build
+The slice needs Hearth and Banner only. Model the Legend wings as an art and selection test early, but do not build
 the Colossus or High Noon until Obelisks and Chariots are fun.
 
 ## Dialogue and audio
@@ -398,7 +397,7 @@ before and after the migration.
 - Instance shared columns, awnings, jars, target walls and banners.
 - Test paired horses and a wide Chariot footprint at the 300-unit target before final detail.
 - Give Obelisk active, damaged and selected states without adding a light per building.
-- Build the queen's Horizon fan as a foldable silhouette with a small army-scale proxy.
+- Check the folding wings and train at army scale after wardrobe changes.
 - Keep the scene near the design target of about 200 draw calls.
 
 ### UI and content work

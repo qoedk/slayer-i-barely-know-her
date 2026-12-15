@@ -2,13 +2,13 @@ import * as T from 'three'
 
 // Photograph the current rig only when the wardrobe changes. Share its geometry
 // and materials and use the game's existing WebGL context.
-export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, background:string) {
+export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, background: string) {
   const size = 192
   const scene = new T.Scene()
   scene.background = new T.Color(background)
-  const half = 0.55 + age * 0.017
+  const half = model.name === 'horizon' && age === 3 ? 0.89 : 0.55 + age * 0.017
   const camera = new T.OrthographicCamera(-half, half, half, -half, 0.1, 10)
-  camera.position.set(0, 2.39 + age * 0.015, 4)
+  camera.position.set(0, model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015, 4)
   const key = new T.DirectionalLight(0xffefd7, 2.4)
   key.position.set(-2, 3, 5)
   const rim = new T.DirectionalLight(0xffc662, 2.8)

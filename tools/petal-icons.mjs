@@ -1,4 +1,4 @@
-// Run node tools/petal-icons.mjs from the repository root to regenerate the HUD atlas.
+// Run node tools/petal-icons.mjs from the repository root to regenerate the HUD atlas. Pass egypt to render the Sun Court.
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
@@ -14,7 +14,9 @@ try {
     route.fulfill({ contentType: 'text/html', body: '<body></body>' }),
   )
   await page.goto(server.resolvedUrls.local[0] + 'preview.html')
-  const png = await page.evaluate(async () => {
+  const egypt = process.argv[2] === 'egypt'
+  const png = await page.evaluate(async (egypt) => {
+    const { courtyard } = await import('/src/render/horizon.ts')
     const { rampart, segment } = await import('/src/render/realms.ts')
     const { makeVillager } = await import('/src/render/villagers.ts')
     const { keep } = await import('/src/render/japan.ts')
@@ -23,7 +25,8 @@ try {
     const { skiff } = await import('/src/render/industry.ts')
     const { longship } = await import('/src/render/ships.ts')
     const { courtFor } = await import('/src/i18n/registry.ts')
-    const { portraits } = await import('/src/data/portraits.ts')
+    const rows = await import('/src/data/portraits.ts')
+    const portraits = egypt ? rows.deltaPortraits : rows.portraits
     const { frames } = await import('/src/data/voxels.ts')
     const T = await import('/node_modules/three/build/three.module.js')
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
@@ -33,18 +36,38 @@ try {
     sheet.width = size * frames
     sheet.height = portraits.length * size
     const ctx = sheet.getContext('2d')
-    const japan = courtFor(2)
+    const court = courtFor(egypt ? 1 : 2)
     function sculpt(key) {
-      if (key === 'wall' || key === 'gate') return rampart(5, false, key === 'gate', false, true)
-      if (['temple', 'bridge', 'road'].includes(key)) return segment(key, true)
-      if (key === 'workers') return makeVillager('fisher', 1, false, 'indigo').root
+      if (key === 'wall' || key === 'gate') return rampart(5, false, key === 'gate', false, !egypt, egypt)
+      if (['temple', 'bridge', 'road'].includes(key)) return segment(key, !egypt, egypt)
+      if (key === 'workers') return makeVillager('fisher', 1, false, court.art.villagers).root
+      if (egypt) {
+        if (key in court.buildings) return courtyard(key === 'hall' ? 'annex' : key, 1)
+        if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'net' : 'sun barge')
+        if (key === 'warship') return longship('sun barge')
+        if (key === 'hippo' || key === 'patrol' || key === 'chariot') {
+          const cart = key === 'chariot'
+          const root = mount(cart ? 'horse' : 'hippo').horse
+          const rider = model(
+            cart ? 'chariot' : key === 'patrol' ? 'archer' : 'scout',
+            false,
+            0,
+            court.art,
+            cart ? 2 : key === 'patrol' ? 3 : 0,
+          ).rig.root
+          rider.position.set(0, cart ? 0.63 : 0.82, cart ? -1.55 : 0)
+          root.add(rider)
+          return root
+        }
+        if (key === 'herbalist') return model('seer', false, 0, court.art, 1).rig.root
+      }
       if (key === 'farm') return field(false, true)
-      if (key in japan.buildings) return keep(key, 1)
+      if (key in court.buildings) return keep(key, 1)
       if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'fishing' : 'coaster')
       if (key === 'warship') return longship('coaster')
       if (['sika', 'fjord', 'hippo', 'mounted'].includes(key))
         return mount(key === 'mounted' ? 'horse' : key).horse
-      const root = model(key, false, 0, japan.art).rig.root
+      const root = model(key, false, 0, court.art).rig.root
       root.traverse((p) => {
         if (p.isSprite) p.visible = false
       })
@@ -58,8 +81,8 @@ try {
       sc.add(o, l, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
       const c = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
       c.position.set(
-        ['sika', 'fjord', 'hippo', 'mounted'].includes(key) ? 10 : 4,
-        key in japan.units ? 2 : 5,
+        ['sika', 'fjord', 'hippo', 'mounted', 'chariot', 'patrol'].includes(key) ? 10 : 4,
+        key in court.units ? 2 : 5,
         8,
       )
       c.lookAt(0, 0, 0)
@@ -85,8 +108,11 @@ try {
       }
     }
     return sheet.toDataURL()
-  })
-  await writeFile('public/petal-atlas.png', Buffer.from(png.split(',')[1], 'base64'))
+  }, egypt)
+  await writeFile(
+    egypt ? 'public/delta-atlas.png' : 'public/petal-atlas.png',
+    Buffer.from(png.split(',')[1], 'base64'),
+  )
 } finally {
   await browser.close()
   await server.close()

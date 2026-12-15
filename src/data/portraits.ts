@@ -40,3 +40,12 @@ export const portraits: string[] = [
   'road',
   'workers',
 ]
+
+export const deltaPortraits = [
+  ...portraits.filter((k) => !['wizard', 'sika', 'fjord', 'mounted'].includes(k)),
+  'chariot',
+  'solar',
+  'colossus',
+  'herbalist',
+  'patrol',
+]

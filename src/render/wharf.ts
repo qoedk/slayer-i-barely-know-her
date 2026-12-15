@@ -8,7 +8,7 @@ const iron = 0x433832,
   bronze = 0xb48047,
   rope = 0xc39c63,
   beam = 0x5d3925
-export function wharf() {
+export function wharf(egypt = false) {
   const root = new T.Group(),
     b = new Batch(),
     lit = new Batch(),
@@ -17,6 +17,22 @@ export function wharf() {
   function barrel(x: number, z: number, scale: number) {
     const h = 0.92 * scale,
       w = 0.35 * scale
+    if (egypt) {
+      b.ball([x, y + 0.39 * h, z], [w, 0.47 * h, w], 0xb85e3b)
+      b.rod([x, y + 0.7 * h, z], [x, y + h, z], w * 0.37, 0xce7b44, w * 0.45)
+      b.rod([x, y + h, z], [x, y + h + 0.044, z], w * 0.51, 0xf5bd4a)
+      for (const s of [-1, 1])
+        b.rope(
+          [
+            [x + s * w * 0.31, y + h * 0.89, z],
+            [x + s * w * 1.04, y + h * 0.82, z],
+            [x + s * w * 0.87, y + 0.52 * h, z],
+          ],
+          w * 0.11,
+          0xf1ad60,
+        )
+      return
+    }
     for (let j = 0; j < 14; j++) {
       const a = (TAU * j) / 14,
         c = tint(0x985732, r(0.68, 1.35))
@@ -91,6 +107,17 @@ export function wharf() {
     b.box([x, y - 0.16, z], [w - 0.12, 0.2, d - 0.12], 0x472d24)
     for (let i = 0; i < n; i++) {
       const v = start + (d * (i + 0.5)) / n
+      if (egypt) {
+        for (const s of [-1, 1]) {
+          b.box(
+            [x + (s * w) / 4, y - 0.09, v],
+            [w * 0.5 - 0.01, 0.17, d / n - 0.008],
+            i % 3 ? 0xe1b178 : 0xe9be89,
+          )
+          b.box([x + s * (w / 2 - 0.24), y - 0.003, v], [0.1, 0.017, d / n], i % 3 ? 0x1c667e : 0xf2bc59)
+        }
+        continue
+      }
       const c = tint(0xa57049, r(0.8, 1.28))
       b.box([x, y - 0.078, v], [w + r(-0.08, 0.08), 0.15, d / n - 0.01], c, [0, r(-0.006, 0.006), 0], 0.022)
       for (let j = 0; j < 11; j++) {

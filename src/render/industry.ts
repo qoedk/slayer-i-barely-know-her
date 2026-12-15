@@ -148,6 +148,78 @@ export function port() {
   return root
 }
 export function skiff(style = '') {
+  if (style === 'sun barge' || style === 'net' || style === 'reed') {
+    const ferry = style === 'sun barge',
+      root = new Group(),
+      g = new Batch()
+    for (let i = -4; i <= 4; i++) {
+      const z = i * (ferry ? 0.098 : 0.073),
+        x = 1.19 - 0.018 * i * i
+      g.rope(
+        [
+          [-x, 0.41, z * 0.51],
+          [-x * 0.58, 0.078, z],
+          [0, 0.041, z],
+          [x * 0.58, 0.078, z],
+          [x, 0.41, z * 0.51],
+        ],
+        0.072,
+        i % 2 ? 0xcc9147 : 0xf6cb77,
+      )
+    }
+    for (const s of [-1, 1]) {
+      g.rope(
+        [
+          [-1.28, 0.52, 0],
+          [-0.66, 0.25, s * 0.37],
+          [0.66, 0.25, s * 0.37],
+          [1.28, 0.52, 0],
+        ],
+        0.056,
+        ferry ? 0x125575 : 0x805038,
+      )
+      if (ferry) {
+        for (const x of [-0.61, 0.61]) {
+          g.rod([x, 0.11, s * 0.32], [x, 1.08, s * 0.32], 0.04, 0xc17a36)
+          g.box([x * 0.83, 0.74, s * 0.32], [0.27, 0.64, 0.04], 0x17878d, [0, 0, x * 0.42])
+        }
+        g.box([0, 0.31, s * 0.41], [1.41, 0.2, 0.08], 0x16657a)
+        g.rod([s * 1.17, 0.41, 0], [s * 1.4, 0.84, 0], 0.066, 0xe9a332, 0.038)
+        g.ball([s * 1.4, 0.84, 0], [0.087, 0.114, 0.087], 0xffca4e)
+      } else {
+        g.rod([-0.02, 0.34, s * 0.22], [0.72, 0.05, s * 0.88], 0.025, wood, 0.063)
+      }
+    }
+    if (ferry) {
+      for (let j = -4; j <= 4; j++)
+        g.box([j * 0.18, 1.07, 0], [0.18, 0.068, 1.02], j % 2 ? 0xffe6ad : 0xc5532b)
+      g.box([0, 1.14, 0], [1.67, 0.08, 0.08], 0xffbe44)
+    } else {
+      for (let i = 0; i < 3; i++)
+        g.rod([0.52, 0.11 + i * 0.09, 0], [0.52, 0.2 + i * 0.09, 0], 0.217, i % 2 ? wood : 0xd9a34b)
+      if (style === 'net') {
+        for (const s of [-1, 1]) g.rod([-0.52, 0.11, s * 0.22], [-0.57, 0.96, s * 0.62], 0.033, wood)
+        for (let j = -5; j <= 5; j++) {
+          const z = j * 0.11,
+            y = 0.61 + 0.011 * j * j
+          g.rod([-0.58, 0.15, z * 0.42], [-0.58, y, z], 0.016, linen)
+          g.ball([-0.58, y, z], [0.051, 0.051, 0.051], j % 2 ? 0xdb5f33 : 0xffdd85)
+        }
+        for (let i = 1; i <= 4; i++)
+          g.rope(
+            [
+              [-0.59, 0.18 + i * 0.16, -0.25 - i * 0.077],
+              [-0.59, 0.18 + i * 0.1, 0],
+              [-0.59, 0.18 + i * 0.16, 0.25 + i * 0.077],
+            ],
+            0.015,
+            linen,
+          )
+      }
+    }
+    root.add(g.mesh())
+    return root
+  }
   const root = rowboat(),
     g = new Batch()
   if (style === 'coaster' || style === 'fishing' || style === 'bream') {

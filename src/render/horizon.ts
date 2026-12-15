@@ -1,3 +1,4 @@
+import { nileCourt } from './nile'
 import * as T from 'three'
 import { Batch, dice, glow, type V } from './craft'
 const stone = 0xe6bf83,
@@ -31,12 +32,14 @@ export function monument() {
   return root
 }
 export function courtyard(kind: string, seed: number) {
+  if (kind === 'obelisk') return monument()
+  if (kind !== 'hall' && kind !== 'house' && kind !== 'annex') return nileCourt(kind)
   const root = new T.Group(),
     g = new Batch(),
     r = dice(seed)
-  const palace = kind === 'hall' || kind === 'outpost',
-    tall = kind === 'tower',
-    height = tall ? 3.9 : palace ? 2.45 : 1.55
+  root.name = 'nile-' + kind
+  const palace = kind !== 'house',
+    height = palace ? 2.45 : 1.55
   const band = seed % 2 ? lapis : red
   for (let j = 0; j < 3; j++)
     g.box([0, 0.07 + 0.14 * j, 0], [3.84 - 0.18 * j, 0.15, 3.64 - j * 0.14], j === 0 ? 0xab7750 : stone)
@@ -51,7 +54,13 @@ export function courtyard(kind: string, seed: number) {
   for (const side of [-1, 1]) {
     const x = side * 1.12,
       h = height + (palace ? 1.13 : 0.4)
-    if (palace || tall) {
+    if (kind === 'annex') {
+      for (const z of [1.32, 0.64]) {
+        g.rod([x, 0.38, z], [x, 2.9, z], 0.23, cream, 0.17, 12)
+        g.rod([x, 2.42, z], [x, 2.87, z], 0.19, lapis, 0.42, 12)
+        g.rod([x, 2.8, z], [x, 2.92, z], 0.39, brass, 0.39, 12)
+      }
+    } else if (palace) {
       for (let j = 0; j < 10; j++)
         g.box(
           [x, 0.44 + ((j + 0.5) * h) / 10, 1.01],
@@ -79,26 +88,45 @@ export function courtyard(kind: string, seed: number) {
     g.box([0, 2.34, 1.04], [1.74, 0.44, 0.67], lapis)
     g.ball([0, 2.42, 1.41], [0.36, 0.36, 0.078], brass)
     for (let j = 0; j < 9; j++) g.box([(j - 4) * 0.3, height + 0.65, -1.46], [0.18, 0.37, 0.31], cream)
-  } else if (!tall) {
+  } else {
     for (let i = 0; i < 4; i++) g.ball([r(-1, 1), height + 0.69, r(-1, 0.43)], [0.18, 0.22, 0.18], red)
   }
-  if (kind === 'sanctum') {
-    // Keep the sun court's lapis roof and carry its colours into the magic.
-    const stars = new Batch()
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4
-      stars.box([0.72 * Math.cos(a), 0.72 * Math.sin(a), 0], [0.26, 0.105, 0.12], brass, [0, 0, a])
+  if (palace) {
+    if (kind === 'annex') {
+      g.box([0, 3, 1], [3.56, 0.31, 1.52], cream)
+      for (let j = 0; j < 8; j++)
+        g.box(
+          [0, 3.32 + j * 0.26, 0],
+          [3.36 - j * 0.407, 0.28, 3.36 - j * 0.407],
+          j === 7 ? brass : j === 1 ? lapis : stone,
+        )
+      for (const s of [-1, 1]) {
+        g.rod([s * 1.13, 3.14, 1], [s * 1.13, 5.25, 1], 0.047, brass)
+        g.box([s * 0.81, 4.92, 1], [0.68, 0.54, 0.06], red)
+      }
     }
-    stars.add(new T.TorusGeometry(0.51, 0.047, 5, 20), brass)
-    stars.add(new T.OctahedronGeometry(0.31), 0xffd457, [0, 0, 0], [1, 1.4, 1])
-    const ring = new T.Group()
-    ring.name = 'sigil'
-    ring.position.set(0, 4.46, -0.3)
-    ring.add(stars.mesh(), glow(0, 0, 0, 2.1, 0xffb52f))
-    root.add(ring)
+    for (let i = 0; i < 3; i++) {
+      if (kind === 'hall')
+        g.box([0, 3.35 + i * 0.32, -0.53], [2.67 - i * 0.52, 0.32, 1.58 - i * 0.31], i === 1 ? lapis : stone)
+      g.box([0, 0.17 + i * 0.12, 1.86 - i * 0.23], [1.77, 0.16, 0.51], cream)
+    }
+    if (kind === 'hall') g.ball([0, 4.52, -0.51], [0.53, 0.53, 0.18], brass)
+    for (const s of [-1, 1]) {
+      if (kind === 'annex') continue
+      g.box([s * 1.12, 3.1, 1.51], [0.49, 1.05, 0.055], lapis)
+      g.ball([s * 1.12, 3.18, 1.58], [0.18, 0.18, 0.05], brass)
+      g.box([s * 1.15, 0.42, 1.74], [0.81, 0.16, 0.39], 0x389da7)
+    }
+  } else {
+    for (const x of [-1.47, -0.96]) g.rod([x, 0.23, 1.81], [x, 2.38, 0.69], 0.04, 0x895530)
+    for (let i = 0; i < 7; i++)
+      g.rod(
+        [-1.47, 0.36 + i * 0.3, 1.73 - i * 0.156],
+        [-0.96, 0.36 + i * 0.3, 1.73 - i * 0.156],
+        0.03,
+        0x895530,
+      )
   }
-  if (tall || kind === 'sanctum')
-    g.rod([0, height + 0.59, -0.3], [0, height + 1.62, -0.3], 1.26, lapis, 0.03, 4)
   root.add(g.mesh())
   root.userData.smoke = []
   if (kind === 'hall') root.scale.setScalar(1.47)

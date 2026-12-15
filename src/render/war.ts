@@ -1,5 +1,6 @@
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
+import { deltaGear } from './delta-guard'
 import { armour, keep } from './japan'
 import { caster, vestments, schools } from './regalia'
 import { runecart } from './industry'
@@ -247,21 +248,32 @@ export function mount(animal = 'horse') {
 }
 export function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art'], role = 0) {
   const rig = makeVillager(kind === 'guard' ? 'weaver' : 'porter', seed, false, art.villagers)
-  const gear =
-    art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
+  const egypt = art.units === 'chariot'
+  const gear = egypt
+    ? deltaGear(kind, rival, role)
+    : art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
       ? armour(kind, rival, role)
       : kind === 'catapult'
         ? runecart(art.units === 'samurai')
         : caster(kind)
           ? vestments(kind, rival, art.units === 'samurai')
           : uniform(kind, rival)
+  if (egypt && (kind === 'colossus' || kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
-    rig.root.add(glow(0, 1.21, 0, 0.94, art.units === 'samurai' ? 0xffbdd4 : 0x66fffc))
+    rig.root.add(
+      glow(
+        0,
+        egypt ? 1.88 : 1.21,
+        egypt ? -0.61 : 0,
+        0.94,
+        egypt ? 0xffba39 : art.units === 'samurai' ? 0xffbdd4 : 0x66fffc,
+      ),
+    )
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
-  if (kind === 'ram') {
+  if (!egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {
@@ -310,7 +322,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
       }
     rig.root.add(frame.mesh())
   }
-  if (kind === 'chariot') {
+  if (!egypt && kind === 'chariot') {
     const cart = new Batch()
     for (const d of [-1, 1]) {
       cart.rod([d * 0.44, -0.22, -0.33], [d * 0.55, -0.22, -0.33], 0.39, 0xd19c49, 0.39, 12)
@@ -322,7 +334,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   if (kind === 'colossus') rig.root.scale.setScalar(2.1)
   if (kind === 'warden') rig.root.add(glow(0, 1.21, 0, 0.85, 0xb7dcff))
   if (caster(kind)) rig.root.add(glow(0, 1.52, -0.13, 0.77, schools[kind][1]))
-  if (kind === 'seer') rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
+  if (kind === 'seer' && role !== 1) rig.root.add(glow(-0.334, 1.55, 0.23, 0.49, rival ? 0xff7369 : 0x61ffff))
   return { rig, gear }
 }
 
@@ -431,7 +443,8 @@ function soldier(
     }
     if (magic) magic.visible = enchanted
     if (selected && !dying) markers.rings.pose(body.position)
-    const mounted = u.role === 2 || u.kind === 'scout' || u.role === 3
+    const cart = kind === 'chariot' && art.units === 'chariot'
+    const mounted = cart || u.role === 2 || u.kind === 'scout' || u.role === 3
     if (mounted && !ride) {
       ride = mount(u.kind === 'scout' || u.role === 3 ? art.scout : undefined)
       body.add(ride.horse)
@@ -439,16 +452,20 @@ function soldier(
     if (ride) {
       ride.horse.visible = mounted
       ride.horse.rotation.y = face
+      if (cart) ride.horse.position.set(0.9 * sin(face), 0, 0.9 * cos(face))
       for (const { m, phase } of ride.legs)
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
-    rig.root.position.y = mounted
-      ? ride?.horse.name === 'hippo'
-        ? 0.82
-        : 0.66
-      : u.myth
-        ? 0.38 + 0.15 * Math.sin(t * 5)
-        : 0
+    if (cart) rig.root.position.set(-0.65 * sin(face), 0, -0.65 * cos(face))
+    rig.root.position.y = cart
+      ? 0.63
+      : mounted
+        ? ride?.horse.name === 'hippo'
+          ? 0.82
+          : 0.66
+        : u.myth && kind !== 'colossus'
+          ? 0.38 + 0.15 * Math.sin(t * 5)
+          : 0
     if (art.units === 'samurai' && kind === 'seer') rig.root.scale.y = u.hidden ? 0.79 : 1.16
     rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
     // A fallen fighter topples, settles and sinks away. No gore, just a slow fall.

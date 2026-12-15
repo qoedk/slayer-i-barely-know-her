@@ -100,7 +100,36 @@ export function outfit(role: VillagerRole, fabric = 'wool') {
         i === 1 ? gold : sash,
         true,
       )
-    g.surface(8, 6, (u, v) => tunic((u - 0.5) * 0.094, v * 0.5, 1.9), sash)
+    if (role === 'weaver')
+      for (let j = 0; j < 3; j++) {
+        g.line(
+          [
+            [-16, 78 - j * 4, 5],
+            [-5, 63 - j * 4, 19],
+            [15, 45 - j * 4, 14],
+          ],
+          2.33,
+          j === 1 ? gold : sash,
+        )
+      }
+    if (role === 'carpenter' || role === 'baker') {
+      g.surface(
+        14,
+        12,
+        (u, v) => tunic((u - 0.5) * (0.28 - v * 0.12), v * 0.78, 2.1),
+        role === 'carpenter' ? leather : 0xfff9d1,
+      )
+      for (const s of [-1, 1])
+        g.line(
+          [
+            [s * 13, 79, 10],
+            [s * 9, 70, 17],
+            [s * 7, 60, 18],
+          ],
+          1.74,
+          sash,
+        )
+    } else g.surface(8, 6, (u, v) => tunic((u - 0.5) * 0.094, v * 0.5, 1.9), sash)
   } else if (dress || role === 'carpenter') {
     const apron = (u: number, v: number, pad = 0) => tunic((u - 0.5) * 0.24, v, 1.67 + pad)
     g.surface(8, 7, (u, v) => apron(u, (v * 7 + 1) / 8), sash)
@@ -238,7 +267,65 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
     }
     ring(g, 8, 20.6, 18.8, 3.8, sash)
     ring(g, 11.8, 20.5, 18.7, 1, gold)
-    if (wrap) g.ball([0, 17, -4], [15, 6, 14], cream, 10)
+    if (role === 'fisher') {
+      g.surface(
+        36,
+        9,
+        (u, v) => [v * 32 * Math.sin(tau * u), 24 - 13 * v, v * 32 * Math.cos(tau * u)],
+        (u, v) => (v > 0.9 ? 0x894122 : Math.floor(u * 36) % 2 ? 0xd89a4d : 0xf7cb84),
+        true,
+      )
+      ring(g, 11, 32, 32, 2, sash)
+    } else if (role === 'baker') {
+      g.ball([0, 19, -4], [15, 11, 15], cream, 12)
+      ring(g, 16, 19, 17, 3, 0xe89c45)
+      g.ball([8, 26, -4], [9, 5, 8], cream, 10)
+    } else if (role === 'weaver') {
+      g.ball([0, 22, -4], [12, 10, 12], hair, 10)
+      ring(g, 21, 13, 13, 4, sash, -4)
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          g.line(
+            [
+              [s * (12 + i * 3), 8, 2],
+              [s * (17 + i * 2), 0, 1],
+              [s * (16 + i * 3), -21 + i * 4, 4],
+            ],
+            1.62,
+            i % 2 ? sash : hair,
+          )
+          g.ball([s * (16 + i * 3), -21 + i * 4, 4], [2, 2, 2], gold, 7)
+        }
+    } else if (role === 'carpenter') {
+      g.line(
+        [
+          [-20, 12, -2],
+          [0, 16, 18],
+          [21, 12, -2],
+        ],
+        3,
+        leather,
+      )
+      g.line(
+        [
+          [-18, 9, -4],
+          [-22, 25, -5],
+        ],
+        1.5,
+        0xd99054,
+      )
+    } else if (role === 'child') {
+      g.line(
+        [
+          [8, 16, 1],
+          [20, 12, 0],
+          [24, -6, 2],
+        ],
+        [5, 4, 2],
+        hair,
+      )
+      g.ball([24, -6, 2], [4, 4, 4], gold, 8)
+    }
     return g
   }
   if (beard) {

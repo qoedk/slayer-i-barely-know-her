@@ -1,4 +1,4 @@
-import { Voxel } from './voxel-icon'
+import { portrait,Voxel } from './voxel-icon'
 import { en } from './i18n/en'
 import {courtFor,pickerNames,rivalNames} from './i18n/registry'
 import {factions,otherFaction} from './data/dynasty'
@@ -112,7 +112,7 @@ export function Table({ d }: { d: Desk }) {
     <div>
       {options.map((n, i) => (
         <button aria-pressed={i === active} onClick={() => issue(action, i)}>
-          {n}
+          {action==='train'&&courtFor(s.realm.setup.faction).id==='horizon'&&portrait(['herbalist','chariot','patrol'][i]!)}{n}
         </button>
       ))}
     </div>
@@ -304,7 +304,7 @@ export function Table({ d }: { d: Desk }) {
                 {t.summon}
               </small>
               <button disabled={!canSummon(s)} onClick={() => issue('summon')}>
-                {t.valk}{' '}
+                {portrait('colossus')}{t.valk}{' '}
                 {r.recruits
                   .filter((q) => q.unit.myth)
                   .map((q) => Math.ceil(Math.max(0, q.left) / settings.tick) + 's')

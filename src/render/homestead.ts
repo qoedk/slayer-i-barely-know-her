@@ -1,3 +1,5 @@
+import {palm} from './wilds'
+import {deltaMap} from '../sim/terrain'
 import { keep } from './japan'
 import { courtyard, monument } from './horizon'
 import { active } from '../sim/dynasty'
@@ -159,7 +161,7 @@ function grove() {
     [-0.88, 0.25, 2.7],
     [1.11, 0.49, 2.32],
   ] as const) {
-    const tree = spruce(Math.round(height * 9))
+    const tree = deltaMap?palm():spruce(Math.round(height * 9))
     tree.scale.setScalar(height)
     tree.position.set(x, -0.03, z)
     root.add(tree)
@@ -393,7 +395,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   const branch = building('hall', 13)
   branch.scale.setScalar(0.6)
   const models = {
-    outpost: horizon ? courtyard('outpost', 5) : branch,
+    outpost: branch,
     obelisk: monument(),
     library: guild('library'),
     forge: guild('forge'),
@@ -411,14 +413,9 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
     hall: building('hall', 31),
   }
   const enemy = { ...models, barracks: rivalCamp }
-  if (egyptRival)
-    for (const [i, kind] of (['house', 'barracks', 'store', 'range', 'sanctum', 'tower'] as const).entries())
-      enemy[kind] = courtyard(kind, i)
-  if (horizon)
-    for (const [i, kind] of (
-      ['tower', 'house', 'store', 'barracks', 'range', 'library', 'sanctum'] as const
-    ).entries())
-      models[kind] = courtyard(kind, i)
+  for(const [egypt,set] of [[horizon,models],[egyptRival,enemy]] as const){
+    if(egypt) for(const [i,kind] of (Object.keys(set) as (keyof typeof models)[]).entries())set[kind]=courtyard(kind==='hall'?'annex':kind,i)
+  }
   for (const [style, set] of [
     [homeStyle, models],
     [rivalStyle, enemy],
@@ -441,10 +438,10 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
         set[kind] = keep(kind, i)
   if (homeStyle === 'keep') models.farm = field(false, true)
   if (rivalStyle === 'keep') enemy.farm = field(false, true)
-  if(homeStyle!=='keep') models.mine.scale.setScalar(0.62)
+  if(homeStyle==='timber') models.mine.scale.setScalar(0.62)
   // A second Great Hall sits on an ordinary plot, so it is a little smaller than the first.
-  models.hall.scale.setScalar(0.66)
-  if(homeStyle!=='keep') models.yard.scale.setScalar(0.62)
+  models.hall.scale.setScalar(horizon?.96:.66)
+  if(homeStyle==='timber') models.yard.scale.setScalar(0.62)
   models.tower.scale.setScalar(0.91)
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
@@ -490,7 +487,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='keep'?'fishing':'')
+    ship = skiff(homeStyle==='keep'?'fishing':horizon?'net':'')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

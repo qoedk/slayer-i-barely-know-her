@@ -1815,3 +1815,50 @@ Everyone wants a place on the right side of it.
 | JP-39 | Court | return | `Check behind the screen, darling. I’m on my second entrance.` |
 | JP-40 | Court | fjord | `Her longship had forty oars. My fan made more waves.` |
 | JP-41 | Court | horizon | `She brought the sun. I brought a fan. Guess who’s still immaculate.` |
+
+## 18. Egypt · House of the Horizon
+
+NeverTitties expects the sun to wait until she is dressed. The Architect measures status in
+columns and sight lines. The Stargazer reads the court as readily as the heavens. The Living
+Landmark believes a procession is a competitive sport.
+
+| ID | Voice | Cue | Line |
+| --- | --- | --- | --- |
+| EG-01 | Court | Hearth | `One length of linen. Two hours of pleating. Effortless.` |
+| EG-02 | Court | Banner | `Lapis at the throat. Now watch her choke.` |
+| EG-03 | Court | Crown | `Solid gold shoulders. I’m carrying this dynasty.` |
+| EG-04 | Court | Legend | `The sun rises in the east. It sets when I sit down.` |
+| EG-05 | Architect | select | `Yes, I drew the Palace myself. Those are my good angles.` |
+| EG-06 | Architect | move | `Widen the avenue. I’ve added a train.` |
+| EG-07 | Architect | attack | `Remove that wall. It interrupts the view of me.` |
+| EG-08 | Architect | raid | `Raiders at the gate. Who approved that extension?` |
+| EG-09 | Architect | crown | `My crown! Mark the spot. We’ll build something enormous.` |
+| EG-10 | Architect | return | `Back by royal demand. I signed the order.` |
+| EG-11 | Architect | win | `Her court had lovely bones. I’ve kept the columns.` |
+| EG-12 | Architect | defeat | `She has the Palace. I have the plans for the next one.` |
+| EG-13 | Architect | ship | `How many oars? Good. I need a steady hand on my eyeliner.` |
+| EG-14 | Stargazer | select | `The stars are aligned. Somebody straighten that obelisk.` |
+| EG-15 | Stargazer | move | `Follow my shadow. There’s room for everybody.` |
+| EG-16 | Stargazer | attack | `I see an eclipse. Stand aside, darling. It’s me.` |
+| EG-17 | Stargazer | raid | `Raiders! Right on time. I do love a reliable omen.` |
+| EG-18 | Stargazer | crown | `A falling star? No, that’s the expensive bit of my crown.` |
+| EG-19 | Stargazer | return | `The sun and I are up. The court looks dreadful.` |
+| EG-20 | Stargazer | win | `I read her future. Then I read her outfit. Both were brief.` |
+| EG-21 | Stargazer | defeat | `The stars said a queen would triumph. I assumed they knew my name.` |
+| EG-22 | Stargazer | ship | `Steer by the stars. The brightest one is on board.` |
+| EG-23 | Living Landmark | select | `Face carved. Waist measured. Bring me the chariot.` |
+| EG-24 | Living Landmark | move | `Make way. These hips have right of passage up the Nile.` |
+| EG-25 | Living Landmark | attack | `Lion Guard, give her something to put in the history books.` |
+| EG-26 | Living Landmark | raid | `Raiders! Get my good chariot. The one with the entrance.` |
+| EG-27 | Living Landmark | crown | `The crown slipped. The kohl hasn’t moved an inch.` |
+| EG-28 | Living Landmark | return | `Put the scaffolding away. I’m upright.` |
+| EG-29 | Living Landmark | win | `She wanted a monument. I’ve named a step after her.` |
+| EG-30 | Living Landmark | defeat | `She took my seat. Let’s see her fill it.` |
+| EG-31 | Living Landmark | ship | `All aboard. And yes, my train counts as a passenger.` |
+| EG-32 | Court | contact | `You crossed the whole Delta dressed like that?` |
+| EG-33 | Court | rival return | `You can set your sundial by my comebacks.` |
+| EG-34 | Architect | select | `The obelisk leans towards me. Most things do.` |
+| EG-35 | Stargazer | select | `I cast a little shade. The scribes called it nightfall.` |
+| EG-36 | Living Landmark | select | `My measurements? Ask the surveyor. He’s still walking.` |
+| EG-37 | Court | Japan | `She brought a fan to the desert. Bless her little wrists.` |
+| EG-38 | Court | Fjord | `All that fur at high noon. She was always going to wilt.` |

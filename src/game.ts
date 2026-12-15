@@ -822,8 +822,10 @@ export function play(canvas: HTMLCanvasElement) {
     away.value = !homeTerritory(board)
     target.copy(board.applyAxisAngle(upAxis, cam.angle))
     const big = currentAge === 3
-    const goal = display ? vec(0, big ? 1.31 : 1.13, 0) : target
-    const height = display ? (big ? cam.legend : cam.inspection) : zoom.value * aspect()
+    // Leave room for the solar halo below the caption and both wings beside the wardrobe.
+    const winged = big && court.id === 'horizon'
+    const goal = display ? vec(winged && innerWidth >= 960 ? -0.94 : 0, winged ? 1.44 : big ? 1.31 : 1.13, 0) : target
+    const height = display ? (winged ? cam.legend * 1.11 : big ? cam.legend : cam.inspection) : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch
     const cameraMoved =
       updateCamera ||

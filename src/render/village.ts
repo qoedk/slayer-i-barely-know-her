@@ -23,7 +23,7 @@ export function village(art:Civilisation['art']) {
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, deltaMap ? palms() : forest(japanMap), meadow(), wharf())
+  world.add(bank, deltaMap ? palms() : forest(japanMap), meadow(), wharf(art.architecture==='courtyard'))
   const tiers: ReturnType<typeof regalia>[] = []
   if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[11.9,-6.5],[.3,-8.8],[-10,-8]] as const){
     const tree=cherry()
@@ -68,10 +68,10 @@ export function village(art:Civilisation['art']) {
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
-  const boat = art.ships==='coaster'?craft('bream'):rowboat()
+  const boat = art.ships==='coaster'?craft('bream'):art.ships==='sun barge'?craft('reed'):rowboat()
   boat.position.set(4.15, 0, 3.15)
   boat.rotation.y = 1.28
-  const skiff = art.ships==='coaster'?craft('coaster'):boat.clone()
+  const skiff = art.ships==='coaster'?craft('coaster'):art.ships==='sun barge'?craft('sun barge'):boat.clone()
   skiff.position.set(-10, 0, 3.1)
   skiff.rotation.y = 1.69
   const { family, swim } = ducks()

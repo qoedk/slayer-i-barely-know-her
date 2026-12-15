@@ -1,5 +1,5 @@
 import { commandArt } from './i18n/skirmish'
-import { portraits } from './data/portraits'
+import { portraits, deltaPortraits } from './data/portraits'
 import { sequences, frames, type Sequence } from './data/voxels'
 
 function sprite(file: string, row: number, rows: number) {
@@ -17,6 +17,11 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
+  if (commandArt.architecture === 'courtyard') {
+    const key = kind === 'scout' ? 'hippo' : kind === 'mounted' ? 'chariot' : kind
+    const index = deltaPortraits.indexOf(key)
+    return index < 0 ? null : sprite('delta-atlas.png', index, deltaPortraits.length)
+  }
   const key = kind === 'scout' ? commandArt.scout : commandArt.units === 'samurai' ? kind : ''
   const row = portraits.indexOf(key)
   return row < 0 ? null : sprite('petal-atlas.png', row, portraits.length)

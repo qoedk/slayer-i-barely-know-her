@@ -34,7 +34,7 @@ function height(x: number, z: number) {
 
 // Build small independent pieces of landscape so the renderer can cull distant
 // groves. Only the terrain near the player gets drawn into the water reflection.
-function palm() {
+export function palm() {
   const b = new Batch()
   for (let j = 0; j < 8; j++)
     b.rod([0, j * 0.1, 0], [0, j * 0.1 + 0.11, 0], 0.055, j % 2 ? 0x916135 : 0xae7844, 0.04, 6)

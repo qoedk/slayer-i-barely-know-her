@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Sculpt, gold, glint, type P } from './sculpt'
+import { Sculpt, gold, glint, cream, jewel, tau, type Era, type P } from './sculpt'
 
 export function bobCut(head: T.Group, wig: 'copper' | 'silver' | 'raven') {
   // The cut follows the head, with a square fringe and two flared side panels.
@@ -44,69 +44,253 @@ export function bobCut(head: T.Group, wig: 'copper' | 'silver' | 'raven') {
   }
   bob.addTo(head).name = 'bob'
 }
-export function crown(head: T.Group, upper: T.Group, age: number) {
-  const ornament = new Sculpt(),
-    collar = new Sculpt()
-  const blue = 0x116584
-  for (let n = 0; n < 5; n++) {
-    const arc = (a: number): P => [
-      Math.sin(a) * (12 + n * 0.94),
-      80 - n * 1.27 - Math.cos(a) * 3.2,
-      Math.cos(a) * (12.5 + n * 1.12) + 1.7,
-    ]
-    collar.line(
-      Array.from({ length: 21 }, (_, j) => arc((j - 10) * 0.15)),
-      0.86,
-      n % 2 ? blue : glint,
-      7,
-    )
+const lapis = 0x143e6b,
+  turquoise = 0x16a8ad,
+  coral = 0xdd532b
+export function crown(head: T.Group, upper: T.Group, age: Era) {
+  const g = new Sculpt(),
+    neck = new Sculpt()
+  const height = [3, 7, 17, 13][age]!
+  const rim = (u: number, v: number, pad = 0): P => {
+    const a = u * tau,
+      r = 12.4 + (age === 2 ? 4 : 1.6) * v + pad
+    return [r * Math.sin(a), 7 + height * v, (r - 1.6) * Math.cos(a) - 1 - 3 * v]
   }
-  // A backward rake, flat top and stepped gold rims keep the silhouette clear at map scale.
-  const height = 11 + age * 1.65
-  const shell = (u: number, v: number, pad = 0): P => {
-    const a = u * Math.PI * 2
-    return [
-      Math.sin(a) * (11.8 + 3.3 * v + pad),
-      7.15 + height * v,
-      Math.cos(a) * (10.15 + 2 * v + pad) - 0.25 - 4.3 * v,
-    ]
-  }
-  ornament.surface(72, 10, shell, 0x114873, true)
-  ornament.ball([0, 7.15 + height, -4.55], [15.2, 0.87, 12.15], blue, 48)
-  for (const [start, width, colour] of [
-    [0, 0.095, gold],
-    [0.12, 0.095, 0xad5038],
-    [0.23, 0.04, glint],
-    [0.9, 0.08, gold],
-    [0.98, 0.03, glint],
-  ] as const)
-    ornament.surface(72, 3, (u, v) => shell(u, start + width * v, 0.29), colour, true)
-  for (let i = -5 - age; i <= 5 + age; i++) {
-    const a = i / 24
-    ornament.line(
-      [shell(a, 0.29, 0.26), shell(a, 0.4, 0.29), shell(a, 0.62, 0.26)],
-      [0.13, 0.64, 0.03],
-      i % 2 ? gold : 0x2ba4a6,
-      7,
-    )
-  }
-  ornament.line([shell(0, 0, 0.6), shell(0, 0.55, 0.6), shell(0, 1, 0.6)], 0.69, gold)
-  ornament.ball([0, 9.3, 10.6], [2.65, 2.65, 0.8], glint, 24)
-  ornament.ball([0, 9.3, 11.24], [1.94, 1.94, 0.56], 0xdf5d1c, 24)
-  if (age === 3)
-    for (let j = -12; j <= 12; j++) {
-      const a = j * 0.121
-      collar.line(
-        [
-          [0, 61, -15],
-          [Math.sin(a) * 43, 62 + Math.cos(a) * 55, -19],
-          [Math.sin(a) * 58, 65 + Math.cos(a) * 65, -20],
-        ],
-        [1.7, 3.7, 0.25],
-        j % 2 ? blue : gold,
-        8,
+  g.surface(
+    80,
+    16,
+    (u, v) => rim(u, v),
+    (u, v) => (v < 0.16 || v > 0.89 ? gold : age === 0 ? cream : age === 1 ? turquoise : lapis),
+    true,
+  )
+  g.ball(
+    [0, 7 + height, -4],
+    [age === 2 ? 16.4 : 14, 1.3, age === 2 ? 14.8 : 12.4],
+    age === 0 ? 0x241624 : lapis,
+  )
+  jewel(g, rim(0, 0.35, 1), 2.3)
+  if (age > 0)
+    for (let j = -6; j <= 6; j++) {
+      const u = j / 22
+      g.line(
+        [rim(u, 0.18, 0.27), rim(u, 0.46, 0.39), rim(u, 0.78, 0.28)],
+        [0.19, 0.79, 0.08],
+        j % 2 ? glint : gold,
       )
     }
-  collar.addTo(upper)
-  ornament.addTo(head)
+  for (let n = 0; n < 2 + age * 2; n++) {
+    const r = 10 + n * 1.52
+    neck.line(
+      Array.from({ length: 35 }, (_, i): P => {
+        const a = (i - 17) * 0.103
+        return [
+          r * Math.sin(a),
+          81 - 0.99 * n - Math.cos(a) * (2 + n * 0.78),
+          1.4 + (10 + n * 1.25) * Math.cos(a),
+        ]
+      }),
+      1.06,
+      [gold, turquoise, glint, lapis, coral][n % 5]!,
+    )
+  }
+  for (const s of [-1, 1]) {
+    if (age >= 1) {
+      for (let j = 0; j < age + 1; j++) {
+        const x = s * (11.7 + j * 1.21),
+          y = -13 - j * 2.7
+        g.line(
+          [
+            [x, 5, 4],
+            [x * 1.08, -7, 4],
+            [x, y, 6],
+          ],
+          0.62,
+          j % 2 ? gold : turquoise,
+        )
+        g.ball([x, y, 6], [1.04, 2, 1.1], glint, 8)
+      }
+    }
+    if (age === 1) {
+      neck.ball([s * 18, 77, 0], [8.8, 4.3, 11], turquoise, 16, s * 0.24)
+      neck.ball([s * 19, 78, 0], [8.9, 3.8, 11], gold, 16, s * 0.24)
+    }
+    if (age >= 2) {
+      for (let j = 0; j < 4; j++) {
+        const y = 76 - j * 3
+        neck.line(
+          [
+            [s * 10, y, 6],
+            [s * 22, y + 1, 2],
+            [s * (32 - j * 1.3), y + 9 - j, -5],
+          ],
+          [3.3, 4, 0.37],
+          j % 2 ? lapis : gold,
+        )
+      }
+      jewel(neck, [s * 20, 76, 6], 3)
+    }
+  }
+  if (age === 2) {
+    g.ball([0, 22, 12], [5.3, 5.3, 1.14], gold)
+    g.ball([0, 22, 13], [3.9, 3.9, 0.65], coral)
+  }
+  if (age === 3) {
+    // A sculpted double lotus diadem with a suspended sunstone.
+    for (let i = 0; i < 16; i++) {
+      const a = (i * tau) / 16,
+        x = Math.sin(a),
+        z = Math.cos(a)
+      g.line(
+        [
+          [x * 12, 15, z * 10 - 3],
+          [x * 16, 23, z * 13 - 3],
+          [x * 19, 30 + 4 * Math.cos(4 * a), z * 16 - 3],
+        ],
+        [1.1, 3.34, 0.1],
+        i % 2 ? gold : turquoise,
+        10,
+      )
+      g.ball([x * 19, 30 + 4 * Math.cos(4 * a), z * 16 - 3], [0.99, 1.53, 0.99], glint, 8)
+    }
+    g.ball([0, 34, -3], [9.4, 9.4, 5.3], gold, 24)
+    for (const s of [-1, 1]) g.ball([0, 34, -3 + s * 3], [7.5, 7.5, 3.1], coral, 22)
+    jewel(g, [0, 17, 12], 4)
+  }
+  g.addTo(head, [0, 0, 0], 0.28).name = 'diadem'
+  neck.addTo(upper, [0, 0, 0], 0.29)
+}
+
+export function coronation(upper: T.Group) {
+  // Hinges at the shoulder blades. The separate flight feathers sweep down behind the hands.
+  const wings = [-1, 1].map((s) => {
+    const g = new Sculpt()
+    const edge = (u: number): P => [s * (10 + 58 * u), 71 + 31 * u + 8 * Math.sin(u * Math.PI), -12 - u * 15]
+    for (let j = 0; j < 13; j++) {
+      const u = j / 12,
+        p = edge(u),
+        length = 39 + 13 * Math.sin(u * Math.PI) - 21 * u
+      const feather = (v: number): P => [
+        p[0] + s * (5 + u * 5) * Math.sin(v * 2),
+        p[1] - length * v,
+        p[2] - 10 * v,
+      ]
+      g.line(
+        [p, feather(0.39), feather(0.78), feather(1)],
+        [2.65, 4.68, 3.11, 0.11],
+        j % 2 ? lapis : 0x155d80,
+        10,
+      )
+      for (const d of [-1, 1])
+        g.line(
+          [0.16, 0.5, 0.89].map((v) => {
+            const [x, y, z] = feather(v)
+            return [x, y, z + d * 4.32 * (1 - v * 0.5)] as P
+          }),
+          0.69,
+          j % 2 ? turquoise : glint,
+        )
+      g.line([p, feather(0.18), feather(0.44)], [3.32, 4.84, 0.12], j % 2 ? gold : turquoise)
+    }
+    g.line(
+      Array.from({ length: 14 }, (_, j) => edge(j / 13)),
+      3.1,
+      gold,
+    )
+    for (let j = 0; j < 9; j++) {
+      const [x, y, z] = edge(j / 9)
+      jewel(g, [x, y, z + 2], 2.08)
+    }
+    const joint = g.addTo(upper, [s * 10, 71, -12], 0.28)
+    joint.name = 'flight'
+    return { joint, s }
+  })
+  const halo = new Sculpt()
+  for (const radius of [34, 37])
+    halo.line(
+      Array.from({ length: 81 }, (_, i): P => [
+        radius * Math.sin((i * tau) / 80),
+        98 + radius * Math.cos((i * tau) / 80),
+        -29,
+      ]),
+      radius === 34 ? 1.26 : 0.58,
+      gold,
+    )
+  for (let j = 0; j < 24; j++) {
+    const a = (j * tau) / 24
+    halo.ball(
+      [37 * Math.sin(a), 98 + 37 * Math.cos(a), -29],
+      [1.53, j % 3 ? 2.36 : 4.7, 1.42],
+      j % 3 ? glint : turquoise,
+      8,
+      -a,
+    )
+  }
+  const orbit = halo.addTo(upper, [0, 98, -29], 0.24)
+  orbit.name = 'sunwheel'
+  return (t: number, walk: number, flourish: number, reveal: number) => {
+    orbit.rotation.z = t * 0.24 + flourish * 0.27
+    const open = Math.min(1, reveal * 1.46)
+    orbit.scale.setScalar(0.68 + 0.32 * open)
+    for (const { joint, s } of wings) {
+      joint.rotation.y = s * (0.22 + 0.42 * walk + 0.08 * Math.sin(t * 2) + 1.04 * (1 - open))
+      joint.rotation.z = s * (0.16 * flourish + 0.038 * Math.cos(t * 2) - 0.08 * walk)
+    }
+  }
+}
+export function deltaSilk(age: Era) {
+  const g = new Sculpt()
+  const point = (u: number, v: number, pad = 0): P => {
+    const a = u * tau,
+      f = 1 - v,
+      back = (1 - Math.cos(a)) * 0.5
+    const pleat = Math.cos(28 * a + 0.5 * v)
+    const flare =
+      age === 1 ? 8 * f * f : age === 2 ? 16 * f * f : 29 * Math.pow(f, 5) + 6 * Math.sin(v * Math.PI * 1.61)
+    const r = 17 + flare + pleat * (0.56 + f * 0.9) + pad
+    return [
+      r * Math.sin(a),
+      2 + 60 * v,
+      0.84 * r * Math.cos(a) - back * f ** 3 * (age === 3 ? 55 : age === 2 ? 19 : 3),
+    ]
+  }
+  g.surface(
+    168,
+    52,
+    (u, v) => point(u, v),
+    (u, v) => {
+      const a = tau * u
+      if (v < 0.04 || v > 0.95) return gold
+      if (age === 1) return v < 0.11 ? turquoise : cream
+      if (age === 2) return Math.cos(a * 18) > 0.69 ? gold : v < 0.18 ? lapis : 0x1b929b
+      const inlay = v + 0.025 * Math.cos(14 * a)
+      if (inlay < 0.29) return [gold, lapis, turquoise, glint, lapis][Math.floor(inlay * 32) % 5]!
+      return Math.cos(a * 14 + Math.cos(v * 10) * 1.3) > 0.61 ? gold : lapis
+    },
+    true,
+  )
+  if (age === 1) {
+    g.surface(
+      96,
+      10,
+      (u, v) =>
+        point(u, 0.44 + 0.21 * Math.sin(tau * u) + (0.55 - 0.21 * Math.sin(tau * u)) * v, 1.25 + 3 * (1 - v)),
+      (u, v) => (v < 0.1 ? gold : lapis),
+      true,
+    )
+  }
+  if (age > 1)
+    for (let j = 0; j < 18; j++) {
+      const a = j / 18
+      const chain = Array.from({ length: 9 }, (_, i) =>
+        point(a + i / 144, 0.93 - (age === 3 ? 0.35 : 0.18) * Math.sin((i * Math.PI) / 8), 2.2),
+      )
+      g.line(chain, 0.5, glint)
+      g.ball(chain[4]!, [1.28, 1.88, 1.28], j % 2 ? coral : turquoise, 8)
+    }
+  const panel = (u: number, v: number) => point((u - 0.5) * (0.064 + 0.058 * (1 - v)), 0.06 + 0.93 * v, 2.1)
+  g.surface(22, 48, panel, (u, v) =>
+    u < 0.1 || u > 0.9 || (v * 16) % 1 < 0.17 ? gold : age === 3 ? coral : lapis,
+  )
+  for (let i = 0; i < 6; i++) jewel(g, panel(0.5, 0.2 + i * 0.125), 1.57)
+  return g
 }

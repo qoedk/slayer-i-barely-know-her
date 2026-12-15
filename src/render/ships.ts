@@ -43,6 +43,13 @@ export function longship(style = 'longship'): T.Group {
     }
   } else if (style === 'sun barge') {
     for (const side of [-1, 1]) {
+      for (let j = -3; j <= 3; j++) {
+        const x = j * 0.54
+        yard.spar([x, 0.73, side * 0.73], [x + 0.48, 0.027, side * 1.72], 0.041, pine, 0.076)
+      }
+      for (const x of [1.32, 2.18]) yard.spar([x, 0.84, side * 0.39], [x, 1.69, side * 0.39], 0.051, gold)
+      yard.plank([1.13, 0.37, 0.075], [1.76, 1.05, side * 0.41], 0x176577)
+      yard.plank([1.36, 0.1, 0.61], [1.74, 1.72, side * 0.3], gold)
       const curve: Point[] = [
         [side * 2.7, 0.84, 0],
         [side * 3.35, 1.35, 0],
