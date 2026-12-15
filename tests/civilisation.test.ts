@@ -44,6 +44,9 @@ test('the plain fitting model and the Egyptian rig share animation without inher
   }
 })
 test('every Egyptian cue points to the exact Royal Library text', () => {
+  expect(horizon.fullVoicePack).toBe(true)
+  expect(horizon.audio.recordings).toBe('egypt')
+  expect(Object.keys(horizon.manuscript)).toHaveLength(38)
   const book = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8')
   for (const persona of Object.values(horizon.dialogue)) {
     for (const pool of Object.values(persona)) {
@@ -55,6 +58,16 @@ test('every Egyptian cue points to the exact Royal Library text', () => {
     expect(
       book.split('\n').some((row) => row.startsWith('| ' + id + ' |') && row.includes('`' + line + '`')),
     ).toBe(true)
+})
+test('Egypt keeps persona captions and both rival victory recordings', () => {
+  const captions: string[] = []
+  for (const [opponent, victory] of [[0, 'EG-38'], [2, 'EG-37']] as const) {
+    courtVoice(horizon, () => 'seer', (line) => captions.push(line), courtFor(opponent))
+    expect(speak('win', 0)).toBe(horizon.manuscript['EG-20'])
+    expect(speak('win', 1)).toBe(horizon.manuscript[victory])
+    speak('ship')
+  }
+  expect(captions).toEqual([horizon.manuscript['EG-22'], horizon.manuscript['EG-22']])
 })
 test('Egyptian player text changes together and keeps Viking opponents distinct', () => {
   const setup = { ...standard, faction: 1 as const, rival: 0 as const, terrain: 1 }

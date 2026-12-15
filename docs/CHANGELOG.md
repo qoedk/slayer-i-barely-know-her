@@ -4,6 +4,36 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · NeverTitties, ElevenLabs voice E
+
+Saved audition E and rendered EG-01 through EG-38 with Eleven v3 in public/egypt.
+Adjusted levels to match Yumi. In src/i18n/horizon.ts, audio.recordings is egypt
+and fullVoicePack is true. Egypt uses the existing wardrobe, rival and persona
+playback with captions. Updated README.md, tools/civilisation.ts and
+tests/civilisation.test.ts to document and check the pack and victory variants.
+No manuscript or save changes.
+
+Verified 38 unique decodable MP3s, levels, library text and Chrome playback of EG-05.
+Typecheck, lint and build passed. Eight parallel tests timed out locally. All 119
+passed with one worker and extended timeout. A listening review of every take
+remains open. Auditions and voice IDs stay local.
+
+## 2026-12-15 · Codex · NeverTitties auditions D through F
+
+Generated three deeper, raspier ElevenLabs voice designs with the same EG-34,
+EG-16 and EG-36 script. Added local output/egypt/NeverTitties-{D,E,F,DEF}.mp3
+and casting-DEF.json. Verified script, distinct preview IDs, decoding and levels.
+Estimated median pitch was lowest for E. Awaiting selection before saving the
+voice or generating gameplay clips. No runtime or save changes.
+
+## 2026-12-15 · Codex · NeverTitties voice auditions
+
+Generated three ElevenLabs Voice Design v3 previews using EG-34, EG-16 and EG-36.
+Local output/egypt contains NeverTitties-A/B/C.mp3, NeverTitties-ABC.mp3 and
+casting.json with the direction and preview IDs. Verified the returned script,
+three distinct IDs, MP3 decoding, durations and levels. Awaiting a voice choice
+before saving a voice or rendering the full set. No game files or save keys changed.
+
 ## 2026-12-15 · Codex · Yumi First, ElevenLabs voice B
 
 Saved audition B and rendered JP-01 through JP-41 with Eleven v3 in public/yumi.

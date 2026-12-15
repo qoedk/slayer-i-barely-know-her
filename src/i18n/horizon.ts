@@ -28,7 +28,8 @@ export const horizon: Civilisation = {
   },
   moves: ['EG-05', 'EG-06', 'EG-16', 'EG-25'],
   debut: ['EG-01', 'EG-02', 'EG-03', 'EG-04'],
-  audio: { recordings: '', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  fullVoicePack: true,
+  audio: { recordings: 'egypt', music: 'silent', ambience: 'surf', effects: 'harbour' },
   copy: {
     uiHost: 'The Architect adds ' + economy.extraGrain + ' Grain to nearby harvests.',
     uiErrorCrowded: 'A new Palace needs open land, well away from your other palaces.',

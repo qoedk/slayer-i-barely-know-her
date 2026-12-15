@@ -13,6 +13,7 @@ function assets(c: Civilisation) {
       missing.push('library.' + key)
   if (c.audio.recordings) {
     const cues = [
+      ...(c.fullVoicePack ? Object.keys(c.manuscript) : []),
       ...Object.values(c.dialogue).flatMap((d) => Object.values(d).flat()),
       ...Object.values(c.victoryAgainst).flat(),
     ]
