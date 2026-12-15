@@ -31,6 +31,7 @@ import { day } from './data/life'
 import { town, takings, type Neighbour } from './i18n/town'
 import { en } from './i18n/en'
 import { graphicsMode } from './graphics'
+import * as monitor from './monitor'
 import { recorder, insights } from './telemetry'
 
 const { sin, cos, exp, abs, atan2 } = Math
@@ -529,6 +530,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (e.key === 'Shift') desk.releaseShift()
   }
   window.onkeydown = (e) => {
+    if (monitor.shortcut(e)) return
     if (
       !paused.value &&
       !result.value &&
@@ -652,10 +654,15 @@ export function play(canvas: HTMLCanvasElement) {
       return 1 - (length - position) / size
     return 0
   }
+  monitor.attach(view.renderer, state, () => ({
+    cameraX: focus.x, cameraZ: focus.z, zoom: zoomHeight, portrait: inspect.peek(),
+  }))
+  const maxDelta = 0.12
   function frame(now: number) {
-    const dt = Math.min(0.12, (now - last) * 0.001)
+    const dt = Math.min(maxDelta, (now - last) * 0.001)
     last = now
     if (paused.value || (result.value && !aftermath.value)) {
+      monitor.suspend()
       keys.clear()
       if (drag) cancelDrag()
       cursor = undefined
@@ -663,6 +670,9 @@ export function play(canvas: HTMLCanvasElement) {
       requestAnimationFrame(frame)
       return
     }
+    const measuring = monitor.active()
+    const started = measuring ? performance.now() : 0
+    const initialTick = state.tick
     if (!result.value) accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
@@ -689,6 +699,7 @@ export function play(canvas: HTMLCanvasElement) {
         break
       }
     }
+    const simulationMs = measuring ? performance.now() - started : 0
     while (seen < state.notices.length) {
       const n = state.notices[seen++]!
       const chest = caches[n.index]!
@@ -852,7 +863,9 @@ export function play(canvas: HTMLCanvasElement) {
     )
     drawEffects(clock)
     if (!display)drawVoxels(state,clock)
+    const drawStart = measuring ? performance.now() : 0
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
+    const drawMs = measuring ? performance.now() - drawStart : 0
     if (!display && !hidden.value && !aftermath.value) {
       if (!regional.value && (cameraMoved || state.tick !== lastMarkers)) {
         lastMarkers = state.tick
@@ -897,6 +910,8 @@ export function play(canvas: HTMLCanvasElement) {
           tooltip.value = { name, ...cursor }
       } else tooltip.value = null
     }
+    if (measuring)
+      monitor.record(now, state.tick, state.tick - initialTick, simulationMs, drawMs, performance.now() - started, maxDelta * 1000)
     frameCount++
     if (!ready.value) {
       ready.value = true

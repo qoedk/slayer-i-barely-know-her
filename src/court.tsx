@@ -90,6 +90,8 @@ export function Dress({ d }: Props) {
           onBlur={() => setDraft(name(draft.trim()))}
         />
         <button
+          title={t.roll}
+          aria-label={t.roll}
           onClick={() => {
             const pool = t.names.filter((n) => n !== draft)
             rename(pool[Math.floor(Math.random() * pool.length)]!)

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Local performance recorder D1–D5
+
+[Diagnostics guide](DIAGNOSTICS.md) covers controls and report interpretation. game.ts, monitor.ts and diagnostics.ts sample active frame intervals, simulation, draw submission, gameplay and memory into bounded histories. data/diagnostics.ts owns limits. main.tsx, menu.tsx, diagnosticPanel.tsx, diagnostics.css and i18n/diagnostics.ts add guide, pause and result controls, F3 overlay and Shift+F3 markers. Only ravenfjord.diagnostics (on/off) persists. No automatic uploads or save changes.
+
+diagnosticReport.ts and vite.config.ts defer ZIP and offline chart generation until download. package.json, tests/diagnostics.test.ts and tests/diagnostics.spec.ts cover timing gaps, incident thresholds, limits, privacy and export. Separated the controls from match setup after the seed selector caught a conflict. Included the existing court.tsx accessibility label fix for the wardrobe dice after reproducing the missing button name. Typecheck, lint, 111 tests, production build and all 18 Chrome scenarios passed. GPU pass timing, an in-game benchmark and crash recovery remain separate work.
+
 ## 2026-12-15 · Codex · Petal Bay silhouettes and court voices
 
 render/district, japan, homestead and realms distinguish the Castle, working buildings, wharf, walls

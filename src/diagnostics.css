@@ -1,0 +1,62 @@
+.perf-overlay {
+  position: fixed;
+  top: 15%;
+  right: 1rem;
+  pointer-events: none;
+  z-index: 32;
+  background: #0c2027ed;
+  color: #f8eed8;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #bf9a5d80;
+  border-radius: 0.5rem;
+  font: 13px/1.6 monospace;
+  font-variant-numeric: tabular-nums;
+}
+.perf-overlay strong,
+.perf-panel summary {
+  color: #ffdc91;
+}
+.perf-panel {
+  margin: 0.7rem 0;
+  text-align: left;
+}
+.perf-panel p {
+  font-size: 0.87rem;
+  line-height: 1.45;
+  color: #d2dfdb;
+  margin: 0.5rem 0;
+}
+.perf-panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.perf-panel input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #5fc0ac;
+}
+.perf-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0.8rem 0;
+}
+.perf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.perf-panel summary {
+  cursor: pointer;
+}
+.perf-panel select {
+  color: #fae3b2;
+  background: #223c40;
+  border: 1px solid #bca57788;
+  padding: 0.4rem;
+  border-radius: 6px;
+  margin: 0.16rem;
+  cursor: pointer;
+}

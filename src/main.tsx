@@ -1,3 +1,4 @@
+import { Diagnostics, PerformanceOverlay } from './diagnosticPanel'
 import {courtFor} from './i18n/registry'
 
 import { targets } from './sim/rival'
@@ -83,6 +84,7 @@ function Help() {
           </button>
         ))}
       </div>
+      <Diagnostics />
       <dl>
         {en.controls.map(([k, a]) => (
           <div key={k}>
@@ -432,6 +434,7 @@ function Hud() {
           )}
         </>
       )}
+      <PerformanceOverlay />
       {guide.value && <Help />}
       {(paused.value || result.value) && <Menu s={game.desk.state} />}
     </div>

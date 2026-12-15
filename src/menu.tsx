@@ -1,3 +1,4 @@
+import { Diagnostics } from './diagnosticPanel'
 import {pickerNames,playAs} from './i18n/registry'
 import {factions} from './data/dynasty'
 import { SetupPanel } from './realm'
@@ -191,6 +192,7 @@ export function Menu({ s }: { s: State }) {
             </label>
           </>
         )}
+        <Diagnostics state={s} />
         <PlayLog />
         {storageError.value && <p>{t.error}</p>}
         <footer>
