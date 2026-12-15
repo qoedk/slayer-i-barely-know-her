@@ -1,6 +1,7 @@
 import {courtFor} from './i18n/registry'
 
-import { courtAside, speak } from './sound'
+import { rivalry } from './banter'
+import { speak } from './sound'
 import { water, transport, fisher, cargo } from './sim/realm'
 import { captions as sea } from './i18n/realm'
 import { campaignRules } from './data/saga'
@@ -53,6 +54,8 @@ export function commandDesk(
   pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
   const rival = courtFor(state.realm.setup.rival), home=courtFor(state.realm.setup.faction)
+  const banter = rivalry(state, home, rival)
+  let besieged = state.war.occupation > 0
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
@@ -89,7 +92,7 @@ export function commandDesk(
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
   const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
   const tracking = signal(false)
-  const drawBattle = battlefield(view.world, view.camera,home,rival)
+  const drawBattle = battlefield(view.world, view.camera,home,rival,view.renderer)
   const w = state.war
   const siteId = signal(0)
   const siteGroup = signal<number[]>([])
@@ -751,14 +754,15 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
-      if (event === 'contact') courtAside(rival, rival.rival.contact)
-      if (event === 'queenBack') courtAside(rival, rival.rival.return)
+      const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
-      const line = (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
-      say(war.event[event] + (line ? '\n' + line : ''))
+      const line = !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
+      if (!talking || (event !== 'contact' && event !== 'queenBack')) say(war.event[event] + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
     }
+    if (!besieged && w.occupation > 0) banter('siege')
+    besieged = w.occupation > 0
     for (const site of state.sites) {
       if (complete(site) && !announced.has(site.id)) {
         announced.add(site.id)
@@ -953,6 +957,7 @@ export function commandDesk(
     resume,
     draw,
     status,
+    banter,
     markers,
     project,
   }

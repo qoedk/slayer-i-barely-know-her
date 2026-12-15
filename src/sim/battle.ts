@@ -91,6 +91,7 @@ export type MilitaryOrder =
   | { type: 'explore'; ids: number[] }
 export type Barracks = { site: number; queue: Troop[]; time: number }
 export type WarEvent =
+  | 'building'
   | 'raid'
   | 'defeat'
   | 'arrived'
@@ -1374,7 +1375,10 @@ function combat(s: World, trace?: MatchTrace) {
     if (loss) {
       if (trace) recordSite(trace, v, 'ours', -2000 - v.id, loss)
       v.loss = (v.loss ?? 0) + loss
-      if (v.loss >= durability(v)) demolish(s, v.id, true)
+      if (v.loss >= durability(v)) {
+        demolish(s, v.id, true)
+        w.events.push('building')
+      }
     }
   }
   if (s.captured) return

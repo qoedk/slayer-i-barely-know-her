@@ -87,6 +87,7 @@ export const warText = {
     riding: 'Your scout is already in the saddle.',
   },
   event: {
+    building: 'An enemy has destroyed one of your buildings.',
     raid: 'Hilda is sending raiders. Defend the Great Hall!',
     defeat: 'Ravenfjord has fallen.',
     arrived: 'A new recruit is ready. Press T to select your army.',

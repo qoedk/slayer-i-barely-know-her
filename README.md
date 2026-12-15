@@ -71,6 +71,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
 - Switch sound on to hear NeverTitties’ 38 recorded lines, Yumi’s 41 or Yrsa’s 27. The ElevenLabs performances ship with the game. Adjust voice volume in Pause.
+- Your main rival has her own voice even when you both choose the same civilisation. Listen for her first insult and your queen’s reply. Portraits and captions identify both speakers even with sound off.
 
 ### The battle for Frostholm
 

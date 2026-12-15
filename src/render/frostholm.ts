@@ -10,6 +10,7 @@ import { complete } from '../sim/settlement'
 import { dye, townBuilding } from './town'
 import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
 import { marketStand, timberPile } from './market'
+import { medal } from './medal'
 import { makeQueen } from './queen'
 import { makeVillager } from './villagers'
 import { crowd } from './folk/batching'
@@ -41,7 +42,7 @@ function iceQueen(design:QueenDesign) {
   q.root.add(plumes.mesh())
   return q
 }
-export function frostholm(world: T.Group, court:Civilisation) {
+export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer) {
   const egypt=court.art.architecture==='courtyard'
   const root = new T.Group()
   world.add(root)
@@ -159,6 +160,11 @@ export function frostholm(world: T.Group, court:Civilisation) {
   root.add(flags, decor)
   let rivalAge=egypt?0:2
   let queen = court.rival.ice ? iceQueen(court.queen.design) : makeQueen(egypt?0:2,court.queen.design)
+  function portrait() {
+    const image = medal(renderer, queen.root, rivalAge, court.theme.deep)
+    document.documentElement.style.setProperty('--rival-medal', 'url(' + image + ')')
+  }
+  portrait()
   queen.root.position.set(b.throne.x, 0.807, b.throne.z)
   const halo = shadow(2.85, 2.14, 0.91)
   halo.position.set(b.throne.x, 0.847, b.throne.z)
@@ -190,6 +196,7 @@ export function frostholm(world: T.Group, court:Civilisation) {
       queen.root.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.dispose()}})
       rivalAge=town.era
       queen=makeQueen(town.era as 0|1|2|3,court.queen.design)
+      portrait()
       queen.root.position.set(b.throne.x,.807,b.throne.z)
       root.add(queen.root)
     }

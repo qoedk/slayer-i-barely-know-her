@@ -1,3 +1,4 @@
+import { banter } from './data/banter'
 import type { Civilisation, Cue } from './i18n/civilisation'
 import type { Look } from './sim/court'
 import { signal } from '@preact/signals'
@@ -119,22 +120,59 @@ let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()
 let customVoice: ((cue: Cue, variant?: number) => string | undefined) | undefined
-function recording(court: Civilisation, id: string, fallback?: () => void) {
+function recording(folder: string, id: string, fallback?: () => void) {
   if (!audible.value || !voiceVolume.value) return
   const previous = voice
   previous?.pause()
   window.speechSynthesis?.cancel()
-  const clip = new Audio(new URL('./' + court.audio.recordings + '/' + id + '.mp3', document.baseURI).href)
+  const clip = new Audio(new URL('./' + folder + '/' + id + '.mp3', document.baseURI).href)
   voice = clip
   clip.volume = voiceVolume.value
   void clip.play().catch(() => {
     if (voice === clip) fallback?.()
   })
+  return clip
 }
 
-// Wardrobe and rival lines already have captions. Partial packs only cover player cues.
+type Line = { rival: boolean; name: string; text: string; folder: string; id: string }
+export const subtitle = signal<Line | undefined>(undefined)
+let timer: ReturnType<typeof setTimeout> | undefined
+function clearExchange() {
+  clearTimeout(timer)
+  if (subtitle.value) voice?.pause()
+  subtitle.value = undefined
+}
+
+// Wait for both the performance and a minimum reading time. Muted or failed
+// recordings use the caption clock alone, with a bound for stalled downloads.
+export function exchange(lines: Line[]) {
+  clearExchange()
+  function play(index: number) {
+    const line = lines[index]
+    subtitle.value = line
+    if (!line) return
+    const start = performance.now()
+    const duration = Math.max(banter.caption, line.text.length * banter.perCharacter)
+    function finish() {
+      if (subtitle.value !== line) return
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        clip?.pause()
+        play(index + 1)
+      }, Math.max(0, duration - (performance.now() - start)) + banter.pause)
+    }
+    const clip = recording(line.folder, line.id, finish)
+    if (!clip) return finish()
+    clip.onended = clip.onerror = clip.onpause = finish
+    timer = setTimeout(finish, banter.timeout)
+  }
+  play(0)
+}
+
+// Partial packs only cover player cues.
 export function courtAside(court: Civilisation, id: string) {
-  if (court.fullVoicePack && court.audio.recordings) recording(court, id)
+  clearExchange()
+  if (court.fullVoicePack && court.audio.recordings) recording(court.audio.recordings, id)
 }
 
 export function courtVoice(
@@ -143,6 +181,7 @@ export function courtVoice(
   caption: (text: string) => void,
   rival: Civilisation,
 ) {
+  clearExchange()
   spoken.clear()
   lastCall = -Infinity
   customVoice = (cue, variant) => {
@@ -165,7 +204,7 @@ export function courtVoice(
   function playLine(id: string, line: string) {
     if (!audible.value || !voiceVolume.value) return
     if (court.audio.recordings) {
-      recording(court, id, court.fullVoicePack ? undefined : () => caption(line))
+      recording(court.audio.recordings, id, court.fullVoicePack ? undefined : () => caption(line))
       return
     }
     const speech = window.speechSynthesis
@@ -183,6 +222,10 @@ export function courtVoice(
   }
 }
 export function speak(key: Cue, variant?: number) {
+  if (subtitle.value) {
+    if (key !== 'win' && key !== 'defeat') return
+    clearExchange()
+  }
   if (!customVoice && (!audible.value || !voiceVolume.value)) return
   const now = performance.now()
   if (now - lastCall < 5800 && ['move', 'select', 'attack'].includes(key)) return

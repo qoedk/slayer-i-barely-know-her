@@ -4,6 +4,8 @@ import {courtFor} from './i18n/registry'
 import { targets } from './sim/rival'
 import { Menu } from './menu'
 import { Table } from './realm'
+import { speakers } from './i18n/banter'
+import { subtitle } from './sound'
 import { aftermath, paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
@@ -425,6 +427,15 @@ function Hud() {
               }}
             >
               {hover.name}
+            </div>
+          )}
+          {!studio && subtitle.value && (
+            <div class={'exchange' + (subtitle.value.rival ? ' rival' : '')} role="status">
+              <span aria-hidden="true" />
+              <div>
+                <strong>{subtitle.value.rival ? speakers.rival : speakers.player} · {subtitle.value.name}</strong>
+                {subtitle.value.text}
+              </div>
             </div>
           )}
           {speech.value && (

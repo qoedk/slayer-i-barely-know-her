@@ -641,10 +641,11 @@ export function battlefield(
   camera: T.OrthographicCamera,
   home: Civilisation,
   enemy: Civilisation,
+  renderer: T.WebGLRenderer,
 ) {
   const rivalTown = new T.Group()
   world.add(rivalTown)
-  const town = frostholm(rivalTown, enemy),
+  const town = frostholm(rivalTown, enemy, renderer),
     hildaCast = strike(rivalTown, true, undefined, enemy.art.effects === 'petals'),
     yrsaCast = strike(world, false, undefined, home.art.effects === 'petals')
   const screen = new T.Vector3()

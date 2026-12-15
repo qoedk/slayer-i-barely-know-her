@@ -558,3 +558,58 @@ test('frontier settlements use their own court for buildings and workers', () =>
     for (const spy of [...builders, workers, glow, shadow]) spy.mockRestore()
   }
 })
+
+import { rivalry } from '../src/banter'
+import { subtitle } from '../src/sound'
+import { exchanges, scripts } from '../src/i18n/banter'
+import { banter } from '../src/data/banter'
+
+test('battlefield exchanges retain Royal Library IDs and use distinct rival recordings', () => {
+  const book = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8')
+  for (const [id, text] of Object.entries(exchanges)) {
+    expect(book.split('\n').some(row => row.startsWith('| ' + id + ' |') && row.includes('`' + text + '`'))).toBe(true)
+    expect(existsSync('public/banter/' + id + '.mp3')).toBe(true)
+  }
+  for (const f of factions) {
+    const court = courtFor(f)
+    for (const id of [court.rival.contact, court.rival.return]) {
+      const clip = readFileSync('public/banter/' + id + '.mp3')
+      if (court.fullVoicePack) expect(clip.equals(readFileSync('public/' + court.audio.recordings + '/' + id + '.mp3'))).toBe(false)
+    }
+  }
+})
+
+test('muted opening exchanges cover every pairing and protect the answer from orders', () => {
+  vi.useFakeTimers()
+  try {
+    const state = start()
+    for (const f of factions) for (const r of factions) {
+      const home = courtFor(f), rival = courtFor(r)
+      const react = rivalry(state, home, rival)
+      expect(react('contact')).toBe(true)
+      expect(subtitle.value?.id).toBe(rival.rival.contact)
+      expect(react('raid')).toBe(false)
+      speak('select')
+      vi.advanceTimersToNextTimer()
+      expect(subtitle.value?.id).toBe(scripts[home.id]!.answers[rival.id])
+      expect(subtitle.value?.rival).toBe(false)
+      vi.runAllTimers()
+      expect(subtitle.value).toBeUndefined()
+      expect(react('building')).toBe(false)
+      vi.advanceTimersByTime(banter.cooldown)
+      expect(react('building')).toBe(true)
+      vi.runAllTimers()
+      vi.advanceTimersByTime(banter.cooldown)
+      expect(react('building')).toBe(false)
+      for (const event of ['raid', 'retreat', 'siege', 'routed', 'queenBack', 'queenFalls', 'age'] as const) {
+        vi.advanceTimersByTime(banter.cooldown)
+        if (event === 'age') state.court.era = 1
+        expect(react(event)).toBe(true)
+        expect(subtitle.value?.text).toBeTruthy()
+        vi.runAllTimers()
+      }
+    }
+  } finally {
+    vi.useRealTimers()
+  }
+})

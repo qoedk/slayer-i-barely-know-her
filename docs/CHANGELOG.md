@@ -4,6 +4,15 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Main rival dialogue release
+
+Prepared the main rivalry for Pages from 2318b7e. src/banter.ts, data/banter.ts,
+i18n/banter.ts and sound.ts pair Royal Library lines and 45 public/banter clips.
+game, strategy, main, style and render/{war,frostholm} show speaker portraits
+and captions. sim/battle and i18n/battle add the building loss event.
+Checked muted pairings and opening audio in three mirror matches. Full-match
+pacing remains open. Additional courts remain outside this release.
+
 ## 2026-12-15 · Codex · Pages release for random starting positions
 
 Prepared the skirmish placement changes below against 9334d86 for GitHub Pages.

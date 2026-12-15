@@ -1862,3 +1862,49 @@ Landmark believes a procession is a competitive sport.
 | EG-36 | Living Landmark | select | `My measurements? Ask the surveyor. He’s still walking.` |
 | EG-37 | Court | Japan | `She brought a fan to the desert. Bless her little wrists.` |
 | EG-38 | Court | Fjord | `All that fur at high noon. She was always going to wilt.` |
+
+### Battlefield exchanges
+
+VK is the Viking court. The player’s opening answer is indexed by the opposing court.
+Retort answers a retreat and rebuild answers a demolition. Hilda also uses WIN-09
+and WIN-07 when the army breaks or the player queen falls.
+
+| ID | Speaker | Cue | Line |
+|---|---|---|---|
+| VK-B01 | Rival | raid | `Open the gates. I’ve brought the weather.` |
+| EG-B01 | Rival | raid | `My chariots are coming. Do try to look historic.` |
+| JP-B01 | Rival | raid | `I’m sending the girls round. Count your slippers.` |
+| VK-B02 | Rival | secondRaid | `Another delivery. This one bites.` |
+| EG-B02 | Rival | secondRaid | `Clear the avenue. Here comes the rest of the dynasty.` |
+| JP-B02 | Rival | secondRaid | `Second sitting, darling. This time we’ve brought our own knives.` |
+| VK-B03 | Rival | retreat | `We’re leaving. The hospitality was glacial.` |
+| EG-B03 | Rival | retreat | `Back to the Nile. This view isn’t worth a monument.` |
+| JP-B03 | Rival | retreat | `That was a rehearsal. Burn the reviews.` |
+| EG-B04 | Rival | routed | `All that marching, just to pose for a frieze.` |
+| JP-B04 | Rival | routed | `Was that the whole army? I’ve seen longer queues for tea.` |
+| VK-B05 | Rival | building | `A lovely open plan. You’re welcome.` |
+| EG-B05 | Rival | building | `There. A genuine ruin. Give it a few centuries.` |
+| JP-B05 | Rival | building | `I’ve opened up the room. Very airy.` |
+| VK-B06 | Rival | age | `New frock. Same draught up the fjord.` |
+| EG-B06 | Rival | age | `Another age? I thought it was the lighting.` |
+| JP-B06 | Rival | age | `All that silk and you still haven’t learnt to bow.` |
+| VK-B07 | Rival | siege | `Off my doorstep. You’re letting the summer in.` |
+| EG-B07 | Rival | siege | `Mind the columns! I’m holding the roof up with my cheekbones.` |
+| JP-B07 | Rival | siege | `Shoes off! I don’t care if it’s a siege.` |
+| EG-B08 | Rival | queenFalls | `Leave the crown. The scarabs will see to it.` |
+| JP-B08 | Rival | queenFalls | `A very deep bow. Finally.` |
+| VK-B09 | Player | fjord | `Doomed? Pet, I’ve survived my own cooking.` |
+| EG-B09 | Player | fjord | `Doomed? My embalmer’s been on standby for years.` |
+| JP-B09 | Player | fjord | `Doomed? Darling, that was the understudy.` |
+| VK-B10 | Player | horizon | `Aye. And I’ve still got the receipt for your curtains.` |
+| EG-B10 | Player | horizon | `Of course. You’re looking at next season’s mural.` |
+| JP-B10 | Player | horizon | `It’s silk, darling. Ask your curtains.` |
+| VK-B11 | Player | japan | `Keep the bowl. I drink straight from the barrel.` |
+| EG-B11 | Player | japan | `Keep the bowl. I brought the Nile.` |
+| JP-B11 | Player | japan | `One bowl’s plenty. You won’t be staying.` |
+| VK-B12 | Player | retort | `Then take the draught with you, love.` |
+| EG-B12 | Player | retort | `Mind the step. It’s named after you.` |
+| JP-B12 | Player | retort | `Lovely exit. Do resist an encore.` |
+| VK-B13 | Player | rebuild | `I’ll build the next one out of your ships.` |
+| EG-B13 | Player | rebuild | `Fine. I needed somewhere to put your tomb.` |
+| JP-B13 | Player | rebuild | `How thoughtful. Now I can see exactly where to aim.` |

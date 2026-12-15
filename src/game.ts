@@ -738,7 +738,7 @@ export function play(canvas: HTMLCanvasElement) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
-      const line = speak('age', state.court.era - 1)
+      const line = !desk.banter('age') && speak('age', state.court.era - 1)
       say(en.ages[lastEra] + ' · ' + text.chapters[lastEra] + (line ? '\n' + line : ''))
       chime(lastEra)
     }
