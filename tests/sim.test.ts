@@ -1400,3 +1400,31 @@ test('locked gates intercept old routes and auto gates admit allies but never en
   }
   expect(own.position.x).toBe(23)
 })
+
+test('secondary courts pay up front and wait the full training time', () => {
+  const s = start({ ...standard, mode: 2, temper: 1 })
+  for (const t of s.realm.towns) {
+    t.buildings = 1
+    t.stock.grain = ranks.guard.cost.grain
+  }
+  advance(s, 1)
+  step(s)
+  for (const t of s.realm.towns) {
+    expect(t.stock.grain).toBe(0)
+    expect(t.army).toHaveLength(0)
+    expect(t.recruit).toBe('guard')
+  }
+  advance(s, ranks.guard.seconds)
+  for (const t of s.realm.towns) expect(t.army[0]?.kind).toBe('guard')
+})
+test('queued cavalry reserve beds but cannot be sent into battle early', () => {
+  const s = withBarracks()
+  s.court.era = 1
+  s.stock.grain = 50
+  direct(s, {type:'realm', action:'train', index:1})
+  expect(s.war.army).toHaveLength(0)
+  expect(population(s)).toBe(8)
+  advance(s, campaignRules.musterSeconds)
+  expect(s.war.army[0]?.role).toBe(2)
+  expect(population(s)).toBe(8)
+})

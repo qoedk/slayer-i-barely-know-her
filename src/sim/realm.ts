@@ -105,6 +105,7 @@ function township(p: Point, ally: boolean, temper: number) {
     damage: 0,
     rebuild: 0,
     trained: 0,
+    recruit: undefined as 'guard' | 'seer' | undefined,
     occupation: 0,
     buildings: 0,
     stock: { grain: 0, timber: 0, ore: 0 },
@@ -588,7 +589,7 @@ export function councilTick(s: State) {
     r.recruits = r.recruits.filter((job) => {
       if (busy.has(job.camp)) return true
       busy.add(job.camp)
-      if (--job.left > 0) return true
+      if (job.left > 0 && --job.left > 0) return true
       const u = job.unit
       if (job.camp === undefined) {
         if (!w.yrsa.hp) return true
@@ -678,6 +679,15 @@ export function councilTick(s: State) {
       t.stock.timber -= f.timber
       t.buildings++
     }
+    if (t.recruit && t.trained <= s.tick && t.buildings) {
+      t.army.push(
+        fighter(t.recruit, w.next++, {
+          x: t.x + (t.army.length % 4) - 2,
+          z: t.z + 3 + Math.floor(t.army.length / 4),
+        }),
+      )
+      t.recruit = undefined
+    }
     const kind = t.stock.ore >= ranks.seer.cost.ore && t.army.length % 3 === 2 ? 'seer' : 'guard'
     const cost = ranks[kind].cost
     if (
@@ -689,12 +699,7 @@ export function councilTick(s: State) {
       t.trained = s.tick + ranks[kind].seconds * cfg.tick
       t.stock.grain -= cost.grain
       t.stock.ore -= cost.ore
-      t.army.push(
-        fighter(kind, w.next++, {
-          x: t.x + (t.army.length % 4) - 2,
-          z: t.z + 3 + Math.floor(t.army.length / 4),
-        }),
-      )
+      t.recruit = kind
     }
   }
 }

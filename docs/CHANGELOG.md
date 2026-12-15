@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · finish training before secondary courts deploy recruits
+
+sim/realm.ts delays frontier units until trained, sim/battle.ts gives Hilda’s extra harvesters hireReady and sim/barriers.ts excludes recovery at the dock and boarded passengers. tests/sim.test.ts checks paid training and cavalry housing. No changes to starting rosters. Checked with typecheck, lint and production build. Pages runs the full simulation suite.
+
 ## 2026-12-15 · Codex · dress each mage hall in its town’s architecture
 
 render/buildings.ts and guilds.ts use Ravenfjord joinery, carved roof ends, lit casements, two-tone shingles and crystal lanterns under the moving orrery. render/horizon.ts keeps Egypt’s lapis courtyard with a floating sun. tools/voxel-atlas.ts and public/voxel-atlas.png update the build icon. No save keys changed. Reviewed the Viking design beside the hall and cottage in Chrome. Checked with typecheck, lint and production build. Pages runs the full simulation suite.

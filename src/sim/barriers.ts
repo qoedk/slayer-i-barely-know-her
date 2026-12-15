@@ -49,6 +49,8 @@ export function guardMovement(s: State) {
   for (const f of s.forts) watch({ position: f.guard, path: f.path }, 'enemy')
   return () => {
     for (const { u, from, side } of checks) {
+      // A fallen queen returns to the dock regardless of what lies in between.
+      if ((u === s && !s.war.yrsa.hp) || ('aboard' in u && u.aboard)) continue
       const p = u.position
       if (p.x === from.x && p.z === from.z) continue
       if (!walls.some((w) => w.hp > 0 && blocks(w, side) && crosses(from, p, w))) continue

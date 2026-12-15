@@ -21,7 +21,7 @@ import {
   type Unit,
 } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
-import { resources, meadow, type Stock } from '../data/settlement'
+import { economy, resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
@@ -151,6 +151,7 @@ export function skirmish() {
       undefined | { ids: number[]; size: number; at: Point; launch: number; launched: boolean },
     waveCount: 0,
     hired: 0,
+    hireReady: 0,
   }
 }
 export type War = ReturnType<typeof skirmish>
@@ -460,6 +461,10 @@ function treasury(s: World) {
   ) {
     t.stock.grain -= warlord.handCost
     w.hired = s.tick
+    w.hireReady = s.tick + economy.training * cfg.tick
+  }
+  if (w.hireReady && w.hireReady <= s.tick) {
+    w.hireReady = 0
     const h = harvesters[t.hands.length % harvesters.length]!
     t.hands.push({ position: { ...h.from }, path: [{ ...h.to }], wait: 0 })
   }
