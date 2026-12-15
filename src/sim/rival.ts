@@ -45,6 +45,7 @@ export function rivalTown(rival=0) {
     ceremony: 0,
     built: 0,
     quiet: 0,
+    rebuildAfter: 0,
     perimeter: [...district, ...towers].map((p, i): Site => ({
       x: p.x,
       z: p.z,
@@ -135,6 +136,8 @@ export function grow(t: Town, s: State) {
     t.project = undefined
   }
   if (t.ceremony && !--t.ceremony) t.era++
+  // A destroyed plot must stay empty through the attackers' next objective check.
+  const threatened = s.tick < (t.rebuildAfter ?? 0)
   if (s.war.occupation) return
   if (s.war.razed) {
     if (!s.war.aggressive || s.war.army.some((u) => !u.hidden && sq(u.position, b.keep) < 625)) {
@@ -144,7 +147,7 @@ export function grow(t: Town, s: State) {
     t.quiet = (t.quiet ?? 0) + 1
     if (t.quiet < 60 * cfg.tick) return
     const lost = opening.slice(0, t.built).find((p) => !t.sites.some((v) => v.x === p.x && v.z === p.z))
-    if (lost && t.sites.every(complete) && buy(t, plans[lost.kind].cost)) {
+    if (!threatened && lost && t.sites.every(complete) && buy(t, plans[lost.kind].cost)) {
       t.sites.push({ ...lost, id: opening.indexOf(lost) + 1, progress: 0 })
       t.builder.path = route(t.builder.position, nearest({ x: lost.x, z: lost.z + 2 }), s.sites)
     }
@@ -177,6 +180,7 @@ export function grow(t: Town, s: State) {
     else site.progress++
     return
   }
+  if (threatened) return
   // Keep the opening index separate so rebuilding homes never skips a production building.
   if (s.war.aggressive && t.built >= opening.length && s.tick % cfg.tick === 0) {
     const houses = t.sites.filter((v) => v.kind === 'house').length

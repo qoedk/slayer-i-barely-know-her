@@ -757,7 +757,8 @@ export function commandDesk(
       const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
       const line = !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
-      if (!talking || (event !== 'contact' && event !== 'queenBack')) say(war.event[event] + (line ? '\n' + line : ''))
+      const alert = event === 'raid' && w.wave?.objective ? text.operations[w.wave.objective.kind] : war.event[event]
+      if (!talking || (event !== 'contact' && event !== 'queenBack')) say(alert + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
     }

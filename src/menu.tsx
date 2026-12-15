@@ -111,7 +111,7 @@ export function Menu({ s }: { s: State }) {
             </div>
           </>
         )}
-        {win ? (
+        {win && s.captured ? (
           <>
             <h3>{t.fate}</h3>
             {(['banish', 'tribute', 'recruit', 'escape'] as const).map((f) => (

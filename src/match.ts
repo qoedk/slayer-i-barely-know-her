@@ -172,6 +172,6 @@ export function toggleClean() {
 }
 export function checkMatch(s: State) {
   if (!s.war.homeHP) result.value = 'defeat'
-  else if (s.captured && !s.verdict && s.realm.towns.every((t) => t.ally || !t.hp)) result.value = 'victory'
+  else if (!s.war.town.hall && !s.verdict && s.realm.towns.every((t) => t.ally || !t.hp)) result.value = 'victory'
   else if (s.tick % (settings.tick * 120) === 0) writeSlot(s, 0, '')
 }

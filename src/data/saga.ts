@@ -45,6 +45,9 @@ export const campaignRules = {
   frontier: {
     reserve: [2, 3, 3, 3],
     party: [0, 3, 4, 5],
+    outpostMinimum: 3,
+    independentLimit: [8, 11, 14, 19],
+    invasionMinimum: [0, 6, 9, 12],
     limit: [8, 7, 9, 10],
     buildings: 4,
     structureHP: 180,

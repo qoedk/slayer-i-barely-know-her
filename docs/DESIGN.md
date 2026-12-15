@@ -265,6 +265,53 @@ working titles.
   `src/data/battle.ts`. This follows common RTS AI practice: difficulty sets caps and timing rather than sharper
   reflexes, and attacks wait until a group has piled up instead of trickling in one by one.
 
+
+### Military operations
+
+The main rival musters real troops outside her gate and keeps two guards back. Difficulty sets
+recruitment, army limits and the time between decisions. The Warmonger and Hoarder change that
+interval. The Opportunist gives contested watchposts extra priority. Peaceful and truces recall parties.
+
+Troops report visible targets every simulation second. Reports keep the last location for up to
+200 seconds and expire sooner when scouts revisit an empty spot. Reports of isolated soldiers
+expire after three seconds. The main queen checks for a fresh sighting after muster. Skirmishers
+follow nearby visible opponents and leave when contact is lost. Each court keeps separate reports
+for every opponent. A fresh sighting takes priority.
+Otherwise queens rotate through surviving opponents and use remembered locations to choose a task.
+The Court warns the player only about operations directed at their settlement.
+
+All four operations work between AI courts. In a free-for-all the independent town and the
+main rival can attack each other. An outpost belongs to the main rival. In teams, the allied
+queen supports the player's assault or targets an opposing town. Each queen keeps a reserve
+and recalls her party if her settlement comes under attack.
+
+On Easy, Medium and Hard the independent queen can train up to 11, 14 and 19 fighters.
+She waits for 6, 9 or 12 available fighters respectively before invading, leaving three at home.
+Founded outposts wait for at least three available fighters. An army of nine or more already
+marching on another AI hall stays committed when it spots a smaller opportunity. If the
+90-second deadline arrives during occupation, troops at the hall may finish that hold.
+Damage to a main court structure delays new building starts for 25 seconds. This keeps
+the destroyed plot empty until the siege party can confirm the result.
+
+AI raids interrupt the targeted court's workers for 40 seconds when they fall. Skirmishes
+engage isolated troops. Sieges attack a specific building. Invasions clear remaining
+structures and occupy the hall for five uninterrupted seconds at a frontier town or twelve at
+the main court. Competing sides cannot share occupation time. An independent victory over
+the main rival leaves the captured hall neutral. The player must defeat all remaining enemies
+and gains no captured settlement, tribute or royal verdict from that conquest.
+
+| Operation | Decision and conduct | Withdrawal |
+| --- | --- | --- |
+| Raid | Send up to four fast troops towards exposed gatherers, preferring clusters. | After 12 seconds of contact, when gatherers leave, or when defenders match the party. |
+| Skirmish | Send up to five troops to confront isolated soldiers or contest a player-held watchpost. | When the target leaves, the post falls, defenders outnumber the party or 25 seconds of contact pass. |
+| Siege | Concentrate on a gate, wall, tower, secondary hall or military production site. Engines prioritise the structure while escorts can answer defenders. | When the target falls or the expedition runs out of time. |
+| Invasion | Commit a growing force to the capital. Favour a visible weakened hall or an overwhelming advantage on open ground. Without a specific report, march towards the capital and reassess on approach. | Surviving troops press on unless recalled or broken while the wave is tracked. |
+
+A raid breaks below 60% of its starting numbers, a skirmish below 50%, a siege below 40% and
+an invasion below 35%. Limited operations have a 90-second travel and combat budget. The main
+rival can recall forces on Medium and Hard when two visible soldiers approach her keep.
+See `operations` and `warlord` in `src/data/battle.ts` and the planner in `src/sim/operations.ts`.
+
 ## 9. The big technical risks (prototyped first)
 
 1. **Moving many units:** grid pathfinding with flow fields for a group's goal, local steering so units do not stack,

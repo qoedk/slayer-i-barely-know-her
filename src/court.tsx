@@ -284,10 +284,19 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
     w = s.war
   const rite = rites[c.era],
     next = c.era + 1
-  const raiding = w.guards.some((u) => u.raid)
+  const incoming = (u: (typeof w.guards)[number]) =>
+    u.operation && u.operation.objective.court === undefined
+  const operation =
+    (w.wave?.objective?.court === undefined ? w.wave?.objective : undefined) ??
+    w.guards.find(incoming)?.operation?.objective ??
+    s.realm.towns.find((town) => !town.ally && town.army.some(incoming))
+      ?.army.find(incoming)?.operation?.objective
+  const raiding = w.guards.some((u) => u.raid && !u.operation)
   const wait = campaign.waves[w.difficulty]! * settings.tick - w.raidTimer
   const lastStand = w.homeHP > 0 && w.homeHP <= rules.homeHP * rules.lastStand
-  const warning = raiding ? t.incoming : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
+  const warning = operation
+    ? t.operations[operation.kind]
+    : raiding ? t.incoming : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
   const close = () => (d.council.value = false)
   return (
     <>
@@ -304,7 +313,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
         </div>
       )}
-      {(w.aggressive || lastStand) && (
+      {(w.aggressive || operation || lastStand) && (
         <div class="raid-clock">
           {lastStand ? t.lastStand : warning} · {w.homeHP}/{rules.homeHP}
         </div>

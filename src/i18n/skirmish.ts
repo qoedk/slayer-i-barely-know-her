@@ -63,7 +63,7 @@ export function skirmishText(setup: Setup) {
     fallen: short + ' has fled. Take her ' + enemy.palace + ' before she returns!',
     victory: city + ' is yours! Train villagers at the ' + enemy.palace + ' and build in the north.',
     queenBack: name + '  ·  “' + enemy.manuscript[back] + '”',
-    retreat: 'The raiders are falling back to ' + city + '.',
+    retreat: 'The troops are returning to ' + city + '.',
     outpost: short + ' has founded an outpost in the wilds.',
   })
   saga.victory = city + ' has fallen'
@@ -78,8 +78,8 @@ export function skirmishText(setup: Setup) {
   captions.flirt = 'Flirt with ' + short + ' · 5 gold'
   captions.outpost = saga.rival + ' outpost'
   captions.rule = 'Take ' + city + ' and defeat all rival halls.'
-  text.aggressive = 'Let ' + short + ' raid ' + home.city
-  text.passive = short + ' defends her city unless raids are enabled.'
+  text.aggressive = 'Let ' + short + ' attack ' + home.city
+  text.passive = short + ' defends her city unless attacks are enabled.'
   text.mobilising = short + ' is gathering troops'
   ui.error.conquer = 'Claim ' + keep + ' to build here.'
 }

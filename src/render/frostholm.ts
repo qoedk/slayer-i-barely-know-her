@@ -203,7 +203,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     const won = !town.hall
     crown(won ? s.court.era : town.era, t, won ? s.northLevel : town.level)
     for (const update of suburbs) update(s, t)
-    dyeFlags.color.setHex(won ? b.colours.home : red)
+    dyeFlags.color.setHex(s.captured ? b.colours.home : won ? 0x726b66 : red)
     hall.rotation.z = sin(t * 58) * 0.011 * Math.max(0, 1 - (s.tick - lastHit) / (cfg.tick * b.hitFlash))
     for (const { puff, p, i } of steam) {
       const f = (t * 0.3 + i / 7) % 1

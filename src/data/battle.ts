@@ -328,3 +328,20 @@ export const district = [
   { x: 49, z: -37, kind: 'bread' },
   { x: 65, z: -37, kind: 'fish' },
 ] as const
+
+// Seconds unless specified. Small parties disengage while they can still get home.
+export const operations = {
+  raidSize: 4,
+  skirmishSize: 5,
+  isolated: 2,
+  superiority: 2,
+  overwhelming: 9,
+  siegeMinimum: 3,
+  raidSeconds: 12,
+  skirmishSeconds: 25,
+  retreat: { raid: 0.6, skirmish: 0.5, siege: 0.4, invasion: warlord.retreat },
+  memory: 200,
+  soldierMemory: 3,
+  guardRadius: 7,
+  pursuit: 7,
+} as const

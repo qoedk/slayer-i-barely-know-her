@@ -286,14 +286,14 @@ export function cartographer() {
         dot(t, 6, t.ally ? '#59cdab' : '#ff8480')
       }
     for (const v of s.realm.ships) dot(v, 4, '#a6efff')
-    const won = !s.war.town.hall
+    const won = s.captured
     const seat = battle.camera
     g.save()
     g.translate(px(seat.x), py(seat.z))
     g.scale(factor, factor)
     g.lineWidth = 4
     g.strokeStyle = '#1b1d21'
-    g.fillStyle = won ? '#46c9b6' : '#b4244c'
+    g.fillStyle = won ? '#46c9b6' : s.war.town.hall ? '#b4244c' : '#726b66'
     g.beginPath()
     g.moveTo(-14, 6)
     for (const [x, y] of [
@@ -312,7 +312,7 @@ export function cartographer() {
     g.lineWidth = 1.6
     g.stroke()
     g.restore()
-    label(seat, warText.town, won ? '#acf1d2' : '#ffb4a3', -38)
+    label(seat, warText.town, won ? '#acf1d2' : s.war.town.hall ? '#ffb4a3' : '#c6bdb0', -38)
     const lead = s.war.army.find((a) => a.path.length)
     if (lead) {
       g.beginPath()

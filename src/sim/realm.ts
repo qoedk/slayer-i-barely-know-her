@@ -1,3 +1,18 @@
+import {
+  choose,
+  observe,
+  opponents,
+  recall,
+  review,
+  selectParty,
+  send,
+  side,
+  surveyCourts,
+  type Report,
+  type Reports,
+  type Side,
+} from './operations'
+import { buildingKey, fightCourt, resolveHands } from './courtCombat'
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
@@ -112,12 +127,15 @@ function township(p: Point, ally: boolean, temper: number) {
     ally,
     // Founded by Hilda during the match rather than present from the start.
     outpost: false,
+    report: undefined as Report | undefined,
+    reports: {} as Reports,
     hp: f.hallHP,
     damage: 0,
     rebuild: 0,
     trained: 0,
     recruit: undefined as 'guard' | 'seer' | undefined,
     occupation: 0,
+    occupier: undefined as Side | undefined,
     buildings: 0,
     stock: { grain: 0, timber: 0, ore: 0 },
     army: [] as Fighter[],
@@ -746,7 +764,7 @@ export function councilTick(s: State) {
       (t.trained ?? 0) <= s.tick &&
       t.buildings &&
       t.stock.grain >= cost.grain &&
-      t.army.length < f.limit[r.setup.temper]!
+      t.army.length < (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]!
     ) {
       t.trained = s.tick + ranks[kind].seconds * cfg.tick
       t.stock.grain -= cost.grain
@@ -758,47 +776,50 @@ export function councilTick(s: State) {
 
 type Town = State['realm']['towns'][number]
 const alive = (t: Town) => t.hp > 0
-function dispatch(s: State, t: Town, other: Town | undefined) {
+function dispatch(s: State, t: Town, id: number) {
   const w = s.war,
     r = s.realm,
     level = r.setup.temper
-  const active = level > 0 && (w.aggressive || s.captured)
-  const home = t.ally ? battle.door : meadow.drop
-  const threatened = t.rebuild > s.tick
+  const active = level > 0 && (w.aggressive || !w.town.hall) && r.truce <= s.tick
   const reserve = f.reserve[level]!
   const available = t.army.filter((u) => !u.raid)
-  // Never leave an entire village empty. Recall a failed wave when its target falls.
-  for (const u of t.army)
-    if (
-      u.raid &&
-      (!active ||
-        threatened ||
-        (s.captured && sq(u.home, battle.door) < 1) ||
-        (!other && sq(u.home, home) > 1 && r.setup.mode === 2))
-    ) {
-      u.raid = false
-      u.home = { x: t.x, z: t.z + 3 }
-      u.path = route(u.position, nearest(u.home), s.sites)
+  const party = t.army.filter((u) => u.operation)
+  const independent = side(s, id) === 'independent'
+  const mobile = available.length - reserve
+  const strength = party.length || (independent ? mobile : Math.min(f.party[level]!, mobile))
+  if (active) {
+    if (!t.ally) t.report = observe(s, t.army, strength, t.report)
+    t.reports = surveyCourts(s, id, t.army, strength, t.reports)
+  }
+  const court = party[0]?.operation?.objective.court
+  const withdraw =
+    !active ||
+    t.rebuild > s.tick ||
+    (court !== undefined && !opponents(s, id).includes(court)) ||
+    review(s, party, court === undefined ? t.report : t.reports?.[court])
+  for (const u of t.army) {
+    if (!u.raid) continue
+    // Older saves can have a marching party with no operation.
+    if (withdraw || (!u.operation && !w.town.hall && sq(u.home, battle.door) < 1)) {
+      u.home = nearest({ x: t.x, z: t.z + 3 })
+      recall(s, u)
     }
-  if (!active || threatened || s.tick < t.next || available.length <= reserve) return
-  const primary = t.ally ? !s.captured : true
-  const help = t.ally && w.army.some((a) => a.action === 'attack')
-  const target =
-    other && (!primary || (!help && t.hold % 2 === 0))
-      ? other
-      : !t.ally && r.setup.mode === 1 && t.hold % 2 === 1 && w.town.hall
-        ? battle.door
-        : primary
-          ? home
-          : undefined
-  if (!target) return
+  }
+  if (withdraw || party.length || s.tick < t.next || available.length <= reserve) return
+  const help = t.ally && w.town.hall && w.army.some((a) => a.action === 'attack')
+  const goal = help
+    ? (t.reports.main?.objective ?? {
+        kind: 'invasion' as const,
+        court: 'main' as const,
+        at: { ...battle.door },
+      })
+    : choose(s, id, t.hold, t.reports, t.report)
+  if (!goal || (t.outpost && strength < f.outpostMinimum)) return
+  if (independent && goal.kind === 'invasion' && strength < f.invasionMinimum[level]!) return
   t.next = s.tick + c.launch[level - 1]! * cfg.tick
   t.hold++
-  for (const u of available.slice(0, Math.min(f.party[level]!, available.length - reserve))) {
-    u.raid = true
-    u.home = { x: target.x, z: target.z }
-    u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
-  }
+  const group = selectParty(available, strength, goal)
+  send(s, group, goal)
 }
 function nearestEnemy(u: Fighter, enemies: Fighter[], reach: number) {
   let best: Fighter | undefined,
@@ -819,7 +840,13 @@ function nearestEnemy(u: Fighter, enemies: Fighter[], reach: number) {
   return best
 }
 // Use the main combat damage ledger so both sides can retaliate on the same tick.
-export function frontier(s: State, damage: Map<number, number>, trace?: MatchTrace) {
+export function frontier(
+  s: State,
+  damage: Map<number, number>,
+  fight: (u: Fighter, enemies: Fighter[]) => void,
+  uncredited: Set<number>,
+  trace?: MatchTrace,
+) {
   const r = s.realm,
     w = s.war
   if (!r.towns.length) return
@@ -832,21 +859,42 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
     u.attack = s.tick
     u.aim = { ...target.position }
     hurt(target.id, (u.hex ?? 0) > s.tick && u.raid ? Math.round(amount * dyna.hex) : amount)
+    if (r.setup.mode === 1 && u !== w.yrsa && !w.army.includes(u)) uncredited.add(target.id)
     spellHit(s, u, target)
     if (u.kind === 'wizard') {
       const chain = r.towns
-        .find((t) => !t.ally)
+        .find((t) => t.army.includes(target))
         ?.army.find((v) => v !== target && v.hp && sq(v.position, target.position) <= campaign.arcRadius ** 2)
       if (chain) hurt(chain.id, Math.round(amount * campaign.arcPower))
     }
   }
-  for (const t of r.towns) {
+  // Decide before moving either side, then resolve each combatant exactly once.
+  if (tick) for (const [id, t] of r.towns.entries()) if (alive(t)) dispatch(s, t, id)
+  const independentDamage = r.setup.mode === 1 ? new Map<number, number>() : damage
+  for (const u of w.guards) {
+    const court = u.operation?.objective.court
+    if (court !== undefined) fightCourt(s, u, court, false, independentDamage, trace)
+  }
+  for (const t of r.towns)
+    if (alive(t))
+      for (const u of t.army) {
+        const court = u.operation?.objective.court
+        if (court !== undefined) fightCourt(s, u, court, t.ally, independentDamage, trace)
+      }
+  if (independentDamage !== damage)
+    for (const [key, amount] of independentDamage) {
+      if (!damage.has(key)) uncredited.add(key)
+      hurt(key, amount)
+    }
+  resolveHands(s, damage)
+  for (const [id, t] of r.towns.entries()) {
     if (!alive(t)) continue
-    const other = r.towns.find((a) => alive(a) && a.ally !== t.ally)
-    if (tick) dispatch(s, t, other)
-    const local = t.ally
-      ? [...w.guards, w.hilda]
-      : [...w.army, ...(s.aboard ? [] : [w.yrsa]), ...(r.setup.mode === 1 ? w.guards : [])]
+    const foes = opponents(s, id)
+    const others = foes.flatMap((court) => (court === 'main' ? [] : r.towns[court]!.army))
+    const local = [
+      ...(t.ally ? [] : [...w.army, ...(s.aboard ? [] : [w.yrsa])]),
+      ...(foes.includes('main') ? [...w.guards, w.hilda] : []),
+    ]
     // Reject remote groups before searching individual opponents in either direction.
     let left = Infinity,
       right = -Infinity,
@@ -867,8 +915,12 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
         a.position.z <= south + radius
       )
     })
-    const enemies = (other ? [...nearby, ...other.army] : nearby).filter(v=>!v.hidden)
+    const enemies = [...nearby, ...others].filter((v) => !v.hidden)
     for (const u of t.army) {
+      if (u.operation) {
+        if (u.operation.objective.court === undefined) fight(u, enemies)
+        continue
+      }
       if (u.cool) u.cool--
       if ((u.slow ?? 0) > s.tick && s.tick % 2) continue
       u.moving = false
@@ -891,7 +943,7 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
           continue
         }
       }
-      if(fooled(s,u,t.ally))continue
+      if (fooled(s, u, t.ally)) continue
       const foe = nearestEnemy(u, enemies, f.reach)
       if (foe) {
         u.target = foe.position
@@ -926,7 +978,13 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
       }
     }
     for (const a of nearby) {
-      if (!a.hp || a.cool || (a === w.hilda && s.court.active.frost > s.tick)) continue
+      if (
+        a.operation?.objective.court !== undefined ||
+        !a.hp ||
+        a.cool ||
+        (a === w.hilda && s.court.active.frost > s.tick)
+      )
+        continue
       const rank = ranks[a.kind]
       const pursue = a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
       const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
@@ -936,25 +994,40 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
         a.moving = true
       } else strike(a, foe, strength(s, a, !t.ally, foe))
     }
-    const attackers = t.ally ? (other?.army ?? []) : [...w.army, ...(other?.army ?? [])]
-    let power = 0,
-      holding = false
+    const attackers = [...local.filter((u) => u !== w.yrsa && u !== w.hilda), ...others]
+    let power = damage.get(buildingKey(id)) ?? 0
+    let holder: Side | undefined
+    let contested = false,
+      playerDamage = false
+    if (power) t.rebuild = s.tick + f.rebuildDelay * cfg.tick
     for (const a of attackers) {
       const d = sq(a.position, t)
       if (!a.hp || d > f.watch ** 2) continue
       t.rebuild = s.tick + f.rebuildDelay * cfg.tick
-      if (d <= f.arrival ** 2) holding = true
-      if (tick && !a.cool && a.hidden) a.attack=s.tick
+      const goal = a.operation?.objective
+      const player = w.army.includes(a)
+      const legacy = !goal && a.raid && sq(a.home, t) < 1
+      if (!player && !legacy && !(goal?.court === id && goal.kind === 'invasion')) continue
+      if (d <= f.arrival ** 2) {
+        const owner = r.towns.findIndex((v) => v.army.includes(a))
+        const contender = player ? 'player' : side(s, owner < 0 ? 'main' : owner)
+        if (holder && holder !== contender) contested = true
+        holder = contender
+      }
+      if (!player && !legacy) continue
+      if (tick && !a.cool && a.hidden) a.attack = s.tick
       if (tick && !a.cool) {
-        const amount = other?.army.includes(a) ? ranks[a.kind].damage : strength(s, a, true, undefined, true)
+        const amount = player ? strength(s, a, true, undefined, true) : ranks[a.kind].damage
+        if (player) playerDamage = true
         power += amount
-        if (t.buildings) trace?.hit('frontier', a, amount)
+        if (t.buildings) trace?.hit('frontier' + id, a, amount)
       }
     }
     if (tick && t.buildings === f.buildings) {
       const target = attackers.find((a) => a.hp && !a.hidden && sq(a.position, t) < f.watch ** 2)
       if (target) {
         hurt(target.id, campaign.arrow)
+        if (r.setup.mode === 1) uncredited.add(target.id)
         w.shots.push({
           from: { x: t.x + 5, z: t.z - 4 },
           to: { ...target.position },
@@ -968,24 +1041,36 @@ export function frontier(s: State, damage: Map<number, number>, trace?: MatchTra
       if (trace && power) {
         const slot = t.buildings - 1
         const before = f.structureHP - (t.damage ?? 0)
-        trace.resolve('frontier', {
-          town: r.towns.indexOf(t), side: t.ally ? 'ally' : 'rival', id: slot,
-          kind: slot === 3 ? 'tower' : 'house', x: t.x + (slot % 2 ? 5 : -5), z: t.z + (slot < 2 ? 4 : -4),
-        }, before, Math.max(0, before - power), f.structureHP)
+        trace.resolve(
+          'frontier' + id,
+          {
+            town: r.towns.indexOf(t),
+            side: t.ally ? 'ally' : 'rival',
+            id: slot,
+            kind: slot === 3 ? 'tower' : 'house',
+            x: t.x + (slot % 2 ? 5 : -5),
+            z: t.z + (slot < 2 ? 4 : -4),
+          },
+          before,
+          Math.max(0, before - power),
+          f.structureHP,
+        )
       }
       t.damage = (t.damage ?? 0) + power
       if (t.damage >= f.structureHP) {
         t.damage = 0
         t.buildings--
-        w.razed += Number(!t.ally)
+        if (!t.ally && (playerDamage || !uncredited.has(buildingKey(id)))) w.razed++
       }
       continue
     }
-    t.occupation = holding ? t.occupation + 1 : 0
+    if (contested) holder = undefined
+    t.occupation = holder ? (t.occupier === holder ? t.occupation : 0) + 1 : 0
+    t.occupier = holder
     t.hp = Math.max(0, Math.ceil(f.hallHP * (1 - t.occupation / (cfg.tick * f.holdSeconds))))
     if (!t.hp && !t.ally) {
-      r.gold += 50
-      if (s.captured) w.events.push('victory')
+      if (holder === 'player') r.gold += 50
+      if (!w.town.hall && r.towns.every((v) => v.ally || !v.hp)) w.events.push('victory')
     }
   }
 }

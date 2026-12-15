@@ -420,6 +420,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
+        if (h.down) continue
         const id = i * 3 + j
         if (!workers[id]) {
           workers[id] = makeVillager('porter', 20 + id, true, art.villagers)

@@ -4,6 +4,83 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · AI operations Pages release
+
+Prepared the four operations, court targeting, balance fixes, warnings, tests and
+observer tools for Pages on top of 1c955be. No further tuning changes. The
+[matched results](PLAYTEST-OPERATIONS-2026-12-16.md) cover 135 games. Future work
+includes outpost coordination and new seeds. The full local suite passed on retry
+after a civilisation timeout and a run that loaded the previous detachment logic.
+
+## 2026-12-16 · Codex · AI operation fixes and matched rematch
+
+Larger independent forces, minimum outpost groups, delayed rebuilding, fresher
+skirmish sightings, capped detachments and uninterrupted holds in
+src/sim/{realm,operations,battle,courtCombat,rival}.ts. Added campaignRules.frontier
+keys independentLimit, invasionMinimum and outpostMinimum in src/data/saga.ts,
+operations.soldierMemory in src/data/battle.ts and war.town.rebuildAfter
+(default zero for older saves). Updated docs/DESIGN.md.
+
+Added seven checks in tests/operations.test.ts. All 159 tests, typecheck, lint
+and build passed. Vite still warns about large chunks. The [matched rematch](PLAYTEST-OPERATIONS-2026-12-16.md)
+verified 135 starts, 27 repeated styles and 13 overtime replays. At 12 minutes
+the main side won 22, independents 23 and 63 were unresolved. At 25 minutes
+21/27 Balanced games finished. See output/operation-rematch for local CSVs.
+Check fresh seeds, map bias, much lower skirmish frequency and outpost coordination next.
+
+## 2026-12-15 · Codex · AI operation balance playtest
+
+Ran 135 Hard observer matches across nine maps, five style settings and seeds 981,
+73 and 2027. Confirmed all 27 Seeded surprise repeats and excluded them from pooled
+rates. Replayed 17 unresolved Balanced fixtures to 25 minutes and checked their
+completed events against the shorter runs. No live balance values changed.
+
+tools/operation-{balance,match,overtime,summary}.mjs freeze the simulation and record
+events by dispatch, source, target, final kind, losses and objective result. Checked
+the corrected recorder on queen ID −1, the summary totals and a 45-fixture smoke run.
+docs/PLAYTEST-OPERATIONS-2026-12-15.md includes results and rerun commands. The
+main court took all 41 decided games. Independent invasion strength, solo outpost
+attacks and repeated siege rebuilds remain open. Verified 34 demolitions of house
+50 in one Blossom Sound siege by replaying the Hoarder on seed 981.
+
+## 2026-12-15 · Codex · Military operations between AI courts
+
+src/sim/operations.ts now keeps reports by opponent in war.reports and town.reports.
+objective.court identifies the main rival or an appended frontier town by index.
+An absent target court retains the old player-facing behaviour. Free-for-all outposts
+remain on their founder's side. Allied parties support the player's assault.
+
+src/sim/{battle,realm,courtCombat}.ts handle targeted worker losses, field fighting,
+siege damage and invasion. war.occupier and town.occupier separate competing holds.
+An independent capture leaves the northern court neutral. src/match.ts and menu.tsx
+handle victory without a royal verdict. src/court.tsx filters incoming warnings and
+src/render/{chart,frostholm,realms}.ts show neutral colours and absent workers.
+Updated docs/DESIGN.md and tests/operations.test.ts.
+
+Ran ten-minute headless free-for-all and team scenarios on seed 981 with extra player
+hall health to keep both matches running. Observed all four AI operations against
+other courts. All 148 Vitest checks passed, along with typecheck, lint and build
+(existing bundle size warning). Balance across seeds and browser checks of neutral
+flags remain open.
+
+## 2026-12-15 · Codex · Queen military operations
+
+The main rival and frontier parties attacking the player use visible targets and short-lived
+reports to choose raids, skirmishes, sieges and invasions. The main rival can contest a
+watchpost, change plans on approach and recall a muster to defend her keep. Returning
+parties stop hunting workers. AI attacks on other AI towns retain their existing orders.
+
+src/sim/operations.ts, battle.ts, realm.ts and scouting.ts use war.report, town.report,
+war.wave.objective and fighter.operation. Settings live in src/data/battle.ts under operations.
+The raid event remains compatible with existing dialogue and logs. Court and launch warnings
+use src/court.tsx, strategy.ts and i18n/{court,skirmish}.ts. Updated docs/DESIGN.md and
+added tests/operations.test.ts to the package.json test command.
+
+Eight operation tests and headless scenarios covered field sightings, watchpost capture,
+gate and production attacks, invasion, withdrawal, recalls, save data and frontier truces.
+Typecheck, lint and build passed with the existing bundle size warning. Full-match balance
+across maps and personalities and browser playtesting of the warnings remain open.
+
 ## 2026-12-16 · Codex · Main rival dialogue release
 
 Prepared the main rivalry for Pages from 2318b7e. src/banter.ts, data/banter.ts,

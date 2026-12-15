@@ -104,7 +104,11 @@ export function scout(s: World) {
       if (f.banner) s.stock.grain += campaign.postTax
       else if (f.rival) s.war.town.stock.grain += campaign.postTax
     }
-    const invading = s.war.guards.some((u) => u.mission === i && sq(u.position, p) <= r.rally ** 2)
+    const invading = s.war.guards.some((u) => {
+      const goal = u.operation?.objective
+      return (u.mission === i || (goal?.kind === 'skirmish' && goal.post === i)) &&
+        sq(u.position, p) <= r.rally ** 2
+    })
     if (
       invading &&
       !party.some((u) => sq(u.position, p) <= r.rally ** 2) &&
