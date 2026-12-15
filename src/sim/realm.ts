@@ -4,7 +4,7 @@ import { campaignRules as c } from '../data/saga'
 import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
 import { battle, ranks, warlord } from '../data/battle'
-import { meadow, resources } from '../data/settlement'
+import { economy, meadow, resources } from '../data/settlement'
 import { region } from '../data/realm'
 import type { State } from './harbour'
 import { atlas, generate, cell, centre, nearest, sq, cols, clearings, passable } from './terrain'
@@ -20,6 +20,7 @@ export type Ship = Point & {
   hp: number
   path: Point[]
   army: Fighter[]
+  queen?: boolean
   crew: number[]
   // The harbour a fishing boat works from, where it fishes and what it has caught.
   port?: number
@@ -80,6 +81,7 @@ export function settle(s: State) {
   const spot = clearings
     .filter(
       (p) =>
+        t.surveyed?.includes(cell(p)) &&
         sq(p, battle.keep) > 22 ** 2 &&
         sq(p, battle.keep) < 75 ** 2 &&
         ours.every((q) => sq(q, p) > 26 ** 2) &&
@@ -182,15 +184,17 @@ export type Directive = {
     | 'train'
     | 'beach'
     | 'board'
+    | 'cancelWorker' | 'cancelScout' | 'cancelShip' | 'cancelRecruit'
   index: number
   p?: Point
   q?: Point
   kind?: Structure
+  queen?: boolean
   crew?: number[]
   army?: number[]
 }
 export const cargo = (v: Ship) =>
-  v.crew.length + v.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0)
+  Number(!!v.queen) + v.crew.length + v.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0)
 export function water(p: Point) {
   return (
     p.x >= 13 &&
@@ -301,6 +305,11 @@ function unload(s: State, v: Ship, p: Point) {
   const w = s.war
   const dest = landing(p, s.sites).target
   if (sq(dest, v) > c.landing ** 2 || sq(dest, p) > 6) return false
+  if (v.queen) {
+    v.queen = undefined
+    s.aboard = undefined
+    s.position = { ...dest }
+  }
   for (const [i, u] of v.army.entries()) {
     // Passengers step ashore side by side rather than onto one spot.
     u.position = landing({ x: dest.x + ((i % 3) - 1) * region.unit, z: dest.z }, s.sites).target
@@ -324,6 +333,17 @@ function unload(s: State, v: Ship, p: Point) {
 function embark(s: State, v: Ship) {
   const max = c.ships[v.kind]!.capacity
   if (!max) return
+  const queen = s.war.yrsa
+  if (queen.board === v.id && queen.hp && !s.aboard && sq(s.position, v) <= c.landing ** 2) {
+    queen.board = undefined
+    if (cargo(v) < max) {
+      v.queen = true
+      s.aboard = v.id
+      s.path = []
+      s.waypoints = []
+      s.escort = []
+    }
+  }
   for (const u of [...s.war.army])
     if (
       u.board === v.id &&
@@ -404,15 +424,49 @@ export function canSummon(s: State) {
   const living = (u: Fighter) => u.kind === 'colossus' && u.hp > 0
   if (faction(s).sun && (r.recruits.some((q) => living(q.unit)) ||
       s.war.army.some(living) || r.ships.some((ship) => ship.army.some(living)))) return false
-  return s.court.era >= (faction(s).sun ? 3 : 2) &&
-    r.gold >= 20 && r.favour >= 30 && s.stock.grain >= 25 &&
-    population(s) + 4 <= beds(s) && s.war.yrsa.hp > 0
+  return (
+    s.court.era >= (faction(s).sun ? 3 : 2) &&
+    r.gold >= c.summonCost.gold &&
+    r.favour >= c.summonCost.favour &&
+    s.stock.grain >= c.summonCost.grain &&
+    population(s) + 4 <= beds(s) &&
+    !s.aboard &&
+    s.war.yrsa.hp > 0
+  )
 }
 export function direct(s: State, d: Directive) {
   const r = s.realm,
     w = s.war,
     { action, index: i, p, kind } = d,
     v = r.ships.find((a) => a.id === i)
+  if (action === 'cancelWorker' && Number.isInteger(i) && i >= 0 && i < s.queue) {
+    s.births.splice(i, 1)
+    s.queue--
+    if (!i) s.training = 0
+    s.stock.grain += economy.recruit
+  }
+  if (action === 'cancelScout' && w.scouting) {
+    w.scouting = 0
+    for (const k of resources) s.stock[k] += ranks.scout.cost[k]
+  }
+  if (action === 'cancelShip') {
+    const fleet = s.sites.find((a) => a.id === i)?.fleet
+    if (!fleet?.build) return
+    const cost = fleet.hull === undefined ? boat.cost : c.ships[fleet.hull]!
+    s.stock.timber += cost.timber
+    s.stock.ore += cost.ore
+    fleet.build = 0
+    fleet.hull = undefined
+  }
+  if (action === 'cancelRecruit') {
+    const index = r.recruits.findIndex((q) => q.unit.id === i)
+    if (index < 0) return
+    const job = r.recruits.splice(index, 1)[0]!
+    const cost = job.unit.myth ? c.summonCost : c.specialCost
+    r.gold += cost.gold
+    s.stock.grain += cost.grain
+    if (job.unit.myth) r.favour += c.summonCost.favour
+  }
   pathOrder(s, action, i)
   const work = p && r.works.find((a) => sq(a, p) === 0)
   if (action === 'access' && work?.kind === 'gate' && [0, 1, 2].includes(i)) work.access = i
@@ -508,6 +562,20 @@ export function direct(s: State, d: Directive) {
     v.path = voyage(v, goal)
     v.drop = { x: p.x, z: p.z }
   }
+  if (
+    v?.kind === transport &&
+    d.queen &&
+    !s.aboard &&
+    w.yrsa.hp &&
+    cargo(v) < c.ships[transport]!.capacity &&
+    (action === 'board' || (action === 'load' && sq(s.position, v) <= c.landing ** 2))
+  ) {
+    w.yrsa.board = v.id
+    s.path = route(s.position, landing(v, s.sites).target, s.sites)
+    s.waypoints = []
+    s.escort = []
+    embark(s, v)
+  }
   if (v && action === 'board' && c.ships[v.kind]!.capacity) {
     const shore = landing(v, s.sites).target
     for (const u of w.army)
@@ -550,14 +618,21 @@ export function direct(s: State, d: Directive) {
   }
   if (v && action === 'land' && p) unload(s, v, p)
   if (action === 'summon' && canSummon(s)) {
-    r.gold -= 20
-    r.favour -= 30
-    s.stock.grain -= 25
+    r.gold -= c.summonCost.gold
+    r.favour -= c.summonCost.favour
+    s.stock.grain -= c.summonCost.grain
     const u = fighter(faction(s).champion, w.next++, s.position)
     u.myth = true
     r.recruits.push({ unit: u, left: c.summonSeconds * cfg.tick })
   }
-  if (action === 'storm' && s.court.era === 3 && r.favour >= 50 && w.yrsa.hp && s.tick >= r.storm) {
+  if (
+    action === 'storm' &&
+    s.court.era === 3 &&
+    r.favour >= 50 &&
+    !s.aboard &&
+    w.yrsa.hp &&
+    s.tick >= r.storm
+  ) {
     r.favour -= 50
     r.storm = s.tick + 120 * cfg.tick
     r.stormEnd = s.tick + 12 * cfg.tick
@@ -568,8 +643,8 @@ export function direct(s: State, d: Directive) {
     i >= 0 &&
     i < 3 &&
     s.court.era &&
-    r.gold >= 15 &&
-    s.stock.grain >= 20 &&
+    r.gold >= c.specialCost.gold &&
+    s.stock.grain >= c.specialCost.grain &&
     population(s) + (i === 1 ? 2 : 1) <= beds(s) &&
     s.sites.some((a) => a.kind === 'barracks' && complete(a))
   ) {
@@ -580,8 +655,8 @@ export function direct(s: State, d: Directive) {
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
-    r.gold -= 15
-    s.stock.grain -= 20
+    r.gold -= c.specialCost.gold
+    s.stock.grain -= c.specialCost.grain
     r.recruits.push({ unit: u, camp: camp.id, left: c.musterSeconds * cfg.tick })
   }
 }
@@ -596,7 +671,7 @@ export function councilTick(s: State) {
       if (job.left > 0 && --job.left > 0) return true
       const u = job.unit
       if (job.camp === undefined) {
-        if (!w.yrsa.hp) return true
+        if (!w.yrsa.hp || s.aboard) return true
         u.position = { ...s.position }
         u.home = { ...u.position }
       } else {
@@ -625,7 +700,11 @@ export function councilTick(s: State) {
         if (a.kind === 'temple')
           r.favour +=
             1 + s.workers.filter((u) => !u.aboard && sq(u.position, a) < 25 && u.job.type === 'idle').length
-      if (w.yrsa.hp && s.workers.some((u) => u.job.type === 'gather' && sq(u.position, s.position) < 36))
+      if (
+        !s.aboard &&
+        w.yrsa.hp &&
+        s.workers.some((u) => u.job.type === 'gather' && sq(u.position, s.position) < 36)
+      )
         r.favour += 2
       if (r.setup.patron === 1) r.gold++
       if (r.patrons.includes(0)) r.stone += 3
@@ -645,6 +724,7 @@ export function councilTick(s: State) {
     }
     if (v.kind === fisher) fish(s, v)
     else embark(s, v)
+    if (v.queen) s.position = {x:v.x,z:v.z}
     if (v.drop && !v.path.length) {
       unload(s, v, v.drop)
       v.drop = undefined
@@ -798,7 +878,7 @@ export function frontier(s: State, damage: Map<number, number>) {
     if (tick) dispatch(s, t, other)
     const local = t.ally
       ? [...w.guards, w.hilda]
-      : [...w.army, w.yrsa, ...(r.setup.mode === 1 ? w.guards : [])]
+      : [...w.army, ...(s.aboard ? [] : [w.yrsa]), ...(r.setup.mode === 1 ? w.guards : [])]
     // Reject remote groups before searching individual opponents in either direction.
     let left = Infinity,
       right = -Infinity,
@@ -894,7 +974,16 @@ export function frontier(s: State, damage: Map<number, number>) {
     }
     if (tick && t.buildings === f.buildings) {
       const target = attackers.find((a) => a.hp && sq(a.position, t) < f.watch ** 2)
-      if (target) hurt(target.id, campaign.arrow)
+      if (target) {
+        hurt(target.id, campaign.arrow)
+        w.shots.push({
+          from: { x: t.x + 5, z: t.z - 4 },
+          to: { ...target.position },
+          tick: s.tick,
+          enemy: !t.ally,
+          tier: 1,
+        })
+      }
     }
     if (t.buildings) {
       t.damage = (t.damage ?? 0) + power

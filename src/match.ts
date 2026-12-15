@@ -1,3 +1,4 @@
+import { warlord } from './data/battle'
 import { dynastyText } from './i18n/dynasty'
 import { dynastyState } from './sim/dynasty'
 import { signal } from '@preact/signals'
@@ -7,6 +8,7 @@ import { restore } from './profile'
 import { realm, standard } from './sim/realm'
 import { generate, length } from './sim/terrain'
 
+export const aftermath = signal(false)
 export const paused = signal(false),
   result = signal<'victory' | 'defeat' | ''>(''),
   clean = signal(false),
@@ -39,6 +41,8 @@ export function decode(raw: string) {
     !Number.isSafeInteger(s.tick)
   )
     throw Error()
+  s.court.projects ??= []
+  s.war.town.surveyed ??= []
   s.rallies ??= {}
   s.realm ??= realm(standard)
   s.realm.recruits ??= []
@@ -75,7 +79,7 @@ export function loadSlot(id: number) {
   }
 }
 export function newMatch() {
-  let s = start()
+  let s = start({...standard,temper:warlord.defaultTemper})
   try {
     // Consume the shortcut once so a later restart or save load keeps its own faction.
     const url = new URL(location.href)
@@ -84,7 +88,7 @@ export function newMatch() {
       const terrain = Number(url.searchParams.get('terrain') === 'delta')
       sessionStorage.setItem(prefix + 'options', JSON.stringify({
         ...standard, terrain, faction: Number(side === 'egypt'), rival: Number(side === 'vikings'),
-        temper: side === 'vikings' || terrain ? 1 : standard.temper,
+        temper: warlord.defaultTemper,
       }))
       url.searchParams.delete('terrain')
       url.searchParams.delete('faction')

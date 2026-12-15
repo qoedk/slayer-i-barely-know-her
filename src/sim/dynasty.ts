@@ -78,7 +78,7 @@ export function pathOrder(s: State, action: string, i: number) {
   if (
     action !== 'invoke' ||
     p.skills[tier] !== i ||
-    !s.war.yrsa.hp ||
+    s.aboard || !s.war.yrsa.hp ||
     p.ready[tier]! > s.tick ||
     p.aether < d.blessing[i]!
   )

@@ -100,7 +100,7 @@ export function Table({ d }: { d: Desk }) {
     army = d.soldiers.value
   const work = r.works.find((v) => v.x === selectedWork.value?.x && v.z === selectedWork.value?.z)
   const issue = (action: Directive['action'], index = 0) =>
-    d.issue({ type: 'realm', action, index, crew, army })
+    d.issue({ type: 'realm', action, index, crew, army, queen:d.queenSelected.value })
   const port = d.panel.value === 'site' && s.sites.find((v) => v.id === d.siteId.value && v.fleet)
   const choose = (action: Directive['action'], index: number, kind?: Structure) => {
     aimStart.value = undefined
@@ -204,7 +204,7 @@ export function Table({ d }: { d: Desk }) {
                   disabled={!crew.length || r.stone < c.building[k]}
                   onClick={() => choose('build', 0, k)}
                 >
-                  <Voxel kind={k}/> {t.works[k]} · {c.building[k]}
+                  <Voxel kind={k} /> {t.works[k]} · {c.building[k]}
                 </button>
               ))}
               <h3>{t.market}</h3>
@@ -225,10 +225,15 @@ export function Table({ d }: { d: Desk }) {
           {tab === 1 && (
             <>
               <small>{t.navy}</small>
+              {port && !!port.fleet?.build && (
+                <button onClick={() => issue('cancelShip', port.id)}>
+                  {t.ships[port.fleet.hull ?? 2]} ×
+                </button>
+              )}
               {port ? (
                 c.ships.map((v, i) => (
                   <button
-                    disabled={s.stock.timber < v.timber || s.stock.ore < v.ore}
+                    disabled={!!port.fleet?.build || s.stock.timber < v.timber || s.stock.ore < v.ore}
                     onClick={() => {
                       d.issue({ type: 'realm', action: 'ship', index: i, crew: [port.id] })
                       speak('ship')
@@ -252,6 +257,20 @@ export function Table({ d }: { d: Desk }) {
               ))}
             </>
           )}
+          {r.recruits
+            .filter((q) => tab === (q.unit.myth ? 3 : 2))
+            .map((q) => (
+              <button onClick={() => issue('cancelRecruit', q.unit.id)}>
+                {q.unit.myth
+                  ? r.setup.faction
+                    ? warText.colossus
+                    : t.valk
+                  : q.unit.role === 2 && r.setup.faction
+                    ? warText.chariot
+                    : t.recruits[(q.unit.role ?? 1) - 1]}{' '}
+                · {Math.ceil(q.left / settings.tick)}s ×
+              </button>
+            ))}
           {tab === 2 && (
             <>
               <small>{t.army}</small>
@@ -286,11 +305,10 @@ export function Table({ d }: { d: Desk }) {
                   {n}
                 </button>
               ))}
-              <small>{r.setup.faction ? t.summon.replace('Crown', 'Legend') + ' · ' + lore.single : t.summon}</small>
-              <button
-                disabled={!canSummon(s)}
-                onClick={() => issue('summon')}
-              >
+              <small>
+                {r.setup.faction ? t.summon.replace('Crown', 'Legend') + ' · ' + lore.single : t.summon}
+              </small>
+              <button disabled={!canSummon(s)} onClick={() => issue('summon')}>
                 {r.setup.faction ? warText.colossus : t.valk}{' '}
                 {r.recruits
                   .filter((q) => q.unit.myth)

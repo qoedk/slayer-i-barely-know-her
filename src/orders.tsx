@@ -7,10 +7,10 @@ import { clean } from './match'
 import { captions } from './i18n/realm'
 import { aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
-import { armourCosts, campaign } from './data/expansion'
+import { armourCosts, campaign, research, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Fragment, type JSX } from 'preact'
-import { Powers } from './court'
+import { Powers, ResearchQueue } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { refusal, boats } from './sim/court'
 import { cargo, fisher } from './sim/realm'
@@ -399,6 +399,28 @@ function Rally({ d }: { d: Desk }) {
     </div>
   )
 }
+function CancelUnit({ name, cancel }: { name: string; cancel: () => void }) {
+  return (
+    <span class="unit-job">
+      {name}
+      <button title={ui.cancel + ' ' + name} aria-label={ui.cancel + ' ' + name} onClick={cancel}>
+        ×
+      </button>
+    </span>
+  )
+}
+function Workers({ d }: { d: Desk }) {
+  return (
+    <div class="unit-jobs">
+      {d.state.births.map((_, i) => (
+        <CancelUnit
+          name={t.worker + ' ' + (i + 1)}
+          cancel={() => d.issue({ type: 'realm', action: 'cancelWorker', index: i })}
+        />
+      ))}
+    </div>
+  )
+}
 function Training({ d }: { d: Desk }) {
   void d.revision.value
   const s = d.state,
@@ -416,6 +438,19 @@ function Training({ d }: { d: Desk }) {
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
           {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : war.ready}
         </em>
+        <div class="unit-jobs">
+          {c.queue.map((kind, i) => (
+            <CancelUnit name={war[kind]} cancel={() => d.withdraw(i)} />
+          ))}
+          {s.realm.recruits
+            .filter((q) => q.camp === site.id)
+            .map((q) => (
+              <CancelUnit
+                name={q.unit.role === 2 && !faction(s).sun ? captions.recruits[1]! : war[q.unit.kind]}
+                cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: q.unit.id })}
+              />
+            ))}
+        </div>
         {active && (
           <div class="training-line">
             <i style={{ width: progress + '%' }} />
@@ -441,13 +476,25 @@ function Training({ d }: { d: Desk }) {
         <Action
           kind="berserker"
           title={faction(s).sun ? war.chariot : captions.recruits[1]!}
-          detail={s.realm.recruits.some(q => q.camp === site.id) ? s.realm.recruits.filter(q=>q.camp===site.id).length + ' · ' + Math.ceil(s.realm.recruits.find(q=>q.camp===site.id)!.left / settings.tick) + 's' : captions.cost.split(' · ').at(-1)}
+          detail={
+            s.realm.recruits.some((q) => q.camp === site.id)
+              ? s.realm.recruits.filter((q) => q.camp === site.id).length +
+                ' · ' +
+                Math.ceil(s.realm.recruits.find((q) => q.camp === site.id)!.left / settings.tick) +
+                's'
+              : captions.cost.split(' · ').at(-1)
+          }
           tip={captions.cost}
-          muted={!s.court.era || s.realm.gold < 15 || s.stock.grain < 20 || population(s) + 2 > beds(s)}
+          muted={
+            !s.court.era ||
+            s.realm.gold < campaignRules.specialCost.gold ||
+            s.stock.grain < campaignRules.specialCost.grain ||
+            population(s) + 2 > beds(s)
+          }
           action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
         />
       )}
-      {active && <Action kind="stop" title={war.undo} action={d.withdraw} />}
+
       <Action kind="guard" title={war.rally} detail="T" action={d.rally} muted={!s.war.army.length} />
     </>
   )
@@ -555,19 +602,30 @@ function Library({ d, site }: { d: Desk; site: Site }) {
           onClick={() => d.change({ action: 'hall', north })}
         >
           {north ? war.keep : faction(s).sun ? lore.palace : ui.hall} · {level}{' '}
-          <small>{cost ? (level > s.court.era ? en.ages[level] : listCost(cost)) : t.error.max}</small>
+          <small>
+            {cost
+              ? level > s.court.era
+                ? en.ages[level]
+                : listCost(cost) + ' · ' + rites[level - 1]!.seconds + 's'
+              : t.error.max}
+          </small>
         </button>
       ),
     })
   }
   for (const kind of blueprints)
     for (const level of [1, 2, 3]) {
-      const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
+      const group = list.filter(
+        (v) =>
+          v.kind === kind &&
+          (v.level ?? 1) === level &&
+          !s.court.projects?.some((q) => q.action === 'upgrade' && q.site === v.id),
+      )
       if (!group.length) continue
       const cost = upgrades[level - 1]
       const n = cost
         ? Math.min(
-            batch,
+            batch, research.slots - (s.court.projects?.length ?? 0),
             group.length,
             ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
           )
@@ -596,6 +654,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   return (
     <section class="library-list royal-panel">
       <strong>{ui.catalogue}</strong>
+      <ResearchQueue d={d}/>
       {rows.map((r) => (
         <Fragment key={r.key}>{r.node}</Fragment>
       ))}
@@ -615,7 +674,7 @@ function Property({ d, site }: { d: Desk; site: Site }) {
       : [site]
   const count = upgrade
     ? Math.min(
-        selected.length,
+        selected.length, research.slots - (d.state.court.projects?.length ?? 0),
         ...resources.filter((k) => upgrade[k]).map((k) => Math.floor(d.state.stock[k] / upgrade[k])),
       )
     : 0
@@ -729,14 +788,25 @@ function Port({ d, site }: { d: Desk; site: Site }) {
           {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
         </strong>
         <em>
+          {!!fleet.build && (
+            <CancelUnit
+              name={captions.ships[fleet.hull ?? fisher]!}
+              cancel={() => d.issue({ type: 'realm', action: 'cancelShip', index: site.id })}
+            />
+          )}
           {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
         </em>
       </div>
       <Rally d={d} />
       <Action
-        kind="harbour" voxel="fish"
+        kind="harbour"
+        voxel="fish"
         title={t.launch}
-        detail={fleet.build && fleet.hull === undefined ? Math.ceil(fleet.build / settings.tick) + 's' : listCost(boat.cost)}
+        detail={
+          fleet.build && fleet.hull === undefined
+            ? Math.ceil(fleet.build / settings.tick) + 's'
+            : listCost(boat.cost)
+        }
         muted={!!refusal(d.state, { action: 'launch', site: site.id })}
         action={() => d.change({ action: 'launch', site: site.id })}
       />
@@ -749,10 +819,15 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         const spec = campaignRules.ships[kind]!
         return (
           <Action
-            kind={kind ? 'attack' : 'harbour'} voxel="sail"
+            kind={kind ? 'attack' : 'harbour'}
+            voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
-            detail={fleet.build && fleet.hull === kind ? Math.ceil(fleet.build / settings.tick) + 's' : spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')}
+            detail={
+              fleet.build && fleet.hull === kind
+                ? Math.ceil(fleet.build / settings.tick) + 's'
+                : spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')
+            }
             tip={captions.navy}
             muted={!!fleet.build || d.state.stock.timber < spec.timber || d.state.stock.ore < spec.ore}
             action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: [site.id] })}
@@ -780,6 +855,9 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
   return (
     <div class={'desk ' + which} aria-label={ui.commands}>
+      {!d.council.value &&
+        !!s.court.projects?.length &&
+        (which === 'hall' || (which === 'site' && site?.kind !== 'library')) && <ResearchQueue d={d} />}
       {which === 'army' && <Army d={d} />}
       {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
@@ -804,7 +882,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'none' && (
         <>
           <Action
-            kind="idle" voxel="idle"
+            kind="idle"
+            voxel="idle"
             title={ui.idle + '  ·  ' + idle}
             tip={ui.selectIdle}
             action={d.showIdle}
@@ -824,7 +903,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
           {resources.map((k) => (
             <Action
-              kind={k} voxel={k}
+              kind={k}
+              voxel={k}
               title={ui[k]}
               tip={ui.action[k] + ' · ' + working[k] + ' ' + ui.onJob}
               count={working[k]}
@@ -862,33 +942,40 @@ export function Orders({ desk: d }: { desk: Desk }) {
           </div>
         ) : (
           <div class="blueprints">
-            {groups.map((list, i) => <section>
-              <h4>{ui.categories[i]}</h4>
-              {list.filter(k => k !== 'obelisk' || faction(s).monuments)
-                .map(kind => <Building d={d} kind={kind} />)}
-            {list.includes('tower') && (['wall', 'gate'] as const).map((kind) => (
-              <Action
-                kind={kind === 'wall' ? 'build' : 'hall'}
-                voxel={kind} title={captions.works[kind]}
-                detail={campaignRules.building[kind] + ' ' + captions.stone}
-                tip={captions.land}
-                muted={s.realm.stone < campaignRules.building[kind]}
-                action={() => {
-                  if (s.realm.stone >= campaignRules.building[kind]) {
-                    aimStart.value = undefined
-                    aimOrder.value = {
-                      type: 'realm',
-                      action: 'build',
-                      index: 0,
-                      kind,
-                      crew: [...d.ids.value],
-                    }
-                    d.back()
-                  }
-                }}
-              />
+            {groups.map((list, i) => (
+              <section>
+                <h4>{ui.categories[i]}</h4>
+                {list
+                  .filter((k) => k !== 'obelisk' || faction(s).monuments)
+                  .map((kind) => (
+                    <Building d={d} kind={kind} />
+                  ))}
+                {list.includes('tower') &&
+                  (['wall', 'gate'] as const).map((kind) => (
+                    <Action
+                      kind={kind === 'wall' ? 'build' : 'hall'}
+                      voxel={kind}
+                      title={captions.works[kind]}
+                      detail={campaignRules.building[kind] + ' ' + captions.stone}
+                      tip={captions.land}
+                      muted={s.realm.stone < campaignRules.building[kind]}
+                      action={() => {
+                        if (s.realm.stone >= campaignRules.building[kind]) {
+                          aimStart.value = undefined
+                          aimOrder.value = {
+                            type: 'realm',
+                            action: 'build',
+                            index: 0,
+                            kind,
+                            crew: [...d.ids.value],
+                          }
+                          d.back()
+                        }
+                      }}
+                    />
+                  ))}
+              </section>
             ))}
-            </section>)}
           </div>
         ))}
       {which === 'hall' && (
@@ -911,6 +998,13 @@ export function Orders({ desk: d }: { desk: Desk }) {
               · {en.numbers[hallLevel - 1]}
             </strong>
             <em>
+              <Workers d={d} />
+              {!!s.war.scouting && (
+                <CancelUnit
+                  name={war.scout}
+                  cancel={() => d.issue({ type: 'realm', action: 'cancelScout', index: 0 })}
+                />
+              )}
               {s.queue
                 ? ui.training + ' ' + trained + '%  ·  ' + s.queue
                 : training
@@ -949,7 +1043,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
               hallLevel > s.court.era && hallLevel < 3
                 ? en.ages[hallLevel]
                 : hallUpgrades[hallLevel - 1]
-                  ? listCost(hallUpgrades[hallLevel - 1]!)
+                  ? listCost(hallUpgrades[hallLevel - 1]!) + ' · ' + rites[hallLevel - 1]!.seconds + 's'
                   : t.error.max
             }
             muted={!!refusal(s, { action: 'hall', north: d.northern.value })}
@@ -967,6 +1061,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           <div class="focus-label">
+            {(site.kind === 'hall' || site.kind === 'outpost') && <Workers d={d} />}
             <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
           </div>
@@ -1030,7 +1125,11 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   action={(append) => d.gather(industry[site.kind]!, site.id, append)}
                 />
               )}
-              <Action kind="hall" title={faction(s).sun ? lore.palace : ui.hall} action={() => d.openHall()} />
+              <Action
+                kind="hall"
+                title={faction(s).sun ? lore.palace : ui.hall}
+                action={() => d.openHall()}
+              />
             </>
           ) : (
             <>

@@ -2,6 +2,8 @@ export const playText = {
   title: 'Play log',
   intro: 'Recorded on this device while you play. Download it to share how matches really went.',
   download: 'Download play log',
+  funded: 'Time to afford each age',
+  ready: 'Time to meet all age requirements',
   minutes: 'Minutes',
   firstRaid: 'First raid',
   never: 'None yet',

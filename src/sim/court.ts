@@ -8,6 +8,7 @@ import {
   rites,
   spells,
   tech,
+  research,
   hallUpgrades,
   upgrades,
   type Power,
@@ -29,11 +30,17 @@ export type Look = {
   style: (typeof styles)[number]
 }
 export type Profile = Look & { renown: number; owned: Gown[]; gown: Gown }
+export type Project =
+  | { action: 'research'; study: Study }
+  | { action: 'upgrade'; site: number }
+  | { action: 'armour' }
+  | { action: 'hall'; north: boolean }
 export function court() {
   return {
     era: 0 as Age,
     armour: 0,
     ceremony: 0,
+    projects: [] as (Project & { total:number; left: number; paid: Stock })[],
     studied: [] as Study[],
     profile: {
       name: '',
@@ -50,15 +57,13 @@ export function court() {
   }
 }
 export type Decree =
+  | Project
   | { action: 'advance' }
-  | { action: 'armour' }
-  | { action: 'research'; study: Study }
   | { action: 'cast'; power: Power }
   | { action: 'outfit'; gown: Gown }
   | { action: 'look'; patch: Partial<Look> }
   | { action: 'raids'; on: boolean; difficulty?: number }
-  | { action: 'hall'; north: boolean }
-  | { action: 'upgrade' | 'launch' | 'trade'; site: number }
+  | { action: 'launch' | 'trade'; site: number }
 
 export function price(s: State, d: Decree): Stock | undefined {
   switch (d.action) {
@@ -77,8 +82,25 @@ export function price(s: State, d: Decree): Stock | undefined {
       return boat.cost
   }
 }
+function isProject(d: Decree): d is Project {
+  return d.action === 'research' || d.action === 'upgrade' || d.action === 'hall' || d.action === 'armour'
+}
 export function refusal(s: State, d: Decree) {
   const c = s.court
+  if (isProject(d) && c.projects) {
+    if (c.projects.length >= research.slots) return 'queueFull'
+    if (
+      c.projects.some(
+        (q) =>
+          q.action === d.action &&
+          (q.action === 'armour' ||
+            (d.action === 'research' && q.action === 'research' && q.study === d.study) ||
+            (d.action === 'hall' && q.action === 'hall' && q.north === d.north) ||
+            (d.action === 'upgrade' && q.action === 'upgrade' && q.site === d.site)),
+      )
+    )
+      return 'queued'
+  }
   switch (d.action) {
     case 'hall': {
       const level = d.north ? s.northLevel : s.hallLevel
@@ -130,7 +152,7 @@ export function refusal(s: State, d: Decree) {
       if (!c.profile.owned.includes(d.gown) && c.profile.renown < gowns[d.gown]) return 'points'
       break
     case 'cast':
-      if (!s.war.yrsa.hp) return 'rest'
+      if (!s.war.yrsa.hp || s.aboard) return 'rest'
       if (c.era < spells[d.power].era) return 'age'
       if (c.ready[d.power] > s.tick) return 'cool'
       break
@@ -146,27 +168,28 @@ export function decree(s: State, d: Decree) {
   const c = s.court
   const cost = price(s, d)
   if (cost) for (const k of resources) s.stock[k] -= cost[k]
+  if (isProject(d)) {
+    const site = d.action === 'upgrade' ? s.sites.find((v) => v.id === d.site) : undefined
+    const level =
+      d.action === 'hall'
+        ? d.north
+          ? s.northLevel
+          : s.hallLevel
+        : site?.kind === 'hall'
+          ? (site.level ?? 1)
+          : 0
+    const total = (level ? rites[level - 1]!.seconds : research.seconds) * cfg.tick
+    c.projects.push({ ...d, total, left: total, paid: { ...cost! } })
+    return
+  }
   switch (d.action) {
-    case 'hall':
-      if (d.north) s.northLevel++
-      else s.hallLevel++
-      break
-
-    case 'armour':
-      c.armour = (c.armour ?? 0) + 1
-      break
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break
-    case 'research':
-      c.studied.push(d.study)
-      break
-    case 'upgrade':
     case 'launch':
     case 'trade': {
       const site = s.sites.find((v) => v.id === d.site)!
-      if (d.action === 'upgrade') site.level = (site.level ?? 1) + 1
-      else if (d.action === 'launch') site.fleet!.build = boat.seconds * cfg.tick
+      if (d.action === 'launch') site.fleet!.build = boat.seconds * cfg.tick
       else site.fleet!.trade = !site.fleet!.trade
       break
     }
@@ -185,6 +208,7 @@ export function decree(s: State, d: Decree) {
       c.ready[d.power] = s.tick + spell.cooldown * cfg.tick * (s.forts[3]!.banner ? 0.75 : 1)
       c.active[d.power] = s.tick + spell.duration * cfg.tick
       if (d.power === 'return') {
+        s.war.yrsa.board = undefined
         s.position = { ...cfg.spawn }
         s.path = []
         s.waypoints = []
@@ -207,6 +231,22 @@ export const boats = (s: State, site: Site) =>
   site.fleet!.trips.length + s.realm.ships.filter((v) => v.kind === fisher && v.port === site.id).length
 export function courtTick(s: State) {
   const c = s.court
+  const job = c.projects?.[0]
+  if (job) {
+    const site = job.action === 'upgrade' ? s.sites.find((v) => v.id === job.site) : undefined
+    if ((job.action === 'upgrade' && !site) || (job.action === 'hall' && job.north && !s.captured)) {
+      for (const k of resources) s.stock[k] += job.paid[k]
+      c.projects.shift()
+    } else if (!--job.left) {
+      c.projects.shift()
+      if (job.action === 'research') c.studied.push(job.study)
+      else if (job.action === 'armour') c.armour = (c.armour ?? 0) + 1
+      else if (job.action === 'hall') {
+        if (job.north) s.northLevel++
+        else s.hallLevel++
+      } else if (site) site.level = (site.level ?? 1) + 1
+    }
+  }
   if (c.ceremony && !--c.ceremony) {
     c.era = (c.era + 1) as Age
     c.profile.renown += prizes.era

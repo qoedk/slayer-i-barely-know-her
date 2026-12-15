@@ -1,7 +1,7 @@
 import { regalia, scars } from './ages'
 import * as T from 'three'
 import { collapseFx, fallFx } from './effects'
-import { battle as b, district, towers, warlord } from '../data/battle'
+import { battle as b, district, towers, warlord, harvesters } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete } from '../sim/settlement'
@@ -235,6 +235,8 @@ export function frostholm(world: T.Group, egypt = false) {
         0,
         hand?.cargo,
         !hand,
+        true,
+        hand && !q && !hand.cargo ? harvesters[i % harvesters.length]!.kind : undefined,
       )
     })
     batch()

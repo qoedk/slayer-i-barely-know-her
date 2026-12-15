@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks'
 import { settings } from './data/harbour'
 import type { State } from './sim/harbour'
 import {
+  aftermath,
   clean,
   toggleClean,
   loadSlot,
@@ -27,6 +28,8 @@ function PlayLog() {
     count ? count + ' · ' + hits + ' ' + p.hits + ' · ' + secs + p.seconds : '0'
   const rows: [string, string | number][] = [
     [p.minutes, n.minutes],
+    [p.funded, n.fundedSeconds.map((v) => v + p.seconds).join(' · ') || p.never],
+    [p.ready, n.readySeconds.map((v) => v + p.seconds).join(' · ') || p.never],
     [p.firstRaid, n.firstRaid < 0 ? p.never : Math.round(n.firstRaid) + p.seconds],
     [p.oursRazed, razed(n.ourBuildingsRazed, n.hitsToRazeOurs, n.secondsToRazeOurs)],
     [p.theirsRazed, razed(n.theirBuildingsRazed, n.hitsToRazeTheirs, n.secondsToRazeTheirs)],
@@ -81,6 +84,15 @@ export function Menu({ s }: { s: State }) {
         </header>
         {result.value && (
           <>
+            <button
+              class="verdict"
+              onClick={() => {
+                paused.value = false
+                aftermath.value = true
+              }}
+            >
+              {t.aftermath}
+            </button>
             <p>{win ? t.winLine : t.lossLine}</p>
             <div class="research">
               {[
@@ -119,7 +131,9 @@ export function Menu({ s }: { s: State }) {
             <button
               class="verdict"
               title={dynastyText.names[alternate]}
-              onClick={() => confirm(() => restart({ ...s.realm.setup, faction: alternate, rival: alternate ? 0 : 1 }))}
+              onClick={() =>
+                confirm(() => restart({ ...s.realm.setup, faction: alternate, rival: alternate ? 0 : 1 }))
+              }
             >
               {dynastyText.play[alternate]}
             </button>
@@ -194,13 +208,7 @@ export function Menu({ s }: { s: State }) {
             </>
           ) : (
             <>
-              <button
-                onClick={() =>
-                  confirm(() => restart(s.realm.setup))
-                }
-              >
-                {t.restart}
-              </button>
+              <button onClick={() => confirm(() => restart(s.realm.setup))}>{t.restart}</button>
               {!result.value && <button onClick={() => (paused.value = false)}>{t.resume}</button>}
             </>
           )}

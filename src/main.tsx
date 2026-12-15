@@ -2,7 +2,7 @@ import { dynastyText } from './i18n/dynasty'
 import { targets } from './sim/rival'
 import { Menu } from './menu'
 import { Table } from './realm'
-import { paused, result } from './match'
+import { aftermath, paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
 import { text, name } from './i18n/court'
@@ -263,6 +263,14 @@ function RoyalName() {
   return <>{name(game.desk.state.court.profile.name)}</>
 }
 function Hud() {
+  if (aftermath.value)
+    return (
+      <div id="hud">
+        <button class="court-key" onClick={() => (aftermath.value = false)}>
+          {saga.results}
+        </button>
+      </div>
+    )
   const current = age.value
   const studio = inspect.value
   const high = !lowView.value

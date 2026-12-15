@@ -1,3 +1,4 @@
+import {courtTick} from '../src/sim/court'
 import { expect, test } from 'vitest'
 import { landing, start, step } from '../src/sim/harbour'
 import { settings } from '../src/data/harbour'
@@ -521,6 +522,7 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   expect(s.court.profile.gown).toBe('wine')
   expect(s.court.profile.renown).toBe(prizes.era + 2 * prizes.build - gowns.wine)
   act(s, { action: 'upgrade', site: 1 })
+  advance(s, 30)
   expect(beds(s)).toBe(economy.housing + economy.beds * 2 + 1)
   expect(refusal(s, { action: 'upgrade', site: 1 })).toBe('age')
 })
@@ -600,7 +602,9 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   expect(s.realm.ships.length).toBeGreaterThan(control.realm.ships.length)
   s.court.era = 2
   act(s, { action: 'research', study: 'boat' })
+  advance(s, 30)
   act(s, { action: 'upgrade', site: 1 })
+  advance(s, 30)
   act(s, { action: 'launch', site: 1 })
   act(s, { action: 'trade', site: 1 })
   const timber = s.stock.timber
@@ -636,6 +640,7 @@ test('the three production buildings train distinct units, with faster upgrades,
     const ore = s.stock.ore
     act(s, { action: 'research', study })
     act(s, { action: 'research', study })
+    for (let i=0;i<30*settings.tick;i++) courtTick(s)
     expect(s.stock.ore).toBe(ore - tech.ore)
   }
   expect(s.court.studied).toEqual(studies)
@@ -647,14 +652,16 @@ test('the three production buildings train distinct units, with faster upgrades,
   advance(s, 38)
   expect(trainError(s, 2, 'archer')).toBe('incomplete')
   act(s, { action: 'upgrade', site: 2 })
+  advance(s, 30)
   act(s, { action: 'upgrade', site: 2 })
+  advance(s, 30)
   step(s, [
     { type: 'enlist', site: 1, kind: 'archer' },
     { type: 'enlist', site: 2, kind: 'catapult' },
     { type: 'enlist', site: 3, kind: 'berserker' },
   ])
   advance(s, 5)
-  expect(s.war.army.map((u) => u.kind)).toEqual(['catapult', 'archer'])
+  expect(s.war.army.map((u) => u.kind)).toEqual(['archer', 'catapult'])
   advance(s, 3)
   expect(s.war.army[2]!.kind).toBe('berserker')
   act(s, { action: 'cast', power: 'rally' })
@@ -743,6 +750,7 @@ test('upgraded hall and defence tower both shoot nearby raiders', () => {
   const s = rich()
   s.court.era = 1
   act(s, { action: 'hall', north: false })
+  advance(s, 60)
   expect(s.hallLevel).toBe(2)
   step(s, [{ type: 'place', kind: 'tower', target: plot, ids: [4, 5] }])
   advance(s, 120)
@@ -914,8 +922,10 @@ test('Great Hall charges its full price and refuses an underfunded upgrade', () 
   expect(refusal(s, { action: 'hall', north: false })).toBe('cost')
   s.stock.ore++
   act(s, { action: 'hall', north: false })
-  expect(s.hallLevel).toBe(2)
   expect(s.stock).toEqual({ grain: 0, timber: 0, ore: 0 })
+  expect(s.hallLevel).toBe(1)
+  advance(s, 60)
+  expect(s.hallLevel).toBe(2)
 })
 test('allied and rival villages have matched resources, shared vision and simultaneous damage', () => {
   const s = start({ ...standard, mode: 2, seed: 981, temper: 2 })
@@ -971,10 +981,13 @@ test('forge tiers gate permanent armour and mage halls train a distinct army typ
     { kind: 'house', id: 12, x: 15, z: -6, progress: 999 },
   )
   act(s, { action: 'armour' })
+  advance(s, 30)
   expect(s.court.armour).toBe(1)
   expect(refusal(s, { action: 'armour' })).toBe('missing')
   act(s, { action: 'upgrade', site: 10 })
+  advance(s, 30)
   act(s, { action: 'armour' })
+  advance(s, 30)
   expect(s.court.armour).toBe(2)
   step(s, [{ type: 'enlist', kind: 'mage', site: 11 }])
   advance(s, ranks.mage.seconds)
@@ -1256,15 +1269,20 @@ test('troops walk aboard a transport, which lands them on a far beach; a warship
   const v = s.realm.ships[0]!
   const troops = [0, 1].map((i) => fighter('guard', s.war.next++, landing({ x: 22 + i, z: -3 }).target))
   s.war.army.push(...troops)
-  direct(s, { type: 'realm', action: 'board', index: v.id, army: troops.map((u) => u.id) })
+  direct(s, { type: 'realm', action: 'board', queen: true, index: v.id, army: troops.map((u) => u.id) })
   expect(troops.every((u) => u.board === v.id)).toBe(true)
   advance(s, 12)
   expect(v.army).toHaveLength(2)
+  expect(s.aboard).toBe(v.id)
+  expect(v.queen).toBe(true)
+  expect(s.position).toEqual({ x: v.x, z: v.z })
   expect(s.war.army.some((u) => troops.includes(u))).toBe(false)
   const beach = { x: 39, z: 2 }
   direct(s, { type: 'realm', action: 'beach', index: v.id, p: beach })
   advance(s, 12)
   expect(v.army).toHaveLength(0)
+  expect(s.aboard).toBeUndefined()
+  expect(s.position).toEqual(landing(beach, s.sites).target)
   expect(
     troops.every(
       (u) => s.war.army.includes(u) && Math.hypot(u.position.x - beach.x, u.position.z - beach.z) < 5,
@@ -1311,6 +1329,9 @@ test('a hard Hilda grows her economy and army, attacks in gathered waves and fou
   }
   expect(armyCap(s)).toBeGreaterThan(battle.guardLimit * 2)
   expect(peak).toBeGreaterThan(battle.guardLimit)
+  expect(s.war.town.surveyed.length).toBeGreaterThan(0)
+  expect(s.war.town.sites.filter((v) => v.kind === 'house').length).toBeGreaterThan(1)
+  expect(s.war.town.level).toBeGreaterThan(1)
   expect(s.war.town.hands.length).toBeGreaterThan(3)
   expect(s.war.waveCount).toBeGreaterThan(0)
   expect(biggest).toBeGreaterThanOrEqual(warlord.waveBase[3]!)
@@ -1494,3 +1515,134 @@ test('the Sun Court funds its Obelisk, trains specialists and launches a raid', 
   expect(saved.realm.setup).toMatchObject({ faction: 0, rival: 1, terrain: 1 })
   expect(saved.war.town.aether).toBe(town.aether)
 }, 60000)
+
+test('research reserves three paid places and completes in sequence across saves', () => {
+  const s = rich()
+  expect(rites.map((r) => r.seconds)).toEqual([60, 90, 120])
+  s.court.era = 2
+  const ore = s.stock.ore
+  for (const study of ['worker', 'boat', 'queen', 'guard'] as const) act(s, { action: 'research', study })
+  expect(s.stock.ore).toBe(ore - 3 * tech.ore)
+  expect(s.court.projects).toHaveLength(3)
+  expect(s.court.studied).toEqual([])
+  const saved = decode(snapshot(s, 'Queue')).state
+  for (const study of ['worker', 'boat', 'queen']) {
+    while (saved.court.projects[0]!.left > 1) courtTick(saved)
+    expect(saved.court.studied).not.toContain(study)
+    courtTick(saved)
+    expect(saved.court.studied.at(-1)).toBe(study)
+    if (saved.court.projects.length) expect(saved.court.projects[0]!.left).toBe(30 * settings.tick)
+  }
+})
+test('individual cancellations refund supplies and upgraded troops still take five seconds', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push(
+    { kind: 'barracks', id: 1, x: 19, z: -6, progress: 999, level: 3 },
+    { kind: 'house', id: 2, x: 23, z: -6, progress: 999 },
+  )
+  const stock = { ...s.stock }
+  step(s, [
+    { type: 'enlist', site: 1, kind: 'guard' },
+    { type: 'enlist', site: 1, kind: 'seer' },
+    { type: 'scout' },
+    { type: 'train' },
+  ])
+  const camp = s.war.camp[0]!
+  step(s, [
+    { type: 'withdraw', site: 1, index: 1 },
+    { type: 'realm', action: 'cancelWorker', index: 0 },
+    { type: 'realm', action: 'cancelScout', index: 0 },
+  ])
+  expect(camp.queue).toEqual(['guard'])
+  expect(camp.time).toBe(2)
+  step(s, [{ type: 'withdraw', site: 1, index: 0 }])
+  expect(camp.time).toBe(0)
+  expect(s.stock).toEqual(stock)
+  step(s, [{ type: 'enlist', site: 1, kind: 'guard' }])
+  for (let i = 1; i < 5 * settings.tick - 1; i++) step(s)
+  expect(s.war.army).toHaveLength(0)
+  step(s)
+  expect(s.war.army).toHaveLength(1)
+})
+test('auto-scout returns to the home rally when the map is exhausted', () => {
+  const s = start()
+  const rider = fighter('scout', s.war.next++, { x: 39, z: -12 })
+  s.war.army.push(rider)
+  s.memory.fill(100)
+  step(s, [{ type: 'explore', ids: [rider.id] }])
+  expect(rider.explore).toBeUndefined()
+  expect(rider.action).toBe('return')
+  advance(s, 25)
+  expect(
+    Math.hypot(rider.position.x - battle.homeRally.x, rider.position.z - battle.homeRally.z),
+  ).toBeLessThan(3)
+})
+test('play log separates affordability from building prerequisites and ceremony costs', () => {
+  const s = rich(),
+    log = recorder(s)
+  step(s)
+  log.observe('')
+  s.sites = rites[0]!.needs.map((kind, i) => ({ ...east[i]!, id: i + 1, kind, progress: 999 }))
+  const orders = [{ type: 'court', decree: { action: 'advance' } }] as const
+  const before = log.balances()
+  step(s, [...orders])
+  log.observe('', [...orders], before)
+  expect(log.log.events.find((e) => e.type === 'orderBalance')?.ore).toBe(-rites[0]!.cost.ore)
+  expect(log.log.events.filter((e) => e.type.startsWith('age')).map((e) => e.type)).toEqual([
+    'ageFunded',
+    'ageReady',
+    'ageStarted',
+  ])
+})
+
+test('a tower hits the closest invader even from a second hostile settlement', () => {
+  const s = start({ ...standard, mode: 2, seed: 981 })
+  const town = s.realm.towns[1]!
+  town.ally = false
+  const p = { x: 19, z: -6 }
+  s.sites.push({ ...p, id: 1, kind: 'tower', progress: 999 })
+  const enemy = fighter('guard', s.war.next++, { x: 22, z: -6 })
+  town.army.push(enemy)
+  s.war.guards.push(fighter('guard', s.war.next++, { x: 26, z: -6 }))
+  step(s)
+  expect(s.war.shots.some((v) => !v.enemy && sq(v.from, p) === 0 && v.to.x === 22)).toBe(true)
+  expect(enemy.hp).toBeLessThan(ranks.guard.hp)
+})
+
+test('ship and special recruitment cancellation returns the exact payment only once', () => {
+  const s = rich()
+  s.court.era = 2
+  s.sites.push(
+    { kind: 'barracks', id: 10, x: 19, z: -6, progress: 999 },
+    { kind: 'house', id: 11, x: 23, z: -6, progress: 999 },
+  )
+  step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+  advance(s, 20)
+  const port = s.sites.find((v) => v.kind === 'harbour')!
+  const stock = { ...s.stock },
+    gold = s.realm.gold
+  direct(s, { type: 'realm', action: 'ship', index: 0, crew: [port.id] })
+  direct(s, { type: 'realm', action: 'train', index: 1, crew: [10] })
+  expect(port.fleet!.build).toBeGreaterThan(0)
+  const index = s.realm.recruits[0]!.unit.id
+  for (let i = 0; i < 2; i++) {
+    direct(s, { type: 'realm', action: 'cancelShip', index: port.id })
+    direct(s, { type: 'realm', action: 'cancelRecruit', index })
+  }
+  expect(s.stock).toEqual(stock)
+  expect(s.realm.gold).toBe(gold)
+  expect(port.fleet!.build).toBe(0)
+  expect(s.realm.recruits).toHaveLength(0)
+})
+test('a sunken transport sends the queen into recovery without stranding her crown at sea', () => {
+  const s = rich()
+  s.realm.ships.push({ kind: 0, x: 17, z: 3, id: 7, path: [], army: [], crew: [], hp: 0, queen: true })
+  s.aboard = 7
+  step(s)
+  expect(s.aboard).toBeUndefined()
+  expect(s.war.yrsa.hp).toBe(0)
+  expect(s.war.crown).toBeUndefined()
+  expect(s.war.yrsaReturn).toBe(battle.queenReturn * settings.tick)
+  expect(s.position).toEqual(settings.spawn)
+})

@@ -5,6 +5,8 @@ export const campaignRules = {
   landing: 10,
   shipSpeed: 3,
   shipSeconds: [12, 16, 7],
+  specialCost: { gold: 15, grain: 20 },
+  summonCost: { gold: 20, grain: 25, favour: 30 },
   musterSeconds: 10,
   summonSeconds: 18,
   // Transport, warship and fishing boat. Fishing boats carry no passengers.

@@ -18,6 +18,7 @@ export const troops = [
   'colossus',
 ] as const
 export type Troop = (typeof troops)[number]
+export const minimumTraining = 5
 export const ranks = {
   wizard: {
     hp: 65,
@@ -108,7 +109,7 @@ export const ranks = {
     cooldown: 21,
     speed: 3.72,
     cost: { grain: 15, timber: 0, ore: 0 },
-    seconds: 4,
+    seconds: 5,
   },
   seer: {
     hp: 62,
@@ -233,6 +234,7 @@ export const melee = {
 // wave and settles an outpost. Harder tempers get a small resource bonus
 // rather than sharper reflexes.
 export const warlord = {
+  defaultTemper: 1,
   horizon: {
     monument: { dx: 6, z: -52 },
     school: { dx: 0, z: -56 },
@@ -242,14 +244,22 @@ export const warlord = {
     roster: ['chariot', 'solar', 'guard', 'chariot', 'archer', 'solar'] as Troop[],
   },
   armyBase: [5, 6, 8, 10],
+  surveyEvery: 25,
+  estates: [
+    { x: 45, z: -56 },
+    { x: 51, z: -56 },
+    { x: 69, z: -56 },
+    { x: 75, z: -54 },
+    { x: 75, z: -48 },
+  ],
   // Extra troops allowed for every minute of the match.
-  armyGrowth: [0, 0.6, 0.9, 1.3],
+  armyGrowth: [0, 0.85, 1.2, 1.6],
   armyMax: [5, 16, 26, 36],
   // Grain and timber added to her stores every second, and ore every third second.
   bonus: [0, 1, 2, 3],
   oreBonus: [0, 1, 1, 2],
   // Harvesters she keeps, hiring one more every so often for grain.
-  hands: [3, 4, 6, 8],
+  hands: [3, 6, 8, 10],
   handEvery: 60,
   handCost: 40,
   // The first wave and how much each later wave grows.
@@ -266,7 +276,7 @@ export const warlord = {
   // After this many seconds a wave is left to fight on and the next one may gather.
   waveLife: 90,
   // Seconds into the match before she founds an outpost, and its price.
-  outpost: [0, 720, 540, 360],
+  outpost: [0, 480, 390, 300],
   outpostCost: { grain: 120, timber: 180, ore: 40 },
   // Recruits widen with her age: archers from the first, berserkers from the second.
   roster: [

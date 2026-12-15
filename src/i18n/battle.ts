@@ -91,7 +91,7 @@ export const warText = {
     villager: 'A villager has fallen. Send troops to guard the workers.',
     hand: 'An enemy villager has fallen.',
     scout: 'Your scout rider is saddled and ready.',
-    explored: 'Your scout has seen every road it can reach.',
+    explored: 'Your scout has finished exploring and is riding home.',
     retreat: 'Hilda’s wave is broken. The survivors fall back to Frostholm.',
     outpost: 'Hilda has founded an outpost in the wilds.',
   },

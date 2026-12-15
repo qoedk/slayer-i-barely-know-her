@@ -22,6 +22,7 @@ Run `bun install` and `bun run dev`, then open the local address Vite prints in 
 
 Press **P** to pause or use **Esc** after closing menus and clearing selections.
 Name up to three saves, load the two-minute autosave or restart. Saves stay in this browser.
+After victory or defeat, choose **View aftermath** to pan and zoom around the final battlefield. Press **Esc** to return to the results.
 Tick **Clean building names** in the pause menu for plain labels.
 
 ### Rally points
@@ -35,6 +36,7 @@ Hall recruits sent to a known resource start harvesting it. A second Great Hall 
 Click a ship to select it, Shift-click to add another, or drag a box over the water. Right-click the sea to sail,
 right-click the shore to put a transport's passengers ashore, or right-click an enemy to close on it. With troops or
 villagers selected, right-click a transport or warship and they walk to the water's edge and climb aboard.
+Select your queen and right-click a transport to board. She takes one place and can use her powers again once ashore.
 A selected harbour builds fishing boats, transports and warships. Fishing boats sail to their own fishing grounds,
 fill their hold and bring the catch home on their own; right-click the sea to move a boat's grounds. Warships fire
 three arrows of their own, more with archers aboard, and bombard hostile buildings in reach. Every ship lifts the
@@ -55,22 +57,27 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 ![Hilda Grudge and the completed village at Frostholm](docs/art/frostholm.png)
 
 Press **R** or use the crown above the minimap to look in on Hilda Grudge. Press it again to return.
-She starts with a hall, a market, cottages and two watchtowers. Three workers haul supplies while a
-builder adds two houses, a barracks, a farm and a storehouse. Hilda pays for recruits. At peace she keeps five
-defenders and stays home. To enable raids, press **C** and choose a temperament: Miss Congeniality (Easy), Petty
-LaBelle (Medium) or Mother of All Bitches (Hard). Then her army cap grows with the match to 16, 26 or 36, she hires up
-to 4, 6 or 8 harvesters, adds archers and berserkers as she ages and, on harder tempers, draws a small bonus income.
-Her waves wait until at least 3, 5 or 7 raiders are ready, gather outside her gate so they arrive together, grow with
-every attack and fall back once broken. After 12, 9 or 6 minutes she founds an outpost on open ground near Frostholm
-that harvests, trains and raids like any village. Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
+Hilda starts with a hall, a market, cottages and two watchtowers. Fresh matches start with raids enabled.
+Press **C** to choose a temperament or switch to **Unbothered** for a peaceful match. With raids on,
+sentries scout clearings, builders add housing as the population grows and the rival pays for training and research.
+
+| Temperament | Army cap | Harvesters | Earliest outpost |
+|---|---:|---:|---:|
+| Miss Congeniality | 16 | 6 | 8 min |
+| Petty LaBelle | 26 | 8 | 6 min 30 s |
+| Mother of All Bitches | 36 | 10 | 5 min |
+
+The rival needs supplies and a suitable surveyed clearing to found an outpost.
+Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
 match. Untick raids to call off a wave.
 
 1. Choose **Barracks** and click a clear site in the eastern meadow. The two idle villagers can
    build it with your starting timber. After construction, put them on Grain and assign a third
    villager to Ore.
 2. Select the finished Barracks and click a troop type to pay for training. A Shieldmaiden costs
-   15 Grain and takes four seconds. A Rune Seer casts from a distance, costs 12 Grain and 5 Ore,
-   and takes five seconds. **Undo last** refunds the newest order. A barracks queues up to eight.
+   15 Grain and takes five seconds. A Rune Seer casts from a distance, costs 12 Grain and 5 Ore,
+   and takes five seconds. A barracks queues up to eight. Click **×** beside any unfinished unit
+   to cancel it and recover its cost. Even upgraded buildings take at least five seconds to train a unit.
 3. Press **T** to select and follow the army, or select a smaller group by clicking, Shift-clicking
    or dragging a box. Right-click land to move. **Hold** stops the group where it stands.
    **Recall** sends it back to the meadow.
@@ -116,7 +123,7 @@ match. Untick raids to call off a wave.
   unfinished building to queue construction, or hold Shift while placing a foundation to pay and
   reserve it now. Shift-clicking another friendly worker or soldier still changes the selection.
 - Press **B** or choose **Build**. Select a building, click any clear, explored site on connected land.
-  The district buttons move the camera. **Frostholm** opens after capture.
+  Scroll the mouse wheel while placing a building to zoom around the pointer. The district buttons move the camera. **Frostholm** opens after capture.
   Place harbours along a clear southern shore. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
 - Click the **Great Hall** to train a villager for 25 Grain. Villagers, military units and reservations share up to 200 population. Barracks add ten beds.
@@ -125,7 +132,7 @@ match. Untick raids to call off a wave.
 - When a grove or seam runs dry, its workers move on only to another source within 18 units. Otherwise they wait for orders.
 - Click the **Great Hall** to saddle one **Scout rider** for 45 Grain: quick, far-sighted and fragile. Train another when it falls.
   Select the rider and press **Auto-scout** (or **E**) to send it alone to the nearest unexplored ground, again and
-  again, keeping clear of hostile halls. Any other order, or **E** again, takes it back.
+  again, keeping clear of hostile halls. The rider returns home when there is no reachable ground left to explore.
 - From Viking age, build a second **Great Hall** on open ground at least 34 units from your other halls. It houses six,
   takes every kind of delivery, trains villagers at its own door with its own rally flag and shoots raiders.
 - Raiders strike villagers in the open. A villager has 45 health and recovers slowly out of combat. Your idle troops
@@ -179,14 +186,18 @@ to switch what its boats bring home. Fishing boats work on their own and can be 
 Press **C** or open the Royal Court from a hall. Pay for each new age with village supplies.
 Buildings and royal outfits change with each age. Upgrade either hall to level II to fire arrows. Click your queen to cast unlocked powers.
 
-| Age | Cost in Grain / Timber / Ore | What opens |
-|---|---|---|
-| Hearth | Starting age | Basic economy, Barracks, Library and Harbour |
-| Banner | 80 / 55 / 20 | Level II buildings, Armour forge, Mage hall, Archers, research and Rally for 50% more allied damage for 15 seconds |
-| Crown | 165 / 110 / 50 | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
-| Legend | 300 / 190 / 95 | Berserkers and Whiteout to freeze rivals for nine seconds |
+| Age | Cost in Grain / Timber / Ore | Requirements and duration | What opens |
+|---|---|---|---|
+| Hearth | Starting age | None | Basic economy, Barracks, Library and Harbour |
+| Banner | 190 / 130 / 50 | House and timber yard, 60 s | Level II buildings, Armour forge, Mage hall, Archers, research and Rally for 50% more allied damage for 15 seconds |
+| Crown | 490 / 330 / 150 | Barracks and farm, 90 s | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
+| Legend | 1080 / 685 / 340 | Storehouse and archery range, 120 s | Berserkers and Whiteout to freeze rivals for nine seconds |
 
-Research costs 15 Grain, 10 Timber and 10 Ore per unit type. It covers your existing units
+The Court and Reading Room share three project slots, including the active project. Research, armour and
+building upgrades take 30 seconds each in sequence. Great Hall upgrades take 60 and 90 seconds.
+Age ceremonies run separately. All timings use game time.
+
+Research costs 30 Grain, 20 Timber and 15 Ore per unit type. It covers your existing units
 and future recruits. Workers carry four extra goods, boats bring eight extra per voyage and
 combat upgrades add 35% power. Individual buildings gain beds, cargo, storage bonuses, training speed
 or boat capacity at each level.
@@ -224,7 +235,8 @@ GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
 - Every match keeps a play log on this device: buildings razed and the hits it took, troops and villagers lost,
-  idle time and a sample of the economy every 30 seconds. Open **Pause → Play log** to read a summary or download
+  idle time and a sample of the economy every 30 seconds. Compare when you could afford each age with when
+  you also had the required buildings. The download includes net resource changes on turns when you gave orders. Open **Pause → Play log** to read a summary or download
   every stored match. `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
 - `bun run test:e2e` exercises the harbour, economy, expedition and army controls at 1280×720. Playwright starts or
   reuses the local server on port 5187. It uses Chrome by default. Set `PW_BROWSER=chromium` for Playwright's installed Chromium.

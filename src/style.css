@@ -1743,3 +1743,32 @@ dd {
 }
 @keyframes voxel-action {from{background-position-x:0}to{background-position-x:120%}}
 .supplies strong { white-space:nowrap }
+
+.study-queue, .unit-jobs {
+  color: var(--gold);
+  font: 500 13px/1.45 Jost;
+  max-height: 88px;
+  overflow-y: auto;
+}
+.study-queue progress {
+  width: 65px;
+  height: 8px;
+  accent-color: var(--gold);
+}
+.unit-job {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 7px;
+}
+.unit-job button {
+  color: #ffe9b7;
+  background: #66342e;
+  border: 1px solid #b87e55;
+  border-radius: 50%;
+  font: 17px/18px Jost;
+  width: 20px;
+  padding: 0;
+  cursor: pointer;
+}
+.unit-job button:hover { background: #964539 }

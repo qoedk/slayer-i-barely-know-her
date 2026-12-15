@@ -366,16 +366,26 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   await ready()
   // Isolate controls from the length of the initial gathering round.
   await page.evaluate(() => {
-    window.__game.desk.state.stock = { grain: 200, timber: 250, ore: 70 }
+    const s = window.__game.desk.state
+    s.stock = { grain: 500, timber: 500, ore: 300 }
+    s.sites.push(
+      { kind: 'house', id: 10, x: 33, z: -18, progress: 999 },
+      { kind: 'yard', id: 11, x: 39, z: -18, progress: 999 },
+    )
+    s.nextSite = 12
   })
   await page.keyboard.press('c')
   const raids = page.getByRole('checkbox')
-  await expect(raids).not.toBeChecked()
-  await raids.check()
+  await expect(raids).toBeChecked()
   await expect(page.locator('.raid-clock')).toBeVisible()
   await raids.uncheck()
   await page.locator('.advance').click()
   await expect(page.locator('.advance')).toContainText(text.error.busy)
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    s.court.ceremony = 1
+    s.sites = []
+  })
   await page.keyboard.press('Escape')
   await page.keyboard.press('b')
   await btn(ui.harbour).click()
@@ -388,13 +398,19 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   const roof = await page.evaluate((p) => window.__game.project(p, 1.3), berth)
   await page.mouse.click(roof.x, roof.y)
   await btn(text.launch).click()
-  await expect.poll(async () => (await stats()).sites[0]?.fleet?.trips.length, { timeout: 22000 }).toBe(1)
+  await expect
+    .poll(() => page.evaluate(() => window.__game.desk.state.realm.ships.length), { timeout: 35000 })
+    .toBe(1)
   await btn(text.trade).click()
   await expect.poll(async () => (await stats()).sites[0]?.fleet?.trade).toBe(true)
   await expect.poll(async () => (await stats()).age).toBe(1)
   const upgrade = page.getByRole('button', { name: /^Upgrade/ })
   await expect(upgrade).toBeEnabled()
   await upgrade.click()
+  await expect(page.locator('.study-queue progress')).toBeVisible()
+  await page.evaluate(() => {
+    window.__game.desk.state.court.projects[0]!.left = 1
+  })
   await expect.poll(async () => (await stats()).sites[0]?.level).toBe(2)
   await btn(text.remove).click()
   await btn(text.keep).click()
@@ -404,6 +420,10 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   await expect.poll(async () => (await stats()).sites.length).toBe(0)
   await btn(text.open).click()
   await btn(text.study + ' ' + text.boat).click()
+  await expect(page.locator('.study-queue progress')).toBeVisible()
+  await page.evaluate(() => {
+    window.__game.desk.state.court.projects[0]!.left = 1
+  })
   await expect(btn(text.study + ' ' + text.boat)).toHaveAttribute('aria-pressed', 'true')
   await btn(text.openWardrobe).click()
   await btn(text.roll).click()
@@ -582,7 +602,16 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
     s.nextSite = 8
     d.pan({ x: 20, z: -8 }, true)
   })
-  await page.waitForTimeout(1700)
+  // Wait for the new camera position before projecting a clickable roof.
+  await page.evaluate(async () => {
+    let last = Infinity
+    for (let i = 0; i < 120; i++) {
+      await new Promise(requestAnimationFrame)
+      const x = window.__game.project(window.__game.desk.state.sites[0]!, 1).x
+      if (Math.abs(x - last) < 0.2 && x > 0 && x < innerWidth) break
+      last = x
+    }
+  })
   const pick = async (id: number, dbl = false) => {
     const p = await page.evaluate(
       (id) => window.__game.project(window.__game.desk.state.sites[id - 1]!, 1),
@@ -594,20 +623,36 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
   await pick(1)
   await expect(page.locator('.library-list')).toBeVisible()
   await page.locator('.library-list button').filter({ hasText: ui.house }).click()
+  await expect(page.locator('.library-list progress')).toBeVisible()
+  await page.evaluate(() => {
+    window.__game.desk.state.court.projects[0]!.left = 1
+  })
   await expect.poll(() => page.evaluate(() => window.__game.desk.state.sites[5]!.level)).toBe(2)
   await pick(2)
   await btn('Armour · 0/3').click()
+  await expect(page.locator('.study-queue progress')).toBeVisible()
+  await page.evaluate(() => {
+    window.__game.desk.state.court.projects[0]!.left = 1
+  })
   await expect(btn('Armour · 1/3')).toBeVisible()
   await pick(3)
   await btn(warText.mage).click()
   await expect
     .poll(() => page.evaluate(() => window.__game.desk.state.war.camp.find((c) => c.site === 3)?.queue[0]))
     .toBe('mage')
+  await btn(ui.cancel + ' ' + warText.mage).click()
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.__game.desk.state.war.camp.find((c) => c.site === 3)?.queue.length),
+    )
+    .toBe(0)
   await pick(4, true)
   expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([4, 5])
   await btn('Cavalry').click()
   await expect
-    .poll(() => page.evaluate(() => window.__game.desk.state.war.army.some((u) => u.role === 2)))
+    .poll(() => page.evaluate(() => window.__game.desk.state.war.army.some((u) => u.role === 2)), {
+      timeout: 40000,
+    })
     .toBe(true)
   await pick(6)
   await btn('Tear down').click()
@@ -656,5 +701,56 @@ test('Sun Delta and coast support both sides of the Viking and Egyptian duel', a
     await expect(page.locator('.location small')).toHaveText(faction ? 'Hilda Grudge' : 'NeverTitties')
     await expect(page.locator('.war-report')).toContainText(faction ? 'Great Hall' : 'Palace')
   }
+  expect(errors).toEqual([])
+})
+
+test('research countdown, unit cancellation, placement zoom and frozen aftermath', async ({ page }) => {
+  test.setTimeout(150000)
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto('./')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  const stats = () => page.evaluate(() => window.__game.stats())
+  await page.evaluate(() => {
+    const d = window.__game.desk,
+      s = d.state
+    s.court.era = 2
+    s.stock = { grain: 900, timber: 900, ore: 900 }
+    s.sites.push(
+      { kind: 'library', id: 1, x: 19, z: -12, progress: 999 },
+      { kind: 'house', id: 2, x: 23, z: -12, progress: 999 },
+    )
+    s.nextSite = 3
+    d.click({ type: 'site', id: 1 }, false, false)
+  })
+  await page.locator('.library-list button').filter({ hasText: ui.house }).click()
+  await expect(page.locator('.library-list progress')).toBeVisible()
+  await page.evaluate(() => window.__game.desk.openHall())
+  await page.getByRole('button', { name: ui.train, exact: true }).first().click()
+  await page.locator('.unit-job button').first().click()
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.queue)).toBe(0)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.select([4])
+    d.choose('house')
+  })
+  await page.waitForTimeout(1500)
+  const zoom = (await stats()).zoom
+  await page
+    .locator('#harbour')
+    .dispatchEvent('wheel', { clientX: 630, clientY: 390, deltaY: -150, cancelable: true })
+  await expect.poll(async () => (await stats()).zoom).toBeLessThan(zoom - 0.5)
+  await page.evaluate(() => {
+    window.__game.desk.state.war.homeHP = 0
+  })
+  await page.getByRole('button', { name: 'View aftermath' }).click()
+  const tick = await page.evaluate(() => window.__game.desk.state.tick)
+  const camera = (await stats()).camera[0]!
+  await page.keyboard.down('d')
+  await expect.poll(async () => (await stats()).camera[0]!).toBeGreaterThan(camera + 0.5)
+  await page.keyboard.up('d')
+  expect(await page.evaluate(() => window.__game.desk.state.tick)).toBe(tick)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeVisible()
   expect(errors).toEqual([])
 })

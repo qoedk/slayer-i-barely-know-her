@@ -176,7 +176,7 @@ export function commandDesk(
       spec.hp +
       (v.kind === fisher
         ? ' · ' + sea.catch + ' ' + (v.catch ?? 0)
-        : ' · ' + sea.aboard + ' ' + cargo(v) + ' / ' + spec.capacity)
+        : ' · ' + sea.aboard + ' ' + cargo(v) + ' / ' + spec.capacity + (v.queen ? ' · '+text.royal : ''))
     )
   }
   function label(h: Hit) {
@@ -278,6 +278,10 @@ export function commandDesk(
   function board(id: number) {
     const v = state.realm.ships.find((a) => a.id === id)
     if (!v) return false
+    if (queenSelected.value && v.kind !== transport) {
+      say(sea.queenTransport)
+      return true
+    }
     if (!campaignRules.ships[v.kind]!.capacity) {
       say(sea.noBoard)
       return true
@@ -285,6 +289,7 @@ export function commandDesk(
     orders.push({
       type: 'realm',
       action: 'board',
+      queen: queenSelected.value,
       index: id,
       army: [...soldiers.value],
       crew: [...ids.value],
@@ -293,7 +298,7 @@ export function commandDesk(
     return true
   }
   function selectQueen() {
-    if (!w.yrsa.hp) return
+    if (!w.yrsa.hp || state.aboard) return
     select([])
     panel.value = 'queen'
     speak('select')
@@ -365,14 +370,14 @@ export function commandDesk(
       orders.push({ type: 'enlist', site: id, kind })
     say('')
   }
-  function withdraw() {
-    orders.push({ type: 'withdraw', site: siteId.value })
+  function withdraw(index?: number) {
+    orders.push({ type: 'withdraw', site: siteId.value, index })
   }
   function idle() {
     return state.workers.filter((w) => !w.aboard && w.job.type === 'idle').map((w) => w.id)
   }
   function party() {
-    if (!w.yrsa.hp) return
+    if (!w.yrsa.hp || state.aboard) return
     if (escort.value) {
       select([])
       return
@@ -628,7 +633,7 @@ export function commandDesk(
   }
   function click(target: Hit, right: boolean, shift: boolean) {
     if (target.type === 'ship') {
-      if (right) return soldiers.value.length || ids.value.length ? board(target.id) : false
+      if (right) return hasUnits.value ? board(target.id) : false
       const group = fleet.value
       selectFleet(
         !shift
@@ -720,7 +725,7 @@ export function commandDesk(
         if (live.length) siteId.value = live[0]!
       }
     }
-    if (!w.yrsa.hp && queenSelected.value) select(ids.value)
+    if ((state.aboard || !w.yrsa.hp) && queenSelected.value) select(ids.value)
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (ids.value.length) {
       const live = ids.value.filter((id) => !state.workers[id]?.aboard)

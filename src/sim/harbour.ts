@@ -38,6 +38,7 @@ export function start(setup: Setup = standard) {
     ...expedition(),
     village: harbourDay(),
     tick: 0,
+    aboard: undefined as number | undefined,
     escort: [] as number[],
     position: { ...cfg.spawn } as Point,
     path: [] as Point[],
@@ -89,23 +90,27 @@ function makeRoom(s: State) {
 }
 export function step(s: State, orders: Order[] = []) {
   if (!s.war.homeHP) return
+  // A cancellation placed on the last tick still reaches the shipyard before launch.
+  for (const cmd of orders) if (cmd.type === 'realm' && cmd.action === 'cancelShip') direct(s, cmd)
   courtTick(s)
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
     if (cmd.type === 'realm') {
-      direct(s, cmd)
+      if (cmd.action !== 'cancelShip') direct(s, cmd)
       continue
     }
     if (cmd.type === 'assist') continue
     if (cmd.type === 'court') decree(s, cmd.decree)
     else if (cmd.type === 'age') s.age = cmd.age
     else if (cmd.type === 'stopQueen') {
+      s.war.yrsa.board = undefined
       s.path = []
       s.waypoints = []
       s.escort = []
     } else if (cmd.type === 'move') {
-      if (!s.war.yrsa.hp) continue
+      if (!s.war.yrsa.hp || s.aboard) continue
+      s.war.yrsa.board = undefined
       if (!Number.isFinite(cmd.target.x) || !Number.isFinite(cmd.target.z)) continue
       s.escort = cmd.escort ?? []
       if (cmd.append && (s.path.length || s.waypoints.length)) s.waypoints.push({ ...cmd.target })
@@ -152,7 +157,7 @@ export function step(s: State, orders: Order[] = []) {
         else p.z = v.z + (z < 0 ? -1 : 1) * gap
       }
     }
-    outside(s.position)
+    if (!s.aboard) outside(s.position)
     for (const a of s.war.army) outside(a.position)
     for (const a of s.war.guards) outside(a.position)
     for (const a of s.workers) if (!a.aboard && a.job.type !== 'home') outside(a.position)

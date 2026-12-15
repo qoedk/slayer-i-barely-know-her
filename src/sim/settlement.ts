@@ -578,7 +578,7 @@ function updateWorker(s: World, w: Worker) {
     const bonus =
       s.court.profile.style === 'host' &&
       kind === 'grain' &&
-      dist(s.position, w.position) <= rules.hostRadius ** 2
+      !s.aboard && dist(s.position, w.position) <= rules.hostRadius ** 2
     const node = s.nodes.find((v) => dist(v, job.target) === 0)
     if (node && !node.amount) {
       // Move on to the next source nearby, never across the map.
@@ -605,7 +605,7 @@ function updateWorker(s: World, w: Worker) {
         (bonus ? rules.extraGrain : 0) +
         (s.court.studied.includes('worker') ? extras.workerBonus : 0),
     }
-    if (s.war.yrsa.hp && dist(w.position, s.position) < 36)
+    if (!s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36)
       w.cargo.amount += s.realm.setup.patron === 0 ? 2 : 1
     if (s.forts[2]!.banner) w.cargo.amount += campaign.harvest
     if ((has(s, 0) && kind === 'grain') || (has(s, 1) && kind === 'ore')) w.cargo.amount += d.mining
@@ -617,7 +617,8 @@ function updateWorker(s: World, w: Worker) {
   const site = s.sites.find((v) => v.id === job.site)
   if (site && !complete(site)) {
     if (s.tick % d.construction === 0 && radiant(s, site)) site.progress++
-    site.progress += s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 2 : 1
+    site.progress +=
+      !s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 2 : 1
     if (!complete(site)) return
     finishSite(s, site)
     const resource = industry[site.kind]

@@ -55,6 +55,8 @@ export const en = {
     ['Double-click a villager', 'Select all workers'],
     ['Right-click land or resources', 'Move or gather'],
     ['B then choose a building', 'Choose a plot or shoreline berth'],
+    ['Wheel while placing', 'Zoom at the pointer · hold Shift to pan in Pan mode'],
+    ['Right-click a transport', 'Board with the selected queen, troops or villagers'],
     ['Right-click unfinished work', 'Send the selected builders'],
     ['Click the Barracks', 'Train Shieldmaidens and Rune Seers'],
     ['T / R', 'Select army / visit the rival court'],

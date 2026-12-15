@@ -40,6 +40,7 @@ export function setScrollMode(mode: Mode) {
 }
 
 type Controls = {
+  placing: () => boolean
   blocked: () => boolean
   pan: (dx: number, dy: number) => void
   scale: (multiplier: number, anchor: Pixel) => void
@@ -68,7 +69,12 @@ export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
         return
       }
       // Chromium exposes a trackpad pinch as a Ctrl-wheel stream.
-      if (!e.ctrlKey && !e.altKey && scrollMode.value === 'pan') {
+      if (
+        !e.ctrlKey &&
+        !e.altKey &&
+        scrollMode.value === 'pan' &&
+        !(control.placing() && dy && !dx && !e.shiftKey)
+      ) {
         // A physical wheel normally reports lines rather than pixels. Shift
         // turns its single axis sideways, while trackpads keep both axes.
         control.pan(e.shiftKey ? dx || dy : dx, e.shiftKey ? 0 : dy)

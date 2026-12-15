@@ -2,8 +2,6 @@ import * as T from 'three'
 import { frames, sequences, type Sequence } from '../data/voxels'
 import type { State } from '../sim/harbour'
 import type { Point } from '../data/harbour'
-import { complete } from '../sim/settlement'
-import { fisher } from '../sim/realm'
 import { cell } from '../sim/terrain'
 
 type Cue = Point & { kind: Sequence; start?: number }
@@ -57,12 +55,11 @@ export function voxelLayer(world: T.Group, camera: T.OrthographicCamera) {
   let ships: State['realm']['ships'] = []
   let queen = true,
     rival = true
-  return (s: State, t: number, selected: number[], hidden: boolean) => {
+  return (s: State, t: number) => {
     count = 0
     world.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
     right.set(1, 0, 0).applyQuaternion(rotation)
     up.set(0, 1, 0).applyQuaternion(rotation)
-    const phase = Math.floor(t * 6) % frames
     if (queen && !s.war.yrsa.hp && s.war.crown) voxelBurst('crown', s.war.crown.x, s.war.crown.z)
     if (rival && !s.war.hilda.hp && s.chart[cell(s.war.hilda.position)] === 255)
       voxelBurst('crown', s.war.hilda.position.x, s.war.hilda.position.z)
@@ -81,28 +78,6 @@ export function voxelLayer(world: T.Group, camera: T.OrthographicCamera) {
       }
       const collapse = c.kind === 'rubble' || c.kind === 'sinking' || c.kind === 'wreck'
       pose(c.kind, c, collapse ? 1.35 : 1.75 + elapsed, collapse ? 2.45 : 1.56, Math.floor(elapsed * frames))
-    }
-    if (!hidden) {
-      for (const w of s.workers) {
-        if (w.aboard) continue
-        const job = w.job
-        const chosen = selected.includes(w.id)
-        const kind = w.cargo
-          ? 'haul'
-          : w.path.length
-            ? 'walk'
-            : job.type === 'gather'
-              ? job.resource
-              : job.type === 'build' || job.type === 'mend'
-                ? job.type
-                : 'idle'
-        if (!chosen && (kind === 'idle' || kind === 'walk' || kind === 'haul')) continue
-        pose(kind, w.position, 2.52, 0.88, (phase + w.id) % frames)
-      }
-      for (const v of s.sites) if (!complete(v)) pose(v.kind, v, 4.12, 1.56, phase)
-      for (const v of s.realm.ships) {
-        if (v.kind === fisher && !v.path.length && v.timer) pose('fish', v, 2.12, 1.4, phase)
-      }
     }
     g.setDrawRange(0, count * 6)
     layer.visible = count > 0

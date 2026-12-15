@@ -1,4 +1,3 @@
-import { skirmishText } from './i18n/skirmish'
 import { saga } from './i18n/saga'
 import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
 import { voxelLayer } from './render/voxels'
@@ -6,7 +5,8 @@ import { realms } from './render/realms'
 import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
-import { paused, result, checkMatch, newMatch } from './match'
+import { skirmishText } from './i18n/skirmish'
+import { aftermath, paused, result, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
 import { cameraInput, edgeScroll } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
@@ -52,6 +52,7 @@ export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
   skirmishText(state.realm.setup)
   const playlog = recorder(state)
+  window.addEventListener('pagehide', playlog.save)
   const view = stage(canvas, !!state.realm.setup.faction)
   const drawRealms = realms(view.world)
   const hero = royal(!!state.realm.setup.faction)
@@ -260,7 +261,7 @@ export function play(canvas: HTMLCanvasElement) {
     return hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
   }
   function overQueen(x: number, y: number) {
-    if (!state.war.yrsa.hp) return false
+    if (!state.war.yrsa.hp || state.aboard) return false
     const head = desk.project(pos, currentAge === 3 ? 1.55 : 1.29)
     const h = innerHeight / zoomHeight
     return Math.abs(head.x - x) < h * (currentAge === 3 ? 1.34 : 0.74) && Math.abs(head.y - y) < h * 1.3
@@ -273,7 +274,8 @@ export function play(canvas: HTMLCanvasElement) {
     return { over, who, item, hit, ...landing(hit, state.sites) }
   }
   const cameraBlocked = () =>
-    paused.value || !!result.value || guide.value || regional.value || desk.council.value
+    !aftermath.value &&
+    (paused.value || !!result.value || guide.value || regional.value || desk.council.value)
   let spaceHeld = false,
     spaceUsed = false
   canvas.onpointerdown = (e) => {
@@ -292,7 +294,7 @@ export function play(canvas: HTMLCanvasElement) {
       rot: turn,
       id: e.pointerId,
       moved: false,
-      pan: e.button !== 0 || e.ctrlKey || spaceHeld,
+      pan: aftermath.value || e.button !== 0 || e.ctrlKey || spaceHeld,
     }
   }
   function cancelDrag() {
@@ -347,6 +349,7 @@ export function play(canvas: HTMLCanvasElement) {
   canvas.onauxclick = (e) => e.preventDefault()
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
+    if (aftermath.value) return cancelDrag()
     if (aimOrder.value) {
       const order = aimOrder.value,
         end = ground(e.clientX, e.clientY)
@@ -458,7 +461,7 @@ export function play(canvas: HTMLCanvasElement) {
     desk.select([])
   }
   canvas.ondblclick = (e) => {
-    if (inspect.value || desk.plan.value) return
+    if (aftermath.value || inspect.value || desk.plan.value) return
     if (overQueen(e.clientX, e.clientY)) {
       portrait(true)
       return
@@ -468,6 +471,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (item?.type === 'worker' || item?.type === 'soldier') desk.selectVisibleType(item)
   }
   cameraInput(canvas, {
+    placing: () => !!desk.plan.value || aimOrder.value?.action === 'build',
     blocked: () => cameraBlocked() || !!drag,
     inspecting: () => inspect.value,
     rotate: (delta) => {
@@ -539,7 +543,18 @@ export function play(canvas: HTMLCanvasElement) {
       if (k === 'escape' || k === 'enter') e.target.blur()
       return
     }
-    if (result.value) return
+    if (result.value) {
+      if (aftermath.value) {
+        if (k === 'escape') aftermath.value = false
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+          keys.add(k)
+          e.preventDefault()
+        }
+        if (k === '+' || k === '=') lens(-2)
+        if (k === '-') lens(2)
+      }
+      return
+    }
     if (k === 'escape' && !paused.value && (table.value >= 0 || aimOrder.value)) {
       table.value = -1
       aimOrder.value = undefined
@@ -631,7 +646,7 @@ export function play(canvas: HTMLCanvasElement) {
   function frame(now: number) {
     const dt = Math.min(0.12, (now - last) * 0.001)
     last = now
-    if (paused.value || result.value) {
+    if (paused.value || (result.value && !aftermath.value)) {
       keys.clear()
       if (drag) cancelDrag()
       cursor = undefined
@@ -639,17 +654,29 @@ export function play(canvas: HTMLCanvasElement) {
       requestAnimationFrame(frame)
       return
     }
-    accum += dt * campaignRules.speed[state.realm.setup.speed]!
+    if (!result.value) accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)
+      const before = orders.length ? playlog.balances() : undefined
       step(state, orders)
-      orders.length = 0
       accum -= period
       checkMatch(state)
-      playlog.observe(result.value)
+      playlog.observe(result.value, orders, before)
+      orders.length = 0
       if (result.value) {
         accum = 0
+        Object.assign(old, state.position)
+        desk.select([])
+        desk.plan.value = undefined
+        desk.tracking.value = false
+        desk.council.value = false
+        regional.value = guide.value = inspect.value = false
+        aimOrder.value = undefined
+        aimStart.value = undefined
+        table.value = -1
+        follow = false
+        spaceHeld = false
         break
       }
     }
@@ -794,8 +821,8 @@ export function play(canvas: HTMLCanvasElement) {
       speak('return')
     }
     returning = !!state.war.yrsaReturn
-    if (returning) hero.marker.visible = false
-    hero.group.visible = display || !!state.war.yrsa.hp
+    if (returning || state.aboard) hero.marker.visible = false
+    hero.group.visible = display || (!state.aboard && !!state.war.yrsa.hp)
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
     const line = aimOrder.value
@@ -812,9 +839,9 @@ export function play(canvas: HTMLCanvasElement) {
         : undefined,
     )
     drawEffects(clock)
-    if (!display)drawVoxels(state,clock,desk.ids.value,hidden.value)
+    if (!display)drawVoxels(state,clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
-    if (!display && !hidden.value) {
+    if (!display && !hidden.value && !aftermath.value) {
       if (!regional.value && (cameraMoved || state.tick !== lastMarkers)) {
         lastMarkers = state.tick
         desk.markers()

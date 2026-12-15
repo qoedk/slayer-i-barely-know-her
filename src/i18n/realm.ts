@@ -44,6 +44,7 @@ export const captions = {
   steer: 'Right-click the sea to sail, the shore to land passengers, or an enemy to attack.',
   fishTip: 'Right-click the sea to move this boat’s fishing grounds.',
   boarding: 'Boarding',
+  queenTransport: 'Choose a transport for the queen.',
   noBoard: 'Fishing boats carry no passengers.',
   load: 'Board',
   sail: 'Sail',

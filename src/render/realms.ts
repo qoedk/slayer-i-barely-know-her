@@ -254,14 +254,24 @@ export function realms(root: T.Group) {
       for (const [j, h] of t.hands.entries()) {
         const id = i * 3 + j
         if (!workers[id]) {
-          workers[id] = makeVillager('porter', 20 + id)
+          workers[id] = makeVillager('porter', 20 + id,true)
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }
         const a = workers[id]!
         a.root.visible = true
         a.root.position.set(h.position.x, 0.78, h.position.z)
-        a.animate(time, h.path.length ? 'walk' : 'work')
+        const next = h.path[0]
+        if (next) a.root.rotation.y = Math.atan2(next.x - h.position.x, next.z - h.position.z)
+        a.animate(
+          time,
+          h.load ? 'carry' : next ? 'walk' : 'work',
+          0,
+          h.load ? h.kind : undefined,
+          false,
+          !!next,
+          h.kind,
+        )
       }
     }
     for (const update of batches) update()

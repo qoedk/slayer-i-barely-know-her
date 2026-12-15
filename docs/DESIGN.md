@@ -16,11 +16,21 @@ Hold each with any three villagers or troops to claim it. Villagers build and ga
 Coastal harbours run automated fishing and timber routes.
 Buildings can be upgraded twice, with **U** or a button, or dismantled for salvage. Orders accept Shift-click to queue jobs.
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
-The Great Hall trains one horseback scout at a time. Every match keeps a local play log for balance review.
+The Great Hall trains one horseback scout at a time. When the rider runs out of reachable unexplored ground,
+it returns to the home rally. The queen can board a transport with a right-click and disembark on a beach.
+Research, armour and building upgrades share three paid slots, including the active project. Projects run
+one at a time for 30 seconds, except Great Hall upgrades, which take 60 and 90 seconds. Age ceremonies
+run separately for 60, 90 and 120 seconds. All durations use simulation time. Training takes at least five
+seconds even after upgrades. Cancelling an unfinished unit returns its payment.
 
-Hilda Grudge has a separate economy at Frostholm. Her workers build in a fixed order. She replaces
-lost guards as long as she has supplies and holds the hall. Hilda defends her courtyard by default.
-Optional raids send three guards towards Ravenfjord when her garrison is full. Shieldmaidens, Rune
+Every match keeps a local play log for balance review. The pause menu compares first affordability with
+the time all prerequisites were met. Exports include net changes in resources during command ticks.
+After victory or defeat, View aftermath lets the player pan and zoom without advancing the simulation.
+
+Hilda Grudge has a separate economy at Frostholm. Her workers follow an opening build order. She replaces
+lost guards as long as she has supplies and holds the hall. Fresh browser matches start at the first active raid level. Peaceful keeps her in the courtyard.
+On active levels she scouts clearings, adds houses as her workforce and army grow, researches upgrades,
+trains counters to troops in sight and sends waves towards Ravenfjord. She can settle a surveyed clearing. Shieldmaidens, Rune
 Seers, Archers, Rune catapults and Berserkers can march on her hall. A fallen queen recovers after
 one minute. Raze the other buildings and hold the door for five seconds to take Frostholm Hall.
 Victory enables local training and rebuilding. A defeated Hilda can return from a watchpost she holds.

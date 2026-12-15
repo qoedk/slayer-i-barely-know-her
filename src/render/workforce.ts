@@ -59,7 +59,6 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
   // Villagers who fall in a raid topple over before they disappear.
   const fallen = new Map<number, number>()
   const wasAway = new Map<number, boolean>()
-  let nextChip = 0
   function animate(s: State, selected: number[], t: number, blend: number) {
     for (const w of s.workers) {
       if (!models[w.id]) add(w)
@@ -136,18 +135,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (previous.has(w.id)) root.position.lerp(foot, blend)
       else root.position.copy(foot)
       previous.set(w.id, old.set(x, 0, z))
-      // Chips fly from the axe, sparks from the pick, dust from the builders.
-      if (working && t > nextChip && Math.random() < 0.08) {
-        const job = w.job
-        const p = target ?? w.position
-        const hx = (x + p.x) / 2,
-          hz = (z + p.z) / 2
-        if (job.type === 'gather' && job.resource === 'timber') burst('chips', hx, 1.2, hz, 3, 0.15)
-        else if (job.type === 'gather' && job.resource === 'ore') burst('sparks', hx, 1, hz, 3, 0.15)
-        else if (job.type === 'build' || job.type === 'mend') burst('dust', hx, 0.85, hz, 1, 0.3)
-        nextChip = t + 0.02
-      }
-      model.animate(
+      const impact = model.animate(
         t,
         action,
         0,
@@ -157,7 +145,16 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
             w.job.type === 'build' ||
             (w.job.type === 'gather' && w.job.resource !== 'grain')),
         walking,
+        working && w.job.type==='gather' ? w.job.resource : undefined,
       )
+      if (impact) {
+        const job = w.job
+        const hx = root.position.x + Math.sin(root.rotation.y) * 0.82
+        const hz = root.position.z + Math.cos(root.rotation.y) * 0.82
+        if (job.type === 'gather' && job.resource === 'timber') burst('chips', hx, 1.3, hz, 4, 0.15)
+        else if (job.type === 'gather' && job.resource === 'ore') burst('sparks', hx, 1, hz, 4, 0.15)
+        else burst('dust', hx, 0.85, hz, 2, 0.2)
+      }
     }
     for (const fn of draw) fn()
   }

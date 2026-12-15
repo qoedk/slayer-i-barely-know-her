@@ -160,6 +160,31 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
     hammer.add(b.mesh())
     left.hand.add(hammer)
   }
+  const implementsByJob = new Map<Resource, Group>()
+  if (worker)
+    for (const kind of ['timber', 'ore', 'grain'] as const) {
+      const prop = new Group(),
+        b = new Batch()
+      b.rod([0, 10, 0], [0, -42, 0], 2.1, 0x985223, 1.75)
+      b.rod([0, -35, 0], [0, -40, 0], 2.6, 0xe8be6f)
+      if (kind === 'ore') {
+        b.box([0, -41, 0], [7, 7, 9], 0x556675)
+        for (const sign of [-1, 1]) {
+          b.rod([0, -41, sign * 3], [0, -40, sign * 13], 3.7, 0x8296a3, 2.4)
+          b.rod([0, -40, sign * 13], [0, -36, sign * 22], 2.5, 0xdbe7ed, 0.3)
+        }
+      } else if (kind === 'timber') {
+        b.box([0, -41, -3], [7, 9, 16], 0x526372)
+        b.box([0, -41, -12], [5, 15, 8], 0x93aab6, [0.09, 0, 0], 1)
+        b.box([0, -41, -16], [2, 17, 2], 0xe8f7ff, [0.09, 0, 0])
+      } else {
+        b.box([0, -40, -6], [15, 3, 14], 0x879597, [-0.38, 0, 0])
+      }
+      prop.add(b.mesh())
+      left.hand.add(prop)
+      implementsByJob.set(kind, prop)
+    }
+  let previousReach = 0
   const offset = seed * 2.347
   function animate(
     t: number,
@@ -168,6 +193,7 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
     load?: Resource,
     tool = role === 'carpenter',
     movingLoad = true,
+    task?:Resource,
   ) {
     const carry = action === 'carry',
       moving = action === 'walk' || (carry && movingLoad)
@@ -180,7 +206,15 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
     const pull = casting
       ? MathUtils.smoothstep(phase, 0.68, 0.88) * (1 - MathUtils.smoothstep(phase, 0.93, 1))
       : 0
-    const reach = working ? 0.5 + 0.5 * cos(t * 5.5 + offset) : 0
+    const mining = task === 'ore',
+      chopping = task === 'timber'
+    const cycle = (t * (mining ? 0.86 : chopping ? 1.03 : 1.28) + offset) % 1
+    // Lift slowly, strike quickly, then hold the contact pose for a short beat.
+    const reach = working
+      ? MathUtils.smoothstep(cycle, 0.52, 0.76) + 1 - MathUtils.smoothstep(cycle, 0.04, 0.52)
+      : 0
+    const impact = working && reach >= 0.95 && previousReach < 0.95 && cycle > 0.5
+    previousReach = reach
     const hop = cheer
       ? max(0, sin(t * 8 + offset)) * (child ? 14 : 7)
       : child && moving
@@ -191,6 +225,11 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
     body.position.y = lift + breath * 0.56
     body.rotation.y = 0.078 * stride + 0.04 * sin(t * 1.51 + offset)
     body.rotation.x = working ? 0.069 + 0.067 * reach : casting ? 0.051 - 0.134 * pull : 0
+    if (working) {
+      body.rotation.x = (mining ? 0.58 : chopping ? 0.26 : 0.42) * reach
+      body.rotation.y = (chopping ? 0.94 : 0.32) * (0.5 - reach)
+      body.position.y -= reach * (mining ? 7 : 3)
+    }
     face.rotation.set(
       (casting || working ? 0.14 : -0.18) - 0.19 * pull + 0.026 * breath,
       0.19 * sin(t * 1.36 + offset) - 0.068 * stride,
@@ -201,7 +240,11 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
     }
     cargo.visible = carry && !load
     if (loads && load) loads[load].visible = true
-    hammer.visible = tool && !carry
+    hammer.visible = tool && !carry && !task
+    for (const [kind, prop] of implementsByJob) {
+      prop.visible = working && task === kind
+      if (prop.visible) prop.rotation.set(-0.88 + 0.38 * reach, 0, chopping ? 0.65 * (1 - reach) : 0)
+    }
     for (const { s, hip, shoulder, elbow } of joints) {
       hip.rotation.x = s * stride * (child ? 0.52 : carry ? 0.29 : 0.37)
       // Lower the support leg through the arc so the planted boot stays on the quay.
@@ -230,14 +273,16 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false) {
         inward = 0.64
         side = 0.03
       } else if (working) {
-        upper = s < 0 ? -0.63 : -1.19 + 0.44 * reach
-        lower = s < 0 ? -0.61 : -1.23 + 0.72 * reach
-        side = 0.07
-        inward = 0.56
+        const lift = mining ? 2.54 : chopping ? 1.94 : 1.68
+        upper = s < 0 && !task ? -0.63 : -lift + (lift - (chopping ? 1.05 : 0.8)) * reach
+        lower = s < 0 && !task ? -0.61 : -1.06 + 0.66 * reach
+        side = task ? -0.24 : 0.07
+        inward = task ? 0.36 : 0.56
       }
       shoulder.rotation.set(upper, 0, s * side, 'XZY')
       elbow.rotation.set(lower, -s * inward, 0, 'YXZ')
     }
+    return impact
   }
   animate(0, 'idle')
   return { root, animate, cargo, rightHand: right.hand, leftHand: left.hand }

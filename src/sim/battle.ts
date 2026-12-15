@@ -9,6 +9,7 @@ import { prizes, recruits, requires, rules } from '../data/expansion'
 import type { State } from './harbour'
 import {
   battle as b,
+  minimumTraining,
   ranks,
   defences,
   sentrySpots,
@@ -25,7 +26,7 @@ import { economy, resources, meadow, type Stock } from '../data/settlement'
 import { homeTerritory, region } from '../data/realm'
 import { population, weight, beds, complete, demolish, durability, type Site } from './settlement'
 import { clear, landing, route, walk } from './paths'
-import { sq, openLine, journey, passable, cell, seek } from './terrain'
+import { nearest, clearings, sq, openLine, journey, passable, cell, seek } from './terrain'
 import { rivalTown, grow } from './rival'
 
 type Rank = Unit | 'queen'
@@ -64,6 +65,7 @@ export type Fighter = {
   detour?: Point[]
   detourGoal?: Point
   // The scout rider roams to unexplored ground by itself until given another order.
+  survey?: Point
   explore?: boolean
   // The ship this unit is walking to board.
   board?: number
@@ -72,7 +74,7 @@ export type Fighter = {
 }
 export type MilitaryOrder =
   | { type: 'enlist'; site: number; kind: Troop }
-  | { type: 'withdraw'; site: number }
+  | { type: 'withdraw'; site: number; index?: number }
   | { type: 'march'; append?: boolean; ids: number[]; target: Point }
   | { type: 'assault'; append?: boolean; ids: number[]; focus?: number }
   | { type: 'recall'; append?: boolean; ids: number[] }
@@ -180,7 +182,7 @@ function pay(stock: Stock, kind: Troop, direction = -1) {
 function spawn(s: World, camp: Barracks, site: Site) {
   const kind = camp.queue[0]
   if (!kind) return
-  camp.time += 1 + ((site.level ?? 1) - 1) * rules.production
+  camp.time += Math.min(ranks[kind].seconds / minimumTraining, 1 + ((site.level ?? 1) - 1) * rules.production)
   if (camp.time < cfg.tick * ranks[kind].seconds) return
   camp.queue.shift()
   camp.time = 0
@@ -234,7 +236,12 @@ export function muster(s: World, flag: Point, self: Fighter) {
   return landing(flag, s.sites).target
 }
 export function scoutError(s: World) {
-  if ((s.war.scouting ?? 0) > 0 || s.war.army.some((u) => u.kind === 'scout')) return 'busy'
+  if (
+    (s.war.scouting ?? 0) > 0 ||
+    s.war.army.some((u) => u.kind === 'scout') ||
+    s.realm.ships.some((v) => v.army.some((u) => u.kind === 'scout'))
+  )
+    return 'busy'
   if (population(s) + 1 > beds(s)) return 'limit'
   return resources.find((k) => s.stock[k] < ranks.scout.cost[k])
 }
@@ -266,14 +273,13 @@ function explore(s: World) {
       (i) => !s.memory[i],
       (p) => keeps.some((k) => close(k, p, m.scoutBerth)),
     )
-    if (!goal) {
+    u.action = 'move'
+    u.path = goal ? route(u.position, goal, s.sites) : []
+    if (!u.path.length) {
       u.explore = undefined
       s.war.events.push('explored')
-      continue
+      command(s, { type: 'recall', ids: [u.id] })
     }
-    u.action = 'move'
-    u.path = route(u.position, goal, s.sites)
-    if (!u.path.length) u.explore = undefined
   }
 }
 function command(s: World, cmd: MilitaryOrder) {
@@ -293,12 +299,14 @@ function command(s: World, cmd: MilitaryOrder) {
       pay(s.stock, cmd.kind)
       c.queue.push(cmd.kind)
     } else {
-      const k = c.queue.pop()
+      const index = cmd.index ?? c.queue.length - 1
+      if (!Number.isInteger(index) || index < 0 || index >= c.queue.length) return
+      const k = c.queue.splice(index, 1)[0]
       if (k) {
         pay(s.stock, k, 1)
         s.realm.path.aether = Math.min(dyn.limit, s.realm.path.aether + mana(k))
       }
-      if (!c.queue.length) c.time = 0
+      if (!index) c.time = 0
     }
     return
   }
@@ -418,13 +426,20 @@ function defend(s: World) {
   const hall = t.sites.find((v) => v.kind === 'barracks' && complete(v))
   // Leave places for Banner specialists without disbanding the opening guard.
   const reserve = s.realm.setup.rival && !t.era ? warlord.keep : 0
+  const homes = t.sites.filter((v) => v.kind === 'house' && complete(v)).length
+  if (
+    war.difficulty &&
+    !t.training &&
+    war.guards.length + t.hands.length >= economy.housing + homes * economy.beds
+  )
+    return
   if (!hall || war.guards.length >= armyCap(s) - reserve) return
   if (t.rest > 0) {
     t.rest--
     return
   }
   const roster = war.difficulty ? warlord.roster[Math.min(t.era, warlord.roster.length - 1)]! : defences
-  const seen = war.difficulty >= 2 ? witnesses(s) : []
+  const seen = war.difficulty ? witnesses(s) : []
   const egypt = s.realm.setup.rival === 1
   const cycle = warlord.horizon.roster
   const preferred = egypt && t.era
@@ -436,13 +451,18 @@ function defend(s: World) {
       war.guards.length >= armyCap(s) - 1) return
   const choice = preferred === 'solar' && (!available('sanctum') || t.aether < mana('solar'))
     ? 'guard' : preferred === 'archer' && !available('range') ? 'guard' : preferred
-  const kind =
+  const desired =
     war.recruit ??
     (t.era && seen.filter((a) => magic(a.kind)).length >= dyn.aiBudget
       ? 'warden'
       : t.era && seen.some((a) => a.kind === 'ram' || a.kind === 'catapult')
         ? 'seer'
         : choice ?? roster[war.reinforcements % roster.length]!)
+  const kind =
+    war.recruit ??
+    (war.difficulty && ((requires[desired] ?? 0) > t.era || (desired === 'archer' && !available('range')))
+      ? 'guard'
+      : desired)
   if (!t.training) {
     if (resources.some((k) => t.stock[k] < ranks[kind].cost[k])) return
     if (kind === 'chariot') {
@@ -492,12 +512,36 @@ function treasury(s: World) {
   }
 }
 
+// A sentry visits possible settlement sites and reports only clearings in sight.
+function survey(s: World) {
+  const w = s.war, t = w.town
+  if (s.tick % cfg.tick) return
+  for (const g of w.guards) if (g.mission!==undefined || g.raid || g.post) g.survey=undefined
+  const scout = w.guards.find(g=>g.survey)
+  const spots = clearings.filter(p=>sq(p,b.keep)>22**2 && sq(p,b.keep)<75**2 && !t.surveyed.includes(cell(p)))
+  for (const p of spots)
+    if (w.guards.some(g=>close(g.position,p,b.sight))) t.surveyed.push(cell(p))
+  if (scout && (w.wave || !scout.path.length || t.surveyed.includes(cell(scout.survey!)) || w.army.some(u=>inCourt(u.position)))) {
+    scout.survey = undefined
+    scout.path = route(scout.position,scout.home,s.sites)
+  }
+  if (scout || w.wave || s.tick % (warlord.surveyEvery*cfg.tick) || w.army.some(u=>inCourt(u.position))) return
+  const free = w.guards.filter(g=>!g.raid && !g.post && g.mission===undefined && !g.path.length)
+  if (free.length<=warlord.keep) return
+  const g = free[0]!
+  const target = spots.filter(p=>!t.surveyed.includes(cell(p))).sort((a,b)=>sq(a,g.position)-sq(b,g.position))[0]
+  if (target) {
+    g.survey = {...target}
+    g.path = route(g.position,nearest(target),s.sites)
+  }
+}
 function raids(s: World) {
   const w = s.war
   if (s.captured) return
   if (!w.aggressive || s.realm.truce > s.tick) {
     for (const u of w.guards)
-      if (u.raid || u.mission !== undefined || u.post) {
+      if (u.raid || u.mission !== undefined || u.post || u.survey) {
+        u.survey = undefined
         u.mission = undefined
         u.raid = false
         if (u.post) u.home = u.post
@@ -507,6 +551,7 @@ function raids(s: World) {
     w.wave = undefined
     return
   }
+  survey(s)
   const personality =
     s.realm.setup.personality === 4 ? (s.realm.setup.seed % 3) + 1 : s.realm.setup.personality
   w.missionTime += personality === 3 ? 2 : 1
@@ -514,7 +559,7 @@ function raids(s: World) {
     const free = (i: number) => !w.guards.some((u) => u.mission === i)
     const f = s.forts.findIndex((v, i) => v.banner && free(i))
     const index = f >= 0 ? f : s.forts.findIndex((v, i) => !v.rival && free(i))
-    const guard = w.guards.find((u) => !u.raid && u.mission === undefined)
+    const guard = w.guards.find((u) => !u.survey && !u.post && !u.raid && u.mission === undefined)
     if (guard && index >= 0) {
       guard.mission = index
       guard.path = route(guard.position, landing(posts[index]!, s.sites).target, s.sites)
@@ -558,6 +603,7 @@ function raids(s: World) {
     ready.sort((a, b) => rank(a) - rank(b))
   }
   for (const [k, u] of ready.slice(0, count).entries()) {
+    u.survey = undefined
     u.post = { ...u.home }
     u.home = landing(
       { x: at.x + ((k % 4) - 1.5) * region.unit, z: at.z + Math.floor(k / 4) * region.unit },
@@ -1111,11 +1157,11 @@ function combat(s: World) {
     else if (!thief) c.carrier = w.guards.find((u) => u.hp && close(u.position, c, 3))?.id
   }
   if (w.yrsaReturn > 0 && !w.crown && !--w.yrsaReturn) w.yrsa.hp = ranks.queen.hp
-  const allies = [w.yrsa, ...w.army],
+  const allies = s.aboard ? [...w.army] : [w.yrsa, ...w.army],
     rivals = [w.hilda, ...w.guards]
   const damage = new Map<number, number>()
-  const friends = s.realm.towns.find((t) => t.ally)?.army ?? []
-  const hostileArmy = s.realm.towns.find((t) => !t.ally)?.army ?? []
+  const friends = s.realm.towns.flatMap((t) => (t.ally ? t.army : []))
+  const hostileArmy = s.realm.towns.flatMap((t) => (t.ally ? [] : t.army))
   const index = new Map<number, Fighter>()
   for (const u of [...allies, ...rivals, ...friends, ...hostileArmy]) index.set(u.id, u)
   recover(s)
@@ -1125,13 +1171,11 @@ function combat(s: World) {
   hunt(s, damage, index, [...rivals, ...hostileArmy])
   militia(s, damage, index)
   if (s.tick % cfg.tick === 0) {
-    const defenders = [...allies, ...friends],
-      invaders = [...rivals, ...hostileArmy]
+    const defenders = [...allies, ...friends].filter((v) => v.hp > 0),
+      invaders = [...rivals, ...hostileArmy].filter((v) => v.hp > 0)
     const fire = (from: Point, level: number, hostile: boolean, tower = false) => {
       if (hostile && s.court.active.frost > s.tick) return false
-      const to = (hostile ? defenders : invaders).find(
-        (v) => v.hp && close(from, v.position, campaign.range + level),
-      )
+      const to = nearestOf(from, hostile ? defenders : invaders, (v) => v.position, campaign.range + level)
       if (!to) return false
       damage.set(to.id, (damage.get(to.id) ?? 0) + campaign.arrow * level)
       if (tower && level >= 3) to.burning = s.tick + campaign.burnSeconds * cfg.tick
@@ -1170,6 +1214,14 @@ function combat(s: World) {
         if (u.hp && close(u.position, v, ranks[u.kind].range + 2)) v.hp -= ranks[u.kind].damage
       for (const a of targets(w.town)) if (a.kind === 'tower' && close(a, v, c.radius)) v.hp -= campaign.arrow
       if (v.hp <= 0) {
+        if (v.queen) {
+          s.aboard = undefined
+          w.yrsa.hp = 0
+          w.yrsaReturn = b.queenReturn * cfg.tick
+          s.position = { ...cfg.spawn }
+          w.yrsa.position = { ...s.position }
+          w.events.push('queenFalls')
+        }
         w.losses += v.army.length + v.crew.length
         for (const id of v.crew) s.workers[id]!.aboard = -1
       }
@@ -1211,7 +1263,14 @@ function combat(s: World) {
       u.armourRemainder = saved % campaign.armourDivisor
       loss -= Math.floor(saved / campaign.armourDivisor)
     }
-    if (loss && u !== w.yrsa && allies.includes(u) && w.yrsa.hp && close(u.position, s.position, 6))
+    if (
+      loss &&
+      u !== w.yrsa &&
+      allies.includes(u) &&
+      !s.aboard &&
+      w.yrsa.hp &&
+      close(u.position, s.position, 6)
+    )
       loss = Math.ceil(loss * 0.85)
     if (!loss) {
       if (u.hp > 0 && s.tick - u.struck > b.recovery * cfg.tick && s.tick % cfg.tick === 0)
@@ -1227,6 +1286,7 @@ function combat(s: World) {
       w.hildaReturn = b.queenReturn * cfg.tick
       w.events.push('fallen')
     } else if (u === w.yrsa) {
+      w.yrsa.board = undefined
       w.crown = { ...s.position }
       w.yrsaReturn = b.queenReturn * cfg.tick
       s.path = []

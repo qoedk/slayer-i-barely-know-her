@@ -58,10 +58,10 @@ export const spells = {
   return: { era: 2, duration: 0, cooldown: 25 },
   frost: { era: 3, duration: 9, cooldown: 55 },
 } as const
-export const rites: {cost:Stock; seconds:number; needs:Plan[]}[] = [
-  { cost: { grain: 160, timber: 110, ore: 40 }, needs:['house','yard'], seconds: 12 },
-  { cost: { grain: 410, timber: 275, ore: 125 }, needs:['barracks','farm'], seconds: 18 },
-  { cost: { grain: 900, timber: 570, ore: 285 }, needs:['store','range'], seconds: 24 },
+export const rites: { cost: Stock; seconds: number; needs: Plan[] }[] = [
+  { cost: { grain: 190, timber: 130, ore: 50 }, needs: ['house', 'yard'], seconds: 60 },
+  { cost: { grain: 490, timber: 330, ore: 150 }, needs: ['barracks', 'farm'], seconds: 90 },
+  { cost: { grain: 1080, timber: 685, ore: 340 }, needs: ['store', 'range'], seconds: 120 },
 ]
 export const hallUpgrades: Stock[] = [
   { grain: 80, timber: 160, ore: 60 },
@@ -76,7 +76,8 @@ export const armourCosts: Stock[] = [
   { grain: 60, timber: 30, ore: 65 },
   { grain: 90, timber: 60, ore: 95 },
 ]
-export const tech: Stock = { grain: 15, timber: 10, ore: 10 }
+export const research = { seconds: 30, slots: 3 }
+export const tech: Stock = { grain: 30, timber: 20, ore: 15 }
 // A fishing boat fills its hold for haul seconds on its grounds, then sails the catch home.
 export const boat = {
   cost: { grain: 0, timber: 20, ore: 0 },

@@ -1,6 +1,8 @@
 import { settings } from './data/harbour'
 import { ranks } from './data/battle'
-import type { State } from './sim/harbour'
+import { rites } from './data/expansion'
+import { resources } from './data/settlement'
+import type { State, Order } from './sim/harbour'
 import { crews, complete, durability, population, beds, type Site } from './sim/settlement'
 import { targets } from './sim/rival'
 
@@ -26,6 +28,8 @@ type Sample = {
   rivalSites: number
   homeHP: number
   rivalHall: number
+  rivalEra?: number
+  researchCount?: number
 }
 type Event = { t: number; type: string } & Record<string, string | number | boolean>
 export type PlayLog = {
@@ -112,6 +116,7 @@ export function recorder(s: State) {
     const live = new Set<number>()
     const all = [
       ...s.war.army.map((u) => ({ u, side: 'ours' })),
+      ...s.realm.ships.flatMap((v) => v.army.map((u) => ({ u, side: 'ours' }))),
       ...s.war.guards.map((u) => ({ u, side: 'theirs' })),
       ...s.realm.towns.flatMap((t) => t.army.map((u) => ({ u, side: t.ally ? 'ally' : 'rival' }))),
     ]
@@ -125,8 +130,6 @@ export function recorder(s: State) {
     for (const [id, b] of born) {
       if (live.has(id)) continue
       born.delete(id)
-      // Units that boarded a ship are not dead.
-      if (s.realm.ships.some((v) => v.army.some((u) => u.id === id))) continue
       push('fallen', {
         side: b.side,
         kind: b.kind,
@@ -151,6 +154,8 @@ export function recorder(s: State) {
       rivalSites: targets(w.town).length,
       homeHP: w.homeHP,
       rivalHall: w.town.hall,
+      rivalEra: w.town.era,
+      researchCount: s.court.studied.length,
     })
   }
   function save() {
@@ -164,14 +169,80 @@ export function recorder(s: State) {
       // A full store must never interrupt play.
     }
   }
-  function observe(result: string) {
+  // Compare command ticks only. Simultaneous deliveries can offset a purchase,
+  // so these are net stock changes, never an estimate of gross expenditure.
+  const balances = () => ({
+    ...s.stock,
+    gold: s.realm.gold,
+    stone: s.realm.stone,
+    favour: s.realm.favour,
+    aether: s.realm.path.aether,
+  })
+  let ageStart = seconds(),
+    funded = false,
+    eligible = false,
+    ceremony = s.court.ceremony
+  let studied = s.court.studied.length
+  function observe(result: string, orders: Order[] = [], before?: ReturnType<typeof balances>) {
+    log.seconds = seconds()
+    if (before && orders.length) {
+      const after = balances()
+      const delta: Record<string, number> = {}
+      for (const k of Object.keys(after) as (keyof typeof after)[])
+        if (after[k] !== before[k]) delta[k] = after[k] - before[k]
+      if (Object.keys(delta).length)
+        push('orderBalance', {
+          orders: orders
+            .map((o) =>
+              o.type === 'court'
+                ? o.decree.action === 'research'
+                  ? o.decree.study
+                  : o.decree.action
+                : o.type === 'realm'
+                  ? o.action
+                  : 'kind' in o
+                    ? o.kind
+                    : o.type,
+            )
+            .join(','),
+          ...delta,
+          grainLeft: after.grain,
+          timberLeft: after.timber,
+          oreLeft: after.ore,
+        })
+    }
+    while (studied < s.court.studied.length) push('learned', { study: s.court.studied[studied++]! })
+    if (s.court.era !== era) {
+      push('age', { era: (era = s.court.era), elapsed: seconds() - ageStart, ...s.stock })
+      ageStart = seconds()
+      funded = eligible = false
+    }
+    const rite = rites[era]
+    if (rite && !ceremony) {
+      const started = !!s.court.ceremony
+      const affordable = started || resources.every((k) => s.stock[k] >= rite.cost[k])
+      const elapsed = Math.round((seconds() - ageStart) * 10) / 10
+      if (!funded && affordable) {
+        funded = true
+        push('ageFunded', { era: era + 1, elapsed, ...(started && before ? before : s.stock) })
+      }
+      if (
+        !eligible &&
+        affordable &&
+        (started || rite.needs.every((k) => s.sites.some((v) => v.kind === k && complete(v))))
+      ) {
+        eligible = true
+        push('ageReady', { era: era + 1, elapsed })
+      }
+      if (started) push('ageStarted', { era: era + 1, elapsed, ...s.stock })
+    }
+    ceremony = s.court.ceremony
     const w = s.war
     while (events < w.events.length) push('war', { what: w.events[events++]! })
     while (notices < s.notices.length) {
       const n = s.notices[notices++]!
       push('coast', { what: n.type, index: n.index })
     }
-    if (s.court.era !== era) push('age', { era: (era = s.court.era) })
     if (s.hallLevel !== hall) push('hall', { level: (hall = s.hallLevel) })
     for (const v of s.sites) {
       if (!placed.has(v.id)) placed.set(v.id, complete(v) ? -1 : s.tick)
@@ -198,7 +269,7 @@ export function recorder(s: State) {
     }
   }
   active = log
-  return { observe, save, log }
+  return { observe, save, log, balances }
 }
 let active: PlayLog | undefined
 export const activeLog = () => active
@@ -231,6 +302,8 @@ export function insights(log: PlayLog) {
     enemiesDefeated: fell('theirs').length + fell('rival').length,
     villagersLost: villagers,
     idlePercent: workerSeconds ? Math.round((100 * log.idleSeconds) / workerSeconds) : 0,
+    fundedSeconds: log.events.filter((e) => e.type === 'ageFunded').map((e) => Number(e.elapsed)),
+    readySeconds: log.events.filter((e) => e.type === 'ageReady').map((e) => Number(e.elapsed)),
     ages: log.events.filter((e) => e.type === 'age').map((e) => e.t),
     finalStock: last?.stock ?? {},
   }
@@ -239,7 +312,8 @@ export function playLogs() {
   return load()
 }
 export function download() {
-  const logs = load()
+  const logs = load().filter((l) => l.id !== active?.id)
+  if (active) logs.push(active)
   const body = JSON.stringify(
     {
       exported: new Date().toISOString(),

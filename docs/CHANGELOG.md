@@ -4,6 +4,16 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · slower progression, rival expansion and battlefield controls
+
+src/data/expansion.ts sets rites to 60/90/120 seconds, raises rite and tech prices and defines research.seconds and slots. sim/court.ts, court.tsx, orders.tsx and style.css share three prepaid court.projects with countdowns, including armour and building upgrades. Great Hall upgrades use the first two rite durations. data/battle.ts minimumTraining caps production bonuses. data/saga.ts specialCost and summonCost, sim/battle.ts, harbour.ts, realm.ts and realm.tsx support individual unit refunds.
+
+data/battle.ts warlord, sim/rival.ts, battle.ts and realm.ts add paid housing, timed town.project, sentry surveys, town.surveyed outpost choices and faster growth. match.ts defaults fresh browser matches to temper 1 and restores old saves. Towers and damage resolution include every frontier army. Scouts recall on exhaustion. strategy.ts, sim/harbour.ts, realm.ts, battle.ts, dynasty.ts, scouting.ts and settlement.ts handle queen boarding, aboard and ship.queen, beach landings and recovery after sinking.
+
+render/villagers.ts, workforce.ts, frostholm.ts, realms.ts and voxels.ts replace overhead work icons with articulated jobs and timed effects. cameraInput.ts and game.ts zoom while placing. match.ts, menu.tsx, main.tsx and game.ts offer read-only aftermath. telemetry.ts records ageFunded, ageReady, ageStarted, learned and orderBalance in ravenfjord.playlog.1. Command deltas include simultaneous deliveries. Updated i18n, DESIGN.md and the README player guide with costs, timing, controls and play log instructions.
+
+Checked 79 simulation tests, typecheck, lint, build and three Chrome tests in tests/harbour.spec.ts covering Court, guilds, cancellation, placement and aftermath. Vite still warns about bundle size. Review fresh human play logs before further price changes. Prior tower report could not be tied to a specific replay. Check work poses at different zoom levels and test long rival matches on both maps.
+
 ## 2026-12-15 · Codex · Vikings and Egypt on either terrain
 
 README.md, realm.tsx, menu.tsx, match.ts and sim/realm.ts add independent setup.terrain and setup.rival choices. Old saves default to the coast and Hilda. The local shortcut `?faction=vikings&terrain=delta` starts an Easy duel against NeverTitties. data/realm.ts delta, sim/terrain.ts, sim/harbour.ts, render/chart.ts, village.ts and wilds.ts add the forked river, fords and palms. Bridges and save loads retain the map.

@@ -7,6 +7,7 @@ import {
   upgrades,
   industry,
   tech,
+  research,
   rules,
   requires,
   type Study,
@@ -38,6 +39,8 @@ export function rivalTown() {
     aether: dynasty.start as number,
     gold: warlord.horizon.gold as number,
     level: 1,
+    surveyed: [] as number[],
+    project: undefined as { left: number; study?: Study; site?: number; hall?: boolean } | undefined,
     studied: [] as Study[],
     ceremony: 0,
     built: 0,
@@ -119,13 +122,25 @@ export function grow(t: Town, s: State) {
   bringGoods(t, s)
   const egypt = s.realm.setup.rival === 1
   const { monument, school } = warlord.horizon
-  const opening = egypt ? [
-    ...plots.slice(0, 2),
-    { kind: 'obelisk' as const, x: b.keep.x + monument.dx, z: monument.z },
-    ...plots.slice(2),
-  ] : plots
+  const opening = egypt
+    ? [
+        ...plots.slice(0, 2),
+        { kind: 'obelisk' as const, x: b.keep.x + monument.dx, z: monument.z },
+        ...plots.slice(2),
+      ]
+    : plots
   if (egypt && s.tick % cfg.tick === 0 && t.sites.some(active))
     t.aether = Math.min(dynasty.limit, t.aether + dynasty.monument)
+  if (t.project && !--t.project.left) {
+    const job = t.project
+    if (job.study) t.studied.push(job.study)
+    else if (job.hall) t.level++
+    else {
+      const site = t.sites.find((v) => v.id === job.site)
+      if (site) site.level = (site.level ?? 1) + 1
+    }
+    t.project = undefined
+  }
   if (t.ceremony && !--t.ceremony) t.era++
   if (s.war.occupation) return
   if (s.war.razed) {
@@ -144,14 +159,22 @@ export function grow(t: Town, s: State) {
   if (t.built >= opening.length && s.tick % cfg.tick === 0) {
     const rite = rites[t.era],
       price = hallUpgrades[t.level - 1]
-    const studies: Study[] = s.war.difficulty >= 2 ? ['worker', 'guard', 'seer', 'queen'] : ['worker']
+    const studies: Study[] = s.war.aggressive ? ['worker', 'guard', 'seer', 'archer', 'queen'] : ['worker']
+    const left = research.seconds * cfg.tick
     const study = studies.find((kind) => !t.studied.includes(kind))
-    if (t.level <= t.era && price && buy(t, price)) t.level++
-    else if (rite && !t.ceremony && rite.needs.every(k => t.sites.some(v => v.kind === k && complete(v))) && buy(t, rite.cost)) t.ceremony = rite.seconds * cfg.tick
-    else if (t.era && study && buy(t, tech)) t.studied.push(study)
-    else if (s.war.aggressive) {
+    if (!t.project && t.level <= t.era && price && buy(t, price))
+      t.project = { left: rites[t.level - 1]!.seconds * cfg.tick, hall: true }
+    else if (
+      rite &&
+      !t.ceremony &&
+      rite.needs.every((k) => t.sites.some((v) => v.kind === k && complete(v))) &&
+      buy(t, rite.cost)
+    )
+      t.ceremony = rite.seconds * cfg.tick
+    else if (!t.project && t.era && study && buy(t, tech)) t.project = { left, study }
+    else if (!t.project && s.war.aggressive) {
       const site = t.sites.find((v) => complete(v) && (v.level ?? 1) <= Math.min(t.era, 2))
-      if (site && buy(t, upgrades[(site.level ?? 1) - 1]!)) site.level = (site.level ?? 1) + 1
+      if (site && buy(t, upgrades[(site.level ?? 1) - 1]!)) t.project = { left, site: site.id }
     }
   }
   const builder = t.builder
@@ -161,6 +184,16 @@ export function grow(t: Town, s: State) {
     else site.progress++
     return
   }
+  // Keep the opening index separate so rebuilding homes never skips a production building.
+  if (s.war.aggressive && t.built >= opening.length && s.tick % cfg.tick === 0) {
+    const houses = t.sites.filter((v) => v.kind === 'house').length
+    const plot = warlord.estates.find((p) => !t.sites.some((v) => sq(v, p) < 1))
+    if (plot && houses * economy.beds <= t.hands.length + s.war.guards.length && buy(t, plans.house.cost)) {
+      t.sites.push({ ...plot, kind: 'house', id: 50 + warlord.estates.indexOf(plot), progress: 0 })
+      builder.path = route(builder.position, nearest({ x: plot.x, z: plot.z + 2 }), s.sites)
+      return
+    }
+  }
   const expansion: typeof plots = [
     { kind: 'mine', x: b.keep.x + 18, z: -42 },
 
@@ -169,7 +202,8 @@ export function grow(t: Town, s: State) {
   ]
   if (egypt) expansion.unshift({ kind: 'sanctum', x: b.keep.x + school.dx, z: school.z })
   if (egypt) expansion.pop()
-  const plan = opening[t.built] ?? (egypt || s.war.aggressive ? expansion[t.built - opening.length] : undefined)
+  const plan =
+    opening[t.built] ?? (egypt || s.war.aggressive ? expansion[t.built - opening.length] : undefined)
   if (!plan || t.era < (requires[plan.kind] ?? 0) || shortage(t.stock, plan.kind)) return
   for (const k of resources) t.stock[k] -= plans[plan.kind].cost[k]
   t.built++

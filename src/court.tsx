@@ -4,7 +4,19 @@ import { saga } from './i18n/saga'
 import { clean } from './match'
 import { campaign } from './data/expansion'
 import { useState } from 'preact/hooks'
-import { gowns, powers, requires, rites, rules, spells, studies, styles, tech, wigs } from './data/expansion'
+import {
+  gowns,
+  powers,
+  research,
+  requires,
+  rites,
+  rules,
+  spells,
+  studies,
+  styles,
+  tech,
+  wigs,
+} from './data/expansion'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import type { Gown } from './sim/court'
@@ -17,6 +29,44 @@ import { Crest, Icon } from './icons'
 
 const seconds = (ticks: number) => Math.ceil(ticks / settings.tick) + 's'
 type Props = { d: Desk }
+export function ResearchQueue({ d }: Props) {
+  void d.revision.value
+  const s = d.state,
+    jobs = s.court.projects ?? []
+  return (
+    <div class="study-queue">
+      <small>
+        {t.study} · {jobs.length}/{research.slots}
+      </small>
+      {jobs.map((job, i) => {
+        const site = job.action === 'upgrade' ? s.sites.find((v) => v.id === job.site) : undefined
+        const title =
+          job.action === 'research'
+            ? studyNames[job.study]
+            : job.action === 'armour'
+              ? ui.armour
+              : job.action === 'hall'
+                ? job.north
+                  ? warText.keep
+                  : ui.hall
+                : site
+                  ? ui[site.kind]
+                  : t.upgrade
+        return (
+          <div>
+            {i + 1}. {title}{' '}
+            {i === 0 && (
+              <>
+                <progress max={job.total} value={job.total - job.left} />
+              </>
+            )}{' '}
+            {seconds(job.left)}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 export function Dress({ d }: Props) {
   void d.revision.value
   const p = d.state.court.profile
@@ -220,7 +270,17 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                     {en.ages[next]} · {seconds(c.ceremony || rite.seconds * settings.tick)}
                   </strong>
                   <small>{c.ceremony ? t.error.busy : listCost(rite.cost)}</small>
-                  <small>{rite.needs.map(k => (s.sites.some(v => v.kind === k && complete(v)) ? '✓ ' : '○ ') + ui[k]).join(' · ')}</small>
+                  {!!c.ceremony && (
+                    <progress
+                      max={rite.seconds * settings.tick}
+                      value={rite.seconds * settings.tick - c.ceremony}
+                    />
+                  )}
+                  <small>
+                    {rite.needs
+                      .map((k) => (s.sites.some((v) => v.kind === k && complete(v)) ? '✓ ' : '○ ') + ui[k])
+                      .join(' · ')}
+                  </small>
                   <span>{t.chapters[next]}</span>
                 </button>
               ) : (
@@ -228,8 +288,11 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
               )}
               <h3>
                 {t.study}
-                <span>{listCost(tech)}</span>
+                <span>
+                  {listCost(tech)} · {research.seconds}s
+                </span>
               </h3>
+              <ResearchQueue d={d} />
               <div class="research">
                 {studies
                   .filter(

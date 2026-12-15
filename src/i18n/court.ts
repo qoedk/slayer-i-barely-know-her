@@ -36,6 +36,8 @@ export const text = {
     cost: 'Gather the missing supplies first.',
     done: 'Already claimed.',
     max: 'Fully upgraded.',
+    queueFull: 'Research queue full.',
+    queued: 'Already queued.',
     busy: 'Ceremony in progress.',
     missing: 'Finish construction first.',
     points: 'Earn more renown first.',
