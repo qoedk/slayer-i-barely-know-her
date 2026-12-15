@@ -71,6 +71,15 @@ The rival needs supplies and a suitable surveyed clearing to found an outpost.
 Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
 match. Untick raids to call off a wave.
 
+Your starting Great Hall or Palace has **1,920 HP**. All attackers together can deal up to 96 damage
+per simulation second at level I, 80 at level II and 64 at level III. Even a level I hall fires back once
+damaged. At half health the **Last stand** warning appears and the hall fires twice each second.
+Use the time to recall troops. Additional Great Halls start at 960 HP and do not share the home damage limit.
+
+In Legend, a rival with at least 300 Grain, 200 Timber and 80 Ore left after payment can reinforce faster
+after combat begins. The wait between recruits is 16 seconds on Easy, 14 on Medium and 13 on Hard.
+See the [balance results](docs/BALANCE.md) for all 24 rematches.
+
 1. Choose **Barracks** and click a clear site in the eastern meadow. The two idle villagers can
    build it with your starting timber. After construction, put them on Grain and assign a third
    villager to Ore.
@@ -85,7 +94,7 @@ match. Untick raids to call off a wave.
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
 5. Yrsa fights automatically if you move her into the courtyard. Yrsa recovers for a minute after her crown is returned.
-   Raze every building except the hall, then keep an attacking unit at the door for five uninterrupted seconds.
+   Raze every building except the hall, then keep an attacking unit at the door for twelve uninterrupted seconds. The rival hall fires back and doubles its volleys at half health.
    Banish Hilda, demand her stores or recruit her for 25% extra army power. If she holds a post you can
    let her escape. Reclaim her refuge to stop new raids.
    Click the captured hall to train villagers locally. Both halls share your supplies and training queue.
@@ -171,11 +180,11 @@ Double-click a building to select matching buildings in view. Set shared rally p
 line shows the sections, green where they fit and red where they cannot go. Hold **Shift** on the second click to
 carry on from that end. A gate takes one click. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
 
-The level II Great Hall costs 40 Grain, 80 Timber and 30 Ore. Level III costs 100 Grain, 160 Timber and 70 Ore. Hilda pays the same prices. New matches start with Frostholm in the east. Older saves keep their original layout.
+The level II Great Hall costs 80 Grain, 160 Timber and 60 Ore. Level III costs 250 Grain, 400 Timber and 175 Ore. Hilda pays the same prices. New matches start with Frostholm in the east. Older saves keep their original layout.
 
 Builders start gathering at finished farms, mines and yards unless they have more orders.
-Mines and lumber yards improve matching deposits within 16 units. Each grove yields 300 Timber
-and regrows 80 seconds after depletion. Each seam yields 450 Ore and stays empty once mined.
+Mines and lumber yards improve matching deposits within 16 units. Each grove yields 2,500 Timber
+and regrows 80 seconds after depletion. Each seam yields 2,500 Ore and stays empty once mined.
 Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
 Each training building supports ten troops subject to shared housing. Berserkers and cavalry cost two population, catapults three and Valkyries four.
 Each harbour starts with room for one fishing boat, one more per level. Choose **Trade timber** or **Fish for grain**
@@ -184,7 +193,7 @@ to switch what its boats bring home. Fishing boats work on their own and can be 
 ### Royal Court and Bring Your Own Crown
 
 Press **C** or open the Royal Court from a hall. Pay for each new age with village supplies.
-Buildings and royal outfits change with each age. Upgrade either hall to level II to fire arrows. Click your queen to cast unlocked powers.
+Buildings and royal outfits change with each age. Upgrade either main hall to level II to fire arrows even at full health. Click your queen to cast unlocked powers.
 
 | Age | Cost in Grain / Timber / Ore | Requirements and duration | What opens |
 |---|---|---|---|

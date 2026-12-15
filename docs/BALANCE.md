@@ -1,5 +1,60 @@
 # Frostholm balance notes
 
+## 15 December 2026 · Great Hall last stand
+
+[Play the release](https://qoedk.github.io/slayer-i-barely-know-her/) · [Gameplay commit b744548](https://github.com/qoedk/slayer-i-barely-know-her/commit/b744548e4988d3e91e806364e5fe401bc3a8eadd) · [Pages run](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49619871473)
+
+The [opening research](DIFFICULTY_RESEARCH.md) and [72 baseline games](LONG_MATCH_RESEARCH.md)
+identified two problems. A breached hall often fell in 3–6 seconds, and surviving rivals spent only
+21% of their incoming stock changes in minutes 15–20. We changed hall defence and late reinforcement
+timing together. Gathering, grants, prices, age timers and standard study durations stayed the same.
+
+| Released change | Rule |
+|---|---|
+| Starting Great Hall or Palace | 1,920 HP, previously 480. All attackers share a limit of 96, 80 or 64 damage per simulation second at levels I, II or III. |
+| Return fire | Both main halls fire once damaged even at level I. At half health they fire twice. The home HUD announces Last stand. |
+| Other halls | Additional player Great Halls start at 960 HP. The rival main hall takes 12 uninterrupted seconds to occupy after its other buildings fall. Outposts still take five. |
+| Reinforcements | In Legend after contact, rivals retaining 300 grain, 200 timber and 80 ore wait 16/14/13 seconds on Easy/Medium/Hard after completing a recruit. Below any threshold they wait 16 seconds. |
+| Existing saves | Loading a legacy save scales remaining home HP proportionally. New saves record the maximum and damage already taken in the current second. |
+
+### Results
+
+Replayed the 24 [Recovery duels](LONG_MATCH_RESEARCH.md) on seed 981 with the fortified hall, longer
+occupation and funded Legend recruitment. Each difficulty covered both maps and all four player/rival
+pairings. The script starts attacking at 20 minutes and stops at 30. The results describe that opening.
+
+| Difficulty | Player wins | Defeats | Unresolved | Main rival recruits in minutes 15–20, for survivors |
+|---|---:|---:|---:|---|
+| Miss Congeniality | 6 | 1 | 1 | 11–14 across 8 games |
+| Petty LaBelle | 6 | 2 | 0 | 15–16 across 7 games |
+| Mother of All Bitches | 2 | 6 | 0 | 15–17 across 2 games |
+
+Twelve home halls took damage. Three recovered enough ground to win, with 226, 572 and 1,890 HP left.
+Among the nine defeats, elapsed time from first hall damage to collapse ranged from about 37 to 215
+seconds, median 150. The previous seven defeats took about 3–6 seconds. These intervals include gaps
+between raids. A fresh hall requires at least 20, 24 or 30 simulation-second damage windows at levels
+I, II or III. The first window can be partial.
+
+Compared with the baseline, player wins went from 15 to 14, defeats from seven to nine and
+unfinished games from two to one. Two previous losses became wins and four previous wins became
+losses. One timeout became a win. The clearest comeback was Vikings against Egypt on the Coast
+on Medium. An earlier loss at 17:10 became a win at 29:56 with 226 HP left.
+
+[Baseline observations](LONG_MATCH_SAMPLES.csv) contain 369 rows and [release observations](HALL_REPLAY_SAMPLES.csv)
+contain 146. Filter the baseline to Recovery, then match by seed, map, player, rival and difficulty.
+Use the final non-playing row for outcomes. For recruitment, subtract rival_reinforcements at
+900 seconds from the value at 1,200 seconds for games reaching both. Counts cover the main settlement.
+
+### What remains open
+
+Only two Hard games reached minute 20 in this replay. The increased recruitment counts are promising,
+but the surviving games differ between runs. Check more seeds and earlier counterattacks. Measure the
+time from the final sustained attack as well as first damage. Watch for a long wait after workers and
+production buildings are gone. Easy and Medium each yielded six wins. Test their first economic
+disruption against both cultures before changing gathering or research.
+
+## Earlier benchmarks
+
 Run `bun tools/balance.ts` to compare three openings against the three active rival settings over six minutes of game time. The opening orders, map, resource quantities and simulation clock are fixed. Every troop, technology and structure has a resource cost. Difficulty changes the timing, composition and priorities of Hilda's orders. Unbothered is the default for players who want to explore without raids.
 
 | Rival | First raid when ready | Maximum party | Post expedition interval |

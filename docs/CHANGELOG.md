@@ -4,6 +4,22 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Great Hall release verified on GitHub Pages
+
+Published [b744548](https://github.com/qoedk/slayer-i-barely-know-her/commit/b744548e4988d3e91e806364e5fe401bc3a8eadd). The [Pages build and deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49619871473) passed. The public home page showed b744548 and the JavaScript SHA-256 matched the tested build. This release covers the hall and AI changes below. Separate civilisation registry and rendering changes were outside the release.
+
+README.md and DESIGN.md describe the rules. [BALANCE.md](BALANCE.md) compares 24 matched replays with the original 72-game study. HALL_REPLAY_SAMPLES.csv adds 146 checked readings to the 369 baseline observations. Three damaged halls survived to win. Check human recovery time, late-game spending and Easy versus Medium on other seeds. No additional gameplay changes in this documentation update.
+
+## 2026-12-15 · Codex · Great Hall last stand and late reinforcements
+
+src/data/expansion.ts and sim/battle.ts set rules.homeHP to 1,920, hallDamagePerSecond to 96/80/64, lastStand to half health and campaign.hold to 12 seconds. sim/settlement.ts uses extraHallHP for secondary Great Halls. data/battle.ts sets reserveStock and fundedDelay for Legend recruitment after contact. match.ts saves homeMax and war.hallDamage and scales legacy health. court.tsx, main.tsx, i18n/court, battle, skirmish and saga display double volleys and occupation timing. Updated tools/balance.ts, tests/sim.test.ts, tests/harbour.spec.ts, README and DESIGN.
+
+Checked typecheck, lint, production build, simulation regressions, two Chrome scenarios including a half-health save and 24 [Recovery duels](BALANCE.md). Three damaged halls survived to win. Check human response time, prolonged cleanup and Easy versus Medium on other seeds. No deployment.
+
+## 2026-12-15 · Codex · long-match research only
+
+Added [long-match results](LONG_MATCH_RESEARCH.md) and LONG_MATCH_SAMPLES.csv. Ran 72 headless duels across both maps, all Viking and Egyptian player/rival pairs and three tempers. Checked 369 samples against starting stock and cumulative changes. Recovery reached 20 minutes in 17/24 games. Main rival spending slowed after Legend. No game code, data keys or deployment changed. Test battle.defenceDelay, Medium pressure by rival and culture-specific openings on more seeds before tuning.
+
 ## 2026-12-15 · Codex · performance baselines, renderer reuse and asset preparation
 
 tools/performance.mjs and docs/PERFORMANCE.md cover production profiling, fixed-clock captures and a synthetic 300-guard march. src/style.css uses the lossless src/viking-queen-ages.webp, saving 977,930 bytes. src/game.ts reuses camera vectors. src/render/war.ts, realms.ts and voxels.ts reuse frame data, ship templates and preview meshes, retire sunk ships and restrict effect updates to active quads. craft.ts shares a gradient, effects.ts reuses particle slots in order and prepare.ts, engine.ts and lens.ts prepare the inspection room after the first world draw or synchronously on early entry. No simulation, save keys, audio or graphics presets changed.
@@ -17,6 +33,10 @@ Added [the authoring checklist](CIVILISATION_TEMPLATE.md), src/i18n/civilisation
 render/queen.ts, queen/face, gown and horizon, royal, frostholm and medal cover the plain rig, bob, tall crown, collar, fan and wardrobe portrait. game.ts, court.tsx, icons.tsx and style.css apply the warm HUD. Village, workforce, angling, war, folk/costume, ships and ship/sail carry the faction through clothing and fleet art.
 
 Checked typecheck, lint, production build, 86 Vitest tests including tests/civilisation.test.ts and the four-age browser run in tests/horizon.spec.ts. Inspected harbour and Legend at 1280 × 720. Open work includes dedicated Egyptian recordings, a full match and save/load pass across both terrains, and converting remaining two-way setup, AI and art branches before registering a third faction. The template is intentionally absent from match selection.
+
+## 2026-12-15 · Codex · difficulty research only
+
+Added [difficulty research](DIFFICULTY_RESEARCH.md) comparing AoE IV, 0 A.D. and OpenRA with current economy.load, rites, research, warlord.waveBase, bonus and oreBonus. No data keys or gameplay changed. Ran bun tools/balance.ts and seed 0 income and Banner opening comparisons. Hard hit the undefended hall after Easy. Test first contact, rival spending and research choices in full matches across both maps and cultures before tuning. Human play logs remain open.
 
 ## 2026-12-15 · Codex · slower progression, rival expansion and battlefield controls
 
@@ -79,6 +99,13 @@ data/saga.ts shipSeconds, shipSpeed, musterSeconds and summonSeconds schedule la
 ## 2026-12-14 · Codex · require established villages for each age and Legend for extra halls
 
 data/expansion.ts rites.needs, hallUpgrades and requires.hall, court.tsx, sim/court.ts, sim/rival.ts and data/battle.ts apply completed building checks and 2–3× age costs. Both Frostholm capture scenarios pass with the higher hall prices. Updated tests/sim.test.ts. Match length needs playtesting. Checked with bun run verify.
+
+## 2026-12-14 · Codex · record the phase status and civilisation handoff
+
+Added [the roadmap and handoff](ROADMAP.md) and linked it from the design. Compared the notes, changelog and
+current code through `7ce594e`. Recorded built features, remaining verification, Claude's names-and-mechanics
+assignment and the pause on Codex implementation. No game files or data keys changed. Source review only.
+Cavalry feedback and the wall/gate screenshot are still open.
 
 ## 2026-12-14 · Codex · group building plans and surface gold and shrine income
 

@@ -32,10 +32,15 @@ lost guards as long as she has supplies and holds the hall. Fresh browser matche
 On active levels she scouts clearings, adds houses as her workforce and army grow, researches upgrades,
 trains counters to troops in sight and sends waves towards Ravenfjord. She can settle a surveyed clearing. Shieldmaidens, Rune
 Seers, Archers, Rune catapults and Berserkers can march on her hall. A fallen queen recovers after
-one minute. Raze the other buildings and hold the door for five seconds to take Frostholm Hall.
+one minute. Raze the other buildings and hold the door for twelve uninterrupted seconds to take Frostholm Hall.
 Victory enables local training and rebuilding. A defeated Hilda can return from a watchpost she holds.
 The two villages share finite ore seams and timber groves that regrow after 80 seconds.
-Towers and upgraded halls defend each side automatically. The worker limit rises from twelve to eighteen. The army limit is sixteen.
+Towers and upgraded halls defend each side automatically.
+Damaged main halls fire even at level I and double their volleys at half health. The home hall has
+1,920 HP with a shared incoming damage limit of 96/80/64 per simulation second by level. Additional
+Great Halls have 960 base HP. Frontier outposts keep their five-second capture rule.
+After combat starts, a Legend rival retaining 300 grain, 200 timber and 80 ore after payment waits
+16/14/13 seconds between recruits on Easy/Medium/Hard. Otherwise the post-contact wait is 16 seconds. Workers, soldiers and queued recruits share housing up to 200 population. Each completed troop training building adds ten army slots.
 
 The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
 
