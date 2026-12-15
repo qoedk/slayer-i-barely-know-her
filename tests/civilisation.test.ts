@@ -132,7 +132,7 @@ test('every player and rival pair restores its own town, army, map and save', ()
     expect(factionSlug(house(faction).slug)).toBe(faction)
     expect(otherFaction(faction)).not.toBe(faction)
     for (const rival of factions)
-      for (const terrain of [2, 1, 0]) {
+      for (const terrain of [8, 7, 6, 5, 4, 3, 2, 1, 0]) {
         const setup = { ...standard, faction, rival, terrain }
         skirmishText(setup)
         expect(en.queen).toBe(c.queen.name)
@@ -144,7 +144,9 @@ test('every player and rival pair restores its own town, army, map and save', ()
         const capital = courtFor(rival).rival.city
         expect(warText.town).toBe(c.city === capital ? 'North ' + capital : capital)
         expect(warText.event.raid).toContain(c.palace)
-        expect(coast.names[0]).toBe(terrain === 2 ? 'Silk Landing' : terrain ? 'Reed Ford' : 'Fox Pass')
+        expect(coast.names[0]).toBe(
+          ['Fox Pass', 'Reed Ford', 'Silk Landing', 'Mare’s Rest', 'Firefly Bank', 'Cloud Gate', 'Silk Cove', 'Saffron Wharf', 'Saltwick'][terrain],
+        )
         expect(decode(snapshot(start(setup), 'roundtrip')).state.realm.setup).toMatchObject(setup)
       }
   }
@@ -191,7 +193,7 @@ test('Shinobi gain one escort bonus on either side, only against fighters', () =
   }
 })
 test('Japan opens with both roles and sends a raid on every terrain', () => {
-  for (const terrain of [0, 1, 2]) {
+  for (const terrain of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
     const s = start({ ...standard, rival: 2, temper: 2, terrain })
     for (let i = 0; i < 6000 && !s.war.waveCount; i++) step(s)
     expect(s.war.guards.map((u) => u.kind)).toEqual(expect.arrayContaining(['seer', 'guard']))

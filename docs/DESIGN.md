@@ -14,6 +14,21 @@ previews all four ages. The pause menu offers three named browser saves and a tw
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
 Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
 Coastal harbours run automated fishing and timber routes.
+Fresh skirmishes roll a seed. The home court has four western shore positions, the rival has four
+eastern positions and each additional camp has four inland positions. The seed also selects the
+connecting roads. Seed zero and older saves keep the classic starts. The main objectives stay fixed.
+The harbour preview picks a quarter turn with space for a pier and boats. The site keeps that facing
+through construction and reloads. See [the map plan](MAP_GENERATION.md) for the later stages.
+
+All nine maps support duels, three-queen free-for-all and four-queen teams. The Bronze Downs (3)
+gives armies the most open ground. The Midnight Canopy (4) concentrates movement on trails between
+kapok groves. The Jade Stair (5) splits the centre into mountain passes. Blossom Sound (6) adds a second
+Japanese scenario. A ferry can carry workers to the timber cache on Fan Cape while the army
+follows the bay road. The Monsoon Gardens (7) routes players between lotus pools and sandstone
+watchposts. The Mistbound Mount (8) puts its second watchpost on an island with permanent
+causeways and a southern bypass. Mist is cosmetic and the tide stays fixed. These six landscapes
+keep the objectives and road junctions fixed. The seed bends long road segments and varies the
+edges of water, forest and ridges. Snow and foliage add no movement penalties to passable ground.
 Buildings can be upgraded twice, with **U** or a button, or dismantled for salvage. Orders accept Shift-click to queue jobs.
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
 The Great Hall trains one horseback scout at a time. When the rider runs out of reachable unexplored ground,

@@ -18,7 +18,7 @@ import { battle as b, ranks, type Troop } from './data/battle'
 import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
-import { posts, region } from './data/realm'
+import { posts, region, homeZ } from './data/realm'
 import { claimed } from './sim/scouting'
 import { coast } from './i18n/coast'
 import { computed, signal } from '@preact/signals'
@@ -537,7 +537,7 @@ export function commandDesk(
     const visible = project(areas.meadow)
     if (
       worker.position.x < 28 &&
-      worker.position.z > -18 &&
+      worker.position.z > homeZ() - 18 &&
       visible.x > -200 &&
       visible.x < innerWidth + 200 &&
       visible.y > -200 &&
@@ -546,7 +546,7 @@ export function commandDesk(
       district(
         kind === 'harbour'
           ? 'berths'
-          : state.captured && worker.position.z < -26
+          : state.captured && worker.position.z < homeZ() - 26
             ? 'north'
             : worker.position.x > 27
               ? 'east'

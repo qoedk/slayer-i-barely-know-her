@@ -69,7 +69,7 @@ export const saga = {
   unexplored: 'Choose explored, clear land.',
   free: 'Place on explored land',
   remote: 'Here',
-  shore: 'Choose a clear stretch of the southern coast.',
+  shore: 'Choose a clear shore with room to launch. The harbour turns towards water.',
   bonus: [
     'Swift boots · +20% army speed',
     'Tide tax · +5 grain every 15s',

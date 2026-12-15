@@ -988,6 +988,16 @@ dd {
     zoom: 0.8;
   }
 }
+/* Leave the resource counts clear when a regional name needs two lines. */
+.regional-title h1 {
+  max-width: clamp(155px, calc(48vw - 460px), 350px);
+  text-wrap: balance;
+}
+@media (max-width: 1540px) {
+  .location.regional-title h1 {
+    font-size: clamp(20px, 1.65vw, 25px);
+  }
+}
 .standard.frost:before,
 .standard.frost i {
   background: linear-gradient(100deg, #401f28, #812d44 40%, #481e30);

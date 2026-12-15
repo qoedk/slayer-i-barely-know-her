@@ -117,4 +117,12 @@ export const waters = [
   [174, -18, 14, 15],
   [207, -80, 9, 21],
 ] as const
-export const homeTerritory = (p: Point) => p.x <= region.gate.x && p.z >= -18
+// The coastal village occupies whole 24-unit landscape patches.
+export const starts = {
+  home: [0, -24, -48, -72],
+  rival: [173, 179, 185, 191],
+  enemy: [[143,-70],[141,-86],[153,-80],[127,-86]],
+  ally: [[67,-84],[73,-70],[61,-94],[85,-76]],
+} as const
+export const homeZ = () => region.gate.z + 6
+export const homeTerritory = (p: Point) => p.x <= region.gate.x && p.z >= homeZ() - 18 && p.z <= homeZ() + 12

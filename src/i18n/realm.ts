@@ -3,6 +3,8 @@ export const captions = {
   close: 'Close',
   tabs: ['Realm', 'Fleet', 'Army', 'Divine', 'Court', 'Paths'],
   modes: ['Duel', 'Three queens · free-for-all', 'Four queens · 2 vs 2'],
+  roll: 'Roll new starts',
+  currentSeed: 'Current seed',
   seed: 'Map seed · 0 for classic',
   setup: 'New skirmish',
   temper: 'Raid difficulty',

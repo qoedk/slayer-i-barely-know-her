@@ -1,5 +1,6 @@
+import { homeZ } from '../data/realm'
 import type {Civilisation} from '../i18n/civilisation'
-import { deltaMap,japanMap } from '../sim/terrain'
+import { deltaMap,japanMap,landscape } from '../sim/terrain'
 import { keep, cherry } from './japan'
 import { courtyard, palms } from './horizon'
 import { regalia } from './ages'
@@ -16,14 +17,17 @@ import { gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
 export function village(art:Civilisation['art']) {
+  const scene = new T.Group()
+  scene.rotation.y = cfg.camera.angle
   const world = new T.Group()
-  world.rotation.y = cfg.camera.angle
+  scene.add(world)
+  world.position.z = homeZ()
   const bank = land()
   if (deltaMap)
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, deltaMap ? palms() : forest(japanMap), meadow(), wharf(art.architecture==='courtyard'))
+  world.add(bank, deltaMap ? palms() : forest(japanMap || landscape?.tree==='cedar'), meadow(), wharf(art.architecture==='courtyard'))
   const tiers: ReturnType<typeof regalia>[] = []
   if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[11.9,-6.5],[.3,-8.8],[-10,-8]] as const){
     const tree=cherry()
@@ -101,10 +105,11 @@ export function village(art:Civilisation['art']) {
     }),
   )
   function animate(t: number, queenX: number, queenZ: number, state: State, selected: number[]) {
+    queenZ -= world.position.z
     tiers.forEach((fn, i) => fn(state.court.era, t, i ? 1 : state.hallLevel))
     swim(t)
-    const projectedX = Math.cos(world.rotation.y) * queenX + Math.sin(world.rotation.y) * queenZ
-    const projectedY = -Math.sin(world.rotation.y) * queenX + Math.cos(world.rotation.y) * queenZ
+    const projectedX = Math.cos(scene.rotation.y) * queenX + Math.sin(scene.rotation.y) * queenZ
+    const projectedY = -Math.sin(scene.rotation.y) * queenX + Math.cos(scene.rotation.y) * queenZ
     const edge = Math.max(Math.abs(projectedX + 6.05) - 2.89, projectedY - 1.6)
     canvas.opacity = T.MathUtils.smoothstep(edge, -0.08, 0.94) * 0.89 + 0.11
     canvas.depthWrite = canvas.opacity > 0.95
@@ -126,5 +131,5 @@ export function village(art:Civilisation['art']) {
     }
     life.animate(t, queenX, queenZ, state, selected)
   }
-  return { world, animate, life }
+  return { world: scene, animate, life }
 }

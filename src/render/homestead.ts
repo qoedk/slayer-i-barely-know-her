@@ -1,3 +1,4 @@
+import { homeZ } from '../data/realm'
 import {palm} from './wilds'
 import {deltaMap} from '../sim/terrain'
 import { keep } from './japan'
@@ -7,6 +8,7 @@ import { dynasty } from '../data/dynasty'
 import { guild, collapse } from './guilds'
 import { collapseFx } from './effects'
 import { regalia, scars, volleys } from './ages'
+import { harbourFacing } from '../sim/ports'
 import { cell } from '../sim/terrain'
 import { quarry, yard, port, range, workshop, standard, skiff } from './industry'
 import { berths, boat, campaign } from '../data/expansion'
@@ -312,6 +314,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
       }
     }
     base.position.set(site.x, ground, site.z)
+    base.rotation.y = (site.facing ?? 0) * PI / 2
     const finished = complete(site)
     beams.visible = !finished
     flags.forEach((f, i) => (f.visible = (site.level ?? 1) > i + 1))
@@ -375,7 +378,9 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   const horizon = homeStyle === 'courtyard',
     egyptRival = rivalStyle === 'courtyard'
   const root = new T.Group()
-  root.add(wildflowers())
+  const flowers = wildflowers()
+  flowers.position.z = homeZ()
+  root.add(flowers)
   const fenceLine = new Batch()
   for (const [x, z, len, angle] of [
     [13.4, 0.34, 3, 0.04],
@@ -386,7 +391,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
   ] as const)
     fence(fenceLine, x, z, len, angle)
   const rails = fenceLine.mesh()
-  rails.position.y = ground
+  rails.position.set(0, ground, homeZ())
   root.add(rails)
   const shots = volleys(world)
   const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }
@@ -565,6 +570,7 @@ export function homestead(world: T.Group, homeStyle = 'timber', rivalStyle = 'ti
       tile.material.color.setHex(tint)
       ghost.children.forEach((c) => (c.visible = c.name === plan))
       ghost.position.set(p.x, ground, p.z)
+      ghost.rotation.y = plan === 'harbour' ? (harbourFacing(p, state.sites) ?? 0) * PI / 2 : 0
       tile.position.set(p.x, ground + 0.088, p.z)
     }
     const lots = [...state.sites, ...state.war.town.sites.map((s) => ({ ...s, id: -s.id }))]

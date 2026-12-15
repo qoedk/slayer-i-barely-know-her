@@ -1,9 +1,10 @@
+import { homeZ } from '../data/realm'
 
 import { saga } from '../i18n/saga'
 import { battle } from '../data/battle'
 import { warText } from '../i18n/battle'
 import { crane } from '../data/crane'
-import { japanMap,roads,deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
+import { landscape,japanMap,roads,deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
 import type { State } from '../sim/harbour'
 import type { Point } from '../data/harbour'
 import { region as r, posts, caches } from '../data/realm'
@@ -28,7 +29,7 @@ function paper() {
   c.width = width
   c.height = height
   const g = c.getContext('2d')!
-  g.fillStyle = '#336069'
+  g.fillStyle = landscape?.chart[3] ?? '#336069'
   g.fillRect(0, 0, width, height)
   for (let i = 0; i < 3200; i++) {
     const u = hash(i, 12) * width,
@@ -43,8 +44,8 @@ function paper() {
   const land = mask.getContext('2d')!
   for (const [i, tile] of atlas.entries()) {
     const p = centre(i)
-    if (tile === 'sea' || (tile === 'village' && p.z >= 0)) continue
-    land.fillStyle = japanMap ? (tile==='forest'?'#628477':tile==='ridge'?'#737589':'#c3c28e') : tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : deltaMap ? '#e2bb79' : '#bfa669'
+    if (tile === 'sea' || (tile === 'village' && p.z >= homeZ())) continue
+    land.fillStyle = landscape ? landscape.chart[tile === 'forest' ? 1 : tile === 'ridge' ? 2 : 0] : japanMap ? (tile==='forest'?'#628477':tile==='ridge'?'#737589':'#c3c28e') : tile === 'forest' ? '#66825b' : tile === 'ridge' ? '#988258' : deltaMap ? '#e2bb79' : '#bfa669'
     land.beginPath()
     land.arc(px(p.x), py(p.z), 9.2, 0, Math.PI * 2)
     land.fill()
@@ -66,12 +67,26 @@ function paper() {
     const p = centre(i)
     const u = px(p.x) + hash(i, 87) * 7 - 3,
       v = py(p.z) + hash(i, 17) * 7 - 3
-    if (tile === 'forest' || (tile === 'village' && p.z < -10 && p.x < 12)) {
-      if(japanMap && hash(i,35)<.52){
+    if (tile === 'forest' || (tile === 'village' && p.z < homeZ() - 10 && p.x < 12)) {
+      if (landscape && (landscape.tree === 'olive' || landscape.tree === 'kapok')) {
+        const olive = landscape.tree === 'olive'
+        g.fillStyle = '#503c32'
+        g.fillRect(u-1,v,2,7)
+        g.fillStyle = olive ? '#586737' : '#173e38'
+        g.beginPath()
+        g.ellipse(u,v-2,7,5,0,0,2*Math.PI)
+        g.fill()
+        g.fillStyle = olive ? '#a7af62' : '#458967'
+        g.beginPath()
+        g.ellipse(u-1,v-4,5,3,0,0,2*Math.PI)
+        g.fill()
+        continue
+      }
+      if(landscape?.tree==='flame' || ((japanMap || landscape?.tree==='cedar') && hash(i,35)<.52)){
         g.fillStyle='#753e4d'
         g.fillRect(u-1,v,2,7)
         for(const [x,y] of [[-4,0],[4,0],[0,-4]] as const){
-          g.fillStyle=y?'#ffced2':'#da8297'
+          g.fillStyle=landscape?.tree==='flame'?(y?'#ffae43':'#c94327'):y?'#ffced2':'#da8297'
           g.beginPath();g.arc(u+x,v+y,5,0,Math.PI*2);g.fill()
         }
         continue
@@ -86,7 +101,7 @@ function paper() {
     } else if (tile === 'ridge' && i % 2) {
       shape(u, v, '#6b5b42', [-13, 7, 0, -14, 15, 7])
       shape(u, v, '#d7bd85', [-13, 7, 0, -14, 2, 3])
-      shape(u, v, '#f1e4ba', [-6, -4, 0, -14, 6, -5, 1, -7, -1, -4])
+      shape(u, v, landscape?.tree === 'pine' ? '#f5ffff' : '#f1e4ba', [-6, -4, 0, -14, 6, -5, 1, -7, -1, -4])
     }
   }
   for (const trail of roads) {
@@ -253,7 +268,7 @@ export function cartographer() {
         p,
         s.war.refuge === i ? saga.refuge : (fort.rival ? saga.rival + ' ' : '') + coast.names[i]!,
         fort.banner ? '#aaeadc' : '#ffe6c4',
-        33,
+        54,
       )
       if (!fort.banner && s.chart[cell(fort.guard)] === 255) dot(fort.guard, 5, '#ff553a')
     }

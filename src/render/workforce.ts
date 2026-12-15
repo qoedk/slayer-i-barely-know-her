@@ -1,3 +1,4 @@
+import { homeZ } from '../data/realm'
 import * as T from 'three'
 import { economy, meadow } from '../data/settlement'
 import { locals, type Gesture } from '../data/life'
@@ -23,7 +24,7 @@ function ring() {
   m.position.y = 0.052
   return m
 }
-export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[], fabric='wool') {
+export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[], fabric = 'wool') {
   const models: ReturnType<typeof makeVillager>[] = []
   const loops: ReturnType<typeof ring>[] = []
   const previous = new Map<number, T.Vector3>()
@@ -67,7 +68,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       const away = !!w.aboard
       if (away && wasAway.get(w.id) === false && w.aboard === -1) {
         fallen.set(w.id, t)
-        fallFx(root.position.x, root.position.z)
+        fallFx(root.position.x, root.position.z + homeZ())
       }
       wasAway.set(w.id, away)
       const since = fallen.get(w.id)
@@ -111,7 +112,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (dx || dz) root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * blend
       let action: Gesture = walking ? 'walk' : working ? 'work' : 'idle'
       if (w.cargo) action = 'carry'
-      const atPier = z > -0.76 && x < meadow.gate.x && z < 8
+      const atPier = z > homeZ() - 0.76 && x < meadow.gate.x && z < homeZ() + 8
       // Separate shoulders in a shared lane without changing the route or delivery time.
       let offsetX = 0,
         offsetZ = 0
@@ -130,7 +131,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       const foot = vec(
         x + T.MathUtils.clamp(offsetX, -0.38, 0.38),
         atPier ? 0.835 : 0.789,
-        z + T.MathUtils.clamp(offsetZ, -0.39, 0.39),
+        z - homeZ() + T.MathUtils.clamp(offsetZ, -0.39, 0.39),
       )
       if (previous.has(w.id)) root.position.lerp(foot, blend)
       else root.position.copy(foot)
@@ -150,7 +151,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (impact) {
         const job = w.job
         const hx = root.position.x + Math.sin(root.rotation.y) * 0.82
-        const hz = root.position.z + Math.cos(root.rotation.y) * 0.82
+        const hz = root.position.z + homeZ() + Math.cos(root.rotation.y) * 0.82
         if (job.type === 'gather' && job.resource === 'timber') burst('chips', hx, 1.3, hz, 4, 0.15)
         else if (job.type === 'gather' && job.resource === 'ore') burst('sparks', hx, 1, hz, 4, 0.15)
         else burst('dust', hx, 0.85, hz, 2, 0.2)

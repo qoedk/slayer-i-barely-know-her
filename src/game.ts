@@ -14,7 +14,7 @@ import { name as royalName, text } from './i18n/court'
 import { cameraInput, edgeScroll } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
 import { cartographer, chartPoint } from './render/chart'
-import { region, caches, homeTerritory, posts } from './data/realm'
+import { region, caches, homeZ, homeTerritory, posts } from './data/realm'
 import { coast } from './i18n/coast'
 import { commandDesk } from './strategy'
 import { ui, nameOf } from './i18n/strategy'
@@ -53,7 +53,10 @@ export const age = signal<Age>(cfg.initialAge),
 const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
-  const center=vec(...cam.start)
+  const origin = vec(0, 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
+  const center = vec(...cam.start).add(origin)
+  const harbour = vec(...cam.harbour).add(origin)
+  const localMap = vec(...cam.map).add(origin)
   skirmishText(state.realm.setup)
   const court=courtFor(state.realm.setup.faction)
   const html=document.documentElement
@@ -183,7 +186,7 @@ export function play(canvas: HTMLCanvasElement) {
     follow = false
     desk.tracking.value = false
     if (wide) target.copy(center)
-    else target.set(...cam.harbour)
+    else target.copy(harbour)
     zoom.value = wide ? cam.normal : cam.detail
     speech.value = ''
   }
@@ -192,7 +195,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (inspect.value) portrait(false)
     follow = false
     desk.tracking.value = false
-    if (saved && target.distanceToSquared(vec(...cam.map)) < 0.001 && zoom.value === cam.mapHeight) {
+    if (saved && target.distanceToSquared(localMap) < 0.001 && zoom.value === cam.mapHeight) {
       target.copy(saved.focus)
       zoom.value = saved.height
       lowView.value = saved.low
@@ -200,7 +203,7 @@ export function play(canvas: HTMLCanvasElement) {
     } else {
       saved = { focus: target.clone(), height: zoom.value, low: lowView.value }
       lowView.value = false
-      target.set(...cam.map)
+      target.copy(localMap)
       zoom.value = cam.mapHeight
     }
   }

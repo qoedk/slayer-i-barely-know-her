@@ -1735,3 +1735,118 @@ test('rival construction follows the keep when switching save layouts', () => {
     expect(house(0).ai.expansion.find((p) => p.kind === 'tower')?.x).toBe(battle.keep.x)
   }
 })
+
+import { harbourFacing, mooring, offset, water } from '../src/sim/ports'
+import { launch } from '../src/sim/realm'
+import { nearest } from '../src/sim/terrain'
+
+test('all four starting settlements move reproducibly and retain access to the map', () => {
+  const seats = Array.from({ length: 4 }, () => new Set<string>())
+  for (const terrain of [0, 1, 2]) {
+    for (const seed of [1, 2, 3, 4, 5, 8]) {
+      const setup = { ...standard, mode: 2, seed, terrain }
+      const s = start(setup)
+      const positions = [s.position, s.war.hilda.position, ...s.realm.towns]
+      positions.forEach(({x,z}, i) => seats[i]!.add(x + ',' + z))
+      expect(s.position).toEqual(settings.spawn)
+      expect(s.war.hilda.position).toEqual(battle.throne)
+      for (const p of [battle.door, ...s.realm.towns, ...posts, ...caches])
+        expect(sq(p, nearest(p))).toBeLessThanOrEqual(16)
+      for (const town of s.realm.towns)
+        for (const kind of resources)
+          expect(s.nodes.some(n => n.kind === kind && sq(n,town) === 64)).toBe(true)
+      expect(placement(s, berths[0]!, 'harbour')).toBeUndefined()
+      const layout = atlas.join()
+      const saved = decode(snapshot(s, 'Shuffle')).state.realm.setup
+      start()
+      generate(saved.seed, [], saved.mode, false, saved.terrain, !!saved.starts)
+      expect(atlas.join()).toBe(layout)
+      expect(settings.spawn).toEqual(s.position)
+    }
+  }
+  expect(seats.every(s => s.size > 1)).toBe(true)
+  const classic = start({ ...standard, seed: 1, starts: 0 })
+  expect(classic.position).toEqual({ x: 0, z: 2.4 })
+  expect(classic.war.hilda.position.x).toBe(173)
+  start()
+}, 30000)
+
+test('harbours face all four shores, persist their preview and land the catch', () => {
+  for (const facing of [0, 1, 2, 3]) {
+    const s = start({ ...standard, seed: 1 })
+    s.chart.fill(255)
+    s.stock.timber = 100
+    s.stock.ore = 100
+    const p = atlas.map((_,i) => centre(i)).find(q =>
+      q.x > 40 && q.z > -100 && q.z < -10 &&
+      !placement(s,q,'harbour') && harbourFacing(q,s.sites) === facing)!
+    expect(p).toBeDefined()
+    s.workers[4]!.position = offset(p,facing,0,-2)
+    step(s,[{ type: 'place', ids: [4], kind: 'harbour', target: p }])
+    const site = s.sites[0]!
+    expect(site.facing).toBe(facing)
+    advance(s, 15)
+    expect(complete(site)).toBe(true)
+    const loaded = decode(snapshot(s, 'Port')).state
+    const port = loaded.sites[0]!
+    expect(port.facing).toBe(facing)
+    expect(mooring(port)).toEqual(offset(p,facing,0,4))
+    const boat = launch(loaded,port,fisher)!
+    expect(water(boat)).toBe(true)
+    expect(water(boat.grounds!)).toBe(true)
+    advance(loaded, 50)
+    expect(loaded.realm.delivered.grain).toBeGreaterThan(0)
+  }
+  start()
+}, 30000)
+
+test('the seeded landscapes have distinct terrain and reproducible connected routes', () => {
+  for (const seed of [0, 42, 981]) {
+    const counts = []
+    for (const terrain of [3, 4, 5, 6, 7, 8]) {
+      const s = start({ ...standard, seed, terrain, mode: 2 })
+      const tiles = atlas.join()
+      counts.push({
+        grass: atlas.filter(t => t === 'grass').length,
+        forest: atlas.filter(t => t === 'forest').length,
+        ridge: atlas.filter(t => t === 'ridge').length,
+      })
+      for (const p of [...caches, ...posts, battle.door, ...s.realm.towns]) {
+        const path = journey(region.gate, p)
+        expect(sq(path.at(-1)!, p)).toBeLessThanOrEqual(16)
+      }
+      for (const p of berths) expect(placement(s, p, 'harbour')).toBeUndefined()
+      const saved = decode(snapshot(s, 'Terrain')).state.realm.setup
+      start({ ...standard, seed, mode: 2 })
+      expect(atlas.join()).not.toBe(tiles)
+      start(saved)
+      expect(atlas.join()).toBe(tiles)
+    }
+    const [downs, canopy, jade] = counts
+    expect(downs!.grass).toBeGreaterThan(jade!.grass)
+    expect(canopy!.forest).toBeGreaterThan(jade!.forest)
+    expect(jade!.ridge).toBeGreaterThan(downs!.ridge)
+  }
+  start()
+}, 30000)
+
+test('Blossom Sound ferries can land workers at the Fan Cape cache', () => {
+  for (const seed of [0, 42, 981]) {
+    const s = start({ ...standard, seed, terrain: 6 })
+    s.stock = { grain: 900, timber: 1500, ore: 990 }
+    step(s, [{ type: 'place', kind: 'harbour', target: berths[0]!, ids: [4, 5] }])
+    advance(s, 20)
+    direct(s, { type: 'realm', action: 'ship', index: 0, crew: [1] })
+    advance(s, campaignRules.shipSeconds[0]!)
+    const v = s.realm.ships[0]!
+    direct(s, { type: 'realm', action: 'load', index: v.id, crew: [4, 5] })
+    expect(cargo(v)).toBe(2)
+    const cape = caches[3]!
+    direct(s, { type: 'realm', action: 'beach', index: v.id, p: cape })
+    expect(v.path.length).toBeGreaterThan(0)
+    advance(s, 60)
+    expect(sq(v, cape)).toBeLessThan(100)
+    expect(cargo(v)).toBe(0)
+  }
+  start()
+})

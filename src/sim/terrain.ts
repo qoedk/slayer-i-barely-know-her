@@ -1,6 +1,7 @@
+import { landscapes, type Landscape } from '../data/landscapes'
 import { crane } from '../data/crane'
 import { campaignRules as c } from '../data/saga'
-import { lots, north, areas } from '../data/expansion'
+import { lots, north, areas, berths, east } from '../data/expansion'
 import {
   battle,
   sentrySpots,
@@ -12,7 +13,9 @@ import {
   inVillage,
 } from '../data/battle'
 import { delta, region as r, homeTerritory, posts, caches, trails, waters } from '../data/realm'
-import type { Point } from '../data/harbour'
+import { settings, type Point } from '../data/harbour'
+import { meadow, sources, economy } from '../data/settlement'
+import { starts, homeZ } from '../data/realm'
 
 export const cols = 1 + (r.east - r.west) / r.unit,
   rows = 1 + (r.south - r.north) / r.unit
@@ -30,9 +33,34 @@ export function hash(x: number, z: number) {
   return ((a ^ (a >>> 16)) >>> 0) / 4294967296
 }
 // The atlas is shared for one match. Keep pre-expansion saves on their original roads.
-function positionCourt(legacy: boolean) {
+// Always project from the authored coordinates. Repeated rematches and bridge
+// rebuilds must never accumulate rounding errors or move a settlement twice.
+const homePoints: Point[] = [
+  settings.spawn, r.gate, r.home, r.meadow, meadow.gate, meadow.hall, meadow.drop,
+  meadow.centre, ...sources, ...economy.arrivals, ...berths, ...east, battle.homeRally,
+  areas.meadow, areas.east, areas.berths,
+]
+const { north: meadowNorth, south: meadowSouth } = meadow
+const originalZ = homePoints.map(p => p.z)
+const originalCamps = c.camps.map(p => ({...p}))
+function positionStarts(value: number, legacy: boolean) {
+  function pick<T>(choices: readonly T[], stream: number) {
+    return choices[value ? Math.floor(hash(value, stream) * choices.length) : 0]!
+  }
+  const offset = pick(starts.home, 1)
+  homePoints.forEach((p,i) => { p.z = originalZ[i]! + offset })
+  const bounds: { north: number; south: number } = meadow
+  bounds.north = offset + meadowNorth
+  bounds.south = offset + meadowSouth
+  for (const [i, camp] of c.camps.entries()) {
+    const [x,z] = pick<readonly [number, number]>(i ? starts.ally : starts.enemy, 3+i)
+    Object.assign(camp, value ? {x,z} : originalCamps[i])
+  }
+  positionCourt(legacy ? 57 : pick(starts.rival, 2))
+}
+function positionCourt(x: number) {
   const b = battle,
-    dx = (legacy ? 57 : 173) - b.keep.x
+    dx = x - b.keep.x
   if (!dx) return
   const points: Point[] = [
     b.builderStart,
@@ -66,6 +94,36 @@ const routes = new Map<string, Point[]>()
 let seats = 0
 export let deltaMap = false
 export let japanMap=false
+export let landscape: Landscape | undefined
+let terrainId = 0
+
+// Bend only the middle of long legs. Junctions and both ends of a pass stay connected.
+function scenicRoads(map: Landscape, value: number) {
+  return map.trails.map((line, index) => {
+    const points: [number, number][] = []
+    for (const [j, [x, z]] of line.entries()) {
+      if (j && value) {
+        const [u, v] = line[j - 1]!
+        const dx = x - u, dz = z - v
+        const distance = Math.sqrt(dx * dx + dz * dz)
+        if (distance > map.bends * 3) {
+          const bend = (hash(value + index, j) * 2 - 1) * map.bends / distance
+          points.push([(x + u) / 2 - dz * bend, (z + v) / 2 + dx * bend])
+        }
+      }
+      points.push([x, z])
+    }
+    return points
+  })
+}
+
+// A continuous summit profile gives the renderer the same ridge outlines as the simulation.
+export function summit(x: number, z: number) {
+  let profile = 0
+  if (landscape) for (const [u, v, w, h] of landscape.shelves)
+    profile = Math.max(profile, 1 - ((x-u)/w)**2 - ((z-v)/h)**2)
+  return profile
+}
 export let roads: typeof trails=trails
 export function channelDistance(x:number,z:number){
   let d=Infinity
@@ -112,6 +170,7 @@ function tile(p: Point): Tile {
   const { x, z } = p
   if (x === r.gate.x && z === r.gate.z) return 'road'
   if (homeTerritory(p)) return 'village'
+  if (x <= r.gate.x && z > homeZ() + 12) return 'sea'
   if (lots.some((q) => sq(q, p) < 4)) return 'fort'
   if (inVillage(p)) {
     if (Math.abs(x - battle.keep.x) <= 2 && Math.abs(z - battle.keep.z) <= 2) return 'fort'
@@ -121,21 +180,34 @@ function tile(p: Point): Tile {
   if (lots.some((q) => sq(q, p) <= 16)) return road(x, z) < 2 ? 'road' : 'grass'
   if (posts.some((a) => sq(a, p) < 5)) return 'fort'
   const path = road(x, z)
-  if (path < 2.8) return 'road'
+  if (path < (landscape?.roadWidth ?? 2.8)) return 'road'
   for (let i = 0; i < seats; i++) if (sq(c.camps[i]!, p) <= 100) return 'grass'
   if (posts.some((a) => sq(a, p) < 86) || caches.some((a) => sq(a, p) < 25)) return 'grass'
   const rough = noise(x, z, 7)
+  const island = landscape?.islands?.some(([u,v,w,h]) =>
+    ((x-u)/w)**2 + ((z-v)/h)**2 < .83 + rough * .34)
+  const pools = landscape?.lakes ?? (japanMap ? crane.lakes : waters)
+  const shore = landscape?.coastalForest
+  const byPool = (scale: number) => pools.some(([a,b,w,h]) =>
+    ((x-a)/w)**2 + ((z-b)/h)**2 < (.7 + rough * .64) * scale)
   if (
     z > 2 + noise(x, z, 16) * 7 ||
     x >= r.east - 2 ||
     x <= r.west + 2 ||
     z < r.north + 3 ||
     (japanMap && channelDistance(x,z)<crane.width+rough) ||
-    (deltaMap ? riverDistance(x, z) < delta.width + rough : (japanMap?crane.lakes:waters).some(([a, b, w, h]) => ((x - a) / w) ** 2 + ((z - b) / h) ** 2 < 0.7 + rough * 0.64))
+    (!island && (deltaMap ? riverDistance(x, z) < delta.width + rough : byPool(1)))
   )
     return 'sea'
-  if (x <= 29 && z >= -20) return 'ridge'
+  if (x <= 29 && z >= homeZ() - 20) return 'ridge'
   const n = noise(x, z, 16) * 0.63 + rough * 0.37
+  if (landscape) {
+    if (path < landscape.verge || landscape.glades.some(([u,v,w,h]) =>
+      ((x-u)/w)**2 + ((z-v)/h)**2 < .8 + rough * .45)) return 'grass'
+    if (summit(x,z) > rough * .25 || n > landscape.ridge) return 'ridge'
+    const cover = shore && byPool(1.34) && !island ? shore : landscape.forest
+    return n < cover ? 'forest' : 'grass'
+  }
   if(japanMap){
     if(sq(crane.peak,p)<crane.peak.radius**2 || n>crane.ridge)return 'ridge'
     if(channelDistance(x,z)<crane.bank)return n<.52?'forest':'grass'
@@ -151,7 +223,8 @@ function tile(p: Point): Tile {
 }
 export const atlas = Array.from({ length }, (_, i) => tile(centre(i)))
 export const passable = (i: number) => atlas[i] === 'grass' || atlas[i] === 'road'
-const gate = cell(r.gate)
+let gate = cell(r.gate)
+let randomStarts = false
 function neighbours(i: number) {
   const next: number[] = []
   for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]) {
@@ -174,9 +247,9 @@ const landRows = Array.from({ length: rows }, () => [] as number[])
 const floodOrder = new Int32Array(length)
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0) {
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, shuffled = false) {
   if (
-    seed === value && deltaMap === (terrain === 1) && japanMap === (terrain===2) &&
+    randomStarts === shuffled && seed === value && terrainId === terrain &&
     totalLand &&
     !bridges.length &&
     !bridged &&
@@ -184,10 +257,23 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     legacy === (battle.keep.x === 57)
   )
     return
+  terrainId = terrain
+  landscape = landscapes[terrain]
   deltaMap = terrain === 1
   japanMap=terrain===2
-  positionCourt(legacy)
-  roads=japanMap?[...trails.slice(0,3),...crane.trails]:trails
+  randomStarts = shuffled
+  positionStarts(shuffled ? value : 0, legacy)
+  gate = cell(r.gate)
+  roads = landscape ? [...trails.slice(0,3), ...scenicRoads(landscape, value)]
+    : japanMap ? [...trails.slice(0,3), ...crane.trails] : trails
+  if (shuffled || landscape) {
+    const z = r.gate.z
+    roads = [...roads,
+      [[27,z],[37,z],[39,-6]],
+      landscape ? [[battle.gate.x,battle.gate.z],[battle.gate.x,-24],[153,-32]] : [[battle.gate.x,battle.gate.z],[battle.gate.x,-26],[153,-32]],
+      ...c.camps.slice(0,count).map((p,i): typeof trails[number] => [[p.x,p.z],i ? [85,-96] : [133,-66]]),
+    ]
+  }
   routes.clear()
   seats = count
   bridged = !!bridges.length

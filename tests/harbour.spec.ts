@@ -18,7 +18,7 @@ test('Ravenfjord and the royal wardrobe', async ({ page }) => {
   })
   const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const stats = () => page.evaluate(() => window.__game.stats())
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   expect((await stats()).triangles).toBeGreaterThan(10000)
   expect((await stats()).pitch).toBeGreaterThan(0.9)
@@ -114,7 +114,7 @@ test('select, assign, build and train from the Great Hall', async ({ page }) => 
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const click = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   const [a, b] = await page.evaluate(() => [window.__game.worker(4)!, window.__game.worker(5)!] as const)
   await page.mouse.click(a.x, a.y)
@@ -151,7 +151,7 @@ test('form a party, scout, capture a post and return the camera home', async ({ 
   const stats = () => page.evaluate(() => window.__game.stats())
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   const before = await stats()
   await page.keyboard.press('m')
@@ -176,7 +176,7 @@ test('build Barracks, train troops, inspect Hilda and send the army into battle'
   page.on('pageerror', (e) => errors.push(e.message))
   const stats = () => page.evaluate(() => window.__game.stats())
   const click = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   await page.keyboard.press('b')
   await click(ui.barracks)
@@ -212,7 +212,7 @@ test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after bu
   const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   const start = await stats()
   await expect(btn(en.inspect)).toHaveCount(0)
@@ -288,7 +288,7 @@ test('edge, drag and physical-wheel panning with graphics choices', async ({ pag
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
 
   const start = await stats()
@@ -366,7 +366,7 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const stats = () => page.evaluate(() => window.__game.stats())
   const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await ready()
   // Isolate controls from the length of the initial gathering round.
   await page.evaluate(() => {
@@ -466,7 +466,7 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
     await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
     await ready()
   }
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await ready()
   await page.keyboard.press('Escape')
   await expect(button('Resume')).toBeVisible()
@@ -510,7 +510,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
   const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   const btn = (name: string | RegExp) =>
     page.getByRole('button', { name, exact: typeof name === 'string' }).first()
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await ready()
   await btn('Population').click()
   await btn(/Set rally point/).click()
@@ -552,7 +552,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
 })
 
 test('double-click selects only visible villagers or matching soldiers', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
   await page.evaluate(() => {
     const far = window.__game.desk.state.workers[3]!
@@ -593,7 +593,7 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
     if (m.type() === 'error') errors.push(m.text())
   })
   const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
   await page.keyboard.press('f')
   expect(await page.evaluate(() => window.__game.stats().queenSelected)).toBe(true)
@@ -682,7 +682,7 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
 
 test('Egypt quick start and confirmed faction switches', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  await page.goto('./?faction=egypt')
+  await page.goto('./?seed=0&faction=egypt')
   for (const [index, egypt] of [true, false, true].entries()) {
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
     await expect(page.locator('.location h1')).toHaveText(egypt ? 'Sun Court' : 'Ravenfjord')
@@ -700,7 +700,7 @@ test('Sun Delta and coast support both sides of the Viking and Egyptian duel', a
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   const button = (name: string) => page.getByRole('button', { name, exact: true })
-  await page.goto('./?faction=vikings&terrain=delta')
+  await page.goto('./?seed=0&faction=vikings&terrain=delta')
   for (const [i, [faction, terrain]] of ([[0, 1], [1, 1], [0, 0], [1, 0]] as const).entries()) {
     if (i) {
       await button('Pause game').click()
@@ -726,7 +726,7 @@ test('research countdown, unit cancellation, placement zoom and frozen aftermath
   test.setTimeout(150000)
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
-  await page.goto('./')
+  await page.goto('./?seed=0')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
   const stats = () => page.evaluate(() => window.__game.stats())
   await page.evaluate(() => {
@@ -778,7 +778,7 @@ test('Japan fields one court on either side of every map', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   for (const terrain of ['coast', 'delta', 'japan']) {
-    await page.goto('./?faction=japan&rival=egypt&terrain=' + terrain)
+    await page.goto('./?seed=0&faction=japan&rival=egypt&terrain=' + terrain)
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
     await expect(page.locator('.location h1')).toHaveText('Petal Bay')
     expect(await page.evaluate(() => window.__game.desk.state.court.profile.name)).toBe('Yumi First')
@@ -789,7 +789,7 @@ test('Japan fields one court on either side of every map', async ({ page }) => {
     await page.mouse.dblclick(hero.x, hero.y)
     for (const name of en.ages) await page.getByRole('button', { name, exact: true }).first().click()
     await expect(page.locator('body')).toContainText('A fan for all seasons')
-    await page.goto('./?faction=vikings&rival=japan&terrain=' + terrain)
+    await page.goto('./?seed=0&faction=vikings&rival=japan&terrain=' + terrain)
     await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
     await page.keyboard.press('r')
     await expect(page.locator('.location h1')).toHaveText('Petal Bay')
@@ -803,7 +803,7 @@ import { fighter } from '../src/sim/battle'
 test('Petal Bay crossings and the Paper tower order', async ({page})=>{
   const errors:string[]=[]
   page.on('pageerror',err=>errors.push(err.message))
-  await page.goto('./?faction=japan&rival=japan&terrain=japan')
+  await page.goto('./?seed=0&faction=japan&rival=japan&terrain=japan')
   await page.waitForSelector('body[data-ready]',{state:'attached',timeout:45000})
   const agent=fighter('seer',740,{x:85,z:-52})
   await page.evaluate(u=>{
@@ -824,3 +824,77 @@ test('Petal Bay crossings and the Paper tower order', async ({page})=>{
   expect(await page.evaluate(()=>window.__game.desk.state.war.ruse.tower?.hits)).toBe(3)
   expect(errors).toEqual([])
 })
+
+test('fresh matches roll starts and a shifted village keeps its camera, queen and harbour', async ({ page }) => {
+  test.setTimeout(150000)
+  const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 50000 })
+  await page.goto('./')
+  await ready()
+  const seed = await page.evaluate(() => window.__game.desk.state.realm.setup.seed)
+  expect(seed).toBeGreaterThan(0)
+  await page.goto('./?seed=1&terrain=japan&faction=japan')
+  await ready()
+  const queen = await page.evaluate(() => {
+    const game = window.__game
+    const s = game.desk.state
+    s.stock = { grain: 500, timber: 500, ore: 300 }
+    return { z: s.position.z, screen: game.project(s.position, 1.26) }
+  })
+  expect(queen.z).toBeCloseTo(-69.6)
+  await page.mouse.click(queen.screen.x, queen.screen.y)
+  await expect.poll(() => page.evaluate(() => window.__game.stats().queenSelected)).toBe(true)
+  await page.keyboard.press('b')
+  await page.getByRole('button', { name: 'Wharf', exact: true }).click()
+  await page.waitForTimeout(1400)
+  const p = await page.evaluate(() => window.__game.project({ x: 16.5, z: -70.5 }))
+  await page.mouse.click(p.x, p.y)
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.sites[0]?.facing)).toBe(0)
+  await page.reload()
+  await ready()
+  expect(await page.evaluate(() => window.__game.desk.state.position.z)).toBeCloseTo(queen.z)
+})
+
+for (const [slug, terrain, title, x, z] of [
+  ['downs', 3, 'The Bronze Downs', 94, -37],
+  ['canopy', 4, 'The Midnight Canopy', 85, -38],
+  ['jade', 5, 'The Jade Stair', 104, -47],
+  ['sound', 6, 'Blossom Sound', 153, -31],
+  ['gardens', 7, 'The Monsoon Gardens', 103, -69],
+  ['mount', 8, 'The Mistbound Mount', 100, -70],
+] as const) {
+  test('landscape and chart for ' + title, async ({ page }, info) => {
+    const errors: string[] = []
+    page.on('pageerror', err => errors.push(err.message))
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+    await page.goto('./?terrain=' + slug + '&seed=42')
+    await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 50000 })
+    expect(await page.evaluate(() => window.__game.desk.state.realm.setup.terrain)).toBe(terrain)
+    // Show the entire region in the test capture so shoreline and pass geometry can be reviewed.
+    await page.evaluate(() => {
+      const s = window.__game.desk.state
+      s.chart.fill(255)
+      s.memory.fill(255)
+    })
+    await page.keyboard.press('m')
+    const chart = page.locator('#chart')
+    await expect(chart).toHaveAttribute('aria-label', title)
+    await chart.screenshot({path: info.outputPath(slug + '-chart.png')})
+    const bounds = (await chart.boundingBox())!
+    await page.mouse.click(bounds.x + (x + 15) * bounds.width / 228, bounds.y + (z + 114) * bounds.height / 128)
+    await expect(page.locator('.location h1')).toHaveText(title)
+    if (terrain >= 6) {
+      const zoom = page.getByRole('button', { name: en.zoomOut, exact: true })
+      await zoom.click({ clickCount: 3 })
+      await page.mouse.move(330, 260)
+    }
+    await page.waitForTimeout(1400)
+    const titleBox = (await page.locator('.location h1').boundingBox())!
+    const stock = (await page.locator('.supplies').boundingBox())!
+    expect(titleBox.x + titleBox.width).toBeLessThan(stock.x)
+    await page.screenshot({path: info.outputPath(slug + '.png')})
+    await page.keyboard.press('p')
+    await page.getByText('New skirmish', {exact: true}).click()
+    await expect(page.getByRole('combobox', {name:'Terrain',exact:true})).toHaveValue(String(terrain))
+    expect(errors).toEqual([])
+  })
+}

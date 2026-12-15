@@ -1,3 +1,4 @@
+import { landscapesText } from './landscapes'
 import { campaign } from '../data/expansion'
 import { courtFor } from './registry'
 import { en } from './en'
@@ -26,6 +27,13 @@ export function skirmishText(setup: Setup) {
   for (const k of Object.keys(tables) as (keyof typeof tables)[]) Object.assign(tables[k], clean[k])
   applyCourt(structuredClone(home))
   coast.title = lore.maps[setup.terrain ?? 0]!
+  const landscape = landscapesText[(setup.terrain ?? 0) - 3]
+  if (landscape) {
+    coast.names = [...landscape.names]
+    coast.path = landscape.path
+    coast.waters = landscape.waters
+    ui.gatheringAt.timber = landscape.timber
+  }
   if (setup.terrain === 2) {
     coast.names = ['Silk Landing', 'Heron Pass', 'Lantern Bend', 'Cloudspire']
     coast.path = 'The Five Bridges'

@@ -5,7 +5,7 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
 
-## The Shattered Coast, the Sun Delta and Petal Bay
+## Nine skirmish maps
 
 Open **P → New skirmish**. Choose Vikings, Egypt or Japan and pick your rival independently.
 Japan brings Yumi First to Petal Bay. Train Samurai and Shinobi together at the Dojo.
@@ -16,6 +16,19 @@ A Shinobi hides after two seconds at rest. Moving, attacking or taking damage br
 Select a Shinobi and use **Paper tower** to leave a decoy at their feet. It draws up to three attacks over 12 seconds. Scouts expose it immediately. The court can deploy another after 35 seconds.
 
 The Shattered Coast has rocky inlets and pine woods. The Sun Delta has two river branches, palm groves and road crossings. Press **R** to inspect the rival capital.
+
+Under **P → New skirmish → Terrain**, six more landscapes are available to every court.
+
+| Map | What to scout | URL option |
+|---|---|---|
+| [The Bronze Downs](docs/art/downs.png) | Wide flanking routes through golden grassland and olive groves | `?terrain=downs` |
+| [The Midnight Canopy](docs/art/canopy.png) | Trails through the central clearing and around the forest pools | `?terrain=canopy` |
+| [The Jade Stair](docs/art/jade.png) | Short passes between snowy ridges and a long northern road | `?terrain=jade` |
+| [Blossom Sound](docs/art/sound.png) | Follow Japan’s cherry-lined bay or send a ferry to the timber cache on Fan Cape | `?terrain=sound` |
+| [The Monsoon Gardens](docs/art/gardens.png) | Take the dry paths between India’s lotus pools and domed sandstone posts | `?terrain=gardens` |
+| [The Mistbound Mount](docs/art/mount.png) | Contest the island fortress at the causeway junction or take the southern bypass | `?terrain=mount` |
+
+The linked views use seed 42 with fog lifted for inspection. Add `&seed=42` to a terrain URL to try the same geography in normal play.
 
 Vikings can also choose Hilda for the original Ravenfjord duel. Capture four watchposts with your queen and troops. The region covers 224 by
 124 world units. The chart shows the roads and reported positions of the rival banners. Scout to reveal
@@ -51,7 +64,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 
 ### The War table
 
-- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Seed 0 uses the default layout for each terrain. Other seeds vary the wild terrain and deposits around fixed roads, villages and objectives. Select a raid difficulty, personality and principal patron.
+- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Fresh matches roll a seed. Use **Roll new starts** or type a seed to replay a layout. Seed 0 keeps the classic starts. Other seeds move your village along the western coast, the rival court in the east and the extra camps inland. Reloading or restarting keeps the same seed. Add `?seed=0` to the game URL for the classic opening. Select a raid difficulty, personality and principal patron.
 - **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads, bridges or walls. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
 - **Fleet** lists every ship. Ships are easier to steer directly (see Ships above). Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
@@ -140,7 +153,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
   reserve it now. Shift-clicking another friendly worker or soldier still changes the selection.
 - Press **B** or choose **Build**. Select a building, click any clear, explored site on connected land.
   Scroll the mouse wheel while placing a building to zoom around the pointer. The district buttons move the camera. **Frostholm** opens after capture.
-  Place harbours along a clear southern shore. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
+  Place harbours on a clear shore. The preview turns the pier towards water automatically. Press **Esc** to back out. Several builders finish faster. Select a site to cancel and
   recover its materials, or send workers back with a right-click to finish a paused build.
 - Click the **Great Hall** to train a villager for 25 Grain. Villagers, military units and reservations share up to 200 population. Barracks add ten beds.
 - Hold **Shift** while placing to lay a row of foundations. The crew builds them in order. Release Shift to stop.

@@ -1,3 +1,5 @@
+import { landscape } from '../sim/terrain'
+import { nativeTree } from './landscapes'
 import { cherry } from './japan'
 import { berths } from '../data/expansion'
 import * as T from 'three'
@@ -79,10 +81,10 @@ export function land() {
     )
     const east = clip((x - 10) * 0.25)
 
-    new T.Color(0x687533)
-      .lerp(new T.Color(0xa6a847), mix)
-      .lerp(new T.Color(0x608241), east * (0.37 + 0.2 * cos(x + z * 0.8)))
-      .lerp(new T.Color(0xc69c6a), path)
+    new T.Color(landscape?.turf[0] ?? 0x687533)
+      .lerp(new T.Color(landscape?.turf[1] ?? 0xa6a847), mix)
+      .lerp(new T.Color(landscape?.turf[0] ?? 0x608241), east * (0.37 + 0.2 * cos(x + z * 0.8)))
+      .lerp(new T.Color(landscape?.track ?? 0xc69c6a), path)
       .lerp(new T.Color(0x695143), clip((z - shore(x) + 0.4) * 1.4))
       .multiplyScalar(1.58)
       .toArray(hues, i * 3)
@@ -151,6 +153,7 @@ export function land() {
 // Spruce boughs are overlapping, serrated skirts. Colour each tier from
 // deep shade at the trunk to sunlit needles at its tips.
 export function spruce(seed: number) {
+  if (landscape) return nativeTree(landscape.tree, seed)
   const r = dice(seed),
     verts: number[] = [],
     hues: number[] = []

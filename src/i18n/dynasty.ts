@@ -1,7 +1,8 @@
+import { landscapesText } from './landscapes'
 export const dynastyText = {
   faction: 'Civilisation',
   terrain: 'Terrain',
-  maps: ['The Shattered Coast', 'The Sun Delta','Japan · Petal Bay'],
+  maps: ['The Shattered Coast', 'The Sun Delta','Japan · Petal Bay', ...landscapesText.map(m => m.title)],
   opponent: 'Rival court',
   paths: 'Royal paths',
   aether: 'Aether',

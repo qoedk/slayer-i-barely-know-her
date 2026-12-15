@@ -1,4 +1,4 @@
-import { homeTerritory, region } from '../data/realm'
+import { homeZ, homeTerritory, region } from '../data/realm'
 import { journey, nearest } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { meadow as m, sources } from '../data/settlement'
@@ -18,7 +18,7 @@ export function quay(p: Point) {
   let best = Infinity, x: number = cfg.spawn.x, z: number = cfg.spawn.z
   for (let i = 0; i < areas.length; i++) {
     const rect = areas[i]!
-    const u = clamp(p.x, rect[0], rect[1]), v = clamp(p.z, rect[2], rect[3])
+    const u = clamp(p.x, rect[0], rect[1]), v = clamp(p.z, homeZ() + rect[2], homeZ() + rect[3])
     const d = Math.sqrt((p.x - u) ** 2 + (p.z - v) ** 2)
     if (d < best) {
       best = d
@@ -33,13 +33,13 @@ export function quay(p: Point) {
 // when crossing between them, so even interrupted orders cannot cut over water.
 function onPier(from: Point, to: Point) {
   const same = areas.some(([l, r, b, t]) =>
-    [from, to].every((p) => p.x >= l && p.x <= r && p.z >= b && p.z <= t),
+    [from, to].every((p) => p.x >= l && p.x <= r && p.z >= homeZ() + b && p.z <= homeZ() + t),
   )
   if (same) return [to]
   // The last section of the royal pier narrows between two cargo stacks.
-  if ([from, to].every((p) => Math.abs(p.x) <= docks[0]![1])) return [{ x: 0, z: cfg.cargoStart }, to]
-  const z = (lane[2] + lane[3]) / 2
-  return [...(from.z > lane[3] ? [{ x: from.x, z }] : []), ...(to.z > lane[3] ? [{ x: to.x, z }] : []), to]
+  if ([from, to].every((p) => Math.abs(p.x) <= docks[0]![1])) return [{ x: 0, z: homeZ() + cfg.cargoStart }, to]
+  const z = homeZ() + (lane[2] + lane[3]) / 2
+  return [...(from.z > homeZ() + lane[3] ? [{ x: from.x, z }] : []), ...(to.z > homeZ() + lane[3] ? [{ x: to.x, z }] : []), to]
 }
 
 export function inside(p: Point) {
@@ -89,12 +89,13 @@ const point = (i: number) => ({
 // A group order often searches the same meadow hundreds of times. Cache only the
 // current layout, never a path or a reference to mutable simulation objects.
 const directions = [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
-const cells = Array.from({ length: width * depth }, (_, i) => point(i))
+let cells: Point[] = []
 let layout: string | undefined
 const links: number[][] = []
 function meadowLinks(sites: Point[]) {
-  const key = sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
+  const key = m.north + ":" + sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
   if (layout !== key) {
+    if (cells[0]?.z !== m.north) cells = Array.from({ length: width * depth }, (_, i) => point(i))
     layout = key
     links.length = 0
   }

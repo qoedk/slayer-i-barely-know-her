@@ -307,7 +307,7 @@ function Hud() {
                     <Crest id={4} banner={courtFor(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction).banner} />
                   </i>
                 </div>
-                <div class="location">
+                <div class={away.value && !rivalView.value ? 'location regional-title' : 'location'}>
                   <h1>
                     {rivalView.value
                       ? war.town

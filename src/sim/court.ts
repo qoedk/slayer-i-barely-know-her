@@ -256,8 +256,8 @@ export function courtTick(s: State) {
     if (!fleet) continue
     // A finished boat puts to sea as a real fishing boat. Older saves keep their abstract trips.
     if (fleet.build && !--fleet.build) {
-      launch(s,v,fleet.hull ?? fisher)
-      fleet.hull = undefined
+      if (launch(s, v, fleet.hull ?? fisher)) fleet.hull = undefined
+      else fleet.build = 1 // Keep the paid hull queued until a slipway clears.
     }
     for (let i = 0; i < fleet.trips.length; i++) {
       const age = fleet.trips[i]! + 1

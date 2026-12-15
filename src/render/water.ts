@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { landscape } from '../sim/terrain'
+import { homeZ } from '../data/realm'
 import { settings } from '../data/harbour'
 import type { GraphicsProfile } from '../data/graphics'
 import { vec } from './craft'
@@ -14,6 +16,8 @@ export function fjord() {
   const material = new T.MeshStandardMaterial({ roughness: 0.58 })
   material.defines = { USE_UV: 1 }
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.deepTint = { value: landscape ? new T.Color(landscape.water[0]) : new T.Color(.015,.102,.15) }
+    shader.uniforms.shallowTint = { value: landscape ? new T.Color(landscape.water[1]) : new T.Color(.075,.343,.315) }
     shader.uniforms.clock = time
     shader.uniforms.piers = { value: piers }
     shader.uniforms.mirror = { value: reflection.texture }
@@ -32,6 +36,7 @@ export function fjord() {
    varying vec3 world;varying vec2 screen;
    uniform sampler2D mirror;uniform float clock;
    uniform vec4 piers[3];
+   uniform vec3 deepTint, shallowTint;
    float postDistance(vec2 point,vec4 pier,float spans){
      vec2 q=abs(point-pier.xy);
      float n=clamp(round((q.y/pier.w+.5)*spans),0.,spans);
@@ -59,7 +64,7 @@ export function fjord() {
     float c=noise(p*vec2(.67,1.5)-vec2(t*.28));
     float wave=.55*a+.26*b+.19*c;
     float nearLand=1.-smoothstep(.2,5.5,vUv.y);
-    vec3 tide=mix(vec3(.015,.102,.15),vec3(.075,.343,.315),nearLand+.32*(c-.5));
+    vec3 tide=mix(deepTint,shallowTint,nearLand+.32*(c-.5));
     diffuseColor.rgb=tide*(.9+.38*wave);
    `,
         )
@@ -84,7 +89,7 @@ export function fjord() {
   geo.rotateX(-Math.PI * 0.5)
   const pos = geo.getAttribute('position'),
     uv = geo.getAttribute('uv')
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i))
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i) - homeZ())
   const water = new T.Mesh(geo, material)
   water.receiveShadow = true
   const clipping = [new T.Plane(vec(0, -1, 0), 0.005)]

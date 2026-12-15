@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-15 · Codex · Nine-map Pages release
+
+Combined the six new landscapes, seeded starts and harbour facing with the editable seed fix.
+See the entries below for files and saved keys. No further schema changes. The combined build
+passed bun run verify with 116 tests. Competitive balance and island transport AI remain open.
+
 ## 2026-12-15 · Codex · Editable map seed
 
 Scoped the 17px council sizing to checkboxes in src/style.css. The New skirmish seed now fits six digits.
@@ -11,6 +17,33 @@ In src/realm.tsx focus selects the value and clearing leaves it blank until blur
 classic 0. No changes to realm.setup.seed or saves. The Chrome team match in tests/harbour.spec.ts checks
 width, clearing, zero and keyboard replacement through match start. Typecheck, lint, 112 tests, build and
 that scenario passed on the release branch. Separate local map and simulation work stays outside this fix.
+
+## 2026-12-15 · Codex · Blossom Sound, Monsoon Gardens and Mistbound Mount
+
+Added realm.setup.terrain 6 (sound), 7 (gardens) and 8 (mount) to src/data/landscapes and
+src/i18n/landscapes. sim/terrain supports dry islands and shoreline groves. render/landscapes,
+wilds, village and chart add cedar and cherry shores, lotus pools, flame trees, domed posts,
+cypresses, drifting mist and a central fortress. render/crane now anchors petals to homeZ on
+both Japanese maps. Petal Bay keeps terrain 2 and its five crossings. Updated README, DESIGN,
+MAP_GENERATION and docs/art with seed 42 gameplay views.
+
+Typecheck, lint, production build and 116 tests passed, including civilisation.test.ts court
+and save coverage and sim.test.ts ferry landings. Seven Chrome cases in harbour.spec.ts passed.
+Checked 360 layouts, 12 Medium raids and 120 Fan Cape water routes. Neutral objectives and
+causeways remain fixed. Full match balance and Pearl Chain transport AI remain open. No deployment.
+
+## 2026-12-15 · Codex · Bronze Downs, Midnight Canopy and Jade Stair
+
+Added realm.setup.terrain 3, 4 and 5 with URL slugs downs, canopy and jade. src/data/landscapes and
+sim/terrain define seeded roads, clearings, lakes, forest density and ridges. render/landscapes,
+land, wilds, water and chart add trees, watchpost stonework, stepped peaks and regional palettes.
+match, realm.tsx, main, style and i18n/landscapes, dynasty and skirmish handle setup, labels and hints.
+Updated README, DESIGN and MAP_GENERATION with seed 42 screenshots in docs/art.
+
+Typecheck, lint, build and all 115 tests passed. Tests in civilisation.test.ts and sim.test.ts cover
+court combinations, raids, connectivity and save round trips. Three new harbour.spec.ts scenarios
+passed in Chrome. Checked 360 layouts and 12 Medium duels. No deployment. Neutral objectives remain
+fixed. Full match balance, the Gardens, Mount and island transport AI remain open.
 
 ## 2026-12-15 · Codex · Sun Court silhouettes and The Sun Also Slays
 
@@ -43,6 +76,24 @@ tools/civilisation.ts and CIVILISATION_TEMPLATE require a visual and writing rev
 Verified 108 tests, typecheck, lint, production build and Chrome scenarios for both sides on all three maps, decoy orders and the build menu.
 Open work includes recorded dialogue and independent player readability testing.
 
+## 2026-12-15 · Codex · Seeded queen starts and automatic harbour facing
+
+Fresh browser matches roll a seed. src/match.ts and realm.tsx support a seed URL, reroll and repeat.
+src/data/realm.ts and sim/terrain.ts choose four candidate positions per role. sim/harbour, paths,
+scouting, settlement and realm move the court, economy, fog and routes together. game, strategy and
+render/village, workforce, wilds, water, chart and homestead follow the selected starts.
+realm.setup.starts is 1 for shuffled layouts and 0 for Classic or older saves.
+
+sim/ports.ts chooses a water-facing quarter turn. sites[].facing drives the preview, model, builder
+approach, launch and fishing offsets. Older harbours face south. sim/court retries blocked launches.
+Updated i18n/realm and saga, README and DESIGN.
+
+Checked 120 four-seat layouts across Coast, Delta and Petal Bay for access. Typecheck, lint, build
+and 108 tests passed. tests/sim.test.ts covers save restoration, all four directions and fish returns.
+Three Chrome scenarios in tests/harbour.spec.ts passed, including a moved Japanese village and reload.
+Starts remain regional. Swapping sides, wider balance testing and moving neutral objectives remain open.
+No deployment.
+
 ## 2026-12-15 · Codex · Petal Bay, Shinobi stealth and Paper tower
 
 src/data/crane.ts and sim/terrain.ts add terrain 2 with five crossings, coastal and mountain roads.
@@ -60,6 +111,13 @@ Checked seeded routes, both sides, save round trips, scout detection, attacks an
 in tests/civilisation.test.ts and tests/harbour.spec.ts. The release excludes concurrent random-start
 experiments. Yumi uses on-device English speech and captions. Studio recordings and wider match
 balance remain open.
+
+## 2026-12-15 · Codex · Random skirmish map research
+
+[Map generation plan](MAP_GENERATION.md) proposes nine court-inspired families, movable starts,
+resource and route checks, automatic harbour facing and a staged rollout. Reviewed terrain, saves,
+economy, ship routes and balance notes against published map generation research. No game code or
+data keys changed. Implementation, baseline measurements and playtests remain open.
 
 ## 2026-12-15 · Codex · Phase 4 army rendering and route searches
 

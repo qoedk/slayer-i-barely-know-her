@@ -3,6 +3,7 @@ import { en } from './i18n/en'
 import {courtFor,pickerNames,rivalNames} from './i18n/registry'
 import {factions,otherFaction} from './data/dynasty'
 import { Paths } from './paths-panel'
+import { landscapesText } from './i18n/landscapes'
 import { dynastyText as lore } from './i18n/dynasty'
 import { signal } from '@preact/signals'
 import { useState } from 'preact/hooks'
@@ -13,7 +14,7 @@ import { campaignRules as c } from './data/saga'
 import { resources } from './data/settlement'
 import { settings, type Point } from './data/harbour'
 import type { Desk } from './strategy'
-import { clean } from './match'
+import { clean, rollSeed } from './match'
 import { voiceVolume, speak } from './sound'
 import { canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export const aimOrder = signal<Directive | undefined>(undefined)
@@ -28,7 +29,8 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimStart.value = undefined
 }
 export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () => void) => void }) {
-  const [x,set]=useState({...setup,rival:setup.rival??otherFaction(setup.faction)})
+  const [x, set] = useState(() => ({ ...setup, starts: 1, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }))
+  const landscape = landscapesText[(x.terrain ?? 0) - 3]
   const [seedEmpty, setSeedEmpty] = useState(false)
   const select = (key: keyof Setup, label: string, items: string[]) => (
     <label>
@@ -62,6 +64,7 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
         <small>{courtFor(x.faction).trait}</small>
         {select('rival', lore.opponent, rivalNames)}
         {select('terrain', lore.terrain, lore.maps)}
+        {landscape && <small>{landscape.hint}</small>}
         <small>{t.mount}</small>
         <label>
           {t.seed}
@@ -79,6 +82,8 @@ export function SetupPanel({ setup, confirm }: { setup: Setup; confirm: (cb: () 
             onBlur={() => setSeedEmpty(false)}
           />
         </label>
+        <button onClick={() => set({ ...x, seed: rollSeed() })}>{t.roll}</button>
+        <small>{t.currentSeed} {setup.seed}</small>
         {select('mode', t.team, t.modes)}
         {select('temper', t.temper, clean.value ? saga.mild : saga.modes)}
         {select('personality', t.personality, t.styles)}

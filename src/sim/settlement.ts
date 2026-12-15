@@ -1,3 +1,4 @@
+import { harbourFacing, offset } from './ports'
 import { faction, has, mana, radiant } from './dynasty'
 import { dynasty as d } from '../data/dynasty'
 import { deposits, closest, harvest } from './resources'
@@ -9,7 +10,7 @@ import { battle, ranks, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
 import { court } from './court'
 import type { State } from './harbour'
-import { region, homeTerritory } from '../data/realm'
+import { region, homeZ, homeTerritory } from '../data/realm'
 import { nearest } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { locals, type Resident } from '../data/life'
@@ -55,6 +56,7 @@ export type Worker = {
   board?: number
 }
 export type Site = Point & {
+  facing?: number
   id: number
   kind: Plan
   progress: number
@@ -176,7 +178,7 @@ export function snapPlot(p: Point, kind: Plan) {
   if (kind === 'harbour') {
     const berth = berths.find((q) => overlaps(p, q, extras.snap))
     if (berth) return { ...berth }
-    if (homeTerritory(p) && p.x >= 13 && p.z >= 0 && p.z < 4) return { x: snap(p).x, z: 1.5 }
+    if (homeTerritory(p) && p.x >= 13 && p.z >= homeZ() && p.z < homeZ() + 4) return { x: snap(p).x, z: homeZ() + 1.5 }
   }
   return homeTerritory(p) ? snap(p) : centre(cell(p))
 }
@@ -193,14 +195,14 @@ export function placement(s: World, p: Point, kind?: Plan) {
   if (!s.captured && (north.some((q) => sq(q, p) < 9) || sq(p, battle.keep) < 225)) return 'conquer'
   if (homeTerritory(p)) {
     if (kind === 'harbour') {
-      if (p.z !== 1.5 || p.x < 13 || p.x > 25) return 'berth'
+      if (harbourFacing(p, s.sites) === undefined) return 'berth'
     } else if (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size }))
       return 'outside'
   } else {
     const i = cell(p)
     if (sq(centre(i), p) || (!fixed && (!passable(i) || sq(nearest(p), p)))) return 'outside'
     if (!s.chart[i]) return 'unexplored'
-    if (kind === 'harbour' && ![2, 4, 6].some((d) => atlas[cell({ x: p.x, z: p.z + d })] === 'sea'))
+    if (kind === 'harbour' && harbourFacing(p, s.sites) === undefined)
       return 'berth'
     if (
       !fixed &&
@@ -247,7 +249,8 @@ function send(s: Settlement, w: Worker, p: Point) {
   w.path = route(w.position, dest, s.sites)
   w.destination = dest
 }
-function approach(s: Settlement, w: Worker, p: Point) {
+function approach(s: Settlement, w: Worker, p: Point & { facing?: number }) {
+  if (p.facing !== undefined && !homeTerritory(p)) return send(s,w,offset(p,p.facing,0,-size))
   // Spread groups over the front and sides. Keep each worker's spot while
   // they gather, so new arrivals can see which places are taken.
   const places: Point[] = []
@@ -441,7 +444,8 @@ function command(s: World, cmd: Command) {
     const target = snapPlot(cmd.target, cmd.kind)
     if (placement(s, target, cmd.kind) || shortage(s.stock, cmd.kind)) return
     spend(s, cmd.kind, -1)
-    const site = { ...target, kind: cmd.kind, progress: 0, id: s.nextSite++ }
+    const site: Site = { ...target, kind: cmd.kind, progress: 0, id: s.nextSite++ }
+    if (cmd.kind === 'harbour') site.facing = harbourFacing(target, s.sites)
     s.sites.push(site)
     // A foundation may close a route which somebody was already using.
     for (const unit of [
@@ -511,7 +515,7 @@ function updateWorker(s: World, w: Worker) {
   const job = w.job
   if (job.type === 'home' && w.resident) {
     const { x, z } = routine(locals.indexOf(w.resident), s.tick + 1)
-    w.position = { x, z }
+    w.position = { x, z: z + homeZ() }
     return
   }
   if (w.path.length) {
@@ -695,7 +699,7 @@ export function economyTick(s: World, commands: Command[], assist: boolean) {
           door ??
           (north
             ? { x: battle.throne.x + ((id % 3) - 1) * region.unit, z: battle.throne.z + region.unit }
-            : { x: meadow.drop.x + ((id % rules.beds) - 1) * rules.separation, z: cfg.shoreBounds[3] }),
+            : { x: meadow.drop.x + ((id % rules.beds) - 1) * rules.separation, z: homeZ() + cfg.shoreBounds[3] }),
       })
     s.training = 0
     s.queue--

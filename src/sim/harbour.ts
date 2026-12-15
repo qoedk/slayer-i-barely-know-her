@@ -25,7 +25,8 @@ export type Order =
   | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
-  generate(setup.seed, [], setup.mode, false, setup.terrain)
+  setup = { ...setup, starts: setup.seed ? (setup.starts ?? 1) : 0 }
+  generate(setup.seed, [], setup.mode, false, setup.terrain, !!setup.starts)
   const war = skirmish(setup.rival)
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper

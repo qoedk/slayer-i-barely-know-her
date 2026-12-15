@@ -9,6 +9,7 @@ import { settings } from './data/harbour'
 import { start, type State } from './sim/harbour'
 import { restore } from './profile'
 import { realm, standard } from './sim/realm'
+import { mapSlugs } from './data/landscapes'
 import { generate, length } from './sim/terrain'
 
 export const aftermath = signal(false)
@@ -55,6 +56,7 @@ export function decode(raw: string) {
   s.war.town.surveyed ??= []
   s.rallies ??= {}
   s.realm ??= realm(standard)
+  s.realm.setup.starts ??= 0
   house(s.realm.setup.faction)
   house(s.realm.setup.rival)
   s.realm.recruits ??= []
@@ -90,26 +92,31 @@ export function loadSlot(id: number) {
     storageError.value = true
   }
 }
+// Resolve randomness once at the browser boundary. Replays, restarts and
+// reloads use the recorded seed, even when the player never opens setup.
+export const rollSeed = () => 1 + Math.floor(Math.random() * 999999)
 export function newMatch() {
-  let s = start({...standard,temper:warlord.defaultTemper})
+  let s: State | undefined
+  const defaults = { ...standard, temper: warlord.defaultTemper }
   try {
     // Consume the shortcut once so a later restart or save load keeps its own faction.
     const url = new URL(location.href)
     const side = factionSlug(url.searchParams.get('faction'))
-    if (side !== undefined) {
-      const map=url.searchParams.get('terrain')
-      const terrain=map==='japan'?2:Number(map==='delta')
+    const requested = url.searchParams.get('seed')
+    const explicit = requested !== null && /^\d{1,6}$/.test(requested)
+    const map = mapSlugs.indexOf(url.searchParams.get('terrain') ?? '')
+    if (side !== undefined || explicit || map >= 0) {
+      const terrain = Math.max(0, map)
       sessionStorage.setItem(prefix + 'options', JSON.stringify({
-        ...standard, terrain, faction:side, rival:factionSlug(url.searchParams.get('rival'))??otherFaction(side),
-        temper: warlord.defaultTemper,
+        ...defaults, terrain, faction: side, rival: factionSlug(url.searchParams.get('rival')) ?? otherFaction(side),
+        seed: explicit ? Number(requested) : rollSeed(),
       }))
+      url.searchParams.delete('seed')
       url.searchParams.delete('rival')
       url.searchParams.delete('terrain')
       url.searchParams.delete('faction')
       history.replaceState(history.state, '', url)
     }
-    const options = sessionStorage.getItem(prefix + 'options')
-    if (options) s = start(JSON.parse(options))
     clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
     const key = sessionStorage.getItem(pending)
     sessionStorage.removeItem(pending)
@@ -118,9 +125,15 @@ export function newMatch() {
       if (saved) s = saved.state
       else storageError.value = true
     }
+    if (!s) {
+      const options = sessionStorage.getItem(prefix + 'options')
+      s = start(options ? JSON.parse(options) : { ...defaults, seed: rollSeed() })
+      sessionStorage.setItem(prefix + 'options', JSON.stringify(s.realm.setup))
+    }
   } catch {
     storageError.value = true
   }
+  s ??= start({ ...defaults, seed: rollSeed() })
   // Keep the persistent wardrobe and wallet, but restore the saved gameplay perk.
   generate(
     s.realm.setup.seed,
@@ -128,6 +141,7 @@ export function newMatch() {
     s.realm.matched ? s.realm.setup.mode : 0,
     !s.realm.matched,
     s.realm.setup.terrain,
+    !!s.realm.setup.starts,
   )
   if (!s.court.profile.name) {
     const court=courtFor(s.realm.setup.faction)

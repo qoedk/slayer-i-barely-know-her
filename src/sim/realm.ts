@@ -1,3 +1,5 @@
+import { water, mooring, offset, type Port } from './ports'
+export { water, mooring } from './ports'
 import { fooled } from './shinobi'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
 import { dynasty as dyna, type Faction } from '../data/dynasty'
@@ -38,6 +40,7 @@ export type Setup = {
   faction?: Faction
   rival?: Faction
   terrain?: number
+  starts?: number
   seed: number
   mode: number
   temper: number
@@ -196,15 +199,6 @@ export type Directive = {
 }
 export const cargo = (v: Ship) =>
   Number(!!v.queen) + v.crew.length + v.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0)
-export function water(p: Point) {
-  return (
-    p.x >= 13 &&
-    p.x <= region.east &&
-    p.z >= region.north &&
-    p.z <= region.south &&
-    (p.z >= 10 || (p.x <= 27 && p.z >= 4) || atlas[cell(p)] === 'sea')
-  )
-}
 // The water cell nearest to a point, within reach. Ships stop here to land
 // troops on a beach or to close on a target ashore.
 export function offshore(p: Point, reach = c.landing - 1) {
@@ -224,12 +218,8 @@ export function offshore(p: Point, reach = c.landing - 1) {
     }
   return best
 }
-// A harbour's mooring: the first open water in front of its quay.
-export function mooring(port: Point) {
-  return Array.from({ length: 6 }, (_, n) => centre(cell({ x: port.x, z: port.z + 4 + 2 * n }))).find(water)
-}
 // A new hull takes the first open water beside the mooring, so two launches never overlap.
-function slipway(s: State, port: Point) {
+function slipway(s: State, port: Port) {
   const home = mooring(port)
   if (!home) return
   for (const [x, z] of [
@@ -242,12 +232,11 @@ function slipway(s: State, port: Point) {
     [2, 2],
     [-2, 2],
   ] as const) {
-    const q = { x: home.x + x, z: home.z + z }
-    if (water(q) && !s.realm.ships.some((v) => sq(v, q) < 2)) return centre(cell(q))
+    const q = offset(home, port.facing ?? 0, x, z)
+    if (water(q) && (!sq(home,q) || voyage(home,q).length) && !s.realm.ships.some((v) => sq(v, q) < 2)) return centre(cell(q))
   }
-  return home
 }
-export function launch(s: State, port: Point & { id: number }, kind: number) {
+export function launch(s: State, port: Port & { id: number }, kind: number) {
   const position = slipway(s, port)
   if (!position) return
   const v: Ship = {
@@ -265,8 +254,14 @@ export function launch(s: State, port: Point & { id: number }, kind: number) {
     const used = s.realm.ships.filter((a) => a.kind === fisher && a.port === port.id).length
     for (let n = 0; n < c.grounds.length && !v.grounds; n++) {
       const [x, z] = c.grounds[(used + n) % c.grounds.length]!
-      const q = { x: position.x + x!, z: position.z + z! }
-      if (water(q)) v.grounds = centre(cell(q))
+      const q = offset(position, port.facing ?? 0, x!, z!)
+      if (water(q) && voyage(position,q).length) v.grounds = centre(cell(q))
+    }
+    if (!v.grounds) {
+      for (const [x,z] of [[0,2],[2,0],[-2,0],[0,-2]] as const) {
+        const q = offset(position, port.facing ?? 0, x, z)
+        if (water(q)) { v.grounds = q; break }
+      }
     }
   } else if (s.rallies[port.id]) v.path = voyage(position, s.rallies[port.id]!)
   s.realm.ships.push(v)
@@ -530,6 +525,7 @@ export function direct(s: State, d: Directive) {
       r.matched ? r.setup.mode : 0,
       !r.matched,
       r.setup.terrain,
+      !!r.setup.starts,
     )
   if (action === 'ship') {
     const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
