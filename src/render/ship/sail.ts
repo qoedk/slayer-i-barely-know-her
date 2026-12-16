@@ -13,7 +13,7 @@ function weave(style: string) {
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
     ctx.fillStyle =
-      style==='cog'?'#214da5':style==='nautilus'?'#008e91':style==='trireme'?'#772da0':style==='sambuk'?'#007e88':style==='dugout'?'#9a3823':style==='dhow'?i%2?'#9c1c55':'#bc2761':style === 'junk' ? '#ac2520' : style === 'canoe'
+      style==='cog'?'#214da5':style==='nautilus'?'#008e91':style==='trireme'?'#772da0':style==='sambuk'?'#007e88':style==='dugout'?'#9a3823':style==='umiak'?'#086388':style==='dhow'?i%2?'#9c1c55':'#bc2761':style === 'junk' ? '#ac2520' : style === 'canoe'
         ? i % 2
           ? '#096964'
           : '#158879'
@@ -54,6 +54,8 @@ function weave(style: string) {
  for(let j=0;j<9;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/9)}
  }else if(style==='dugout'){
  for(let j=0;j<10;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/10)}
+ }else if(style==='umiak'){
+ for(let j=0;j<11;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/11)}
  }else if(style==='dhow'){
  for(let j=0;j<12;j++){ctx.fillStyle=j%2?amber:cream;ctx.beginPath();ctx.ellipse(0,122,42,128,0,0,tau);ctx.fill();ctx.rotate(tau/12)}
  ctx.fillStyle='#146e76';ctx.beginPath();ctx.arc(0,0,64,0,tau);ctx.fill()

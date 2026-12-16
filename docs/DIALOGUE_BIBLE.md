@@ -2577,3 +2577,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | LH-B13 | reply | `I have apples to pick.` |
 | LH-B14 | reply | `More room for the garden.` |
 | LH-B15 | reply | `That’s my favourite bench.` |
+
+## The Northern Highnesses · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| AU-01 | host preview | `The lamp is lit. Come warm your hands.` |
+| AU-02 | host select | `Mind the mittens.` |
+| AU-03 | host move | `Across the ice.` |
+| AU-04 | host attack | `Clear the landing!` |
+| AU-05 | host raid | `Visitors from the bay!` |
+| AU-06 | host age | `A bigger house for winter.` |
+| AU-07 | host crown | `I’ve dropped my best clasp!` |
+| AU-08 | host return | `I saved you a seat.` |
+| AU-09 | host win | `The warmest house is ours.` |
+| AU-10 | host defeat | `We’ll shelter by the ridge.` |
+| AU-11 | host ship | `Save room for the sewing basket.` |
+| AU-12 | seer preview | `Watch the lights. The sky has a secret.` |
+| AU-13 | seer select | `I can hear the ice shift.` |
+| AU-14 | seer move | `Follow the green ribbon.` |
+| AU-15 | seer attack | `Break like a wave!` |
+| AU-16 | seer raid | `A shadow on the snow.` |
+| AU-17 | seer age | `The horizon has turned violet.` |
+| AU-18 | seer crown | `The lights are fading.` |
+| AU-19 | seer return | `Here comes the dawn.` |
+| AU-20 | seer win | `I saw their sails turn home.` |
+| AU-21 | seer defeat | `That was a reflection.` |
+| AU-22 | seer ship | `The tide is with us.` |
+| AU-23 | warrior preview | `Hoods up. We travel light.` |
+| AU-24 | warrior select | `Check the runners.` |
+| AU-25 | warrior move | `Keep the sleds together!` |
+| AU-26 | warrior attack | `Sweep the shore!` |
+| AU-27 | warrior raid | `Watch the headland!` |
+| AU-28 | warrior age | `Fresh boots for everyone.` |
+| AU-29 | warrior crown | `I need a moment.` |
+| AU-30 | warrior return | `You can’t keep me on ice.` |
+| AU-31 | warrior win | `The bay is clear!` |
+| AU-32 | warrior defeat | `Back to the boats.` |
+| AU-33 | warrior ship | `Paddles in time!` |
+| AU-34 | debut 0 | `Every stitch by hand.` |
+| AU-35 | debut 1 | `A border of midnight blue.` |
+| AU-36 | debut 2 | `Ice looks good on me.` |
+| AU-37 | debut 3 | `My narwhal has drawn a curtain across the sky!` |
+| AU-38 | rival contact | `You’ve drifted into my bay.` |
+| AU-39 | rival return | `I came back for my gloves.` |
+| AU-40 | victory | `Your ship has frozen to the pier.` |
+| AU-41 | victory | `I packed snow for the journey.` |
+| AU-42 | select | `My hood has its own postcode.` |
+| AU-43 | select | `The northern lights are my curtains.` |
+| AU-44 | select | `My sled has heated seats.` |
+| AU-45 | select | `Who borrowed my good boots?` |
+| AU-46 | select | `I’m having a snow day.` |
+| AU-47 | select | `The ice is thinner than my patience.` |
+| AU-48 | select | `I hear compliments carry for miles.` |
+| AU-49 | select | `I have a very cool head.` |
+| AU-50 | select | `A whole sky for a dressing room!` |
+| AU-51 | select | `One more tap and you’re sewing mittens.` |
+| AU-52 | victory | `Paper fans? In this weather?` |
+| AU-B01 | rival | `We’ve come ashore!` |
+| AU-B02 | rival | `The tide brought company.` |
+| AU-B03 | rival | `Mind the slippery bit.` |
+| AU-B04 | rival | `Your trail ends here.` |
+| AU-B05 | rival | `The wind took that roof.` |
+| AU-B06 | rival | `New windows for the view!` |
+| AU-B07 | rival | `I see cracks in the wall.` |
+| AU-B08 | rival | `Someone lost a sparkle.` |
+| AU-B09 | reply | `Nice boat. Tight fit.` |
+| AU-B10 | reply | `You could melt a glacier.` |
+| AU-B11 | reply | `I make my own breeze.` |
+| AU-B12 | reply | `Those wings need lining.` |
+| AU-B13 | reply | `I know a shorter trail.` |
+| AU-B14 | reply | `We needed more daylight.` |
+| AU-B15 | reply | `I have the better view.` |

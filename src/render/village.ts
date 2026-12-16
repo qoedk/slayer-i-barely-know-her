@@ -73,7 +73,7 @@ export function village(art:Civilisation['art']) {
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
   const boat =
-    art.ships === 'junk' ? craft('junkFish') : art.ships === 'cog' ? craft('cogFish') : art.ships === 'nautilus' ? craft('nautilusFish') : art.ships === 'trireme' ? craft('triremeFish') : art.ships === 'sambuk' ? craft('sambukFish') : art.ships === 'dugout' ? craft('dugoutFish') : art.ships === 'dhow' ? craft('dhowFish') : art.ships === 'canoe'
+    art.ships === 'junk' ? craft('junkFish') : art.ships === 'cog' ? craft('cogFish') : art.ships === 'nautilus' ? craft('nautilusFish') : art.ships === 'trireme' ? craft('triremeFish') : art.ships === 'sambuk' ? craft('sambukFish') : art.ships === 'dugout' ? craft('dugoutFish') : art.ships === 'umiak' ? craft('umiakFish') : art.ships === 'dhow' ? craft('dhowFish') : art.ships === 'canoe'
       ? craft('trap')
       : art.ships === 'coaster'
         ? craft('bream')
@@ -83,7 +83,7 @@ export function village(art:Civilisation['art']) {
   boat.position.set(4.15, 0, 3.15)
   boat.rotation.y = 1.28
   const skiff =
-    art.ships === 'junk' ? craft('junk') : art.ships === 'cog' ? craft('cog') : art.ships === 'nautilus' ? craft('nautilus') : art.ships === 'trireme' ? craft('trireme') : art.ships === 'sambuk' ? craft('sambuk') : art.ships === 'dugout' ? craft('dugout') : art.ships === 'dhow' ? craft('dhow') : art.ships === 'canoe'
+    art.ships === 'junk' ? craft('junk') : art.ships === 'cog' ? craft('cog') : art.ships === 'nautilus' ? craft('nautilus') : art.ships === 'trireme' ? craft('trireme') : art.ships === 'sambuk' ? craft('sambuk') : art.ships === 'dugout' ? craft('dugout') : art.ships === 'umiak' ? craft('umiak') : art.ships === 'dhow' ? craft('dhow') : art.ships === 'canoe'
       ? craft('canoe')
       : art.ships === 'coaster'
         ? craft('coaster')

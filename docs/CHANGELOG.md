@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Northern Highnesses
+
+- b9dc345 verified live with 221 tests. Court 11 uses snowhouse, sealskin, umiak, floe and frostFox. Added faster fishing, harbour income, wading guards, a translucent ice overskirt, swaying lights and swimming narwhal. Typecheck, four targeted tests and all three Chrome checks passed. Music left for the separate session.
+- Added src/{data,i18n}/civilisations/arctic.ts, queen and town geometry in src/render/{queen/,}arctic.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use AU-01 through 52 and AU-B01 through B15. 67 decoded ElevenLabs files in public/arctic and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/arctic/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Longhousewives
 
 - be2da5e verified on Pages with 216 tests. Court 10 uses bark, trail, woven, dugout and greywolf. Adds a forest movement bonus, grain yield bonus, autumn canopy and white stag. Fixed the longhouse import shadowing a tree colour. Four targeted and three Chrome tests passed, including the opening exchange.
