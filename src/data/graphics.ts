@@ -52,3 +52,6 @@ export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
 
 // A small page bounds allocation for rare troop types and lets each camera cull whole groups.
 export const troopPageSize = 64
+
+// Orthographic view height and nearby troop count. Separate exit thresholds prevent flicker.
+export const crowdDetail = { enter: 90, leave: 65, height: 19, close: 17, density: 0.4 }

@@ -48,7 +48,13 @@ export const meadow = {
   hall: { x: 3.54, z: -5.51 },
   drop: { x: 3.5, z: -1.5 },
 } as const
+export const crops = { yield: 3000, automation: 500 } as const
 export const economy = {
+  // Stop starting fresh loads at this reserve. Cargo in transit is always delivered.
+  reserve: { grain: 1200, timber: 900, ore: 500 },
+  market: { sell: 20, gold: 10, buy: 12 },
+  startingGold: 15,
+  startingStone: 35,
   stock: { grain: 35, timber: 35, ore: 0 },
   supply: { bread: 2, fish: 2, timber: 3 },
   workers: ['rune', 'freydis', 'liv', 'tor'] as Resident[],

@@ -15,10 +15,49 @@ Read the latest entries before starting, so you build on the current behaviour i
 
 - Merged A0–A4 with the current court roster. Kept the choice prompt and court-specific study time in src/court.tsx. In src/technology.ts the library uses studySeconds and training uses siegeDiscount. The workshop retains its own clock. No further save changes.
 
+## 2026-12-16 · Codex · Local soundtrack listening copies
+
+- Created 17 individual 25-second previews, `all.mp3` and the standalone `listen.html` player under `output/music/listen/` from the 884cded release masters. No game changes or new data keys. Keep these auditions out of Git.
+- First accelerated Chrome check timed out. A second muted run with longer waits and a wider seek margin confirmed all 17 durations, automatic transitions and individual replay. No new deployment.
+
+## 2026-12-16 · Codex · Gates, siege and outpost pursuit
+
+- `src/sim/barriers.ts` routes workers and formations around blocked positions, through accessible gates and across real breaches. `src/sim/battle.ts` respects siege range and structure orders and revises scout exploration after capture. Updated `docs/DESIGN.md` and added five regressions in `tests/phase-c.test.ts`. No save keys, balance, dialogue or art changes.
+- `tools/competitive-player.ts`, `tools/competitive.ts` and `tools/competitive-rotation.mjs` support `TACTICS=1`, optional `BASELINE_DIR`, modes `combined`, `combinedFleet` and a separate `escort` trial, plus scout purchases and comparison columns. [Hard tactics report](PLAYTEST-HARD-TACTICS-2026-12-16.md) records 35 player wins, 138 queen wins and 19 timeouts. All 192 accounts reconciled on both sides. Four order replays matched.
+- Typecheck, lint, 199 tests in seven source suites with output copies excluded, build and diff checks passed. Still open are engine survival, fleet spending and follow-through after an inner wall opening. Validate on more maps and with people before tuning Hard.
+
+## 2026-12-16 · Codex · Competitive Hard rotation and wall freeze
+
+- [Rotation report](PLAYTEST-HARD-ROTATION-2026-12-16.md) covers 288 Hard duels, all 16 ordered court pairs on three seeds, ordinary halls and paid orders. Queens won 242, the player won two and 44 reached the 25-minute cutoff. No balance, save, dialogue or visual changes.
+- Added `ROTATION=1` in `tools/competitive.ts`, inner and outer walls and siege in `tools/competitive-player.ts`, and `tools/competitive-rotation.mjs`. New observations include player, walls, wallHits, engines, siegeHits, firstEngine, firstWall, firstAssault and playerEra. Results and replay orders live in `output/competitive-rotation/1500`. The report checks all starting setups, balances and key purchases. All 36 overlapping Egyptian games matched the previous run. Four deterministic replay checks passed.
+- Fixed a non-terminating meadow path reconstruction in `src/sim/paths.ts` with a regression in `tests/sim.test.ts`. Seed 981 Vikings against Egypt with the inner wall now completes. Open issues include workers stuck beside gates and the scripted player's scouting and outpost pursuit after capture.
+- Typecheck, lint, build and diff whitespace passed. The combined verify command included a stale checkout under `output/tree/push` and two loaded-machine timeouts. All 194 current tests passed with `bun run test --exclude 'output/**' --maxWorkers=1 --testTimeout=180000`.
+
+## 2026-12-16 · Codex · Four court scores and music volume
+
+- Ten Suno v6.1 generations, twenty takes and ten Pro export slots. [Music guide](MUSIC.md) records the source links, Norwegian herding-call research and timings. Replaced the Viking middle cue and added Egypt, Japan and Mexicana. Stereo masters in `public/music/{ravenfjord,egypt,japan,mexicana}.mp3`. All joins overlap by eight seconds.
+- `src/data/music.ts`, `src/i18n/{horizon,civilisations/japan,civilisations/mexicana}.ts` register the three new `audio.music` keys. `src/sound.ts`, `src/menu.tsx` and `src/i18n/realm.ts` add a separate 40% music default, live gain and `ravenfjord.musicVolume`. No save, simulation, model or queen dialogue changes.
+- Compared paused Options at 1280 × 720, normal playing zoom, Vikings vs Egypt on Petal Bay seed 9. Before left, after right in `output/music/options.png` and `grey.png`. Both percentage readouts fit and the whole panel remains visible. Checked decoded lengths, peaks, seam deltas, call spectrogram and built asset equality. Typecheck, lint, court registry, build and all eight Chrome tests in `tests/{menu,music}.spec.ts` passed. Full suites not run.
+- Local only. Listening copies in `output/music/*-night.mp3` and short `Kulokk.mp3`. Full by-ear review of the generated instruments and call against gameplay remains open.
+
 ## 2026-12-16 · Codex · Phase A branch handoff
 
 - Prepared the four-court A0–A4 changes on `codex/mexicana` based on 06c0534. Included the forge and workshop project dependencies in expansion, court, production and battle, and old-save defaults for `court.melee` and `court.archery` in match. Kept other simulation, performance, music and art work separate.
 - Checked the isolated production build and TypeScript. The named save passed in Chrome. Extended only the test project timers in `tests/commands.spec.ts` after a slow browser completed a study before the first assertion. Integration with newer courts on main and Pages deployment remain open.
+
+## 2026-12-16 · Codex · Hard recovery, fleet response and coordinated assaults
+
+- In `src/data/battle.ts` and `src/sim/{battle,rival,realm,operations}.ts`, added `warlord.recovery`, `seaResponse` and `campaignPush`, worker `shelterUntil` and town `seaLoss` and `musterSince` with absent values supported. Hard courts trade for paid grain-worker replacements, regroup after sinkings, seek escorts and commit larger paid forces after the second advance. Updated `docs/DESIGN.md`. No visual or dialogue changes.
+- Shared the unchanged scripted defender in `tools/competitive-player.ts` between `tools/competitive.ts` and the live landing test. Updated `tools/competitive-report.mjs` for baseline matching, purchase checks and overlapping hull replacements. Original records remain in `output/competitive`. See [the rematch report](PLAYTEST-HARD-REMATCH-2026-12-16.md) and `output/competitive-rematch/1500/matches.csv`.
+- All 72 Hard rematches ran with ordinary halls. Queens won 61, player five, six unresolved at minute 25. Matching longer runs resolved all six for queens by 41:14. Stock and cargo balanced throughout. Two deterministic replays, 193 unit tests including `tests/{sim,phase-c,operations}.test.ts`, typecheck, lint, build and whitespace checks passed.
+- Open issues include repeated worker losses under sustained pressure and possible Hard overtuning. Five worker wipes remain. Broader player strategies and human trials are needed.
+
+## 2026-12-16 · Codex · Ravenfjord music pilot
+
+- [Court music plan](MUSIC.md) covers the four playable and five proposed courts, Suno source links and editing notes. Three Suno v6.1 generations produced six takes. Exported three through the account allowance. Local listening copy in `output/music/Ravenfjord.mp3`. Only the edited master belongs in `public/music/ravenfjord.mp3`.
+- `src/i18n/fjord.ts` sets `audio.music` to `ravenfjord`. `src/main.tsx`, `src/data/music.ts` and `src/sound.ts` select the player's score, fade in and share the existing sound context. The 251-second stereo loop has three baked eight-second crossfades. No save keys, simulation changes, queen lines or visual changes.
+- Decoded the master and checked length, levels and wrap. Typecheck, game file lint, court registry, build and byte comparison with dist passed. Chrome `tests/music.spec.ts` timed out under load, then passed after waiting for match readiness on Petal Bay seed 9, Vikings vs Egypt. Verified one request, loop bounds and suspend/resume. Removed a redundant test variable and reran lint and typecheck successfully. Full suites not run.
+- Local only. Listen through the complete cycle against dialogue and confirm whether the generated mountain call works before release. Other courts retain ambience only.
 
 ## 2026-12-16 · Codex · A4 unified technology tree
 
@@ -27,6 +66,52 @@ Read the latest entries before starting, so you build on the current behaviour i
 - Chrome on Shattered Coast seed 0, Vikings, Egypt, Japan and Mexicana at 1280×720, 1366×800, 1440×900 and 1920×1080. Corrected the Legend crest on cards and details. Repeated all 16 combinations with eight views each. No detected overflow, panel collisions, covered selections or off-screen panels. Local evidence in `output/tree/index.html`, `age-3-all.jpg` and `matrix.log` under the same directory.
 - Production build, typecheck, lint, court registry and three A4 Chrome tests in `tests/commands.spec.ts` passed. Checked live queues, exclusions, cancellation, completion, stable card positions, selection, site focus, plan navigation, resources and named-save reload. The broader command and unit runs were interrupted under heavy system load. The Viking command check timed out during ship cancellation and passed on its own on the final build. Next up are walls, gates and construction. Local changes only.
 
+## 2026-12-16 · Codex · Competitive Hard duels with normal halls
+
+- Added `tools/competitive.ts`, `tools/competitive-report.mjs` and [the competitive report](PLAYTEST-HARD-2026-12-16.md). No gameplay, visuals, dialogue, save or balancing changes. Local per-game JSON contains setup, revision, diff hash, initial values, orders, minute samples, losses, ships, trips, accounts and result. The summary is `output/competitive/1500/matches.csv`.
+- Ran 72 scripted Hard duels, Egypt against four courts on Blossom Sound seeds 73, 981 and 2027, placement 2. Normal hall rules throughout. Player wins 17, queen wins 13, unresolved 42. Every closing ledger balanced. Checked same-tick unloads in all 19 matches with initially reported loaded losses. Reclassified two crossings and verified both reruns. Typecheck, lint, report checks and diff whitespace check passed.
+- Open findings include four recoverable Grain stalls, automatic 17-second warship replacements and no hall damage against the full garrison. Test paid emergency trading, alternative landings and late assaults before tuning prices. Human matches and other player courts remain open.
+
+## 2026-12-16 · Codex · Resource parity and transaction audit
+
+- Added `src/sim/accounts.ts`, `src/economy-audit.ts` and `tools/economy-audit.ts`. Updated `src/telemetry.ts` with optional `economy` ledgers for stock, cargo and signed totals by reason, plus `sharedWithRival` for outpost samples. See [Phase C](PHASE-C.md) and [diagnostics](DIAGNOSTICS.md).
+- Updated `src/sim/{resources,rival,harbour,barriers,battle,realm,settlement,court,courtCombat,dynasty,scouting}.ts` and `src/data/expansion.ts`. Six villagers including a vulnerable builder, no starting perimeter, shared outpost beds and funds, paid field automation and refills, common harvest and construction bonuses, ship orders, post occupancy, cargo loss, capture, cancellation and exile. Background village routines no longer generate spendable stock. The rival chooses economic patrons as it advances.
+- `src/match.ts` migrates the former builder into hands, consolidates unspent outpost stock and pending funding once and keeps previously built perimeters. Keys include `builderIndex`, `automatic`, `patrons`, `claims`, `kills`, `favour`, secondary `aether` and ship `freight`. Existing saves start a new ledger.
+- `src/render/frostholm.ts` follows the builder’s actual slot and hides unused perimeter models and shadows. Compared all four AI capitals against the earlier local build at playing zoom in Chrome. The first pass showed rubble on never-built lots. Fixed and checked in colour and greyscale. Local sheets in `output/phase-c/audit/{play,close,play-grey,close-grey}.jpg`, before on the left. No model or outfit changes.
+- Updated `tests/phase-c.test.ts`, `tests/sim.test.ts` and `tools/landing-trial.ts`. All 191 tests, typecheck, lint, production build and diff whitespace check passed. Four 45-minute runs reconciled 22,455 postings across saves with an independent sum of the JSONL exports. Seeds 73, 981 and 2027 produced 57/57 landed parties with confirmed hits across 12 protected-hall trials. Reports in `output/phase-c/audit/`.
+- Open work includes human endurance and contested balance trials. Frontier courts retain fixed production choices. Late Gold, Stone and Favour surpluses remain possible. The old user export contains samples and cannot establish historical transaction parity.
+
+## 2026-12-16 · Codex · Five Chrome playtest fixes
+
+- `src/style.css` sizes the build list around the minimap and fits the last row at 720p. Library sections in `src/court.tsx` and CSS use whole rows with scroll snapping. Empty upgrade slots keep their keyboard focus outline without hover or press feedback.
+- `src/sim/settlement.ts` checks actual reachable builder destinations, preferring at least 1.5 units of clearance when available. Queued work and existing fallback behaviour remain. No new data keys, saves, models or queen outfits.
+- Chrome, classic Shattered Coast seed 0, at playing zoom. Vikings, Egypt, Japan and Mexicana each passed 1280 × 720, 1366 × 800, 1440 × 900 and 1920 × 1080. Minimum measured gap between the build panel and minimap was 13 CSS pixels. Every blueprint centre was reachable without scrolling. Checked five library scroll offsets, inactive hover and both builders by individual clicks after completing the harbour. Local evidence in `output/polish/index.html` (96 captures), `comparison.jpg` (before and after), `workers.jpg`, `menus.jpg`, `scroll-all.jpg` and `levels-all.jpg` in the same folder. Rows follow court order above, columns run from narrow to wide.
+- Added regression checks in `tests/commands.spec.ts` and `tests/sim.test.ts`. Vite production build, type check and lint passed on latest checks. Simulation suite 181/184 then three timeouts passed on retry along with the new builder case. Chrome commands 7/8 then the queue timing case passed on retry. The full browser run was interrupted under high machine load after one pass. Remaining unrelated browser flows are unverified. Screenshots cover the tested build, before concurrent economy edits finished. Local only.
+
+## 2026-12-16 · Codex · Phase C economy and live landing tests
+
+- src/data/{settlement,battle,saga}, src/sim/{resources,settlement,court,scouting,harbour,rival,battle,realm,operations,courtCombat}, src/orders.tsx and i18n/strategy share resource checks, deposits, market prices, costs and gather times. Added stock reserves of 1,200 Grain, 900 Timber and 500 Ore. New gathering pauses and resumes with spending. Cargo, refunds and saved balances survive. A funded outpost receives a transfer for hires and a barracks, with no free deposits. Main active court starts with five gatherers and a builder. Independent courts use paid timed construction, shared housing and serial worker replacement.
+- src/match.ts defaults town.tech for existing saves. Optional town.replacement, trainingSite, founding, project.producer and branch, secondary building and replacement jobs, ship landing.origin and returning survive snapshot reloads. src/telemetry.ts counts live workers. The primary and secondary courts retain different layouts and planning code. Gold and Stone can still accumulate. Full transaction reconciliation and human trials remain open.
+- In src/sim/realm.ts boarding routes and secondary workers now avoid the capital's roofs. Reproduced the Egyptian muster stall on seed 2027 and the supply stall behind a library on 981. Rechecked both. The new live fixture follows the same passengers through a save, contact, dock loss, truce and interception branches. A sunk party is lost and the court builds another hull.
+- src/render/{realms,town}.ts uses the owner’s barracks for the first frontier plot. Compared actual models in local output/phase-c/final/courts{0,2}.png, Chrome 1440×900, default zoom, Shattered Coast, classic seed 0, team mode, four completed plots. Viking timber and shields, Egyptian blue-trimmed yard, Japanese red training court and Mexicana gold-trimmed court read separately at playing size. No new art or queen stages.
+- Checked tests/{phase-c.test,phase-c.spec,sim.test,civilisation.test}.ts. Parallel runs hit timeouts under machine load. Final serial suite passed 183/183 with --maxWorkers=1 --testTimeout=90000. Type check, lint, court registry, production build and git diff --check passed. Three focused Chrome checks passed for farm and research controls, port and team play. Full browser suite not rerun this batch.
+- See [measurements and limitations](PHASE-C.md#matched-45-minute-supply-runs). tools/phase-c.ts and tools/landing-trial.ts cover four 45-minute endurance games and 12 naval trials across three seeds. 59 parties boarded and landed, 54 hit targets by cutoff. Additional player-side 45-minute supply check and four-warship interception used scripted fixtures. Local only.
+
+## 2026-12-16 · Codex · Chrome economy playtest and command review
+
+- Fixed one-press Escape when the Royal Court raids checkbox has focus in `src/game.ts`. Split queue Cancel (`ui.cancel`) from construction Cancel build (`ui.cancelBuild`) in `src/i18n/strategy.ts` and `src/orders.tsx`. No simulation or save changes.
+- Added checks in `tests/harbour.spec.ts` and `tests/commands.spec.ts`. TypeScript, Vite build and eight targeted Chrome tests passed. A separate 1280 × 720 Viking match vs Egypt on The Shattered Coast, seed 0, reached tick 12,015 with six buildings, five upgrades and two studies. Raids were switched off. Browser input delays affected the early part of the recording.
+- Report only, still open: at 1366 × 800 press B. The minimap covers ~23 × 157 CSS pixels of the Defences column on all four courts, right against the tower cost. No such collision at 1280 × 720, 1440 × 900 or 1920 × 1080. Check blueprint scrolling, cropped research rows, empty upgrade hover styling and idle workers crowding after harbour construction. Local evidence in `output/match/review.md` and `output/match/four.png` (Vikings, Egypt, Japan, Mexicana in reading order).
+
+## 2026-12-16 · Codex · Phase C local gameplay pass
+
+- See [Phase C](PHASE-C.md) for the export analysis, current mechanics, trial commands and remaining acceptance checks. Updated ROADMAP. Local changes only.
+- src/sim/{court,production,settlement,resources}.ts, src/{orders,court}.tsx, strategy and i18n move siege studies to the workshop, add paid forge queues and make Grain finite. New court.melee, court.archery and plots keyed by coordinates. Preserve existing studied IDs. Each crop holds 3,000 Grain. Automatic renewal costs 500 Grain once per plot plus the full farm cost on each renewal, including the first.
+- src/sim/{battle,courtCombat,operations,barriers,realm,rival,scouting,march,dynasty}.ts, src/data, game, realm and paths panels, render/{chart,realms}, match, trace and telemetry cover tower sight and fire choices, rival works, counters, recall, powers, paid scouting, ore deliveries and fleets. Save defaults cover plot state, town discovery, projects, ships, skills and scouting. Optional log fields include rivalEconomy, crops and secondary stocks.
+- Checked bun run verify (180 tests, types, lint, court checks and production build). Chrome suite passed 60/60 on the first build. All nine Phase C and command checks passed again on the final build. New tests/phase-c.test.ts and tests/phase-c.spec.ts include farm renewals, refunds, AI budgets and a saved crossing fixture. The local tools/phase-c.ts runner covers all four rivals. 36 distinct contested Hard fixtures produced 13 main wins, 20 independent wins and three timeouts at 45 minutes.
+- Compared actual models at gameplay zoom in Chrome, 1440×900, Shattered Coast seed 0, Legend. Local output/phase-c/{walls,ships}.png shows Viking wood and striped sails beside Egyptian blue trim and cream sails. Checked panels 1–5 for forge, workshop, tower, farm and library. Existing models and recordings retained. No queen art changed.
+- Open work includes human sessions, multi-seed balance, late surpluses, full resource accounting, parity for secondary towns and worker queues, plus uninterrupted contested landings and recovery. No release decision yet.
+
 ## 2026-12-16 · Codex · Phase A0–A3 controls and overlap review
 
 - src/orders.tsx, src/court.tsx and src/style.css separate job progress and refunds from command slots. Preserve study benefits, ordering, focus and level columns. Keep upgrade controls outside the scrolling catalogue. src/command-hints.ts measures hover and keyboard hints in viewport coordinates. Block unavailable commands before dispatch and preserve group training at eligible sites. src/i18n/strategy.ts adds production, refund, status and blocker labels. No new save keys or simulation rules in this UX pass.
@@ -34,6 +119,27 @@ Read the latest entries before starting, so you build on the current behaviour i
 - tests/commands.spec.ts covers four courts at 1280×720, 1366×800, 1440×900 and 1920×1080, tutorial, clicks, three hulls, refunds, parallel rooms, a mixed queue, final group advancement and named reload. All eight passed in one run on the rebuilt local preview, including the updated civilisation labels (output/ux/latest.log). An earlier Egypt run timed out during heavy load after its boat completed, then passed alone. The broader screen sweep also covered the build menu, queen and crew. Four existing harbour scenarios passed during implementation, including ordinary construction. Earlier checks caught a fractional hall shift, label overflow and stale queue rendering after adding expansion. Fixed and retested.
 - Typecheck, lint, court registry and separate production build passed. During concurrent edits, the first runs hit type errors, changing farm and research assertions, a wardrobe import mismatch and timeouts. Serial and focused retries cleared those. The last bun run verify passed 178/179 tests. The Assets lesson failed at Frostholm capture again in isolation (output/ux/capture.log), with no army left and 325 hall HP. This headless test remains open for simulation work.
 - docs/UX.md and docs/ROADMAP.md record the playtest tasks. Other work changed simulation, content and some shared UI files during this batch. Test results are local. A first-time player walkthrough, the unified tree (A4), placement (A5) and management (A6) remain open. No commit or deployment.
+
+## 2026-12-16 · Codex · Civilisation and wardrobe names, local
+
+- Recorded nine names in docs/DESIGN.md. Updated label and picker in src/i18n/fjord.ts, horizon.ts and civilisations/{japan,mexicana}.ts. Five courts remain planned. IDs, profile keys, voices and models are unchanged.
+- src/i18n/registry.ts and src/court.tsx combine local rolls, four default queens and 16 guest names. The wardrobe skips duplicates and the current name. Updated tests/civilisation.test.ts and tests/harbour.spec.ts.
+- Typecheck, lint, registry, build, focused tests and Chrome side switching and Mexicana setup passed. Two dev wardrobe runs hit navigation issues. Isolated Chrome checked four Japanese ages and rolled Marie Antoi-Not-Today then Marina Trench. Full suite initially had 14 timeouts and a gate failure. Serial rerun on the concurrently changing checkout passed 178/179 with the Frostholm Assets tutorial capture still failing. No deployment.
+
+## 2026-12-16 · Codex · Phase B performance, local
+
+- Split the launch in index.html, src/entry.tsx, main.tsx and vite.config.ts. The menu defers the 3D engine. Compressed menu scripts fell from 400,037 to 113,190 bytes.
+- Reused breadth-first search buffers in sim/terrain.ts and reduced group lookup work in sim/battle.ts and strategy.ts. Added crowdDetail in data/graphics.ts. Updated render/war.ts, folk/formation.ts, villagers.ts, folk/costume.ts, queen/sculpt.ts, craft.ts, delta-guard.ts, japan.ts and jaguars.ts for shared contact shadows, hit cleanup and two mesh densities using the same poses. No save keys, balance values, queen models or graphics presets changed in this batch.
+- Added formation regressions, package.json benchmark command and tools/performance.mjs, pass-profile.mjs, pose-profile.ts and march-profile.ts checks. See [measurements and reproduction](PERFORMANCE.md). The saved Phase B build passed verify (169 tests) and all 51 Chrome scenarios. Replayed 1,200 ticks in three layouts with matching digests. Compared 30 matched views and four courts at playing zoom in output/phaseB/courts.png, zoom.png and battle.png. Close zoom restored full detail. Rounded ornaments are more angular in dense crowds.
+- High full crossing rose from 15.6–17.9 to 26.5–26.9 FPS with all 300 projected centres in frame. Low reached 51.4 FPS. The 60 FPS goal, physical IdeaPad testing, long-session memory and cold start consistency remain open. Other work changed the checkout during benchmarks. These results cover the isolated Phase B build in output/phaseB/final, before concurrent edits. No commit or deployment.
+
+## 2026-12-16 · Codex · Phase C planning
+
+Added docs/PHASE-C.md and linked it from docs/ROADMAP.md. Checked the ten player
+recordings, seed 4456 difficulty events and stock samples, research queues, farm
+withdrawals, rival income, wall damage, sight and the operations harness. The raw
+export stays outside Git. No gameplay, data key or save changes. Implementation,
+matched long runs and human trials remain open.
 
 ## 2026-12-16 · Codex · Phase A usability plan
 
@@ -136,6 +242,15 @@ Verified 172 tests and production build. Chrome setup, mirror exchange and seven
 
 Updated label and picker in src/i18n/{fjord,horizon,civilisations/japan,civilisations/mexicana}.ts and listed all nine names in DESIGN. Registry and court.tsx include the four defaults and 16 guest names in wardrobe rolls. Updated civilisation and harbour tests. No save keys changed. Clean release passed bun run verify. Pages smoke check and five future courts remain open.
 
+## 2026-12-16 · Codex · Haus live verification
+
+[Pages deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49750520268)
+published 06c0534. Confirmed the live revision and all 36 MP3 hashes against Git.
+All six tests/haus.spec.ts cases passed on Pages. In an isolated Chrome session,
+accelerated the lesson clock and set up idle, housing, stalled and completed
+states to check HAUS-32 through HAUS-35. See output/haus/live-reaction-*.png.
+No further code or save changes. First-time player pacing remains open.
+
 ## 2026-12-16 · Codex · Three guided chapters with Mother
 
 The Haus menu offers three independent chapters with 31 goals. The original
@@ -159,6 +274,60 @@ Compared the menu and three starting views at 1280×720 in output/haus/chapters.
 Fixed the Back button overlap and separated guards from villagers. No model
 changes. Still open are human pacing tests, opponent development and broader
 performance work.
+
+## 2026-12-16 · Codex · Mother opens the Haus of Tutorials locally
+
+Added a guided Viking duel against Hilda on the classic coast, seed 0.
+src/menu.tsx, main.tsx, realm.tsx, strategy.ts and haus.tsx/css connect the
+menu, lesson card and commands. src/data/haus.ts and sim/{haus,harbour,realm}.ts
+use setup.tutorial = 1 and optional state.lesson in existing saves. Ordinary
+setup clears the flag. Extra supplies and Peaceful give beginners time to
+build. Invite Hilda triggers an Easy wave. After defence, practise assault
+and recall, then complete a second settlement. The match continues afterwards.
+
+The Royal Library in docs/DIALOGUE_BIBLE.md and src/i18n/{haus,menu}.ts
+carry HAUS-01 through HAUS-12. Added public/haus recordings and replay via
+src/sound.ts. Used the user-selected third housing audition unchanged and
+directed the remaining lines individually. All twelve distinct MP3s decoded
+in Chrome and FFmpeg, with peaks from -0.9 to -0.3 dB. No new models.
+At 1280×720 the War table initially covered Mother. Moved her card below it
+and checked the same opening at playing zoom in output/haus/comparison.png,
+plus start.png and build.png. Added a browser check for the clearance.
+
+bun run verify passed all 165 tests and the build with two existing chunk
+size warnings. tests/sim.test.ts completed all twelve goals without skipping.
+Chrome passed tests/menu.spec.ts and tests/haus.spec.ts. The latter passed
+again with actual house placement, construction, reload, replay, skipping
+and audio decoding. See README, docs/UX.md and docs/ROADMAP.md. Still open
+are a first-time human playtest, the broader opponent development backlog,
+and release. No general AI behaviour changes or deployment in this batch.
+
+## 2026-12-16 · Codex · Mexicana live verification
+
+[Pages deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49734657462)
+published b99ccc1 including the menu's headless Audio guard. All 43 Chrome
+scenarios passed locally and on Pages. Rapid selections cycled correctly
+and MX-40, MX-41 and MX-52 finished against their intended rivals. The
+27 Medium starts and 18 Hard scenarios repeated three times on the release
+code reproduced the earlier logs. Default verify passed before deployment.
+Two 5s test timeouts during the post-release run cleared with one worker
+and a 90s test timeout. All 164 tests and the build passed. Vite still
+flags two chunks above 500 kB.
+
+After the separate 205c4df menu release, checked the served revision,
+Mexicana mirror link on Canopy seed 981, setup, Lola, three persona previews
+and four debuts again. Both releases served all 261 MP3s matching Git
+hashes, with successful Chrome decode and non-silent peaks. Evidence in
+output/mx/live-game.png, live-legend.png and production-files.json.
+No new code, data keys or outstanding Mexicana defects from these checks.
+
+## 2026-12-16 · Codex · Startup and Continue live verification
+
+[Pages deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49737109949)
+served 205c4df. The live harbour.mp4 matched the local scored film byte for byte.
+All 164 local unit tests passed and all four tests/menu.spec.ts cases passed
+on Pages, including returning to the root, restoring early progress, reloading
+a match, stale game addresses and blocked music. No further code or key changes.
 
 ## 2026-12-16 · Codex · Explicit home and game addresses, Continue and intro music
 
@@ -199,6 +368,21 @@ passed 164 tests and the build, then 43/43 in Chrome with one worker,
 including the recruitment and camera cases. Verify the served revision,
 audio bytes and browser behaviour after Pages deployment.
 
+## 2026-12-16 · Codex · Cinematic and menus live on main
+
+[Pages run 49733131556](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49733131556)
+published b07f59f from a separate three-court main worktree. The revision was
+visible on Pages. Both tests/menu.spec.ts cases passed live, including playback,
+Japan on the Sun Delta, sound and graphics persistence, pause, Save, Main menu,
+Continue, reduced motion and credits. See output/menu/live.png for menu views
+and output/menu/overview.png for the local intro. The release changelog records
+files, settings and the 158 unit and 34 browser checks across retries.
+
+When integrating the separate Mexicana branch, retain the non-browser Audio
+guard from main in src/sound.ts. No new save keys in this live check.
+[UX plan](UX.md) covers the measured 10px harbour shift and research sorting.
+Those changes and campaign content remain open.
+
 ## 2026-12-16 · Codex · Mexicana preview, pending recordings
 
 Added house 3, mexicana, with Reina Check and Lola Lago. See docs/MEXICANA.md
@@ -219,6 +403,40 @@ muted audio. Three recording tests and the build remain blocked. Obtain
 permission to send the 69 Royal Library lines to ElevenLabs, cast and check
 MX-01 through MX-52, MX-B01 through MX-B14, VK-B14, EG-B14 and JP-B14.
 Add the audible mirror test, verify, deploy and repeat the checks on Pages.
+
+## 2026-12-16 · Codex · Live queen recording audit
+
+Checked cfafb9e on Pages. All 192 MP3s matched the committed bytes, decoded in
+Chrome and had a non-silent signal. No duplicate files or missing paths among
+171 distinct clips referenced across nine court pairings. The catalogue check,
+seven focused civilisation tests and all six tests/banter.spec.ts cases passed
+against their respective local and live targets. A simulated 404 showed the
+file name and kept captions. No runtime, recording or save changes needed.
+The audit checked playback and coverage, not a listening review of every take.
+
+## 2026-12-16 · Codex · Recorded voices live on Pages
+
+[Pages deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49671668236)
+published cfafb9e over 0003d8b. The release includes the recorded-only playback changes,
+30 selection clips, Yrsa’s AGE-02 and voicePreview IDs. No save keys changed.
+Verified 158 local tests and six production Chrome scenarios including startup, mute,
+the missing-file warning and Hearth playback. Live JavaScript and all 31 new MP3s
+matched the tested files byte for byte. Unrelated local art and workflow changes remain separate.
+
+## 2026-12-16 · Codex · Sound on at startup
+
+src/main.tsx starts sound when the game loads. src/sound.ts starts the surf,
+resumes a suspended context on browser input and respects manual mute.
+README.md and tests/{banter,harbour}.spec.ts reflect the new default.
+Checked typecheck, lint and build. No save keys changed. Browsers can delay
+playback until input. No change to system volume or browser permissions.
+
+## 2026-12-16 · Codex · Controls and menu review
+
+Added [UX tasks and recording guidance](UX.md) and linked them from ROADMAP.md.
+Checked the harbour controls, research sorting, startup, setup and pause code.
+No game files or data keys changed. Harbour movement needs browser reproduction.
+Menu flows were proposals. The intro brief was clarified as a cinematic with the crown and title.
 
 ## 2026-12-16 · Codex · Cinematic, title screen and pause navigation
 
@@ -252,22 +470,21 @@ i18n court packs. Added public/yrsa/AGE-02.mp3 from ElevenLabs v3 with Lily.
 Wardrobe and persona previews use recordings in sound.ts and strategy.ts.
 main.tsx, i18n/banter.ts and style.css show a dismissible playback warning.
 i18n/registry.ts, tools/civilisation.ts and package.json require a recording folder
-and check player and banter files on build. Updated
+and check player and banter files on build. Updated AGENTS.md, CLAUDE.md,
 README.md and CIVILISATION_TEMPLATE.md. No save keys changed.
 
 Decoded 192 MP3s, listened to AGE-02 and confirmed two missing-file fixtures
 fail validation. Typecheck, lint, build and 27 civilisation tests passed.
 A Viking exchange timed out in development. All five tests/banter.spec.ts cases
 passed in Chrome against the production build, including the 404 warning and
-Hearth playback. The existing bundle size warning remains. Prepared for Pages with the 30 selection clips and independent preview IDs.
+Hearth playback. The existing bundle size warning remains. No deployment.
 
-## 2026-12-16 · Codex · Sound on at startup
+## 2026-12-16 · Codex · Main rivalry live verification
 
-src/main.tsx starts sound when the game loads. src/sound.ts starts the surf,
-resumes a suspended context on browser input and respects manual mute.
-README.md and tests/{banter,harbour}.spec.ts reflect the new default.
-Checked typecheck, lint and build. No save keys changed. Browsers can delay
-playback until input. No change to system volume or browser permissions.
+Pages deployed 1c955be after all 133 local tests and CI passed. Verified the served
+revision and all 45 public/banter files byte for byte. Chrome completed both clips
+on the live site for Viking, Egyptian and Japanese mirror matches using injected
+contact events. No further game or data changes. Full-match pacing remains open.
 
 ## 2026-12-16 · Codex · AI operations Pages release
 
@@ -277,6 +494,33 @@ observer tools for Pages on top of 1c955be. No further tuning changes. The
 includes outpost coordination and new seeds. The full local suite passed on retry
 after a civilisation timeout and a run that loaded the previous detachment logic.
 
+## 2026-12-16 · Codex · Main rival dialogue release
+
+Prepared the main rivalry for Pages from 2318b7e. src/banter.ts, data/banter.ts,
+i18n/banter.ts and sound.ts pair Royal Library lines and 45 public/banter clips.
+game, strategy, main, style and render/{war,frostholm} show speaker portraits
+and captions. sim/battle and i18n/battle add the building loss event.
+Checked muted pairings and opening audio in three mirror matches. Full-match
+pacing remains open. Additional courts remain outside this release.
+
+## 2026-12-16 · Codex · Require each court to own its architecture
+
+Added the building checklist in docs/CIVILISATION_TEMPLATE.md alongside the existing
+workflow guidance. src/data/architecture.ts maps stable court IDs to unique styles.
+src/i18n/registry.ts checks art.architecture for drafts and at registration. No save keys
+changed. src/render/{town,village,homestead,realms}.ts and src/voxel-icon.tsx reject
+unhandled styles. Walls follow the court’s architecture independently of ships.
+tools/petal-icons.mjs rejects unknown atlas names.
+
+bun tools/civilisation.ts check and bun run verify passed (159 tests, existing chunk
+warning). tests/civilisation.test.ts checks copied and missing styles and all nine
+frontier pairings. An in-memory fourth style failed type checking at all four renderer
+guards. Chrome comparisons against 2318b7e in output/architecture-review/{grey,colour}.png
+matched pixel for pixel for houses, halls and towers in home and rival layouts. The
+steep Viking roofs, flat Egyptian courtyards and tiered Japanese roofs remained distinct.
+game.png shows Japan against Egypt on Petal Bay seed 9. New model designs still need
+their own visual review. No new nation or live deployment in this batch.
+
 ## 2026-12-16 · Codex · AI operation fixes and matched rematch
 
 Larger independent forces, minimum outpost groups, delayed rebuilding, fresher
@@ -284,7 +528,7 @@ skirmish sightings, capped detachments and uninterrupted holds in
 src/sim/{realm,operations,battle,courtCombat,rival}.ts. Added campaignRules.frontier
 keys independentLimit, invasionMinimum and outpostMinimum in src/data/saga.ts,
 operations.soldierMemory in src/data/battle.ts and war.town.rebuildAfter
-(default zero for older saves). Updated docs/DESIGN.md.
+(default zero for older saves). Updated docs/{DESIGN,WORKFLOW,ROADMAP}.md.
 
 Added seven checks in tests/operations.test.ts. All 159 tests, typecheck, lint
 and build passed. Vite still warns about large chunks. The [matched rematch](PLAYTEST-OPERATIONS-2026-12-16.md)
@@ -292,6 +536,45 @@ verified 135 starts, 27 repeated styles and 13 overtime replays. At 12 minutes
 the main side won 22, independents 23 and 63 were unresolved. At 25 minutes
 21/27 Balanced games finished. See output/operation-rematch for local CSVs.
 Check fresh seeds, map bias, much lower skirmish frequency and outpost coordination next.
+
+## 2026-12-16 · Codex · All-queen banter idea and live check
+
+Added a tentative idea to [the roadmap](ROADMAP.md#ideas-pile) for exchanges
+between any two queens. No gameplay or data keys changed. GitHub Pages served
+2318b7e and returned 404 for banter/ATK-09.mp3. The main rival exchanges remain
+local. Multi-queen chatter is unscheduled.
+
+## 2026-12-16 · Codex · Setup, design review and regression guidance
+
+AGENTS.md and CLAUDE.md now point to docs/WORKFLOW.md and the mandatory side-by-side
+review in docs/DESIGN.md. It covers single assets and full courts, including all four
+queen looks. Updated README.md and docs/{ROADMAP,CIVILISATION_TEMPLATE,VIKINGS,EGYPTIANS,
+DIALOGUE_BIBLE,DIFFICULTY_RESEARCH,MAP_GENERATION,DIAGNOSTICS,PERFORMANCE}.md for
+registration, ElevenLabs casting, owner-specific expansion art, placement versions,
+controls, queues, shared housing and matching performance exports.
+
+Checked local Markdown references and the registered court catalogue against the manuscript.
+Reviewed source paths and recent playtest evidence. Documentation only, no data keys changed.
+No new gameplay or art review run. Empty audio.recordings still permits device speech in
+src/sound.ts. Forest performance and post-change AI balance need measurement.
+
+## 2026-12-16 · Codex · Rival taunts and player replies
+
+Added 45 clips in public/banter. Hilda uses Alice, Sun Court Rival A and Petal
+Bay Rival A use the unused Egyptian and Japanese auditions. Player answers use
+Lily, E and B respectively. docs/DIALOGUE_BIBLE.md and src/i18n/banter.ts
+keep the VK/EG/JP-B manuscript IDs. src/banter.ts and src/data/banter.ts
+choose exchanges by event with cooldown and repeat limits. src/sound.ts waits
+for playback or caption time and protects replies from selection chatter.
+src/strategy.ts, game.ts, sim/battle.ts and i18n/battle.ts route events including
+the new building loss event. main.tsx, style.css and render/{war,frostholm}.ts
+show the speaking queen alongside independent alerts. Updated README.md.
+
+All 45 MP3s decoded. All 26 civilisation tests passed including muted coverage
+for nine pairings. tests/banter.spec.ts verified both opening clips finished
+in Chrome on the production build for all three mirror matches using injected
+contact events. Pacing over a full match remains open. Only the main rival
+has voiced exchanges.
 
 ## 2026-12-15 · Codex · AI operation balance playtest
 
@@ -307,53 +590,6 @@ docs/PLAYTEST-OPERATIONS-2026-12-15.md includes results and rerun commands. The
 main court took all 41 decided games. Independent invasion strength, solo outpost
 attacks and repeated siege rebuilds remain open. Verified 34 demolitions of house
 50 in one Blossom Sound siege by replaying the Hoarder on seed 981.
-
-## 2026-12-15 · Codex · Military operations between AI courts
-
-src/sim/operations.ts now keeps reports by opponent in war.reports and town.reports.
-objective.court identifies the main rival or an appended frontier town by index.
-An absent target court retains the old player-facing behaviour. Free-for-all outposts
-remain on their founder's side. Allied parties support the player's assault.
-
-src/sim/{battle,realm,courtCombat}.ts handle targeted worker losses, field fighting,
-siege damage and invasion. war.occupier and town.occupier separate competing holds.
-An independent capture leaves the northern court neutral. src/match.ts and menu.tsx
-handle victory without a royal verdict. src/court.tsx filters incoming warnings and
-src/render/{chart,frostholm,realms}.ts show neutral colours and absent workers.
-Updated docs/DESIGN.md and tests/operations.test.ts.
-
-Ran ten-minute headless free-for-all and team scenarios on seed 981 with extra player
-hall health to keep both matches running. Observed all four AI operations against
-other courts. All 148 Vitest checks passed, along with typecheck, lint and build
-(existing bundle size warning). Balance across seeds and browser checks of neutral
-flags remain open.
-
-## 2026-12-15 · Codex · Queen military operations
-
-The main rival and frontier parties attacking the player use visible targets and short-lived
-reports to choose raids, skirmishes, sieges and invasions. The main rival can contest a
-watchpost, change plans on approach and recall a muster to defend her keep. Returning
-parties stop hunting workers. AI attacks on other AI towns retain their existing orders.
-
-src/sim/operations.ts, battle.ts, realm.ts and scouting.ts use war.report, town.report,
-war.wave.objective and fighter.operation. Settings live in src/data/battle.ts under operations.
-The raid event remains compatible with existing dialogue and logs. Court and launch warnings
-use src/court.tsx, strategy.ts and i18n/{court,skirmish}.ts. Updated docs/DESIGN.md and
-added tests/operations.test.ts to the package.json test command.
-
-Eight operation tests and headless scenarios covered field sightings, watchpost capture,
-gate and production attacks, invasion, withdrawal, recalls, save data and frontier truces.
-Typecheck, lint and build passed with the existing bundle size warning. Full-match balance
-across maps and personalities and browser playtesting of the warnings remain open.
-
-## 2026-12-16 · Codex · Main rival dialogue release
-
-Prepared the main rivalry for Pages from 2318b7e. src/banter.ts, data/banter.ts,
-i18n/banter.ts and sound.ts pair Royal Library lines and 45 public/banter clips.
-game, strategy, main, style and render/{war,frostholm} show speaker portraits
-and captions. sim/battle and i18n/battle add the building loss event.
-Checked muted pairings and opening audio in three mirror matches. Full-match
-pacing remains open. Additional courts remain outside this release.
 
 ## 2026-12-15 · Codex · Pages release for random starting positions
 
@@ -392,11 +628,49 @@ Chrome passed Petal Bay seed 9 for selection, wharf placement and reload. Typech
 build and all 148 Vitest tests passed with one worker and a 90-second default test timeout.
 Earlier concurrent runs timed out. Full-match balance and raid timing remain open.
 
+## 2026-12-15 · Codex · Military operations between AI courts
+
+src/sim/operations.ts now keeps reports by opponent in war.reports and town.reports.
+objective.court identifies the main rival or an appended frontier town by index.
+An absent target court retains the old player-facing behaviour. Free-for-all outposts
+remain on their founder's side. Allied parties support the player's assault.
+
+src/sim/{battle,realm,courtCombat}.ts handle targeted worker losses, field fighting,
+siege damage and invasion. war.occupier and town.occupier separate competing holds.
+An independent capture leaves the northern court neutral. src/match.ts and menu.tsx
+handle victory without a royal verdict. src/court.tsx filters incoming warnings and
+src/render/{chart,frostholm,realms}.ts show neutral colours and absent workers.
+Updated docs/DESIGN.md and tests/operations.test.ts.
+
+Ran ten-minute headless free-for-all and team scenarios on seed 981 with extra player
+hall health to keep both matches running. Observed all four AI operations against
+other courts. All 148 Vitest checks passed, along with typecheck, lint and build
+(existing bundle size warning). Balance across seeds and browser checks of neutral
+flags remain open.
+
 ## 2026-12-15 · Codex · Pages release for settlements and logging
 
 Prepared the renderer, trace and play log changes together for GitHub Pages from
 5e6c07f. Checked the release diff separately from ongoing AI and voice work.
 Live battle profiling and storage pressure remain open.
+
+## 2026-12-15 · Codex · Queen military operations
+
+The main rival and frontier parties attacking the player use visible targets and short-lived
+reports to choose raids, skirmishes, sieges and invasions. The main rival can contest a
+watchpost, change plans on approach and recall a muster to defend her keep. Returning
+parties stop hunting workers. AI attacks on other AI towns retain their existing orders.
+
+src/sim/operations.ts, battle.ts, realm.ts and scouting.ts use war.report, town.report,
+war.wave.objective and fighter.operation. Settings live in src/data/battle.ts under operations.
+The raid event remains compatible with existing dialogue and logs. Court and launch warnings
+use src/court.tsx, strategy.ts and i18n/{court,skirmish}.ts. Updated docs/DESIGN.md and
+added tests/operations.test.ts to the package.json test command.
+
+Eight operation tests and headless scenarios covered field sightings, watchpost capture,
+gate and production attacks, invasion, withdrawal, recalls, save data and frontier truces.
+Typecheck, lint and build passed with the existing bundle size warning. Full-match balance
+across maps and personalities and browser playtesting of the warnings remain open.
 
 ## 2026-12-15 · Codex · Whole-match performance and combat logs
 
@@ -418,19 +692,6 @@ reload. Typecheck, lint and build passed with the existing chunk warning. The ol
 export still reads in tools/playlog.ts. Long live battles and quota pressure on the
 target device remain unmeasured.
 
-## 2026-12-15 · Codex · Rival settlements and playtest review
-
-src/game.ts passes both courts to src/render/realms.ts. Secondary towns choose
-art.architecture and art.villagers by ally status. src/render/town.ts shares hall,
-house, tower and Viking dye logic with src/render/frostholm.ts. No save keys changed.
-Added a renderer regression in tests/civilisation.test.ts. It and the hard AI outpost
-test passed, as did typecheck, lint and build. Vite still warns about large chunks.
-
-The local playtest review covers the separate startup trace and ten
-sessions. Open work includes profiling the first frame and battles, recording raid
-setting changes, and counting lethal hits and outpost buildings accurately. The exact
-photographed match has not been replayed.
-
 ## 2026-12-15 · Codex · General research belongs to Reading Rooms
 
 src/sim/court.ts requires a completed library for research and branch orders. Each library
@@ -448,6 +709,34 @@ Typecheck, lint, build and all 128 Vitest tests passed. Three Chrome scenarios p
 including starting workshop research with a full Reading Room and checking that the Court
 has no study buttons. Full-match research pacing remains open for playtesting.
 
+## 2026-12-15 · Codex · Thirty original queen selection recordings
+
+Replaced the reused click pools with ten new Royal Library lines per queen.
+docs/DIALOGUE_BIBLE.md and src/i18n/{civilisations/japan,horizon-lines,yrsa}.ts
+contain JP-42 to JP-51, EG-39 to EG-48 and SEL-25 to SEL-34. Rendered with
+the existing ElevenLabs voices in public/{yumi,egypt,yrsa}. Each queen shares
+her dialogue[style].select lines across styles. Kept persona quotes separate
+via voicePreview in civilisation, registry, skirmish, fjord, horizon and japan.
+src/sound.ts no longer spends a selection reply when enabling audio.
+Updated README.md and tests/civilisation.test.ts. No save or simulation changes.
+
+Checked all 30 unique files, levels, decoding and listening reels. Catalogue,
+typecheck, lint, 24 civilisation tests and build passed with a bundle size warning.
+Live in-game playback of this batch remains unchecked. Reels stay in output/queen-clicks.
+
+## 2026-12-15 · Codex · Rival settlements and playtest review
+
+src/game.ts passes both courts to src/render/realms.ts. Secondary towns choose
+art.architecture and art.villagers by ally status. src/render/town.ts shares hall,
+house, tower and Viking dye logic with src/render/frostholm.ts. No save keys changed.
+Added a renderer regression in tests/civilisation.test.ts. It and the hard AI outpost
+test passed, as did typecheck, lint and build. Vite still warns about large chunks.
+
+[Playtest review](PLAYTEST-2026-12-15.md) covers the separate startup trace and ten
+sessions. Open work includes profiling the first frame and battles, recording raid
+setting changes, and counting lethal hits and outpost buildings accurately. The exact
+photographed match has not been replayed.
+
 ## 2026-12-15 · Codex · Local research and building orders
 
 Each Reading Room now uses its own research.slots for studies and catalogue upgrades.
@@ -464,6 +753,20 @@ and save migration. Typecheck, lint and build passed. Fixed scout recall and rer
 it and two timed-out map and faction checks successfully. Three tests/harbour.spec.ts
 Chrome scenarios passed again with the final queue display. Balance of parallel
 Court studies in a full match remains open.
+
+## 2026-12-15 · Codex · Queen click replies
+
+Expanded dialogue[style].select in src/i18n/{civilisations/japan,horizon,fjord}.ts
+to ten recorded Royal Library lines per personality. Reused existing clips, including
+wardrobe quips. In src/sound.ts each personality draws without replacement and avoids
+a repeat across shuffles. Selection now gets immediate captions and audio even during
+the order cooldown. In src/game.ts holding F no longer retriggers selection.
+No new recordings, simulation or save changes.
+
+Added rapid selection coverage in tests/civilisation.test.ts. The catalogue check
+and 100 rounds per personality passed. Typecheck and lint passed. Two map tests
+timed out under load, then all 23 civilisation tests passed on a serial rerun.
+In-game listening remains open.
 
 ## 2026-12-15 · Codex · NeverTitties, ElevenLabs voice E
 
@@ -624,6 +927,10 @@ Checked seeded routes, both sides, save round trips, scout detection, attacks an
 in tests/civilisation.test.ts and tests/harbour.spec.ts. The release excludes concurrent random-start
 experiments. Yumi uses on-device English speech and captions. Studio recordings and wider match
 balance remain open.
+
+## 2026-12-15 · Codex · Performance handoff after Phase 4
+
+[PERFORMANCE.md](PERFORMANCE.md) records the two releases, test results, experiments set aside and optional follow-up work ordered by risk. DESIGN.md links to the measured results. Checked against the recorded benchmarks and release history. The 60 FPS forest crossing remains open. Documentation only, with no game or data key changes.
 
 ## 2026-12-15 · Codex · Random skirmish map research
 

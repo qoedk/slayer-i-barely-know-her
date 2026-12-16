@@ -44,8 +44,8 @@ export function spotted(g: Batch) {
     )
   }
 }
-export function jaguarGear(kind: Unit, rival: boolean, role: number) {
-  const g = new Batch(),
+export function jaguarGear(kind: Unit, rival: boolean, role: number, compact = false) {
+  const g = new Batch(compact),
     cloth = rival ? 0xce303f : jade
   if (kind === 'catapult' || kind === 'ram') {
     const sling = kind === 'catapult'

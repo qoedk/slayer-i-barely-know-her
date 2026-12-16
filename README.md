@@ -91,8 +91,8 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 
 ### The War table
 
-- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Fresh matches roll a seed. Use **Roll new starts** or type a seed to replay a layout. Seed 0 keeps the classic starts. Other seeds move your village along the western coast, the rival court in the east and the extra camps inland. Reloading or restarting keeps the same seed. Add `?seed=0` to the game URL for the classic opening. Select a raid difficulty, personality and principal patron.
-- **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads, bridges or walls. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
+- Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Fresh matches roll a seed. Use **Roll new starts** or type a seed to replay a layout. Seed 0 keeps the classic starts. In new games with a nonzero seed, either main hall can start in any quadrant. To repeat a new layout, use the same map, mode and seed. Older saves keep their original placement rules. Reloading or restarting keeps the same seed. Add `?seed=0` to the game URL for the classic opening. Select a raid difficulty, personality and principal patron.
+- **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads or bridges. Click once to start a wall, release, then click its endpoint. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
 - **Fleet** lists every ship. Ships are easier to steer directly (see Ships above). Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
@@ -128,7 +128,7 @@ In Legend, a rival with at least 300 Grain, 200 Timber and 80 Ore left after pay
 after combat begins. The wait between recruits is 16 seconds on Easy, 14 on Medium and 13 on Hard.
 See the [balance results](docs/BALANCE.md) for all 24 rematches.
 
-1. Choose **Barracks** and click a clear site in the eastern meadow. The two idle villagers can
+1. Choose **Barracks** and click a clear site in the meadow near your hall. Two of your six starting villagers can
    build it with your starting timber. After construction, put them on Grain and assign a third
    villager to Ore.
 2. Select the finished Barracks and click a troop type to pay for training. A Shieldmaiden costs
@@ -152,7 +152,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 
 ### First expedition
 
-1. Press **M** or click the map button, then choose **Form party**. Yrsa takes the two idle villagers.
+1. Press **M** or click the map button, then choose **Form party**. Yrsa takes two idle villagers.
    If they have jobs, select at least two workers first.
 2. Right-click the red flag at Fox Pass. The camera follows Yrsa. Hold the post with any three villagers
    or troops, with or without Yrsa, for six seconds to turn its banners teal, gain 35 Timber and keep sight of the surrounding land.
@@ -190,7 +190,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 - Click the **Great Hall** to saddle one **Scout rider** for 45 Grain: quick, far-sighted and fragile. Train another when it falls.
   Select the rider and press **Auto-scout** (or **E**) to send it alone to the nearest unexplored ground, again and
   again, keeping clear of hostile halls. The rider returns home when there is no reachable ground left to explore.
-- From Viking age, build a second **Great Hall** on open ground at least 34 units from your other halls. It houses six,
+- At Legend, build a second **Great Hall** on open ground at least 34 units from your other halls. It houses six,
   takes every kind of delivery, trains villagers at its own door with its own rally flag and shoots raiders.
 - Raiders strike villagers in the open. A villager has 45 health and recovers slowly out of combat. Your idle troops
   pick off Frostholm's harvesters in reach, and Hilda replaces them after 40 seconds.
@@ -218,7 +218,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 | Lumberjack yard | 10 Grain and 20 Timber | Doubles Timber per trip |
 | Ore mine | 30 Timber | Doubles Ore per trip |
 | Harbour | 40 Timber and 5 Ore | Fishing boats for 20 Timber bring 14 Grain or Timber a trip. Transports and warships too |
-| Great Hall | 80 Grain, 140 Timber and 40 Ore | A second home from Viking age: deliveries, villager training, six beds and arrows |
+| Great Hall | 80 Grain, 140 Timber and 40 Ore | A second home at Legend with deliveries, villager training, six beds and arrows |
 | Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
 | Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to buildings |
 
@@ -228,7 +228,7 @@ Double-click a building to select matching buildings in view. Set shared rally p
 line shows the sections, green where they fit and red where they cannot go. Hold **Shift** on the second click to
 carry on from that end. A gate takes one click. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
 
-The level II Great Hall costs 80 Grain, 160 Timber and 60 Ore. Level III costs 250 Grain, 400 Timber and 175 Ore. Hilda pays the same prices. New matches start with Frostholm in the east. Older saves keep their original layout.
+The level II Great Hall costs 80 Grain, 160 Timber and 60 Ore. Level III costs 250 Grain, 400 Timber and 175 Ore. Hilda pays the same prices. Press **R** to locate the rival on a shuffled map.
 
 Builders start gathering at finished farms, mines and yards unless they have more orders.
 Mines and lumber yards improve matching deposits within 16 units. Each grove yields 2,500 Timber
@@ -294,6 +294,8 @@ Refreshing an active game address restores its matching checkpoint. A stale game
 [The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md) · [Changelog and agent handoff](docs/CHANGELOG.md)
 
 ## Development
+
+See the [setup and regression checklist](docs/WORKFLOW.md) before changing courts, maps, gameplay or rendering.
 
 Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.yml).
 GitHub Pages serves the production build from `dist` after verification.

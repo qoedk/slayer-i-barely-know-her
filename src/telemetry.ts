@@ -38,12 +38,34 @@ type Sample = {
   homeHP: number
   rivalHall: number
   rivalEra?: number
+  rivalEconomy?: {
+    stock: Record<string, number>
+    workers: number
+    buildings: string[]
+    ships: number[]
+    fishDelivered: number
+    knownDeposits: number
+    scouting: boolean
+  }
+  crops?: { remaining: number; automatic: boolean; replanting: boolean }[]
   researchCount?: number
   difficulty?: number
-  towns?: { town: number; hp: number; buildings: number; army: number; workers: number; damage: number }[]
+  towns?: {
+    town: number
+    hp: number
+    buildings: number
+    army: number
+    workers: number
+    damage: number
+    stock?: Record<string, number>
+    sharedWithRival?: boolean
+    scouting?: boolean
+  }[]
 }
 type Event = { t: number; type: string } & Record<string, string | number | boolean>
+import { auditEconomy } from './economy-audit'
 export type PlayLog = {
+  economy?: ReturnType<ReturnType<typeof auditEconomy>>
   version: 1 | 2
   build?: string
   startTick?: number
@@ -72,6 +94,7 @@ function load(): PlayLog[] {
   }
 }
 export function recorder(s: State, performanceHistory?: typeof history, build?: string) {
+  const economy = auditEconomy(s)
   const log: PlayLog = {
     version: 2,
     build,
@@ -176,7 +199,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
           buildings: t.buildings,
           hp: t.hp,
           army: t.army.length,
-          workers: t.hands.length,
+          workers: t.hands.filter((h) => !h.down).length,
         })
       }
       towns[town] = { buildings: t.buildings, hp: t.hp, occupying: !!t.occupation }
@@ -241,6 +264,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     }
   }
   function sample() {
+    log.economy = economy()
     const w = s.war
     log.samples.push({
       t: seconds(),
@@ -260,16 +284,42 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
         hp: t.hp,
         buildings: t.buildings,
         army: t.army.length,
-        workers: t.hands.length,
+        workers: t.hands.filter((h) => !h.down).length,
         damage: t.damage ?? 0,
+        stock: t.outpost
+          ? undefined
+          : { ...t.stock, gold: t.gold, stone: t.stone, favour: t.favour, aether: t.aether },
+        sharedWithRival: t.outpost,
+        scouting: t.army.some((g) => g.kind === 'scout'),
       })),
       homeHP: w.homeHP,
       rivalHall: w.town.hall,
       rivalEra: w.town.era,
+      rivalEconomy: {
+        stock: {
+          ...w.town.stock,
+          gold: w.town.gold,
+          stone: w.town.stone,
+          aether: w.town.aether,
+          favour: w.town.favour,
+        },
+        workers: w.town.hall ? w.town.hands.filter((h) => !h.down).length : 0,
+        buildings: w.town.sites.filter(complete).map((v) => v.kind),
+        ships: w.town.ships.map((v) => v.kind),
+        fishDelivered: w.town.fishDelivered,
+        knownDeposits: w.town.discovered.length,
+        scouting: w.guards.some((g) => g.kind === 'scout'),
+      },
+      crops: Object.values(s.plots).map((p) => ({
+        remaining: p.amount,
+        automatic: !!p.automatic,
+        replanting: !!p.due,
+      })),
       researchCount: s.court.studied.length,
     })
   }
   function refresh() {
+    log.economy = economy()
     log.updated = new Date().toISOString()
     log.seconds = seconds()
     log.performance = performanceHistory?.()

@@ -5,7 +5,7 @@ Design and implementation notes · 15 December 2026
 **Playable locally** · Coast, Delta, Petal Bay, Bronze Downs, Midnight Canopy, Jade Stair,
 Blossom Sound, Monsoon Gardens and Mistbound Mount. The last six use terrain IDs 3–8 in [landscapes.ts](../src/data/landscapes.ts). Every current court
 can play them. Both courts can start in any quadrant. Watchposts and caches retain their coordinates.
-New matches use setup.starts version 2. A seeded draw places the harbour, keep and extra camps on
+Fresh nonzero seeds use setup.starts version 2. A seeded draw places the harbour, keep and extra camps on
 the navigation grid. The two main halls must be at least 100 units apart. Extra camps have a
 48-unit exclusion radius. Each candidate must pass the route checks before player bridges are
 applied. After 32 unsuccessful layouts the generator uses the regional starts as a fallback.
@@ -26,7 +26,7 @@ Next compare expansion timing, resource deliveries and defence across the three 
 
 **Give each map a recognisable strategic shape. Let the seed decide where the courts, routes and opportunities lie within it.** A player choosing the Sun Delta should expect a fight over crossings and still need a scout to find them. Any court can play any map. Changing queen, rival or difficulty should leave the geography alone.
 
-## Nine map families
+## Original map concepts
 
 The first three draw on playable courts. The remaining six use the proposed roster in [Design](DESIGN.md#7-factions). These are family concepts. Japan has two playable layouts, the original five bridges of Petal Bay and the open water of Blossom Sound. The Pearl Chain still needs transport AI.
 
@@ -44,15 +44,18 @@ The first three draw on playable courts. The remaining six use the proposed rost
 
 Snow, mist, rain and tides are visual in the first release. No seasonal route changes or new terrain bonuses. Keep unit silhouettes readable against snow and forest. Fade obstructing trees and cliffs near selected units. Show walkable causeways, blocked reefs and harvestable groves distinctly at both zooms and on the chart. The landscape belongs to the map, buildings and uniforms to the court.
 
-## What exists today
+## Current generation and regression checks
 
-- [Setup](../src/realm.tsx) accepts seeds 0–999999. Zero is advertised as Classic. [Terrain](../src/sim/terrain.ts) already varies noise, shore edges, river bends, ridges and forest. The 224 × 124 world spans **113 × 63 grid points**, spaced two world units apart. Keep that size initially.
-- [Region data](../src/data/realm.ts) fixes the home gate, territory, roads, four posts and five caches. Roads take precedence over water. [Terrain](../src/sim/terrain.ts) moves a collection of rival coordinates for legacy saves and floods from one gate. A nearest-land query can therefore return a point on the wrong island. The court layouts have different jobs and footprints. Swapping two hall coordinates would leave much of each town behind.
-- [Deposits](../src/sim/resources.ts) combine fixed home and rival sources with a repeating sequence of resource types in reachable clearing order. A change to a road can change the resources downstream. [Economy settings](../src/data/expansion.ts) give each seam and grove 2,500 units. Timber regrows after 80 seconds, ore runs out and grain sources persist. [Shrines](../src/sim/dynasty.ts) depend on held posts, and active monuments also supply Aether.
-- [Building placement](../src/sim/settlement.ts) checks for sea towards positive Z. [Mooring, fishing and landings](../src/sim/realm.ts) also use directional offsets and special shoreline coordinates. [Fishing grounds](../src/data/saga.ts) assume a common orientation.
-- [Save loading](../src/match.ts) regenerates terrain. [Rival personality](../src/sim/battle.ts) can depend on the map seed. [Map captions](../src/i18n/skirmish.ts) currently treat every nonzero terrain as the Delta. All three need explicit compatibility decisions.
+- [Setup](../src/realm.tsx) accepts 0–999999. Check six-digit width, focus and replacement by keyboard, clearing, blank until blur, zero and reroll. Check the resolved value after starting. Keep checkbox styling scoped to checkboxes.
+- [Loading](../src/match.ts) preserves `realm.setup.terrain`, mode, seed and `realm.setup.starts`. Seed 0 is Classic. Missing placement version means 0 even for older nonzero seeds. Version 1 uses regional positions. Version 2 draws across both axes. Repeat with the same version and setup. Never upgrade saved positions on load.
+- [Terrain](../src/sim/terrain.ts) uses 113 × 63 grid points over 224 × 124 world units. Move gates, roads, build plots, workers, deposits, spawn points, camera, fog, chart, AI targets and recovery together. Resolve `courtPlot` relative to the live keep. Switch layouts in one session to expose stale offsets.
+- Test seeds 1–60 across nine maps, cycling modes. The December sweep covered 540 layouts with both halls reaching every quadrant on each map and no fallback. Check distances, legal building space, access to fixed objectives, camp supplies, berths and Fan Cape by water. Also check Classic, a regional save, player bridges and resource depletion after reload.
+- In Chrome try `?seed=9&terrain=japan&faction=japan`. Select workers at the upper-right harbour, place a wharf and reload. [Ports](../src/sim/ports.ts) choose a legal water-facing quarter turn. Test all four directions through preview, builder approach, launch, blocked launch retry, fishing and return. Preserve `sites[].facing` and the south-facing legacy mooring search.
+- For balance compare travel, deliveries, pressure and recovery across seats. Keep the resolved AI personality fixed when varying seed. A valid layout may still favour one side.
 
-## What the player chooses
+## Proposed controls and generation extensions
+
+The following design ideas include unimplemented controls, scoring and island requirements. The [player guide](../README.md#nine-skirmish-maps) lists the available maps.
 
 Offer **Classic**, **Random map** and **Choose map**. Random draws uniformly from families supported by the selected mode. Choose map rolls a fresh layout within that family. Show a landscape illustration and a short description of crossings and naval importance. Keep actual starts, caches and unexplored paths hidden.
 
@@ -108,7 +111,7 @@ For a time comparison, use the same test unit, task and load at every seat. Meas
 
 **Island release gate.** Each home island must fund its first harbour and transport from local supplies alone, currently 80 timber and 10 ore combined before supporting buildings. Reserve a second usable berth for recovery. Verify a continuous route to two distinct landing beaches per enemy home island and a path from each beach to the hall. Test scouting, boarding, unloading, reinforcement, loss of a transport, rebuilding a port and completing victory with the AI on either island. Until then keep true islands out of the random pool. Blossom Sound can test sea shortcuts while keeping a land route.
 
-## Delivery plan and evidence
+## Original delivery plan and proposed further tests
 
 1. **Measure Classic.** Record base footprints, delivery times, legal building space, contact time, transport time and shrine access on both maps. Keep seeds 0, 42 and 981 as regression cases. [Earlier match research](LONG_MATCH_RESEARCH.md) varied strategy alongside seed in some runs. Change one factor at a time here.
 2. **Prove movable courts.** Give each match its own map data. Move whole settlements, including village paths, camera, fog, spawn points, gates, defenders, AI build and attack targets, hall capture, respawn and scenery. Swap ends on a fixed mainland. Verify old saves, both camera views, minimap and regional chart. Prove automatic harbour facing on all four shores.

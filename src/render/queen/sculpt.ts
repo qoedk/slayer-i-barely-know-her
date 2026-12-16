@@ -1,3 +1,4 @@
+import { crowdDetail } from '../../data/graphics'
 import {
   DataTexture,
   RepeatWrapping,
@@ -56,11 +57,17 @@ const wool = weave()
 // Sculpt in hundredths of the figure height. All the tiny details on one rigid
 // part share an indexed surface, including the colour changes in the brocade.
 export class Sculpt {
+  constructor(private readonly compact = false) {}
   private p: number[] = []
   private faces: number[] = []
   private colours: number[] = []
 
   surface(n: number, m: number, at: Patch, paint: Paint, loop = false, reverse = false) {
+    // Resample the same patches, retaining endpoints and closed cross sections.
+    if (this.compact) {
+      n = Math.min(n, Math.max(loop ? 4 : 1, Math.ceil(n * crowdDetail.density)))
+      m = Math.min(m, Math.max(2, Math.ceil(m * crowdDetail.density)))
+    }
     const start = this.p.length / 3
     const stride = loop ? n : n + 1
     const ink = new Color()

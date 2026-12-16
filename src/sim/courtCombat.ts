@@ -1,18 +1,20 @@
+import { freight } from './accounts'
+import { campaignRules } from '../data/saga'
 import { battle, melee, ranks } from '../data/battle'
 import { settings, type Point } from '../data/harbour'
-import { campaignRules } from '../data/saga'
+import { economy } from '../data/settlement'
 import type { Fighter } from './battle'
 import type { State } from './harbour'
 import { engine, handsAt, pointOf, sitesAt, standing, type Court } from './operations'
 import { landing, route, walk } from './paths'
 import { marchSpeed } from './march'
 import { sq } from './terrain'
-import type { MatchTrace } from './trace'
+import { traceWall, type MatchTrace } from './trace'
 
 // Damage to the main rival uses the same keys as a player attack. Frontier towns
 // have one exposed building and independent workers, keyed by their stable town index.
 export const buildingKey = (town: number) => -8000 - town
-const handKey = (town: number, index: number) => -9000 - town * campaignRules.frontier.deposits.length - index
+const handKey = (town: number, index: number) => -9000 - town * economy.arrivals.length - index
 export function resolveHands(s: State, damage: Map<number, number>) {
   for (const [id, town] of s.realm.towns.entries())
     for (const [index, hand] of town.hands.entries()) {
@@ -21,9 +23,10 @@ export function resolveHands(s: State, damage: Map<number, number>) {
       hand.hp = (hand.hp ?? melee.villagerHP) - loss
       if (hand.hp > 0) continue
       hand.hp = undefined
-      hand.down = s.tick + melee.handReturn * settings.tick
+      hand.down = s.tick + economy.training * settings.tick
       hand.position = { x: town.x, z: town.z }
       hand.path = []
+      freight(town.outpost ? s.war.town.stock : town.stock, hand.kind, -hand.load, 'loss')
       hand.load = hand.wait = 0
     }
 }
@@ -48,6 +51,20 @@ export function fightCourt(
   )
     return
   const rank = ranks[u.kind]
+  if (court === 'main') {
+    const wall = s.realm.works.find((a) => a.rival && sq(a, u.position) <= (rank.range + 1) ** 2)
+    if (wall) {
+      if (!u.cool) {
+        if (trace) traceWall(trace, wall, u, rank.damage)
+        wall.hp -= rank.damage
+        u.cool = rank.cooldown
+        u.attack = s.tick
+        u.aim = { x: wall.x, z: wall.z }
+        if (wall.hp <= 0) s.realm.works = s.realm.works.filter((v) => v !== wall)
+      }
+      return
+    }
+  }
   const move = () => {
     walk(u.position, u.path, marchSpeed(s, u, friendly) / settings.tick)
     u.moving = true

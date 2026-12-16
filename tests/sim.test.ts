@@ -62,7 +62,7 @@ test('only one bonus per trip, with the work continuing while the queen moves', 
 })
 
 import { beds, complete, placement } from '../src/sim/settlement'
-import { clear, inside } from '../src/sim/paths'
+import { clear, inside, route } from '../src/sim/paths'
 import { economy, meadow, plans, resources, sources } from '../src/data/settlement'
 function advance(s: ReturnType<typeof start>, seconds: number) {
   for (let i = 0; i < seconds * settings.tick; i++) step(s)
@@ -546,6 +546,8 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
 })
 test('new fields are connected to the road, improve loads and survive a change of work orders', () => {
   const s = rich()
+  s.stock.ore=100
+  s.stock.timber=100
   for (const p of east) {
     expect(placement(s, p, 'mine')).toBeUndefined()
     expect(snapPlot({ x: p.x + 0.45, z: p.z - 0.32 }, 'yard')).toEqual(p)
@@ -562,7 +564,7 @@ test('new fields are connected to the road, improve loads and survive a change o
   expect(s.workers[4]!.job).toMatchObject({ type: 'gather', target: { x: 20, z: -11 }, resource: 'ore' })
   expect(s.workers[5]!.job).toMatchObject({ type: 'gather', target: { x: 14, z: -9.5 }, resource: 'timber' })
   advance(s, 24)
-  expect(s.stock.ore).toBeGreaterThanOrEqual(990 + 2 * economy.load.ore)
+  expect(s.stock.ore).toBeGreaterThanOrEqual(90 + 2 * economy.load.ore)
   step(s, [
     { type: 'gather', resource: 'grain', append: true, ids: [4] },
     { type: 'gather', resource: 'ore', farm: 1, append: true, ids: [5] },
@@ -597,6 +599,15 @@ test('demolition releases capacity and refunds only salvage and paid orders, onc
   advance(s, 14)
   expect(s.war.army).toHaveLength(0)
 })
+test('harbour builders finish on separate walkable tiles', () => {
+  const s = rich()
+  step(s, [{ type: 'place', kind: 'harbour', ids: [0, 1], target: berths[0]! }])
+  advance(s, 20)
+  expect(complete(s.sites[0]!)).toBe(true)
+  const a = s.workers[0]!, b = s.workers[1]!
+  expect([a.job.type, b.job.type]).toEqual(['idle', 'idle'])
+  expect(Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z)).toBeGreaterThanOrEqual(1.5)
+})
 test('fishing boats launch from the shore, fish their grounds, bring the catch home and stop at demolition', () => {
   const s = rich()
   expect(placement(s, plot, 'harbour')).toBe('berth')
@@ -626,6 +637,7 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   advance(s, 30)
   act(s, { action: 'launch', site: 1 })
   act(s, { action: 'trade', site: 1 })
+  s.stock.timber=100
   const timber = s.stock.timber
   advance(s, boat.seconds + boat.haul + 8)
   expect(boats()).toHaveLength(2)
@@ -707,7 +719,7 @@ test('capturing Frostholm requires razing its buildings, workers train locally a
   expect(s.captured).toBe(true)
   expect(s.war.town.sites).toHaveLength(0)
   expect(s.sites).toHaveLength(1)
-  expect(s.war.razed).toBe(plots.length + 6)
+  expect(s.war.razed).toBe(plots.length)
   expect(s.war.town.perimeter).toHaveLength(0)
   s.stock.timber += plans.yard.cost.timber
   const point = north[plots.length]!
@@ -791,11 +803,20 @@ test('Hilda takes an unattended post and loses the refuge when Yrsa reclaims it'
   const fort = s.forts[0]!
   fort.banner = true
   act(s, { action: 'raids', on: true, difficulty: 1 })
-  const guard = s.war.guards[0]!
-  guard.position = { ...posts[0] }
-  guard.mission = 0
-  guard.path = []
-  advance(s, region.capture + 1)
+  const guards=s.war.guards.slice(0,region.holders)
+  expect(guards).toHaveLength(region.holders)
+  for(const guard of guards.slice(1)){
+    guard.position={...posts[0]}
+    guard.mission=0
+    guard.path=[]
+  }
+  advance(s,region.capture+1)
+  expect(fort.rival).toBe(false)
+  const guard=guards[0]!
+  guard.position={...posts[0]}
+  guard.mission=0
+  guard.path=[]
+  advance(s,region.capture+1)
   expect(fort.rival).toBe(true)
   expect(fort.banner).toBe(false)
   s.war.guards = []
@@ -1553,7 +1574,7 @@ test('the Sun Court funds its Obelisk, trains specialists and launches a raid', 
   advance(s, 120)
   expect(s.war.waveCount).toBeGreaterThan(0)
   expect(s.war.guards.some((u) => u.kind === 'chariot' && u.role === 2)).toBe(true)
-  expect(town.gold).toBe(0)
+  expect(town.gold).toBeGreaterThan(0)
   // Let the rival finish its school without ending the match at an undefended hall.
   s.realm.truce = s.tick + 120 * settings.tick
   advance(s, 120)
@@ -1733,9 +1754,9 @@ test('old saves keep the fraction of hall health and new saves keep this secondâ
   expect(decode(snapshot(loaded, 'New hall')).state.war).toMatchObject({ homeHP: rules.homeHP / 2, hallDamage: 21 })
 })
 
-test('only well supplied Legend rivals accelerate recruitment after contact', () => {
-  for (const [temper, era, ore, delay] of [[1, 3, 500, 16], [2, 3, 500, 14], [3, 3, 500, 13],
-    [3, 2, 500, 16], [3, 3, 0, 16]] as const) {
+test('Hard skips idle time from era two but still completes the full training clock', () => {
+  for (const [temper, era, ore, delay] of [[1, 3, 500, 16], [2, 3, 500, 14], [2, 3, 0, 16],
+    [3, 1, 500, 16], [3, 3, 500, 0], [3, 2, 500, 0], [3, 3, 0, 0]] as const) {
     const s = start({ ...standard, temper })
     const t = s.war.town
     s.war.contact = true
@@ -1743,8 +1764,12 @@ test('only well supplied Legend rivals accelerate recruitment after contact', ()
     t.stock = { grain: 800, timber: 800, ore }
     t.sites.push({ kind: 'barracks', id: 12, x: 45, z: -56, progress: 999 })
     s.war.recruit = 'guard'
-    t.training = ranks.guard.seconds * settings.tick - 1
+    const before = s.war.guards.length
+    t.training = ranks.guard.seconds * settings.tick - 2
     step(s)
+    expect(s.war.guards).toHaveLength(before)
+    step(s)
+    expect(s.war.guards).toHaveLength(before + 1)
     expect(t.rest).toBe(delay * settings.tick)
   }
 })
@@ -2234,3 +2259,11 @@ test('Assets class builds defences, repairs, recalls and takes Frostholm',()=>{
  step(s,[{type:'assault',ids:squad()}])
  next('capture')
 },30000)
+
+test('a wall detour ending mid-step cannot follow a missing meadow predecessor', () => {
+  start({ ...standard, seed: 981, starts: 2, terrain: 6, temper: 3, faction: 0, rival: 1 })
+  const from = { x: 71.55148042835573, z: -44.9901293986406 }
+  const to = { x: 71.53567718974523, z: -45.01327071148016 }
+  expect(inside(from) && inside(to)).toBe(true)
+  expect(route(from, to, [])).toEqual([])
+})

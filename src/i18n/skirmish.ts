@@ -101,7 +101,7 @@ function applyCourt(c: Civilisation) {
     Object.assign(ui.benefit, {
       hall: 'Train villagers and a Jaguar scout. Receive supplies and defend the palace.',
       range: 'Train Reed archers on the target lane.',
-      forge: 'Research armour at the twin hearths.',
+      forge: 'Improve armour, melee weapons and archery.',
       library: 'Manage building upgrades in the Folded Archive.',
       farm: 'Garden islands double the grain from each trip.',
       barracks: 'Train Jaguar Guards, Lake Seers, Wardens and Jaguar Knights.',
@@ -119,7 +119,7 @@ function applyCourt(c: Civilisation) {
       library:'Manage building upgrades in the tiered archive.',
       store:'Deliver grain, timber or ore under the turf roof.',
       range:'Train Archers at the three straw targets.',
-      forge:'Research army armour at the stone furnace.',
+      forge:'Improve armour, melee weapons and archery.',
       barracks:'Train troops behind the row of shields.',
       harbour:'Launch fishing boats, ferries and longships from the timber crane.',
     })
@@ -135,7 +135,7 @@ function applyCourt(c: Civilisation) {
       hall: 'Train villagers and a Hippo scout. Receive supplies and defend the court.',
       range: 'Train Archers in the three target lanes.',
       library: 'Open the scroll archive to manage building upgrades.',
-      forge: 'Research armour for your queen and troops at the twin furnaces.',
+      forge: 'Improve armour, melee weapons and archery.',
       farm: 'Irrigated grain beds double each harvest trip.',
       yard: 'Boost nearby timber gathering and receive deliveries beside the wheel.',
       mine: 'Increase local ore gathering and take deliveries at the quarry.',

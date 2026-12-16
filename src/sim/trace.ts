@@ -11,11 +11,11 @@ export type MatchTrace = {
   difficulty(from: number, to: number): void
   hit(key: number | string, source: { id: number; kind: string }, amount: number): void
   resolve(key: number | string, target: StructureTarget, before: number, after: number, max?: number): void
-  dismantle(site: Point & { id: number; kind: string }): void
+  dismantle(site: Point & { id: number | string; kind: string }): void
 }
 export function traceWall(
   trace: MatchTrace,
-  wall: Point & { hp: number; kind: string },
+  wall: Point & { hp: number; kind: string; rival?: boolean },
   unit: { id: number; kind: string },
   amount: number,
 ) {
@@ -23,7 +23,7 @@ export function traceWall(
   trace.hit(id, unit, amount)
   trace.resolve(
     id,
-    { id, kind: wall.kind, side: 'ours', x: wall.x, z: wall.z },
+    { id, kind: wall.kind, side: wall.rival ? 'theirs' : 'ours', x: wall.x, z: wall.z },
     wall.hp,
     Math.max(0, wall.hp - amount),
   )

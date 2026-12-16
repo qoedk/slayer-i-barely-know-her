@@ -1,5 +1,69 @@
 # Ravenfjord performance checks
 
+## Phase B · 16 December 2026
+
+### Run on either laptop
+
+Use a checkout with dependencies installed, Bun, Node and local Chrome. Connect power, record the power mode and close other GPU-heavy programs. Run `bun run benchmark` in the repository root. This works from PowerShell or a Mac terminal. The command builds the game and launches a fresh Chrome context against a local preview. It writes `test-results/performance/report.json`, six PNGs and matching state snapshots. Copy the results out before another Playwright run. Never compare a live, battery-powered game with a different browser or resolution as a matched pair.
+
+For an isolated build pair, keep both production directories and use `node tools/performance.mjs <build> <output> --full` in alternating order. The report includes CPU, RAM, OS version, GPU, browser, viewport, graphics setting, downloaded menu scripts, time to game readiness, frame distribution, simulation ticks, visibility, triangle count and JavaScript heap before and after forced collection. A cold load clears the HTTP cache. Shader caches and process startup are outside that definition.
+
+- The ordinary views use seed 0, Vikings, coast and 1280 × 720 on High. The harbour grid uses 300 healthy guards. The original forest view tracks 300 selected, injured guards with health overlays. Their four-file column stretches across the map, so the number on screen changes. The battle fields two groups of 40 guards and 20 archers. These synthetic tests bypass population and recruitment.
+- The separate full crossing sends five groups of 60 abreast from distinct walkable forest tiles. The benchmark camera follows their bounds at a height of 68, beyond the player zoom limit of 34. This is a stress test. It checks projected centres every sampled frame, including the first order, until movement stops or the time limit expires. Check that the minimum and the number beyond x = 95 both equal 300 and none are moving. Visibility does not test occlusion by trees, buildings or other units.
+- `bun tools/march-profile.ts` runs the simulation alone. Compare the three digests for 1,200 ticks of orders and state sampled once per second. `bun tools/pose-profile.ts` isolates 300 animated rigs and instance matrices in Bun without submitting to a GPU.
+- Optional environment variables include `QUALITY=medium`, `PROFILE=1` for V8 traces, `PASSES=1` for WebGL timer queries in the fixed-clock march, `REVIEW=1` for four courts and zoom changes, and `REPEAT=5` for repeated combat in one match. A missing or disjoint GPU timer produces null. CPU submission measures first draw through viewport change, including driver waits. The final main pass includes compositing. Do not add CPU and GPU intervals together.
+- `SCENES=harbour,forest300,battle,crossing` filters timed samples. `TIMING_ONLY=1` skips the visual run and `VISUAL_ONLY=1` skips the timed scenes. The default without `--full` is a short three-second smoke check. For a full repeated pair, allow several minutes per build.
+
+### What changed
+
+The menu loads without Three.js. Entering a game loads the renderer, shared 3D core and game module. The loading crest remains visible during the import. The route finder reuses stamped buffers and preserves neighbour order. Selection and formation lookups use sets. The renderer batches contact shadows and removes obsolete hit timestamps. With at least 90 nearby eligible troops and view height 19 or more, the renderer samples the same costume and equipment shapes less densely. Below 65 troops or height 17 it restores full geometry. Both levels share animation, materials, effects and instance buffers. All quality presets keep their original shadow maps, water updates and antialiasing. No save keys changed.
+
+### Mac measurements
+
+Two pairs in opposite order on Mac17,5, Apple A18 Pro, 8 GB, mains power, macOS 26.4.1, Chrome 159.0.8154.59 with ANGLE Metal. The saved 06c0534 build and the saved Phase B build ran separately on High. Normal scenes ran for 15 seconds after warm-up. The crossing ran to completion. The table shows both observed averages, followed by the two observed 95th percentile frame times. Results vary with load.
+
+| Scene | Previous FPS | Phase B FPS | Previous p95 ms | Phase B p95 ms |
+| --- | --- | --- | --- | --- |
+| Harbour | 59.3 / 59.9 | 60 / 60 | 16.8 / 16.7 | 16.8 / 16.7 |
+| Battle with 120 troops | 51.9 / 50.2 | 59.8 / 51.8 | 33.4 / 33.4 | 16.8 / 33.4 |
+| Forest tracking | 23.0 / 21.0 | 32.6 / 26.8 | 66.7 / 83.3 | 50.0 / 50.1 |
+| Full crossing | 17.9 / 15.6 | 26.5 / 26.9 | 100 / 100.1 | 50.1 / 50.1 |
+
+All 300 centres stayed in frame throughout the full crossing, and all 300 finished beyond x = 95. Tracking began with 197–200 centres visible and ended with 126–127. The harbour grid averaged 46.1 → 56.7 FPS in the first pair as the army moved out of frame. The overview, portrait and return held 60. The 60 FPS forest goal remains open. No IdeaPad was connected.
+
+The menu downloaded 113,190 bytes of JavaScript, down from 400,037. Cold match readiness varied from 1.54 to 2.55 seconds with Phase B and 2.09 to 2.16 seconds previously. The menu transfer saving is reliable. A faster cold match launch needs more evidence. Five short battles in one match grew the post-collection JavaScript heap from 28.27 to 29.14 MB, compared with 28.15 to 28.89 MB previously. The second geometry level has a cost. There is no demonstrated overall heap reduction or long-session leak verdict.
+
+For 16 fixed-clock frames with a small camera movement, median GPU times for reflection, shadows and the main view including compositing fell from 35.0 / 12.2 / 35.6 ms to 13.9 / 7.1 / 22.6 ms. CPU submission medians were 2.7 / 0.4 / 2.8 ms and 2.3 / 0.4 / 2.6 ms. These are instrumented march frames, separate from normal FPS. Posing 300 guards took about 0.4 ms in Bun at either density. The first forest simulation step fell from 40.9 to 31.7 ms. All three replay digests matched, including the existing 76 troops still moving in the village sample after 60 seconds.
+
+Local evidence lives under `output/phaseB/`. The paired directories are `pairedbase1`, `pairedfinal0`, `pairedhigh2` and `pairedhigh3`. In `courts.png`, `zoom.png` and `battle.png` the saved release is on the left. The court rows show Viking, Egyptian, Japanese and Mexicana troops. Dense formations have more angular helmets and ornaments. The silhouettes and team colours remain distinct, and the close view restores curved surfaces. All 30 fixed-clock state snapshots matched apart from render counts.
+
+Low reached 33.3 FPS tracking and 51.4 FPS crossing. Medium recorded 10.1 and 19.0 FPS tracking with only 216 and 282 ticks, and 22.2 and 21.9 FPS crossing. Both Medium runs were slow even during loading. Other work was active on the Mac. Repeat under controlled load before changing defaults.
+
+## Historical handoff after Phase 4
+
+**Benchmark baseline from 15 December 2026.** The goal is 300 units crossing a forest at 60 FPS on a modest laptop. The latest synthetic forest march averaged 3.62 FPS on the test host. A full crossing on target hardware is still unverified.
+
+Use [paired diagnostic exports](DIAGNOSTICS.md#match-the-two-exports). Separate first-frame stalls, steady play and large battles. The 8.385-second startup capture in the [playtest review](PLAYTEST-2026-12-15.md) cannot measure the Japanese duel. Report test conditions and frame-time distributions. Treat a draw-call reduction as a workload measurement, never as proof of the FPS target.
+
+### Shipped and verified
+
+* **Phases 1–3 (`87c38c9`)** deferred optional scene preparation, shared ship geometry and effect textures, reused particle slots and limited buffer uploads to active effects. Lossless portrait conversion saved 977,930 bytes. Ordinary views showed little change in FPS.
+* **Phase 4 (`b093ea9`)** grouped guards, archers, berserkers, chariots and selection rings into batches of 64. Each soldier keeps its own pose. Combat effects are created on demand. Terrain searches skip distant rows and routes reuse meadow connectivity until obstacles change. The same coast frame needed 71% fewer draw calls with unchanged triangle count.
+* **Release checks** passed type checking, lint, production build, 93 automated tests and 15 Chrome scenarios. Army states matched over 200 ticks per layout. Six screenshots matched exactly. The separate selection comparison is detailed below. GitHub Pages served the expected revision and Chrome rendered the game without page errors.
+
+### If work resumes, in order of risk
+
+1. **Measure first.** Record the laptop, power mode, browser, resolution and graphics profile. Repeat the benchmark below with `SAMPLE_MS=15000` in alternating build order. Add a full forest crossing that keeps all 300 units in view. Record visible counts, simulation ticks, median and 95th percentile frame times. At 60 FPS each frame has about 16.7 ms. Include a quiet view to separate the base scene cost from the army.
+2. **Find the expensive work.** Measure simulation, pose updates and draw submission on the CPU. Time the main view, shadows and reflections separately on the GPU. Check memory after repeated battles. Triangle and draw counts alone cannot identify the limiting step.
+3. **Test one change at a time.** If rendering dominates, try skipping geometry proven invisible to each camera. An offscreen soldier can still cast a visible shadow or appear in water. If CPU animation dominates, test skipping pose updates only when every pass excludes the unit. Restore its current pose before the next visible frame.
+4. **Treat detail changes as higher risk.** Reduced meshes, shadow resolution, reflection frequency or texture quality could alter the image. Keep the existing quality settings, lighting, music and deterministic 20 Hz simulation. Compare matched frames during zoom, panning, combat and water transitions, replay the same orders and repeat the release checks before shipping.
+
+### Experiments set aside
+
+The collision index prototype ran slower. Splitting static trees added 98 draw calls for roughly 0.2% fewer triangles. The forest camera still included water, so skipping reflections there could change the image. Revisit these ideas only if profiling identifies a specific opportunity.
+
+## Reproduce the benchmark
+
 Run from the repository root with Chrome installed. Save both builds before changing branches or rebuilding. Keep output under the ignored test-results directory and outside the build folders. Playwright's normal test run can clear test-results.
 
 ```sh

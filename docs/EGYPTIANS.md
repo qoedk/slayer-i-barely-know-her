@@ -357,29 +357,7 @@ spent, monument uptime, worker losses and match result.
 
 ## Technical plan
 
-The current prototype hard-codes Viking names, units, buildings and rendering in several modules. Do not add a web
-of `if (egypt)` branches. Introduce a faction data seam first.
-
-### Data seam
-
-Add a serialisable `FactionId` to match setup and saves. A faction definition owns display keys, unit roster,
-building treatments, queen wardrobe, AI opening and rule modifiers. Simulation data contains only stable ids and
-numeric rules; render modules choose geometry and materials from the faction id.
-
-Suggested structure:
-
-```text
-src/factions/types.ts
-src/factions/vikings.ts
-src/factions/horizon.ts
-src/factions/index.ts
-src/render/factions/horizon/architecture.ts
-src/render/factions/horizon/queen.ts
-src/i18n/horizon.ts
-```
-
-Migrate Vikings into this seam without changing their behaviour. Pin a deterministic replay or state fingerprint
-before and after the migration.
+Egypt is registered as ID 1, slug `egypt`, profile suffix `.horizon`. Use the [shared registry workflow](CIVILISATION_TEMPLATE.md) for implementation and the [visual review](DESIGN.md#side-by-side-visual-review) for changes. Verify NeverTitties’ approved ElevenLabs voice E, the Sun Court’s architecture and linen workers in enemy expansions as well as the capital. The remaining sections are the original proposal.
 
 ### Simulation work
 

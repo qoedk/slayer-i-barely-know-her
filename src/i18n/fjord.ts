@@ -86,7 +86,7 @@ export const fjord: Civilisation = structuredClone<Civilisation>({
   chapters: [text.chapters[0]!, text.chapters[1]!, text.chapters[2]!, text.chapters[3]!],
   spells: text.powers,
   champion: captions.valk,
-  trait: 'Raiding · Longships · Berserkers',
+  trait: 'Troops regroup 25% faster when recalled',
   art: {
     scout: 'fjord',
     villagers: 'wool',

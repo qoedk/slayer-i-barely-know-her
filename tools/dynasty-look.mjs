@@ -21,12 +21,12 @@ try {
     const { townBuilding } = await import('/src/render/town.ts')
     const { makeQueen } = await import('/src/render/queen.ts')
     const { factionSlug, factions } = await import('/src/data/dynasty.ts')
-    const id = slug === 'legends' ? 4 : factionSlug(slug)
+    const id = ['legends', 'review'].includes(slug) ? 4 : factionSlug(slug)
     const { makeVillager } = await import('/src/render/villagers.ts')
     const { mount, model } = await import('/src/render/war.ts')
     const { skiff } = await import('/src/render/industry.ts')
     const { longship } = await import('/src/render/ships.ts')
-    const { rampart, segment } = await import('/src/render/realms.ts')
+    const { rampart, segment, makeHull } = await import('/src/render/realms.ts')
     const {
       settings: { camera: c },
     } = await import('/src/data/harbour.ts')
@@ -77,6 +77,26 @@ try {
       q.animate(0.4, pose === 1 ? 1 : 0, pose === 2 ? 1 : 0, pose === 3 ? 0.28 : 1)
       if (pose === 1) q.root.rotation.y = Math.PI
       return q.root
+    }
+    if (slug === 'review') {
+      sheet('owners', 9, 186, 186, factions.map(f => {
+        const art = courtFor(f).art
+        const style = art.architecture
+        return [
+          ...courts.map(a => queen(f, a, 0)),
+          ...[false, true].map(gate => () => rampart(5, false, gate, false,
+            style === 'keep', style === 'courtyard', style === 'terrace', style)),
+          ...[2, 0, 1].map(kind => () => {
+            const hull = makeHull(art.ships, kind)
+            hull.scale.setScalar(kind === 1 ? 0.54 : kind === 2 ? 0.82 : 1.28)
+            return hull
+          }),
+        ]
+      }))
+      sheet('detail', 6, 94, 92, factions.flatMap(f => [false, true].map(enemy =>
+        ['guard', 'archer', 'berserker'].flatMap(kind => [false, true].map(compact =>
+          () => model(kind, enemy, 1, courtFor(f).art, 0, compact).rig.root)))))
+      return sheets
     }
     if (slug === 'legends') {
       const frames = (front) =>
@@ -214,7 +234,7 @@ try {
   await mkdir('output/' + slug + '', { recursive: true })
   for (const [key, data] of Object.entries(sheets))
     await writeFile('output/' + slug + '/' + key + '.png', Buffer.from(data.split(',')[1], 'base64'))
-  if (slug !== 'legends') await inspectTown(page, url)
+  if (!['legends', 'review'].includes(slug)) await inspectTown(page, url)
 } finally {
   await browser.close()
   await server.close()

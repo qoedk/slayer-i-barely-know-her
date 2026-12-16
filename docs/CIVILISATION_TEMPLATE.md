@@ -34,12 +34,31 @@ For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages
 | Art | Worker clothing, architecture, ships, units, icons and effects | Silhouette at game zoom, construction stages, flags, colours, projectiles, terrain contrast and rival markings |
 | Rival | Review the same identity from the other side | Raids, contact, defeat, retreat, return, outposts, diplomacy, secondary courts and victory |
 
+## Give each court its own buildings
+
+Before checking the draft, assign its stable court ID a **unique** style in
+`architectureByCourt` in `src/data/architecture.ts`. Set the draft’s `art.architecture`
+to that exact value. The existing assignments are `fjord → timber`, `horizon → courtyard`
+and `japan → keep`. Blank, unknown, copied and duplicate styles fail validation.
+A court may share construction techniques, but must have its own model selection.
+
+- Implement the new style in `src/render/town.ts` for the home village, rival capital,
+  allied towns and fresh outposts. Include the hall, house, tower and boathouse.
+- Cover every construction plan and placement ghost in `src/render/homestead.ts`,
+  walls, gates and public works in `src/render/realms.ts`, and the portrait atlas in
+  `src/voxel-icon.tsx` and `tools/petal-icons.mjs`. Keep the exhaustive
+  `missingArchitecture` checks. Never route an unhandled style to another court.
+- Extend the renderer expectations in `tests/civilisation.test.ts`. Check the owning
+  court on foreign terrain, in mirror matches and after save/load and capture. Compare
+  the capital and a newly founded settlement together at playing zoom. Follow the
+  [visual review](DESIGN.md#side-by-side-visual-review) before approving new models.
+
 ## Register a finished draft
 
-1. Run `bun tools/civilisation.ts check sample` and resolve each gap. Use manuscript IDs and exact dialogue from `docs/DIALOGUE_BIBLE.md`. A recordings folder means clips live at `public/<folder>/<ID>.mp3`. Complete the [queen recording workflow](#queen-recordings) before registration. Use `victoryAgainst` for lines that mention a particular opposing court.
+1. Run `bun tools/civilisation.ts check sample` and resolve each gap. Use manuscript IDs and exact dialogue from `docs/DIALOGUE_BIBLE.md`. A recordings folder means clips live at `public/<folder>/<ID>.mp3`. Complete the [queen recording workflow](#queen-recordings) before registration. A blank recordings folder fails validation. Use `victoryAgainst` for lines that mention a particular opposing court.
 2. In `src/data/dynasty.ts`, import the rules from `./civilisations/sample` and append them to `houses`. Keep the order permanent. Vikings use save ID 0 and the original wardrobe key. Egypt uses ID 1 and the suffix `.horizon`. Japan uses ID 2, the slug `japan` and the suffix `.japan`. Mexicana uses ID 3, the slug `mexicana` and the suffix `.mexicana`. A new ID needs its own URL slug and profile suffix.
 3. In `src/i18n/registry.ts`, import the content from `./civilisations/sample` and add it to `packs` under its ID. The picker, pause shortcuts, URL routes, rival selector, wardrobe, unit availability, AI and captions read these registrations. The URL accepts independent `faction`, `rival` and `terrain` parameters. Omitted sides on old saves keep their original defaults.
-4. Run `bun tools/civilisation.ts check`, `bun run verify` and the browser tests. Play both sides on both terrains. Test profile changes, save/load, age changes, allied and enemy tooltips, recruitment, raids and victory. Check the rival can afford its opening, reach its sites and launch a raid.
+4. Run `bun tools/civilisation.ts check`, `bun run verify` and the browser tests. Cover all nine terrains across the three modes and test both sides, including mirror matches and enemy expansions. See the [regression checklist](WORKFLOW.md). Test profile changes, save/load, age changes, allied and enemy tooltips, recruitment, raids and victory. Check the rival can afford its opening, reach its sites and launch a raid.
 5. Check every faction-specific detail as a player and an opponent. Numeric role and save keys such as `goose`, `fjord` and `frost` stay stable across cultures. The visible names belong to the selected pack.
 
 ## Queen recordings
@@ -52,7 +71,9 @@ For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages
 
 For main-rival banter, check both speakers separately. Current player voices are Lily (Yrsa), E (NeverTitties) and B (Yumi First). Hilda uses Alice. The Egyptian and Japanese rivals each use their own audition A. Check the exchange IDs in `src/i18n/banter.ts` against the Library and `public/banter`. Test same-court pairs as well as mixed courts. A reply should finish before selection chatter resumes.
 
-## Art and writing acceptance checks for every new court
+## Art and writing acceptance checks for every court and individual addition
+
+Apply the [mandatory side-by-side review](DESIGN.md#side-by-side-visual-review) for one new or revised model as well as a full nation. Include all four stages when changing any queen look.
 
 Reuse the rig and the economic rules. Design the content from a blank sheet. Before generating a court, inventory every build menu entry, starting prop, upgrade, fortification, captured settlement, worker profession, resident, pet, combat rank, specialist, summon, scout, ship and outfit. For each, specify its gameplay role, local name, dominant silhouette from above, construction or cut, material, surface pattern and identifying movement or prop. Include player and rival versions. Check the finished inventory against the game.
 
@@ -62,6 +83,6 @@ Reuse the rig and the economic rules. Design the content from a blank sheet. Bef
 - Write an original local cast, stage names, ship names, building puns, worker replies and a distinct voice per persona. Write queen lines in the Royal Library first and preserve each ID in the catalogue. Give each read a recognisable cue, a cultural detail and a status reversal. Avoid accent jokes and generic lines with swapped place names.
 - Render a contact sheet from the real models before release. Hide labels, compare silhouettes in greyscale at playing zoom and inspect close views for repeated textures and clipping. Compare to every existing court. Check both sides in a real match. Reject lookalikes and record the results in the changelog. Automated validation catches omissions and duplicate scout species. It cannot judge the art or the joke.
 
- For a new hairstyle, headdress, prop, building style, spell behaviour or unit, implement the geometry or simulation behaviour and extend the corresponding supported choices. Japan uses `escort` for the Samurai and Shinobi bonus. Its `keep`, `indigo`, `coaster`, `blossom` and `samurai` choices route buildings, residents, ships, crests and armour. Siege models and the spell schools still share base geometry. Music, ambience and sound effect entries document production choices. Voice routing is active, and the current courts share ambient audio. Royal Path names are editable, while their six effects and the three persona bonuses use shared mechanics. A new court does not require a new terrain.
+For a new hairstyle, headdress, prop, building style, spell behaviour or unit, implement the geometry or simulation behaviour and extend the corresponding supported choices. Japan uses `escort` for the Samurai and Shinobi bonus. Its `keep`, `indigo`, `coaster`, `blossom` and `samurai` choices route buildings, residents, ships, crests and armour. Siege models and the spell schools still share base geometry. Music, ambience and sound effect entries document production choices. Voice routing is active, and the current courts share ambient audio. Royal Path names are editable, while their six effects and the three persona bonuses use shared mechanics. A new court does not require a new terrain.
 
 For the command bar, render the actual models for buildings, ships, mounts and troops. Regenerate Japan’s six-frame strip with `node tools/petal-icons.mjs` after changing those models. For Ravenfjord run `node tools/petal-icons.mjs vikings` to rebuild `public/fjord-atlas.png`. For Egypt run `node tools/petal-icons.mjs egypt` to rebuild `public/delta-atlas.png`. Keep the row order in `src/data/portraits.ts` in sync. Check recruitment, cancellations and placement previews on a rematch.

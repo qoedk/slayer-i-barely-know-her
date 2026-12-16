@@ -8,7 +8,7 @@ import { Menu, Preferences } from './menu'
 import { Table, table } from './realm'
 import { speakers, voiceWarning } from './i18n/banter'
 import { subtitle, voiceError } from './sound'
-import { aftermath, paused, result, entry } from './match'
+import { aftermath, paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
 import { text, name } from './i18n/court'
@@ -28,9 +28,6 @@ import { settings, ages } from './data/harbour'
 import { tooltip, age, guide, inspect, hidden, ready, failed, zoom, speech, play } from './game'
 import { Crest, Icon, type SymbolName } from './icons'
 import { audible, startSound, toggleSound } from './sound'
-import '@fontsource/jost/latin-500.css'
-import './style.css'
-import './menu.css'
 
 let game: ReturnType<typeof play>
 const full = signal(false)
@@ -450,16 +447,15 @@ function App() {
     </>
   )
 }
-const root = document.querySelector('#app')!
-const initial = entry()
-render(initial === 'play' ? <App /> : <Menu intro={initial === 'intro'} />, root)
-document.title = en.title
-if (initial === 'play') requestAnimationFrame(() => {
-  try {
-    game = play(document.querySelector('canvas')!)
-    startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
-  } catch (err) {
-    failed.value = true
-    console.error(err)
-  }
-})
+export function startGame(root: Element) {
+  render(<App />, root)
+  requestAnimationFrame(() => {
+    try {
+      game = play(document.querySelector('canvas')!)
+      startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
+    } catch (err) {
+      failed.value = true
+      console.error(err)
+    }
+  })
+}

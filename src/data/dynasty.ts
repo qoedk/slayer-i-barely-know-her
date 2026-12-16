@@ -33,6 +33,7 @@ export type House = {
   siegeDiscount?: number
   studySeconds?: number
   buildInterval?: number
+  regroup?: number
   forestSpeed?: number
   shinobi?: boolean
   escort?: { radius: number; multiplier: number }
@@ -77,6 +78,7 @@ export const houses = [
   {
     ...blankHouse(),
     id: 'fjord',
+    regroup: 1.25,
     slug: 'vikings',
     profileSuffix: '',
     excluded: ['solar', 'chariot', 'colossus'],

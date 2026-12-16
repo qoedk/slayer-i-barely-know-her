@@ -1923,6 +1923,13 @@ dd {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
+/* Leave room for three-line workshop studies alongside the resource cost. */
+@media (max-width: 1440px) {
+  .desk.site > .act[data-tech^="study-"] > span {
+    font-size: 15px;
+    line-height: 1;
+  }
+}
 .desk:is(.site, .hall, .army, .crew, .none) > .act strong {
   font-size: 16px;
   line-height: 1.05;

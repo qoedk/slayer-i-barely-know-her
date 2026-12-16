@@ -89,8 +89,8 @@ export function cherry() {
   return g.mesh()
 }
 
-export function armour(kind: Unit, rival: boolean, role = 0) {
-  const g = new Batch(),
+export function armour(kind: Unit, rival: boolean, role = 0, compact = false) {
+  const g = new Batch(compact),
     trim = rival ? 0xff5945 : 0x56e6d9,
     lacquer = rival ? 0x912735 : tile
   if (role === 1) {

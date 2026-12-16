@@ -17,7 +17,10 @@ const cube = new T.BoxGeometry()
 const stones = [new T.DodecahedronGeometry(1, 0), new T.IcosahedronGeometry(1, 1)]
 const sphere = new T.SphereGeometry(1, 10, 7)
 // Bake ornaments into coloured static geometry instead of spending a draw call per nail.
+const smallSphere = new T.SphereGeometry(1, 5, 3)
+const smallStone = new T.IcosahedronGeometry(1, 0)
 export class Batch {
+  constructor(private readonly compact = false) {}
   parts: T.BufferGeometry[] = []
   add(
     geo: T.BufferGeometry,
@@ -28,10 +31,10 @@ export class Batch {
   ) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone()
     g.deleteAttribute('uv')
-    g.scale(...scale)
-    if (Array.isArray(rot)) g.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...rot)))
-    else g.applyQuaternion(rot)
-    g.translate(...position)
+    if (scale[0] !== 1 || scale[1] !== 1 || scale[2] !== 1) g.scale(...scale)
+    if (!Array.isArray(rot)) g.applyQuaternion(rot)
+    else if (rot[0] || rot[1] || rot[2]) g.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...rot)))
+    if (position[0] || position[1] || position[2]) g.translate(...position)
     const c = new T.Color(colour),
       count = g.getAttribute('position').count
     const attr = g.getAttribute('color')
@@ -48,15 +51,15 @@ export class Batch {
     return this.add(new RoundedBoxGeometry(...size, 1, bevel), col, p, [1, 1, 1], rot)
   }
   ball(p: V, size: V, col: Hue, rot: V = [0, 0, 0]) {
-    return this.add(sphere, col, p, size, rot)
+    return this.add(this.compact ? smallSphere : sphere, col, p, size, rot)
   }
   rock(p: V, size: V, col: Hue, rot: V = [0, 0, 0], round = false) {
-    return this.add(stones[round ? 1 : 0]!, col, p, size, rot)
+    return this.add(this.compact ? smallStone : stones[round ? 1 : 0]!, col, p, size, rot)
   }
   rod(a: V, b: V, r: number, c: Hue, r2 = r, sides = 8) {
     const v = vec(...b).sub(vec(...a))
     return this.add(
-      new T.CylinderGeometry(r2, r, v.length(), sides),
+      new T.CylinderGeometry(r2, r, v.length(), this.compact ? Math.min(5, sides) : sides),
       c,
       vec(...a)
         .addScaledVector(v, 0.5)

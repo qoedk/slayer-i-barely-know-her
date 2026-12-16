@@ -5,9 +5,8 @@ ages and break the other queen's hold on the map. Armies mix the real (spears, b
 magical (wizards, mages, warlocks, witches). Every faction comes from a culture in Tower and is led by a queen who
 fights on the field. See the [civilisation template](CIVILISATION_TEMPLATE.md) for the blank queen, content slots and integration checklist.
 
-**Prototype, 13 Dec 2026.** [The Shattered Coast](../README.md) is a playable economy, exploration
-and battle scenario. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
-Ore to fund ten building types and three age ceremonies. The Royal Court manages raids and
+**Playable skirmish, 16 December 2026.** All 17 courts can play or oppose any court on any of nine maps. The Viking example below uses [The Shattered Coast](../README.md) for economy, exploration and battle. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
+Ore to fund construction and three age ceremonies. The Royal Court manages raids and
 age advancement. The Reading Room handles general research. The queen's name, look, personality and Renown persist locally. The wardrobe
 previews all four ages. The pause menu offers three named browser saves and a two-minute autosave.
 
@@ -33,7 +32,11 @@ keep the objectives and road junctions fixed. The seed bends long road segments 
 edges of water, forest and ridges. Snow and foliage add no movement penalties to passable ground.
 Buildings can be upgraded twice, with **U** or a button, or dismantled for salvage. Orders accept Shift-click to queue jobs.
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
-The Great Hall trains one horseback scout at a time. When the rider runs out of reachable unexplored ground,
+Gatherers can choose another accessible edge of the same resource when a wall blocks their working spot. An army leaving or entering the meadow can use an offset gate or a gap left by a destroyed section if the usual road is blocked. Gate permissions still apply.
+
+A player siege engine on assault stops to fire when a visible structure is in range. A specific building order takes priority over retaliation while the engine approaches. Players retain control of escorts and withdrawal.
+
+The Great Hall trains one horseback scout at a time. After capturing the rival capital, an exploring scout prioritises unseen clearings and avoids visible hostile settlements. When the rider runs out of reachable unexplored ground,
 it returns to the home rally. The queen can board a transport with a right-click and disembark on a beach.
 General studies and age technologies require a completed Reading Room. Each one queues three studies including the active
 one. Multiple Reading Rooms work in parallel. Each building processes its own upgrades, specialist
@@ -68,13 +71,49 @@ Towers and upgraded halls defend each side automatically.
 Damaged main halls fire even at level I and double their volleys at half health. The home hall has
 1,920 HP with a shared incoming damage limit of 96/80/64 per simulation second by level. Additional
 Great Halls have 960 base HP. Frontier outposts keep their five-second capture rule.
-After combat starts, a Legend rival retaining 300 grain, 200 timber and 80 ore after payment waits
-16/14/13 seconds between recruits on Easy/Medium/Hard. Otherwise the post-contact wait is 16 seconds. Workers, soldiers and queued recruits share housing up to 200 population. Completed Barracks add ten shared beds. The player has no separate army cap. The HUD shows living villagers and field troops separately from population.
+After contact, Easy waits 16 seconds between recruits. Medium waits 14 seconds at Legend if it retains 300 Grain, 200 Timber and 80 Ore after payment, and 16 seconds otherwise. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
+
+On Hard, threatened gatherers take short retreats. A court short of grain gatherers can sell ordinary market lots and buy Grain for the next paid worker. After a warship loss the court postpones replacement orders, avoids the last danger area and seeks an escort after repeated losses. Large armies stay together on the way to the hall and survivors return for another muster after a timed-out invasion. See the [competitive rematch](PLAYTEST-HARD-REMATCH-2026-12-16.md).
+
+Workers, soldiers and queued recruits share housing up to 200 population. Completed Barracks add ten shared beds. The player has no separate army cap. The HUD shows living villagers and field troops separately from population.
 
 The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
 
-The 300-unit performance target remains untested. See the [Viking creative brief](VIKINGS.md)
+The [300-unit march tests](PERFORMANCE.md) fell short of 60 FPS. A full forest crossing on a modest laptop remains unverified. See the [Viking creative brief](VIKINGS.md)
 for the proposed cast, art, dialogue and first match. Sections 2 to 9 describe the wider game.
+
+## Side-by-side visual review
+
+**Required for every visual addition or change, even one asset in an existing court.**
+Include the comparison in the design work and review it again before calling the change finished.
+This applies to buildings, scenery, characters, units, mounts, ships, queen looks, portraits and effects.
+For a rendering change compare the affected scenes before and after under identical conditions.
+
+1. **Plan the differences.** Name the gameplay role and the closest lookalikes. Choose features players can recognise from above and behind. For a new nation inventory the whole roster. For one addition compare its immediate family, its nearest visual neighbours and equivalent roles in other courts.
+2. **Make a side-by-side sheet from the actual game models.** Use the same camera, scale, lighting and pose for comparable subjects. Include the old version for a redesign. Show the normal playing zoom first, then close views. Keep relative sizes intact. Concept art and isolated beauty shots cannot establish readability.
+3. **Hide labels and remove colour.** Identify the role, court and relevant upgrade or age by outline, proportions, construction, equipment and motion. Restore colour and check materials, team markings and contrast on light and dark terrain. A tint, crest, sign or size change alone is insufficient.
+4. **Check in play.** Inspect the player and rival versions, crowded scenes, idle and action poses, clipping, selection and UI crops. Check the icon against the finished model. For animation, compare matching key poses and watch the transition in motion.
+5. **Resolve confusion.** If two designs are easily mistaken, change the silhouette or defining action and repeat the comparison. Preserve intentional deception such as Japan’s Paper tower and document the exception. Save the sheet or screenshots and link or name them in the changelog with the comparison, fixes and any review still open. Automated geometry checks alone cannot sign off the design.
+
+| Subject | What to place side by side |
+|---|---|
+| Buildings and defences | Similar functions, all upgrades, placement ghost, construction and completion. Compare footprints, open space, rooflines, materials and working equipment. Check capital and expansion versions. |
+| Characters and units | Residents, worker jobs, adjacent ranks, specialists, schools, summons, mounts and scouts. Compare posture, dress, tools, gait and actions in a formation. |
+| Fleet | Fishing, transport and fighting ships. Compare hulls, rigging, decks and working gear from shore and at sea. |
+| Queen stages of fab | Always show Hearth, Banner, Crown and Legend together in order, even when changing one stage. Preserve her face. Progress the cut, hair, headpiece, textiles, proportions and performance. Give Legend the largest silhouette and a signature moving reveal readable from behind. Compare equivalent ages across queens, the wardrobe, portrait and battlefield. |
+
+Examples of comparison layouts include the [Ravenfjord model sheet](art/fjord-assets.png) and [wardrobe](art/fjord-wardrobe.png). Generate fresh evidence for the changed models.
+
+### 16 December integration review
+
+Run `node tools/dynasty-look.mjs review` for colour and greyscale sheets at the standard playing zoom.
+Compare [before](art/dec16-before.png) with [after](art/dec16-courts.png) in registry order.
+Each row shows Hearth, Banner, Crown and Legend, then a wall, a gate, fishing boat, transport and warship.
+The last ten courts shared round gate caps. Their new profiles use a fan, pediment, dome, crossed beams,
+snow arches, three spires, battlements, horns, steps and a timbered tower. The same shapes mark the bows.
+The Viking gate retains its pitched frame. [Crowd detail](art/dec16-troops.png) pairs full and reduced
+guards, archers and elite infantry for the player and rival on alternating rows. The comparison uses the
+unmounted rigs so clothing can be inspected separately.
 
 ## 1. Pillars
 
@@ -119,7 +158,7 @@ Use the invitation to open the first skirmish. Later campaigns can tell the same
 
 ## 3. The match
 
-- **Skirmish first.** Face one AI queen on a hand-made fjord. Later maps support up to three AI rivals.
+- **Skirmish today.** Choose a duel, three-queen free-for-all or four-queen team game. The following alternate victory rules and tile sizes are proposals. Current capture rules and dimensions appear above.
 - **Victory:** destroy every enemy Palace, or hold all the Ley Stones for 5 minutes. **Regicide** is an optional rule:
   a queen who falls is out.
 - **Without Regicide** a fallen queen returns to her Palace after 60 seconds, and her killer's side gets a bounty.
@@ -186,7 +225,7 @@ per faction and let the player rename her later. Anyone can be queen, including 
   Use the materials and craft of each civilisation. Move from period elegance at Hearth to extravagant fantasy
   drag at Legend. Keep modern clothes and accessories out of the wardrobe.
 - **Personality.** Each selectable personality has its own perks, gestures, entrance, voice and signature
-  sayings. Preview the perks before choosing. Players can change the voice independently of the perks.
+  sayings. Preview the perks before choosing. Use the [approved ElevenLabs workflow](CIVILISATION_TEMPLATE.md#queen-recordings). Independent voice selection is a proposal.
 - **Regalia.** Outfits unlock different ways to develop a queen's powers. The Royal Wardrobe displays
   collected sets, missing pieces, unlock conditions and previews for all four ages.
 - **On the field.** Each age brings a reveal, a line and a new power. Start with an aura, then an active
@@ -214,8 +253,8 @@ The [Viking wardrobe](VIKINGS.md#four-ages-of-yrsa-major) is the first test. Kee
 
 ## 7. Factions
 
-Vikings, Egypt, Japan, Mexicana, China and India are playable. Japan fields Samurai and Shinobi together.
-The remaining courts are proposals. Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
+All 17 courts below are playable. Japan fields Samurai and Shinobi together.
+Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
 change where players settle, what they build or how they win fights. Unique units and buildings support that
 choice. For example, Viking players might move a whole workforce by longship to start a second settlement.
 
@@ -263,17 +302,8 @@ working titles.
 
 - Each faction has scripted build orders for its opening.
 - Past the opening, a utility AI weighs economy, army, ages, expansion and Ley Stones against what its scouts saw.
-- Four levels: Easy (slow, forgiving), Normal (no cheats), Hard (better scouting and timing), Slayer (Hard plus a
-  modest gather bonus).
+- Current raid settings are Peaceful, Easy, Medium and Hard. Normal and Slayer elsewhere in the brief are proposed design targets.
 - The balance bots are the same AI at fixed levels, playing each other headless on every faction pair overnight.
-- Built so far (December 2026, Hilda only): a fixed opening build order, an army cap that grows each minute up to a
-  ceiling per temper, extra harvesters bought with grain, a small income bonus on harder tempers, waves that wait for
-  a minimum group, muster outside the gate so they arrive together, grow with each attack and retreat once broken,
-  and an outpost settlement on the most open clearing near Frostholm. All numbers live in `warlord` in
-  `src/data/battle.ts`. This follows common RTS AI practice: difficulty sets caps and timing rather than sharper
-  reflexes, and attacks wait until a group has piled up instead of trickling in one by one.
-
-
 ### Military operations
 
 The main rival musters real troops outside her gate and keeps two guards back. Difficulty sets
@@ -347,4 +377,4 @@ See the [current roadmap and civilisation handoff](ROADMAP.md) for the agreed ph
 - **(open)** Which names, perk sets and power branches survive the first Viking playtest.
 - **(open)** Whether solo players keep permanent stat bonuses alongside their wardrobe collection.
 - **(open)** Whether to mix individual pieces across outfit lines or start with complete sets.
-- **(open)** GitHub repository name and visibility, and whether it deploys to Pages from the start.
+- GitHub Pages deployment is configured. See [development](../README.md#development).

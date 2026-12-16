@@ -1,3 +1,7 @@
+import { rivalSpace } from './rival'
+import { change, freight } from './accounts'
+import { rideFrontier } from './scouting'
+import { plans, crops } from '../data/settlement'
 import {
   choose,
   observe,
@@ -8,6 +12,7 @@ import {
   send,
   side,
   surveyCourts,
+  type Objective,
   type Report,
   type Reports,
   type Side,
@@ -21,7 +26,7 @@ export { water, mooring } from './ports'
 import { fooled } from './shinobi'
 import { marchSpeed } from './march'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
-import { dynasty as dyna, type Faction } from '../data/dynasty'
+import { dynasty as dyna, house, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
 import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -32,10 +37,22 @@ import type { State } from './harbour'
 import { atlas, offshore, voyage, generate, cell, centre, nearest, sq, clearings, passable } from './terrain'
 import { route, walk, landing } from './paths'
 import { strength, fighter, muster, type Fighter } from './battle'
-import { type Deposit, closest, harvest } from './resources'
-import { beds, population, weight, complete } from './settlement'
+import { purchase, sell, buyGoods, deposit, supplied, type Deposit, closest, harvest } from './resources'
+import {
+  type Site,
+  courtBeds,
+  gatherTicks,
+  courtLoad,
+  loadSize,
+  beds,
+  population,
+  weight,
+  complete,
+} from './settlement'
 export type Structure = keyof typeof c.building
-export type Work = Point & { kind: Structure; hp: number; access?: number; arrows?: boolean }
+export type Turret = { lookout?: number; volley?: 'rapid' | 'heavy' }
+export type Work = Point &
+  Turret & { rival?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
 export type Ship = Point & {
   id: number
   kind: number
@@ -48,9 +65,19 @@ export type Ship = Point & {
   port?: number
   grounds?: Point
   catch?: number
+  freight?: 'grain' | 'timber'
   timer?: number
   // Where a transport puts its passengers ashore when it arrives.
   drop?: Point
+  landing?: {
+    objective: Objective
+    party: number[]
+    beach: Point
+    sea: Point
+    deadline: number
+    returning?: boolean
+    origin?: Point
+  }
 }
 export const transport = 0,
   warship = 1,
@@ -77,7 +104,7 @@ function supply(town: Point, nodes: Deposit[]) {
     nodes.push({
       ...p,
       kind,
-      amount: kind === 'grain' ? 1 : kind === 'timber' ? campaign.wood : campaign.ore,
+      amount: kind === 'grain' ? crops.yield : kind === 'timber' ? campaign.wood : campaign.ore,
       recover: 0,
     })
   })
@@ -98,9 +125,37 @@ export function settle(s: State) {
   const w = s.war,
     d = w.difficulty,
     t = w.town
-  if (!d || s.captured || !t.hall || s.tick % cfg.tick || s.tick < warlord.outpost[d]! * cfg.tick) return
-  if (s.realm.towns.some((a) => a.outpost && a.hp > 0)) return
-  if (resources.some((k) => t.stock[k] < warlord.outpostCost[k])) return
+  if (!d || s.captured || !t.hall || s.tick < warlord.outpost[d]! * cfg.tick) return
+  const builder = t.hands[t.builderIndex]!
+  if (builder.down) return
+  if (t.founding) {
+    const { spot } = t.founding
+    if (builder.path.length) {
+      walk(builder.position, builder.path, economy.speed / cfg.tick)
+      return
+    }
+    if (sq(builder.position, spot) > 4) {
+      if (!(s.tick % cfg.tick)) builder.path = route(builder.position, nearest(spot), courtObstacles(s))
+      return
+    }
+    if (!t.founding.due) t.founding.due = s.tick + plans.outpost.seconds * cfg.tick
+    if (s.tick < t.founding.due) return
+    const town = township(spot, false, s.realm.setup.temper || d)
+    town.outpost = true
+    town.stock = { grain: 0, timber: 0, ore: 0 }
+    town.aether = 0
+    town.stone = town.gold = 0
+    town.discovered = [...t.discovered]
+    town.hands = town.hands.slice(0, resources.length)
+    for (const h of town.hands) h.down = s.tick || 1
+    s.realm.towns.push(town)
+    t.founding = undefined
+    w.events.push('outpost')
+    return
+  }
+  if (s.tick % cfg.tick || !t.sites.every(complete) || s.realm.towns.some((a) => a.outpost && a.hp)) return
+  const cost = plans.outpost.cost
+  if (resources.some((k) => cost[k] > t.stock[k])) return
   const ours = [meadow.hall, ...s.sites]
   const spot = clearings
     .filter(
@@ -115,12 +170,11 @@ export function settle(s: State) {
     .map((p) => ({ p, open: openness(p), d: sq(p, battle.keep) }))
     .sort((a, b) => b.open - a.open || a.d - b.d || a.p.x - b.p.x || a.p.z - b.p.z)[0]?.p
   if (!spot) return
-  for (const k of resources) t.stock[k] -= warlord.outpostCost[k]
-  const town = township(spot, false, s.realm.setup.temper || d)
-  town.outpost = true
-  s.realm.towns.push(town)
-  supply(town, s.nodes)
-  w.events.push('outpost')
+  const path = route(builder.position, nearest(spot), courtObstacles(s))
+  if (!path.length || sq(path.at(-1)!, spot) > 4) return
+  if (!purchase(t.stock, cost, 'build:outpost')) return
+  builder.path = path
+  t.founding = { spot: { x: spot.x, z: spot.z }, due: 0 }
 }
 function township(p: Point, ally: boolean, temper: number) {
   const home = nearest(p)
@@ -129,20 +183,28 @@ function township(p: Point, ally: boolean, temper: number) {
     ally,
     // Founded by Hilda during the match rather than present from the start.
     outpost: false,
+    favour: 0,
+    aether: dyna.start as number,
     report: undefined as Report | undefined,
     reports: {} as Reports,
     hp: f.hallHP,
     damage: 0,
     rebuild: 0,
     trained: 0,
-    recruit: undefined as 'guard' | 'seer' | undefined,
+    recruit: undefined as 'guard' | 'seer' | 'scout' | undefined,
+    explored: [] as number[],
     occupation: 0,
     occupier: undefined as Side | undefined,
     buildings: 0,
-    stock: { grain: 0, timber: 0, ore: 0 },
+    gold: economy.startingGold as number,
+    stone: economy.startingStone as number,
+    building: undefined as { index: number; left: number; worker: number } | undefined,
+    replacement: undefined as { index: number; due: number } | undefined,
+    discovered: [] as number[],
+    stock: { ...economy.stock } as Record<(typeof resources)[number], number>,
     army: [] as Fighter[],
-    hands: resources.map((kind) => ({
-      kind,
+    hands: economy.arrivals.map((_, i) => ({
+      kind: resources[i % resources.length]!,
       position: { ...home },
       path: [] as Point[],
       load: 0,
@@ -163,8 +225,8 @@ export function realm(setup: Setup) {
     path: dynastyState(),
     setup: { ...setup },
     towns,
-    gold: 15,
-    stone: 35,
+    gold: economy.startingGold as number,
+    stone: economy.startingStone as number,
     favour: 0,
     works: [] as Work[],
     ships: [] as Ship[],
@@ -194,6 +256,11 @@ export type Directive = {
     | 'fortify'
     | 'access'
     | 'arrows'
+    | 'dismantle'
+    | 'strip'
+    | 'lookout'
+    | 'rapid'
+    | 'heavy'
     | 'sail'
     | 'load'
     | 'land'
@@ -209,7 +276,10 @@ export type Directive = {
     | 'train'
     | 'beach'
     | 'board'
-    | 'cancelWorker' | 'cancelScout' | 'cancelShip' | 'cancelRecruit'
+    | 'cancelWorker'
+    | 'cancelScout'
+    | 'cancelShip'
+    | 'cancelRecruit'
   index: number
   p?: Point
   q?: Point
@@ -235,10 +305,38 @@ function slipway(s: State, port: Port) {
     [-2, 2],
   ] as const) {
     const q = offset(home, port.facing ?? 0, x, z)
-    if (water(q) && (!sq(home,q) || voyage(home,q).length) && !s.realm.ships.some((v) => sq(v, q) < 2)) return centre(cell(q))
+    if (
+      water(q) &&
+      (!sq(home, q) || voyage(home, q).length) &&
+      ![...s.realm.ships, ...s.war.town.ships].some((v) => sq(v, q) < 2)
+    )
+      return centre(cell(q))
   }
 }
-export function launch(s: State, port: Port & { id: number }, kind: number) {
+// Legacy trips occupy the same slots as live fishing boats.
+export function boats(s: State, site: Site, rival = false) {
+  const ships = rival ? s.war.town.ships : s.realm.ships
+  return (site.fleet?.trips.length ?? 0) + ships.filter((v) => v.kind === fisher && v.port === site.id).length
+}
+export function berthAvailable(s: State, site: Site, kind: number, rival = false) {
+  return (
+    !!site.fleet &&
+    !site.fleet.build &&
+    complete(site) &&
+    !!mooring(site) &&
+    (kind !== fisher || boats(s, site, rival) < (site.level ?? 1))
+  )
+}
+export function orderShip(s: State, site: Site, kind: number, rival = false) {
+  const cost = c.ships[kind]
+  if (!cost || !site.fleet || !berthAvailable(s, site, kind, rival)) return
+  if (!purchase(rival ? s.war.town.stock : s.stock, cost, 'ship:' + kind)) return
+  if (!rival) enqueue(s, site.id, 'ship')
+  site.fleet.build = c.shipSeconds[kind]! * cfg.tick
+  site.fleet.hull = kind
+}
+export function launch(s: State, port: Port & { id: number }, kind: number, rival = false) {
+  const fleet = rival ? s.war.town.ships : s.realm.ships
   const position = slipway(s, port)
   if (!position) return
   const v: Ship = {
@@ -253,48 +351,66 @@ export function launch(s: State, port: Port & { id: number }, kind: number) {
   }
   if (kind === fisher) {
     // Each new boat takes the next free fishing ground in front of its harbour.
-    const used = s.realm.ships.filter((a) => a.kind === fisher && a.port === port.id).length
+    const used = fleet.filter((a) => a.kind === fisher && a.port === port.id).length
     for (let n = 0; n < c.grounds.length && !v.grounds; n++) {
       const [x, z] = c.grounds[(used + n) % c.grounds.length]!
       const q = offset(position, port.facing ?? 0, x!, z!)
-      if (water(q) && voyage(position,q).length) v.grounds = centre(cell(q))
+      if (water(q) && voyage(position, q).length) v.grounds = centre(cell(q))
     }
     if (!v.grounds) {
-      for (const [x,z] of [[0,2],[2,0],[-2,0],[0,-2]] as const) {
+      for (const [x, z] of [
+        [0, 2],
+        [2, 0],
+        [-2, 0],
+        [0, -2],
+      ] as const) {
         const q = offset(position, port.facing ?? 0, x, z)
-        if (water(q)) { v.grounds = q; break }
+        if (water(q)) {
+          v.grounds = q
+          break
+        }
       }
     }
-  } else if (s.rallies[port.id]) v.path = voyage(position, s.rallies[port.id]!)
-  s.realm.ships.push(v)
+  } else if (!rival && s.rallies[port.id]) v.path = voyage(position, s.rallies[port.id]!)
+  fleet.push(v)
   return v
 }
 // Fishing boats shuttle between their grounds and their harbour on their own.
-function fish(s: State, v: Ship) {
+function fish(s: State, v: Ship, rival = false) {
+  const sites = rival ? s.war.town.sites : s.sites
   if (v.path.length) return
   const port =
-    s.sites.find((a) => a.id === v.port && a.fleet && complete(a)) ??
-    s.sites.find((a) => a.fleet && complete(a))
+    sites.find((a) => a.id === v.port && a.fleet && complete(a)) ?? sites.find((a) => a.fleet && complete(a))
   if (!port) return
   v.port = port.id
   const home = mooring(port)
   if (!home) return
-  const load = s.court.studied.includes('boat') ? boat.improved : boat.cargo
+  const load = (rival ? s.war.town : s.court).studied.includes('boat') ? boat.improved : boat.cargo
   const due = s.tick % cfg.tick === 0
-  if ((v.catch ?? 0) >= load) {
+  const wallet = rival ? s.war.town.stock : s.stock
+  if (v.catch) {
     if (sq(v, home) <= c.dock ** 2) {
-      const kind = port.fleet!.trade ? 'timber' : 'grain'
-      s.stock[kind] += v.catch!
-      s.realm.delivered[kind] += v.catch!
+      const kind = v.freight ?? 'grain'
+      freight(wallet, kind, -v.catch, 'fish:delivery')
+      if (rival) {
+        change(s.war.town.stock, kind, v.catch!, 'fish')
+        s.war.town.fishDelivered += v.catch!
+      } else {
+        change(s.stock, kind, v.catch!, 'fish')
+        s.realm.delivered[kind] += v.catch!
+      }
       v.catch = 0
     } else if (due) v.path = voyage(v, home)
     return
   }
+  if (supplied(rival ? s.war.town.stock : s.stock, port.fleet!.trade ? 'timber' : 'grain')) return
   const ground = v.grounds ?? home
   if (sq(v, ground) <= c.dock ** 2) {
     v.timer = (v.timer ?? 0) + 1
-    if (v.timer >= boat.haul * cfg.tick * (faction(s).tides?.haul ?? 1)) {
+    if (v.timer >= boat.haul * cfg.tick * (house(rival ? s.realm.setup.rival : s.realm.setup.faction).tides?.haul ?? 1)) {
       v.catch = load
+      v.freight = port.fleet!.trade ? 'timber' : 'grain'
+      freight(wallet, v.freight, load, 'fish:catch')
       v.timer = 0
     }
   } else if (due) v.path = voyage(v, ground)
@@ -391,7 +507,9 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
       !!s.chart[cell(a)] &&
       (homeTerritory(a) ? a.x >= homeX() + 12 && a.z <= homeZ() + 2 : a.x >= region.west) &&
       (a.z <= 2 || kind === 'bridge') &&
-      !r.works.some((x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall' && !x.arrows)) &&
+      !r.works.some(
+        (x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall' && !x.arrows && !x.rival),
+      ) &&
       ![...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5) &&
       (kind === 'bridge' ? atlas[cell(a)] === 'sea' : ['grass', 'road', 'village'].includes(atlas[cell(a)]!))
     spots.push({ ...a, ok })
@@ -401,8 +519,13 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
 export function canSummon(s: State) {
   const r = s.realm
   const living = (u: Fighter) => u.kind === faction(s).champion && u.hp > 0
-  if (faction(s).uniqueChampion && (r.recruits.some((q) => living(q.unit)) ||
-      s.war.army.some(living) || r.ships.some((ship) => ship.army.some(living)))) return false
+  if (
+    faction(s).uniqueChampion &&
+    (r.recruits.some((q) => living(q.unit)) ||
+      s.war.army.some(living) ||
+      r.ships.some((ship) => ship.army.some(living)))
+  )
+    return false
   return (
     s.court.era >= faction(s).championAge &&
     r.gold >= c.summonCost.gold &&
@@ -413,29 +536,62 @@ export function canSummon(s: State) {
     s.war.yrsa.hp > 0
   )
 }
-export function direct(s: State, d: Directive) {
+// A short screen across the surveyed southern approach leaves a central gate.
+export function fortifyRival(s: State) {
+  const town = s.war.town
+  if (s.war.difficulty !== 3 || !town.era || s.tick % cfg.tick || s.tick < town.rebuildAfter) return
+  const cost = c.building.gate + 2 * c.building.wall
+  const gate = centre(cell(battle.gate))
+  if (town.fortified) {
+    const wall = s.realm.works.find((v) => v.rival && v.kind === 'wall')
+    if (wall && !wall.arrows && town.era === 3 && town.stone >= c.arrowCost) {
+      wall.arrows = true
+      change(town, 'stone', -c.arrowCost, 'arrows')
+    }
+    return
+  }
+  if (!town.hands.some((h) => !h.down) || town.stone < cost || sq(gate, battle.keep) > battle.visibility ** 2)
+    return
+  const line = [-1, 0, 1].map((dx) => ({ x: gate.x + dx * region.unit, z: gate.z }))
+  if (
+    line.some(
+      (p) =>
+        !passable(cell(p)) ||
+        [...s.nodes, ...s.sites, ...town.sites, ...s.realm.works].some((v) => sq(v, p) < 5) ||
+        [...s.workers, ...s.war.army, ...s.war.guards, ...town.hands, s].some((v) => sq(v.position, p) < 2),
+    )
+  )
+    return
+  for (const p of line) {
+    const kind = p.x === gate.x ? 'gate' : 'wall'
+    s.realm.works.push({ ...p, rival: true, kind, hp: c.workHP[kind] })
+  }
+  town.fortified = true
+  change(town, 'stone', -cost, 'wall')
+}
+export function direct(s: State, d: Directive, trace?: MatchTrace) {
   const r = s.realm,
     w = s.war,
     { action, index: i, p, kind } = d,
     v = r.ships.find((a) => a.id === i)
   if (action === 'cancelWorker' && Number.isInteger(i) && i >= 0 && i < s.queue) {
     const birth = s.births[i]!
-    removeTask(s, workplace(birth), 'worker', s.births.slice(0, i).filter(b => b === birth).length)
+    removeTask(s, workplace(birth), 'worker', s.births.slice(0, i).filter((b) => b === birth).length)
     s.births.splice(i, 1)
     s.queue--
-    s.stock.grain += economy.recruit
+    change(s.stock, 'grain', economy.recruit, 'refund:worker')
   }
   if (action === 'cancelScout' && w.scouting) {
     removeTask(s, 0, 'scout')
     w.scouting = 0
-    for (const k of resources) s.stock[k] += ranks.scout.cost[k]
+    for (const k of resources) change(s.stock, k, ranks.scout.cost[k], 'refund:scout')
   }
   if (action === 'cancelShip') {
     const fleet = s.sites.find((a) => a.id === i)?.fleet
     if (!fleet?.build) return
     const cost = fleet.hull === undefined ? boat.cost : c.ships[fleet.hull]!
-    s.stock.timber += cost.timber
-    s.stock.ore += cost.ore
+    change(s.stock, 'timber', cost.timber, 'refund:ship')
+    change(s.stock, 'ore', cost.ore, 'refund:ship')
     removeTask(s, i, 'ship')
     fleet.build = 0
     fleet.hull = undefined
@@ -445,14 +601,40 @@ export function direct(s: State, d: Directive) {
     if (index < 0) return
     const job = r.recruits.splice(index, 1)[0]!
     if (job.camp !== undefined)
-      removeTask(s, job.camp, 'special', r.recruits.slice(0, index).filter(q => q.camp === job.camp).length)
+      removeTask(s, job.camp, 'special', r.recruits.slice(0, index).filter((q) => q.camp === job.camp).length)
     const cost = job.unit.myth ? c.summonCost : c.specialCost
-    r.gold += cost.gold
-    s.stock.grain += cost.grain
-    if (job.unit.myth) r.favour += c.summonCost.favour
+    change(r, 'gold', cost.gold, 'refund:special')
+    change(s.stock, 'grain', cost.grain, 'refund:special')
+    if (job.unit.myth) change(r, 'favour', c.summonCost.favour, 'refund:special')
   }
   pathOrder(s, action, i)
-  const work = p && r.works.find((a) => sq(a, p) === 0)
+  const work = p && r.works.find((a) => !a.rival && sq(a, p) === 0)
+  if (action === 'dismantle' && work && (work.kind === 'wall' || work.kind === 'gate')) {
+    trace?.dismantle({ ...work, id: work.x + ',' + work.z })
+    r.works = r.works.filter((a) => a !== work)
+  }
+  if (action === 'strip' && work?.kind === 'wall') {
+    delete work.arrows
+    delete work.lookout
+    delete work.volley
+  }
+  if (action === 'lookout' || action === 'rapid' || action === 'heavy') {
+    const tower = p
+      ? work?.kind === 'wall' && work.arrows
+        ? work
+        : undefined
+      : s.sites.find((a) => a.id === i && a.kind === 'tower' && complete(a))
+    if (!tower) return
+    if (action === 'lookout') {
+      if ((tower.lookout ?? 0) >= c.lookout.ranks || r.stone < c.lookout.cost) return
+      change(r, 'stone', -c.lookout.cost, 'lookout')
+      tower.lookout = (tower.lookout ?? 0) + 1
+    } else if (!tower.volley && r.stone >= c.volleys.cost) {
+      change(r, 'stone', -c.volleys.cost, 'volleys')
+      tower.volley = action
+    }
+    return
+  }
   if (action === 'access' && work?.kind === 'gate' && [0, 1, 2].includes(i)) work.access = i
   if (
     action === 'arrows' &&
@@ -461,26 +643,21 @@ export function direct(s: State, d: Directive) {
     s.court.era === 3 &&
     r.stone >= c.arrowCost
   ) {
-    r.stone -= c.arrowCost
+    change(r, 'stone', -c.arrowCost, 'arrows')
     work.arrows = true
   }
   if (action === 'speed' && c.speed[i]) r.setup.speed = i
   if (action === 'formation') r.formation = i
   if (action === 'stance') r.stance = i
-  if (action === 'trade') {
+  if (action === 'trade' && Number.isInteger(i) && i >= 0 && i < 6) {
     const k = resources[i % 3]!
-    if (i < 3 && s.stock[k] >= 20) {
-      s.stock[k] -= 20
-      r.gold += faction(s).saleGold ?? 10
-    } else if (i >= 3 && r.gold >= 10) {
-      r.gold -= 10
-      s.stock[k] += 12
-    }
+    if (i < 3) sell(s.stock, r, k, faction(s).saleGold)
+    else buyGoods(s.stock, r, k)
   }
   if (action === 'court') {
     if (!w.town.hall) return
     if (i === 0 && r.gold >= 5) {
-      r.gold -= 5
+      change(r, 'gold', -5, 'court')
       r.flirt++
     }
     if (i === 1 && r.flirt >= 2) {
@@ -491,8 +668,8 @@ export function direct(s: State, d: Directive) {
       r.truce = 0
       r.scandal++
       const loot = Math.min(35, w.town.stock.grain)
-      w.town.stock.grain -= loot
-      s.stock.grain += loot
+      change(w.town.stock, 'grain', -loot, 'loot')
+      change(s.stock, 'grain', loot, 'loot')
     }
   }
   if (action === 'patron' && r.patrons.length < s.court.era && !r.patrons.includes(i)) r.patrons.push(i)
@@ -503,7 +680,7 @@ export function direct(s: State, d: Directive) {
       if (!spot.ok || r.stone < cost) continue
       if (kind === 'gate') r.works = r.works.filter((v) => sq(v, spot) >= 1)
       r.works.push({ x: spot.x, z: spot.z, kind, hp: c.workHP[kind] + bonus })
-      r.stone -= cost
+      change(r, 'stone', -cost, 'wall')
     }
   }
   if (kind === 'bridge')
@@ -516,22 +693,8 @@ export function direct(s: State, d: Directive) {
       r.setup.starts,
     )
   if (action === 'ship') {
-    const port = s.sites.find((a) => a.id === d.crew?.[0] && a.fleet && complete(a)),
-      cost = c.ships[i]
-    if (
-      !port?.fleet ||
-      port.fleet.build ||
-      !cost ||
-      s.stock.timber < cost.timber ||
-      s.stock.ore < cost.ore ||
-      !mooring(port)
-    )
-      return
-    s.stock.timber -= cost.timber
-    s.stock.ore -= cost.ore
-    enqueue(s, port.id, 'ship')
-    port.fleet.build = c.shipSeconds[i]! * cfg.tick
-    port.fleet.hull = i
+    const port = s.sites.find((a) => a.id === d.crew?.[0])
+    if (port) orderShip(s, port, i)
   }
   if (v && action === 'sail' && p) {
     const goal = water(p) ? p : offshore(p)
@@ -604,9 +767,9 @@ export function direct(s: State, d: Directive) {
   }
   if (v && action === 'land' && p) unload(s, v, p)
   if (action === 'summon' && canSummon(s)) {
-    r.gold -= c.summonCost.gold
-    r.favour -= c.summonCost.favour
-    s.stock.grain -= c.summonCost.grain
+    change(r, 'gold', -c.summonCost.gold, 'summon')
+    change(r, 'favour', -c.summonCost.favour, 'summon')
+    change(s.stock, 'grain', -c.summonCost.grain, 'summon')
     const u = fighter(faction(s).champion, w.next++, s.position)
     u.myth = true
     r.recruits.push({ unit: u, left: c.summonSeconds * cfg.tick })
@@ -619,7 +782,7 @@ export function direct(s: State, d: Directive) {
     w.yrsa.hp &&
     s.tick >= r.storm
   ) {
-    r.favour -= 50
+    change(r, 'favour', -50, 'storm')
     r.storm = s.tick + 120 * cfg.tick
     r.stormEnd = s.tick + 12 * cfg.tick
     s.court.active.rally = s.court.active.frost = r.stormEnd
@@ -641,13 +804,277 @@ export function direct(s: State, d: Directive) {
       s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
-    r.gold -= c.specialCost.gold
-    s.stock.grain -= c.specialCost.grain
+    change(r, 'gold', -c.specialCost.gold, 'special')
+    change(s.stock, 'grain', -c.specialCost.grain, 'special')
     enqueue(s, camp.id, 'special')
     r.recruits.push({ unit: u, camp: camp.id, left: c.musterSeconds * cfg.tick })
   }
 }
+function courtObstacles(s: State, allied = false) {
+  const t = s.war.town
+  // Include the rival's own roofs, including lots that straddle several grid cells.
+  const obstacles: Point[] = [
+    ...s.sites,
+    ...s.realm.works.filter(
+      (a) =>
+        a.kind === 'wall' ||
+        (a.kind === 'gate' && (allied ? a.rival || a.access === 1 || a.access === 2 : !a.rival)),
+    ),
+  ]
+  for (const roof of [...t.sites, ...t.perimeter, battle.keep]) {
+    const radius = roof === battle.keep ? battle.keepSize : meadow.clearance
+    const centrePoint = centre(cell(roof))
+    for (const dx of [-region.unit, 0, region.unit])
+      for (const dz of [-region.unit, 0, region.unit]) {
+        const p = { x: centrePoint.x + dx, z: centrePoint.z + dz }
+        if (Math.abs(p.x - roof.x) < radius && Math.abs(p.z - roof.z) < radius) obstacles.push(p)
+      }
+  }
+  return obstacles
+}
+function safeBeach(s: State, p: Point) {
+  return (
+    passable(cell(p)) &&
+    !water(p) &&
+    sq(landing(p, s.sites).target, p) < 1 &&
+    !s.sites.some((v) => sq(v, p) < meadow.clearance ** 2) &&
+    !s.realm.works.some((v) => (v.kind === 'wall' || v.kind === 'gate') && sq(v, p) < region.unit ** 2)
+  )
+}
+// A fighting ship can carry a small party. Only embark real troops that reach the quay.
+export function landingParty(s: State, v: Ship, port?: Port) {
+  const w = s.war,
+    t = w.town
+  const mission = v.landing
+  const home = port && mooring(port)
+  const canRaid = w.aggressive && s.realm.truce <= s.tick
+  const danger = recentLoss(s)
+  if (!mission) {
+    if (
+      !port ||
+      !home ||
+      !canRaid ||
+      w.wave ||
+      (w.difficulty === 3 &&
+        t.musterSince !== undefined &&
+        s.tick - t.musterSince < warlord.campaignPush.regroup * cfg.tick) ||
+      t.ships.some((a) => a !== v && a.landing) ||
+      (danger &&
+        danger.count > 1 &&
+        t.ships.filter((a) => a.kind === warship).length < warlord.seaResponse.escort) ||
+      !w.report ||
+      s.tick < t.landingAfter ||
+      w.report.objective.court !== undefined ||
+      w.report.objective.kind === 'skirmish'
+    )
+      return false
+    t.landingAfter = s.tick + warlord.navalRetry * cfg.tick
+    const objective = w.report.objective
+    const free = w.guards.filter(
+      (g) =>
+        g.kind !== 'scout' &&
+        g.hp &&
+        !g.raid &&
+        !g.post &&
+        !g.operation &&
+        !g.board &&
+        !g.survey &&
+        g.mission === undefined,
+    )
+    if (free.length < warlord.keep + warlord.navalParty) return false
+    const shore = t.explored
+      .map(centre)
+      .filter(
+        (p) =>
+          passable(cell(p)) &&
+          !water(p) &&
+          sq(p, objective.at) <= warlord.navalReach ** 2 &&
+          (!danger || sq(p, danger.beach) >= warlord.seaResponse.avoid ** 2) &&
+          !s.realm.ships.some(
+            (a) =>
+              a.kind === warship &&
+              sq(a, p) <= c.shipSight ** 2 &&
+              t.ships.some((lookout) => sq(a, lookout) <= c.shipSight ** 2),
+          ) &&
+          sq(p, objective.at) < sq(port, objective.at),
+      )
+      .sort((a, b) => sq(a, objective.at) - sq(b, objective.at))
+    const beach = shore.find((p) => {
+      const q = offshore(p)
+      return q && safeBeach(s, p) && voyage(home, q).length
+    })
+    if (!beach) return false
+    const sea = offshore(beach)!
+    const dock = offset(port, port.facing ?? 0, 0, -2)
+    if (!voyage(v, home).length) return false
+    const obstacles = courtObstacles(s)
+    const group: Fighter[] = []
+    const paths: Point[][] = []
+    for (const g of free.sort((a, b) => sq(a.position, dock) - sq(b.position, dock))) {
+      if (weight(g.kind) > 2) continue
+      const path = route(g.position, dock, obstacles)
+      if (!path.length || sq(path.at(-1)!, home) > c.landing ** 2) continue
+      group.push(g)
+      paths.push(path)
+      if (group.length === warlord.navalParty) break
+    }
+    if (group.length < warlord.navalParty) return false
+    for (const [i, g] of group.entries()) {
+      g.board = v.id
+      g.path = paths[i]!
+    }
+    v.path = voyage(v, home)
+    v.landing = {
+      objective,
+      party: group.map((g) => g.id),
+      origin: dock,
+      beach,
+      sea,
+      deadline: s.tick + cfg.tick * warlord.navalWait,
+    }
+    return true
+  }
+  const group = w.guards.filter((g) => g.board === v.id && g.hp)
+  if (v.army.length) {
+    // A truce or a newly blocked beach sends the party back aboard the same ship.
+    if (!mission.returning && (!canRaid || !safeBeach(s, mission.beach))) {
+      const quay = port && home ? offset(port, port.facing ?? 0, 0, -2) : mission.origin
+      const coast = quay && (home ?? offshore(quay))
+      if (quay && coast && safeBeach(s, quay)) {
+        const path = voyage(v, coast)
+        if (path.length) {
+          mission.returning = true
+          mission.beach = quay
+          mission.sea = coast
+          v.path = path
+        }
+      }
+    }
+    if (v.path.length) return true
+    if (!safeBeach(s, mission.beach) || sq(v, mission.beach) > c.landing ** 2) {
+      const fallback = t.explored
+        .map(centre)
+        .filter((p) => sq(v, p) <= c.landing ** 2 && safeBeach(s, p))
+        .sort((a, b) => sq(a, mission.beach) - sq(b, mission.beach))[0]
+      if (!fallback) {
+        if (home) v.path = voyage(v, home)
+        return true
+      }
+      mission.beach = fallback
+    }
+    const troops = v.army.splice(0)
+    for (const g of troops) {
+      g.position = { ...landing(mission.beach, s.sites).target }
+      w.guards.push(g)
+    }
+    if (canRaid && !mission.returning && !w.wave) {
+      send(s, troops, mission.objective)
+      w.wave = {
+        ids: troops.map((g) => g.id),
+        size: troops.length,
+        objective: mission.objective,
+        at: mission.beach,
+        launch: s.tick,
+        launched: true,
+      }
+      w.waveCount++
+      w.events.push('raid')
+    } else for (const g of troops) recall(s, g)
+    delete v.landing
+    return true
+  }
+  if (
+    !canRaid ||
+    !home ||
+    !safeBeach(s, mission.beach) ||
+    group.length !== mission.party.length ||
+    s.tick >= mission.deadline
+  ) {
+    for (const g of group) {
+      delete g.board
+      recall(s, g)
+    }
+    delete v.landing
+    return false
+  }
+  if (
+    sq(v, home) <= c.dock ** 2 &&
+    group.every((g) => sq(g.position, v) <= c.landing ** 2) &&
+    group.reduce((n, g) => n + weight(g.kind), 0) <= c.ships[v.kind]!.capacity
+  ) {
+    const path = voyage(v, mission.sea)
+    if (!path.length) return true
+    for (const g of group) {
+      delete g.board
+      g.path = []
+    }
+    v.army.push(...group)
+    w.guards = w.guards.filter((g) => !group.includes(g))
+    v.path = path
+  }
+  return true
+}
+
+function recentLoss(s: State) {
+  const loss = s.war.town.seaLoss
+  return s.war.difficulty === 3 && loss && s.tick - loss.at < warlord.seaResponse.memory * cfg.tick
+    ? loss
+    : undefined
+}
+function fleetTick(s: State) {
+  const town = s.war.town
+  if (!town.hall) {
+    town.ships = []
+    return
+  }
+  const port = town.sites.find((v) => v.fleet && complete(v))
+  const fleet = port?.fleet
+  const boats = town.ships
+  const tides = house(s.realm.setup.rival).tides
+  if (port && tides && s.tick > 0 && s.tick % (cfg.tick * tides.incomeSeconds) === 0)
+    change(town, 'gold', 1, 'harbour')
+  if (port && fleet && town.project?.site !== port.id) {
+    if (fleet.build) {
+      if (--fleet.build === 0 && !launch(s, port, fleet.hull!, true)) fleet.build = 1
+    } else if (!(s.tick % cfg.tick)) {
+      const response = warlord.seaResponse
+      const loss = recentLoss(s)
+      const patrols = boats.filter((v) => v.kind === warship).length
+      const need = loss && loss.count > 1 ? response.escort : 1
+      const regroup = loss && s.tick - loss.at < (loss.count > 1 ? response.repeat : response.wait) * cfg.tick
+      const patrol = patrols >= need || regroup
+      const threatened = s.realm.ships.some(
+        (v) => sq(v, port) <= c.shipSight ** 2 || boats.some((a) => sq(a, v) <= c.shipSight ** 2),
+      )
+      const kind = !boats.some((v) => v.kind === fisher)
+        ? fisher
+        : !patrol && (threatened || (town.fishDelivered && town.era >= 2))
+          ? warship
+          : undefined
+      if (kind !== undefined) orderShip(s, port, kind, true)
+    }
+  }
+  for (const v of boats) {
+    walk(v, v.path, c.shipSpeed / cfg.tick)
+    if (v.kind === fisher) fish(s, v, true)
+    else if (!(s.tick % cfg.tick)) {
+      if (landingParty(s, v, port)) continue
+      const target = s.realm.ships
+        .filter((a) => sq(a, v) <= c.shipSight ** 2)
+        .sort((a, b) => sq(a, v) - sq(b, v))[0]
+      const escort = boats.find((a) => a.kind === fisher)
+      const crossing = boats.find((a) => a !== v && a.landing && a.army.length)
+      const goal = crossing ?? target ?? escort ?? (port && mooring(port))
+      if (goal && sq(goal, v) > c.dock ** 2) v.path = voyage(v, { x: goal.x, z: goal.z })
+    }
+  }
+}
+function patronIncome(court: { patrons: number[]; stone: number; favour: number }) {
+  if (court.patrons.includes(0)) change(court, 'stone', 3, 'patron')
+  if (court.patrons.includes(2)) change(court, 'favour', 2, 'patron')
+}
 export function councilTick(s: State) {
+  fleetTick(s)
   const r = s.realm,
     w = s.war
   const busy = new Set<number | undefined>()
@@ -680,23 +1107,49 @@ export function councilTick(s: State) {
   if (s.tick % cfg.tick === 0) {
     schoolTick(s)
     const claims = s.forts.filter((f) => f.banner).length
-    r.favour += Math.max(0, claims - r.claims) * 10 + Math.max(0, w.defeated - r.kills) * 2
+    change(
+      r,
+      'favour',
+      Math.max(0, claims - r.claims) * 10 + Math.max(0, w.defeated - r.kills) * 2,
+      'conquest',
+    )
     r.claims = claims
     r.kills = w.defeated
+    const rivalClaims = s.forts.filter((f) => f.rival).length
+    change(
+      w.town,
+      'favour',
+      Math.max(0, rivalClaims - w.town.claims) * 10 + Math.max(0, w.losses - w.town.kills) * 2,
+      'conquest',
+    )
+    w.town.claims = rivalClaims
+    w.town.kills = w.losses
     if (s.tick % (cfg.tick * c.income) === 0) {
+      if (
+        w.town.hall &&
+        w.hilda.hp &&
+        w.town.hands.some(
+          (h, i) => !h.down && i !== w.town.builderIndex && sq(h.position, w.hilda.position) < 36,
+        )
+      )
+        change(w.town, 'favour', 2, 'presence')
       for (const a of r.works)
         if (a.kind === 'temple')
-          r.favour +=
-            1 + s.workers.filter((u) => !u.aboard && sq(u.position, a) < 25 && u.job.type === 'idle').length
+          change(
+            r,
+            'favour',
+            1 + s.workers.filter((u) => !u.aboard && sq(u.position, a) < 25 && u.job.type === 'idle').length,
+            'temple',
+          )
       if (
         !s.aboard &&
         w.yrsa.hp &&
         s.workers.some((u) => u.job.type === 'gather' && sq(u.position, s.position) < 36)
       )
-        r.favour += 2
-      if (r.setup.patron === 1) r.gold++
-      if (r.patrons.includes(0)) r.stone += 3
-      if (r.patrons.includes(2)) r.favour += 2
+        change(r, 'favour', 2, 'presence')
+      if (r.setup.patron === 1) change(r, 'gold', 1, 'patron')
+      patronIncome(r)
+      if (w.town.hall) patronIncome(w.town)
     }
     for (const u of w.army)
       if (u.role === 1) {
@@ -712,7 +1165,7 @@ export function councilTick(s: State) {
     }
     if (v.kind === fisher) fish(s, v)
     else embark(s, v)
-    if (v.queen) s.position = {x:v.x,z:v.z}
+    if (v.queen) s.position = { x: v.x, z: v.z }
     if (v.drop && !v.path.length) {
       unload(s, v, v.drop)
       v.drop = undefined
@@ -720,38 +1173,91 @@ export function councilTick(s: State) {
   }
   for (const t of r.towns) {
     if (!t.hp) continue
-    for (const h of t.hands) {
-      if (h.down) {
-        if (h.down > s.tick) continue
-        h.down = undefined
+    if (!(s.tick % cfg.tick))
+      for (const n of s.nodes) {
+        if (
+          !t.discovered.includes(cell(n)) &&
+          (sq(n, t) <= f.watch ** 2 ||
+            t.army.some(
+              (g) => g.hp && sq(g.position, n) <= (g.kind === 'scout' ? battle.scoutSight : f.watch) ** 2,
+            ))
+        )
+          t.discovered.push(cell(n))
+      }
+    const purse = t.outpost ? w.town : t
+    const era = t.outpost ? w.town.era : 0
+    if (t.outpost && !(s.tick % cfg.tick)) {
+      for (const n of t.discovered) if (!w.town.discovered.includes(n)) w.town.discovered.push(n)
+      t.discovered = [...w.town.discovered]
+    }
+    if (t.replacement && t.replacement.due <= s.tick) {
+      t.hands[t.replacement.index]!.down = undefined
+      t.replacement = undefined
+    }
+    if (t.building && t.building.index !== t.buildings) t.building = undefined
+    let obstacles: Point[] | undefined
+    const pathFor = (from: Point, to: Point) => route(from, to, (obstacles ??= courtObstacles(s, t.ally)))
+    for (const [index, h] of t.hands.entries()) {
+      if (h.down) continue
+      if (t.building?.worker === index) {
+        const job = t.building
+        const work = nearest({ x: t.x + (job.index % 2 ? 5 : -5), z: t.z + (job.index < 2 ? 4 : -4) })
+        if (h.path.length) walk(h.position, h.path, economy.speed / cfg.tick)
+        else if (sq(h.position, work) > 2) h.path = pathFor(h.position, work)
+        else if (!--job.left) {
+          t.buildings++
+          t.building = undefined
+        }
+        continue
       }
       if (h.path.length) {
-        walk(h.position, h.path, f.speed / cfg.tick)
+        walk(h.position, h.path, economy.speed / cfg.tick)
         continue
       }
       if (h.load) {
-        t.stock[h.kind] += h.load
+        if (sq(h.position, t) > 2) {
+          h.path = pathFor(h.position, t)
+          continue
+        }
+        deposit(purse.stock, purse, h.kind, h.load)
         h.load = 0
       }
-      if (s.tick % cfg.tick) continue
-      const source = closest(s, t, h.kind, true)
+      if (supplied(purse.stock, h.kind)) continue
+      const source = closest(s, t, h.kind, true, Infinity, t.discovered)
       if (!source) continue
       const where = nearest(source)
       if (sq(h.position, where) > 2) {
-        h.path = route(h.position, where, s.sites)
+        h.path = pathFor(h.position, where)
         continue
       }
-      if (++h.wait < f.work) continue
+      if (++h.wait < gatherTicks(era)) continue
       h.wait = 0
-      h.load = harvest(source, f.harvest, s.tick)
-      h.path = route(h.position, t, s.sites)
+      h.load = harvest(
+        source,
+        t.outpost ? courtLoad(s, h.kind, source, h.position, true) : loadSize(h.kind, source, [], [], 0),
+        s.tick,
+      )
+      freight(purse.stock, h.kind, h.load, 'harvest')
+      h.path = pathFor(h.position, t)
     }
     if (!s.tick || s.tick % cfg.tick) continue
-    if ((t.rebuild ?? 0) <= s.tick && t.buildings < f.buildings && t.stock.timber >= f.timber) {
-      t.stock.timber -= f.timber
-      t.buildings++
+    if (t.building && t.hands[t.building.worker]?.down) {
+      const worker = t.hands.findIndex((h) => !h.down && !h.load)
+      if (worker >= 0) {
+        t.building.worker = worker
+        t.hands[worker]!.path = []
+      }
     }
-    if (t.recruit && t.trained <= s.tick && t.buildings) {
+    const plan = f.plots[t.buildings]
+    if (!t.building && plan && (t.rebuild ?? 0) <= s.tick) {
+      const worker = t.hands.findIndex((h) => !h.down && !h.load)
+      if (worker >= 0 && purchase(purse.stock, plans[plan].cost, 'build:' + plan)) {
+        t.hands[worker]!.path = []
+        t.building = { index: t.buildings, worker, left: plans[plan].seconds * cfg.tick }
+      }
+    }
+    if (!t.buildings && t.recruit !== 'scout') t.recruit = undefined
+    if (t.recruit && t.trained <= s.tick) {
       t.army.push(
         fighter(t.recruit, w.next++, {
           x: t.x + (t.army.length % 4) - 2,
@@ -760,17 +1266,52 @@ export function councilTick(s: State) {
       )
       t.recruit = undefined
     }
-    const kind = t.stock.ore >= ranks.seer.cost.ore && t.army.length % 3 === 2 ? 'seer' : 'guard'
+    const capacity = courtBeds(
+      f.plots.slice(0, t.buildings).map((kind, id) => ({ kind, id, x: t.x, z: t.z, progress: Infinity })),
+      0,
+    )
+    let room = t.outpost
+      ? rivalSpace(s)
+      : capacity -
+        t.hands.filter((h) => !h.down).length -
+        t.army.reduce((n, g) => n + weight(g.kind), 0) -
+        (t.recruit ? weight(t.recruit) : 0) -
+        Number(!!t.replacement)
+    const lost = t.hands.findIndex((h) => h.down)
+    if (
+      lost >= 0 &&
+      room > 0 &&
+      !t.replacement &&
+      t.recruit !== 'scout' &&
+      purchase(purse.stock, { grain: economy.recruit }, 'worker')
+    ) {
+      t.replacement = { index: lost, due: s.tick + economy.training * cfg.tick }
+      room--
+    }
+    const rider = t.army.find((g) => g.kind === 'scout')
+    if (rider) rideFrontier(s, rider, t)
+    const scout =
+      !t.outpost &&
+      !t.replacement &&
+      !rider &&
+      t.buildings >= f.buildings &&
+      t.army.length >= f.reserve[w.difficulty]!
+    const kind = scout
+      ? 'scout'
+      : purse.stock.ore >= ranks.seer.cost.ore && t.army.length % 3 === 2
+        ? 'seer'
+        : 'guard'
     const cost = ranks[kind].cost
     if (
       (t.trained ?? 0) <= s.tick &&
       t.buildings &&
-      t.stock.grain >= cost.grain &&
-      t.army.length < (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]!
+      room >= weight(kind) &&
+      !t.recruit &&
+      t.army.length - Number(!!rider) <
+        (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]! &&
+      purchase(purse.stock, cost, 'train:' + kind)
     ) {
       t.trained = s.tick + ranks[kind].seconds * cfg.tick
-      t.stock.grain -= cost.grain
-      t.stock.ore -= cost.ore
       t.recruit = kind
     }
   }
@@ -784,7 +1325,7 @@ function dispatch(s: State, t: Town, id: number) {
     level = r.setup.temper
   const active = level > 0 && (w.aggressive || !w.town.hall) && r.truce <= s.tick
   const reserve = f.reserve[level]!
-  const available = t.army.filter((u) => !u.raid)
+  const available = t.army.filter((u) => u.kind !== 'scout' && !u.raid)
   const party = t.army.filter((u) => u.operation)
   const independent = side(s, id) === 'independent'
   const mobile = available.length - reserve
@@ -929,9 +1470,18 @@ export function frontier(
       u.target = undefined
       if (!t.ally && s.court.active.frost > s.tick) continue
       const rank = ranks[u.kind]
-      if (!t.ally && u.raid) {
+      if (u.kind === 'scout') {
+        u.moving = !!u.path.length
+        walk(u.position, u.path, marchSpeed(s, u, t.ally) / cfg.tick)
+        continue
+      }
+      if (u.raid) {
+        const owner = side(s, id)
         const wall = r.works.find(
-          (a) => (a.kind === 'gate' || a.kind === 'wall') && sq(a, u.position) < campaign.wallReach ** 2,
+          (a) =>
+            (a.rival ? owner !== 'rival' : owner !== 'player') &&
+            (a.kind === 'gate' || a.kind === 'wall') &&
+            sq(a, u.position) < campaign.wallReach ** 2,
         )
         if (wall) {
           if (!u.cool) {
@@ -999,6 +1549,7 @@ export function frontier(
     const attackers = [...local.filter((u) => u !== w.yrsa && u !== w.hilda), ...others]
     let power = damage.get(buildingKey(id)) ?? 0
     let holder: Side | undefined
+    let beneficiary: { gold: number } | undefined
     let contested = false,
       playerDamage = false
     if (power) t.rebuild = s.tick + f.rebuildDelay * cfg.tick
@@ -1015,6 +1566,7 @@ export function frontier(
         const contender = player ? 'player' : side(s, owner < 0 ? 'main' : owner)
         if (holder && holder !== contender) contested = true
         holder = contender
+        beneficiary = owner < 0 ? (player ? r : w.town) : r.towns[owner]!.outpost ? w.town : r.towns[owner]!
       }
       if (!player && !legacy) continue
       if (tick && !a.cool && a.hidden) a.attack = s.tick
@@ -1049,7 +1601,7 @@ export function frontier(
             town: r.towns.indexOf(t),
             side: t.ally ? 'ally' : 'rival',
             id: slot,
-            kind: slot === 3 ? 'tower' : 'house',
+            kind: f.plots[slot]!,
             x: t.x + (slot % 2 ? 5 : -5),
             z: t.z + (slot < 2 ? 4 : -4),
           },
@@ -1070,8 +1622,13 @@ export function frontier(
     t.occupation = holder ? (t.occupier === holder ? t.occupation : 0) + 1 : 0
     t.occupier = holder
     t.hp = Math.max(0, Math.ceil(f.hallHP * (1 - t.occupation / (cfg.tick * f.holdSeconds))))
+    if (!t.hp)
+      for (const h of t.hands) {
+        freight(t.outpost ? w.town.stock : t.stock, h.kind, -h.load, 'capture')
+        h.load = 0
+      }
+    if (!t.hp && holder && beneficiary) change(beneficiary, 'gold', 50, 'capture')
     if (!t.hp && !t.ally) {
-      if (holder === 'player') r.gold += 50
       if (!w.town.hall && r.towns.every((v) => v.ally || !v.hp)) w.events.push('victory')
     }
   }

@@ -25,7 +25,8 @@ export type Operation = { objective: Objective; started: number; contact?: numbe
 const point = ({ x, z }: Point) => ({ x, z })
 const near = (a: Point, b: Point, r: number) => sq(a, b) <= r * r
 export const invasion = (): Objective => ({ kind: 'invasion', at: point(meadow.drop) })
-const fortifications = (s: State) => s.realm.works.filter((v) => v.kind === 'wall' || v.kind === 'gate')
+const fortifications = (s: State) =>
+  s.realm.works.filter((v) => !v.rival && (v.kind === 'wall' || v.kind === 'gate'))
 export const engine = (u: Fighter) => u.kind === 'ram' || u.kind === 'catapult'
 export const pointOf = (s: State, court: Court) => (court === 'main' ? battle.door : s.realm.towns[court]!)
 export const standing = (s: State, court: Court) =>
@@ -53,7 +54,7 @@ export function sitesAt(s: State, court: Court) {
   return [
     {
       id,
-      kind: id === campaignRules.frontier.buildings - 1 ? ('tower' as const) : ('house' as const),
+      kind: campaignRules.frontier.plots[id]!,
       x: town.x + (id % 2 ? 5 : -5),
       z: town.z + (id < 2 ? 4 : -4),
     },
@@ -128,7 +129,8 @@ export function observe(
   previous?: Report,
   court?: Court,
 ): Report | undefined {
-  const sees = (p: Point) => scouts.some((u) => u.hp > 0 && near(u.position, p, battle.sight))
+  const sees = (p: Point) =>
+    scouts.some((u) => u.hp > 0 && near(u.position, p, u.kind === 'scout' ? battle.scoutSight : battle.sight))
   const report = (objective: Objective) => ({
     objective: court === undefined ? objective : { ...objective, court },
     tick: s.tick,
@@ -260,6 +262,13 @@ export function review(s: State, group: Fighter[], report?: Report) {
   if (goal.kind === 'invasion') {
     // A full army committed to a rival hall need not split up for a passing scout.
     if (court !== undefined && group.length >= tuning.overwhelming) return false
+    if (
+      court === undefined &&
+      s.war.difficulty === 3 &&
+      op.size >= warlord.campaignPush.min - warlord.keep &&
+      group.some((u) => s.war.guards.includes(u))
+    )
+      return false
     // A scouting report elsewhere must not divert troops already at the capital.
     if (group.some((u) => near(u.position, goal.at, ranks[u.kind].range) && u.attack >= op.started))
       return false

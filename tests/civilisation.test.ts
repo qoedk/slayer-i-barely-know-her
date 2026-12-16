@@ -180,11 +180,14 @@ test('all registered scripts use manuscript text and every routed clip exists', 
       expect(existsSync('public/' + c.audio.recordings + '/' + key + '.mp3'), key).toBe(true)
   }
 })
-test.each([...factions, 0] as const)('player %i restores its town, army, map and save against every rival', (faction) => {
+// Exercise a return to the first court as well, to detect labels leaking between packs.
+const matchups = ([...factions, 0] as const).flatMap(faction =>
+  factions.map(rival => ({ faction, rival })),
+)
+test.each(matchups)('player $faction restores its town, army, map and save against $rival', ({ faction, rival }) => {
     const c = courtFor(faction)
     expect(factionSlug(house(faction).slug)).toBe(faction)
     expect(otherFaction(faction)).not.toBe(faction)
-    for (const rival of factions)
       for (const terrain of [8, 7, 6, 5, 4, 3, 2, 1, 0]) {
         const setup = { ...standard, faction, rival, terrain }
         skirmishText(setup)
@@ -566,6 +569,7 @@ test('Yrsa reveals three independently moving sails only at Legend', () => {
 
 import { Group } from 'three'
 import { realms } from '../src/render/realms'
+import * as fjordArt from '../src/render/ravenfjord'
 import * as norseBuildings from '../src/render/buildings'
 import * as egyptBuildings from '../src/render/horizon'
 import * as lakeBuildings from '../src/render/mexicana'
@@ -597,6 +601,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 })
 
 test.each(factions)('frontier settlements use the right buildings and workers against court %i', (rival) => {
+  const barracks = vi.spyOn(fjordArt, 'fjordSite')
   const builders = {
     mali: vi.spyOn(maliBuildings, 'banco'),
     andes: vi.spyOn(andesBuildings, 'terraceHouse'),
@@ -630,17 +635,20 @@ test.each(factions)('frontier settlements use the right buildings and workers ag
       for (const id of factions) {
         const builder = builders[houses[id].id]
         const expected = [rival, faction].filter(owner => owner === id)
-          .flatMap(() => ['hall', 'house', 'house', 'house', 'tower'])
+           .flatMap(() => id===0 ? ['hall','house','house','tower']:['hall', 'barracks', 'house', 'house', 'tower'])
         expect(builder.mock.calls.map(([kind]) => kind)).toEqual(expected)
         builder.mockClear()
       }
+      expect(barracks.mock.calls.filter(([kind])=>kind==='barracks').map(([,enemy])=>enemy)).toEqual([
+        ...(rival===0?[true]:[]),...(faction===0?[false]:[])])
+      barracks.mockClear()
       expect(workers.mock.calls.map((call) => call[3])).toEqual(
         state.realm.towns.flatMap((t) => t.hands.map(() => courtFor(t.ally ? faction : rival).art.villagers)),
       )
       workers.mockClear()
     }
   } finally {
-    for (const spy of [...Object.values(builders), workers, glow, shadow]) spy.mockRestore()
+    for (const spy of [...Object.values(builders), barracks, workers, glow, shadow]) spy.mockRestore()
   }
 }, 30000)
 

@@ -4,6 +4,9 @@ export const campaignRules = {
   radius: 9,
   landing: 10,
   shipSpeed: 3,
+  portReview: 20,
+  portReach: 55,
+  portId: 90,
   shipSeconds: [12, 16, 7],
   specialCost: { gold: 15, grain: 20 },
   summonCost: { gold: 20, grain: 25, favour: 30 },
@@ -35,6 +38,8 @@ export const campaignRules = {
   building: { road: 1, wall: 4, gate: 6, bridge: 8, temple: 25 },
   // Palisades must survive a raiding party for a while, not a single swing.
   arrowCost: 30,
+  lookout: { cost: 15, ranks: 2, sight: 2 },
+  volleys: { cost: 25, rapid: 0.8, heavy: 2.5 },
   lineLimit: 40,
   workHP: { road: 100, wall: 260, gate: 320, bridge: 200, temple: 300 },
   camps: [
@@ -57,10 +62,7 @@ export const campaignRules = {
     arrival: 4,
     watch: 10,
     rebuildDelay: 25,
-    timber: 20,
-    harvest: 10,
-    work: 3,
-    speed: 3,
+    plots: ['barracks','house','house','tower'] as const,
     deposits: [
       { x: 0, z: -8 },
       { x: -8, z: 0 },

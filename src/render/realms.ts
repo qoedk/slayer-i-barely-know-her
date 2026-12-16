@@ -1,9 +1,12 @@
 import { architecture, missingArchitecture } from '../data/architecture'
+import { cell } from '../sim/terrain'
 import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
 import type { Civilisation } from '../i18n/civilisation'
+import { economy } from '../data/settlement'
+import { campaignRules } from '../data/saga'
 import { townBuilding } from './town'
 import { longship } from './ships'
 import { skiff } from './industry'
@@ -201,6 +204,65 @@ const neighbours = [
   [-1, 0],
   [0, -1],
 ] as const
+// The same roofline marks a court's gate and its boats, even in silhouette.
+const parapets: Record<string, { colour: number; ship: string }> = {
+  reef: { colour: 0x008e91, ship: 'nautilus' },
+  marble: { colour: 0x772da0, ship: 'trireme' },
+  turquoise: { colour: 0x007e88, ship: 'sambuk' },
+  bark: { colour: 0x9a3823, ship: 'dugout' },
+  snowhouse: { colour: 0x086388, ship: 'umiak' },
+  kremlin: { colour: 0xae173e, ship: 'riverBarge' },
+  kasbah: { colour: 0x08756a, ship: 'felucca' },
+  arenaFort: { colour: 0x983421, ship: 'triremeRace' },
+  terraceHouse: { colour: 0xc6372e, ship: 'reedRaft' },
+  banco: { colour: 0x342789, ship: 'riverPirogue' },
+}
+function crest(g: Batch, style: string, y: number, colour: number) {
+  const gold = 0xffcf5a
+  switch (style) {
+    case 'reef':
+      for (let i = -2; i <= 2; i++)
+        g.rod([i * .17, y, 0], [i * .42, y + 1 - .12 * Math.abs(i), 0], .1, gold, .23)
+      break
+    case 'marble':
+      for (const d of [-1, 1])
+        g.box([d * .49, y + .24, 0], [1.24, .24, 1.13], gold, [0, 0, -d * .48])
+      break
+    case 'turquoise':
+      g.ball([0, y + .18, 0], [.76, .64, .62], colour)
+      g.rod([0, y + .7, 0], [0, y + 1.14, 0], .14, gold, .025)
+      break
+    case 'bark':
+      for (const d of [-1, 1])
+        g.rod([-d * .65, y, 0], [d * .86, y + .94, 0], .15, gold, .09)
+      break
+    case 'snowhouse':
+      for (const d of [-1, 1]) g.ball([d * .47, y, 0], [.54, .52, .55], 0xe9f9ff)
+      break
+    case 'kremlin':
+      for (const d of [-1, 0, 1]) {
+        const h = y + (d ? .38 : .8)
+        g.rod([d * .61, y, 0], [d * .61, h, 0], .2, colour, .37)
+        g.rod([d * .61, h, 0], [d * .61, h + .42, 0], .37, gold, .025)
+      }
+      break
+    case 'kasbah':
+      for (const d of [-1, 0, 1]) g.box([d * .67, y + .26, 0], [.42, .55, .81], gold)
+      break
+    case 'arenaFort':
+      for (const d of [-1, 1]) g.rod([d * .39, y, 0], [d * 1.07, y + .98, 0], .32, gold, .04)
+      break
+    case 'terraceHouse':
+      for (let i = 0; i < 3; i++)
+        g.box([0, y + .15 + i * .29, 0], [1.64 - i * .54, .3, .92 - i * .2], i === 1 ? colour : gold)
+      break
+    case 'banco':
+      g.rod([0, y, 0], [0, y + 1.05, 0], .54, colour, .22, 4)
+      for (const h of [.3, .71]) g.box([0, y + h, 0], [1.56, .13, .23], gold)
+      break
+  }
+}
+
 export function rampart(
   mask: number,
   stone: boolean,
@@ -228,66 +290,13 @@ export function rampart(
  g.rod([s*.61,top,0],[s*.61,top+.76,0],.35,0xffcf5a,.01)
  if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x214da5)
  }
-  if(style==='reef')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x008e91)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x008e91)
- }
-  if(style==='marble')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x772da0)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x772da0)
- }
-  if(style==='turquoise')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x007e88)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x007e88)
- }
-  if(style==='bark')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x9a3823)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x9a3823)
- }
-  if(style==='snowhouse')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x086388)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x086388)
- }
-  if(style==='kremlin')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0xae173e)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0xae173e)
- }
-  if(style==='kasbah')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x08756a)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x08756a)
- }
-  if(style==='arenaFort')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x983421)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x983421)
- }
-  if(style==='terraceHouse')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0xc6372e)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0xc6372e)
- }
-  if(style==='banco')for(const s of [-1,1]){
- const top=gate?2.36:stone?1.86:1.49
- g.rod([s*.61,0,0],[s*.61,top,0],.22,0x342789)
- g.rod([s*.61,top,0],[s*.61,top+.32,0],.35,0xffcf5a,.48)
- if(gate)g.box([0,top-.24,0],[2.65,.35,1.05],0x342789)
- }
+  const trim = parapets[style]
+  if (trim) {
+    const top = gate ? 2.36 : stone ? 2 : 1.55
+    for (const side of [-1, 1]) g.rod([side * .61, 0, 0], [side * .61, top, 0], .22, trim.colour)
+    g.box([0, top - .12, 0], [gate ? 2.65 : 1.66, .32, .94], trim.colour)
+    crest(g, style, top, trim.colour)
+  }
   const tones = style==='banco'?[0xe8dbc4,0xc0ad9a,0x342789,0xffd675]:style==='terraceHouse'?[0xe8dbc4,0xc0ad9a,0xc6372e,0xffd675]:style==='arenaFort'?[0xe8dbc4,0xc0ad9a,0x983421,0xffd675]:style==='kasbah'?[0xe8dbc4,0xc0ad9a,0x08756a,0xffd675]:style==='kremlin'?[0xe8dbc4,0xc0ad9a,0xae173e,0xffd675]:style==='snowhouse'?[0xe8dbc4,0xc0ad9a,0x086388,0xffd675]:style==='bark'?[0xe8dbc4,0xc0ad9a,0x9a3823,0xffd675]:style==='turquoise'?[0xe8dbc4,0xc0ad9a,0x007e88,0xffd675]:style==='marble'?[0xe8dbc4,0xc0ad9a,0x772da0,0xffd675]:style==='reef'?[0xe8dbc4,0xc0ad9a,0x008e91,0xffd675]:style==='gothic'?[0xe8dbc4,0xc0ad9a,0x214da5,0xffd675]:style==='haveli'?[0xe29b65,0xe59460,0xac4838,0xfbc676]:style==='pagoda'?[0xad4529,0x943320,0xad6a34,0xd19340]:lake
     ? stone
       ? [0xffcd93, 0xca6e43, 0xe29d70, 0x0e8377]
@@ -303,7 +312,7 @@ export function rampart(
   if (lake && gate)
     for (let i = 0; i < 3; i++)
       g.box([0, 2.32 + 0.25 * i, 0], [2.71 - 0.72 * i, 0.25, 0.97], i % 2 ? 0xc75138 : 0x118978)
-  if (!style && !lake && !japan && !egypt && gate)
+  if ((!style || style === 'timber') && !lake && !japan && !egypt && gate)
     for (const d of [-1, 1]) {
       g.rod([0, 2.91, 0], [d * 1.35, 2.21, 0], 0.14, 0xb87a3d)
       g.rod([d * 0.74, 2.24, 0], [0, 2.88, 0], 0.12, 0x63321f)
@@ -375,10 +384,33 @@ export function rampart(
   }
   return g.mesh()
 }
+export function makeHull(style: Civilisation['art']['ships'], kind: number) {
+  const trim = Object.entries(parapets).find(([, v]) => v.ship === style)
+  if (trim) {
+    const hull = kind === 1 ? longship(style) : skiff(kind === 2 ? style + 'Fish' : style)
+    const g = new Batch()
+    crest(g, trim[0], 0, trim[1].colour)
+    const cap = g.mesh()
+    cap.position.set(kind === 1 ? -2.55 : -.71, kind === 1 ? .85 : .39, 0)
+    cap.scale.setScalar(kind === 1 ? 1.15 : .64)
+    cap.rotation.y = Math.PI / 2
+    hull.add(cap)
+    return hull
+  }
+  if (kind === 1) return longship(style)
+  if (kind !== 2) return skiff(style)
+  switch (style) {
+    case 'canoe': return skiff('trap')
+    case 'sun barge': return skiff('net')
+    case 'coaster': return skiff('fishing')
+    case 'longship': return skiff('trawler')
+    default: return skiff(style + 'Fish')
+  }
+}
+
 export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisation['art']) {
-  const shipStyle = home.ships
   const style = architecture(home.architecture)
-  architecture(rival.architecture)
+  const rivalStyle = architecture(rival.architecture)
   if (style !== 'pagoda' && style !== 'gothic' && style !== 'reef' && style !== 'marble' && style !== 'turquoise' && style !== 'bark' && style !== 'snowhouse' && style !== 'kremlin' && style !== 'kasbah' && style !== 'arenaFort' && style !== 'terraceHouse' && style !== 'banco' && style !== 'haveli' && style !== 'terrace' && style !== 'timber' && style !== 'keep' && style !== 'courtyard')
     return missingArchitecture(style)
   const egypt = style === 'courtyard'
@@ -406,14 +438,12 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
   const grille = bars.mesh()
   // Only last frame's active models need hiding. Ship clones share immutable GPU resources.
   const active: T.Object3D[] = []
-  let transport: T.Group | undefined, warship: T.Group | undefined
-  let fishing: T.Group | undefined
-  const makeFishing = () =>
-    (fishing ??= skiff(
-      shipStyle === 'junk' ? 'junkFish' : shipStyle === 'dhow' ? 'dhowFish' : shipStyle === 'cog' ? 'cogFish' : shipStyle === 'nautilus' ? 'nautilusFish' : shipStyle === 'trireme' ? 'triremeFish' : shipStyle === 'sambuk' ? 'sambukFish' : shipStyle === 'dugout' ? 'dugoutFish' : shipStyle === 'umiak' ? 'umiakFish' : shipStyle === 'riverBarge' ? 'riverBargeFish' : shipStyle === 'felucca' ? 'feluccaFish' : shipStyle === 'triremeRace' ? 'triremeRaceFish' : shipStyle === 'reedRaft' ? 'reedRaftFish' : shipStyle === 'riverPirogue' ? 'riverPirogueFish' : lake ? 'trap' : shipStyle === 'sun barge' ? 'net' : shipStyle === 'coaster' ? 'fishing' : 'trawler',
-    )).clone()
-  const makeTransport = () => (transport ??= skiff(shipStyle)).clone()
-  const makeWarship = () => (warship ??= longship(shipStyle)).clone()
+  const hulls = new Map<string, T.Group>()
+  function shipModel(owner: Civilisation['art'], kind: number) {
+    const key = owner.ships + '/' + kind
+    if (!hulls.has(key)) hulls.set(key, makeHull(owner.ships, kind))
+    return hulls.get(key)!.clone()
+  }
   function show(key: string, make: () => T.Object3D, x: number, z: number, y = 0.76) {
     let model = pool.get(key)
     if (!model) {
@@ -487,7 +517,9 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       crown.rotation.y = time
     }
     afloat.clear()
-    for (const v of s.realm.ships) {
+    for (const v of [...s.realm.ships,...s.war.town.ships]) {
+      const hostile = s.war.town.ships.includes(v)
+      if (hostile && s.chart[cell(v)] !== 255) continue
       afloat.add(v.id)
       // Transport: a broad skiff. Warship: a longship. Fishing boat: a small skiff that bobs on its grounds.
       const working = v.kind === 2 && !v.path.length && (v.timer ?? 0) > 0
@@ -495,7 +527,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        v.kind === 1 ? makeWarship : v.kind === 2 ? makeFishing : makeTransport,
+        () => shipModel(hostile ? rival : home, v.kind),
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -532,19 +564,20 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
     for (const v of s.realm.works) {
       if (v.kind === 'wall' || v.kind === 'gate') {
         const gate = v.kind === 'gate',
-          stone = s.realm.path.fort >= 2
+          stone = !v.rival && s.realm.path.fort >= 2
         const mask = neighbours.reduce(
           (n, [x, z], i) => n | (connected.has(v.x + 2 * x + ',' + (v.z + 2 * z)) ? 1 << i : 0),
           0,
         )
-        const key = [gate, stone, mask, !!v.arrows].join('/')
-        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan, egypt, lake, style==="pagoda"||style==="gothic"||style==="reef"||style==="marble"||style==="turquoise"||style==="bark"||style==="snowhouse"||style==="kremlin"||style==="kasbah"||style==="arenaFort"||style==="terraceHouse"||style==="banco"||style==="haveli"?style:""))
+        const owner = v.rival ? rivalStyle : style
+        const key = [owner, gate, stone, mask, !!v.arrows].join('/')
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, owner === 'keep', owner === 'courtyard', owner === 'terrace', owner))
         const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
-        section.scale.y = 1 + 0.09 * s.realm.path.fort
+        section.scale.y = v.rival ? 1 : 1 + 0.09 * s.realm.path.fort
         if (gate) {
           section.rotation.y = mask & 10 ? Math.PI / 2 : 0
           const near = (a: { position: Point }) => Math.hypot(a.position.x - v.x, a.position.z - v.z) < 2.6
-          const open =
+          const open = v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
             v.access !== 2 &&
             ((s.war.yrsa.hp && near(s)) ||
               s.workers.some((w) => !w.aboard && near(w)) ||
@@ -571,13 +604,13 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       for (let j = 0; j < t.buildings; j++)
         show(
           'hut' + i + j,
-          () => townBuilding(art, j === 3 ? 'tower' : 'house', j + 24, !t.ally),
+          () => townBuilding(art, campaignRules.frontier.plots[j]!, j + 24, !t.ally),
           t.x + (j % 2 ? 5 : -5),
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         if (h.down) continue
-        const id = i * 3 + j
+        const id = i * economy.arrivals.length + j
         if (!workers[id]) {
           workers[id] = makeVillager('porter', 20 + id, true, art.villagers)
           root.add(workers[id]!.root)
