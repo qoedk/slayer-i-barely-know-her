@@ -3,6 +3,7 @@ import india from './civilisations/india'
 import france from './civilisations/france'
 import atlantis from './civilisations/atlantis'
 import greece from './civilisations/greece'
+import persia from './civilisations/persia'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -14,6 +15,9 @@ export type House = {
   id: string
   slug: string
   profileSuffix: string
+  saleGold?:number
+  mounted?:Troop
+  rideSpeed?:number
   phalanx?: { radius: number; neighbours: number; taken: number }
   tides?: { haul: number; incomeSeconds: number }
   cavalcade?: { speed: number; radius: number; bonus: number }
@@ -109,6 +113,7 @@ export const houses = [
   france,
   atlantis,
   greece,
+  persia,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>

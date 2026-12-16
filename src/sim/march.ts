@@ -8,6 +8,7 @@ import { atlas, cell } from './terrain'
 export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
   const { faction, rival } = s.realm.setup
   const owner=house(friendly?faction:rival)
+  if(owner.mounted===u.kind && owner.rideSpeed)return ranks[u.kind].speed*owner.rideSpeed
   if(owner.cavalcade && u.kind==='berserker')return ranks.berserker.speed*owner.cavalcade.speed
   if(owner.elephant && u.kind==='berserker')return ranks.berserker.speed*owner.elephant.speed
   const factor=owner.forestSpeed

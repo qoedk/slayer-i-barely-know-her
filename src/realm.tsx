@@ -2,7 +2,7 @@ import { starts } from './data/realm'
 import { portrait,Voxel } from './voxel-icon'
 import { en } from './i18n/en'
 import {courtFor,pickerNames,rivalNames} from './i18n/registry'
-import {factions,otherFaction} from './data/dynasty'
+import {house,factions,otherFaction} from './data/dynasty'
 import { Paths } from './paths-panel'
 import { landscapesText } from './i18n/landscapes'
 import { dynastyText as lore } from './i18n/dynasty'
@@ -208,12 +208,12 @@ export function Table({ d }: { d: Desk }) {
                   <Voxel kind={k} /> {t.works[k]} · {c.building[k]}
                 </button>
               ))}
-              <h3>{t.market}</h3>
+              <h3>{house(r.setup.faction).saleGold?t.tradeTitle:t.market}</h3>
               {resources.map((k, i) => (
                 <div>
                   {ui[k]}{' '}
                   <button disabled={s.stock[k] < 20} onClick={() => issue('trade', i)}>
-                    {t.sell}
+                    {t.sell}{house(r.setup.faction).saleGold ? ' → '+house(r.setup.faction).saleGold+' '+t.gold : ''}
                   </button>
                   <button disabled={r.gold < 10} onClick={() => issue('trade', i + 3)}>
                     {t.buy}

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Shah-Stoppers
+
+- Court 9 adds onager scouts, mounted guards, a market sale premium, turquoise domes, four reveals and a carpet with a winged lion. Added shared atelier and regent geometry helpers. Split the all-pairs frontier test by opponent after a local timeout. The 12 targeted checks and three Chrome tests passed. Repeated the timed-out screenshot run with --match-only and checked the foreign outpost and captured dome. No soundtrack changes.
+- Added src/{data,i18n}/civilisations/persia.ts, queen and town geometry in src/render/{queen/,}persia.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use PS-01 through 52 and PS-B01 through B15. 67 decoded ElevenLabs files in public/persia and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/persia/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Olympussies
 
 - 142b527 verified live with 197 tests passing on CI. Court 8 adds marble, chiton, bronze, trireme and ibex, shield-line mitigation for both armies in battle and a Legend Minotaurette summon. Enlarged Crown laurels, changed the stadium arc and added paired library columns after visual review. Updated README and design roster. Local typecheck, lint, 202 tests, build and three Chrome tests passed.

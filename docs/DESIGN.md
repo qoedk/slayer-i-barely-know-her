@@ -221,6 +221,7 @@ choice. For example, Viking players might move a whole workforce by longship to 
 
 | Faction | From Tower | Feel | Unique steel | Unique magic | Bonus |
 |---|---|---|---|---|---|
+| **The Shah-Stoppers** · Rosewater Court | Persia | Persianality Disorder | Immortitty | Pool Reader | Silk exchange · Sell goods for 12 gold. Mounted guards move 25% faster. |
 | **The Olympussies** · Cloud Nine | Greece | Phalanxes and theatre | Hoplit Hottie | Oracle | Two other living shield bearers within four units reduce damage taken by 25% |
 | **The Fjordashians** · Vikings | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
 | **Kimon-oh No She Didn't** · Court of Falling Petals | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |

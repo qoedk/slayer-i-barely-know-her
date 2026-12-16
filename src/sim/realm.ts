@@ -471,7 +471,7 @@ export function direct(s: State, d: Directive) {
     const k = resources[i % 3]!
     if (i < 3 && s.stock[k] >= 20) {
       s.stock[k] -= 20
-      r.gold += 10
+      r.gold += faction(s).saleGold ?? 10
     } else if (i >= 3 && r.gold >= 10) {
       r.gold -= 10
       s.stock[k] += 12

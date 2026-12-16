@@ -30,6 +30,7 @@ export const captions = {
   mine: 'Deliver ore for gold and stone.',
   buy: 'Buy 12',
   sell: 'Sell 20',
+  tradeTitle:'Market · Buy for 10 gold',
   market: 'Trade for 10 gold',
   idle: 'Idle',
   port: 'Select a completed harbour to launch a ship.',

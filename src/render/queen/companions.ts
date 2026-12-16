@@ -369,7 +369,7 @@ function lotus(parent: Group): Companion {
   }
 }
 
-type Style = Exclude<QueenDesign['regalia'], 'france' | 'atlantis' | 'greece' | 'plain' | 'china'>
+type Style = Exclude<QueenDesign['regalia'], 'france' | 'atlantis' | 'greece' | 'persia' | 'plain' | 'china'>
 const flights = {
   fjord: { name: 'frost-raven', count: 1, period: 5.6, size: 0.87 },
   horizon: { name: 'solar-scarab', count: 1, period: 7.8, size: 0.78 },

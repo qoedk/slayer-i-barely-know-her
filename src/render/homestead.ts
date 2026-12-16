@@ -2,6 +2,7 @@ import { pagoda } from './china'
 import { gothic } from './france'
 import { reef } from './atlantis'
 import { marble } from './greece'
+import { turquoise } from './persia'
 import { haveli } from './india'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture, type Architecture } from '../data/architecture'
@@ -402,6 +403,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       if (style === 'gothic') return gothic(kind, i, rival)
       if (style === 'reef') return reef(kind, i, rival)
       if (style === 'marble') return marble(kind, i, rival)
+      if (style === 'turquoise') return turquoise(kind, i, rival)
       if (style === 'haveli') return haveli(kind, i, rival)
       if (style === 'terrace') return terrace(kind, i, rival)
       if (style === 'keep') return kind === 'farm' ? field(false, true) : keep(kind, i)
@@ -418,13 +420,13 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       set.mine.scale.setScalar(0.62)
       set.yard.scale.setScalar(0.62)
     }
-    set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
+    set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
     return set
   }
   const models = settlement(homeStyle, false)
   const enemy =
-    homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'haveli' || homeStyle === 'terrace'
+    homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'turquoise' || homeStyle === 'haveli' || homeStyle === 'terrace'
       ? settlement(rivalStyle, true)
       : homeStyle === 'timber'
         ? {
@@ -478,7 +480,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='pagoda'?'junkFish':homeStyle==='gothic'?'cogFish':homeStyle==='reef'?'nautilusFish':homeStyle==='marble'?'triremeFish':homeStyle==='haveli'?'dhowFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
+    ship = skiff(homeStyle==='pagoda'?'junkFish':homeStyle==='gothic'?'cogFish':homeStyle==='reef'?'nautilusFish':homeStyle==='marble'?'triremeFish':homeStyle==='turquoise'?'sambukFish':homeStyle==='haveli'?'dhowFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

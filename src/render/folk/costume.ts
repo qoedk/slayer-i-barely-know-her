@@ -15,6 +15,7 @@ export function wardrobe(role: VillagerRole, fabric: string) {
  if(fabric==='damask')return {...local,cloth:role==='porter'?0x214da5:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x214da5,skin:0xf1ba99}
  if(fabric==='kelp')return {...local,cloth:role==='porter'?0x008e91:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x008e91,skin:0x995853}
  if(fabric==='chiton')return {...local,cloth:role==='porter'?0x772da0:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x772da0,skin:0xd98855}
+ if(fabric==='brocade')return {...local,cloth:role==='porter'?0x007e88:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x007e88,skin:0xc78155}
  if(fabric==='muslin')return {...local,cloth:role==='porter'?0xf9941d:role==='fisher'?0x197e89:role==='baker'?0xfa5163:0xf9e09d,sash:0xbe1859,hair:0x1d1521,skin:0x995332}
  if(fabric==='silk')return {...local,cloth:role==='porter'?0x137672:role==='fisher'?0x2b4051:0x992d21,sash:0xf2bc59,hair:0x201321,skin:0xd08b62}
   if (fabric === 'cotton' || fabric === 'quilt')
@@ -349,6 +350,13 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
  if(role==='fisher')g.ball([0,8,0],[30,3,28],sash)
  for(let j=0;j<12;j++)g.ball([20*Math.sin(tau*j/12),10,19*Math.cos(tau*j/12)],[6,6,6],hair)
  for(const s of [-1,1])for(let i=0;i<5;i++)g.ball([s*(3+i*4),10+i,20-i*2],[3,6,2],0x859435,8,s*.72)
+ return g
+ }
+ if(fabric==='brocade'){
+ g.ball([0,7,-4],[21,11,20],hair)
+ if(role==='child'){g.ball([0,18,-6],[11,8,11],hair);return g}
+ if(role==='fisher')g.ball([0,8,0],[30,3,28],sash)
+ g.ball([0,13,0],[24,9,23],sash);g.ball([0,19,0],[19,7,18],cream);g.ball([0,14,21],[4,6,3],gold)
  return g
  }
  if(fabric==='muslin'){

@@ -2433,3 +2433,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | GR-B13 | reply | `I have another performance.` |
 | GR-B14 | reply | `I wanted an open air theatre.` |
 | GR-B15 | reply | `I’m the headline act.` |
+
+## The Shah-Stoppers · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| PS-01 | host preview | `Welcome to my garden. Even the fountains wear diamonds.` |
+| PS-02 | host select | `You may approach the fringe.` |
+| PS-03 | host move | `Unroll the runner.` |
+| PS-04 | host attack | `Take the terrace. Spare the roses.` |
+| PS-05 | host raid | `Guests! Lock the jewel room.` |
+| PS-06 | host age | `Another courtyard for my collection.` |
+| PS-07 | host crown | `My crown! Check the cushions.` |
+| PS-08 | host return | `Did my peacocks behave?` |
+| PS-09 | host win | `I’ll take the palace furnished.` |
+| PS-10 | host defeat | `A small loss on a very large estate.` |
+| PS-11 | host ship | `I booked the silk cabin.` |
+| PS-12 | seer preview | `The mirror pool shows me everything. Especially me.` |
+| PS-13 | seer select | `Let the petals settle.` |
+| PS-14 | seer move | `Follow the blue tiles.` |
+| PS-15 | seer attack | `The reflection breaks. Strike!` |
+| PS-16 | seer raid | `Dust at the garden gate.` |
+| PS-17 | seer age | `The stars sent more sapphires.` |
+| PS-18 | seer crown | `My reflection has no crown.` |
+| PS-19 | seer return | `The pool is clear again.` |
+| PS-20 | seer win | `Their fortune just dried up.` |
+| PS-21 | seer defeat | `I read the ripples backwards.` |
+| PS-22 | seer ship | `Still water tells the best secrets.` |
+| PS-23 | warrior preview | `Saddle the Immortitties. We have an appointment.` |
+| PS-24 | warrior select | `Polish my stirrups.` |
+| PS-25 | warrior move | `Ride with the wind.` |
+| PS-26 | warrior attack | `Forward, my jewels!` |
+| PS-27 | warrior raid | `Close the bronze gates.` |
+| PS-28 | warrior age | `Armour lined in velvet.` |
+| PS-29 | warrior crown | `Who ordered a dismount?` |
+| PS-30 | warrior return | `Back in the saddle.` |
+| PS-31 | warrior win | `Their cavalry wants my autograph.` |
+| PS-32 | warrior defeat | `Retreat along the silk road.` |
+| PS-33 | warrior ship | `Horses amidships.` |
+| PS-34 | debut 0 | `One scarf. Endless possibilities.` |
+| PS-35 | debut 1 | `These sleeves have their own servants.` |
+| PS-36 | debut 2 | `Rubies for breakfast. Emeralds for tea.` |
+| PS-37 | debut 3 | `The carpet flies. The lion does too!` |
+| PS-38 | rival contact | `Welcome to my treasury. Leave a deposit.` |
+| PS-39 | rival return | `Interest has accrued.` |
+| PS-40 | victory | `Your sails make lovely napkins.` |
+| PS-41 | victory | `The river looks smaller in person.` |
+| PS-42 | select | `That carpet has more knots than your family tree.` |
+| PS-43 | select | `The price is a state secret.` |
+| PS-44 | select | `I travel first tassel.` |
+| PS-45 | select | `My jeweller needs a holiday.` |
+| PS-46 | select | `My reflection just proposed.` |
+| PS-47 | select | `I asked for a ruby. They brought a province.` |
+| PS-48 | select | `Do I look like I open doors?` |
+| PS-49 | select | `Gold goes with everything I own.` |
+| PS-50 | select | `I bathe in rosewater. The roses complain.` |
+| PS-51 | select | `The lion ate my invoice.` |
+| PS-52 | victory | `Your folding screens are mine.` |
+| PS-B01 | rival | `My riders are at your door.` |
+| PS-B02 | rival | `Payment is overdue.` |
+| PS-B03 | rival | `Leaving without a receipt?` |
+| PS-B04 | rival | `Your army has been liquidated.` |
+| PS-B05 | rival | `That roof was collateral.` |
+| PS-B06 | rival | `New tiles, I see.` |
+| PS-B07 | rival | `The gates won’t hold.` |
+| PS-B08 | rival | `A second-hand crown!` |
+| PS-B09 | reply | `Your oars scratch the marble.` |
+| PS-B10 | reply | `Sand in my fountain again.` |
+| PS-B11 | reply | `Keep the fan moving.` |
+| PS-B12 | reply | `Those wings need a jeweller.` |
+| PS-B13 | reply | `Fetch my travelling rug.` |
+| PS-B14 | reply | `I prefer an open courtyard.` |
+| PS-B15 | reply | `Send the bill to my lion.` |

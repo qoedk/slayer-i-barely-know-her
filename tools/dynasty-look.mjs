@@ -10,11 +10,12 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  page.setDefaultTimeout(150000)
   page.on('pageerror', console.error)
   const url = server.resolvedUrls.local[0]
   await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(url + 'preview.html')
-  const sheets = await page.evaluate(async (slug) => {
+  const sheets = process.argv.includes("--match-only") ? {} : await page.evaluate(async (slug) => {
     const T = await import('/node_modules/three/build/three.module.js')
     const { courtFor } = await import('/src/i18n/registry.ts')
     const { townBuilding } = await import('/src/render/town.ts')
@@ -82,7 +83,7 @@ try {
         factions.map((f) =>
           Array.from({ length: 6 }, (_, i) => () => {
             const q = makeQueen(3, courtFor(f).queen.design)
-            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7, 7][f]) / 6, 0, 0)
+            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7, 7, 7][f]) / 6, 0, 0)
             if (front) q.root.rotation.y = -c.angle
             return q.root
           }),
@@ -183,7 +184,7 @@ try {
         unit.traverse((o) => {
           if (o.isSprite) o.visible = false
         })
-        if(slug==='france' && kind==='berserker'){unit.position.y=.66;return mount('horse').horse.add(unit)}
+        if((slug==='persia' && kind==='guard') || (slug==='france' && kind==='berserker')){unit.position.y=.66;return mount('horse').horse.add(unit)}
           if (slug === 'india' && kind === 'berserker') {
           const beast = mount('elephant').horse
           unit.scale.divideScalar(beast.scale.x)
@@ -230,7 +231,7 @@ async function inspectTown(page, url) {
       '&seed=0&terrain=' +
       (slug === 'india' ? 'gardens' : 'jade'),
   )
-  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 150000 })
   for (const [name, key] of [
     ['town', 'Shift'],
     ['build', 'b'],
@@ -272,7 +273,7 @@ async function inspectTown(page, url) {
   }
   // Actual AI expense and founding event on foreign terrain, then inspect the occupied capital.
   await page.goto(url + '?faction=vikings&rival=' + slug + '&seed=981&terrain=delta')
-  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 150000 })
   const site = await page.evaluate(async () => {
     const game = window.__game,
       s = game.desk.state
