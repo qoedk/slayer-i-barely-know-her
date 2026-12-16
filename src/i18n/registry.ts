@@ -14,7 +14,8 @@ import greece from './civilisations/greece'
 import persia from './civilisations/persia'
 import woodland from './civilisations/woodland'
 import arctic from './civilisations/arctic'
-const packs = { arctic, woodland, persia, greece, atlantis, france, india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+import rus from './civilisations/rus'
+const packs = { rus, arctic, woodland, persia, greece, atlantis, france, india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
 export const courts = factions.map((i) => {
   const id = houses[i].id
   const pack = packs[id]
@@ -92,12 +93,12 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
-    scout: ['frostFox','greywolf','onager','ibex','walrus','boar','blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
-    ships: ['umiak','dugout','sambuk','trireme','nautilus','cog','dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
-    villagers: ['sealskin','woven','brocade','chiton','kelp','damask','muslin','silk','linen', 'wool', 'indigo', 'cotton'],
-    units: ['floe','trail','satrap','bronze','tidal','couture','procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
-    icons: ['arcticCrest','woodlandCrest','persiaCrest','laurel','shell','lily','lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
-    effects: ['arcticGlow','woodlandGlow','persiaGlow','thunder','bubbles','chime','monsoon','ember','radiance', 'frost', 'petals', 'jade'],
+    scout: ['iceLynx','frostFox','greywolf','onager','ibex','walrus','boar','blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
+    ships: ['riverBarge','umiak','dugout','sambuk','trireme','nautilus','cog','dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
+    villagers: ['brocade','sealskin','woven','brocade','chiton','kelp','damask','muslin','silk','linen', 'wool', 'indigo', 'cotton'],
+    units: ['streltsy','floe','trail','satrap','bronze','tidal','couture','procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
+    icons: ['rusCrest','arcticCrest','woodlandCrest','persiaCrest','laurel','shell','lily','lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
+    effects: ['rusGlow','arcticGlow','woodlandGlow','persiaGlow','thunder','bubbles','chime','monsoon','ember','radiance', 'frost', 'petals', 'jade'],
   }
   for (const field of Object.keys(supported) as (keyof typeof supported)[])
     if (!supported[field].includes(c.art[field])) missing.push('art.' + field)

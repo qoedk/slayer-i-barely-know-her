@@ -2649,3 +2649,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | AU-B13 | reply | `I know a shorter trail.` |
 | AU-B14 | reply | `We needed more daylight.` |
 | AU-B15 | reply | `I have the better view.` |
+
+## The Tsarlets · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| TS-01 | host preview | `Leave your coat. Keep the jewels.` |
+| TS-02 | host select | `I ordered the big chair.` |
+| TS-03 | host move | `Through the gallery.` |
+| TS-04 | host attack | `Chase them downstairs!` |
+| TS-05 | host raid | `Someone is at the gate.` |
+| TS-06 | host age | `Let’s add a ballroom.` |
+| TS-07 | host crown | `There goes the heirloom!` |
+| TS-08 | host return | `I found a spare.` |
+| TS-09 | host win | `Everyone gets dessert!` |
+| TS-10 | host defeat | `Wrap the good plates.` |
+| TS-11 | host ship | `My luggage gets a boat.` |
+| TS-12 | seer preview | `The ice on the window makes a map.` |
+| TS-13 | seer select | `The mirror knows.` |
+| TS-14 | seer move | `Take the silver path.` |
+| TS-15 | seer attack | `Shatter their plans!` |
+| TS-16 | seer raid | `Footprints in the frost.` |
+| TS-17 | seer age | `Another star in the glass.` |
+| TS-18 | seer crown | `The glass has cracked.` |
+| TS-19 | seer return | `My reflection returns.` |
+| TS-20 | seer win | `The snow is still.` |
+| TS-21 | seer defeat | `I missed a sign.` |
+| TS-22 | seer ship | `Follow the moon.` |
+| TS-23 | warrior preview | `Winter is coming to dinner. Dress sharp.` |
+| TS-24 | warrior select | `I’m inspecting the ranks.` |
+| TS-25 | warrior move | `March together!` |
+| TS-26 | warrior attack | `Clear the square!` |
+| TS-27 | warrior raid | `Bar the gates!` |
+| TS-28 | warrior age | `Raise the towers.` |
+| TS-29 | warrior crown | `My knees gave out.` |
+| TS-30 | warrior return | `The crown fits again.` |
+| TS-31 | warrior win | `We held the line.` |
+| TS-32 | warrior defeat | `Save the colours.` |
+| TS-33 | warrior ship | `All hands on deck.` |
+| TS-34 | debut 0 | `My travelling coat.` |
+| TS-35 | debut 1 | `Just a little fur.` |
+| TS-36 | debut 2 | `Count the rubies.` |
+| TS-37 | debut 3 | `My palace turns and my bear takes a bow!` |
+| TS-38 | rival contact | `Have you brought an invitation?` |
+| TS-39 | rival return | `I’m here for the encore.` |
+| TS-40 | victory | `Those braids could use a ribbon.` |
+| TS-41 | victory | `My palace has central heating.` |
+| TS-42 | select | `Another egg for the collection.` |
+| TS-43 | select | `Stop counting my pearls.` |
+| TS-44 | select | `I need a taller door.` |
+| TS-45 | select | `It takes six people to zip this.` |
+| TS-46 | select | `The bear leads on Tuesdays.` |
+| TS-47 | select | `My sleigh has a ballroom.` |
+| TS-48 | select | `I said extra. Keep going.` |
+| TS-49 | select | `The throne is heated.` |
+| TS-50 | select | `I winter in the west wing.` |
+| TS-51 | select | `I’m the jewel in my own crown.` |
+| TS-52 | victory | `I adore a folding screen.` |
+| TS-B01 | rival | `Make room for my sleigh!` |
+| TS-B02 | rival | `Your gates were open.` |
+| TS-B03 | rival | `A graceful exit.` |
+| TS-B04 | rival | `Off you trot.` |
+| TS-B05 | rival | `I wanted a balcony.` |
+| TS-B06 | rival | `Another wing for the palace.` |
+| TS-B07 | rival | `Open up, darling!` |
+| TS-B08 | rival | `A crown for the collection.` |
+| TS-B09 | reply | `Lovely boat. Does it glide?` |
+| TS-B10 | reply | `Gold is a neutral.` |
+| TS-B11 | reply | `I can bow lower.` |
+| TS-B12 | reply | `What gorgeous plumage.` |
+| TS-B13 | reply | `A sleigh waits for nobody.` |
+| TS-B14 | reply | `One wall too many.` |
+| TS-B15 | reply | `Did we order the same dress?` |

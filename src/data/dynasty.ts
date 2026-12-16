@@ -6,6 +6,7 @@ import greece from './civilisations/greece'
 import persia from './civilisations/persia'
 import woodland from './civilisations/woodland'
 import arctic from './civilisations/arctic'
+import rus from './civilisations/rus'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -118,6 +119,7 @@ export const houses = [
   persia,
   woodland,
   arctic,
+  rus,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>

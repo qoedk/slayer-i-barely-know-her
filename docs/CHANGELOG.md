@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Tsarlets
+
+- f245cc9 verified live with 226 tests. Court 12 adds kremlin, brocade, riverBarge, streltsy and iceLynx, paired shield and sanctum tower bonuses. Shortened Anastasia Beaver Ball to fit 26 characters, moved the turning palace behind the crowned bear and recaptured. Four targeted and three Chrome checks passed. Music handled separately.
+- Added src/{data,i18n}/civilisations/rus.ts, queen and town geometry in src/render/{queen/,}rus.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use TS-01 through 52 and TS-B01 through B15. 67 decoded ElevenLabs files in public/rus and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/rus/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Northern Highnesses
 
 - b9dc345 verified live with 221 tests. Court 11 uses snowhouse, sealskin, umiak, floe and frostFox. Added faster fishing, harbour income, wading guards, a translucent ice overskirt, swaying lights and swimming narwhal. Removed an unused hood callback parameter flagged by CI. Typecheck, four targeted tests and all three Chrome checks passed. Music left for the separate session.

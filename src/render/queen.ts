@@ -4,6 +4,7 @@ import { curls, greeceRobe, greeceSilk, greeceColours, greeceLegend } from './qu
 import { veil, persiaRobe, persiaSilk, persiaColours, persiaLegend } from './queen/persia'
 import { autumn, woodlandRobe, woodlandSilk, woodlandColours, woodlandLegend } from './queen/woodland'
 import { hoodTrim, arcticRobe, arcticSilk, arcticColours, arcticLegend } from './queen/arctic'
+import { kokoshnik, rusRobe, rusSilk, rusColours, rusLegend } from './queen/rus'
 import { companions } from './queen/companions'
 import { blankQueen, type QueenDesign } from '../data/queen'
 import { dragon } from './queen/dragon'
@@ -74,7 +75,8 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = regalia === 'arctic' ? arcticColours[age] :
+  const cloth = regalia === 'rus' ? rusColours[age] :
+    regalia === 'arctic' ? arcticColours[age] :
     regalia === 'woodland' ? woodlandColours[age] :
     regalia === 'persia' ? persiaColours[age] :
     regalia === 'greece' ? greeceColours[age] :
@@ -164,10 +166,11 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if(design.head==='veil') veil(head,age,wig)
   if(design.head==='autumn') autumn(head,age,wig)
   if(design.head==='hoodTrim') hoodTrim(head,age,wig)
+  if(design.head==='kokoshnik') kokoshnik(head,age,wig)
   if (design.head === 'coils') coils(head, age, wig)
   if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
-  const orbit = age !== 3 ? undefined : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='greece' ? greeceLegend(upper) : regalia==='persia' ? persiaLegend(upper) : regalia==='woodland' ? woodlandLegend(upper) : regalia==='arctic' ? arcticLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
+  const orbit = age !== 3 ? undefined : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='greece' ? greeceLegend(upper) : regalia==='persia' ? persiaLegend(upper) : regalia==='woodland' ? woodlandLegend(upper) : regalia==='arctic' ? arcticLegend(upper) : regalia==='rus' ? rusLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
   const flight = regalia === 'china' && age === 3 ? dragon(upper) : regalia === 'india' && age === 3 ? peacock(upper) :
     regalia === 'mexicana' && age === 3
       ? monarch(upper)
@@ -188,6 +191,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   else if(regalia==='persia') persiaRobe(body,age,complexion)
   else if(regalia==='woodland') woodlandRobe(body,age,complexion)
   else if(regalia==='arctic') arcticRobe(body,age,complexion)
+  else if(regalia==='rus') rusRobe(body,age,complexion)
   else if (regalia === 'mexicana') mantle(body, age, complexion)
   else if (regalia === 'japan') robe(body, age, complexion)
   else bodice(body, age, complexion)
@@ -208,7 +212,8 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     }
   }
   body.addTo(upper)
-  const gown = regalia === 'arctic' ? arcticSilk(age) :
+  const gown = regalia === 'rus' ? rusSilk(age) :
+    regalia === 'arctic' ? arcticSilk(age) :
     regalia === 'woodland' ? woodlandSilk(age) :
     regalia === 'persia' ? persiaSilk(age) :
     regalia === 'greece' ? greeceSilk(age) :
