@@ -17,6 +17,9 @@ export const dynastyText = {
   held: 'Active',
   lost: 'Unclaimed',
   cast: 'Cast',
+  cooldown: 'Cooldown',
+  ashore: 'Bring the queen ashore',
+  required: 'Requires Hall',
   effects: [
     'Heal 40 nearby',
     'March 25% faster · 15s',

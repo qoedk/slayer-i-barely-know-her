@@ -124,7 +124,7 @@ export const text = {
     outpost: 'More beds and hall defence',
     obelisk: 'More Aether',
     library: 'More buildings per upgrade batch',
-    forge: 'Unlock the next armour tier',
+    forge: 'Unlock the next forge tier',
     house: '+1 bed',
     farm: '+4 grain per load',
     mine: '+2 ore per load',

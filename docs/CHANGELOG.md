@@ -4,6 +4,37 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Live technology tree integration
+
+- Merged A0–A4 with the current court roster. Kept the choice prompt and court-specific study time in src/court.tsx. In src/technology.ts the library uses studySeconds and training uses siegeDiscount. The workshop retains its own clock. No further save changes.
+
+## 2026-12-16 · Codex · Phase A branch handoff
+
+- Prepared the four-court A0–A4 changes on `codex/mexicana` based on 06c0534. Included the forge and workshop project dependencies in expansion, court, production and battle, and old-save defaults for `court.melee` and `court.archery` in match. Kept other simulation, performance, music and art work separate.
+- Checked the isolated production build and TypeScript. The named save passed in Chrome. Extended only the test project timers in `tests/commands.spec.ts` after a slow browser completed a study before the first assertion. Integration with newer courts on main and Pages deployment remain open.
+
+## 2026-12-16 · Codex · A4 unified technology tree
+
+- Press L in a match or open Technology tree from the Royal Court, library or Royal paths. Search by court-specific name, follow prerequisites, compare permanent alternatives and open the correct building or plan. The simulation continues while browsing. Actions still use the existing controls.
+- `src/technology.ts` derives the nine sections from court, project, site, training and path data. `src/technology-tree.tsx`, `src/technology-tree.css` and `src/i18n/tree.ts` provide the four age columns and detail pane. Wired `desk.tree` and `data-tech` through strategy, game, main, court, paths-panel and orders. No new save keys or simulation orders. Updated UX and ROADMAP.
+- Chrome on Shattered Coast seed 0, Vikings, Egypt, Japan and Mexicana at 1280×720, 1366×800, 1440×900 and 1920×1080. Corrected the Legend crest on cards and details. Repeated all 16 combinations with eight views each. No detected overflow, panel collisions, covered selections or off-screen panels. Local evidence in `output/tree/index.html`, `age-3-all.jpg` and `matrix.log` under the same directory.
+- Production build, typecheck, lint, court registry and three A4 Chrome tests in `tests/commands.spec.ts` passed. Checked live queues, exclusions, cancellation, completion, stable card positions, selection, site focus, plan navigation, resources and named-save reload. The broader command and unit runs were interrupted under heavy system load. The Viking command check timed out during ship cancellation and passed on its own on the final build. Next up are walls, gates and construction. Local changes only.
+
+## 2026-12-16 · Codex · Phase A0–A3 controls and overlap review
+
+- src/orders.tsx, src/court.tsx and src/style.css separate job progress and refunds from command slots. Preserve study benefits, ordering, focus and level columns. Keep upgrade controls outside the scrolling catalogue. src/command-hints.ts measures hover and keyboard hints in viewport coordinates. Block unavailable commands before dispatch and preserve group training at eligible sites. src/i18n/strategy.ts adds production, refund, status and blocker labels. No new save keys or simulation rules in this UX pass.
+- Local checkout based on 06c0534, Chrome, duel, classic seed 0, Viking terrain, Egyptian rival, four player courts. Compared real game views at 1280×720 in output/ux/{port,library,barracks,queue}-comparison.png and the corresponding -details.png sheets. The old fleet and training descriptions ran into neighbouring labels. Camera controls covered the hall and the minimap covered a ship. Separated those regions and kept the Reading Room clear of its own upgrade bar. No models or queen stages changed.
+- tests/commands.spec.ts covers four courts at 1280×720, 1366×800, 1440×900 and 1920×1080, tutorial, clicks, three hulls, refunds, parallel rooms, a mixed queue, final group advancement and named reload. All eight passed in one run on the rebuilt local preview, including the updated civilisation labels (output/ux/latest.log). An earlier Egypt run timed out during heavy load after its boat completed, then passed alone. The broader screen sweep also covered the build menu, queen and crew. Four existing harbour scenarios passed during implementation, including ordinary construction. Earlier checks caught a fractional hall shift, label overflow and stale queue rendering after adding expansion. Fixed and retested.
+- Typecheck, lint, court registry and separate production build passed. During concurrent edits, the first runs hit type errors, changing farm and research assertions, a wardrobe import mismatch and timeouts. Serial and focused retries cleared those. The last bun run verify passed 178/179 tests. The Assets lesson failed at Frostholm capture again in isolation (output/ux/capture.log), with no army left and 325 hall HP. This headless test remains open for simulation work.
+- docs/UX.md and docs/ROADMAP.md record the playtest tasks. Other work changed simulation, content and some shared UI files during this batch. Test results are local. A first-time player walkthrough, the unified tree (A4), placement (A5) and management (A6) remain open. No commit or deployment.
+
+## 2026-12-16 · Codex · Phase A usability plan
+
+Added the six-step plan and overlap checks to docs/UX.md and linked it from
+docs/ROADMAP.md. Checked the previous harbour report against Port, confirmed
+completion sorting in Studies and Library, and traced line placement, idle
+selection and control groups. No game, data key or save changes. Current browser
+reproduction, implementation, visual comparisons and player trials remain open.
 ## 2026-12-16 · Codex · Timbuktoo Much
 
 - 924658a verified live with 249 tests. Court 16 uses banco, indigoWrap, riverPirogue, goldCourt and savannaBuffalo. Added studySeconds in dynasty, both court timers, rival AI and library UI. Gilded Girls ride, sales earn 15 gold. Checked the throne, turning coins and leaping leopard. Typecheck, lint, five targeted and three Chrome tests passed. All 68 names from courts 9–16 appear in the 155-name roll pool. Music and duduk left to the separate session.

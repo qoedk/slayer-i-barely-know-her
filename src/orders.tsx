@@ -1,3 +1,5 @@
+import { mooring } from './sim/ports'
+import { useCommandHints } from './command-hints'
 import { shinobi } from './sim/shinobi'
 import {allows, dynasty} from './data/dynasty'
 import {courtFor} from './i18n/registry'
@@ -10,17 +12,18 @@ import { clean } from './match'
 import { captions } from './i18n/realm'
 import { aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
-import { armourCosts, campaign, rites } from './data/expansion'
+import { forgeTracks, siegeStudies, tech, weaponBonus, armourCosts, campaign, research, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Fragment, type JSX } from 'preact'
 import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
-import { refusal, boats } from './sim/court'
+import { projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
 import { cargo, fisher } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
+import { trainingRate } from './technology'
 import { ranks, type Troop } from './data/battle'
 import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
@@ -29,7 +32,7 @@ import { economy, resources, blueprints, groups, plans, meadow, type Plan } from
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import { villagers, population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
-import { cost, ui, nameOf, task } from './i18n/strategy'
+import { cost, deficit, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
 
 type Art =
@@ -287,8 +290,9 @@ function Art({ kind }: { kind: Art }) {
 }
 
 type ActionProps = {
-  picture?:string
-  voxel?:Sequence
+  technology?: string
+  picture?: string
+  voxel?: Sequence
   kind: Art
   title: string
   nickname?: string
@@ -296,18 +300,38 @@ type ActionProps = {
   tip?: string
   action: (append: boolean) => void
   muted?: boolean
+  reason?: string
   count?: number
 }
-function Action({ picture, voxel, kind, title, nickname, detail, tip, action, muted, count }: ActionProps) {
+function Action({
+  technology,
+  picture,
+  voxel,
+  kind,
+  title,
+  nickname,
+  detail,
+  tip,
+  action,
+  muted,
+  count,
+  reason,
+}: ActionProps) {
+  const hint = [...new Set([tip ?? title, detail, reason ?? (muted ? ui.unavailable : '')])]
+    .filter(Boolean)
+    .join(' · ')
+  const disabled = !!(muted || reason)
   return (
     <button
-      class={'act' + (muted ? ' muted' : '')}
-      title={tip ?? title}
-      onClick={(e) => action(e.shiftKey)}
+      class={'act' + (disabled ? ' muted' : '')}
+      data-hint={hint}
+      aria-description={hint}
+      onClick={(e) => !disabled && action(e.shiftKey)}
+      data-tech={technology}
       aria-label={title}
-      aria-disabled={!!muted}
+      aria-disabled={disabled}
     >
-      {(picture && portrait(picture)) || (voxel?<Voxel kind={voxel}/>:<Art kind={kind} />)}
+      {(picture && portrait(picture)) || (voxel ? <Voxel kind={voxel} /> : <Art kind={kind} />)}
       {count !== undefined && (
         <sup class="crew-count" title={ui.onJob}>
           {count}
@@ -384,15 +408,18 @@ export function Supply({ desk: d }: { desk: Desk }) {
 }
 function Building({ d, kind }: { d: Desk; kind: Plan }) {
   void d.revision.value
+  const missing = shortage(d.state.stock, kind)
   return (
     <Action
+      technology={'build-' + kind}
       voxel={kind}
       kind={kind}
       title={ui[kind]}
       nickname={clean.value ? undefined : saga.puns[kind]}
       detail={d.state.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : cost(kind)}
-      muted={d.state.court.era < (requires[kind] ?? 0) || !!shortage(d.state.stock, kind)}
-      tip={ui.benefit[kind]}
+      reason={d.state.court.era < (requires[kind] ?? 0) ? ui.error.age :
+        missing ? deficit(missing, plans[kind].cost[missing] - d.state.stock[missing]) : undefined}
+      tip={ui.benefit[kind] + ' · ' + plans[kind].seconds + 's'}
       action={() => d.choose(kind)}
     />
   )
@@ -411,45 +438,137 @@ function Rally({ d }: { d: Desk }) {
     </div>
   )
 }
-function CancelUnit({ name, cancel }: { name: string; cancel: () => void }) {
-  return (
-    <span class="unit-job">
-      {name}
-      <button title={ui.cancel + ' ' + name} aria-label={ui.cancel + ' ' + name} onClick={cancel}>
-        ×
-      </button>
-    </span>
-  )
+function blocked(d: Desk, decree: Decree) {
+  const reason = refusal(d.state, decree)
+  return reason && t.error[reason]
 }
-function LocalOrders({ d, id }: { d: Desk; id: number }) {
+
+function trainingBlock(d: Desk, kind: Troop | 'scout') {
   const s = d.state
-  const order = s.production[id]?.order
-  if (!order?.length) return null
-  const births = s.births.flatMap((birth, i) => workplace(birth) === id ? [i] : [])
-  const troops = s.war.camp.find(c => c.site === id)?.queue ?? []
-  const specials = s.realm.recruits.filter(q => q.camp === id)
-  let worker = 0, troop = 0, special = 0
+  const error =
+    kind === 'scout'
+      ? scoutError(s)
+      : d.siteGroup.value.some((id) => !trainError(s, id, kind))
+        ? undefined
+        : trainError(s, d.siteId.value, kind)
+  if (!error) return
+  if (error === 'grain' || error === 'ore' || error === 'timber')
+    return deficit(error, ranks[kind].cost[error] - s.stock[error])
+  return kind === 'scout' && error === 'busy' ? war.error.riding : war.error[error]
+}
+
+
+
+// Use production order, not separate lists for units and projects. Cancellation
+// indices still belong to each payload's own queue.
+function LocalOrders({ d, id }: { d: Desk; id: number }) {
+  void d.revision.value
+  const s = d.state
+  const [expanded, setExpanded] = useState(false)
+  const line = s.production[id]
+  if (!line?.order.length) return null
+  const site = s.sites.find((v) => v.id === id)
+  const births = s.births.flatMap((birth, i) => (workplace(birth) === id ? [i] : []))
+  const camp = s.war.camp.find((c) => c.site === id)
+  const specials = s.realm.recruits.filter((q) => q.camp === id)
+  let worker = 0,
+    troop = 0,
+    special = 0
   return (
-    <div class="unit-jobs">
-      {order.map(task => {
+    <div class={'unit-jobs' + (expanded && line.order.length > 1 ? ' expanded' : '')}>
+      {line.order.length > 1 && (
+        <button
+          class="queue-size"
+          aria-label={ui.production + ' · ' + line.order.length}
+          aria-expanded={expanded}
+          data-hint={ui.production}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {line.order.length} {expanded ? '▾' : '▴'}
+        </button>
+      )}
+      {line.order.map((task, position) => {
+        const job = (name: string, left: number, refund?: string, cancel?: () => void, total?: number) => {
+          const label = ui.cancel + ' ' + name
+          const hint = label + ' · ' + ui.refund + ' · ' + refund
+          return (
+            <span class={total ? 'unit-job study-queue' : 'unit-job'}>
+              {position ? ui.queued + ' ' + (position + 1) : ui.inProgress} · {name}
+              {!!total && !position && <progress max={total} value={total - left} />}
+              {!position && (
+                <b>{task === 'ship' && left === 1 ? ui.waiting : Math.ceil(left / settings.tick) + 's'}</b>
+              )}
+              {cancel && (
+                <button aria-label={label} aria-description={hint} data-hint={hint} onClick={cancel}>
+                  ×
+                </button>
+              )}
+            </span>
+          )
+        }
         if (task === 'worker') {
           const index = births[worker++]!
-          return <CancelUnit name={t.worker + ' ' + worker}
-            cancel={() => d.issue({ type: 'realm', action: 'cancelWorker', index })} />
+          return job(
+            t.worker + ' ' + worker,
+            economy.training * settings.tick - line.training,
+            economy.recruit + ' ' + ui.grain,
+            () => d.issue({ type: 'realm', action: 'cancelWorker', index }),
+          )
         }
         if (task === 'scout')
-          return <CancelUnit name={war.scout}
-            cancel={() => d.issue({ type: 'realm', action: 'cancelScout', index: 0 })} />
-        if (task === 'troop') {
+          return job(war.scout, s.war.scouting, price('scout'), () =>
+            d.issue({ type: 'realm', action: 'cancelScout', index: 0 }),
+          )
+        if (task === 'ship' && site?.fleet) {
+          const hull = site.fleet.hull ?? fisher
+          const spec = site.fleet.hull === undefined ? boat.cost : campaignRules.ships[hull]!
+          return job(
+            captions.ships[hull]!,
+            site.fleet.build,
+            listCost({ grain: 0, timber: spec.timber, ore: spec.ore }),
+            () => d.issue({ type: 'realm', action: 'cancelShip', index: id }),
+          )
+        }
+        if (task === 'troop' && camp) {
           const index = troop++
-          return <CancelUnit name={war[troops[index]!]} cancel={() => d.withdraw(index)} />
+          const kind = camp.queue[index]!
+          const magic = Math.round(Math.min(mana(kind), dynasty.limit - s.realm.path.aether) * 100) / 100
+          return job(
+            war[kind],
+            (ranks[kind].seconds * settings.tick - camp.time) / trainingRate(kind, site?.level ?? 1),
+            price(kind) + (magic ? ' + ' + magic + ' ' + lore.aether : ''),
+            () => d.withdraw(index),
+          )
         }
         if (task === 'special') {
-          const unit = specials[special++]!.unit
-          return <CancelUnit name={troopName(unit)}
-            cancel={() => d.issue({ type: 'realm', action: 'cancelRecruit', index: unit.id })} />
+          const recruit = specials[special++]!
+          const cost = campaignRules.specialCost
+          return job(
+            troopName(recruit.unit),
+            recruit.left,
+            cost.gold + ' ' + captions.gold + ' + ' + cost.grain + ' ' + ui.grain,
+            () => d.issue({ type: 'realm', action: 'cancelRecruit', index: recruit.unit.id }),
+          )
         }
-        return order.length > 1 && <span class="unit-job">{task === 'engines' ? lore.engines : t.upgrade}</span>
+        const project = s.court.projects.find((q) => projectSite(q) === id && projectTask(q) === task)
+        return (
+          project &&
+          job(
+            task === 'engines'
+              ? lore.engines
+              : task === 'armour' || task === 'melee' || task === 'archery'
+                ? ui[task]
+                : task === 'ram' || task === 'catapult'
+                  ? t.study + ' ' + war[task]
+                  : t.upgrade,
+            project.left,
+            listCost(project.paid),
+            task === 'upgrade' || task === 'troop' || task === 'ship'
+              ? undefined
+              : () => d.change({ action: 'cancelSpecialist', site: id, task }),
+            project.total,
+          )
+        )
       })}
     </div>
   )
@@ -469,9 +588,12 @@ function Training({ d }: { d: Desk }) {
           {ui[site.kind]} · {ui.population} {population(s)}/{beds(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
-          {active ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length : c.queue.length ? ui.queued : war.ready}
+          {active
+            ? war[active] + ' ' + progress + '%  ·  ' + c.queue.length
+            : c.queue.length
+              ? ui.queued
+              : war.ready}
         </em>
-        <LocalOrders d={d} id={site.id} />
         {active && (
           <div class="training-line">
             <i style={{ width: progress + '%' }} />
@@ -479,28 +601,52 @@ function Training({ d }: { d: Desk }) {
         )}
       </div>
       <Rally d={d} />
-      {recruits[site.kind]!.filter((k) => allows(faction(s),k)).map((kind) => (
+      {recruits[site.kind]!.filter((k) => allows(faction(s), k)).map((kind) => (
         <Action
           kind={kind}
+          technology={'train-' + kind}
           title={war[kind]}
           detail={
             s.court.era < (requires[kind] ?? 0)
               ? en.ages[requires[kind]!]
               : price(kind,faction(s).siegeDiscount) + (mana(kind) ? ' · ✦' + mana(kind) : '')
           }
-          tip={war.troopTip[kind] + ' · ' + ranks[kind].seconds + 's'}
+          tip={
+            war.troopTip[kind] +
+            ' · ' +
+            Math.ceil(ranks[kind].seconds / trainingRate(kind, site.level ?? 1)) +
+            's'
+          }
           action={() => d.enlist(kind)}
-          muted={!!trainError(s, c.site, kind)}
+          reason={trainingBlock(d, kind)}
         />
       ))}
+      {site.kind === 'workshop' &&
+        siegeStudies.map((action) => (
+          <Action
+            key={action}
+            technology={'study-' + action}
+            kind={action}
+            title={t.study + ' ' + war[action]}
+            tip={t.perk.combat + ' · ' + research.seconds + 's'}
+            detail={s.court.studied.includes(action) ? t.researched : listCost(tech)}
+            reason={blocked(d, { action, site: site.id })}
+            action={() => d.change({ action, site: site.id })}
+          />
+        ))}
       {site.kind === 'workshop' && (
         <Action
           kind="workshop"
+          technology={'engines' + (s.realm.path.siege + 1)}
           title={lore.engines + ' · ' + s.realm.path.siege + '/3'}
-          detail={s.realm.path.siege >= 3 ? t.error.max : s.realm.path.siege >= s.court.era
-            ? en.ages[s.realm.path.siege + 1]
-            : dynasty.siegeCost * (1 + s.realm.path.siege) + ' ' + ui.ore}
-          muted={!!refusal(s, { action: 'engines', site: site.id })}
+          detail={
+            s.realm.path.siege >= 3
+              ? t.error.max
+              : s.realm.path.siege >= s.court.era
+                ? en.ages[s.realm.path.siege + 1]
+                : dynasty.siegeCost * (1 + s.realm.path.siege) + ' ' + ui.ore
+          }
+          reason={blocked(d, { action: 'engines', site: site.id })}
           action={() => d.change({ action: 'engines', site: site.id })}
         />
       )}
@@ -509,26 +655,29 @@ function Training({ d }: { d: Desk }) {
           picture="mounted"
           kind="berserker"
           title={captions.recruits[1]!}
-          detail={
-            s.realm.recruits.some((q) => q.camp === site.id)
-              ? s.realm.recruits.filter((q) => q.camp === site.id).length +
-                ' · ' +
-                Math.ceil(s.realm.recruits.find((q) => q.camp === site.id)!.left / settings.tick) +
-                's'
-              : captions.cost.split(' · ').at(-1)
-          }
-          tip={captions.cost}
-          muted={
-            !s.court.era ||
-            s.realm.gold < campaignRules.specialCost.gold ||
-            s.stock.grain < campaignRules.specialCost.grain ||
-            population(s) + 2 > beds(s)
+          detail={captions.cost.split(' · ').at(-1)}
+          tip={captions.cost + ' · ' + campaignRules.musterSeconds + 's'}
+          reason={
+            !s.court.era
+              ? t.error.age
+              : population(s) + 2 > beds(s)
+                ? war.error.limit
+                : s.realm.gold < campaignRules.specialCost.gold ||
+                    s.stock.grain < campaignRules.specialCost.grain
+                  ? t.error.cost
+                  : undefined
           }
           action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
         />
       )}
 
-      <Action kind="guard" title={war.rally} detail="T" action={d.rally} muted={!s.war.army.length} />
+      <Action
+        kind="guard"
+        title={war.rally}
+        detail="T"
+        action={d.rally}
+        reason={!s.war.army.length ? ui.noArmy : undefined}
+      />
     </>
   )
 }
@@ -628,19 +777,24 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   const list = s.sites.filter(complete)
   const batch = site.level ?? 1
   const library = site.id
-  // Finished upgrades sink to the bottom, so the ones still to buy stay at the top.
-  const rows: { key: string; done: boolean; node: JSX.Element }[] = []
+  // Keep the three levels in fixed columns, including while a whole group upgrades.
+  const rows: { key: string; node: JSX.Element }[] = []
   for (const north of [false, true]) {
     if (north && !s.captured) continue
     const level = north ? s.northLevel : s.hallLevel
     const cost = hallUpgrades[level - 1]
+    const reason = blocked(d, { action: 'hall', north })
+    const hint = cost
+      ? [listCost(cost), rites[level - 1]!.seconds + 's', reason].filter(Boolean).join(' · ')
+      : t.error.max
     rows.push({
       key: north ? 'north' : 'hall',
-      done: !cost,
       node: (
         <button
-          disabled={!!refusal(s, { action: 'hall', north })}
-          onClick={() => d.change({ action: 'hall', north })}
+          aria-disabled={!!reason}
+          aria-description={hint}
+          data-hint={hint}
+          onClick={() => !reason && d.change({ action: 'hall', north })}
         >
           {north ? war.keep : ui.hall} · {level}{' '}
           <small>
@@ -654,52 +808,78 @@ function Library({ d, site }: { d: Desk; site: Site }) {
       ),
     })
   }
-  for (const kind of blueprints)
+  for (const kind of blueprints) {
+    if (!list.some((v) => v.kind === kind)) continue
+    const levels = []
     for (const level of [1, 2, 3]) {
-      const group = list.filter(
-        (v) =>
-          v.kind === kind &&
-          (v.level ?? 1) === level &&
-          !s.court.projects?.some((q) => q.action === 'upgrade' && q.site === v.id),
-      )
-      if (!group.length) continue
+      const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
+      const available = group.filter((v) => !refusal(s, { action: 'upgrade', site: v.id }))
+      if (!group.length) {
+        // Preserve the focused node even when the last building advances.
+        levels.push(
+          <button
+            key={level}
+            tabIndex={-1}
+            aria-disabled="true"
+            class="empty-level"
+            aria-label={ui[kind] + ' · ' + level + ' × 0'}
+          >
+            {t.level} {en.numbers[level - 1]} · 0
+          </button>,
+        )
+        continue
+      }
       const cost = upgrades[level - 1]
       const n = cost
         ? Math.min(
             batch,
-            group.length,
+            available.length,
             ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
           )
         : 0
-      rows.push({
-        key: kind + level,
-        done: !cost,
-        node: (
-          <button
-            disabled={!n || level > s.court.era}
-            onClick={() => group.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
-          >
-            {ui[kind]} · {level} × {group.length}
-            <small>
-              {cost
-                ? level > s.court.era
-                  ? en.ages[level]
-                  : listCost(cost) + (n > 1 ? ' × ' + n : '')
-                : '✓ ' + t.error.max}
-            </small>
-          </button>
-        ),
-      })
+      const reason = blocked(d, { action: 'upgrade', site: group[0]!.id })
+      const hint = cost
+        ? [
+            listCost(cost),
+            (kind === 'hall' ? rites[level - 1]!.seconds : research.seconds) + 's',
+            !n && reason,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : t.error.max
+      levels.push(
+        <button
+          key={level}
+          aria-disabled={!n}
+          data-hint={hint}
+          aria-description={hint}
+          onClick={() => available.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
+        >
+          {ui[kind]} · {level} × {group.length}
+          <small>
+            {!cost
+              ? '✓ ' + t.error.max
+              : level > s.court.era
+                ? en.ages[level]
+                : !n && reason === t.error.queued
+                  ? ui.queued
+                  : listCost(cost) + (n > 1 ? ' × ' + n : '')}
+          </small>
+        </button>,
+      )
     }
-  rows.sort((a, b) => Number(a.done) - Number(b.done))
+    rows.push({ key: kind, node: <div class="catalogue-levels">{levels}</div> })
+  }
   return (
     <section class="library-list royal-panel">
-      <ProjectProgress d={d} building={library} library />
-      <Studies d={d} library={library} />
-      <strong>{ui.catalogue}</strong>
-      {rows.map((r) => (
-        <Fragment key={r.key}>{r.node}</Fragment>
-      ))}
+      <ProjectProgress d={d} building={library} />
+      <div class="catalogue-scroll">
+        <Studies d={d} library={library} />
+        <strong>{ui.catalogue}</strong>
+        {rows.map((r) => (
+          <Fragment key={r.key}>{r.node}</Fragment>
+        ))}
+      </div>
     </section>
   )
 }
@@ -720,12 +900,13 @@ function Property({ d, site }: { d: Desk; site: Site }) {
         ...resources.filter((k) => upgrade[k]).map((k) => Math.floor(d.state.stock[k] / upgrade[k])),
       )
     : 0
+  const reason = blocked(d, { action: 'upgrade', site: site.id })
   const gain =
     site.kind === 'tower'
       ? ui.tier[level]
       : t.benefit[site.kind in t.benefit ? (site.kind as keyof typeof t.benefit) : 'camp']
   return (
-    <div class="property">
+    <div class={confirm ? 'property' : 'property site-upgrades'}>
       {confirm ? (
         <>
           <span>
@@ -749,9 +930,19 @@ function Property({ d, site }: { d: Desk; site: Site }) {
           </span>
           {upgrade ? (
             <button
-              title={gain}
-              disabled={!!refusal(d.state, { action: 'upgrade', site: site.id })}
+              data-tech={'upgrade-' + site.kind + '-' + (level + 1)}
+              data-hint={[
+                gain,
+                listCost(upgrade),
+                (site.kind === 'hall' ? rites[level - 1]!.seconds : research.seconds) + 's',
+                reason,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              aria-description={reason}
+              aria-disabled={!!reason}
               onClick={() =>
+                !reason &&
                 selected.slice(0, count).forEach((v) => d.change({ action: 'upgrade', site: v.id }))
               }
             >
@@ -822,20 +1013,16 @@ function Fleet({ d }: { d: Desk }) {
 function Port({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
   const fleet = site.fleet!
+  const berth = mooring(site)
   const cargo = d.state.court.studied.includes('boat') ? boat.improved : boat.cargo
   return (
     <>
       <div class="focus-label">
-        <strong>
-          {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
-        </strong>
+        <strong>{clean.value ? ui.harbour : saga.puns.harbour}</strong>
         <em>
-          {!!fleet.build && (
-            <CancelUnit
-              name={captions.ships[fleet.hull ?? fisher]!}
-              cancel={() => d.issue({ type: 'realm', action: 'cancelShip', index: site.id })}
-            />
-          )}
+          {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
+        </em>
+        <em>
           {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
         </em>
       </div>
@@ -844,12 +1031,9 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         kind="harbour"
         voxel="fish"
         title={t.launch}
-        detail={
-          fleet.build && fleet.hull === undefined
-            ? Math.ceil(fleet.build / settings.tick) + 's'
-            : listCost(boat.cost)
-        }
-        muted={!!refusal(d.state, { action: 'launch', site: site.id })}
+        detail={listCost(boat.cost)}
+        tip={t.launch + ' · ' + boat.seconds + 's'}
+        reason={blocked(d, { action: 'launch', site: site.id })}
         action={() => d.change({ action: 'launch', site: site.id })}
       />
       <Action
@@ -862,17 +1046,23 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         return (
           <Action
             kind={kind ? 'attack' : 'harbour'}
-            picture={kind ? "warship" : "ferry"}
+            picture={kind ? 'warship' : 'ferry'}
             voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
-            detail={
-              fleet.build && fleet.hull === kind
-                ? Math.ceil(fleet.build / settings.tick) + 's'
-                : spec.timber + ' ' + ui.timber + (spec.ore ? ' + ' + spec.ore + ' ' + ui.ore : '')
+            detail={listCost({ grain: 0, timber: spec.timber, ore: spec.ore })}
+            tip={captions.navy + ' · ' + campaignRules.shipSeconds[kind] + 's'}
+            reason={
+              fleet.build
+                ? t.error.queued
+                : !berth
+                  ? ui.error.berth
+                  : d.state.stock.timber < spec.timber
+                    ? deficit('timber', spec.timber - d.state.stock.timber)
+                    : d.state.stock.ore < spec.ore
+                      ? deficit('ore', spec.ore - d.state.stock.ore)
+                      : undefined
             }
-            tip={captions.navy}
-            muted={!!fleet.build || d.state.stock.timber < spec.timber || d.state.stock.ore < spec.ore}
             action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: [site.id] })}
           />
         )
@@ -881,13 +1071,13 @@ function Port({ d, site }: { d: Desk; site: Site }) {
   )
 }
 export function Orders({ desk: d }: { desk: Desk }) {
+  const desk = useCommandHints()
   void d.revision.value
   const s = d.state,
     which = d.panel.value,
     crew = s.workers.filter((w) => d.ids.value.includes(w.id))
   const idle = s.workers.filter((w) => !w.aboard && w.job.type === 'idle').length
   const site = s.sites.find((v) => v.id === d.siteId.value)
-  const armour = s.court.armour ?? 0
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
   const hallLevel = d.northern.value ? s.northLevel : s.hallLevel
@@ -901,9 +1091,9 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const working = crews(s)
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
   return (
-    <div class={'desk ' + which} aria-label={ui.commands}>
+    <div ref={desk} class={'desk ' + which} aria-label={ui.commands}>
       {!d.council.value && building !== undefined && (which === 'hall' || (which === 'site' && site?.kind !== 'library')) &&
-        <ProjectProgress d={d} building={building} />}
+        <LocalOrders key={'jobs-' + building} d={d} id={building} />}
       {which === 'army' && <Army d={d} />}
       {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
@@ -933,7 +1123,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             title={ui.idle + '  ·  ' + idle}
             tip={ui.selectIdle}
             action={d.showIdle}
-            muted={!idle}
+            reason={!idle ? ui.empty : undefined}
           />
           <Action kind="workers" title={ui.all} action={d.all} />
           <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
@@ -1004,7 +1194,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                       title={captions.works[kind]}
                       detail={campaignRules.building[kind] + ' ' + captions.stone}
                       tip={captions.land}
-                      muted={s.realm.stone < campaignRules.building[kind]}
+                      reason={s.realm.stone < campaignRules.building[kind] ? ui.more + ' · ' + (campaignRules.building[kind] - s.realm.stone) + ' ' + captions.stone : undefined}
                       action={() => {
                         if (s.realm.stone >= campaignRules.building[kind]) {
                           aimStart.value = undefined
@@ -1042,7 +1232,6 @@ export function Orders({ desk: d }: { desk: Desk }) {
               · {en.numbers[hallLevel - 1]}
             </strong>
             <em>
-              <LocalOrders d={d} id={workplace(d.northern.value)} />
               {workers
                 ? workerStatus + ' · ' + workers
                 : training
@@ -1054,7 +1243,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
             kind="workers"
             title={ui.train}
             detail={economy.recruit + ' ' + ui.grain}
-            muted={!!training}
+            reason={training && ui.error[training]}
+            tip={ui.train + ' · ' + economy.training + 's'}
             action={() => d.train()}
           />
           {!d.northern.value && (
@@ -1068,8 +1258,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     ? '1 / 1'
                     : price('scout')
               }
-              tip={war.troopTip.scout}
-              muted={!!scoutError(s)}
+              tip={war.troopTip.scout + ' · ' + ranks.scout.seconds + 's'}
+              reason={trainingBlock(d, 'scout')}
               action={d.scout}
             />
           )}
@@ -1084,7 +1274,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   ? listCost(hallUpgrades[hallLevel - 1]!) + ' · ' + rites[hallLevel - 1]!.seconds + 's'
                   : t.error.max
             }
-            muted={!!refusal(s, { action: 'hall', north: d.northern.value })}
+            reason={blocked(d, { action: 'hall', north: d.northern.value })}
             action={() => d.change({ action: 'hall', north: d.northern.value })}
           />
           <Action
@@ -1098,11 +1288,10 @@ export function Orders({ desk: d }: { desk: Desk }) {
       )}
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
-          <div class="focus-label">
-            {(site.kind === 'hall' || site.kind === 'outpost') && <LocalOrders d={d} id={site.id} />}
+          {!site.fleet && <div class="focus-label">
             <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
-          </div>
+          </div>}
           {complete(site) ? (
             <>
               {site.kind === 'outpost' && (
@@ -1112,7 +1301,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     kind="workers"
                     title={ui.train}
                     detail={economy.recruit + ' ' + ui.grain + ' · ' + workers}
-                    muted={!!training}
+                    reason={training && ui.error[training]}
+            tip={ui.train + ' · ' + economy.training + 's'}
                     action={() => d.train(site.id)}
                   />
                 </>
@@ -1125,24 +1315,19 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 </span>
               )}
               {site.kind === 'library' && <Library d={d} site={site} />}
-              {site.kind === 'forge' && (
-                <Action
-                  kind="guard"
-                  title={ui.armour + ' · ' + armour + '/3'}
-                  tip={ui.armourHint}
-                  detail={
-                    armourCosts[armour]
-                      ? (site.level ?? 1) <= armour
-                        ? ui.forge + ' ' + (armour + 1)
-                        : s.court.era <= armour
-                          ? en.ages[armour + 1]
-                          : listCost(armourCosts[armour]!)
-                      : t.error.max
-                  }
-                  muted={!!refusal(s, { action: 'armour', site: site.id })}
-                  action={() => d.change({ action: 'armour', site: site.id })}
-                />
-              )}
+              {site.kind === 'forge' && forgeTracks.map(action => {
+                const tier = s.court[action] ?? 0
+                const cost = armourCosts[tier]
+                const hint = action === 'armour' ? ui.armourHint :
+                  ui[action === 'melee' ? 'meleeHint' : 'archeryHint'] + ' +' + weaponBonus * 100 + '%'
+                return <Action key={action} technology={action + (tier + 1)} kind={action === 'archery' ? 'archer' : 'guard'}
+                  title={ui[action] + ' · ' + tier + '/3'}
+                  tip={hint + ' · ' + research.seconds + 's'}
+                  detail={!cost ? t.error.max : (site.level ?? 1) <= tier ? ui.forge + ' ' + (tier + 1)
+                    : s.court.era <= tier ? en.ages[tier+1] : listCost(cost)}
+                  reason={blocked(d, { action, site:site.id })}
+                  action={() => d.change({ action, site:site.id })} />
+              })}
               {site.fleet && <Port d={d} site={site} />}
               {site.kind === 'hall' && (
                 <>
@@ -1151,7 +1336,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     kind="workers"
                     title={ui.train}
                     detail={workers ? workerStatus : economy.recruit + ' ' + ui.grain}
-                    muted={!!training}
+                    reason={training && ui.error[training]}
+            tip={ui.train + ' · ' + economy.training + 's'}
                     action={() => d.train(site.id)}
                   />
                 </>
@@ -1172,7 +1358,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
           ) : (
             <>
               <Action kind="workers" title={ui.resume} action={(append) => d.resume(site.id, append)} />
-              <Action kind="stop" title={ui.cancel} action={d.cancel} />
+              <Action kind="stop" title={ui.cancelBuild} action={d.cancel} />
             </>
           )}
         </>

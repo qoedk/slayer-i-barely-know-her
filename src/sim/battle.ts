@@ -27,7 +27,7 @@ import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
 import { frontier, warship, settle } from './realm'
 import { campaignRules as c } from '../data/saga'
-import { campaign } from '../data/expansion'
+import { campaign, weaponBonus } from '../data/expansion'
 import { posts } from '../data/realm'
 import { targets } from './rival'
 import { prizes, recruits, requires, rules } from '../data/expansion'
@@ -1220,6 +1220,12 @@ export function shieldLine(owner:number | undefined, army: Fighter[]) {
 export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighter, siege = false) {
   const w = s.war
   let amount: number = ranks[u.kind].damage
+  const equipment = s.court
+  if (attacker && !siege && enemy) {
+    if (u.kind === 'archer' || u.kind === 'chariot') amount *= 1 + weaponBonus * equipment.archery
+    if (u.kind === 'guard' || u.kind === 'berserker' || u.kind === 'warden')
+      amount *= 1 + weaponBonus * equipment.melee
+  }
   if (attacker) {
     if (has(s, 2) && ['guard', 'warden', 'berserker'].includes(u.kind)) amount *= dyn.bonus
     if (has(s, 3) && ['archer', 'chariot', 'seer'].includes(u.kind)) amount *= dyn.bonus

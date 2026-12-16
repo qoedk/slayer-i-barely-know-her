@@ -4,6 +4,7 @@ import { settings as cfg, type Age } from '../data/harbour'
 import {
   boat,
   armourCosts,
+  siegeStudies,
   gowns,
   prizes,
   requires,
@@ -38,11 +39,14 @@ export type Project =
   | { action: 'engines'; site: number }
   | { action: 'upgrade'; site: number }
   | { action: 'armour'; site?: number }
+  | { action: 'melee' | 'archery' | 'ram' | 'catapult'; site: number }
   | { action: 'hall'; north: boolean }
 export function court() {
   return {
     era: 0 as Age,
     armour: 0,
+    melee: 0,
+    archery: 0,
     ceremony: 0,
     projects: [] as (Project & { total: number; left: number; paid: Stock })[],
     studied: [] as Study[],
@@ -63,6 +67,11 @@ export function court() {
 export type Decree =
   | Project
   | { action: 'advance' }
+  | {
+      action: 'cancelSpecialist'
+      site: number
+      task: 'ram' | 'catapult' | 'engines' | 'melee' | 'archery' | 'armour'
+    }
   | { action: 'cast'; power: Power }
   | { action: 'outfit'; gown: Gown }
   | { action: 'look'; patch: Partial<Look> }
@@ -74,8 +83,13 @@ export function price(s: State, d: Decree): Stock | undefined {
     case 'hall':
       return hallUpgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
 
+    case 'melee':
+    case 'archery':
     case 'armour':
-      return armourCosts[s.court.armour ?? 0]
+      return armourCosts[s.court[d.action] ?? 0]
+    case 'ram':
+    case 'catapult':
+      return tech
     case 'advance':
       return rites[s.court.era]?.cost
     case 'branch':
@@ -92,6 +106,10 @@ export function price(s: State, d: Decree): Stock | undefined {
 }
 function isProject(d: Decree): d is Project {
   return (
+    d.action === 'ram' ||
+    d.action === 'catapult' ||
+    d.action === 'melee' ||
+    d.action === 'archery' ||
     d.action === 'research' ||
     d.action === 'branch' ||
     d.action === 'engines' ||
@@ -100,13 +118,10 @@ function isProject(d: Decree): d is Project {
     d.action === 'armour'
   )
 }
-function forge(s: State, site?: number) {
+function forge(s: State, site?: number, tier = s.court.armour ?? 0) {
   return s.sites.find(
     (v) =>
-      (site === undefined || v.id === site) &&
-      v.kind === 'forge' &&
-      complete(v) &&
-      (v.level ?? 1) > (s.court.armour ?? 0),
+      (site === undefined || v.id === site) && v.kind === 'forge' && complete(v) && (v.level ?? 1) > tier,
   )
 }
 // Older catalogue upgrades can still carry a library id. Their target owns the work.
@@ -134,6 +149,10 @@ export function refusal(s: State, d: Decree) {
         (q) =>
           q.action === d.action &&
           (q.action === 'armour' ||
+            q.action === 'melee' ||
+            q.action === 'archery' ||
+            q.action === 'ram' ||
+            q.action === 'catapult' ||
             q.action === 'engines' ||
             q.action === 'branch' ||
             (d.action === 'research' && q.action === 'research' && q.study === d.study) ||
@@ -152,10 +171,12 @@ export function refusal(s: State, d: Decree) {
       break
     }
 
+    case 'melee':
+    case 'archery':
     case 'armour': {
-      const tier = c.armour ?? 0
+      const tier = c[d.action] ?? 0
       if (!armourCosts[tier]) return 'max'
-      if (!forge(s, d.site)) return 'missing'
+      if (!forge(s, d.site, tier)) return 'missing'
       if (c.era <= tier) return 'age'
       break
     }
@@ -174,7 +195,15 @@ export function refusal(s: State, d: Decree) {
       if (!s.sites.some((v) => v.id === d.site && v.kind === 'workshop' && complete(v))) return 'missing'
       if (s.realm.path.siege >= c.era) return 'age'
       break
+    case 'ram':
+    case 'catapult':
+      if (c.studied.includes(d.action)) return 'done'
+      if (c.projects.some((q) => q.action === 'research' && q.study === d.action)) return 'queued'
+      if (!s.sites.some((v) => v.id === d.site && v.kind === 'workshop' && complete(v))) return 'missing'
+      if (c.era < (requires[d.action] ?? 1)) return 'age'
+      break
     case 'research':
+      if (siegeStudies.some((k) => k === d.study)) return 'missing'
       if (c.studied.includes(d.study)) return 'done'
       if (
         c.era <
@@ -241,6 +270,14 @@ export function decree(s: State, d: Decree) {
     return
   }
   switch (d.action) {
+    case 'cancelSpecialist': {
+      const job = c.projects.find((q) => q.action === d.task && projectSite(q) === d.site)
+      if (!job || !['ram', 'catapult', 'engines', 'melee', 'archery', 'armour'].includes(d.task)) return
+      removeTask(s, d.site, d.task)
+      c.projects.splice(c.projects.indexOf(job), 1)
+      for (const k of resources) s.stock[k] += job.paid[k]
+      return
+    }
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break
@@ -317,7 +354,9 @@ export function courtTick(s: State) {
       if (job.action === 'research') c.studied.push(job.study)
       else if (job.action === 'branch') s.realm.path.tech.push(job.index)
       else if (job.action === 'engines') s.realm.path.siege++
-      else if (job.action === 'armour') c.armour = (c.armour ?? 0) + 1
+      else if (job.action === 'ram' || job.action === 'catapult') c.studied.push(job.action)
+      else if (job.action === 'armour' || job.action === 'melee' || job.action === 'archery')
+        c[job.action] = (c[job.action] ?? 0) + 1
       else if (job.action === 'hall') {
         if (job.north) s.northLevel++
         else s.hallLevel++

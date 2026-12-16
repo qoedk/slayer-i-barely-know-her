@@ -146,6 +146,8 @@ export function decode(raw: string) {
   house(s.realm.setup.faction)
   house(s.realm.setup.rival)
   s.realm.recruits ??= []
+  s.court.melee ??= 0
+  s.court.archery ??= 0
   restoreProduction(s)
   s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)

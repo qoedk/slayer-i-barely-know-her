@@ -56,6 +56,7 @@ export function commandDesk(
   const rival = courtFor(state.realm.setup.rival), home=courtFor(state.realm.setup.faction)
   const banter = rivalry(state, home, rival)
   let besieged = state.war.occupation > 0
+  const tree = signal('')
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
@@ -905,6 +906,7 @@ export function commandDesk(
     board,
     shipLabel,
     council,
+    tree,
     change,
     northern,
     district,

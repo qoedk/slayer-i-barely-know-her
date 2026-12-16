@@ -1,0 +1,343 @@
+.library-list .study-queue .tree-entry {
+  float: right;
+  font: 500 14px Jost;
+  padding: 6px 12px;
+}
+dialog.tech-tree {
+  --line: color-mix(in srgb, var(--rim) 43%, transparent);
+  --paper: color-mix(in srgb, var(--deep) 91%, black);
+  width: min(96vw, 1540px);
+  height: min(93vh, 1050px);
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  font:
+    500 15px/1.32 Jost,
+    sans-serif;
+  text-align: left;
+  background: var(--paper);
+  color: var(--ivory);
+}
+.tech-tree[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.tech-tree::backdrop {
+  background: #051012a8;
+  backdrop-filter: blur(5px);
+}
+.tech-tree :is(h2, h3, p) {
+  margin: 0;
+}
+.tech-tree h2 {
+  font: bold 25px/1.12 var(--display);
+}
+.tech-tree small {
+  display: block;
+  font-size: 13px;
+  color: var(--gold);
+}
+.tech-tree header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rim);
+  background: var(--ink);
+}
+.tech-tree header > svg {
+  width: 46px;
+  height: 46px;
+  color: var(--gold);
+}
+.tech-tree header div {
+  flex: 1;
+}
+.tech-tree header small {
+  margin-top: 4px;
+}
+.tech-tree form {
+  display: flex;
+  align-items: center;
+  background: #0003;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tech-tree input,
+.tech-tree select,
+.tech-tree .tree-close {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font: inherit;
+  color: inherit;
+  width: auto;
+  background: var(--deep);
+}
+.tech-tree input {
+  background: none;
+  width: 185px;
+  border: none;
+  user-select: text;
+}
+.tech-tree input::placeholder {
+  color: #fff6e3aa;
+}
+.tech-tree select {
+  width: 212px;
+}
+.tech-tree .tree-close {
+  padding: 8px;
+}
+.tech-tree .tree-close svg {
+  width: 20px;
+  height: 20px;
+}
+.tree-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 26vw, 387px);
+  min-height: 0;
+}
+.tree-map,
+.tech-tree aside {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rim) transparent;
+  scrollbar-width: thin;
+}
+.tree-map {
+  padding: 0 15px 20px;
+  scroll-padding-top: 80px;
+}
+.tree-ages,
+.tree-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.tree-ages {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  padding: 10px 0;
+  box-shadow: 0 4px 12px #0003;
+}
+.tree-ages button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: bold 19px var(--display);
+  padding: 6px 0;
+  background: var(--ink);
+}
+.tree-ages .current {
+  border-color: var(--gold);
+  background: var(--accent);
+}
+.tree-ages svg {
+  width: 33px;
+  height: 33px;
+  color: var(--gold);
+}
+.tree-ages small {
+  font: 500 11px Jost;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.tech-tree h3 {
+  font: bold 17px var(--display);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0 9px;
+}
+.tech-tree h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.tree-columns > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  background: #0002;
+  border-radius: 6px;
+}
+.tree-columns > div:empty {
+  background: repeating-linear-gradient(130deg, transparent 0 9px, #ffffff05 9px 10px);
+  border: 1px dashed #ffffff13;
+}
+.tree-columns button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  height: 68px;
+  padding: 5px 9px;
+  background: var(--field, var(--deep));
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.tech-tree .voxel-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.tree-columns small {
+  margin-top: 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tree-columns button:is(:hover, [aria-pressed='true']) {
+  background: var(--accent);
+  border-color: var(--gold);
+}
+.tree-columns button[aria-pressed='true'] {
+  box-shadow: inset 4px 0 var(--gold);
+}
+.tree-columns .required {
+  border: 1px dashed var(--gold);
+}
+.tree-columns .found {
+  outline: 2px solid #97e3dd;
+  outline-offset: -2px;
+}
+.tech-tree button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+.tech-tree :is(strong[data-state='available'], [data-state='available'] small) {
+  color: #b6edc4;
+}
+.tech-tree :is(strong[data-state='completed'], [data-state='completed'] small, .selected-job) {
+  color: #91e2e0;
+}
+.tech-tree :is(strong[data-state='excluded'], [data-state='excluded'] small, .tree-warning) {
+  color: #ffb6a4;
+}
+.tree-columns :is([data-state='locked'], [data-state='excluded']) {
+  background-color: #ffffff08;
+  color: #e4d8c2;
+}
+.tree-columns [data-state='locked'] small {
+  color: #cebfaa;
+}
+.tree-columns [data-state='completed'] small::before {
+  content: '✓ ';
+}
+.tech-tree aside {
+  padding: 21px;
+  border-left: 1px solid var(--line);
+  background: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tree-kicker {
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.tech-tree aside h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.tech-tree aside h2 .voxel-icon {
+  width: 46px;
+  height: 46px;
+}
+.tech-tree aside p {
+  margin: 8px 0;
+}
+.tree-cost {
+  color: var(--gold);
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.tree-choice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #0003;
+  border-left: 3px solid var(--gold);
+  font-size: 14px;
+}
+.tree-choice button {
+  display: block;
+  font-weight: bold;
+  padding: 4px 0;
+  color: var(--gold);
+}
+.tree-need {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 8px;
+  margin: 0 4px 5px 0;
+  font-size: 14px;
+}
+.tree-need[data-state='completed'] {
+  color: #91e2e0;
+}
+.tree-link,
+.tree-location button {
+  margin: 8px 0 4px;
+  width: 100%;
+  text-align: left;
+  background: var(--accent);
+  border: 1px solid var(--rim);
+  padding: 10px;
+  border-radius: 5px;
+}
+.tree-location button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tree-location small {
+  padding: 2px 6px;
+}
+@media (max-width: 1320px) {
+  .tree-columns button {
+    font-size: 14px;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .tree-columns small {
+    font-size: 12px;
+  }
+  .tech-tree aside {
+    padding: 16px;
+  }
+}
+.tech-tree .tree-columns svg,
+.tech-tree aside h2 svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--gold);
+}
+.tech-tree h3 small {
+  font: 500 13px Jost;
+  color: var(--ivory);
+  opacity: 0.8;
+}
+.tree-map [data-section='ages'] .tree-columns > div + div button::before,
+.tree-map [data-section='forge'] .tree-columns > div:not(:empty) + div button::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  width: 12px;
+  height: 2px;
+  background: var(--rim);
+}
+.tree-map [data-section='ages'] .tree-columns button {
+  height: 60px;
+}

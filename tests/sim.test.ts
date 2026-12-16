@@ -655,10 +655,14 @@ test('the three production buildings train distinct units, with faster upgrades,
   }
   expect(s.court.era).toBe(3)
   s.sites = [{ kind: 'library', id: 10, x: 19, z: -6, progress: 999 }]
+  s.sites.push({ kind: 'workshop', id: 11, x: 23, z: -6, progress: 999 })
   for (const study of studies) {
     const ore = s.stock.ore
-    act(s, { action: 'research', study, library: 10 })
-    act(s, { action: 'research', study, library: 10 })
+    const order: Decree = study === 'ram' || study === 'catapult'
+      ? { action: study, site: 11 }
+      : { action: 'research', study, library: 10 }
+    act(s, order)
+    act(s, order)
     for (let i=0;i<30*settings.tick;i++) courtTick(s)
     expect(s.stock.ore).toBe(ore - tech.ore)
   }
