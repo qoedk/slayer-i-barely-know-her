@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Shah Nuff screen test
+
+- Local production under `output/shah/` only. `film.js`, `render.mjs`, `sound.py` and `finish.sh` make `Shah-Nuff.mp4` from the 884cded Persian queen, palace models, PS-34 to PS-37, PS-44 and Rosewater at Dusk. Staged sunset flight, captions and sound effects. No gameplay, data key or deployment changes.
+- Reviewed all four stages at normal zoom and closer from front and rear in `stages.jpg` and `grey.jpg`. Banner and Crown are closest in outline, so the camera moves in to show the jewels. Adjusted the lion's final position and widened the title shot after preview. Checked the carpet reveal and flight against sampled frames. Full trailer awaits feedback on the test.
+
 ## 2026-12-16 · Codex · Local soundtrack listening copies
 
 - Created 17 individual 25-second previews, `all.mp3` and the standalone `listen.html` player under `output/music/listen/` from the 884cded release masters. No game changes or new data keys. Keep these auditions out of Git.
