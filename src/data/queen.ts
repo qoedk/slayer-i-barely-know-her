@@ -1,8 +1,8 @@
 import type { Look } from '../sim/court'
 
 export type QueenDesign = {
-  head: 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
-  regalia: 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
+  head: 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'eaglePlume' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
+  regalia: 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
   complexion: number
   scale: [number, number, number]
   wig: Look['wig']
@@ -164,4 +164,9 @@ export const rusQueen: QueenDesign = {
 export const moroccoQueen: QueenDesign = {
  ...structuredClone(blankQueen),head:'diademBraid',regalia:'morocco',complexion:0xb97548,scale:[1,1,1],stance:-.16,body:[1,1,1],stride:1.04,sway:.057,
  wig:'raven',makeup:{iris:0x266577,blush:0xd77969,contour:0xa35142,shadow:0x08756a,lid:0xffbb33,lip:0xb71d46,wing:true}
+}
+
+export const amazonsQueen: QueenDesign = {
+ ...structuredClone(blankQueen),head:'eaglePlume',regalia:'amazons',complexion:0x9d563c,scale:[1,1,1],stance:-.16,body:[1,1,1],stride:1.04,sway:.057,
+ wig:'raven',makeup:{iris:0x266577,blush:0xd77969,contour:0xa35142,shadow:0x983421,lid:0xffbb33,lip:0xb71d46,wing:true}
 }

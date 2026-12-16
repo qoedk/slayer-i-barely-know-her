@@ -7,6 +7,7 @@ import { bark } from './woodland'
 import { snowhouse } from './arctic'
 import { kremlin } from './rus'
 import { kasbah } from './morocco'
+import { arenaFort } from './amazons'
 import { haveli } from './india'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture } from '../data/architecture'
@@ -51,6 +52,7 @@ export function townBuilding(
       if (style === 'snowhouse') return snowhouse(kind, seed, rival)
       if (style === 'kremlin') return kremlin(kind, seed, rival)
       if (style === 'kasbah') return kasbah(kind, seed, rival)
+      if (style === 'arenaFort') return arenaFort(kind, seed, rival)
       if (style === 'haveli') return haveli(kind, seed, rival)
       if (style === 'terrace') return terrace(kind, seed, rival)
   if (style === 'keep') return keep(kind, seed)

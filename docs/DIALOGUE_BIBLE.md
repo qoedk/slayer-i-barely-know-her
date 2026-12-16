@@ -2793,3 +2793,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | MA-B13 | reply | `I know a side street.` |
 | MA-B14 | reply | `I kept the best tiles.` |
 | MA-B15 | reply | `One of us is a reflection.` |
+
+## The Amazon Primes · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| AZ-01 | host preview | `The feast is ready. So are the games.` |
+| AZ-02 | host select | `Pick a team.` |
+| AZ-03 | host move | `To the arena.` |
+| AZ-04 | host attack | `Take the field!` |
+| AZ-05 | host raid | `Visitors at the back gate!` |
+| AZ-06 | host age | `A bigger stand for the crowd.` |
+| AZ-07 | host crown | `I lost my laurel.` |
+| AZ-08 | host return | `Saved by the bell.` |
+| AZ-09 | host win | `A lap of honour!` |
+| AZ-10 | host defeat | `We’ll host the rematch.` |
+| AZ-11 | host ship | `Mind the banners.` |
+| AZ-12 | seer preview | `An eagle circled the ring three times.` |
+| AZ-13 | seer select | `I see its shadow.` |
+| AZ-14 | seer move | `East with the sun.` |
+| AZ-15 | seer attack | `Fall like thunder!` |
+| AZ-16 | seer raid | `The horses are restless.` |
+| AZ-17 | seer age | `Bronze turns to gold.` |
+| AZ-18 | seer crown | `My feathers are scattered.` |
+| AZ-19 | seer return | `I hear wings again.` |
+| AZ-20 | seer win | `The omen came true.` |
+| AZ-21 | seer defeat | `The sun was in my eyes.` |
+| AZ-22 | seer ship | `Follow the sea birds.` |
+| AZ-23 | warrior preview | `Sisters, saddle up.` |
+| AZ-24 | warrior select | `Check your stirrups.` |
+| AZ-25 | warrior move | `Ride out!` |
+| AZ-26 | warrior attack | `Claim the ring!` |
+| AZ-27 | warrior raid | `Guard the stables!` |
+| AZ-28 | warrior age | `Promotions all round!` |
+| AZ-29 | warrior crown | `My crown took a tumble.` |
+| AZ-30 | warrior return | `Back on my feet!` |
+| AZ-31 | warrior win | `Raise the standard!` |
+| AZ-32 | warrior defeat | `Regroup by the river.` |
+| AZ-33 | warrior ship | `Horses go first.` |
+| AZ-34 | debut 0 | `A simple bronze clasp.` |
+| AZ-35 | debut 1 | `Crimson suits me.` |
+| AZ-36 | debut 2 | `A feather for each victory.` |
+| AZ-37 | debut 3 | `My panther has a matching breastplate!` |
+| AZ-38 | rival contact | `You’re in my lane.` |
+| AZ-39 | rival return | `Let’s run that again.` |
+| AZ-40 | victory | `You brought a boat to a horse race.` |
+| AZ-41 | victory | `I’ll take the gold.` |
+| AZ-42 | select | `My coach says I’m a natural.` |
+| AZ-43 | select | `Every side is my good side.` |
+| AZ-44 | select | `That’s a parade horse.` |
+| AZ-45 | select | `My tailor works in bronze.` |
+| AZ-46 | select | `Try walking a mile in this skirt.` |
+| AZ-47 | select | `The panther gets first pick.` |
+| AZ-48 | select | `My hair has its own banner.` |
+| AZ-49 | select | `I came for the applause.` |
+| AZ-50 | select | `You can keep the silver.` |
+| AZ-51 | select | `Another tap? That counts as training.` |
+| AZ-52 | victory | `Nice fan work.` |
+| AZ-B01 | rival | `Make way for the favourites!` |
+| AZ-B02 | rival | `The games begin!` |
+| AZ-B03 | rival | `Take a little breather.` |
+| AZ-B04 | rival | `That was a short race.` |
+| AZ-B05 | rival | `We needed more seats.` |
+| AZ-B06 | rival | `A grander arena!` |
+| AZ-B07 | rival | `Let us in!` |
+| AZ-B08 | rival | `That crown looks loose.` |
+| AZ-B09 | reply | `Your oars are showing.` |
+| AZ-B10 | reply | `Very shiny, darling.` |
+| AZ-B11 | reply | `A flourish for the judges.` |
+| AZ-B12 | reply | `I love a bold feather.` |
+| AZ-B13 | reply | `I’m saving my strength.` |
+| AZ-B14 | reply | `It spoiled the view.` |
+| AZ-B15 | reply | `Finally, some competition.` |
