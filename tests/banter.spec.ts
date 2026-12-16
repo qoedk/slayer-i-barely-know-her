@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { en } from '../src/i18n/en'
 
 for (const [slug, rival, contact, answer] of [
+  ['france', 'france', 'FR-38', 'FR-B15'],
   ['india', 'china', 'CN-38', 'IN-B16'],
   ['china', 'india', 'IN-38', 'CN-B16'],
   ['india', 'india', 'IN-38', 'IN-B15'],

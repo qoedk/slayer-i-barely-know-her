@@ -8,6 +8,7 @@ export const architectureByCourt = {
   japan: 'keep',
   china: 'pagoda',
   india: 'haveli',
+  france: 'gothic',
   mexicana: 'terrace',
 } as const satisfies Record<(typeof houses)[number]['id'], string> & Record<string, string>
 

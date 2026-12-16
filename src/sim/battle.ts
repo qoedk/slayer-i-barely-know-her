@@ -1315,7 +1315,10 @@ function combat(s: World, trace?: MatchTrace) {
       )
       if (!to) return false
       if (hostile && s.realm.setup.mode === 1 && !allies.includes(to)) uncredited.add(to.id)
-      damage.set(to.id, (damage.get(to.id) ?? 0) + campaign.arrow * level)
+      const court = house(hostile ? s.realm.setup.rival : s.realm.setup.faction).cavalcade
+      const blessed = tower && court && (hostile ? w.town.sites : s.sites).some(v =>
+        v.kind === 'sanctum' && complete(v) && close(v, from, court.radius))
+      damage.set(to.id, (damage.get(to.id) ?? 0) + Math.round(campaign.arrow * level * (blessed ? court.bonus : 1)))
       if (tower && level >= 3) to.burning = s.tick + campaign.burnSeconds * cfg.tick
       w.shots.push({
         tier: tower ? level : 1,

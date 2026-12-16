@@ -8,7 +8,8 @@ import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import china from './civilisations/china'
 import india from './civilisations/india'
-const packs = { india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+import france from './civilisations/france'
+const packs = { france, india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
 export const courts = factions.map((i) => {
   const id = houses[i].id
   const pack = packs[id]
@@ -48,7 +49,7 @@ const guests = [
   'Marie Antoi-Not-Today',
 ]
 export function queenNameOptions(local: readonly string[], current: string) {
-  const names = new Set([...local, ...courts.map((c) => c.queen.name), ...guests])
+  const names = new Set([...local, ...courts.flatMap((c) => [c.queen.name,...c.queen.rolls]), ...guests])
   names.delete(current.trim())
   return [...names]
 }
@@ -86,12 +87,12 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
-    scout: ['blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
-    ships: ['dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
-    villagers: ['muslin','silk','linen', 'wool', 'indigo', 'cotton'],
-    units: ['procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
-    icons: ['lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
-    effects: ['monsoon','ember','radiance', 'frost', 'petals', 'jade'],
+    scout: ['boar','blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
+    ships: ['cog','dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
+    villagers: ['damask','muslin','silk','linen', 'wool', 'indigo', 'cotton'],
+    units: ['couture','procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
+    icons: ['lily','lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
+    effects: ['chime','monsoon','ember','radiance', 'frost', 'petals', 'jade'],
   }
   for (const field of Object.keys(supported) as (keyof typeof supported)[])
     if (!supported[field].includes(c.art[field])) missing.push('art.' + field)

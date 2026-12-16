@@ -2217,3 +2217,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 |---|---|---|
 | CN-B16 | Jade to Taj | `Your booking was declined. The palace has a strict trunk limit.` |
 | IN-B16 | Sari to Empress | `The carp invited me personally. We share a pond.` |
+
+## The Haute Crusaders · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| FR-01 | host preview | `Bienvenue, darling. Heaven picked me. I picked the fabric.` |
+| FR-02 | host select | `A fitting? For whom?` |
+| FR-03 | host move | `Roll out the velvet. I’ll walk.` |
+| FR-04 | host attack | `Take the keep. Salvage the curtains.` |
+| FR-05 | host raid | `Visitors! Hide the cheap lace.` |
+| FR-06 | host age | `My tailor deserves a province.` |
+| FR-07 | host crown | `My crown! Check the lining.` |
+| FR-08 | host return | `I came back for my gloves.` |
+| FR-09 | host win | `Her château is now my dressing room.` |
+| FR-10 | host defeat | `She has the throne. I have the pattern.` |
+| FR-11 | host ship | `My train needs a second boat.` |
+| FR-12 | seer preview | `The bells predict a dreadful neckline.` |
+| FR-13 | seer select | `I hear satin calling.` |
+| FR-14 | seer move | `Follow the bells, mes amis.` |
+| FR-15 | seer attack | `Cut along the dotted line.` |
+| FR-16 | seer raid | `The gargoyles are looking nervous.` |
+| FR-17 | seer age | `The window predicted this exact shade of blue.` |
+| FR-18 | seer crown | `Who blew out my candle?` |
+| FR-19 | seer return | `The choir missed my high notes.` |
+| FR-20 | seer win | `I saw her fall in the rose window.` |
+| FR-21 | seer defeat | `I clearly read that tapestry backwards.` |
+| FR-22 | seer ship | `The tide says silk. The deck says boots.` |
+| FR-23 | warrior preview | `Lace me up. We ride at dawn.` |
+| FR-24 | warrior select | `Chain mail, by appointment.` |
+| FR-25 | warrior move | `Paladivas, trot!` |
+| FR-26 | warrior attack | `Charge! Mind the pleats!` |
+| FR-27 | warrior raid | `To the walls, bring pins!` |
+| FR-28 | warrior age | `Gold plate. Hand beaten. Like my rivals.` |
+| FR-29 | warrior crown | `Armour down. Chin up.` |
+| FR-30 | warrior return | `Back in the saddle, darlings.` |
+| FR-31 | warrior win | `Their last knight just curtsied.` |
+| FR-32 | warrior defeat | `Retreat with excellent posture.` |
+| FR-33 | warrior ship | `Horses first. They outrank you.` |
+| FR-34 | debut 0 | `From scullery to sanctuary in one bonnet.` |
+| FR-35 | debut 1 | `My first suit of mail. It pinches.` |
+| FR-36 | debut 2 | `A crown at last. Does it come in gold?` |
+| FR-37 | debut 3 | `Open the windows. My horse has wings!` |
+| FR-38 | rival contact | `Welcome to Château Chiffon. Wipe your little feet.` |
+| FR-39 | rival return | `I’m back. Did you miss my tax collector?` |
+| FR-40 | victory | `Longships make lovely shoe racks.` |
+| FR-41 | victory | `All that linen and no lining?` |
+| FR-42 | select | `Even my horse wears couture.` |
+| FR-43 | select | `I put the haute in holy orders.` |
+| FR-44 | select | `My train has its own drawbridge.` |
+| FR-45 | select | `I confess. I bought both.` |
+| FR-46 | select | `Is that a siege or a sample sale?` |
+| FR-47 | select | `The bishop borrowed my good heels.` |
+| FR-48 | select | `This bonnet costs more than your village.` |
+| FR-49 | select | `Stop poking the embroidery.` |
+| FR-50 | select | `One more click and you’re hemming this.` |
+| FR-51 | select | `I can hear a loose sequin from three parishes away.` |
+| FR-52 | victory | `Your fans were my biggest supporters.` |
+| FR-B01 | rival | `My cavalry requests a fitting.` |
+| FR-B02 | rival | `We’ve come to collect the rent.` |
+| FR-B03 | rival | `Run along, little seamstress.` |
+| FR-B04 | rival | `You dropped a whole battalion.` |
+| FR-B05 | rival | `Was that wall rented?` |
+| FR-B06 | rival | `We’ve added a ballroom.` |
+| FR-B07 | rival | `Your hinges look tired.` |
+| FR-B08 | rival | `That crown was on loan.` |
+| FR-B09 | reply | `Send your longboats to the laundry.` |
+| FR-B10 | reply | `I ordered cotton, darling.` |
+| FR-B11 | reply | `Fold that fan, I’m working.` |
+| FR-B12 | reply | `Save me a butterfly.` |
+| FR-B13 | reply | `I’ll take my leave in silk.` |
+| FR-B14 | reply | `It clashed with the moat.` |
+| FR-B15 | reply | `Your tailor works for me.` |

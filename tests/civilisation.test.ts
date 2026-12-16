@@ -1,5 +1,6 @@
 import * as chinaBuildings from '../src/render/china'
 import * as indiaBuildings from '../src/render/india'
+import * as franceBuildings from '../src/render/france'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -71,7 +72,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -589,6 +590,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test('frontier settlements use their own court for buildings and workers', () => {
   const builders = {
+    france: vi.spyOn(franceBuildings, 'gothic'),
     india: vi.spyOn(indiaBuildings, 'haveli'),
     china: vi.spyOn(chinaBuildings, 'pagoda'),
     fjord: vi.spyOn(norseBuildings, 'building'),
@@ -699,7 +701,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -759,7 +761,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -812,7 +814,7 @@ test('wardrobe rolls include all guest and default names once, skipping the curr
   for (const f of factions) {
     const local = courtFor(f).queen.rolls
     const names = queenNameOptions(local, '')
-    expect(names).toEqual(expect.arrayContaining([...local, ...factions.map((id) => courtFor(id).queen.name)]))
+    expect(names).toEqual(expect.arrayContaining([...local, ...factions.flatMap((id) => [courtFor(id).queen.name, ...courtFor(id).queen.rolls])]))
     expect(names).toEqual(expect.arrayContaining(['Jade Expectations', 'Sari Not Sorry', 'Aphro Die Tee', 'Marina Trench', 'Marie Antoi-Not-Today']))
     expect(new Set(names).size).toBe(names.length)
     expect(names.every((n) => n.length <= rules.nameLength)).toBe(true)
@@ -899,4 +901,20 @@ test.each([
     })
   }
   for (const path of paths) expect(path.size).toBe(4)
+})
+
+test('Paladivas gallop for either army and the pegasus only appears at Legend',()=>{
+  const state=start({...standard,faction:6,rival:6})
+  for(const friendly of [true,false]){
+    const knight=fighter('berserker',99,{x:10,z:2})
+    expect(marchSpeed(state,knight,friendly)).toBe(ranks.berserker.speed*1.3)
+  }
+  const design=courtFor(6).queen.design
+  expect(makeQueen(2,design).root.getObjectByName('celestial-pegasus')).toBeUndefined()
+  const queen=makeQueen(3,design)
+  const horse=queen.root.getObjectByName('celestial-pegasus')!
+  queen.animate(1.75,0,0)
+  expect(horse.position.z).toBeGreaterThan(55)
+  queen.animate(5.25,0,0)
+  expect(horse.position.z).toBeLessThan(-55)
 })

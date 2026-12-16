@@ -148,7 +148,17 @@ export function port() {
   return root
 }
 export function skiff(style = '') {
-  if(style==='dhow'||style==='dhowFish'){
+  if(style==='cog'||style==='cogFish'){
+ const root=rowboat(),g=new Batch()
+ for(const s of [-1,1]){
+ g.rod([s*.61,.21,0],[s*1.14,0.84,0],.15,0x214da5,.036)
+ if(style==='cog')g.box([s*.35,.49,0],[.11,.63,.94],0x214da5)
+ else g.rod([s*.41,.24,0],[s*.41,.64,0],.27,brass)
+ }
+ if(style==='cog')g.rod([0,.78,0],[0,1.14,0],.72,0x214da5,.11,4)
+ root.add(g.mesh());return root
+ }
+ if(style==='dhow'||style==='dhowFish'){
  const root=rowboat(),g=new Batch()
  for(const s of [-1,1]){
  g.rod([s*.72,.19,0],[s*1.12,.87,0],.07,brass)

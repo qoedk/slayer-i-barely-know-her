@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Haute Crusaders
+
+- 56096a0 verified live. Court 6 uses gothic, couture, damask, boar and cog. Added cavalcade speed and sanctuary fire support in march and battle, and shared every roll in registry. Enlarged workshop wheels and added quarry hoist after silhouette review. Typecheck and lint passed. Local serial suite and Chrome audio checks pending under heavy host load.
+- Added src/{data,i18n}/civilisations/france.ts, queen and town geometry in src/render/{queen/,}france.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use FR-01 through 52 and FR-B01 through B15. 67 decoded ElevenLabs files in public/joan and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/france/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · Legend companions for all six courts
 
 - Verified 51fcb99 on Pages. In src/render/queen.ts and queen/companions.ts, Legend adds frost-raven, solar-scarab, two pond-koi, three monarch-flight butterflies or lotus-elephant according to regalia. Jade retains her imperial dragon. src/game.ts gives Yumi the same Legend camera room as the other courts. No save, combat or voice changes.
