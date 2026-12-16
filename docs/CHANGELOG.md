@@ -4,6 +4,31 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Cinematic, title screen and pause navigation
+
+The harbour film and still in public/harbour.{mp4,jpg} use 120 frames from the
+game renderer. src/{main,menu,realm}.tsx, menu.css, game.ts, match.ts, sound.ts,
+data/menu.ts and i18n/menu.ts add a skippable five-second opening, main menu,
+skirmish setup, Continue, save and load pages, shared preferences, credits and
+pause navigation. The pause screen retains New skirmish as a shortcut.
+New preferences are ravenfjord.sound and ravenfjord.voiceVolume.
+ravenfjord.saga.2.home is a one-use return flag. Save format unchanged.
+
+Updated README, DIAGNOSTICS and [UX review](UX.md). Measured a 10px harbour
+shift on cfafb9e. Command stability, research discovery and a narrated walkthrough
+are next. No command panel changes. Campaign is future work. This three-court
+release excludes the separate Mexicana preview.
+
+Checked intro frames and title, setup, pause and options side by side at 1280×720.
+Local evidence in output/menu/{cine,overview,compare}.png includes the earlier
+pause screen and harbour before and during production. No model changes.
+Typecheck, lint, 158 tests and production build passed on retry after timeouts
+and a missing Audio global in headless tests. The bundle size warning remains.
+Browser coverage in tests/{menu,harbour,diagnostics}.spec.ts includes setup,
+keyboard navigation, saves, match outcomes and exports. The first run passed
+29/34. Fixed the opening Escape immediately dismissing pause, explicit court
+and map labels, and the post-defeat save assertion. All five failures and reduced motion passed on the single-worker retry, covering all 34 scenarios across runs.
+
 ## 2026-12-16 · Codex · Recorded queen voices only
 
 Removed device speech, queen.voice and fullVoicePack from src/sound.ts and the

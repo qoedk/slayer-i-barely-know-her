@@ -5,6 +5,12 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
 
+## Start and pause
+
+Click or press Escape to skip the five-second harbour film. **Continue** opens the latest readable save, including autosaves. **Load game** lets you choose. **New skirmish** shows both courts, terrain, players, raid difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
+
+Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).
+
 ## Nine skirmish maps
 
 Open **P → New skirmish**. Choose Vikings, Egypt or Japan and pick your rival independently.
@@ -70,7 +76,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 - **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
-- Each queen has ten exclusive click replies, shuffled without replacement. The ElevenLabs performances ship with the game. Adjust voice volume in Pause. If a recording cannot play, the game shows the file name. Include it when reporting the problem.
+- Each queen has ten exclusive click replies, shuffled without replacement. The ElevenLabs performances ship with the game. Adjust voice volume in Options. If a recording cannot play, the game shows the file name. Include it when reporting the problem.
 - Your main rival has her own voice even when you both choose the same civilisation. Listen for her first insult and your queen’s reply. Portraits and captions identify both speakers even with sound off.
 
 ### The battle for Frostholm
@@ -261,7 +267,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
   preview her outfits. These previews are independent of the economy.
 - **H** hides the interface. **?** opens the controls. Sound starts on. If your browser blocks autoplay, click or press a key to hear the game. Use the speaker button to mute it.
 
-Reloading starts a fresh match. Use **P** and **Load** to resume a save. The queen profile persists when browser storage is available.
+Reloading starts a fresh match. Use **P** and **Load game** to resume a save. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
 [The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md) · [Changelog and agent handoff](docs/CHANGELOG.md)
@@ -272,7 +278,7 @@ Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.
 GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
-- Open **Pause → Play log → Download play log** for up to ten local matches, subject to browser space.
+- Open **Pause → Diagnostics → Play log → Download play log** for up to ten local matches, subject to browser space.
   The JSON includes difficulty changes, building hits and removals, settlement growth, casualties, age
   milestones, net order-tick costs and 30-second economic samples. With **Record performance** enabled
   (the default), each match includes its own performance timeline. For hardware and recent frame times

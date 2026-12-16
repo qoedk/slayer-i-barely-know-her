@@ -10,7 +10,7 @@ import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
 import { start, type State } from './sim/harbour'
 import { restore } from './profile'
-import { realm, standard } from './sim/realm'
+import { realm, standard, type Setup } from './sim/realm'
 import { mapSlugs } from './data/landscapes'
 import { generate, length } from './sim/terrain'
 
@@ -21,6 +21,41 @@ export const paused = signal(false),
   storageError = signal(false)
 const prefix = 'ravenfjord.saga.2.',
   pending = prefix + 'pending'
+const optionsKey = prefix + 'options'
+const homeKey = prefix + 'home'
+export const defaultSetup = { ...standard, temper: warlord.defaultTemper }
+
+// Only a reload of the current match should reuse its setup. A fresh visit
+// in the same tab still gets the title screen.
+export function entry() {
+  const params = new URLSearchParams(location.search)
+  const shortcut = factionSlug(params.get('faction')) !== undefined ||
+    /^\d{1,6}$/.test(params.get('seed') ?? '') || mapSlugs.includes(params.get('terrain') ?? '')
+  try {
+    clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
+    const home = sessionStorage.getItem(homeKey)
+    sessionStorage.removeItem(homeKey)
+    if (shortcut || sessionStorage.getItem(pending) !== null) return 'play'
+    if (home) return 'home'
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (navigation?.type === 'reload' && sessionStorage.getItem(optionsKey)) return 'play'
+  } catch {
+    storageError.value = true
+  }
+  return shortcut ? 'play' : 'intro'
+}
+export function launch(setup?: Setup) {
+  try {
+    if (setup) sessionStorage.setItem(optionsKey, JSON.stringify(setup))
+    else {
+      sessionStorage.removeItem(optionsKey)
+      sessionStorage.setItem(homeKey, 'yes')
+    }
+    location.reload()
+  } catch {
+    storageError.value = true
+  }
+}
 export const slots = [1, 2, 3, 0]
 export function snapshot(s: State, name: string) {
   return JSON.stringify({
@@ -105,7 +140,7 @@ export function loadSlot(id: number) {
 export const rollSeed = () => 1 + Math.floor(Math.random() * 999999)
 export function newMatch() {
   let s: State | undefined
-  const defaults = { ...standard, temper: warlord.defaultTemper }
+  const defaults = defaultSetup
   try {
     // Consume the shortcut once so a later restart or save load keeps its own faction.
     const url = new URL(location.href)
@@ -115,7 +150,7 @@ export function newMatch() {
     const map = mapSlugs.indexOf(url.searchParams.get('terrain') ?? '')
     if (side !== undefined || explicit || map >= 0) {
       const terrain = Math.max(0, map)
-      sessionStorage.setItem(prefix + 'options', JSON.stringify({
+      sessionStorage.setItem(optionsKey, JSON.stringify({
         ...defaults, terrain, faction: side, rival: factionSlug(url.searchParams.get('rival')) ?? otherFaction(side),
         seed: explicit ? Number(requested) : rollSeed(),
       }))
@@ -134,9 +169,9 @@ export function newMatch() {
       else storageError.value = true
     }
     if (!s) {
-      const options = sessionStorage.getItem(prefix + 'options')
+      const options = sessionStorage.getItem(optionsKey)
       s = start(options ? JSON.parse(options) : { ...defaults, seed: rollSeed() })
-      sessionStorage.setItem(prefix + 'options', JSON.stringify(s.realm.setup))
+      sessionStorage.setItem(optionsKey, JSON.stringify(s.realm.setup))
     }
   } catch {
     storageError.value = true

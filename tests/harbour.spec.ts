@@ -474,14 +474,17 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
   await page.evaluate(() => {
     window.__game.desk.state.war.homeHP = 960
   })
+  await button('Save game').click()
   await page.getByLabel('Chronicle 1').fill('Storm watch')
   await button('Save').click()
   await expect(button('Saved')).toBeVisible()
+  await button('Back').click()
   await button('Resume').click()
   await page.evaluate(() => {
     window.__game.desk.state.stock.ore = 5555
   })
   await page.keyboard.press('p')
+  await button('Load game').click()
   await reload('Load')
   expect(await page.evaluate(() => window.__game.desk.state.stock.ore)).toBeLessThan(5555)
   await expect(page.locator('.raid-clock')).toContainText('Last stand · double volleys · 960/1920')
@@ -489,7 +492,9 @@ test('pause, named save, load, defeat, restart and victory', async ({ page }) =>
     window.__game.desk.state.war.homeHP = 0
   })
   await expect(page.locator('.match')).toContainText('Your reign has ended')
-  await expect(page.getByLabel('Chronicle 1')).toHaveValue('Storm watch')
+  await button('Load game').click()
+  await expect(page.locator('.match')).toContainText('Storm watch')
+  await button('Back').click()
   await reload('Restart match')
   await page.evaluate(() => {
     const s = window.__game.desk.state
@@ -527,6 +532,7 @@ test('rally points, war table and a seeded team match', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.keyboard.press('p')
   await page.getByText('New skirmish', { exact: true }).click()
+  await page.getByText('Advanced settings').click()
   const seed = page.getByRole('spinbutton', { name: /Map seed/ })
   await seed.click()
   expect((await seed.boundingBox())!.width).toBeGreaterThan(70)
@@ -691,6 +697,8 @@ test('Egypt quick start and confirmed faction switches', async ({ page }) => {
     )
     if (index === 2) break
     await button('Pause game').click()
+    await button('New skirmish').click()
+    await page.getByText('Switch sides').click()
     await button(egypt ? 'Play as Vikings' : 'Play as Egypt').click()
     await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
   }
@@ -841,6 +849,9 @@ test('fresh matches roll starts and a shifted village keeps its camera, queen an
   test.setTimeout(150000)
   const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 50000 })
   await page.goto('./')
+  await page.getByRole('button', {name:'Skip intro'}).click()
+  await page.getByRole('button', {name:'New skirmish'}).click()
+  await page.getByRole('button', {name:'Start new match'}).click()
   await ready()
   const seed = await page.evaluate(() => window.__game.desk.state.realm.setup.seed)
   expect(seed).toBeGreaterThan(0)
@@ -925,6 +936,7 @@ test('play log keeps performance after a new match and the ZIP identifies the sa
   await page.waitForSelector('body[data-ready]', {state:'attached',timeout:45000})
   await page.waitForFunction(()=>window.__game.desk.state.tick > 10)
   await page.keyboard.press('Escape')
+  await page.getByRole('button', {name:'Diagnostics',exact:true}).click()
   await page.locator('.match .perf-panel summary').click()
   const archive = unzipSync(await download('Download performance report'))
   const session = JSON.parse(strFromU8(archive['session.json']!))
@@ -934,6 +946,7 @@ test('play log keeps performance after a new match and the ZIP identifies the sa
   await page.reload()
   await page.waitForSelector('body[data-ready]', {state:'attached',timeout:45000})
   await page.keyboard.press('Escape')
+  await page.getByRole('button', {name:'Diagnostics',exact:true}).click()
   await page.locator('.match .play-log summary').click()
   const {matches} = JSON.parse((await download('Download play log')).toString())
   const previous = matches.find((m: { id: number }) => m.id === session.matchId)

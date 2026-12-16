@@ -578,7 +578,7 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     if (paused.value) {
-      if (k === 'escape' || k === 'p') paused.value = false
+      if (k === 'p' && !e.repeat) paused.value = false
       return
     }
     if (k === 'p' && !e.repeat) {
@@ -600,6 +600,8 @@ export function play(canvas: HTMLCanvasElement) {
       else if (hidden.value) hidden.value = false
       else if (inspect.value) portrait(false)
       else if (!desk.back()) {
+        // Escape opens the dialog. Do not let the same key dismiss it.
+        e.preventDefault()
         keys.clear()
         paused.value = true
       }

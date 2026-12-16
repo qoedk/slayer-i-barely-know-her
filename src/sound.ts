@@ -3,7 +3,20 @@ import type { Civilisation, Cue } from './i18n/civilisation'
 import type { Look } from './sim/court'
 import { signal } from '@preact/signals'
 
-export const audible = signal(false)
+const soundKey = 'ravenfjord.sound'
+const volumeKey = 'ravenfjord.voiceVolume'
+export const audible = signal(typeof Audio !== 'undefined')
+export const voiceVolume = signal(0.8)
+try {
+  audible.value = localStorage.getItem(soundKey) !== 'off'
+  const volume = localStorage.getItem(volumeKey)
+  if (volume !== null && +volume >= 0 && +volume <= 1) voiceVolume.value = +volume
+} catch { /* Storage is optional for sound. */ }
+export function setVoiceVolume(value: number) {
+  voiceVolume.value = value
+  if (voice) voice.volume = value
+  try { localStorage.setItem(volumeKey, String(value)) } catch { /* Session only. */ }
+}
 let audio: AudioContext | undefined
 
 function surf(ctx: AudioContext) {
@@ -46,8 +59,7 @@ export function chime(age: number) {
 }
 // The button reflects the player's choice even while autoplay needs a gesture.
 export function startSound() {
-  audible.value = true
-  if (audio || typeof AudioContext === 'undefined') return
+  if (!audible.value || audio || typeof AudioContext === 'undefined') return
   const ctx = new AudioContext()
   audio = ctx
   surf(ctx)
@@ -66,10 +78,12 @@ export function startSound() {
 
 export async function toggleSound() {
   audible.value = !audible.value
+  try { localStorage.setItem(soundKey, audible.value ? 'on' : 'off') } catch { /* Session only. */ }
   if (!audible.value) {
     voice?.pause()
     await audio?.suspend()
   } else {
+    startSound()
     await audio?.resume()
     chime(0)
   }
@@ -128,7 +142,7 @@ export function harbourSound(source: string) {
   } else if (['fish', 'bread', 'timber'].includes(source)) chime(1)
 }
 
-export const voiceVolume = signal(0.8)
+
 let voice: HTMLAudioElement | undefined,
   lastCall = -Infinity
 const spoken = new Map<string, number>()

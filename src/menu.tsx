@@ -1,12 +1,22 @@
+import { menu as m } from './i18n/menu'
+import { captions } from './i18n/realm'
+import { dynastyText } from './i18n/dynasty'
+import { introDuration } from './data/menu'
+import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
+import { graphicsModes } from './data/graphics'
+import { graphicsMode, setGraphicsMode } from './graphics'
+import { audible, voiceVolume, setVoiceVolume, toggleSound } from './sound'
 import { Diagnostics } from './diagnosticPanel'
-import {pickerNames,playAs} from './i18n/registry'
-import {factions} from './data/dynasty'
-import { SetupPanel } from './realm'
-import { useState } from 'preact/hooks'
+import { pickerNames, playAs } from './i18n/registry'
+import { factions } from './data/dynasty'
+import { SetupPanel, freshSetup } from './realm'
+import { useState, useLayoutEffect, useRef } from 'preact/hooks'
 import { settings } from './data/harbour'
 import type { State } from './sim/harbour'
 import {
   aftermath,
+  launch,
+  defaultSetup,
   clean,
   toggleClean,
   loadSlot,
@@ -60,163 +70,406 @@ function PlayLog() {
 }
 const duration = (tick: number) =>
   Math.floor(tick / settings.tick / 60) + 'm ' + Math.floor((tick / settings.tick) % 60) + 's'
-export function Menu({ s }: { s: State }) {
-  const [ask, setAsk] = useState<{ label: string; run: () => void }>()
-  const [saved, setSaved] = useState(-1)
-  const [names, setNames] = useState(() => slots.map((i) => readSlot(i)?.name ?? ''))
+
+export function Preferences({ guide = false }: { guide?: boolean }) {
+  return (
+    <>
+      {!guide && (
+        <>
+          <label class="scroll-choice">
+            {m.audio}
+            <input type="checkbox" checked={audible.value} onChange={toggleSound} />
+          </label>
+          <label class="scroll-choice">
+            {captions.volume}
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step=".05"
+              value={voiceVolume.value}
+              onInput={(e) => setVoiceVolume(+e.currentTarget.value)}
+            />
+            <output>{Math.round(voiceVolume.value * 100)}%</output>
+          </label>
+          <label class="scroll-choice">
+            {t.clean}
+            <input type="checkbox" checked={clean.value} onChange={toggleClean} />
+          </label>
+        </>
+      )}
+      <div class="scroll-choice" role="group" aria-label={en.scroll}>
+        <span>{en.scroll}</span>
+        {(['pan', 'zoom'] as const).map((mode) => (
+          <button aria-pressed={scrollMode.value === mode} onClick={() => setScrollMode(mode)}>
+            {en[mode]}
+          </button>
+        ))}
+      </div>
+      <label class="scroll-choice">
+        <span>{en.edgeScroll}</span>
+        <input type="checkbox" checked={edgeScroll.value} onChange={toggleEdgeScroll} />
+      </label>
+      <div class="scroll-choice" role="group" aria-label={en.graphics}>
+        <span>{en.graphics}</span>
+        {graphicsModes.map((mode) => (
+          <button aria-pressed={graphicsMode.value === mode} onClick={() => setGraphicsMode(mode)}>
+            {en[mode]}
+          </button>
+        ))}
+      </div>
+      {!guide && (
+        <details>
+          <summary>{m.keys}</summary>
+          <Shortcuts />
+        </details>
+      )}
+      {guide && <Shortcuts />}
+    </>
+  )
+}
+function Shortcuts() {
+  return (
+    <dl>
+      {en.controls.map(([k, a]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{a}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Results({ s }: { s: State }) {
   const w = s.war,
     win = result.value === 'victory'
-  const side=s.realm.setup.faction??0
-  const restart = (setup: State['realm']['setup']) => {
-    sessionStorage.setItem('ravenfjord.saga.2.options', JSON.stringify(setup))
-    location.reload()
-  }
-  const confirm = (run: () => void, label = t.lose) => setAsk({ run, label })
   return (
-    <div class="court-veil match">
-      <section role="dialog" class="royal-panel council">
-        <header>
-          <Crest id={win ? 3 : s.court.era} />
-          <h2>
-            {result.value ? t[result.value] : t.paused}
-            <small>
-              {en.ages[s.court.era]} · {duration(s.tick)}
-            </small>
-          </h2>
-        </header>
-        {result.value && (
-          <>
+    <>
+      {result.value && (
+        <>
+          <button
+            class="verdict"
+            onClick={() => {
+              paused.value = false
+              aftermath.value = true
+            }}
+          >
+            {t.aftermath}
+          </button>
+          <p>{win ? t.winLine : t.lossLine}</p>
+          <div class="research">
+            {[
+              [t.kills, w.defeated],
+              [t.losses, w.losses],
+              [t.buildings, w.razed],
+              [t.posts, s.forts.filter((f) => f.banner).length],
+            ].map(([label, n]) => (
+              <div>
+                {label}
+                <h2>{n}</h2>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      {win && s.captured ? (
+        <>
+          <h3>{t.fate}</h3>
+          {(['banish', 'tribute', 'recruit', 'escape'] as const).map((f) => (
             <button
               class="verdict"
+              disabled={f === 'escape' && !s.forts.some((v) => v.rival)}
               onClick={() => {
+                s.verdict = f
+                result.value = ''
                 paused.value = false
-                aftermath.value = true
               }}
             >
-              {t.aftermath}
+              {t[f]} · {t.continue}
             </button>
-            <p>{win ? t.winLine : t.lossLine}</p>
-            <div class="research">
-              {[
-                [t.kills, w.defeated],
-                [t.losses, w.losses],
-                [t.buildings, w.razed],
-                [t.posts, s.forts.filter((f) => f.banner).length],
-              ].map(([label, n]) => (
-                <div>
-                  {label}
-                  <h2>{n}</h2>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {win && s.captured ? (
-          <>
-            <h3>{t.fate}</h3>
-            {(['banish', 'tribute', 'recruit', 'escape'] as const).map((f) => (
-              <button
-                class="verdict"
-                disabled={f === 'escape' && !s.forts.some((v) => v.rival)}
-                onClick={() => {
-                  s.verdict = f
-                  result.value = ''
-                  paused.value = false
-                }}
-              >
-                {t[f]} · {t.continue}
-              </button>
-            ))}
-          </>
+          ))}
+        </>
+      ) : null}
+    </>
+  )
+}
+
+const pages = {
+  save: m.save,
+  load: m.load,
+  options: m.options,
+  setup: captions.setup,
+  credits: m.credits,
+  diagnostics: m.diagnostics,
+}
+type Page = keyof typeof pages | 'root'
+function Title() {
+  return (
+    <h1 class="game-title">
+      <span>
+        <Crest id={2} />
+      </span>
+      {m.title}
+      <i>{m.subtitle}</i>
+    </h1>
+  )
+}
+
+export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
+  const [opening, setOpening] = useState(intro)
+  const [page, setPage] = useState<Page>('root')
+  const [ask, setAsk] = useState<{ label: string; run: () => void }>()
+  const [draft, setDraft] = useState(() => freshSetup(s?.realm.setup ?? defaultSetup))
+  const [saves, setSaves] = useState(() => slots.map((id) => ({ id, data: readSlot(id) })))
+  const [names, setNames] = useState(() => saves.map((row) => row.data?.name ?? ''))
+  const [saved, setSaved] = useState(-1)
+  const latest = saves.filter((row) => row.data).sort((a, b) => b.data!.time - a.data!.time)[0]
+  const dialog = useRef<HTMLDialogElement>(null)
+  const returnTo = useRef('')
+  const home = !s && page === 'root'
+  const outcome = result.value
+  const title = page !== 'root' ? pages[page] : outcome ? t[outcome] : s ? t.paused : m.home
+  const confirm = (run: () => void, label = t.lose) => setAsk({ run, label })
+  const back = () => {
+    if (ask) setAsk(undefined)
+    else if (page !== 'root') setPage('root')
+    else if (s && !outcome) paused.value = false
+  }
+  useLayoutEffect(() => {
+    if (!opening) return
+    const skip = () => setOpening(false)
+    const timer = setTimeout(skip, introDuration)
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') skip()
+    }
+    window.addEventListener('keydown', key)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('keydown', key)
+    }
+  }, [opening])
+  useLayoutEffect(() => {
+    const el = dialog.current
+    if (!el) return
+    el.showModal()
+    return () => el.close()
+  }, [opening])
+  useLayoutEffect(() => {
+    const el = dialog.current
+    if (!el) return
+    el.scrollTop = 0
+    const target =
+      page === 'root' && !ask && returnTo.current
+        ? el.querySelector<HTMLElement>('[data-page="' + returnTo.current + '"]')
+        : null
+    ;(target ?? el.querySelector<HTMLElement>('button:enabled,input,select') ?? el).focus({
+      preventScroll: true,
+    })
+  }, [opening, page, ask])
+  function link(key: keyof typeof pages) {
+    return (
+      <button
+        data-page={key}
+        onClick={() => {
+          returnTo.current = key
+          setPage(key)
+        }}
+      >
+        {pages[key]}
+      </button>
+    )
+  }
+  const start = () => launch(draft)
+  const side = s?.realm.setup.faction ?? 0
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (opening)
+    return (
+      <button class="opening" aria-label={m.skip} onClick={() => setOpening(false)}>
+        {!reduced && <video muted autoPlay playsInline src="./harbour.mp4" />}
+        <Title />
+        <small>{m.skip} · Esc</small>
+      </button>
+    )
+  return (
+    <>
+      {!s && <div class="harbour-backdrop" />}
+      <dialog
+        ref={dialog}
+        aria-label={title}
+        class={'gateway ' + (s ? 'match ' : '') + (home ? 'title-screen' : page)}
+        onCancel={(e) => {
+          e.preventDefault()
+          back()
+        }}
+      >
+        {ask ? (
+          <section class="confirm">
+            <h2>{ask.label}</h2>
+            <button onClick={back}>{t.cancel}</button>
+            <button
+              class="primary"
+              onClick={() => {
+                setAsk(undefined)
+                ask.run()
+              }}
+            >
+              {t.confirm}
+            </button>
+          </section>
         ) : (
           <>
-            {factions.filter(i=>i!==side).map(alternate=><button
-              class="verdict"
-              title={pickerNames[alternate]}
-              onClick={() =>
-                confirm(() => restart({ ...s.realm.setup, faction: alternate, rival:side }))
-              }
-            >
-              {playAs[alternate]}
-            </button>)}
-            <SetupPanel setup={s.realm.setup} confirm={confirm} />
-            <h3>{t.autoInfo}</h3>
-            {slots.map((id, i) => {
-              const slot = readSlot(id)
-              const save = () => {
-                if (writeSlot(s, id, names[i] || t.slot + ' ' + id)) setSaved(id)
-              }
-              return (
-                <div class="slot">
-                  <div>
-                    {id ? (
-                      <input
-                        aria-label={t.slot + ' ' + id}
-                        value={names[i]}
-                        maxLength={32}
-                        placeholder={t.slot + ' ' + id}
-                        onInput={(e) => {
-                          const n = [...names]
-                          n[i] = e.currentTarget.value
-                          setNames(n)
-                          setSaved(-1)
-                        }}
-                      />
-                    ) : (
-                      t.auto
-                    )}
-                    <small>
-                      {slot
-                        ? new Date(slot.time).toLocaleString() +
-                          ' · ' +
-                          duration(slot.state.tick) +
-                          ' · ' +
-                          en.ages[slot.state.court.era]
-                        : t.empty}
-                    </small>
-                  </div>
-                  {id > 0 && !result.value && (
-                    <button onClick={() => (slot ? confirm(save, t.replace) : save())}>
-                      {saved === id ? t.saved : t.save}
+            {home ? (
+              <Title />
+            ) : (
+              <header>
+                {page !== 'root' && (
+                  <button class="return" aria-label={m.back} onClick={back}>
+                    {m.back}
+                  </button>
+                )}
+                <h2>{title}</h2>
+                {s && page === 'root' && (
+                  <small>
+                    {pickerNames[side]} · {en.ages[s.court.era]} · {duration(s.tick)} · {captions.currentSeed}{' '}
+                    {s.realm.setup.seed}
+                  </small>
+                )}
+              </header>
+            )}
+            {page === 'root' && (
+              <>
+                {outcome && s && <Results s={s} />}
+                <nav>
+                  {!s && latest && (
+                    <button onClick={() => loadSlot(latest.id)}>
+                      {m.resumeSave}
+                      <small>
+                        {latest.data?.name || t.auto} · {duration(latest.data!.state.tick)}
+                      </small>
                     </button>
                   )}
-                  <button disabled={!slot} onClick={() => confirm(() => loadSlot(id))}>
-                    {t.load}
-                  </button>
-                </div>
-              )
-            })}
-            <label>
-              <input type="checkbox" checked={clean.value} onChange={toggleClean} />
-              {t.clean}
-            </label>
+                  {!s && link('setup')}
+                  {s && !outcome && (
+                    <>
+                      <button onClick={() => (paused.value = false)}>{t.resume}</button>
+                      {link('save')}
+                    </>
+                  )}
+                  {link('load')}
+                  {link('options')}
+                  {s ? (
+                    <>
+                      {link('diagnostics')}
+                      <button onClick={() => confirm(() => launch(s.realm.setup))}>{t.restart}</button>
+                      {link('setup')}
+                      <button onClick={() => confirm(() => launch())}>{m.home}</button>
+                    </>
+                  ) : (
+                    link('credits')
+                  )}
+                </nav>
+              </>
+            )}
+            {page === 'credits' && (
+              <section>
+                <Crest id={2} />
+                <h3>{en.title}</h3>
+                <p>{m.voices}</p>
+                <p>{m.type}</p>
+              </section>
+            )}
+            {page === 'setup' && (
+              <>
+                <SetupPanel x={draft} set={setDraft} start={() => (s ? confirm(start) : start())} />
+                {s && (
+                  <details>
+                    <summary>{m.switch}</summary>
+                    {factions
+                      .filter((i) => i !== side)
+                      .map((alternate) => (
+                        <button
+                          onClick={() =>
+                            confirm(() => launch({ ...s.realm.setup, faction: alternate, rival: side }))
+                          }
+                        >
+                          {playAs[alternate]}
+                        </button>
+                      ))}
+                  </details>
+                )}
+              </>
+            )}
+            {page === 'options' && <Preferences />}
+            {page === 'diagnostics' && s && (
+              <>
+                <Diagnostics state={s} />
+                <PlayLog />
+              </>
+            )}
+            {(page === 'load' || page === 'save') && (
+              <>
+                <p>{!latest && page === 'load' ? m.noSaves : t.autoInfo}</p>
+                {saves.map(({ id, data }, i) => {
+                  const save = () => {
+                    if (s && writeSlot(s, id, names[i] || t.slot + ' ' + id)) {
+                      setSaved(id)
+                      setSaves(saves.map((row) => (row.id === id ? { id, data: readSlot(id) } : row)))
+                    }
+                  }
+                  if (page === 'save' && !id) return null
+                  return (
+                    <div class="slot" key={id}>
+                      <div>
+                        {page === 'save' ? (
+                          <input
+                            aria-label={t.slot + ' ' + id}
+                            placeholder={t.slot + ' ' + id}
+                            maxLength={32}
+                            value={names[i]}
+                            onInput={(e) => {
+                              const next = [...names]
+                              next[i] = e.currentTarget.value
+                              setNames(next)
+                              setSaved(-1)
+                            }}
+                          />
+                        ) : (
+                          <strong>{id ? data?.name || t.slot + ' ' + id : t.auto}</strong>
+                        )}
+                        <small>
+                          {data
+                            ? [
+                                pickerNames[data.state.realm.setup.faction ?? 0],
+                                dynastyText.maps[data.state.realm.setup.terrain ?? 0],
+                                en.ages[data.state.court.era],
+                                duration(data.state.tick),
+                                new Date(data.time).toLocaleString(),
+                              ].join(' · ')
+                            : t.empty}
+                        </small>
+                      </div>
+                      {page === 'save' ? (
+                        <button onClick={() => (data ? confirm(save, t.replace) : save())}>
+                          {saved === id ? t.saved : t.save}
+                        </button>
+                      ) : (
+                        <button
+                          disabled={!data}
+                          onClick={() => (s ? confirm(() => loadSlot(id)) : loadSlot(id))}
+                        >
+                          {t.load}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </>
+            )}
           </>
         )}
-        <Diagnostics state={s} />
-        <PlayLog />
-        {storageError.value && <p>{t.error}</p>}
-        <footer>
-          {ask ? (
-            <>
-              {ask.label}
-              <button
-                onClick={() => {
-                  ask.run()
-                  setAsk(undefined)
-                }}
-              >
-                {t.confirm}
-              </button>
-              <button onClick={() => setAsk(undefined)}>{t.cancel}</button>
-            </>
-          ) : (
-            <>
-              <button onClick={() => confirm(() => restart(s.realm.setup))}>{t.restart}</button>
-              {!result.value && <button onClick={() => (paused.value = false)}>{t.resume}</button>}
-            </>
-          )}
-        </footer>
-      </section>
-    </div>
+        {storageError.value && <p role="alert">{t.error}</p>}
+      </dialog>
+    </>
   )
 }

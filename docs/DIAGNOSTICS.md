@@ -1,10 +1,10 @@
 # Gameplay performance reports
 
-Recording starts with the match. The overlay starts hidden. Open **Performance & diagnostics** in the guide or pause menu to change either setting. Turning recording off keeps existing measurements until reset or page exit. Only the on/off preference persists across matches.
+Recording starts with the match. The overlay starts hidden. Open **Performance & diagnostics** in the guide or **Pause → Diagnostics** to change either setting. Turning recording off keeps existing measurements until reset or page exit. Only the on/off preference persists across matches.
 
 * Press **F3** to toggle FPS. The detailed overlay also shows draw calls, triangles, simulation time per tick, draw submission time per frame and player soldiers. These values update about once a second.
 * Press **Shift + F3** when something feels slow. If possible, play for ten more seconds to capture the recovery. The pause menu can also mark the last recorded moment.
-* Press **P**, expand **Performance & diagnostics** and choose **Download performance report**. This also works at the end of the match. Download before loading a save, restarting, or closing the page.
+* Press **P**, choose **Diagnostics**, expand **Performance & diagnostics** and choose **Download performance report**. This also works at the end of the match. Download before loading a save, restarting, or closing the page.
 * Unzip the file and open **summary.html** locally. To share the underlying data with a developer, send the ZIP yourself. The game never uploads these reports.
 
 ## What is shared
