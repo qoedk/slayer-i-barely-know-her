@@ -7,7 +7,9 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 ## Start and pause
 
-Click or press Escape to skip the five-second harbour film. **Continue** opens the latest readable save, including autosaves. **Load game** lets you choose. **New skirmish** shows both courts, terrain, players, raid difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
+Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press Escape to skip. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).
+
+**Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, players, raid difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
 
 Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).
 
@@ -272,7 +274,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
   preview her outfits. These previews are independent of the economy.
 - **H** hides the interface. **?** opens the controls. Sound starts on. If your browser blocks autoplay, click or press a key to hear the game. Use the speaker button to mute it.
 
-Reloading starts a fresh match. Use **P** and **Load game** to resume a save. The queen profile persists when browser storage is available.
+Refreshing an active game address restores its matching checkpoint. A stale game address opens the menu. Use Restart match for a fresh start. Use **P** and **Load game** to resume a save. The queen profile persists when browser storage is available.
 
 [Harbour close-up](docs/art/market-day.png) · [The Legend outfit](docs/art/legend.png) ·
 [The four 3D models](docs/art/yrsa-models.png) · [Game design](docs/DESIGN.md) · [Viking creative brief](docs/VIKINGS.md) · [Changelog and agent handoff](docs/CHANGELOG.md)

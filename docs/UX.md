@@ -44,11 +44,12 @@ Use text for available, locked with reason, queued with position, in progress wi
 
 ## 3. Startup and skirmish
 
-**UX-04 · Implemented.** Cold launch plays a five-second, silent harbour fly-in with crown and title. Click or Escape skips. Reduced motion uses a still. The film uses 120 frames captured from the game at 24 fps with the classic Viking start, sailing ship, pier, queen and animated water. The final view supplies the menu background. No simulation, autosave or play log starts on the title screen.
+**UX-04 · Implemented.** Cold launch plays a five-second harbour fly-in with an original score, crown and title. Play music enables audio when autoplay is blocked. Click outside that button or press Escape to skip. Reduced motion uses a still. The film uses 120 frames captured from the game at 24 fps with the classic Viking start, sailing ship, pier, queen and animated water. The final view supplies the menu background. No simulation, autosave or play log starts on the title screen.
 
-- Continue appears for the latest readable local save. Load game lists the autosave and three named slots. Credits identifies voice and type sources. Campaign remains future work.
+- Continue prioritises the unfinished match checkpoint, then the latest readable local save. Load game lists the autosave and three named slots. Credits identifies voice and type sources. Campaign remains future work.
 - New skirmish keeps both court choices, map, players, difficulty and style on one screen. Expand Advanced settings for seed and patron. Back retains the draft while the menu stays open. Press Start new match to play.
-- Direct faction, map and seed links keep their shortcut behaviour. Loading and restarting bypass the intro. Returning to the main menu skips the film.
+- The plain URL always starts the intro, including on reload with old session keys. The explicit `?menu` address skips the intro. Direct faction, map and seed links keep their shortcut behaviour.
+- Starting or loading a game changes the URL to `?game=<id>`. The ID refers only to this browser. Reload restores the matching checkpoint. Missing or expired IDs open the menu. The checkpoint updates at first render, on hiding the tab and on leaving. Browser storage must be available. A crash or forced process termination can miss the final write. Loading and restarting bypass the intro. Returning to the main menu skips the film.
 
 ## 4. Pause and options
 

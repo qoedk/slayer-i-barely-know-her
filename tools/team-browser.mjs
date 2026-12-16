@@ -12,11 +12,11 @@ try {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.addInitScript(() =>
     sessionStorage.setItem(
-      'ravenfjord.saga.2.options',
-      JSON.stringify({ seed: 981, mode: 2, temper: 2, personality: 0, speed: 1, patron: 0 }),
+      'ravenfjord.saga.2.launch.teams',
+      JSON.stringify({ setup: { seed: 981, mode: 2, temper: 2, personality: 0, speed: 1, patron: 0 } }),
     ),
   )
-  await page.goto('http://127.0.0.1:5187/')
+  await page.goto('http://127.0.0.1:5187/?game=teams')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
   for (const stage of ['opening', 'field', 'siege', 'finish']) {
     const data = await page.evaluate(async (stage) => {

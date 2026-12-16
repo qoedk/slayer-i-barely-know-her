@@ -4,6 +4,28 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Explicit home and game addresses, Continue and intro music
+
+In src/match.ts the root no longer infers a launch from reload or stale setup
+data. ?menu opens the menu. ?game=<id> accepts a one-use session request
+(ravenfjord.saga.2.launch.<id>) or restores its matching browser checkpoint.
+Game IDs live outside simulation state. Previous named slots and autosaves
+remain readable. src/game.ts updates ravenfjord.saga.2.4 at first render,
+when hidden and on page exit. An ending removes the matching checkpoint.
+Only the latest unfinished game is retained. Browser storage is required.
+
+Added an original stereo score to public/harbour.mp4 with tools/intro-score.mjs.
+src/menu.tsx, menu.css and i18n/menu.ts provide Play music and Mute music.
+The film retries muted if autoplay fails. README and docs/UX.md describe the
+routes. Updated tools/team-browser.mjs and tests/{menu,harbour}.spec.ts.
+FFprobe reports five seconds each for H.264 and AAC. Decoded peak is -4.1 dB.
+Typecheck, lint and build passed with the existing bundle warning.
+Nine focused Chrome scenarios passed, including returning via the root
+before the first autosave, restoring progress on refresh, stale routes,
+legacy setup data, sound blocking, pause, diagnostics and Mexicana.
+Compared the opening and Continue at 1280×720 with the earlier menu and
+pause view in output/menu/route-review.png. No model changes.
+
 ## 2026-12-16 · Codex · Mexicana release recordings and browser coverage
 
 With permission, auditioned four ElevenLabs voices and rendered the 69

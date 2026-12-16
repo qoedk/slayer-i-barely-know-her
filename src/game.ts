@@ -9,7 +9,7 @@ import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
 import { skirmishText } from './i18n/skirmish'
-import { aftermath, paused, result, checkMatch, newMatch } from './match'
+import { aftermath, paused, result, checkpoint, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
 import { cameraInput, edgeScroll } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
@@ -65,7 +65,10 @@ export function play(canvas: HTMLCanvasElement) {
   for(const [key,value] of Object.entries(court.theme)) html.style.setProperty('--'+key,value)
   courtVoice(court,()=>state.court.profile.style,say,rival)
   const playlog = recorder(state, monitor.history, document.querySelector('#revision')?.textContent ?? undefined)
-  window.addEventListener('pagehide', playlog.save)
+  window.addEventListener('pagehide', () => {
+    checkpoint(state)
+    playlog.save()
+  })
   const view = stage(canvas, court.art)
   const drawRealms = realms(view.world, court.art, rival.art)
   const hero = royal(court.queen.design)
@@ -665,7 +668,10 @@ export function play(canvas: HTMLCanvasElement) {
     cameraX: focus.x, cameraZ: focus.z, zoom: zoomHeight, portrait: inspect.peek(),
   }))
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) playlog.save()
+    if (document.hidden) {
+      checkpoint(state)
+      playlog.save()
+    }
   })
   const maxDelta = 0.12
   function frame(now: number) {
@@ -928,6 +934,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (playing && result.value) playlog.save()
     frameCount++
     if (!ready.value) {
+      checkpoint(state)
       ready.value = true
       document.body.dataset.ready = 'true'
     }

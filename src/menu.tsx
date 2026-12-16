@@ -22,6 +22,7 @@ import {
   loadSlot,
   paused,
   readSlot,
+  resumeSlot,
   result,
   slots,
   storageError,
@@ -216,6 +217,49 @@ function Title() {
   )
 }
 
+function Opening({ skip }: { skip: () => void }) {
+  const film = useRef<HTMLVideoElement>(null)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [muted, setMuted] = useState(!audible.value)
+  useLayoutEffect(() => {
+    const video = film.current
+    if (!video) return
+    video.muted = !audible.value
+    // Try the score first. A blocked audio track must never stall navigation.
+    void video.play().catch(() => {
+      if (!video.isConnected) return
+      video.muted = true
+      setMuted(true)
+      void video.play().catch(() => {})
+    })
+    return () => video.pause()
+  }, [])
+  const music = () => {
+    const video = film.current
+    if (!video) return
+    video.muted = !video.muted
+    setMuted(video.muted)
+    void video.play().catch(() => {
+      video.muted = true
+      setMuted(true)
+    })
+  }
+  return (
+    <div class="opening">
+      {!reduced && <video ref={film} playsInline src="./harbour.mp4" onEnded={skip} />}
+      <Title />
+      <button class="skip-film" aria-label={m.skip} onClick={skip}>
+        <small>{m.skip} · Esc</small>
+      </button>
+      {!reduced && (
+        <button class="film-music" onClick={music}>
+          {muted ? m.music : m.muteMusic}
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   const [opening, setOpening] = useState(intro)
   const [page, setPage] = useState<Page>('root')
@@ -224,7 +268,10 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   const [saves, setSaves] = useState(() => slots.map((id) => ({ id, data: readSlot(id) })))
   const [names, setNames] = useState(() => saves.map((row) => row.data?.name ?? ''))
   const [saved, setSaved] = useState(-1)
-  const latest = saves.filter((row) => row.data).sort((a, b) => b.data!.time - a.data!.time)[0]
+  const [resume] = useState(() => (s ? undefined : readSlot(resumeSlot)))
+  const latest = resume
+    ? { id: resumeSlot, data: resume }
+    : saves.filter((row) => row.data).sort((a, b) => b.data!.time - a.data!.time)[0]
   const dialog = useRef<HTMLDialogElement>(null)
   const returnTo = useRef('')
   const home = !s && page === 'root'
@@ -282,15 +329,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   }
   const start = () => launch(draft)
   const side = s?.realm.setup.faction ?? 0
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (opening)
-    return (
-      <button class="opening" aria-label={m.skip} onClick={() => setOpening(false)}>
-        {!reduced && <video muted autoPlay playsInline src="./harbour.mp4" />}
-        <Title />
-        <small>{m.skip} · Esc</small>
-      </button>
-    )
+  if (opening) return <Opening skip={() => setOpening(false)} />
   return (
     <>
       {!s && <div class="harbour-backdrop" />}
@@ -345,7 +384,8 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                     <button onClick={() => loadSlot(latest.id)}>
                       {m.resumeSave}
                       <small>
-                        {latest.data?.name || t.auto} · {duration(latest.data!.state.tick)}
+                        {latest.data?.name || pickerNames[latest.data?.state.realm.setup.faction ?? 0]} ·{' '}
+                        {duration(latest.data!.state.tick)}
                       </small>
                     </button>
                   )}
@@ -363,7 +403,9 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                       {link('diagnostics')}
                       <button onClick={() => confirm(() => launch(s.realm.setup))}>{t.restart}</button>
                       {link('setup')}
-                      <button onClick={() => confirm(() => launch())}>{m.home}</button>
+                      <button onClick={() => confirm(() => launch(), outcome ? t.lose : m.leave)}>
+                        {m.home}
+                      </button>
                     </>
                   ) : (
                     link('credits')
@@ -409,7 +451,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
             )}
             {(page === 'load' || page === 'save') && (
               <>
-                <p>{!latest && page === 'load' ? m.noSaves : t.autoInfo}</p>
+                <p>{!saves.some((row) => row.data) && page === 'load' ? m.noSaves : t.autoInfo}</p>
                 {saves.map(({ id, data }, i) => {
                   const save = () => {
                     if (s && writeSlot(s, id, names[i] || t.slot + ' ' + id)) {

@@ -19,8 +19,22 @@
   display: grid;
   place-items: center;
 }
-.opening:hover:enabled {
-  filter: none;
+.opening .skip-film {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline-offset: -6px;
+}
+.opening .film-music {
+  position: absolute;
+  bottom: 5%;
+  left: 4%;
+  z-index: 3;
+  color: #ffe4ad;
+  padding: 8px 18px;
+  border: 1px solid #dcb475;
+  border-radius: 6px;
+  background: #0c2027ed;
 }
 .opening video {
   position: absolute;

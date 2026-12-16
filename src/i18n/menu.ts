@@ -1,5 +1,8 @@
 export const menu = {
   skip: 'Skip intro',
+  music: 'Play music',
+  muteMusic: 'Mute music',
+  leave: 'Return to the main menu? Continue will keep your place in this browser.',
   title: 'Slayer…',
   subtitle: 'I Barely Know Her!',
   home: 'Main menu',

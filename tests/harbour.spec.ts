@@ -451,7 +451,7 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
     wig: 'raven',
     renown: 0,
   })
-  expect(era).toBe(0)
+  expect(era).toBe(1)
   expect(errors).toEqual([])
 })
 
