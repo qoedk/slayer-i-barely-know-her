@@ -1,22 +1,33 @@
+import { change, freight } from './accounts'
 import type { MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace, type Production } from './production'
 import { harbourFacing, offset } from './ports'
-import { faction, has, mana, radiant } from './dynasty'
+import { faction, mana, radiant } from './dynasty'
 import { dynasty as d } from '../data/dynasty'
-import { deposits, closest, harvest } from './resources'
+import {
+  purchaseCrop,
+  unlockCrops,
+  purchase,
+  deposit,
+  supplied,
+  deposits,
+  closest,
+  harvest,
+} from './resources'
 import { campaignRules } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { atlas, cell, centre, sq, passable } from './terrain'
 import { posts, caches } from '../data/realm'
 import { battle, ranks, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
-import { court } from './court'
+import { court, projectSite } from './court'
 import type { State } from './harbour'
 import { region, homeX, homeZ, homeTerritory } from '../data/realm'
 import { nearest } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { locals, type Resident } from '../data/life'
 import {
+  crops,
   economy as rules,
   meadow,
   plans,
@@ -57,16 +68,17 @@ export type Worker = {
   // The ship this villager is walking to board.
   board?: number
 }
-export type Site = Point & {
-  facing?: number
-  id: number
-  kind: Plan
-  progress: number
-  loss?: number
-  repairPaid?: boolean
-  level?: number
-  fleet?: { trips: number[]; build: number; hull?:number; trade: boolean }
-}
+export type Site = Point &
+  import('./realm').Turret & {
+    facing?: number
+    id: number
+    kind: Plan
+    progress: number
+    loss?: number
+    repairPaid?: boolean
+    level?: number
+    fleet?: { trips: number[]; build: number; hull?: number; trade: boolean }
+  }
 export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
   | { type: 'go'; target: Point }
@@ -75,7 +87,10 @@ export type Task =
   | { type: 'build'; site: number }
   | { type: 'mend'; site: number }
   | BuildingOrder
+export type Plot = { amount: number; automatic?: boolean; paused?: boolean; due?: number; spent?: number }
+export const plotKey = (p: Point) => p.x + ',' + p.z
 export type Command =
+  | { type: 'replant'; site: number; automate?: boolean }
   | (Task & { ids: number[]; append?: boolean })
   | { type: 'rally'; site: number; target?: Point; node?: number }
   | { type: 'train'; north?: boolean; site?: number }
@@ -101,6 +116,7 @@ export function settlement() {
     verdict: '' as '' | 'tribute' | 'banish' | 'recruit' | 'escape',
     resolved: false,
     nodes: deposits(),
+    plots: {} as Record<string, Plot>,
     hallLevel: 1,
     northLevel: 1,
     court: court(),
@@ -135,7 +151,7 @@ export function population(s: World) {
   return (
     villagers(s) +
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
-    s.realm.recruits.reduce((n,j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
+    s.realm.recruits.reduce((n, j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
     s.queue +
     s.war.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0) +
     s.war.camp.reduce((n, c) => n + c.queue.reduce((m, k) => m + weight(k), 0), 0) +
@@ -143,23 +159,27 @@ export function population(s: World) {
   )
 }
 export function beds(s: Settlement) {
+  return courtBeds(s.sites, s.court.era, s.captured)
+}
+export function courtBeds(sites: Site[], era: number, captured = false) {
   return Math.min(
     populationLimit(),
     rules.housing +
-      (s.captured ? extras.northernBeds : 0) +
-      s.sites.reduce(
+      (captured ? extras.northernBeds : 0) +
+      sites.reduce(
         (n, a) =>
           n +
           (!complete(a)
             ? 0
-            : a.kind === 'outpost' ? d.secondaryBeds * (a.level ?? 1)
-            : a.kind === 'house'
-              ? rules.beds * (1 + s.court.era) + (a.level ?? 1) - 1
-              : a.kind === 'barracks'
-                ? rules.barracksBeds
-                : a.kind === 'hall'
-                  ? extras.hallBeds
-                  : 0),
+            : a.kind === 'outpost'
+              ? d.secondaryBeds * (a.level ?? 1)
+              : a.kind === 'house'
+                ? rules.beds * (1 + era) + (a.level ?? 1) - 1
+                : a.kind === 'barracks'
+                  ? rules.barracksBeds
+                  : a.kind === 'hall'
+                    ? extras.hallBeds
+                    : 0),
         0,
       ),
   )
@@ -178,12 +198,17 @@ export function shortage(stock: Stock, kind: Plan) {
   return resources.find((k) => stock[k] < plans[kind].cost[k])
 }
 const size = meadow.clearance
-export function snapPlot(p: Point, kind: Plan) {
+export function snapPlot(p: Point, kind: Plan, s?: State) {
+  if (kind === 'farm' && s) {
+    const field = s.nodes.find((n) => n.kind === 'grain' && !n.amount && s.chart[cell(n)] && sq(n, p) <= 4)
+    if (field) return { x: field.x, z: field.z }
+  }
   if (p.x < region.west || p.x > region.east || p.z < region.north || p.z > region.south) return p
   if (kind === 'harbour') {
     const berth = berths.find((q) => overlaps(p, q, extras.snap))
     if (berth) return { ...berth }
-    if (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() && p.z < homeZ() + 4) return { x: snap(p).x, z: homeZ() + 1.5 }
+    if (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() && p.z < homeZ() + 4)
+      return { x: snap(p).x, z: homeZ() + 1.5 }
   }
   return homeTerritory(p) ? snap(p) : centre(cell(p))
 }
@@ -196,7 +221,8 @@ export function placement(s: World, p: Point, kind?: Plan) {
     if (monuments.length > s.court.era) return 'capstone'
     if (monuments.some((v) => sq(v, p) < d.spacing ** 2)) return 'spacing'
   }
-  const fixed = lots.find((q) => sq(q, p) === 0)
+  const spent = kind === 'farm' && s.nodes.find((n) => n.kind === 'grain' && !n.amount && !sq(n, p))
+  const fixed = spent || lots.find((q) => sq(q, p) === 0)
   if (!s.captured && (north.some((q) => sq(q, p) < 9) || sq(p, battle.keep) < 225)) return 'conquer'
   if (homeTerritory(p)) {
     if (kind === 'harbour') {
@@ -205,10 +231,9 @@ export function placement(s: World, p: Point, kind?: Plan) {
       return 'outside'
   } else {
     const i = cell(p)
-    if (sq(centre(i), p) || (!fixed && (!passable(i) || sq(nearest(p), p)))) return 'outside'
+    if ((!spent && sq(centre(i), p)) || (!fixed && (!passable(i) || sq(nearest(p), p)))) return 'outside'
     if (!s.chart[i]) return 'unexplored'
-    if (kind === 'harbour' && harbourFacing(p, s.sites) === undefined)
-      return 'berth'
+    if (kind === 'harbour' && harbourFacing(p, s.sites) === undefined) return 'berth'
     if (
       !fixed &&
       kind !== 'harbour' &&
@@ -227,7 +252,8 @@ export function placement(s: World, p: Point, kind?: Plan) {
     s.realm.towns.some((t) => t.hp && sq(t, p) < 64)
   )
     return 'blocked'
-  if ([...s.nodes, ...s.sites, ...s.war.town.sites].some((q) => overlaps(p, q, 4))) return 'blocked'
+  if ([...s.nodes, ...s.sites, ...s.war.town.sites].some((q) => q !== spent && overlaps(p, q, 4)))
+    return 'blocked'
   if (
     kind === 'hall' &&
     [meadow.hall, ...(s.captured ? [battle.throne] : []), ...s.sites.filter((v) => v.kind === 'hall')].some(
@@ -255,17 +281,34 @@ function send(s: Settlement, w: Worker, p: Point) {
   w.destination = dest
 }
 function approach(s: Settlement, w: Worker, p: Point & { facing?: number }) {
-  if (p.facing !== undefined && !homeTerritory(p)) return send(s,w,offset(p,p.facing,0,-size))
-  // Spread groups over the front and sides. Keep each worker's spot while
-  // they gather, so new arrivals can see which places are taken.
   const places: Point[] = []
-  for (const d of [0, -1, 1, -1.5, 1.5]) {
-    places.push(
-      { x: p.x + d, z: p.z + size },
-      { x: p.x - size, z: p.z + d },
-      { x: p.x + size, z: p.z + d },
-      { x: p.x + d, z: p.z - size },
-    )
+  if (p.facing !== undefined && !homeTerritory(p)) {
+    const rear = offset(p, p.facing, 0, -size)
+    if (w.job.type !== 'build') return send(s, w, rear)
+    places.push(rear)
+    for (const side of [-region.unit, region.unit]) {
+      const q = offset(p, p.facing, side, -size)
+      if (passable(cell(q)) && !sq(nearest(q), q) && !s.sites.some((v) => sq(v, q) < size ** 2))
+        places.push(q)
+    }
+  } else {
+    for (const d of [0, -1, 1, -1.5, 1.5]) {
+      places.push(
+        { x: p.x + d, z: p.z + size },
+        { x: p.x - size, z: p.z + d },
+        { x: p.x + size, z: p.z + d },
+        { x: p.x + d, z: p.z - size },
+      )
+    }
+  }
+  // Builders stay put on completion. Compare actual landings, since several
+  // requested positions along a quay can snap to the same walkable tile.
+  if (w.job.type === 'build') {
+    const occupied = s.workers.filter((v) => v !== w && !v.aboard).map((v) => v.destination ?? v.position)
+    const free = places
+      .map((q) => landing(q, s.sites).target)
+      .filter((q) => occupied.every((v) => dist(v, q) >= 1.5 ** 2))
+    if (free.length) return send(s, w, free.sort((a, b) => dist(a, w.position) - dist(b, w.position))[0]!)
   }
   const score = (q: Point) =>
     dist(q, w.position) +
@@ -350,24 +393,80 @@ function finishSite(s: Settlement, site: Site) {
     )
   }
 }
-function spend(s: Settlement, kind: Plan, sign: number) {
-  for (const k of resources) s.stock[k] += sign * plans[kind].cost[k]
-}
+
 export function salvage(site: Site) {
   const stock = { grain: 0, timber: 0, ore: 0 }
   for (const k of resources) stock[k] = Math.floor(plans[site.kind].cost[k] * extras.salvage)
   return stock
 }
 export function durability(v: Site) {
-  const base = v.kind === 'hall' ? extras.extraHallHP : v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints
+  const base =
+    v.kind === 'hall' ? extras.extraHallHP : v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints
   return base + ((v.level ?? 1) - 1) * campaign.levelHP
+}
+export function gatherTicks(era: number) {
+  return (rules.gather + rules.gatherDelay[era]!) * cfg.tick
+}
+export function loadSize(
+  kind: Resource,
+  target: Point,
+  sites: Site[],
+  studied: readonly string[],
+  bonus: number,
+) {
+  const facility = sites
+    .filter(
+      (v) =>
+        industry[v.kind] === kind &&
+        complete(v) &&
+        dist(v, target) <= (kind === 'grain' ? 0 : campaign.radius ** 2),
+    )
+    .sort((a, b) => (b.level ?? 1) - (a.level ?? 1))[0]
+  return (
+    rules.load[kind] * (facility ? rules.harvest : 1) +
+    ((facility?.level ?? 1) - 1) * rules.upgradeLoad[kind] +
+    (studied.includes('worker') ? extras.workerBonus : 0) +
+    bonus
+  )
+}
+export function courtLoad(s: State, kind: Resource, target: Point, worker: Point, rival: boolean) {
+  const t = s.war.town
+  const queen = rival ? s.war.hilda : s.war.yrsa
+  const distance =
+    queen.hp && (rival || !s.aboard) ? sq(worker, rival ? queen.position : s.position) : Infinity
+  const branch = rival ? t.tech[0] : s.realm.path.tech[0]
+  const post = s.forts[2]!
+  const host =
+    (rival || s.court.profile.style === 'host') && kind === 'grain' && distance <= rules.hostRadius ** 2
+  const boost = (kind === 'grain' && branch === 0) || (kind === 'ore' && branch === 1)
+  return loadSize(
+    kind,
+    target,
+    rival ? t.sites : s.sites,
+    rival ? t.studied : s.court.studied,
+    (host ? rules.extraGrain : 0) +
+      (distance < 36 ? (rival || s.realm.setup.patron === 0 ? 2 : 1) : 0) +
+      ((rival ? post.rival : post.banner) ? campaign.harvest : 0) +
+      (boost ? d.mining : 0),
+  )
+}
+export function buildRate(s: State, site: Site, worker: Point, rival: boolean) {
+  const queen = rival ? s.war.hilda : s.war.yrsa
+  const nearby = queen.hp && (rival || !s.aboard) && sq(worker, rival ? queen.position : s.position) < 36
+  return (
+    1 +
+    Number(!!nearby && s.tick % 4 === 0) +
+    Number(s.tick % d.construction === 0 && radiant(s, site, rival))
+  )
 }
 function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>) {
   if (cmd.node !== undefined) return s.nodes[cmd.node]
   const site = s.sites
     .filter(
       (v) =>
-        industry[v.kind] === cmd.resource && complete(v) && (cmd.farm === undefined || cmd.farm === v.id),
+        industry[v.kind] === cmd.resource &&
+        complete(v) &&
+        (cmd.farm === undefined ? v.kind !== 'farm' || s.plots[plotKey(v)]?.amount !== 0 : cmd.farm === v.id),
     )
     .sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
   if (site?.kind === 'farm' && (cmd.farm || dist(site, w.position) < 400)) return site
@@ -376,31 +475,53 @@ function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>)
 export function demolish(s: World, id: number, destroyed = false) {
   const site = s.sites.find((v) => v.id === id)
   if (!site || (!destroyed && !complete(site))) return
+  if (site.kind === 'farm') {
+    const plot = s.plots[plotKey(site)]
+    if (plot) delete plot.due
+  }
+  if (destroyed) s.court.projects = s.court.projects.filter((job) => projectSite(job) !== id)
   delete s.rallies[id]
   delete s.production[id]
-  s.births = s.births.filter(birth => {
+  s.births = s.births.filter((birth) => {
     if (birth !== id) return true
     s.queue--
-    s.stock.grain += rules.recruit
+    if (!destroyed) change(s.stock, 'grain', rules.recruit, 'refund:worker')
     return false
   })
-  s.realm.recruits = s.realm.recruits.filter(job => {
+  s.realm.recruits = s.realm.recruits.filter((job) => {
     if (job.camp !== id) return true
-    if (!destroyed) {s.realm.gold += 15; s.stock.grain += 20}
+    if (!destroyed) {
+      change(s.realm, 'gold', campaignRules.specialCost.gold, 'refund:special')
+      change(s.stock, 'grain', campaignRules.specialCost.grain, 'refund:special')
+    }
     return false
   })
   const refund = salvage(site)
   const camp = s.war.camp.find((c) => c.site === id)
   for (const k of resources) {
     if (destroyed) continue
-    s.stock[k] += refund[k]
-    for (const unit of camp?.queue ?? []) s.stock[k] += ranks[unit].cost[k]
-    if (site.fleet?.build) s.stock[k] += site.fleet.hull === undefined ? boat.cost[k] :
-      k === 'grain' ? 0 : campaignRules.ships[site.fleet.hull]![k]
+    change(s.stock, k, refund[k], 'salvage')
+    for (const unit of camp?.queue ?? []) change(s.stock, k, ranks[unit].cost[k], 'refund:unit')
+    if (site.fleet?.build)
+      change(
+        s.stock,
+        k,
+        site.fleet.hull === undefined
+          ? boat.cost[k]
+          : k === 'grain'
+            ? 0
+            : campaignRules.ships[site.fleet.hull]![k],
+        'refund:ship',
+      )
   }
   if (!destroyed)
     for (const unit of camp?.queue ?? [])
-      s.realm.path.aether = Math.min(d.limit, s.realm.path.aether + mana(unit))
+      change(
+        s.realm.path,
+        'aether',
+        Math.min(d.limit, s.realm.path.aether + mana(unit)) - s.realm.path.aether,
+        'refund:unit',
+      )
   s.war.camp = s.war.camp.filter((c) => c !== camp)
   s.sites = s.sites.filter((v) => v !== site)
   if (!complete(site)) finishSite(s, site)
@@ -415,7 +536,37 @@ export function demolish(s: World, id: number, destroyed = false) {
       deliver(s, w)
   }
 }
+function renew(s: State, plot: Plot) {
+  if (!plot.amount && !plot.due) plot.due = purchaseCrop(s.stock, s.tick)
+}
+
+function grow(s: State) {
+  const waiting: Plot[] = []
+  for (const site of s.sites) {
+    if (site.kind !== 'farm' || !complete(site)) continue
+    const plot = (s.plots[plotKey(site)] ??= { amount: crops.yield })
+    if (plot.due && plot.due <= s.tick) {
+      plot.amount = crops.yield
+      delete plot.due
+      delete plot.spent
+    }
+    if (!plot.amount && !plot.due && plot.automatic && !plot.paused) waiting.push(plot)
+  }
+  waiting.sort((a, b) => (a.spent ?? 0) - (b.spent ?? 0))
+  for (const plot of waiting) renew(s, plot)
+}
+
 export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
+  if (cmd.type === 'replant') {
+    const site = s.sites.find((v) => v.id === cmd.site && v.kind === 'farm' && complete(v))
+    if (!site) return
+    const plot = (s.plots[plotKey(site)] ??= { amount: crops.yield })
+    if (cmd.automate) {
+      if (plot.automatic) plot.paused = !plot.paused
+      else if (unlockCrops(s.stock)) plot.automatic = true
+    } else renew(s, plot)
+    return
+  }
   if (cmd.type === 'rally') {
     if (cmd.target && Number.isFinite(cmd.target.x + cmd.target.z))
       s.rallies[cmd.site] = {
@@ -439,16 +590,16 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
       !s.sites.some((v) => v.id === cmd.site && (v.kind === 'hall' || v.kind === 'outpost') && complete(v))
     )
       return
+    if (!purchase(s.stock, { grain: rules.recruit }, 'worker')) return
     s.births.push(cmd.site ?? !!cmd.north)
     enqueue(s, workplace(cmd.site ?? !!cmd.north), 'worker')
-    s.stock.grain -= rules.recruit
     s.queue++
     return
   }
   if (cmd.type === 'cancel') {
     const site = s.sites.find((v) => v.id === cmd.site)
     if (!site || complete(site)) return
-    spend(s, site.kind, 1)
+    for (const k of resources) change(s.stock, k, plans[site.kind].cost[k], 'refund:construction')
     s.sites = s.sites.filter((v) => v !== site)
     finishSite(s, site)
     return
@@ -458,9 +609,9 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
   for (const w of crew) w.board = undefined
   let job: Job = { type: 'idle' }
   if (cmd.type === 'place') {
-    const target = snapPlot(cmd.target, cmd.kind)
+    const target = snapPlot(cmd.target, cmd.kind, s)
     if (placement(s, target, cmd.kind) || shortage(s.stock, cmd.kind)) return
-    spend(s, cmd.kind, -1)
+    if (!purchase(s.stock, plans[cmd.kind].cost, 'build:' + cmd.kind)) return
     const site: Site = { ...target, kind: cmd.kind, progress: 0, id: s.nextSite++ }
     if (cmd.kind === 'harbour') site.facing = harbourFacing(target, s.sites)
     s.sites.push(site)
@@ -472,7 +623,6 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
       ...s.war.guards,
       ...s.realm.towns.flatMap((t) => [...t.army, ...t.hands]),
       ...s.war.town.hands,
-      s.war.town.builder,
     ]) {
       const end = unit.path.at(-1)
       if (end) unit.path = route(unit.position, landing(end, s.sites).target, s.sites)
@@ -553,24 +703,20 @@ function updateWorker(s: World, w: Worker) {
     for (const kind of resources) {
       const amount = w.held?.[kind] ?? 0
       if (!amount) continue
-      s.stock[kind] += amount
+      deposit(s.stock, s.realm, kind, amount)
       s.realm.delivered[kind] += amount
-      if (kind === 'ore') {
-        s.realm.gold += Math.ceil(amount / 3)
-        s.realm.stone += Math.ceil(amount / 2)
-      }
     }
     w.held = undefined
     s.realm.delivered[w.cargo.kind] += w.cargo.amount
-    if (w.cargo.kind === 'ore') {
-      s.realm.gold += Math.ceil(w.cargo.amount / 3)
-      s.realm.stone += Math.ceil(w.cargo.amount / 2)
-    }
-    s.stock[w.cargo.kind] += w.cargo.amount + ((store?.level ?? 1) - 1) * extras.storeBonus
-    // Exhaust finite deposits before another gather. Farms and fields never run dry.
-    const done = job.type === 'gather' && !w.cargo.previous && w.pending.length > 0 &&
-      (w.pending[0]?.type !== 'gather' || job.resource === 'grain' ||
-        !s.nodes.some(n => dist(n, job.target) === 0 && n.amount))
+    deposit(s.stock, s.realm, w.cargo.kind, w.cargo.amount, ((store?.level ?? 1) - 1) * extras.storeBonus)
+    // A queued order follows the last load even if a new crop is already growing.
+    const field = job.type === 'gather' && job.resource === 'grain' ? s.plots[plotKey(job.target)] : undefined
+    const done =
+      job.type === 'gather' &&
+      !w.cargo.previous &&
+      w.pending.length > 0 &&
+      (w.pending[0]?.type !== 'gather' ||
+        (field ? !field.amount : !s.nodes.some((n) => dist(n, job.target) === 0 && n.amount)))
     w.cargo = undefined
     if (done) nextJob(s, w)
     else begin(s, w, job)
@@ -581,7 +727,7 @@ function updateWorker(s: World, w: Worker) {
     if (!v?.loss) return nextJob(s, w)
     if (!v.repairPaid) {
       if (s.stock.timber < campaign.repair.timber) return
-      s.stock.timber -= campaign.repair.timber
+      change(s.stock, 'timber', -campaign.repair.timber, 'repair')
       v.repairPaid = true
     }
     if (++w.wait >= cfg.tick / 4) {
@@ -595,14 +741,15 @@ function updateWorker(s: World, w: Worker) {
     return
   }
   if (job.type === 'gather') {
-    if (++w.wait < (rules.gather + rules.gatherDelay[s.court.era]) * cfg.tick) return
+    if (++w.wait < gatherTicks(s.court.era)) return
     const kind = job.resource
-    const bonus =
-      s.court.profile.style === 'host' &&
-      kind === 'grain' &&
-      !s.aboard && dist(s.position, w.position) <= rules.hostRadius ** 2
-    const node = s.nodes.find((v) => dist(v, job.target) === 0)
-    if (node && !node.amount) {
+    const plot =
+      kind === 'grain' && s.sites.some((v) => v.kind === 'farm' && complete(v) && !dist(v, job.target))
+        ? s.plots[plotKey(job.target)]
+        : undefined
+    const node = plot ? undefined : s.nodes.find((v) => v.kind === kind && !dist(v, job.target))
+    if (!plot?.amount && !node?.amount) {
+      if (plot && !w.pending.length && (plot.due || (plot.automatic && !plot.paused))) return
       // Move on to the next source nearby, never across the map.
       const other = closest(s, job.target, kind, false, rules.autoReach)
       return nextJob(
@@ -611,37 +758,34 @@ function updateWorker(s: World, w: Worker) {
         other ? { type: 'gather', resource: kind, target: { x: other.x, z: other.z } } : undefined,
       )
     }
-    const site = s.sites
-      .filter(
-        (v) =>
-          industry[v.kind] === kind &&
-          complete(v) &&
-          dist(v, job.target) <= (kind === 'grain' ? 0 : campaign.radius ** 2),
-      )
-      .sort((a, b) => (b.level ?? 1) - (a.level ?? 1))[0]
-    const yieldRate = site ? rules.harvest : 1
+    if (supplied(s.stock, kind)) {
+      w.wait = gatherTicks(s.court.era) - 1
+      return
+    }
     w.cargo = {
       kind,
-      amount:
-        rules.load[kind] * yieldRate + ((site?.level ?? 1) - 1) * rules.upgradeLoad[kind] +
-        (bonus ? rules.extraGrain : 0) +
-        (s.court.studied.includes('worker') ? extras.workerBonus : 0),
+      amount: courtLoad(s, kind, job.target, w.position, false),
     }
-    if (!s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36)
-      w.cargo.amount += s.realm.setup.patron === 0 ? 2 : 1
-    if (s.forts[2]!.banner) w.cargo.amount += campaign.harvest
-    if ((has(s, 0) && kind === 'grain') || (has(s, 1) && kind === 'ore')) w.cargo.amount += d.mining
     if (node) w.cargo.amount = harvest(node, w.cargo.amount, s.tick)
+    if (plot) {
+      w.cargo.amount = Math.min(w.cargo.amount, plot.amount)
+      plot.amount -= w.cargo.amount
+      if (!plot.amount) plot.spent = s.tick
+    }
+    freight(s.stock, kind, w.cargo.amount, 'harvest')
     w.wait = 0
     deliver(s, w)
     return
   }
   const site = s.sites.find((v) => v.id === job.site)
   if (site && !complete(site)) {
-    if (s.tick % d.construction === 0 && radiant(s, site)) site.progress++
-    site.progress +=
-      !s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 2 : 1
+    site.progress += buildRate(s, site, w.position, false)
     if (!complete(site)) return
+    if (site.kind === 'farm') {
+      const plot = (s.plots[plotKey(site)] ??= { amount: crops.yield })
+      if (!plot.amount) plot.amount = crops.yield
+      delete plot.spent
+    }
     finishSite(s, site)
     const resource = industry[site.kind]
     if (resource && resource !== 'grain')
@@ -676,12 +820,10 @@ export function economyTick(s: World, commands: Command[], assist: boolean, trac
       node.recover = 0
     }
   for (const cmd of commands) settlementCommand(s, cmd, trace)
-  const { bread, timber, fish } = s.village
+  grow(s)
+  // The waterfront routine tracks village activity separately from delivered resources.
   const away = s.workers.flatMap((w) => (w.resident && w.job.type !== 'home' ? [w.resident] : []))
   work(s.village, s.tick, assist, away)
-  s.stock.grain +=
-    (s.village.bread - bread) * rules.supply.bread + (s.village.fish - fish) * rules.supply.fish
-  s.stock.timber += (s.village.timber - timber) * rules.supply.timber
   // The waterfront and the meadow feed the same road. Keep companions
   // together by comparing the length still to travel, even around a bend.
   const travellers = s.workers.filter((w) => s.escort.includes(w.id) && w.job.type === 'walk')
@@ -704,7 +846,9 @@ export function economyTick(s: World, commands: Command[], assist: boolean, trac
     s.births.splice(s.births.indexOf(birth), 1)
     const hall = typeof birth === 'number' ? s.sites.find((v) => v.id === birth && complete(v)) : undefined
     const north = birth === true
-    const door = hall ? landing({ x: hall.x, z: hall.z + (hall.kind === 'outpost' ? size : rules.hallDoor) }, s.sites).target : undefined
+    const door = hall
+      ? landing({ x: hall.x, z: hall.z + (hall.kind === 'outpost' ? size : rules.hallDoor) }, s.sites).target
+      : undefined
     const w = worker(id, door ?? (north ? battle.throne : meadow.drop), s.workers[id]?.resident)
     s.workers[id] = w
     const rally = s.rallies[hall ? hall.id : north ? -1 : 0]
@@ -719,7 +863,10 @@ export function economyTick(s: World, commands: Command[], assist: boolean, trac
           door ??
           (north
             ? { x: battle.throne.x + ((id % 3) - 1) * region.unit, z: battle.throne.z + region.unit }
-            : { x: meadow.drop.x + ((id % rules.beds) - 1) * rules.separation, z: homeZ() + cfg.shoreBounds[3] }),
+            : {
+                x: meadow.drop.x + ((id % rules.beds) - 1) * rules.separation,
+                z: homeZ() + cfg.shoreBounds[3],
+              }),
       })
     removeTask(s, key, 'worker')
     s.queue--

@@ -1,3 +1,4 @@
+import { crowdDetail } from '../data/graphics'
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
 import { spotted,jaguarGear } from './jaguars'
@@ -20,7 +21,7 @@ import { burst, fallFx } from './effects'
 
 const { sin, cos, PI } = Math
 const gold = 0xffc15e
-function uniform(kind: Unit, rival: boolean, role: number) {
+function uniform(kind: Unit, rival: boolean, role: number, compact = false) {
   const cloth = rival
     ? b.colours.rival
     : kind === 'archer' || kind === 'chariot'
@@ -31,7 +32,7 @@ function uniform(kind: Unit, rival: boolean, role: number) {
           ? 0x9b4431
           : b.colours.home
   const trim = rival ? 0xe96259 : 0x5de0cd
-  const g = new Batch()
+  const g = new Batch(compact)
   // Scalloped wool mantle, edged in the colour of the queen.
   for (let i = -3; i <= 3; i++) {
     const x = i * 0.076,
@@ -379,26 +380,27 @@ export function mount(animal = 'horse') {
   )
   return { horse, legs }
 }
-export function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art'], role = 0) {
+export function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art'], role = 0, compact = false) {
   const rig = makeVillager(
     kind === 'guard' || (role === 4 && art.units === 'cavalry') ? 'weaver' : 'porter',
     seed,
     false,
     art.units === 'jaguar' ? 'quilt' : art.villagers === 'wool' ? 'uniform' : art.villagers,
+    compact,
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
   const gear = lake
-    ? jaguarGear(kind, rival, role)
+    ? jaguarGear(kind, rival, role, compact)
     : egypt
-      ? deltaGear(kind, rival, role)
+      ? deltaGear(kind, rival, role, compact)
       : art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
-        ? armour(kind, rival, role)
+        ? armour(kind, rival, role, compact)
         : kind === 'catapult'
           ? runecart(art.units === 'samurai')
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
-            : uniform(kind, rival, role)
+            : uniform(kind, rival, role, compact)
   if ((egypt && kind === 'colossus') || ((egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
@@ -488,12 +490,20 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   return { rig, gear }
 }
 
-function regiment(world: T.Group, kind: Unit, rival: boolean, art: Civilisation['art'], role = 0) {
+function batchable(kind: Fighter['kind']) {
+  return kind === 'guard' || kind === 'archer' || kind === 'berserker' || kind === 'chariot'
+}
+
+function regiment(
+  world: T.Group,
+  kind: Unit,
+  rival: boolean,
+  art: Civilisation['art'],
+  role = 0,
+  compact = false,
+) {
   // These uniforms have no attached sprites or seed-dependent geometry.
-  const shared =
-    kind === 'guard' || kind === 'archer' || kind === 'berserker' || kind === 'chariot'
-      ? model(kind, rival, 0, art, role)
-      : undefined
+  const shared = batchable(kind) ? model(kind, rival, 0, art, role, compact) : undefined
   const instances = shared && formation(world, shared.rig.root)
   const shadowPad = shadow(1.42, 1.28, 0.86)
   const ring = new T.Mesh(
@@ -503,10 +513,15 @@ function regiment(world: T.Group, kind: Unit, rival: boolean, art: Civilisation[
   ring.rotation.x = -PI / 2
   ring.position.y = 0.033
   const rings = formation(world, new T.Group().add(ring))
-  const markers = { shadowPad, rings }
+  const pads = shared && formation(world, new T.Group().add(shadowPad))
+  const markers = { shadowPad, rings, pads }
   const pool: ReturnType<typeof soldier>[] = []
   let used = 0
-  function draw(u: Fighter, s: State, t: number, selected: boolean, falling: number) {
+  function draw(u: Fighter, s: State, t: number, selected: boolean, falling: number, reduced: boolean) {
+    if (instances && compact !== reduced) {
+      compact = reduced
+      instances.swap(() => model(kind, rival, 0, art, role, compact).rig.root)
+    }
     const actor =
       pool[used] ??
       (pool[used] = soldier(world, kind, rival, u.id + 91, art, markers, shared, instances, role))
@@ -516,6 +531,7 @@ function regiment(world: T.Group, kind: Unit, rival: boolean, art: Civilisation[
   function finish() {
     instances?.finish()
     rings.finish()
+    pads?.finish()
     for (let n = used; n < pool.length; n++) pool[n]!.root.visible = false
     used = 0
   }
@@ -544,20 +560,19 @@ function soldier(
   rival: boolean,
   seed: number,
   art: Civilisation['art'],
-  markers: { shadowPad: T.Mesh; rings: ReturnType<typeof formation> },
+  markers: { pads?: ReturnType<typeof formation>; shadowPad: T.Mesh; rings: ReturnType<typeof formation> },
   shared?: ReturnType<typeof model>,
   instances?: ReturnType<typeof formation>,
   role = 0,
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
   const root = new T.Group()
-  const shadowPad = markers.shadowPad.clone()
   let magic: T.Sprite | undefined
   let cast: ReturnType<typeof strike> | undefined
   // Effects use world coordinates, while the figure travels in its own local frame.
   const body = new T.Group()
   if (!shared) body.add(rig.root)
-  body.add(shadowPad)
+  if (!markers.pads) body.add(markers.shadowPad.clone())
   root.add(body)
   let veil: T.Sprite | undefined
   let fire: T.Group | undefined
@@ -592,6 +607,7 @@ function soldier(
       body.add(magic)
     }
     if (magic) magic.visible = enchanted
+    markers.pads?.pose(body.position)
     if (selected && !dying) markers.rings.pose(body.position)
     const cart = kind === 'chariot' && art.units === 'chariot'
     const mounted = cart || u.role === 2 || u.kind === 'scout' || u.role === 3
@@ -693,6 +709,7 @@ export function battlefield(
     return model
   })
   const dying: { u: Fighter; rival: boolean; start: number }[] = []
+  let crowded = false
   const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
     screens.forEach((model, i) => {
@@ -732,6 +749,7 @@ export function battlefield(
                   : 'valour',
         )
       }
+    for (const id of strikes.keys()) if (!now.has(id)) strikes.delete(id)
     spare = seen
     spare.clear()
     seen = now
@@ -750,17 +768,26 @@ export function battlefield(
     yrsaCast(s.war.yrsa, s.tick)
     selected.clear()
     for (const id of ids) selected.add(id)
+    const threshold = crowded ? crowdDetail.leave : crowdDetail.enter
+    let nearby = 0
+    if (now.size >= threshold && camera.top * 2 >= (crowded ? crowdDetail.close : crowdDetail.height)) {
+      for (const { u, rival } of now.values()) {
+        if (batchable(u.kind) && !(rival && u.hidden) && visible(u.position, 7) && ++nearby >= threshold) break
+      }
+    }
+    crowded = nearby >= threshold
     function draw(u: Fighter, rival: boolean, falling = 0) {
       if (u.kind === 'queen' || (rival && u.hidden)) return
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
+      const compact = crowded && batchable(u.kind)
       const key = u.kind + Number(rival) + '/' + role
       let squad = squads.get(key)
       if (!squad) {
-        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role)
+        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role, compact)
         squads.set(key, squad)
       }
-      squad.draw(u, s, t, !falling && selected.has(u.id), falling)
+      squad.draw(u, s, t, !falling && selected.has(u.id), falling, compact)
     }
     for (const rival of [false, true]) {
       for (const u of rival ? s.war.guards : s.war.army) draw(u, rival)

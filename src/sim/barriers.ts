@@ -1,11 +1,13 @@
 import type { Point } from '../data/harbour'
-import { region } from '../data/realm'
+import { region, homeTerritory } from '../data/realm'
+import { journey, nearest, sq } from './terrain'
 import type { State } from './harbour'
-import { route } from './paths'
+import { meadow } from '../data/settlement'
+import { clear, inside, landing, route } from './paths'
 import type { Work } from './realm'
 
 type Traveller = { position: Point; path?: Point[] }
-type Side = 'own' | 'ally' | 'enemy'
+type Side = 'own' | 'ally' | 'enemy' | 'independent'
 const half = region.unit / 2
 
 // Sweep the whole step. A corner, a shove or an old route cannot skip a section.
@@ -28,10 +30,43 @@ function crosses(from: Point, to: Point, w: Work) {
   return enter <= leave && leave > 0 && enter < 1
 }
 function blocks(w: Work, side: Side) {
+  if (w.rival && w.kind === 'gate') return side !== 'enemy'
   return (
     w.kind === 'wall' ||
-    (w.kind === 'gate' && (side === 'enemy' || w.access === 2 || (side === 'ally' && w.access === 1)))
+    (w.kind === 'gate' &&
+      (side === 'enemy' || side === 'independent' || w.access === 2 || (side === 'ally' && w.access === 1)))
   )
+}
+
+// Regional paths normally join the meadow at one fixed road. If a wall
+// closes that road, join the two grids through an accessible gate instead.
+function gateRoute(from: Point, goal: Point, walls: Work[], closed: Work[], obstacles: Point[]) {
+  const outbound = homeTerritory(from)
+  if (outbound === homeTerritory(goal) || !closed.some((w) => sq(w, region.gate) < 1)) return
+  const local = outbound ? from : goal
+  const far = outbound ? goal : from
+  const openings: Point[] = walls.filter(
+    (w) => w.kind === 'gate' && w.x === region.gate.x && !closed.includes(w) && inside(w),
+  )
+  // A demolished section leaves a real gap. Check both sides of each
+  // remaining section, keeping locked gates and intact walls impassable.
+  for (const wall of closed) {
+    if (wall.x !== region.gate.x) continue
+    for (const dz of [-region.unit, region.unit]) {
+      const gap = { x: wall.x, z: wall.z + dz }
+      if (inside(gap) && clear(gap, obstacles) && !openings.some((p) => sq(p, gap) === 0)) openings.push(gap)
+    }
+  }
+  for (const gate of openings) {
+    const exit = { x: gate.x + region.unit, z: gate.z }
+    if (sq(nearest(exit), exit) || closed.some((w) => crosses(gate, exit, w))) continue
+    const inner = outbound ? route(local, gate, obstacles) : route(gate, local, obstacles)
+    if (!inner.length && sq(local, gate) > 0) continue
+    const outer = outbound ? journey(exit, far, obstacles) : journey(far, exit, obstacles)
+    if (!outer.length || sq(outer.at(-1)!, outbound ? far : exit) > 0) continue
+    const door = { x: gate.x, z: gate.z }
+    return outbound ? [...inner, ...outer] : [...outer, door, ...inner]
+  }
 }
 
 export function guardMovement(s: State) {
@@ -44,8 +79,10 @@ export function guardMovement(s: State) {
   watch(s, 'own')
   for (const w of s.workers) if (!w.aboard) watch(w, 'own')
   for (const u of s.war.army) watch(u, 'own')
-  for (const u of [s.war.hilda, ...s.war.guards, ...s.war.town.hands, s.war.town.builder]) watch(u, 'enemy')
-  for (const t of s.realm.towns) for (const u of [...t.hands, ...t.army]) watch(u, t.ally ? 'ally' : 'enemy')
+  for (const u of [s.war.hilda, ...s.war.guards, ...s.war.town.hands]) watch(u, 'enemy')
+  for (const t of s.realm.towns)
+    for (const u of [...t.hands, ...t.army])
+      watch(u, t.ally ? 'ally' : s.realm.setup.mode === 1 && !t.outpost ? 'independent' : 'enemy')
   for (const f of s.forts) watch({ position: f.guard, path: f.path }, 'enemy')
   return () => {
     for (const { u, from, side } of checks) {
@@ -56,12 +93,45 @@ export function guardMovement(s: State) {
       if (!walls.some((w) => w.hp > 0 && blocks(w, side) && crosses(from, p, w))) continue
       const goal = u.path?.at(-1) ?? { ...p }
       Object.assign(p, from)
-      if (!u.path || side === 'enemy') continue
+      if (!u.path) continue
       // Retain a blocked order so an enclosed worker cannot start work from afar.
-      const obstacles = [...s.sites, ...walls.filter((w) => blocks(w, side))]
-      const detour = route(from, goal, obstacles)
+      const closed = walls.filter((w) => w.hp > 0 && blocks(w, side))
+      const obstacles = [...s.sites, ...closed]
+      const detour = gateRoute(from, goal, walls, closed, obstacles) ?? route(from, goal, obstacles)
       if (detour.length && detour.at(-1)!.x === goal.x && detour.at(-1)!.z === goal.z) u.path = detour
-      else if (!u.path.length) u.path = [goal]
+      else {
+        if (!u.path.length) u.path = [goal]
+        if (!inside(from) || !inside(goal)) continue
+        // A wall may cover the chosen working position. Try another actual
+        // edge of the same resource. Never credit cargo from across a wall.
+        const worker = side === 'own' && s.workers.find((w) => w === u)
+        if (worker && worker.job.type === 'gather' && !worker.cargo) {
+          const source = worker.job.target
+          const d = meadow.clearance
+          const options = []
+          for (const offset of [0, -1, 1, -1.5, 1.5]) {
+            for (const sign of [-1, 1]) {
+              options.push(
+                { x: source.x + sign * d, z: source.z + offset },
+                { x: source.x + offset, z: source.z + sign * d },
+              )
+            }
+          }
+          for (const spot of options) {
+            if (!clear(spot, obstacles) || closed.some((w) => crosses(spot, source, w))) continue
+            const path = route(from, spot, obstacles)
+            if (!path.length || path.at(-1)!.x !== spot.x || path.at(-1)!.z !== spot.z) continue
+            worker.path = path
+            worker.destination = spot
+            break
+          }
+        } else if ('action' in u && !clear(goal, obstacles)) {
+          // A formation slot can fall inside a newly placed wall.
+          const near = landing(goal, obstacles).target
+          const path = route(from, near, obstacles)
+          if (path.length) u.path = path
+        }
+      }
     }
   }
 }

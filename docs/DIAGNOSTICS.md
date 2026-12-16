@@ -1,15 +1,27 @@
 # Gameplay performance reports
 
-Recording starts with the match. The overlay starts hidden. Open **Performance & diagnostics** in the guide or **Pause → Diagnostics** to change either setting. Turning recording off keeps existing measurements until reset or page exit. Only the on/off preference persists across matches.
+Recording starts with the match. The overlay starts hidden. Open **Performance & diagnostics** in the guide or **Pause → Diagnostics** to change either setting. Turning recording off keeps existing measurements until reset or page exit. The overlay resets between matches. The recording preference persists and the local play log retains summaries of recorded matches.
 
 * Press **F3** to toggle FPS. The detailed overlay also shows draw calls, triangles, simulation time per tick, draw submission time per frame and player soldiers. These values update about once a second.
 * Press **Shift + F3** when something feels slow. If possible, play for ten more seconds to capture the recovery. The pause menu can also mark the last recorded moment.
 * Press **P**, choose **Diagnostics**, expand **Performance & diagnostics** and choose **Download performance report**. This also works at the end of the match. Download before loading a save, restarting, or closing the page.
 * Unzip the file and open **summary.html** locally. To share the underlying data with a developer, send the ZIP yourself. The game never uploads these reports.
 
+## Resource ledger
+
+New local play logs include an optional `economy` section. Each court has separate `stock` and `cargo` totals. A loaded boat or worker counts as cargo until delivery. Income and spending are gross amounts, so a sale and purchase in the same tick remain visible. For each resource, `difference` equals closing minus opening minus income plus spending. Any nonzero value warrants investigation. `byReason` gives signed totals for each source or use.
+
+Rival outposts use the capital ledger. Look for `sharedWithRival` in town samples. An independent or allied court has its own ledger. Loading a save starts a new accounting period with existing balances and cargo. Existing play logs have no historical transaction stream. For individual postings use `bun tools/economy-audit.ts 2700` and see [Phase C](PHASE-C.md).
+
 ## What is shared
 
 The ZIP includes browser and hardware information visible to the game, including GPU model when available, map seed, numeric match options, graphics settings, game build, camera and gameplay counters. These can identify a device or match. Review the files before sharing. Names, saves, URL, keystrokes, error messages, screenshots and audio are excluded. The balance play log is separate.
+
+## Match the two exports
+
+Download **Pause → Diagnostics → Play log → Download play log** as well as the performance ZIP. Match `session.json`’s `matchId` to the play log entry’s `id`. Reloading starts another entry, even at the same seed. For older files without IDs check build, settings, start time, tick and duration. Leave the attribution open if they do not establish a match.
+
+The ZIP’s `match-performance.json` holds the active match history. Version 2 of the play log keeps roughly ten-second intervals, merging adjacent rows at 360. Check reported omissions, difficulty changes, lethal groups, occupation and individual towns. A capital site count omits outposts. A final sample may precede the export. See the [playtest review](PLAYTEST-2026-12-15.md) for the separate startup and battle captures.
 
 ## Reading the evidence
 

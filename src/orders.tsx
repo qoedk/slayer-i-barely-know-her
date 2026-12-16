@@ -1,3 +1,5 @@
+import { crops, plans as farmPlans } from './data/settlement'
+import { plotKey } from './sim/settlement'
 import { mooring } from './sim/ports'
 import { useCommandHints } from './command-hints'
 import { shinobi } from './sim/shinobi'
@@ -10,7 +12,7 @@ import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { captions } from './i18n/realm'
-import { aimOrder, aimStart, table } from './realm'
+import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
 import { forgeTracks, siegeStudies, tech, weaponBonus, armourCosts, campaign, research, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
@@ -356,7 +358,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
             ' · ' +
             working[k] +
             ' ' +
-            ui.onJob
+            ui.onJob + ' · ' + ui.reserve + ' ' + economy.reserve[k] + ' ' + ui[k] + ' ' + ui.restock
           }
         >
           <span class="stock-art">
@@ -1314,6 +1316,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     : lore.disabled}
                 </span>
               )}
+              {site.kind === 'tower' && <TowerOrders d={d} tower={site} site={site.id} />}
               {site.kind === 'library' && <Library d={d} site={site} />}
               {site.kind === 'forge' && forgeTracks.map(action => {
                 const tier = s.court[action] ?? 0
@@ -1342,6 +1345,27 @@ export function Orders({ desk: d }: { desk: Desk }) {
                   />
                 </>
               )}
+              {site.kind === 'farm' && (() => {
+                const plot = s.plots[plotKey(site)]
+                const amount = plot?.amount ?? crops.yield
+                const cost = farmPlans.farm.cost.timber
+                const price = cost + ' ' + ui.timber + ' ' + ui.perCrop
+                return <>
+                  <span>{amount} / {crops.yield} {ui.grain} · {plot?.due ?
+                    Math.ceil((plot.due-s.tick)/settings.tick)+'s' :
+                    !amount && s.stock.timber < cost ? ui.waitingTimber : price}</span>
+                  <Action kind="farm" title={ui.replant} detail={price}
+                    reason={amount ? ui.growing : plot?.due ? ui.inProgress :
+                      plot?.automatic && !plot.paused ? ui.automatic :
+                      s.stock.timber < cost ? ui.waitingTimber : undefined}
+                    action={() => d.issue({type:'replant',site:site.id})}/>
+                  <Action kind="farm" title={!plot?.automatic ? ui.automatic :
+                    plot.paused ? ui.resumeCrop : ui.pauseCrop}
+                    detail={(plot?.automatic ? '' : crops.automation+' '+ui.grain+' · ')+price}
+                    reason={!plot?.automatic && s.stock.grain < crops.automation ? t.error.cost : undefined}
+                    action={() => d.issue({type:'replant',site:site.id,automate:true})}/>
+                </>
+              })()}
               {industry[site.kind] && (
                 <Action
                   kind={industry[site.kind]!}

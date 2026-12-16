@@ -19,6 +19,24 @@ import type { Desk } from './strategy'
 import { clean, rollSeed } from './match'
 import { speak } from './sound'
 import { canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
+export function TowerOrders({ d, tower, site }: { d: Desk; tower: Point & import('./sim/realm').Turret; site?: number }) {
+  const rank = tower.lookout ?? 0
+  const p = site === undefined ? {x:tower.x,z:tower.z} : undefined
+  const stone = d.state.realm.stone
+  return <div class="research">
+    <button disabled={rank >= c.lookout.ranks || stone < c.lookout.cost}
+      onClick={() => d.issue({type:'realm',action:'lookout',p,index:site ?? 0})}>
+      {ui.lookout} {rank}/{c.lookout.ranks}
+      <small>+{c.lookout.sight} {ui.sight} · {c.lookout.cost} {t.stone}</small>
+    </button>
+    {(['rapid','heavy'] as const).map(action => <button key={action}
+      aria-pressed={tower.volley === action} disabled={!!tower.volley || stone < c.volleys.cost}
+      onClick={() => d.issue({type:'realm',action,p,index:site ?? 0})}>
+      {ui[action]} · {tower.volley === action ? '✓' : c.volleys.cost+' '+t.stone}
+      <small>{action === 'rapid' ? ui.rapidHint : ui.heavyHint}</small>
+    </button>)}
+  </div>
+}
 export const aimOrder = signal<Directive | undefined>(undefined)
 // The first click of a wall or road. The second click finishes the line.
 export const aimStart = signal<Point | undefined>(undefined)
@@ -99,7 +117,7 @@ export function Table({ d }: { d: Desk }) {
     tab = table.value,
     crew = d.ids.value,
     army = d.soldiers.value
-  const work = r.works.find((v) => v.x === selectedWork.value?.x && v.z === selectedWork.value?.z)
+  const work = r.works.find((v) => !v.rival && v.x === selectedWork.value?.x && v.z === selectedWork.value?.z)
   const issue = (action: Directive['action'], index = 0) =>
     d.issue({ type: 'realm', action, index, crew, army, queen:d.queenSelected.value })
   const port = d.panel.value === 'site' && s.sites.find((v) => v.id === d.siteId.value && v.fleet)
@@ -177,6 +195,11 @@ export function Table({ d }: { d: Desk }) {
                       {t.arrows} · {work.arrows ? '✓' : en.ages[3] + ' · ' + c.arrowCost + ' ' + t.stone}
                     </button>
                   )}
+                  {work.arrows && <>
+                    <TowerOrders d={d} tower={work}/>
+                    <button onClick={() => d.issue({type:'realm',action:'strip',index:0,p:{x:work.x,z:work.z}})}>{ui.strip}</button>
+                  </>}
+                  <button onClick={() => d.issue({type:'realm',action:'dismantle',index:0,p:{x:work.x,z:work.z}})}>{ui.removeWall}</button>
                 </div>
               ) : (
                 <small>{t.selectWork}</small>

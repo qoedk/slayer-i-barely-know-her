@@ -32,7 +32,7 @@ export function start(setup: Setup = standard) {
   setup = { ...setup, starts: setup.seed ? (setup.starts ?? starts.version) : 0 }
   if (setup.tutorial) setup.temper = 0
   generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts)
-  const war = skirmish(setup.rival)
+  const war = skirmish()
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper
   const map = realm(setup),
@@ -112,7 +112,7 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
     }
     if (cmd.type === 'realm') {
       const gold = s.realm.gold
-      if (cmd.action !== 'cancelShip') direct(s, cmd)
+      if (cmd.action !== 'cancelShip') direct(s, cmd, trace)
       if(s.lesson && cmd.action==='trade' && gold!==s.realm.gold) s.lesson.traded=true
       continue
     }

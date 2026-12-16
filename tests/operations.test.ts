@@ -123,7 +123,8 @@ test('an invasion redirects to a visible gate, but presses on against a failing 
   review(s, group, observe(s, group, group.length))
   expect(group[0]!.operation?.objective.kind).toBe('siege')
   battleTick(s, [])
-  expect(s.realm.works[0]!.hp).toBeLessThan(100)
+  // A full siege volley now breaches this weakened gate.
+  expect(s.realm.works).toHaveLength(0)
   s.war.homeHP = 500
   const goal = observe(s, group, 6)!.objective
   expect(goal.kind).toBe('invasion')
@@ -484,4 +485,20 @@ test('frontier survivors respect raid and skirmish limits when changing course',
     expect(group.filter((u) => u.operation?.objective.kind === kind)).toHaveLength(limit)
     expect(group.filter((u) => !u.raid && !u.operation)).toHaveLength(group.length - limit)
   }
+})
+
+test('Hard armies stay together when they spot a worker and withdraw after severe losses', () => {
+  const s = scenario()
+  s.war.difficulty = 3
+  const group = s.war.guards
+  while (group.length < warlord.campaignPush.min) group.push(fighter('guard', s.war.next++, field))
+  const worker = s.workers[0]!
+  worker.job = { type: 'gather', resource: 'grain', target: field }
+  worker.position = { ...field }
+  const report = observe(s, group, 4)!
+  expect(report.objective.kind).toBe('raid')
+  send(s, group, invasion())
+  expect(review(s, group, report)).toBe(false)
+  expect(group.every(g => g.operation?.objective.kind === 'invasion')).toBe(true)
+  expect(review(s, group.slice(0, 1), report)).toBe(true)
 })

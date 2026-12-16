@@ -6,7 +6,7 @@ import { introDuration } from './data/menu'
 import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
 import { graphicsModes } from './data/graphics'
 import { graphicsMode, setGraphicsMode } from './graphics'
-import { narrate, audible, voiceVolume, setVoiceVolume, toggleSound } from './sound'
+import { narrate, audible, voiceVolume, setVoiceVolume, musicVolume, setMusicVolume, toggleSound } from './sound'
 import { Diagnostics } from './diagnosticPanel'
 import { pickerNames, playAs } from './i18n/registry'
 import { factions } from './data/dynasty'
@@ -83,18 +83,24 @@ export function Preferences({ guide = false }: { guide?: boolean }) {
             {m.audio}
             <input type="checkbox" checked={audible.value} onChange={toggleSound} />
           </label>
-          <label class="scroll-choice">
-            {captions.volume}
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step=".05"
-              value={voiceVolume.value}
-              onInput={(e) => setVoiceVolume(+e.currentTarget.value)}
-            />
-            <output>{Math.round(voiceVolume.value * 100)}%</output>
-          </label>
+          {([
+            [captions.volume, voiceVolume.value, setVoiceVolume],
+            [captions.musicVolume, musicVolume.value, setMusicVolume],
+          ] as const).map(([label, value, change]) => (
+            <label key={label} class="scroll-choice">
+              {label}
+              <input
+                aria-label={label}
+                type="range"
+                min="0"
+                max="1"
+                step=".05"
+                value={value}
+                onInput={(e) => change(+e.currentTarget.value)}
+              />
+              <output>{Math.round(value * 100)}%</output>
+            </label>
+          ))}
           <label class="scroll-choice">
             {t.clean}
             <input type="checkbox" checked={clean.value} onChange={toggleClean} />

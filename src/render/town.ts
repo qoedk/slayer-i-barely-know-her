@@ -27,7 +27,7 @@ export function dye(model: T.Group, hair = false) {
 // Capitals and satellite towns share the same hall, houses and lookout.
 export function townBuilding(
   art: Civilisation['art'],
-  kind: Parameters<typeof building>[0],
+  kind: Parameters<typeof building>[0] | 'barracks',
   seed: number,
   rival: boolean,
 ) {
@@ -36,6 +36,7 @@ export function townBuilding(
   if (style === 'keep') return keep(kind, seed)
   if (style === 'courtyard') return courtyard(kind, seed)
   if (style !== 'timber') return missingArchitecture(style)
+  if (kind === 'barracks') return fjordSite(kind,rival)
   if (kind === 'boathouse') return fjordSite(kind)
   const model = building(kind, seed)
   if (rival && kind !== 'house') dye(model)

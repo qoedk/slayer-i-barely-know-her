@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "bun tools/civilisation.ts check && vite build",
     "preview": "vite preview",
+    "benchmark": "bun run build && node tools/performance.mjs dist test-results/performance --full",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests --max-warnings 0",
-    "test": "vitest run tests/diagnostics.test.ts tests/operations.test.ts tests/sim.test.ts tests/formation.test.ts tests/render.test.ts tests/civilisation.test.ts",
+    "test": "vitest run tests/phase-c.test.ts tests/diagnostics.test.ts tests/operations.test.ts tests/sim.test.ts tests/formation.test.ts tests/render.test.ts tests/civilisation.test.ts",
     "test:e2e": "playwright test",
     "verify": "bun run typecheck && bun run lint && bun run test && bun run build"
   },

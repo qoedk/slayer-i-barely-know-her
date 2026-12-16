@@ -9,6 +9,7 @@ export type House = {
   id: string
   slug: string
   profileSuffix: string
+  regroup?: number
   forestSpeed?: number
   shinobi?: boolean
   escort?: { radius: number; multiplier: number }
@@ -53,6 +54,7 @@ export const houses = [
   {
     ...blankHouse(),
     id: 'fjord',
+    regroup: 1.25,
     slug: 'vikings',
     profileSuffix: '',
     excluded: ['solar', 'chariot', 'colossus'],

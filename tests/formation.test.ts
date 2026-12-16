@@ -41,6 +41,15 @@ test('independent poses survive page boundaries, camera changes and reuse', () =
   expect(pages[0]!.count).toBe(1)
   expect(pages[0]!.boundingSphere!.center.x).toBeCloseTo(-500)
   expect(pages[0]!.instanceMatrix.updateRanges).toEqual([{ start: 0, count: 16 }])
+  const original = joint.geometry
+  const alternate = new T.SphereGeometry(2)
+  batch.swap(() => new T.Group().add(new T.Mesh(alternate)))
+  expect(pages.every((m) => m.geometry === alternate)).toBe(true)
+  batch.swap(() => {
+    throw Error('recreated an existing mesh')
+  })
+  expect(pages.every((m) => m.geometry === original)).toBe(true)
+  expect(world.children).toHaveLength(pages.length)
 })
 
 test('meadow links track changes to the same obstacle array and return fresh waypoints', () => {
@@ -88,4 +97,35 @@ test('indexed land search agrees with exhaustive flood order on both maps and af
         }
     }
   generate(0)
+})
+
+test('crowd uniforms retain their articulated parts and bounds at reduced cost across courts', async () => {
+  const { model } = await import('../src/render/war')
+  const { courtFor } = await import('../src/i18n/registry')
+  for (const court of [0, 1, 2, 3] as const) {
+    const art = courtFor(court).art
+    for (const kind of ['guard', 'archer', 'berserker', 'chariot'] as const) {
+      if (kind === 'chariot' && art.units !== 'chariot') continue
+      function measure(compact: boolean) {
+        const { rig } = model(kind, false, 0, art, 0, compact)
+        let triangles = 0,
+          parts = 0
+        rig.root.traverseVisible((mesh) => {
+          if (!(mesh instanceof T.Mesh)) return
+          parts++
+          triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3
+        })
+        return {
+          parts,
+          triangles,
+          size: new T.Box3().setFromObject(rig.root).getSize(new T.Vector3()).toArray(),
+        }
+      }
+      const full = measure(false),
+        small = measure(true)
+      expect(small.parts).toBe(full.parts)
+      expect(small.triangles).toBeLessThan(full.triangles * 0.65)
+      small.size.forEach((value, i) => expect(Math.abs(1 - value / full.size[i]!)).toBeLessThan(0.15))
+    }
+  }
 })

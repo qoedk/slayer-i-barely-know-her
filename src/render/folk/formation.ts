@@ -29,6 +29,24 @@ export function formation(world: T.Group, rig: T.Group) {
     })
   }
   const pages: ReturnType<typeof page>[] = []
+  // Both detail levels have the same joints. Keep the existing instance buffers,
+  // effects and pose pool when a zoom or casualty changes the mesh density.
+  let alternate: T.BufferGeometry[] | undefined
+  function swap(create: () => T.Group) {
+    if (!alternate) {
+      alternate = []
+      create().traverseVisible((part) => {
+        if (part instanceof T.Mesh) alternate!.push(part.geometry)
+      })
+      if (alternate.length !== parts.length) throw Error('Mismatched formation skeleton')
+    }
+    for (const [i, part] of parts.entries()) {
+      const current = part.geometry
+      part.geometry = alternate[i]!
+      alternate[i] = current
+      for (const page of pages) page[i]!.geometry = part.geometry
+    }
+  }
   let count = 0
   function pose(position: T.Vector3) {
     if (!count) {
@@ -60,5 +78,5 @@ export function formation(world: T.Group, rig: T.Group) {
     }
     count = 0
   }
-  return { pose, finish }
+  return { pose, finish, swap }
 }

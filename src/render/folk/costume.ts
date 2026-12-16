@@ -60,8 +60,8 @@ function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number
   g.surface(18, 1, (u, v) => [w * Math.sin(u * tau), y + h * v, d * Math.cos(u * tau) + z], col, true)
 }
 
-export function outfit(role: VillagerRole, fabric = 'wool') {
-  const g = new Sculpt()
+export function outfit(role: VillagerRole, fabric = 'wool', compact = false) {
+  const g = new Sculpt(compact)
   const { cloth, sash, skin } = wardrobe(role, fabric)
   const dress = role === 'baker' || role === 'weaver'
   const dye = shade(cloth)
@@ -283,8 +283,8 @@ export function outfit(role: VillagerRole, fabric = 'wool') {
   return g
 }
 
-export function head(role: VillagerRole, seed: number, fabric = 'wool') {
-  const g = new Sculpt()
+export function head(role: VillagerRole, seed: number, fabric = 'wool', compact = false) {
+  const g = new Sculpt(compact)
   const { skin, hair, sash } = wardrobe(role, fabric)
   const beard = role === 'fisher' || role === 'porter' || role === 'carpenter'
   const locks = role === 'fisher' && seed % 2 === 0 ? 0xc7b9a2 : hair

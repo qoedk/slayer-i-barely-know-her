@@ -123,6 +123,9 @@ function cross(from: Point, to: Point, sites: Point[]) {
   const start = landing(from, sites).target
   const origin = index(inside(start) ? snap(start) : m.gate),
     end = index(to)
+  // A wall can interrupt a step between grid points. An off-grid goal has
+  // no predecessor, so leave the move blocked for the caller to retry.
+  if (!Number.isInteger(end) || end < 0 || end >= width * depth) return []
   const previous = new Int16Array(width * depth).fill(-1)
   previous[origin] = origin
   const queue = [origin]

@@ -447,7 +447,7 @@ export function play(canvas: HTMLCanvasElement) {
       speech.value = ''
       return
     }
-    const section = state.realm.works.find(v => (v.kind==='wall'||v.kind==='gate') &&
+    const section = state.realm.works.find(v => !v.rival && (v.kind==='wall'||v.kind==='gate') &&
       [0.8,1.6,2.4].some(h=>{const p=desk.project(v,h);return Math.hypot(p.x-e.clientX,p.y-e.clientY)<innerHeight/zoomHeight}))
     if(section && !over && item?.type!=='soldier' && item?.type!=='worker'){
       selectedWork.value={x:section.x,z:section.z}

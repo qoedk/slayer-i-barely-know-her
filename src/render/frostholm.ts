@@ -54,6 +54,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     const shade = shadow(w, d, 0.89)
     shade.position.set(p.x, ground + 0.046, p.z)
     root.add(o, shade)
+    return shade
   }
   const hall = townBuilding(court.art, 'hall', 72, true)
   place(hall, b.keep, 9, 7)
@@ -74,18 +75,19 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
   const suburbs: ((s: State, t: number) => void)[] = []
   function suburb(model: T.Group, p: Point, w: number) {
     const group = new T.Group()
-    place(group, p, w)
+    const shade=place(group,p,w)
     group.add(model)
     const damage = scars(group),
       tier = regalia(group, model)
     const id = 100 + suburbs.length
-    let standing = true
+    let standing = false, existed=false
     suburbs.push((s, t) => {
       const v = s.war.town.perimeter.find((q) => q.id === id)
       if (standing && !v && !s.captured) collapseFx(p.x, p.z)
       standing = !!v
+      existed ||= standing
       model.visible = !!v
-      group.visible = !!v || !s.sites.some((q) => Math.abs(p.x - q.x) < 3 && Math.abs(p.z - q.z) < 3)
+      shade.visible=group.visible = existed && (!!v || !s.sites.some((q) => Math.abs(p.x - q.x) < 3 && Math.abs(p.z - q.z) < 3))
       tier(s.war.town.era, t, v?.level)
       damage(v, t)
     })
@@ -227,15 +229,15 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     queen.animate(t, 0, cast < 0.73 ? sin((cast / 0.73) * PI) : 0.12 + 0.11 * sin(t * 1.68))
     staff.forEach((rig, i) => {
       const builder = i === staff.length - 1
-      if (!builder && !town.hands[i]) {
+      if (!builder && (!town.hands[i]||i===town.builderIndex)) {
         rig.root.visible = false
         return
       }
-      const down = town.hands[i]?.down
+      const down = town.hands[builder?town.builderIndex:i]?.down
       if (down && rig.root.visible && !won) fallFx(rig.root.position.x, rig.root.position.z)
       rig.root.visible = !won && !down
       const hand = builder ? undefined : town.hands[i],
-        worker = hand ?? town.builder
+        worker = hand ?? town.hands[town.builderIndex]!
       const { position: p, path } = worker
       const site = town.sites.at(-1),
         q = path[0]

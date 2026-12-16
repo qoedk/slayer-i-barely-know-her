@@ -3,6 +3,8 @@
 The first Viking skirmish for *Slayer… I Barely Know Her!* The queen's four looks set the visual direction.
 The names, lines and gameplay effects below are first drafts for playtesting.
 
+For current production follow the [side-by-side review](DESIGN.md#side-by-side-visual-review) and [ElevenLabs recording workflow](CIVILISATION_TEMPLATE.md#queen-recordings). Use the Royal Library for final dialogue. Select a Viking rival explicitly to test Hilda.
+
 ## Four ages of Yrsa Major
 
 ![Yrsa in four stages of Viking drag, from a wool apron dress to a train of unfurled longship sails](art/fjord-wardrobe.png)

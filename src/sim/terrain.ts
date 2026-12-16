@@ -421,6 +421,13 @@ export function nearest(p: Point) {
   for (let row = first + 1; row < rows; row++) if (!search(row)) break
   return centre(best)
 }
+// Synchronous breadth-first searches never expose scratch storage to callers.
+// Generation stamps avoid clearing a whole map for each formation slot.
+const frontier = new Uint16Array(length)
+const parentCell = new Int16Array(length)
+const visited = new Uint32Array(length)
+const obstacles = new Uint32Array(length)
+let searchId = 0
 export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   const blocked = new Set(sites.map(cell))
   const a = cell(nearest(from)),
@@ -428,33 +435,47 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
   const key = [a, b, ...blocked].join(',')
   const known = routes.get(key)
   if (known) return known.map((p) => ({ ...p }))
-  const previous = new Int16Array(length).fill(-1)
-  previous[a] = a
-  const queue = [a]
-  let goal = a,
+  if (++searchId > 0xffffffff) {
+    visited.fill(0)
+    obstacles.fill(0)
+    searchId = 1
+  }
+  for (const i of blocked) obstacles[i] = searchId
+  const previous = parentCell
+  const blockedEnd = obstacles[b] === searchId
+  visited[a] = searchId
+  frontier[0] = a
+  let tail = 1,
+    goal = a,
     best = sq(centre(a), to)
-  for (let n = 0; n < queue.length && previous[b] === -1; n++) {
-    const i = queue[n]!
+  for (let n = 0; n < tail && visited[b] !== searchId; n++) {
+    const i = frontier[n]!
     for (const j of neighboursByCell[i]!) {
-      if (previous[j] !== -1 || blocked.has(j)) continue
-      // Do not cut diagonally across the corner of a four-unit plot.
-      const dz = Math.sign(j - i) * cols
-      if (Math.abs(j - i) > 1 && Math.abs(j - i) !== cols && (blocked.has(i + dz) || blocked.has(j - dz)))
-        continue
-      if (blocked.has(b)) {
-        const d = sq(centre(j), to)
-        if (d < best) {
-          best = d
-          goal = j
+      if (visited[j] === searchId) continue
+      if (blocked.size) {
+        if (obstacles[j] === searchId) continue
+        const dz = Math.sign(j - i) * cols
+        if (
+          Math.abs(j - i) > 1 &&
+          Math.abs(j - i) !== cols &&
+          (obstacles[i + dz] === searchId || obstacles[j - dz] === searchId)
+        )
+          continue
+        if (blockedEnd) {
+          const d = sq(centre(j), to)
+          if (d < best) {
+            best = d
+            goal = j
+          }
         }
       }
-      queue.push(j)
+      frontier[tail++] = j
+      visited[j] = searchId
       previous[j] = i
     }
   }
-  // A blocked goal ends at its edge. Never retry by ignoring all buildings.
-  if (previous[b] === -1 && !blocked.has(b)) return []
-  if (previous[b] !== -1) goal = b
+  if (visited[b] !== searchId && !blockedEnd) return []
+  if (visited[b] === searchId) goal = b
   const route: Point[] = []
   let last = 0
   for (let i = goal; i !== a; i = previous[i]!) {

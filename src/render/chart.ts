@@ -286,6 +286,7 @@ export function cartographer() {
         dot(t, 6, t.ally ? '#59cdab' : '#ff8480')
       }
     for (const v of s.realm.ships) dot(v, 4, '#a6efff')
+    for (const v of s.war.town.ships) if (s.chart[cell(v)] === 255) dot(v,4,'#ed7556')
     const won = s.captured
     const seat = battle.camera
     g.save()

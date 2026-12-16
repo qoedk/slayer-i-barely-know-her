@@ -1,3 +1,4 @@
+import {campaignRules} from './saga'
 import { plots, troops, type Troop } from './battle'
 import type { Age, Point } from './harbour'
 import type { Plan, Resource, Stock } from './settlement'
@@ -83,8 +84,8 @@ export const research = { seconds: 30, slots: 3 }
 export const tech: Stock = { grain: 30, timber: 20, ore: 15 }
 // A fishing boat fills its hold for haul seconds on its grounds, then sails the catch home.
 export const boat = {
-  cost: { grain: 0, timber: 20, ore: 0 },
-  seconds: 7,
+  cost: { grain: 0, timber: campaignRules.ships[2]!.timber, ore: campaignRules.ships[2]!.ore },
+  seconds: campaignRules.shipSeconds[2]!,
   trip: 23,
   haul: 18,
   cargo: 14,
@@ -100,6 +101,9 @@ export const rules = {
   workerBonus: 4,
   production: 0.5,
   research: 1.35,
+  mountedCounter: 1.5,
+  archerCounter: 1.2,
+  braceCounter: 1.5,
   rally: 1.5,
   warrior: 1.5,
   siege: 3,

@@ -217,7 +217,6 @@ export const melee = {
   villagerDamage: 4,
   heal: 2,
   calm: 5,
-  handReturn: 40,
   // Idle and attack-moving troops engage any enemy this close without orders.
   acquire: 7,
   // A struck villager and neighbours this close down tools and fight back.
@@ -246,6 +245,16 @@ export const warlord = {
   },
   armyBase: [5, 6, 8, 10],
   surveyEvery: 25,
+  industryRadius: 22,
+  industryStart: 10,
+  // Hard courts spend from their existing accounts and keep the normal training clocks.
+  recovery: { grainHands: 2, shelter: 12, retry: 30 },
+  seaResponse: { wait: 24, repeat: 48, avoid: 14, memory: 240, escort: 2 },
+  campaignPush: { min: 14, share: 0.9, ready: 0.8, engines: 3, ranged: 0.55, regroup: 35, cap: 54, growth: 2.8 },
+  navalParty: 3,
+  navalWait: 45,
+  navalRetry: 90,
+  navalReach: 32,
   estates: [
     { x: 45, z: -56 },
     { x: 51, z: -56 },
@@ -256,13 +265,9 @@ export const warlord = {
   // Extra troops allowed for every minute of the match.
   armyGrowth: [0, 0.85, 1.2, 1.6],
   armyMax: [5, 16, 26, 36],
-  // Grain and timber added to her stores every second, and ore every third second.
-  bonus: [0, 1, 2, 3],
-  oreBonus: [0, 1, 1, 2],
   // Harvesters she keeps, hiring one more every so often for grain.
   hands: [3, 6, 8, 10],
   handEvery: 60,
-  handCost: 40,
   // The first wave and how much each later wave grows.
   waveBase: [0, 3, 5, 7],
   waveGrowth: [0, 1, 1, 2],
@@ -278,7 +283,6 @@ export const warlord = {
   waveLife: 90,
   // Seconds into the match before she founds an outpost, and its price.
   outpost: [0, 480, 390, 300],
-  outpostCost: { grain: 120, timber: 180, ore: 40 },
   // Recruits widen with her age: archers from the first, berserkers from the second.
   roster: [
     ['guard', 'seer', 'guard'],

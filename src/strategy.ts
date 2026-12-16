@@ -91,6 +91,7 @@ export function commandDesk(
   const escort = signal(false)
   const ids = signal<number[]>([])
   const soldiers = signal<number[]>([])
+  const selectedFighters = computed(() => new Set(soldiers.value))
   // Ships under the player's hand, by id.
   const fleet = signal<number[]>([])
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
@@ -211,9 +212,7 @@ export function commandDesk(
       const v = state.nodes[h.node]!
       return (
         (ids.value.length ? ui.action[h.resource] : ui.gatheringAt[h.resource]) +
-        (v.kind === 'grain'
-          ? ''
-          : ' · ' + (v.amount ? v.amount + ' ' + saga.left : v.recover ? saga.regrowing : saga.depleted))
+        (' · ' + (v.amount ? v.amount + ' ' + saga.left : v.recover ? saga.regrowing : saga.depleted))
       )
     }
     if (h.type === 'site') {
@@ -351,7 +350,7 @@ export function commandDesk(
     )
   }
   function formation() {
-    const squad = w.army.filter((u) => soldiers.value.includes(u.id))
+    const squad = w.army.filter((u) => selectedFighters.value.has(u.id))
     if (!squad.length) return
     const centre = { x: 0, z: 0 }
     for (const u of squad) {
@@ -555,7 +554,7 @@ export function commandDesk(
   function place(p: Point, append = false) {
     const kind = plan.value
     if (!kind) return
-    const target = snapPlot(p, kind)
+    const target = snapPlot(p, kind, state)
     const error = placement(state, target, kind)
     if (error) {
       say(ui.error[error])
@@ -613,7 +612,7 @@ export function commandDesk(
   }
   // Toggle the selected riders between orders and roaming the unknown.
   function explore() {
-    const riders = w.army.filter((u) => u.kind === 'scout' && soldiers.value.includes(u.id))
+    const riders = w.army.filter((u) => u.kind === 'scout' && selectedFighters.value.has(u.id))
     if (!riders.length) return false
     orders.push({ type: 'explore', ids: riders.map((u) => u.id) })
     say(riders.some((u) => !u.explore) ? war.exploring : '')
@@ -740,7 +739,8 @@ export function commandDesk(
       }
     }
     if (soldiers.value.length) {
-      const live = soldiers.value.filter((id) => w.army.some((u) => u.id === id))
+      const present = new Set(w.army.map((u) => u.id))
+      const live = soldiers.value.filter((id) => present.has(id))
       if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
     }
     if (fleet.value.length) {
@@ -784,7 +784,7 @@ export function commandDesk(
   }
   function draw(t: number, p: Point | undefined) {
     const active = panel.value === 'site' ? state.sites.find((v) => v.id === siteId.value) : undefined
-    const cursor = plan.value && p ? snapPlot(p, plan.value) : undefined
+    const cursor = plan.value && p ? snapPlot(p, plan.value, state) : undefined
     const error = cursor && placement(state, cursor, plan.value)
     problem.value = error ? ui.error[error] : ''
     drawMeadow(state, t, active, plan.value, cursor, siteGroup.value)
@@ -836,14 +836,15 @@ export function commandDesk(
               : coast.names[i],
       })
     }
-    for (const u of [...w.army, ...w.guards, w.hilda, w.yrsa]) {
-      const enemy = u === w.hilda || w.guards.includes(u)
+    const fighters = [...w.army, ...w.guards, w.hilda, w.yrsa]
+    for (const [i, u] of fighters.entries()) {
+      const enemy = i >= w.army.length && u !== w.yrsa
       if(enemy && u.hidden) continue
       const health = u.hp / ranks[u.kind].hp
       if (
         !u.hp ||
         (health === 1 &&
-          !soldiers.value.includes(u.id) &&
+          !selectedFighters.value.has(u.id) &&
           (!enemy || (u !== w.hilda && !soldiers.value.length)))
       )
         continue
@@ -892,7 +893,7 @@ export function commandDesk(
     producer,
     pan,
     lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
-    issue: (d: import('./sim/realm').Directive) => orders.push(d),
+    issue: (d: import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),
     repair: (site: number) => {
       const crew = idle()
       if (!crew.length) return say(ui.empty)

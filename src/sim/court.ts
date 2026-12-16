@@ -1,3 +1,5 @@
+import { change } from './accounts'
+import { purchase, supplied } from './resources'
 import { dynasty } from '../data/dynasty'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { settings as cfg, type Age } from '../data/harbour'
@@ -21,8 +23,9 @@ import {
 } from '../data/expansion'
 import { resources, type Stock } from '../data/settlement'
 import type { State } from './harbour'
-import { complete, type Site } from './settlement'
-import { launch, fisher } from './realm'
+import { complete } from './settlement'
+import { launch, fisher, berthAvailable, orderShip } from './realm'
+export { boats } from './realm'
 
 export type Gown = keyof typeof gowns
 export type Look = {
@@ -225,7 +228,7 @@ export function refusal(s: State, d: Decree) {
         if (level > c.era) return 'age'
       } else {
         if (!site.fleet) return 'missing'
-        if (d.action === 'launch' && (site.fleet.build || boats(s, site) >= level)) return 'full'
+        if (d.action === 'launch' && !berthAvailable(s, site, fisher)) return 'full'
       }
       break
     }
@@ -247,8 +250,14 @@ export function refusal(s: State, d: Decree) {
 export function decree(s: State, d: Decree) {
   if (refusal(s, d)) return
   const c = s.court
+  if (d.action === 'launch')
+    return orderShip(
+      s,
+      s.sites.find((v) => v.id === d.site)!,
+      fisher,
+    )
   const cost = price(s, d)
-  if (cost) for (const k of resources) s.stock[k] -= cost[k]
+  if (cost && !purchase(s.stock, cost, d.action)) return
   if (isProject(d)) {
     const site = d.action === 'upgrade' ? s.sites.find((v) => v.id === d.site) : undefined
     const level =
@@ -274,19 +283,15 @@ export function decree(s: State, d: Decree) {
       if (!job || !['ram', 'catapult', 'engines', 'melee', 'archery', 'armour'].includes(d.task)) return
       removeTask(s, d.site, d.task)
       c.projects.splice(c.projects.indexOf(job), 1)
-      for (const k of resources) s.stock[k] += job.paid[k]
+      for (const k of resources) change(s.stock, k, job.paid[k], 'refund')
       return
     }
     case 'advance':
       c.ceremony = rites[c.era]!.seconds * cfg.tick
       break
-    case 'launch':
     case 'trade': {
       const site = s.sites.find((v) => v.id === d.site)!
-      if (d.action === 'launch') {
-        enqueue(s, site.id, 'ship')
-        site.fleet!.build = boat.seconds * cfg.tick
-      } else site.fleet!.trade = !site.fleet!.trade
+      site.fleet!.trade = !site.fleet!.trade
       break
     }
     case 'outfit':
@@ -322,9 +327,6 @@ export function decree(s: State, d: Decree) {
       break
   }
 }
-// Fishing boats working from a harbour, counting any from an older save.
-export const boats = (s: State, site: Site) =>
-  site.fleet!.trips.length + s.realm.ships.filter((v) => v.kind === fisher && v.port === site.id).length
 export function courtTick(s: State) {
   const c = s.court
   // Advance only the first paid project at each building, even on its last tick.
@@ -339,7 +341,7 @@ export function courtTick(s: State) {
         (id === -1 && !s.captured) ||
         (!task && (site?.kind !== 'library' || !complete(site)))
       ) {
-        for (const k of resources) s.stock[k] += job.paid[k]
+        for (const k of resources) change(s.stock, k, job.paid[k], 'refund')
         if (task && id !== undefined) removeTask(s, id, task)
         return false
       }
@@ -377,9 +379,15 @@ export function courtTick(s: State) {
       } else fleet.build = 1 // Keep the paid hull queued until a slipway clears.
     }
     for (let i = 0; i < fleet.trips.length; i++) {
+      if (supplied(s.stock, fleet.trade ? 'timber' : 'grain')) continue
       const age = fleet.trips[i]! + 1
       if (age >= boat.trip * cfg.tick) {
-        s.stock[fleet.trade ? 'timber' : 'grain'] += c.studied.includes('boat') ? boat.improved : boat.cargo
+        change(
+          s.stock,
+          fleet.trade ? 'timber' : 'grain',
+          c.studied.includes('boat') ? boat.improved : boat.cargo,
+          'legacy:fish',
+        )
         fleet.trips[i] = 0
       } else fleet.trips[i] = age
     }

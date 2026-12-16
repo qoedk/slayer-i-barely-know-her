@@ -62,7 +62,7 @@ Our rival receives flat grain/timber/ore supplements of **60/60/20, 120/120/20 a
 
 ## Proposed three active difficulties
 
-Keep the existing names from [the menu catalogue](../src/i18n/saga.ts). The optional subtitles below are exact prompts from the [Dialogue Bible, lines 1526–1537](DIALOGUE_BIBLE.md#L1526-L1537). They are menu ideas, not new queen dialogue. The Bible does not label these as a prescribed difficulty set.
+Keep the existing names from [the menu catalogue](../src/i18n/saga.ts). The optional subtitles below are exact prompts from the [Dialogue Bible, section 13](DIALOGUE_BIBLE.md#13-category-and-scene-prompt-generator). They are menu ideas, not new queen dialogue. The Bible does not label these as a prescribed difficulty set.
 
 | Level and optional subtitle | First visible pressure at a working site | Behaviour after contact |
 |---|---|---|

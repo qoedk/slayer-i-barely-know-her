@@ -1,4 +1,5 @@
 import { resources } from './data/settlement'
+import { crops } from './data/settlement'
 import { restoreProduction } from './sim/production'
 import { ruse } from './sim/shinobi'
 import { rules } from './data/expansion'
@@ -139,13 +140,65 @@ export function decode(raw: string) {
     for (const k of resources) s.stock[k] += job.paid[k]
     return false
   })
+  const main=s.war.town
+  main.automatic??=false
+  main.patrons??=[]
+  main.favour??=0
+  main.claims??=0
+  main.kills??=0
+  if(main.builderIndex===undefined&&'builder' in main){
+    main.builderIndex=main.hands.length
+    main.hands.push({...main.builder as typeof main.hands[number],wait:0})
+    delete main.builder
+  }
+  if(main.founding?.funding){
+    for(const k of resources)main.stock[k]+=main.founding.funding[k]
+    delete main.founding.funding
+  }
   s.war.town.surveyed ??= []
+  s.war.town.discovered ??= []
+  s.war.town.explored ??= []
+  s.war.town.farmGrain ??= crops.yield
+  s.war.town.replantAt ??= 0
+  s.war.town.melee ??= 0
+  s.war.town.archery ??= 0
+  s.war.town.armour ??= 0
+  s.war.town.skills ??= []
+  s.war.town.shrines ??= []
+  s.war.town.ready ??= [0,0,0]
+  s.war.town.haste ??= 0
+  s.war.town.shield ??= 0
+  s.war.town.landingAfter ??= 0
+  s.war.town.ships ??= []
+  s.war.town.fishDelivered ??= 0
+  s.war.town.fortified ??= false
+  s.war.town.scoutReady ??= 0
+  s.war.town.tech ??= []
+  s.war.town.stone ??= 0
   s.rallies ??= {}
   s.realm ??= realm(standard)
+  for (const town of s.realm.towns) {
+    town.gold ??= 0
+    town.stone ??= 0
+    town.aether??=town.outpost?0:dynastyState().aether
+    town.favour??=0
+    if(town.outpost){
+      for(const k of resources){main.stock[k]+=town.stock[k];town.stock[k]=0}
+      main.gold+=town.gold
+      main.stone+=town.stone
+      town.gold=town.stone=0
+    }
+    town.discovered ??= []
+    town.explored ??= []
+  }
   s.realm.setup.starts ??= 0
   house(s.realm.setup.faction)
   house(s.realm.setup.rival)
   s.realm.recruits ??= []
+  if (!s.plots) {
+    s.plots = {}
+    for (const node of s.nodes) if (node.kind === 'grain') node.amount = crops.yield
+  }
   s.court.melee ??= 0
   s.court.archery ??= 0
   restoreProduction(s)

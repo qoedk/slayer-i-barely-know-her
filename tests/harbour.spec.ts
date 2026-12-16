@@ -384,6 +384,11 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   await expect(raids).toBeChecked()
   await expect(page.locator('.raid-clock')).toBeVisible()
   await raids.uncheck()
+  await raids.focus()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.council')).toBeHidden()
+  await page.keyboard.press('c')
+  await expect(raids).not.toBeChecked()
   await page.locator('.advance').click()
   await expect(page.locator('.advance')).toContainText(text.error.busy)
   await page.evaluate(() => {
@@ -699,7 +704,7 @@ test('Egypt quick start and confirmed faction switches', async ({ page }) => {
     await button('Pause game').click()
     await button('New skirmish').click()
     await page.getByText('Switch sides').click()
-    await button(egypt ? 'Play as Vikings' : 'Play as Egypt').click()
+    await button(egypt ? 'Play as The Fjordashians' : 'Play as The Nile Queens').click()
     await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
   }
 })

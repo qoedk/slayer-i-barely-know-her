@@ -10,8 +10,8 @@ const azure = 0x154065,
   ink = 0x281e32
 const sides = [-1, 1]
 const { sin, cos, PI } = Math
-export function deltaGear(kind: Unit, rival: boolean, role: number) {
-  const g = new Batch(),
+export function deltaGear(kind: Unit, rival: boolean, role: number, compact = false) {
+  const g = new Batch(compact),
     team = rival ? 0xe74c36 : teal
   function disc(x: number, y: number, z: number, r: number, c: number) {
     g.rod([x, y, z], [x, y, z + 0.05], r, gold, r, 16)

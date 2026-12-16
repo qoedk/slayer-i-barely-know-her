@@ -1,9 +1,12 @@
 import { architecture, missingArchitecture } from '../data/architecture'
+import { cell } from '../sim/terrain'
 import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
 import type { Civilisation } from '../i18n/civilisation'
+import { economy } from '../data/settlement'
+import { campaignRules } from '../data/saga'
 import { townBuilding } from './town'
 import { longship } from './ships'
 import { skiff } from './industry'
@@ -254,7 +257,7 @@ export function rampart(
 export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisation['art']) {
   const shipStyle = home.ships
   const style = architecture(home.architecture)
-  architecture(rival.architecture)
+  const rivalStyle = architecture(rival.architecture)
   if (style !== 'terrace' && style !== 'timber' && style !== 'keep' && style !== 'courtyard')
     return missingArchitecture(style)
   const egypt = style === 'courtyard'
@@ -363,7 +366,9 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       crown.rotation.y = time
     }
     afloat.clear()
-    for (const v of s.realm.ships) {
+    for (const v of [...s.realm.ships,...s.war.town.ships]) {
+      const hostile = s.war.town.ships.includes(v)
+      if (hostile && s.chart[cell(v)] !== 255) continue
       afloat.add(v.id)
       // Transport: a broad skiff. Warship: a longship. Fishing boat: a small skiff that bobs on its grounds.
       const working = v.kind === 2 && !v.path.length && (v.timer ?? 0) > 0
@@ -371,7 +376,10 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        v.kind === 1 ? makeWarship : v.kind === 2 ? makeFishing : makeTransport,
+        hostile ? () => v.kind === 1 ? longship(rival.ships) :
+          skiff(rival.ships === 'canoe' ? 'trap' : rival.ships === 'sun barge' ? 'net' :
+            rival.ships === 'coaster' ? 'fishing' : 'trawler') :
+          v.kind === 1 ? makeWarship : v.kind === 2 ? makeFishing : makeTransport,
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -408,19 +416,19 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
     for (const v of s.realm.works) {
       if (v.kind === 'wall' || v.kind === 'gate') {
         const gate = v.kind === 'gate',
-          stone = s.realm.path.fort >= 2
+          stone = !v.rival && s.realm.path.fort >= 2
         const mask = neighbours.reduce(
           (n, [x, z], i) => n | (connected.has(v.x + 2 * x + ',' + (v.z + 2 * z)) ? 1 << i : 0),
           0,
         )
-        const key = [gate, stone, mask, !!v.arrows].join('/')
-        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan, egypt, lake))
+        const key = [!!v.rival, gate, stone, mask, !!v.arrows].join('/')
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, v.rival ? rivalStyle === 'keep' : japan, v.rival ? rivalStyle === 'courtyard' : egypt, v.rival ? rivalStyle === 'terrace' : lake))
         const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
-        section.scale.y = 1 + 0.09 * s.realm.path.fort
+        section.scale.y = v.rival ? 1 : 1 + 0.09 * s.realm.path.fort
         if (gate) {
           section.rotation.y = mask & 10 ? Math.PI / 2 : 0
           const near = (a: { position: Point }) => Math.hypot(a.position.x - v.x, a.position.z - v.z) < 2.6
-          const open =
+          const open = v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
             v.access !== 2 &&
             ((s.war.yrsa.hp && near(s)) ||
               s.workers.some((w) => !w.aboard && near(w)) ||
@@ -447,13 +455,13 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       for (let j = 0; j < t.buildings; j++)
         show(
           'hut' + i + j,
-          () => townBuilding(art, j === 3 ? 'tower' : 'house', j + 24, !t.ally),
+          () => townBuilding(art, campaignRules.frontier.plots[j]!, j + 24, !t.ally),
           t.x + (j % 2 ? 5 : -5),
           t.z + (j < 2 ? 4 : -4),
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         if (h.down) continue
-        const id = i * 3 + j
+        const id = i * economy.arrivals.length + j
         if (!workers[id]) {
           workers[id] = makeVillager('porter', 20 + id, true, art.villagers)
           root.add(workers[id]!.root)
