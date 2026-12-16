@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-17 · Codex · Harbour animal release
+
+- All 17 courts have distinct jobs for town keys `cat`, `goose`, `hen`, `raven` and `ducks`. Updated `src/i18n/town.ts` and 14 packs in `src/i18n/civilisations/`. Egypt and Japan already had complete sets. No models, voices, saves or gameplay rules changed.
+- Added guidance in `docs/CIVILISATION_TEMPLATE.md` and coverage in `tests/civilisation.test.ts`. Checked all 85 labels and 170 replies in local Chrome, including Mali on retry. Focused test, registry, lint, type checks and build passed. Five save timeouts passed on rerun. See the Publish Ravenfjord workflow for release checks. No outstanding animal changes.
+
 ## 2026-12-16 · Codex · Integrated 17-court release
 
 - Combined the local checkpoint `6041b0b` with Pages source `884cded` in `67d2dab`. Preserved all 17 music masters, queen recordings, manuscript IDs and the technology tree. Included the separate local film record below. Generated output, auditions, personal notes and the reference screenshot remain local.

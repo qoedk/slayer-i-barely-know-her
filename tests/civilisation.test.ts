@@ -19,7 +19,7 @@ import { Sprite, PlaneGeometry, MeshBasicMaterial } from 'three'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
-import { courtFor, queenNameOptions, validateRegistry, gaps } from '../src/i18n/registry'
+import { courtFor, courts, queenNameOptions, validateRegistry, gaps } from '../src/i18n/registry'
 import { blankHouse } from '../src/data/dynasty'
 import { skirmishText } from '../src/i18n/skirmish'
 import { town } from '../src/i18n/town'
@@ -32,6 +32,25 @@ import { standard } from '../src/sim/realm'
 import { saga } from '../src/i18n/saga'
 import { en } from '../src/i18n/en'
 import { captions } from '../src/i18n/realm'
+
+test('every harbour animal has a name, a unique job and two replies', () => {
+  const jobs = new Set<string>()
+  for (const court of courts) {
+    for (const animal of ['cat', 'goose', 'hen', 'raven', 'ducks'] as const) {
+      const [label, first, second] = court.town[animal]
+      const [name, job] = label.split(' • ')
+      expect(name?.trim(), label).toBeTruthy()
+      expect(job?.trim(), label).toBeTruthy()
+      const title = job!.trim().toLowerCase()
+      expect(['cat', 'goose', 'hen', 'raven', 'ducks'], label).not.toContain(title)
+      expect(jobs.has(title), label).toBe(false)
+      jobs.add(title)
+      expect(first.trim(), label).toBeTruthy()
+      expect(second.trim(), label).toBeTruthy()
+      expect(first, label).not.toBe(second)
+    }
+  }
+})
 
 test('blank civilisations have isolated queen, dialogue and building slots', () => {
   const a = blankCivilisation(),

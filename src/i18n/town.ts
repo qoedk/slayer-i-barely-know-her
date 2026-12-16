@@ -38,10 +38,10 @@ export const town = {
   ],
   cat: ['Crumpet • Dock supervisor', 'Prrrrrr.', 'The supervisor is on a mandatory nap break.'],
   goose: ['Gunnar • Guest list', 'Honk.', 'I’m terribly sorry. The list says one queen. That’s the duck.'],
-  hen: ['Lady Lay', 'Bok bok.', 'She’s out of eggs and taking it personally.'],
+  hen: ['Lady Lay • Longship egg supplier', 'Bok bok.', 'She’s out of eggs and taking it personally.'],
   raven: ['Pickle • Royal jeweller', 'Finders keepers, Your Majesty.', 'What brooch?'],
   ducks: [
-    'The royal flotilla',
+    'The royal flotilla • Fjord pilots',
     'Mother and the entire line of succession.',
     'Absolutely no bread. We’re on peas.',
   ],

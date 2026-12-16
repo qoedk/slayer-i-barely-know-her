@@ -182,7 +182,7 @@ export default {
     goose: ['Doña Pico • Toll collector', 'HONK!', 'Nobody crosses the causeway for free.'],
     hen: ['Pinta • Maize inspector', 'Bok bok!', 'The last cob passes inspection, barely.'],
     raven: ['Tinta • Mirror thief', 'Kraaa!', 'A second beak taps back from the glass.'],
-    ducks: ['The Canal Club', 'Peep! Peep!', 'Sol has taught them to tow the garden.'],
+    ducks: ['The Canal Club • Garden tugs', 'Peep! Peep!', 'Sol has taught them to tow the garden.'],
     fish: ['Silverside baskets', 'Fresh from the reeds!', 'Pepita has been here before you.'],
     bread: ['Maize griddle', 'Hot cakes!', 'Mind the edge of the stone.'],
     timber: ['Canoe landing', 'Whole trunks this way.', 'Diego saved a straight one for you.'],
