@@ -29,3 +29,33 @@ test('Mexicana enters through setup, previews four reveals and returns as Lola',
   await expect(page.locator('.location small')).toHaveText('Lola Lago')
   expect(errors).toEqual([])
 })
+
+test('Reina finishes each persona preview and all four wardrobe debuts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.includes('/reina/')) {
+        this.addEventListener('ended', () => (document.body.dataset.reina = this.src.split('/').pop()!), {
+          once: true,
+        })
+      }
+      return play.call(this)
+    }
+  })
+  await page.goto('./?seed=981&faction=mexicana&rival=mexicana')
+  await page.waitForSelector('body[data-ready]', { state: 'attached' })
+  await page.keyboard.press('Space')
+  for (const [label, id] of [
+    ['The Mirror Reader', 'MX-12'],
+    ['The Drum Major', 'MX-23'],
+    ['The Market Queen', 'MX-01'],
+    ['Banner', 'MX-35'],
+    ['Crown', 'MX-36'],
+    ['Legend', 'MX-37'],
+    ['Hearth', 'MX-34'],
+  ] as const) {
+    await page.getByRole('button', { name: label, exact: true }).first().click()
+    await expect(page.locator('body')).toHaveAttribute('data-reina', id + '.mp3')
+  }
+  await expect(page.locator('.voice-error')).toHaveCount(0)
+})

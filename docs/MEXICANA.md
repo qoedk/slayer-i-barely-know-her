@@ -26,6 +26,6 @@ On the Sun Delta the review gives the player's hall extra health to allow a Hard
 
 On placement version 2, seed 981, Medium and an idle player, the Mexicana rival sent its first wave after 125 seconds in all 27 map and mode combinations. Four runs reached a new outpost within the 480-second cap. In a separate Hard exercise, eight supplied troops marched after 80 seconds. The player was Mexicana against Vikings or Mexicana, across terrains 4, 6 and 8 and modes 0 through 2, personality 2. All 18 scenarios reproduced the same final state across three runs each. They ended at a fallen main hall or 450 seconds. No starting troops or resources from these fixtures are granted in normal play.
 
-## Voice handoff
+## Recorded voices
 
-The [Royal Library](DIALOGUE_BIBLE.md#mexicana--jaguar-court) holds the manuscript. Reina uses MX-01 through MX-37 and MX-40 through MX-52 in public/reina. Lola's contact and return use MX-38 and MX-39 in public/banter. That folder also holds Lola's MX-B01 through MX-B08, Reina's MX-B09 through MX-B14 and the other queens' VK-B14, EG-B14 and JP-B14. Keep recordings out of the release until the complete set has passed the recording workflow.
+The [Royal Library](DIALOGUE_BIBLE.md#mexicana--jaguar-court) holds the manuscript. Reina uses MX-01 through MX-37 and MX-40 through MX-52 in public/reina. Lola's contact and return use MX-38 and MX-39 in public/banter. That folder also holds Lola's MX-B01 through MX-B08, Reina's MX-B09 through MX-B14 and the other queens' VK-B14, EG-B14 and JP-B14. The 69 ElevenLabs recordings cover all seven pairings involving the Jaguar Court. The browser tests in tests/banter.spec.ts and tests/mexicana.spec.ts wait for playback to finish during contact, persona previews and wardrobe debuts.

@@ -214,7 +214,7 @@ The [Viking wardrobe](VIKINGS.md#four-ages-of-yrsa-major) is the first test. Kee
 
 ## 7. Factions
 
-Vikings, Egypt and Japan are playable. Japan fields Samurai and Shinobi together.
+Vikings, Egypt, Japan and Mexicana are playable. Japan fields Samurai and Shinobi together.
 The remaining courts are proposals. Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
 change where players settle, what they build or how they win fights. Unique units and buildings support that
 choice. For example, Viking players might move a whole workforce by longship to start a second settlement.
@@ -225,7 +225,7 @@ choice. For example, Viking players might move a whole workforce by longship to 
 | **Vikings** | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
 | **Court of Falling Petals** | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |
 | [House of the Horizon](EGYPTIANS.md) | Egypt | Monuments and the sun | Chariot | Solar Adept (a wizard of sunfire) | Monuments raise Aether |
-| Jaguar Court | Aztec | Jungle and the night | Jaguar warrior | Obsidian-mirror witch | Faster in forest |
+| [Jaguar Court](MEXICANA.md) | Mexicana | Lake markets and forest paths | Jaguar Guard | Lake Seer | Troops and scouts move 25% faster in forests, excluding siege engines |
 | Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
 | Rajmata's Court | India | Elephants and gardens | War elephant | Stepwell witch | Farms produce more |
 | Drowned Crown | Atlantis | The sea and old magic | Tide guard | Coral warlock | Ley Stones on the coast count double |

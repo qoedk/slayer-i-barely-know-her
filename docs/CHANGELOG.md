@@ -4,6 +4,23 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Mexicana release recordings and browser coverage
+
+With permission, auditioned four ElevenLabs voices and rendered the 69
+Royal Library lines. Added 50 clips under public/reina and 19 under
+public/banter, including the three existing queens' B14 replies. Kept
+auditions and account details local. No changes to manuscript IDs or save
+keys. Updated README, DESIGN, CIVILISATION_TEMPLATE and MEXICANA.
+
+FFmpeg decoded every new take. Checked levels and local transcripts,
+including an isolated second check of MX-07. All 261 MP3s have distinct
+hashes. Extended tests/banter.spec.ts and tests/mexicana.spec.ts to check
+both halves of every new contact pairing, three previews and four debuts.
+Parallel browser, speech and unit workloads caused timeouts. Isolated runs
+passed 164 tests and the build, then 43/43 in Chrome with one worker,
+including the recruitment and camera cases. Verify the served revision,
+audio bytes and browser behaviour after Pages deployment.
+
 ## 2026-12-16 · Codex · Mexicana preview, pending recordings
 
 Added house 3, mexicana, with Reina Check and Lola Lago. See docs/MEXICANA.md

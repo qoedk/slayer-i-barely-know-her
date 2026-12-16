@@ -7,7 +7,12 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 ## Nine skirmish maps
 
-Open **P → New skirmish**. Choose Vikings, Egypt or Japan and pick your rival independently.
+Choose **New skirmish** from the main menu or press **P** during a match. Pick Vikings, Egypt, Japan or Mexicana and choose your rival independently.
+
+[Play Mexicana against Lola Lago on The Midnight Canopy](https://qoedk.github.io/slayer-i-barely-know-her/?faction=mexicana&rival=mexicana&terrain=canopy&seed=981).
+Reina Check’s troops and scouts move 25% faster in forests. Siege engines, workers and the queen keep their usual pace.
+Open the [Jaguar Court guide](docs/MEXICANA.md) for all four looks, units and buildings.
+
 Japan brings Yumi First to Petal Bay. Train Samurai and Shinobi together at the Dojo.
 A Shinobi within five units of a friendly Samurai or Veteran Samurai deals 25% more damage to fighters.
 The bonus applies once, even in a crowd. Double-click Yumi to see all four outfits and try her three personas.

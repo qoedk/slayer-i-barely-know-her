@@ -1,12 +1,19 @@
 import { test, expect } from '@playwright/test'
 import { en } from '../src/i18n/en'
 
-for (const [slug, contact, answer] of [
-  ['vikings', 'ATK-09', 'VK-B09'],
-  ['egypt', 'EG-32', 'EG-B10'],
-  ['japan', 'JP-38', 'JP-B11'],
+for (const [slug, rival, contact, answer] of [
+  ['vikings', 'vikings', 'ATK-09', 'VK-B09'],
+  ['egypt', 'egypt', 'EG-32', 'EG-B10'],
+  ['japan', 'japan', 'JP-38', 'JP-B11'],
+  ['mexicana', 'mexicana', 'MX-38', 'MX-B14'],
+  ['mexicana', 'vikings', 'ATK-09', 'MX-B09'],
+  ['mexicana', 'egypt', 'EG-32', 'MX-B10'],
+  ['mexicana', 'japan', 'JP-38', 'MX-B11'],
+  ['vikings', 'mexicana', 'MX-38', 'VK-B14'],
+  ['egypt', 'mexicana', 'MX-38', 'EG-B14'],
+  ['japan', 'mexicana', 'MX-38', 'JP-B14'],
 ] as const) {
-  test(slug + ' mirror match plays rival then player', async ({ page }) => {
+  test(slug + ' against ' + rival + ' plays rival then player', async ({ page }) => {
     const clips: string[] = []
     await page.exposeFunction('heard', (file: string) => clips.push(file))
     await page.addInitScript(() => {
@@ -25,7 +32,7 @@ for (const [slug, contact, answer] of [
         return play.call(this)
       }
     })
-    await page.goto('./?seed=0&faction=' + slug + '&rival=' + slug)
+    await page.goto('./?seed=0&faction=' + slug + '&rival=' + rival)
     await page.waitForSelector('body[data-ready]', { state: 'attached' })
     await page.keyboard.press('Shift')
     await page.getByTitle(en.mute, { exact: true }).waitFor()
