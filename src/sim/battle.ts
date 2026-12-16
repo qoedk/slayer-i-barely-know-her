@@ -431,7 +431,7 @@ function nextManoeuvre(s: World, a: Fighter) {
     a.action = job.action
     a.focus = job.focus
     if (job.action === 'attack' && (inCourt(a.position) || inVillage(a.position))) break
-    a.path = route(a.position, landing(job.target, s.sites).target, s.sites)
+    a.path = route(a.position, landing(job.target, s.sites).target, s.sites,a.kind==='guard' && !!house(s.realm.setup.faction).tides)
     if (a.path.length) break
     a.action = 'hold'
   }
@@ -733,9 +733,10 @@ function advance(s: World) {
 function approach(s: World, u: Fighter, attacker: boolean, p: Point, range: number) {
   const gap = Math.sqrt(sq(u.position, p))
   if (gap <= range) return
-  if (!openLine(u.position, p, Math.max(range, 2.2), s.sites)) {
+  const wade = u.kind==='guard' && !!house(attacker?s.realm.setup.faction:s.realm.setup.rival).tides
+  if (!openLine(u.position, p, Math.max(range, 2.2), s.sites,wade)) {
     if (!u.detour?.length || !u.detourGoal || sq(u.detourGoal, p) > 4) {
-      u.detour = journey(u.position, p, s.sites).slice(1)
+      u.detour = journey(u.position, p, s.sites,wade).slice(1)
       u.detourGoal = { x: p.x, z: p.z }
     }
     if (u.detour.length) {

@@ -2,6 +2,7 @@ import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
 import { panda, imperialGear } from './china'
 import { boar, coutureGear } from './france'
+import { walrus, tidalGear } from './atlantis'
 import { elephant, blackbuck, processionGear } from './india'
 import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
@@ -295,7 +296,7 @@ export function mount(animal = 'horse') {
   const hippo = animal === 'hippo',
     stag = animal === 'sika',
     pony = animal === 'fjord'
-  const hide = animal==='boar' ? 0x214da5 : animal==='elephant'?0x75657b:animal==='blackbuck'?0x623620:animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
+  const hide = animal==='walrus' ? 0x008e91 : animal==='boar' ? 0x214da5 : animal==='elephant'?0x75657b:animal==='blackbuck'?0x623620:animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
   const horse = new T.Group(),
     mane = 0x322025,
     tack = 0xb99b57
@@ -303,6 +304,7 @@ export function mount(animal = 'horse') {
   if(animal==='elephant') elephant(coat)
   else if(animal==='panda') panda(coat)
   else if(animal==='boar') boar(coat)
+  else if(animal==='walrus') walrus(coat)
   else if(animal==='blackbuck') blackbuck(coat)
   else if (cat) spotted(coat)
   else if (hippo) {
@@ -398,7 +400,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
-  const gear = art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
+  const gear = art.units==='tidal' ? tidalGear(kind,rival,role) : art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
     ? jaguarGear(kind, rival, role)
     : egypt
       ? deltaGear(kind, rival, role)
@@ -409,7 +411,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
             : uniform(kind, rival, role)
-  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || art.units==='procession' || art.units==='couture' || egypt || lake) && kind === 'ram')) rig.root.clear()
+  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || art.units==='procession' || art.units==='couture' || art.units==='tidal' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(
@@ -424,7 +426,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
-  if (art.units!=='imperial' && art.units!=='procession' && art.units!=='couture' && !lake && !egypt && kind === 'ram') {
+  if (art.units!=='imperial' && art.units!=='procession' && art.units!=='couture' && art.units!=='tidal' && !lake && !egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {

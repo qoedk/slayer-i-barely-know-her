@@ -1,4 +1,4 @@
-import { dynasty } from '../data/dynasty'
+import { dynasty, house } from '../data/dynasty'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { settings as cfg, type Age } from '../data/harbour'
 import {
@@ -330,6 +330,8 @@ export function courtTick(s: State) {
   for (const v of s.sites) {
     const fleet = v.fleet
     if (!fleet) continue
+    const tides=house(s.realm.setup.faction).tides
+    if(tides && complete(v) && s.tick>0 && s.tick%(cfg.tick*tides.incomeSeconds)===0)s.realm.gold++
     // A finished boat puts to sea as a real fishing boat. Older saves keep their abstract trips.
     if (fleet.build && ready(s, v.id, 'ship') && !--fleet.build) {
       if (launch(s, v, fleet.hull ?? fisher)) {
@@ -339,7 +341,7 @@ export function courtTick(s: State) {
     }
     for (let i = 0; i < fleet.trips.length; i++) {
       const age = fleet.trips[i]! + 1
-      if (age >= boat.trip * cfg.tick) {
+      if (age >= boat.trip * cfg.tick * (tides?.haul ?? 1)) {
         s.stock[fleet.trade ? 'timber' : 'grain'] += c.studied.includes('boat') ? boat.improved : boat.cargo
         fleet.trips[i] = 0
       } else fleet.trips[i] = age

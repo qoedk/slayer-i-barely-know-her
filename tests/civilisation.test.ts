@@ -1,6 +1,7 @@
 import * as chinaBuildings from '../src/render/china'
 import * as indiaBuildings from '../src/render/india'
 import * as franceBuildings from '../src/render/france'
+import * as atlantisBuildings from '../src/render/atlantis'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -72,7 +73,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -170,8 +171,7 @@ test('all registered scripts use manuscript text and every routed clip exists', 
       expect(existsSync('public/' + c.audio.recordings + '/' + key + '.mp3'), key).toBe(true)
   }
 })
-test('every player and rival pair restores its own town, army, map and save', () => {
-  for (const faction of [...factions, 0] as const) {
+test.each([...factions, 0] as const)('player %i restores its town, army, map and save against every rival', (faction) => {
     const c = courtFor(faction)
     expect(factionSlug(house(faction).slug)).toBe(faction)
     expect(otherFaction(faction)).not.toBe(faction)
@@ -203,7 +203,6 @@ test('every player and rival pair restores its own town, army, map and save', ()
         )
         expect(decode(snapshot(start(setup), 'roundtrip')).state.realm.setup).toMatchObject(setup)
       }
-  }
 }, 30000)
 test('old wardrobe keys stay independent', () => {
   const storage = new Map<string, string>()
@@ -590,6 +589,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test('frontier settlements use their own court for buildings and workers', () => {
   const builders = {
+    atlantis: vi.spyOn(atlantisBuildings, 'reef'),
     france: vi.spyOn(franceBuildings, 'gothic'),
     india: vi.spyOn(indiaBuildings, 'haveli'),
     china: vi.spyOn(chinaBuildings, 'pagoda'),
@@ -701,7 +701,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -761,7 +761,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -917,4 +917,42 @@ test('Paladivas gallop for either army and the pegasus only appears at Legend',(
   expect(horse.position.z).toBeGreaterThan(55)
   queen.animate(5.25,0,0)
   expect(horse.position.z).toBeLessThan(-55)
+})
+
+import { coastal, cols as coastWidth, atlas as shoreMap, passable as dry } from '../src/sim/terrain'
+test('Trident Twinks can cross only the coastal fringe and the Legend kraken has eight arms',()=>{
+  start({...standard,faction:7,rival:7})
+  const coast=shoreMap.findIndex((kind,i)=>kind==='sea'&&dry(i+coastWidth))
+  const deep=shoreMap.findIndex((kind,i)=>kind==='sea'&&[1,-1,coastWidth,-coastWidth].every(d=>shoreMap[i+d]==='sea'))
+  expect(coast).toBeGreaterThan(-1)
+  expect(deep).toBeGreaterThan(-1)
+  expect(dry(coast)).toBe(false)
+  expect(coastal(coast)).toBe(true)
+  expect(coastal(deep)).toBe(false)
+  const design=courtFor(7).queen.design
+  expect(makeQueen(2,design).root.getObjectByName('pocket-kraken')).toBeUndefined()
+  const queen=makeQueen(3,design)
+  const pet=queen.root.getObjectByName('pocket-kraken')!
+  expect(pet.getObjectsByProperty('name','tentacle')).toHaveLength(8)
+  queen.animate(1.75,0,0)
+  expect(pet.position.z).toBeGreaterThan(55)
+})
+
+import { courtTick } from '../src/sim/court'
+import { settings as harbourSettings } from '../src/data/harbour'
+
+test('only completed Atlantics harbours pay gold every twelve seconds', () => {
+  for (const faction of [6, 7] as const) {
+    const s = start({...standard, faction, rival: 0})
+    const before = s.realm.gold
+    for (const progress of [0, 999]) {
+      s.sites.push({kind:'harbour', x:0, z:0, id:1000+progress, progress, fleet:{trips:[],build:0,trade:false}})
+    }
+    s.tick = 12 * harbourSettings.tick - 1
+    courtTick(s)
+    expect(s.realm.gold).toBe(before)
+    s.tick++
+    courtTick(s)
+    expect(s.realm.gold).toBe(before + (faction === 7 ? 1 : 0))
+  }
 })

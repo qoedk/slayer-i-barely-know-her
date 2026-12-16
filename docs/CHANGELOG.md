@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Atlantics Anonymous
+
+- 5bbdd2a verified live with 185 CI passes and all three French browser tests including a banter retry. Court 7 adds reef, tidal, kelp, walrus and nautilus. Added coastal routes in terrain, paths, operations and battle, faster fishing, passive harbour gold and Legend kraken summon. Removed exposed boots, enlarged port crest and separated spellcaster outlines. Split save matrix by player. Serial suite and three Chrome checks passed, then targeted gold and coastal tests passed.
+- Added src/{data,i18n}/civilisations/atlantis.ts, queen and town geometry in src/render/{queen/,}atlantis.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use AT-01 through 52 and AT-B01 through B15. 67 decoded ElevenLabs files in public/aqua and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/atlantis/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Haute Crusaders
 
 - 56096a0 verified live. Court 6 uses gothic, couture, damask, boar and cog. Added cavalcade speed and sanctuary fire support in march and battle, and shared every roll in registry. Enlarged workshop wheels and added quarry hoist after silhouette review. Typecheck and lint passed. Local serial suite and Chrome audio checks pending under heavy host load.

@@ -293,7 +293,7 @@ function fish(s: State, v: Ship) {
   const ground = v.grounds ?? home
   if (sq(v, ground) <= c.dock ** 2) {
     v.timer = (v.timer ?? 0) + 1
-    if (v.timer >= boat.haul * cfg.tick) {
+    if (v.timer >= boat.haul * cfg.tick * (faction(s).tides?.haul ?? 1)) {
       v.catch = load
       v.timer = 0
     }

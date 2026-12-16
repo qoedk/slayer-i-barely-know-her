@@ -1,3 +1,4 @@
+import { house } from "../data/dynasty"
 import { battle, operations as tuning, ranks, warlord } from '../data/battle'
 import { recruits, rules } from '../data/expansion'
 import { settings, type Point } from '../data/harbour'
@@ -227,7 +228,7 @@ export function send(s: State, group: Fighter[], objective: Objective) {
   for (const u of group) {
     u.raid = true
     u.operation = { objective, started: s.tick, size: group.length }
-    u.path = route(u.position, at, s.sites)
+    u.path = route(u.position, at, s.sites,u.kind==='guard' && !!house(s.realm.setup.rival).tides)
   }
 }
 

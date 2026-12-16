@@ -286,14 +286,20 @@ export const atlas = Array.from({ length }, (_, i) => tile(centre(i)))
 export const passable = (i: number) => atlas[i] === 'grass' || atlas[i] === 'road'
 let gate = cell(r.gate)
 let layoutVersion = 0, oldMap = false
-function neighbours(i: number) {
+// A single cell of water next to open land is wadeable. Deep water, cliffs
+// and forest stay closed, including on the two sides of a diagonal step.
+export function coastal(i:number){
+  return passable(i) || (atlas[i]==='sea' &&
+    (passable(i+cols)||passable(i-cols)||(i%cols>0&&passable(i-1))||(i%cols<cols-1&&passable(i+1))))
+}
+function neighbours(i: number, canEnter=passable) {
   const next: number[] = []
   for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]) {
     const j = i + d
-    if (!passable(j) || Math.abs((i % cols) - (j % cols)) > 1) continue
+    if (!canEnter(j) || Math.abs((i % cols) - (j % cols)) > 1) continue
     if (Math.abs(d) !== 1 && Math.abs(d) !== cols) {
       const step = Math.sign(d) * cols
-      if (!passable(i + step) || !passable(j - step)) continue
+      if (!canEnter(i + step) || !canEnter(j - step)) continue
     }
     next.push(j)
   }
@@ -421,11 +427,11 @@ export function nearest(p: Point) {
   for (let row = first + 1; row < rows; row++) if (!search(row)) break
   return centre(best)
 }
-export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
+export function journey(from: Point, to: Point, sites: Point[] = [],wade=false): Point[] {
   const blocked = new Set(sites.map(cell))
-  const a = cell(nearest(from)),
+  const a = wade && coastal(cell(from)) ? cell(from) : cell(nearest(from)),
     b = cell(nearest(to))
-  const key = [a, b, ...blocked].join(',')
+  const key = [Number(wade),a, b, ...blocked].join(',')
   const known = routes.get(key)
   if (known) return known.map((p) => ({ ...p }))
   const previous = new Int16Array(length).fill(-1)
@@ -435,7 +441,7 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
     best = sq(centre(a), to)
   for (let n = 0; n < queue.length && previous[b] === -1; n++) {
     const i = queue[n]!
-    for (const j of neighboursByCell[i]!) {
+    for (const j of wade ? neighbours(i,coastal) : neighboursByCell[i]!) {
       if (previous[j] !== -1 || blocked.has(j)) continue
       // Do not cut diagonally across the corner of a four-unit plot.
       const dz = Math.sign(j - i) * cols
@@ -474,7 +480,7 @@ export function journey(from: Point, to: Point, sites: Point[] = []): Point[] {
 
 // True when nothing but open ground lies between two points, ignoring the
 // last stretch before the goal, where a building or tree is the target itself.
-export function openLine(a: Point, b: Point, stop: number, sites: Point[] = []) {
+export function openLine(a: Point, b: Point, stop: number, sites: Point[] = [],wade=false) {
   const d = Math.sqrt(sq(a, b))
   const n = Math.ceil(d / 0.5)
   const first = cell(a)
@@ -486,7 +492,7 @@ export function openLine(a: Point, b: Point, stop: number, sites: Point[] = []) 
     if (homeTerritory(p)) continue
     const c = cell(p)
     if (c === first) continue
-    if (!passable(c) || blocked.includes(c)) return false
+    if (!(wade?coastal(c):passable(c)) || blocked.includes(c)) return false
   }
   return true
 }

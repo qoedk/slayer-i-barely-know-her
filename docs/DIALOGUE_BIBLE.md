@@ -2289,3 +2289,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | FR-B13 | reply | `I’ll take my leave in silk.` |
 | FR-B14 | reply | `It clashed with the moat.` |
 | FR-B15 | reply | `Your tailor works for me.` |
+
+## The Atlantics Anonymous · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| AT-01 | host preview | `Welcome to the deep end. Your table is almost dry.` |
+| AT-02 | host select | `Pearls before breakfast, darling.` |
+| AT-03 | host move | `Glide towards the light.` |
+| AT-04 | host attack | `Sink their deposit!` |
+| AT-05 | host raid | `Gatecrashers! Count the pearls.` |
+| AT-06 | host age | `I’ve opened another floor below sea level.` |
+| AT-07 | host crown | `My pearls! Somebody catch them!` |
+| AT-08 | host return | `Back by tidal demand.` |
+| AT-09 | host win | `Her palace has a lovely basement. Mine now.` |
+| AT-10 | host defeat | `We’ll call this a soft opening.` |
+| AT-11 | host ship | `I booked the entire upper deck.` |
+| AT-12 | seer preview | `A shell at my ear. The ocean wants a favour.` |
+| AT-13 | seer select | `Let me consult the current.` |
+| AT-14 | seer move | `Follow the silver shoal.` |
+| AT-15 | seer attack | `The reef has teeth. Smile!` |
+| AT-16 | seer raid | `There’s a shadow over the lagoon.` |
+| AT-17 | seer age | `The stars have come down for a swim.` |
+| AT-18 | seer crown | `The tide took my crown.` |
+| AT-19 | seer return | `Every wave comes back.` |
+| AT-20 | seer win | `I saw this in a bubble.` |
+| AT-21 | seer defeat | `That was the wrong shell.` |
+| AT-22 | seer ship | `Keep the moon on our left.` |
+| AT-23 | warrior preview | `Roll up your fins. We’ve got a coast to collect.` |
+| AT-24 | warrior select | `My scales are insured.` |
+| AT-25 | warrior move | `Make a wake!` |
+| AT-26 | warrior attack | `Break their line like surf!` |
+| AT-27 | warrior raid | `Seal the locks!` |
+| AT-28 | warrior age | `Armour plated in mother of pearl.` |
+| AT-29 | warrior crown | `I’m going under!` |
+| AT-30 | warrior return | `Did somebody order a second wave?` |
+| AT-31 | warrior win | `Their fleet is now a reef.` |
+| AT-32 | warrior defeat | `Fine. They can have the shallows.` |
+| AT-33 | warrior ship | `All fins on deck!` |
+| AT-34 | debut 0 | `I started with a shell and a dream.` |
+| AT-35 | debut 1 | `These scales balance my books.` |
+| AT-36 | debut 2 | `I raised the rent. The sea rose too.` |
+| AT-37 | debut 3 | `Eight arms, darling. One for each mortgage.` |
+| AT-38 | rival contact | `You’re in my lagoon. The meter is running.` |
+| AT-39 | rival return | `I charged you for the time I was away.` |
+| AT-40 | victory | `Your longship is a charming little bathtub.` |
+| AT-41 | victory | `Your river just paid me a visit.` |
+| AT-42 | select | `It was a waterfront development.` |
+| AT-43 | select | `The sinking was a rebrand.` |
+| AT-44 | select | `I own the ocean floor. Mind your heels.` |
+| AT-45 | select | `I can hear my accountant in this shell.` |
+| AT-46 | select | `I’m liquid, thank you for asking.` |
+| AT-47 | select | `This pearl used to be a studio flat.` |
+| AT-48 | select | `The seaweed is on the house.` |
+| AT-49 | select | `Another poke? I’m billing by the touch.` |
+| AT-50 | select | `Darling, I invented offshore banking.` |
+| AT-51 | select | `A little pressure makes a very expensive woman.` |
+| AT-52 | victory | `Your paper fans got a bit soggy.` |
+| AT-B01 | rival | `Here comes the bill!` |
+| AT-B02 | rival | `I sent a collection agency.` |
+| AT-B03 | rival | `Mind the undertow!` |
+| AT-B04 | rival | `Your army washed up on my beach.` |
+| AT-B05 | rival | `That property just lost value.` |
+| AT-B06 | rival | `I see you’ve added a wing.` |
+| AT-B07 | rival | `I’ll flood your courtyard.` |
+| AT-B08 | rival | `Your crown is collecting barnacles.` |
+| AT-B09 | reply | `Do tow that wreck away.` |
+| AT-B10 | reply | `I take payment in gold, not sand.` |
+| AT-B11 | reply | `That fan stirs up the silt.` |
+| AT-B12 | reply | `Lovely wings. Can they swim?` |
+| AT-B13 | reply | `I’m following a better current.` |
+| AT-B14 | reply | `A little extra sea view.` |
+| AT-B15 | reply | `Put it on my tab.` |
