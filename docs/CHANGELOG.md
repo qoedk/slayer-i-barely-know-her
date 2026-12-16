@@ -4,6 +4,19 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Integrated 17-court release
+
+- Combined the local checkpoint `6041b0b` with Pages source `884cded` in `67d2dab`. Preserved all 17 music masters, queen recordings, manuscript IDs and the technology tree. Included the separate local film record below. Generated output, auditions, personal notes and the reference screenshot remain local.
+- `src/entry.tsx`, `vite.config.ts` and `src/render/` split startup and reduce crowd detail. `src/sim/`, `src/data/`, `src/orders.tsx` and `src/telemetry.ts` integrate population, paid production, finite crops, naval AI, walls, siege, scouting and economy logs. Preserved court discounts on purchases and refunds, farm bonuses, study times, market prices and movement. Rival fleets use their own hulls, haul rates and port income. See [Phase C](PHASE-C.md), [workflow](WORKFLOW.md), [roadmap](ROADMAP.md) and the original dated entries for individual fields and playtests. No new storage keys in conflict resolution.
+- [Visual comparisons](DESIGN.md#16-december-integration-review) include the 17 courts and full versus reduced troops. Updated ten matching gate profiles and bow ornaments in `src/render/realms.ts`. Checked the India and Persia workshop buttons side by side at 1280 × 720, classic coast against Egypt. Both dropped from 126 to 122 pixels of content in a 122-pixel button with the full price visible. Local captures in `output/{india,persia}{before,after}.png`.
+- Initial concurrent checks timed out. Isolated Vitest from Playwright and output copies in `package.json`, split the save matrix by opponent and kept all nine terrains. Final `bun run verify` passed typecheck, lint, 574 tests in seven suites, registry and build. Chrome with one worker passed 129 of 133 initially. All four reruns passed after the Arctic audio timeout, workshop CSS fixes and closing the library before selecting the forge in the guild test. `bun tools/economy-audit.ts 180` reconciled 17 mirror openings through reload. Diff whitespace passed.
+- The [Pages workflow](https://github.com/qoedk/slayer-i-barely-know-her/actions) records deployment for this commit. Longer human balance trials, full soundtrack listening, low-end hardware frame rates and the tactical follow-ups in [Hard tactics](PLAYTEST-HARD-TACTICS-2026-12-16.md) remain open.
+
+## 2026-12-16 · Codex · Shah Nuff screen test
+
+- Local production under `output/shah/` only. `film.js`, `render.mjs`, `sound.py` and `finish.sh` make `Shah-Nuff.mp4` from the 884cded Persian queen, palace models, PS-34 to PS-37, PS-44 and Rosewater at Dusk. Staged sunset flight, captions and sound effects. No gameplay, data key or deployment changes.
+- Reviewed all four stages at normal zoom and closer from front and rear in `stages.jpg` and `grey.jpg`. Banner and Crown are closest in outline, so the camera moves in to show the jewels. Adjusted the lion's final position and widened the title shot after preview. Checked the carpet reveal and flight against sampled frames. Full trailer awaits feedback on the test.
+
 ## 2026-12-16 · Codex · Music for all 17 playable courts
 
 - Added 17 distinct Suno masters in `public/music`, 69 minutes 27 seconds in total. See [the score guide](MUSIC.md) for recording links, the Norwegian cattle call, instruments and durations. Four courts blend three takes each. Thirteen use one continuous suite each, requested in three movements. Each loop has an eight-second return blend and a second of audio outside each end.
