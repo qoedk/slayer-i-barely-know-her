@@ -1,3 +1,4 @@
+import { buildingWork } from '../data/dynasty'
 import { closest, harvest } from './resources'
 import type { State } from './harbour'
 import {
@@ -178,7 +179,7 @@ export function grow(t: Town, s: State) {
   const site = t.sites.at(-1)
   if (site && !complete(site)) {
     if (builder.path.length) walk(builder.position, builder.path, economy.speed / cfg.tick)
-    else site.progress++
+    else site.progress += buildingWork(rule,s.tick)
     return
   }
   if (threatened) return

@@ -9,6 +9,7 @@ import arctic from './civilisations/arctic'
 import rus from './civilisations/rus'
 import morocco from './civilisations/morocco'
 import amazons from './civilisations/amazons'
+import andes from './civilisations/andes'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -29,6 +30,7 @@ export type House = {
   farmBonus?: number
   elephant?: {speed:number;damageTaken:number}
   siegeDiscount?: number
+  buildInterval?: number
   forestSpeed?: number
   shinobi?: boolean
   escort?: { radius: number; multiplier: number }
@@ -124,6 +126,7 @@ export const houses = [
   rus,
   morocco,
   amazons,
+  andes,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>
@@ -183,4 +186,9 @@ export function farmLoad(amount:number,owner:number|undefined,farm:boolean){
 
 export function elephantLoss(loss:number,owner:number|undefined){
  return Math.ceil(loss*(house(owner).elephant?.damageTaken??1))
+}
+
+// Shared by workers and rival builders. Integer progress keeps save files stable.
+export function buildingWork(owner:House,tick:number){
+  return owner.buildInterval && tick%owner.buildInterval===0 ? 2 : 1
 }

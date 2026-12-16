@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Incanveniences
+
+- 10d5534 verified live with 243 tests. Court 15 uses terraceHouse, alpacaWool, reedRaft, sunbirds and vicuna. Added buildingWork in dynasty, settlement and rival with buildInterval 4. Atelier allows custom slingers and regent has a longer neck option for the rainbow alpaca. Solar rings, clouds and step animation reviewed. Typecheck, lint, five targeted and three Chrome tests passed. Music handled separately.
+- Added src/{data,i18n}/civilisations/andes.ts, queen and town geometry in src/render/{queen/,}andes.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use IC-01 through 52 and IC-B01 through B15. 67 decoded ElevenLabs files in public/andes and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/andes/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Amazon Primes
 
 - 3cd4df5 verified live with 237 tests. Court 14 adds arenaFort, cuirass, triremeRace, hippodrome and lioness. Checked archer mount movement on both teams, with foot guards. Legend carries bronze wings, crimson standards, a ring of arrows and a pouncing panther. Five targeted and three Chrome tests passed. Music handled separately.

@@ -227,6 +227,7 @@ choice. For example, Viking players might move a whole workforce by longship to 
 | **The Tsarlets** · Ruby Square | Rus | Catherine the Extra | Snow Guard | Mirror Reader | Winter watch · Paired guards and wardens within three tiles take 15% less damage. Towers near a sanctum hit 30% harder. |
 | **Marrakech Me If You Can** · Jade Riad | Morocco | Casablanca Blanca | Riad Rider | Tile Reader | Caravan routes · Guards ride 32% faster. Trading goods brings 14 gold. |
 | **The Amazon Primes** · Eagle Ring | Amazons | Hippolyta Hotness | Ring Guard | Eagle Reader | Flying circuit · Mounted archers travel 40% faster. |
+| **The Incanveniences** · Sun Steps | Andes | Llama Del Slay | Pass Guard | Sun Reader | Terrace builders · Workers make 25% more construction progress over time. |
 | **The Olympussies** · Cloud Nine | Greece | Phalanxes and theatre | Hoplit Hottie | Oracle | Two other living shield bearers within four units reduce damage taken by 25% |
 | **The Fjordashians** · Vikings | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
 | **Kimon-oh No She Didn't** · Court of Falling Petals | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |

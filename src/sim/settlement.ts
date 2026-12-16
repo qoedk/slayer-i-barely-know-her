@@ -1,3 +1,4 @@
+import { buildingWork } from '../data/dynasty'
 import type { MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace, type Production } from './production'
 import { harbourFacing, offset } from './ports'
@@ -640,8 +641,9 @@ function updateWorker(s: World, w: Worker) {
   const site = s.sites.find((v) => v.id === job.site)
   if (site && !complete(site)) {
     if (s.tick % d.construction === 0 && radiant(s, site)) site.progress++
+    site.progress += buildingWork(house(s.realm.setup.faction),s.tick)
     site.progress +=
-      !s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 2 : 1
+      !s.aboard && s.war.yrsa.hp && dist(w.position, s.position) < 36 && s.tick % 4 === 0 ? 1 : 0
     if (!complete(site)) return
     finishSite(s, site)
     const resource = industry[site.kind]

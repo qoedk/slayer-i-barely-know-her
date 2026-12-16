@@ -130,6 +130,7 @@ export function regimentKit(
   role: number,
   p: Palette,
   dress: (g: Batch, c: number) => void,
+  customArcher = false,
 ) {
   const g = new Batch(),
     c = rival ? p[3] : p[1],
@@ -153,17 +154,18 @@ export function regimentKit(
       g.ball([0.3, 0.73, 0.4], [0.16, 0.16, 0.06], t)
       g.rod([-0.39, 0.18, 0.13], [-0.42, 1.51, 0.25], 0.065, t, 0.022)
       if (kind === 'warden') for (const s of both) g.ball([s * 0.32, 0.94, 0], [0.28, 0.24, 0.34], t)
-    } else if (kind === 'archer')
-      g.rope(
-        [
-          [-0.25, 0.25, 0.33],
-          [-0.68, 0.89, 0.33],
-          [-0.22, 1.59, 0.33],
-        ],
-        0.064,
-        t,
-      )
-    else if (kind === 'scout') {
+    } else if (kind === 'archer') {
+      if (!customArcher)
+        g.rope(
+          [
+            [-0.25, 0.25, 0.33],
+            [-0.68, 0.89, 0.33],
+            [-0.22, 1.59, 0.33],
+          ],
+          0.064,
+          t,
+        )
+    } else if (kind === 'scout') {
       g.rod([-0.31, 0.23, 0.09], [-0.31, 1.87, 0.09], 0.03, timber)
       g.box([-0.51, 1.67, 0.08], [0.43, 0.34, 0.08], t)
     } else if (kind === 'berserker') {

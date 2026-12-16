@@ -49,27 +49,27 @@ export function tailoring(
   }
   return { wig, robe, skirt }
 }
-export function quadruped(colour: number, trim: number, details: (g: Sculpt) => void) {
+export function quadruped(colour: number, trim: number, details: (g: Sculpt) => void, neck = 0) {
   const g = new Sculpt()
   g.ball([0, 0, 0], [7, 7, 13], colour)
   g.line(
     [
       [0, 0, 6],
-      [0, 6, 9],
-      [0, 9, 13],
+      [0, 6 + neck * 0.5, 9],
+      [0, 9 + neck, 13],
     ],
     [5.3, 5, 4.24],
     colour,
   )
-  g.ball([0, 9, 13], [5, 5, 5], colour)
-  g.ball([0, 7, 17], [3, 2.52, 3.8], colour)
-  g.ball([0, 7.9, 20], [1.68, 1.14, 1], 0x21172c)
+  g.ball([0, 9 + neck, 13], [5, 5, 5], colour)
+  g.ball([0, 7 + neck, 17], [3, 2.52, 3.8], colour)
+  g.ball([0, 7.9 + neck, 20], [1.68, 1.14, 1], 0x21172c)
   for (const s of sides) {
-    g.ball([s * 3.1, 10, 16.7], [0.94, 1.17, 1.02], 0x171420)
+    g.ball([s * 3.1, 10 + neck, 16.7], [0.94, 1.17, 1.02], 0x171420)
     g.line(
       [
-        [s * 3, 11, 12],
-        [s * 5, 16, 11],
+        [s * 3, 11 + neck, 12],
+        [s * 5, 16 + neck, 11],
       ],
       [2.5, 0.4],
       colour,

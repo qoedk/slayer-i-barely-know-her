@@ -17,6 +17,7 @@ export const architectureByCourt = {
   rus: 'kremlin',
   morocco: 'kasbah',
   amazons: 'arenaFort',
+  andes: 'terraceHouse',
   mexicana: 'terrace',
 } as const satisfies Record<(typeof houses)[number]['id'], string> & Record<string, string>
 

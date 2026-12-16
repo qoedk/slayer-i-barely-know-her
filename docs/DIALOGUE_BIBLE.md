@@ -2865,3 +2865,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | AZ-B13 | reply | `I’m saving my strength.` |
 | AZ-B14 | reply | `It spoiled the view.` |
 | AZ-B15 | reply | `Finally, some competition.` |
+
+## The Incanveniences · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| IC-01 | host preview | `The terrace gets the morning sun. Sit with me.` |
+| IC-02 | host select | `I packed a shawl.` |
+| IC-03 | host move | `Up the steps.` |
+| IC-04 | host attack | `Clear the pass!` |
+| IC-05 | host raid | `Feet on the stairs!` |
+| IC-06 | host age | `Room for another terrace.` |
+| IC-07 | host crown | `My clasp came loose.` |
+| IC-08 | host return | `I took the scenic route.` |
+| IC-09 | host win | `Lunch on the summit!` |
+| IC-10 | host defeat | `We’ll try the lower path.` |
+| IC-11 | host ship | `Keep the wool dry.` |
+| IC-12 | seer preview | `The sun left a message on the stone.` |
+| IC-13 | seer select | `I read the shadows.` |
+| IC-14 | seer move | `Follow the gold line.` |
+| IC-15 | seer attack | `Turn the wheel!` |
+| IC-16 | seer raid | `Clouds in the valley.` |
+| IC-17 | seer age | `A longer day begins.` |
+| IC-18 | seer crown | `The light slipped away.` |
+| IC-19 | seer return | `The sun finds me again.` |
+| IC-20 | seer win | `All the rings align.` |
+| IC-21 | seer defeat | `Clouds fooled me.` |
+| IC-22 | seer ship | `Across the reflection.` |
+| IC-23 | warrior preview | `Fast feet. High standards.` |
+| IC-24 | warrior select | `Check the bridges.` |
+| IC-25 | warrior move | `Keep climbing!` |
+| IC-26 | warrior attack | `Take the ridge!` |
+| IC-27 | warrior raid | `Hold the steps!` |
+| IC-28 | warrior age | `A wider road for the relay.` |
+| IC-29 | warrior crown | `I missed a step.` |
+| IC-30 | warrior return | `Still climbing!` |
+| IC-31 | warrior win | `The summit is ours!` |
+| IC-32 | warrior defeat | `Back across the bridge.` |
+| IC-33 | warrior ship | `Ropes ready.` |
+| IC-34 | debut 0 | `A handwoven shawl.` |
+| IC-35 | debut 1 | `Every thread has a colour.` |
+| IC-36 | debut 2 | `Feathers above the clouds.` |
+| IC-37 | debut 3 | `My alpaca just spat glitter at the sun!` |
+| IC-38 | rival contact | `Quite a climb, wasn’t it?` |
+| IC-39 | rival return | `I left a basket up here.` |
+| IC-40 | victory | `Longboats hate stairs.` |
+| IC-41 | victory | `That gold looks familiar.` |
+| IC-42 | select | `I brought layers.` |
+| IC-43 | select | `The view costs extra.` |
+| IC-44 | select | `Careful, she spits.` |
+| IC-45 | select | `We’re having a high tea.` |
+| IC-46 | select | `My hem has more steps than your palace.` |
+| IC-47 | select | `I need a minute for the altitude.` |
+| IC-48 | select | `I can see your house.` |
+| IC-49 | select | `I asked for a little fringe.` |
+| IC-50 | select | `Save some sunshine for me.` |
+| IC-51 | select | `That’s my best alpaca.` |
+| IC-52 | victory | `One fan won’t move a cloud.` |
+| IC-B01 | rival | `We took the high road!` |
+| IC-B02 | rival | `Delivery from the summit!` |
+| IC-B03 | rival | `Watch the last step.` |
+| IC-B04 | rival | `Down you go.` |
+| IC-B05 | rival | `More room for terraces.` |
+| IC-B06 | rival | `We’re moving up!` |
+| IC-B07 | rival | `Your gate is downhill!` |
+| IC-B08 | rival | `A crown in the clouds.` |
+| IC-B09 | reply | `Can that float uphill?` |
+| IC-B10 | reply | `We both love a good staircase.` |
+| IC-B11 | reply | `Those sandals look steep.` |
+| IC-B12 | reply | `Now that’s a feather.` |
+| IC-B13 | reply | `I’m catching my breath.` |
+| IC-B14 | reply | `We saved the stones.` |
+| IC-B15 | reply | `Matching shawls?` |
