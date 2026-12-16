@@ -97,6 +97,16 @@ try {
         () => mount(courtFor(f).art.scout).horse,
       ]),
     )
+    if (slug === 'china') {
+      const frames = Array.from({ length: 6 }, (_, i) => () => {
+        const q = makeQueen(3, pack.queen.design)
+        q.animate((i * 6.4) / 6, 0, 0)
+        q.root.rotation.y = -c.angle
+        return q.root
+      })
+      sheet('orbit', 3, 370, 350, [frames.slice(0, 3), frames.slice(3)], 88, 0.14)
+      sheet('play-orbit', 6, 185, 173, [frames])
+    }
     const plans = [
       'hall',
       'outpost',

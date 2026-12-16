@@ -1,6 +1,6 @@
 import type { Group } from 'three'
 import type { QueenDesign } from '../../data/queen'
-import { Sculpt, gold, glint, tau, type Era, type P } from './sculpt'
+import { Sculpt, gold, glint, tau, type Era } from './sculpt'
 export const chinaColours = [0x159c87, 0xb51b2b, 0x541a54, 0x961520] as const
 export function phoenix(head: Group, age: Era, wig: QueenDesign['wig']) {
   const g = new Sculpt(),
@@ -85,62 +85,6 @@ export function chinaRobe(g: Sculpt, age: Era, skin: number) {
           [3, 3, 0.4],
           j % 2 ? gold : glint,
         )
-  }
-  if (age === 3) {
-    const path: P[] = []
-    for (let j = 0; j < 49; j++) {
-      const a = -0.59 + j * 0.09
-      path.push([(46 + 6 * Math.cos(5 * a)) * Math.cos(a), 76 + 43 * Math.sin(a), -20 + 6 * Math.cos(3 * a)])
-    }
-    g.line(path, 5.3, 0x0d8576)
-    for (let j = 1; j < path.length; j += 2) {
-      const [x, y, z] = path[j]!
-      g.line(
-        [
-          [x, y, z],
-          [x * 1.23, y + (y - 77) * 0.22, z - 4],
-        ],
-        [2.5, 0.1],
-        gold,
-      )
-      g.ball([x, y, z + 4], [2, 2, 2], gold)
-    }
-    for (const s of [-1, 1]) {
-      g.line(
-        [
-          [42 + s * 6, 48, -4],
-          [42 + s * 14, 49, 1],
-          [42 + s * 15, 43, 3],
-          [42 + s * 18, 44, 4],
-        ],
-        [1.1, 0.8, 0.55, 0.18],
-        gold,
-      )
-      g.ball([42 + s * 3, 48, 1], [1, 0.65, 1], 0x52211c)
-      for (let j = 0; j < 4; j++)
-        g.line(
-          [
-            [42 + s * 5, 53 - j * 3, -16],
-            [42 + s * 15, 58 - j * 3, -20],
-          ],
-          [3, 0.25],
-          0xce361e,
-        )
-    }
-    g.ball([42, 50, -15], [9, 9, 12], 0x12ab89)
-    g.ball([42, 47, -5], [8, 5, 7], gold)
-    for (const s of [-1, 1]) {
-      g.ball([42 + s * 5, 53, -7], [2.4, 2.4, 2.4], glint)
-      g.ball([42 + s * 5, 53, -5], [1, 1, 1], 0x241022)
-      g.line(
-        [
-          [42 + s * 5, 56, -14],
-          [42 + s * 10, 66, -20],
-        ],
-        [2, 0.1],
-        gold,
-      )
-    }
   }
 }
 export function chinaSilk(age: Era) {

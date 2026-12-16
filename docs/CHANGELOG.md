@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Jade’s circling Legend dragon
+
+- Verified 56fb073 on Pages with six player and rival options, Sari mirror match and published audio and atlas bytes. CI passed. The local parallel suite had 13 timeouts. All five Maharajesties Chrome checks passed including a separate retry of Jade’s CN-B16 reply.
+- Replaced the stationary arc in src/render/queen/china.ts with a sculpted, animated dragon in queen/dragon.ts, connected in queen.ts. Legend only. No simulation, voice or profile keys changed.
+- Typecheck, lint and the new 64-position test in tests/civilisation.test.ts passed. Compared all four stages, six viewpoints in time and all courts using tools/dynasty-look.mjs. See output/china/{wardrobe,courts,orbit,play-orbit,legend}.png and Jade-Expectations.mp4. The head passes below the face on the near arc. Full serial rerun and deployment check pending.
+
 ## 2026-12-16 · Codex · The Maharajesties
 
 The five-court build 1c277f6 passed 54 Chrome scenarios. Verified a live Jade mirror match and compared Pages audio and atlas bytes. Added india as save ID 5 and .india profile. Data, registry, skirmish and sim now apply farmBonus to completed farms and elephant speed and damageTaken to this court’s elite troops. Renderers include haveli, blackbuck, elephant, muslin, dhow and four jasmine looks. Added public/india-atlas.png. DIALOGUE_BIBLE and i18n cover IN-01 to IN-52, IN-B01 to IN-B16 and CN-B16, with public/sari and public/banter recordings. Decoded every file and auditioned both voices.

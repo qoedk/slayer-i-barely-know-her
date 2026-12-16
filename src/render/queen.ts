@@ -1,4 +1,5 @@
 import { blankQueen, type QueenDesign } from '../data/queen'
+import { dragon } from './queen/dragon'
 import { phoenix, chinaRobe, chinaSilk, chinaColours } from './queen/china'
 import { peacock,jasmine, indiaRobe, indiaSilk, indiaColours } from './queen/india'
 import { coils,cotton,mantle,monarch,wrap } from './queen/mexicana'
@@ -147,7 +148,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if (design.head === 'coils') coils(head, age, wig)
   if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
-  const flight = regalia === 'india' && age === 3 ? peacock(upper) :
+  const flight = regalia === 'china' && age === 3 ? dragon(upper) : regalia === 'india' && age === 3 ? peacock(upper) :
     regalia === 'mexicana' && age === 3
       ? monarch(upper)
       : horizon && age === 3

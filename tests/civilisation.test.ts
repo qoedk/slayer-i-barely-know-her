@@ -855,3 +855,23 @@ test('the nineteen peacock feathers spread at Legend',()=>{
  queen.animate(0,0,0,1)
  expect(Math.abs(fans[0]!.rotation.z)).toBeGreaterThan(closed*4)
 })
+
+test('Jade’s Legend dragon circles her in depth, dips in front and follows its head',()=>{
+ const design=courtFor(4).queen.design
+ for(const age of [0,1,2] as const)expect(makeQueen(age,design).root.getObjectByName('imperial-dragon')).toBeUndefined()
+ const q=makeQueen(3,design)
+ const head=q.root.getObjectByName('dragon-head')!
+ const body=q.root.getObjectByName('dragon-coil') as Mesh
+ const track=body.geometry.getAttribute('position')
+ const quadrants=new Set<string>()
+ for(let i=0;i<64;i++){
+  q.animate(i*.1,0,0)
+  const {x,y,z}=head.position
+  quadrants.add([Math.sign(x),Math.sign(z)].join('/'))
+  expect(Math.hypot(x,z)).toBeGreaterThan(43)
+  if(z>25)expect(y).toBeLessThan(62)
+  expect(Math.hypot(x-track.getX(4),y-track.getY(4),z-track.getZ(4))).toBeLessThan(7)
+  expect(Math.hypot(x-track.getX(track.count-1),z-track.getZ(track.count-1))).toBeGreaterThan(45)
+ }
+ expect(quadrants.size).toBe(4)
+})
