@@ -2721,3 +2721,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | TS-B13 | reply | `A sleigh waits for nobody.` |
 | TS-B14 | reply | `One wall too many.` |
 | TS-B15 | reply | `Did we order the same dress?` |
+
+## Marrakech Me If You Can · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| MA-01 | host preview | `Mint tea first. Business after.` |
+| MA-02 | host select | `I saved you a cushion.` |
+| MA-03 | host move | `Through the blue gate.` |
+| MA-04 | host attack | `Show them the door!` |
+| MA-05 | host raid | `Close the courtyard!` |
+| MA-06 | host age | `Another room for guests.` |
+| MA-07 | host crown | `I spilled the tea!` |
+| MA-08 | host return | `Fresh pot, darling.` |
+| MA-09 | host win | `The last word is ours.` |
+| MA-10 | host defeat | `We’ll meet at the fountain.` |
+| MA-11 | host ship | `Wrap the glasses well.` |
+| MA-12 | seer preview | `My lantern knows a shortcut.` |
+| MA-13 | seer select | `A spark in the brass.` |
+| MA-14 | seer move | `Follow the tiles.` |
+| MA-15 | seer attack | `Dazzle them!` |
+| MA-16 | seer raid | `Lanterns on the ridge.` |
+| MA-17 | seer age | `A new pattern emerges.` |
+| MA-18 | seer crown | `My light is low.` |
+| MA-19 | seer return | `Somebody struck a match.` |
+| MA-20 | seer win | `Every piece in place.` |
+| MA-21 | seer defeat | `A missing tile.` |
+| MA-22 | seer ship | `Light the harbour.` |
+| MA-23 | warrior preview | `Saddles ready. We leave at dawn.` |
+| MA-24 | warrior select | `Check the reins.` |
+| MA-25 | warrior move | `Ride with me!` |
+| MA-26 | warrior attack | `Take the square!` |
+| MA-27 | warrior raid | `Riders on the road!` |
+| MA-28 | warrior age | `A fresh relay.` |
+| MA-29 | warrior crown | `I lost my footing.` |
+| MA-30 | warrior return | `Back in the saddle.` |
+| MA-31 | warrior win | `The gates are ours!` |
+| MA-32 | warrior defeat | `Turn the horses.` |
+| MA-33 | warrior ship | `Lead them aboard.` |
+| MA-34 | debut 0 | `Cool cotton.` |
+| MA-35 | debut 1 | `A silver braid.` |
+| MA-36 | debut 2 | `Hand cut emeralds.` |
+| MA-37 | debut 3 | `My fox jumps through lantern light!` |
+| MA-38 | rival contact | `You’ve found my favourite shortcut.` |
+| MA-39 | rival return | `I forgot my change.` |
+| MA-40 | victory | `We can trade rugs for oars.` |
+| MA-41 | victory | `Two deserts. One queen.` |
+| MA-42 | select | `My tailor charges by the sparkle.` |
+| MA-43 | select | `A little higher with that teapot.` |
+| MA-44 | select | `My fox heard everything.` |
+| MA-45 | select | `Don’t haggle with my mirror.` |
+| MA-46 | select | `I bought the whole courtyard.` |
+| MA-47 | select | `Those tiles took all summer.` |
+| MA-48 | select | `The tassel was extra.` |
+| MA-49 | select | `I’ve got a gate for every mood.` |
+| MA-50 | select | `Pour it again, darling.` |
+| MA-51 | select | `My slippers have diplomatic immunity.` |
+| MA-52 | victory | `Save me a silk fan.` |
+| MA-B01 | rival | `We came for the good seats!` |
+| MA-B02 | rival | `Room for a caravan?` |
+| MA-B03 | rival | `Must dash.` |
+| MA-B04 | rival | `You missed the turn.` |
+| MA-B05 | rival | `That opens up the courtyard.` |
+| MA-B06 | rival | `New tiles for everyone!` |
+| MA-B07 | rival | `Knock knock, gorgeous.` |
+| MA-B08 | rival | `Who dropped an emerald?` |
+| MA-B09 | reply | `Big sail. Tiny purse.` |
+| MA-B10 | reply | `A gold mask for brunch?` |
+| MA-B11 | reply | `Fold that beautifully.` |
+| MA-B12 | reply | `That colour sells out.` |
+| MA-B13 | reply | `I know a side street.` |
+| MA-B14 | reply | `I kept the best tiles.` |
+| MA-B15 | reply | `One of us is a reflection.` |

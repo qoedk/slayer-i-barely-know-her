@@ -7,6 +7,7 @@ import * as persiaBuildings from '../src/render/persia'
 import * as woodlandBuildings from '../src/render/woodland'
 import * as arcticBuildings from '../src/render/arctic'
 import * as rusBuildings from '../src/render/rus'
+import * as moroccoBuildings from '../src/render/morocco'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -78,7 +79,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42], ['MA', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -594,6 +595,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test.each(factions)('frontier settlements use the right buildings and workers against court %i', (rival) => {
   const builders = {
+    morocco: vi.spyOn(moroccoBuildings, 'kasbah'),
     rus: vi.spyOn(rusBuildings, 'kremlin'),
     arctic: vi.spyOn(arcticBuildings, 'snowhouse'),
     woodland: vi.spyOn(woodlandBuildings, 'bark'),
@@ -711,7 +713,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,12,11,10,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,13,12,11,10,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -771,7 +773,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,12,11,10,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,13,12,11,10,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -1048,4 +1050,28 @@ test('rus gates the ballroom-bear at Legend and carries it around the queen',()=
  expect(pet.position.z).toBeGreaterThan(45)
  q.animate(5.25,0,0)
  expect(pet.position.z).toBeLessThan(-45)
+})
+
+test('morocco gates the lantern-fox at Legend and carries it around the queen',()=>{
+ const design=courtFor(13).queen.design
+ for(const age of [0,1,2] as const)expect(makeQueen(age,design).root.getObjectByName('lantern-fox')).toBeUndefined()
+ const q=makeQueen(3,design)
+ const pet=q.root.getObjectByName('lantern-fox')!
+ q.animate(1.75,0,0)
+ expect(pet.position.z).toBeGreaterThan(45)
+ q.animate(5.25,0,0)
+ expect(pet.position.z).toBeLessThan(-45)
+})
+
+test('morocco pays fourteen gold and mounts only its own guards',()=>{
+ for(const friendly of [true,false]){
+  const s=start({...standard,faction:friendly?13:0,rival:friendly?0:13})
+  const guard=fighter('guard',40,{x:10,z:2})
+  expect(marchSpeed(s,guard,friendly)).toBe(ranks.guard.speed*1.32)
+  expect(marchSpeed(s,guard,!friendly)).toBe(ranks.guard.speed)
+  s.stock.grain=20
+  const before=s.realm.gold
+  marketOrder(s,{type:'realm',action:'trade',index:0})
+  expect(s.realm.gold).toBe(before+(friendly?14:10))
+ }
 })

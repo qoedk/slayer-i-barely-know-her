@@ -8,6 +8,7 @@ import { onager, satrapGear } from './persia'
 import { greywolf, trailGear } from './woodland'
 import { frostFox, floeGear } from './arctic'
 import { iceLynx, streltsyGear } from './rus'
+import { sandCat, caravanGear } from './morocco'
 import { elephant, blackbuck, processionGear } from './india'
 import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
@@ -301,7 +302,7 @@ export function mount(animal = 'horse') {
   const hippo = animal === 'hippo',
     stag = animal === 'sika',
     pony = animal === 'fjord'
-  const hide = animal==='iceLynx' ? 0xae173e : animal==='frostFox' ? 0x086388 : animal==='greywolf' ? 0x9a3823 : animal==='onager' ? 0x007e88 : animal==='ibex' ? 0x772da0 : animal==='walrus' ? 0x008e91 : animal==='boar' ? 0x214da5 : animal==='elephant'?0x75657b:animal==='blackbuck'?0x623620:animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
+  const hide = animal==='sandCat' ? 0x08756a : animal==='iceLynx' ? 0xae173e : animal==='frostFox' ? 0x086388 : animal==='greywolf' ? 0x9a3823 : animal==='onager' ? 0x007e88 : animal==='ibex' ? 0x772da0 : animal==='walrus' ? 0x008e91 : animal==='boar' ? 0x214da5 : animal==='elephant'?0x75657b:animal==='blackbuck'?0x623620:animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
   const horse = new T.Group(),
     mane = 0x322025,
     tack = 0xb99b57
@@ -315,6 +316,7 @@ export function mount(animal = 'horse') {
   else if(animal==='greywolf') greywolf(coat)
   else if(animal==='frostFox') frostFox(coat)
   else if(animal==='iceLynx') iceLynx(coat)
+  else if(animal==='sandCat') sandCat(coat)
   else if(animal==='blackbuck') blackbuck(coat)
   else if (cat) spotted(coat)
   else if (hippo) {
@@ -410,7 +412,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
-  const gear = art.units==='streltsy' ? streltsyGear(kind,rival,role) : art.units==='floe' ? floeGear(kind,rival,role) : art.units==='trail' ? trailGear(kind,rival,role) : art.units==='satrap' ? satrapGear(kind,rival,role) : art.units==='bronze' ? bronzeGear(kind,rival,role) : art.units==='tidal' ? tidalGear(kind,rival,role) : art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
+  const gear = art.units==='caravan' ? caravanGear(kind,rival,role) : art.units==='streltsy' ? streltsyGear(kind,rival,role) : art.units==='floe' ? floeGear(kind,rival,role) : art.units==='trail' ? trailGear(kind,rival,role) : art.units==='satrap' ? satrapGear(kind,rival,role) : art.units==='bronze' ? bronzeGear(kind,rival,role) : art.units==='tidal' ? tidalGear(kind,rival,role) : art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
     ? jaguarGear(kind, rival, role)
     : egypt
       ? deltaGear(kind, rival, role)
@@ -421,7 +423,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
             : uniform(kind, rival, role)
-  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || art.units==='procession' || art.units==='couture' || art.units==='tidal' || art.units==='bronze' || art.units==='satrap' || art.units==='trail' || art.units==='floe' || art.units==='streltsy' || egypt || lake) && kind === 'ram')) rig.root.clear()
+  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || art.units==='procession' || art.units==='couture' || art.units==='tidal' || art.units==='bronze' || art.units==='satrap' || art.units==='trail' || art.units==='floe' || art.units==='streltsy' || art.units==='caravan' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(
@@ -436,7 +438,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
-  if (art.units!=='imperial' && art.units!=='procession' && art.units!=='couture' && art.units!=='tidal' && art.units!=='bronze' && art.units!=='satrap' && art.units!=='trail' && art.units!=='floe' && art.units!=='streltsy' && !lake && !egypt && kind === 'ram') {
+  if (art.units!=='imperial' && art.units!=='procession' && art.units!=='couture' && art.units!=='tidal' && art.units!=='bronze' && art.units!=='satrap' && art.units!=='trail' && art.units!=='floe' && art.units!=='streltsy' && art.units!=='caravan' && !lake && !egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {
@@ -617,7 +619,7 @@ function soldier(
     if (selected && !dying) markers.rings.pose(body.position)
     const cart = kind === 'chariot' && art.units === 'chariot'
     const tusker=art.units==='procession' && kind==='berserker'
-    const mounted = (art.units==='satrap' && kind==='guard') || (art.units==='couture' && kind==='berserker') || tusker || cart || u.role === 2 || u.kind === 'scout' || u.role === 3
+    const mounted = (art.units==='caravan' && kind==='guard') || (art.units==='satrap' && kind==='guard') || (art.units==='couture' && kind==='berserker') || tusker || cart || u.role === 2 || u.kind === 'scout' || u.role === 3
     if (mounted && !ride) {
       ride = mount(tusker?'elephant':u.kind === 'scout' || u.role === 3 ? art.scout : undefined)
       body.add(ride.horse)
