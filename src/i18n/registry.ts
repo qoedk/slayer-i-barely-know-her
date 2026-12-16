@@ -18,7 +18,8 @@ import rus from './civilisations/rus'
 import morocco from './civilisations/morocco'
 import amazons from './civilisations/amazons'
 import andes from './civilisations/andes'
-const packs = { andes, amazons, morocco, rus, arctic, woodland, persia, greece, atlantis, france, india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+import mali from './civilisations/mali'
+const packs = { mali, andes, amazons, morocco, rus, arctic, woodland, persia, greece, atlantis, france, india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
 export const courts = factions.map((i) => {
   const id = houses[i].id
   const pack = packs[id]
@@ -96,12 +97,12 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
-    scout: ['vicuna','lioness','sandCat','iceLynx','frostFox','greywolf','onager','ibex','walrus','boar','blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
-    ships: ['reedRaft','triremeRace','felucca','riverBarge','umiak','dugout','sambuk','trireme','nautilus','cog','dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
-    villagers: ['alpacaWool','cuirass','damask','brocade','sealskin','woven','brocade','chiton','kelp','damask','muslin','silk','linen', 'wool', 'indigo', 'cotton'],
-    units: ['sunbirds','hippodrome','caravan','streltsy','floe','trail','satrap','bronze','tidal','couture','procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
-    icons: ['andesCrest','amazonsCrest','moroccoCrest','rusCrest','arcticCrest','woodlandCrest','persiaCrest','laurel','shell','lily','lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
-    effects: ['andesGlow','amazonsGlow','moroccoGlow','rusGlow','arcticGlow','woodlandGlow','persiaGlow','thunder','bubbles','chime','monsoon','ember','radiance', 'frost', 'petals', 'jade'],
+    scout: ['savannaBuffalo','vicuna','lioness','sandCat','iceLynx','frostFox','greywolf','onager','ibex','walrus','boar','blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
+    ships: ['riverPirogue','reedRaft','triremeRace','felucca','riverBarge','umiak','dugout','sambuk','trireme','nautilus','cog','dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
+    villagers: ['indigoWrap','alpacaWool','cuirass','damask','brocade','sealskin','woven','brocade','chiton','kelp','damask','muslin','silk','linen', 'wool', 'indigo', 'cotton'],
+    units: ['goldCourt','sunbirds','hippodrome','caravan','streltsy','floe','trail','satrap','bronze','tidal','couture','procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
+    icons: ['maliCrest','andesCrest','amazonsCrest','moroccoCrest','rusCrest','arcticCrest','woodlandCrest','persiaCrest','laurel','shell','lily','lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
+    effects: ['maliGlow','andesGlow','amazonsGlow','moroccoGlow','rusGlow','arcticGlow','woodlandGlow','persiaGlow','thunder','bubbles','chime','monsoon','ember','radiance', 'frost', 'petals', 'jade'],
   }
   for (const field of Object.keys(supported) as (keyof typeof supported)[])
     if (!supported[field].includes(c.art[field])) missing.push('art.' + field)

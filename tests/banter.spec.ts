@@ -12,6 +12,7 @@ for (const [slug, rival, contact, answer] of [
   ['morocco', 'morocco', 'MA-38', 'MA-B15'],
   ['amazons', 'amazons', 'AZ-38', 'AZ-B15'],
   ['andes', 'andes', 'IC-38', 'IC-B15'],
+  ['mali', 'mali', 'ML-38', 'ML-B15'],
   ['india', 'china', 'CN-38', 'IN-B16'],
   ['china', 'india', 'IN-38', 'CN-B16'],
   ['india', 'india', 'IN-38', 'IN-B15'],

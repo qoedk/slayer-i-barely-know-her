@@ -230,7 +230,8 @@ export function decree(s: State, d: Decree) {
         : site?.kind === 'hall'
           ? (site.level ?? 1)
           : 0
-    const total = (level ? rites[level - 1]!.seconds : research.seconds) * cfg.tick
+    const seconds = isStudy(d) ? house(s.realm.setup.faction).studySeconds ?? research.seconds : research.seconds
+    const total = (level ? rites[level - 1]!.seconds : seconds) * cfg.tick
     const job = { ...d, total, left: total, paid: { ...cost! } }
     if (job.action === 'armour') job.site ??= forge(s)!.id
     const id = projectSite(job)

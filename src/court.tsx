@@ -90,7 +90,7 @@ export function Studies({ d, library }: Props & { library: number }) {
       <h3>
         {t.study}
         <span>
-          {listCost(tech)} · {research.seconds}s
+          {listCost(tech)} · {house(s.realm.setup.faction).studySeconds ?? research.seconds}s
         </span>
       </h3>
       <div class="research">
@@ -126,7 +126,7 @@ export function Studies({ d, library }: Props & { library: number }) {
           })}
       </div>
       <h3>
-        {lore.tech} · {research.seconds}s
+        {lore.tech} · {house(s.realm.setup.faction).studySeconds ?? research.seconds}s
       </h3>
       <small>{lore.chooseTech}</small>
       {en.ages.slice(1).map((age, tier) => (

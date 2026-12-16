@@ -2937,3 +2937,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | IC-B13 | reply | `I’m catching my breath.` |
 | IC-B14 | reply | `We saved the stones.` |
 | IC-B15 | reply | `Matching shawls?` |
+
+## Timbuktoo Much · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| ML-01 | host preview | `Come sit in the shade. I’ll open the treasury.` |
+| ML-02 | host select | `Count me in.` |
+| ML-03 | host move | `Through the market.` |
+| ML-04 | host attack | `Clear the square!` |
+| ML-05 | host raid | `Mind the stalls!` |
+| ML-06 | host age | `Time for a bigger vault.` |
+| ML-07 | host crown | `My necklace broke.` |
+| ML-08 | host return | `I found every bead.` |
+| ML-09 | host win | `Tonight I’m paying!` |
+| ML-10 | host defeat | `Keep the books safe.` |
+| ML-11 | host ship | `Cargo first, darling.` |
+| ML-12 | seer preview | `The ink is dry. Shall we turn the page?` |
+| ML-13 | seer select | `There’s gold in the margins.` |
+| ML-14 | seer move | `Follow the river.` |
+| ML-15 | seer attack | `Rewrite the ending!` |
+| ML-16 | seer raid | `Something stirs beyond the walls.` |
+| ML-17 | seer age | `Another chapter begins.` |
+| ML-18 | seer crown | `I’ve lost my place.` |
+| ML-19 | seer return | `I kept a bookmark.` |
+| ML-20 | seer win | `History will remember us.` |
+| ML-21 | seer defeat | `I stand corrected.` |
+| ML-22 | seer ship | `Protect the manuscripts.` |
+| ML-23 | warrior preview | `A long road. A very fine horse.` |
+| ML-24 | warrior select | `Ready to ride.` |
+| ML-25 | warrior move | `Keep the caravan together.` |
+| ML-26 | warrior attack | `Take the lead!` |
+| ML-27 | warrior raid | `Riders at the gate!` |
+| ML-28 | warrior age | `New saddles all round.` |
+| ML-29 | warrior crown | `My crown slipped.` |
+| ML-30 | warrior return | `The queen is solvent.` |
+| ML-31 | warrior win | `The road is ours!` |
+| ML-32 | warrior defeat | `Fall back to the river.` |
+| ML-33 | warrior ship | `Cross in pairs!` |
+| ML-34 | debut 0 | `Indigo suits me.` |
+| ML-35 | debut 1 | `A collar of hammered gold.` |
+| ML-36 | debut 2 | `This wrap takes an hour.` |
+| ML-37 | debut 3 | `My leopard just walked through solid gold!` |
+| ML-38 | rival contact | `What brings you to my market?` |
+| ML-39 | rival return | `I came to collect.` |
+| ML-40 | victory | `Your ship is worth a fortune.` |
+| ML-41 | victory | `We should compare jewellers.` |
+| ML-42 | select | `I don’t carry small change.` |
+| ML-43 | select | `My earrings have staff.` |
+| ML-44 | select | `That page is worth a palace.` |
+| ML-45 | select | `I had the sun polished.` |
+| ML-46 | select | `My leopard has expensive spots.` |
+| ML-47 | select | `Everything but the crown is negotiable.` |
+| ML-48 | select | `One more coin won’t hurt.` |
+| ML-49 | select | `I like a long receipt.` |
+| ML-50 | select | `I have a library card in every city.` |
+| ML-51 | select | `Do you take compliments?` |
+| ML-52 | victory | `Lovely silk. Name your price.` |
+| ML-B01 | rival | `Time to settle up!` |
+| ML-B02 | rival | `We’re here to collect!` |
+| ML-B03 | rival | `Keep the change.` |
+| ML-B04 | rival | `That looked expensive.` |
+| ML-B05 | rival | `I kept the door.` |
+| ML-B06 | rival | `Another floor for the library.` |
+| ML-B07 | rival | `We’re at your gate!` |
+| ML-B08 | rival | `Finders keepers.` |
+| ML-B09 | reply | `I’ll buy the whole fleet.` |
+| ML-B10 | reply | `A little gold goes a long way.` |
+| ML-B11 | reply | `A very fine finish.` |
+| ML-B12 | reply | `Feathers are in this season.` |
+| ML-B13 | reply | `I have another appointment.` |
+| ML-B14 | reply | `Call it a renovation.` |
+| ML-B15 | reply | `I recognise that tailor.` |

@@ -83,7 +83,7 @@ try {
         factions.map((f) =>
           Array.from({ length: 6 }, (_, i) => () => {
             const q = makeQueen(3, courtFor(f).queen.design)
-            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7][f]) / 6, 0, 0)
+            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7][f]) / 6, 0, 0)
             if (front) q.root.rotation.y = -c.angle
             return q.root
           }),
@@ -184,7 +184,7 @@ try {
         unit.traverse((o) => {
           if (o.isSprite) o.visible = false
         })
-        if((slug==='amazons' && kind==='archer') || (slug==='morocco' && kind==='guard') || (slug==='persia' && kind==='guard') || (slug==='france' && kind==='berserker')){unit.position.y=.66;return mount('horse').horse.add(unit)}
+        if((slug==='mali' && kind==='berserker') || (slug==='amazons' && kind==='archer') || (slug==='morocco' && kind==='guard') || (slug==='persia' && kind==='guard') || (slug==='france' && kind==='berserker')){unit.position.y=.66;return mount('horse').horse.add(unit)}
           if (slug === 'india' && kind === 'berserker') {
           const beast = mount('elephant').horse
           unit.scale.divideScalar(beast.scale.x)

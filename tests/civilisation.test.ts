@@ -10,6 +10,7 @@ import * as rusBuildings from '../src/render/rus'
 import * as moroccoBuildings from '../src/render/morocco'
 import * as amazonsBuildings from '../src/render/amazons'
 import * as andesBuildings from '../src/render/andes'
+import * as maliBuildings from '../src/render/mali'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -81,7 +82,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42], ['MA', 42], ['AZ', 42], ['IC', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42], ['MA', 42], ['AZ', 42], ['IC', 42], ['ML', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -597,6 +598,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test.each(factions)('frontier settlements use the right buildings and workers against court %i', (rival) => {
   const builders = {
+    mali: vi.spyOn(maliBuildings, 'banco'),
     andes: vi.spyOn(andesBuildings, 'terraceHouse'),
     amazons: vi.spyOn(amazonsBuildings, 'arenaFort'),
     morocco: vi.spyOn(moroccoBuildings, 'kasbah'),
@@ -717,7 +719,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,15,14,13,12,11,10,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,16,15,14,13,12,11,10,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -777,7 +779,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,15,14,13,12,11,10,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,16,15,14,13,12,11,10,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -1112,9 +1114,40 @@ test('andes gates the rainbow-alpaca at Legend and carries it around the queen',
  expect(pet.position.z).toBeLessThan(-45)
 })
 
-import {buildingWork,house as builderHouse} from '../src/data/dynasty'
+import {buildingWork} from '../src/data/dynasty'
 test('andes masons contribute one extra unit of work every four ticks',()=>{
- const work=(owner:number)=>Array.from({length:40},(_,i)=>buildingWork(builderHouse(owner),i+1)).reduce<number>((n,v)=>n+v,0)
+ const work=(owner:number)=>Array.from({length:40},(_,i)=>buildingWork(house(owner),i+1)).reduce<number>((n,v)=>n+v,0)
  expect(work(15)).toBe(50)
  expect(work(0)).toBe(40)
+})
+
+test('mali gates the golden-leopard at Legend and carries it around the queen',()=>{
+ const design=courtFor(16).queen.design
+ for(const age of [0,1,2] as const)expect(makeQueen(age,design).root.getObjectByName('golden-leopard')).toBeUndefined()
+ const q=makeQueen(3,design)
+ const pet=q.root.getObjectByName('golden-leopard')!
+ q.animate(1.75,0,0)
+ expect(pet.position.z).toBeGreaterThan(45)
+ q.animate(5.25,0,0)
+ expect(pet.position.z).toBeLessThan(-45)
+})
+
+import {decree} from '../src/sim/court'
+test('mali speeds library projects, sells for fifteen and rides on both sides',()=>{
+ for(const friendly of [true,false]){
+  const s=start({...standard,faction:friendly?16:0,rival:friendly?0:16})
+  const horse=fighter('berserker',40,{x:10,z:2})
+  expect(marchSpeed(s,horse,friendly)).toBe(ranks.berserker.speed*1.25)
+  expect(marchSpeed(s,horse,!friendly)).toBe(ranks.berserker.speed)
+  s.stock.grain=999
+  s.stock.timber=999
+  s.stock.ore=999
+  const gold=s.realm.gold
+  marketOrder(s,{type:'realm',action:'trade',index:0})
+  expect(s.realm.gold).toBe(gold+(friendly?15:10))
+  s.court.era=2
+  s.sites.push({kind:'library',id:900,x:19,z:-6,progress:999})
+  decree(s,{action:'research',study:'boat',library:900})
+  expect(s.court.projects[0]?.left).toBe((friendly?24:30)*settings.tick)
+ }
 })

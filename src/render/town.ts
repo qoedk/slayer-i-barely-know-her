@@ -9,6 +9,7 @@ import { kremlin } from './rus'
 import { kasbah } from './morocco'
 import { arenaFort } from './amazons'
 import { terraceHouse } from './andes'
+import { banco } from './mali'
 import { haveli } from './india'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture } from '../data/architecture'
@@ -55,6 +56,7 @@ export function townBuilding(
       if (style === 'kasbah') return kasbah(kind, seed, rival)
       if (style === 'arenaFort') return arenaFort(kind, seed, rival)
       if (style === 'terraceHouse') return terraceHouse(kind, seed, rival)
+      if (style === 'banco') return banco(kind, seed, rival)
       if (style === 'haveli') return haveli(kind, seed, rival)
       if (style === 'terrace') return terrace(kind, seed, rival)
   if (style === 'keep') return keep(kind, seed)

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Timbuktoo Much
+
+- 924658a verified live with 249 tests. Court 16 uses banco, indigoWrap, riverPirogue, goldCourt and savannaBuffalo. Added studySeconds in dynasty, both court timers, rival AI and library UI. Gilded Girls ride, sales earn 15 gold. Checked the throne, turning coins and leaping leopard. Typecheck, lint, five targeted and three Chrome tests passed. All 68 names from courts 9–16 appear in the 155-name roll pool. Music and duduk left to the separate session.
+- Added src/{data,i18n}/civilisations/mali.ts, queen and town geometry in src/render/{queen/,}mali.ts, owner routing, HUD atlas and tests. Royal Library and shipped catalogue use ML-01 through 52 and ML-B01 through B15. 67 decoded ElevenLabs files in public/mali and public/banter.
+- Compared real models at play scale, four stages and poses, settlement, units, crew, ships, rival, outpost and capture in output/mali/{courts,wardrobe,plans,ranks,town,legend,rival,outpost,captured}.png via tools/dynasty-look.mjs. Registry check passed. Pages runs the full verify gate before deployment.
+
 ## 2026-12-16 · Codex · The Incanveniences
 
 - 10d5534 verified live with 243 tests. Court 15 uses terraceHouse, alpacaWool, reedRaft, sunbirds and vicuna. Added buildingWork in dynasty, settlement and rival with buildInterval 4. Atelier allows custom slingers and regent has a longer neck option for the rainbow alpaca. Solar rings, clouds and step animation reviewed. Typecheck, lint, five targeted and three Chrome tests passed. Music handled separately.

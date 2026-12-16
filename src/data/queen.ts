@@ -1,8 +1,8 @@
 import type { Look } from '../sim/court'
 
 export type QueenDesign = {
-  head: 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'eaglePlume' | 'plumeBand' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
-  regalia: 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'andes' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
+  head: 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'eaglePlume' | 'plumeBand' | 'turbanFold' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
+  regalia: 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'andes' | 'mali' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
   complexion: number
   scale: [number, number, number]
   wig: Look['wig']
@@ -174,4 +174,9 @@ export const amazonsQueen: QueenDesign = {
 export const andesQueen: QueenDesign = {
  ...structuredClone(blankQueen),head:'plumeBand',regalia:'andes',complexion:0xab6742,scale:[1,1,1],stance:-.16,body:[1,1,1],stride:1.04,sway:.057,
  wig:'raven',makeup:{iris:0x266577,blush:0xd77969,contour:0xa35142,shadow:0xc6372e,lid:0xffbb33,lip:0xb71d46,wing:true}
+}
+
+export const maliQueen: QueenDesign = {
+ ...structuredClone(blankQueen),head:'turbanFold',regalia:'mali',complexion:0x633219,scale:[1,1,1],stance:-.16,body:[1,1,1],stride:1.04,sway:.057,
+ wig:'raven',makeup:{iris:0x266577,blush:0xd77969,contour:0xa35142,shadow:0x342789,lid:0xffbb33,lip:0xb71d46,wing:true}
 }

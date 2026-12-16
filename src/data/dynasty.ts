@@ -10,6 +10,7 @@ import rus from './civilisations/rus'
 import morocco from './civilisations/morocco'
 import amazons from './civilisations/amazons'
 import andes from './civilisations/andes'
+import mali from './civilisations/mali'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -30,6 +31,7 @@ export type House = {
   farmBonus?: number
   elephant?: {speed:number;damageTaken:number}
   siegeDiscount?: number
+  studySeconds?: number
   buildInterval?: number
   forestSpeed?: number
   shinobi?: boolean
@@ -127,6 +129,7 @@ export const houses = [
   morocco,
   amazons,
   andes,
+  mali,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>

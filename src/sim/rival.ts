@@ -169,7 +169,7 @@ export function grow(t: Town, s: State) {
       buy(t, rite.cost)
     )
       t.ceremony = rite.seconds * cfg.tick
-    else if (!t.project && t.era && study && buy(t, tech)) t.project = { left, study }
+    else if (!t.project && t.era && study && buy(t, tech)) t.project = { left: (rule.studySeconds ?? research.seconds) * cfg.tick, study }
     else if (!t.project && s.war.aggressive) {
       const site = t.sites.find((v) => complete(v) && (v.level ?? 1) <= Math.min(t.era, 2))
       if (site && buy(t, upgrades[(site.level ?? 1) - 1]!)) t.project = { left, site: site.id }
