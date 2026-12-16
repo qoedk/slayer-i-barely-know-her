@@ -8,7 +8,7 @@ export const {
 } = tailoring(
   arcticColours,
   { width: [23, 26, 34, 46], pleats: 12, tier: 3, sweep: 1.55 },
-  (g, a, h) => {
+  (g, a) => {
     g.ball([0, 2, -9], [20, 20, 12], arcticColours[a])
     for (let i = 0; i < 24; i++)
       g.ball([16 * Math.cos((tau * i) / 24), 16 * Math.sin((tau * i) / 24), 1], [4, 4, 5], cream)
