@@ -21,6 +21,7 @@ import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
 import { house,allows } from '../data/dynasty'
+import {elephantLoss} from '../data/dynasty'
 import {rankCost} from '../data/battle'
 import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
@@ -821,7 +822,7 @@ function faceOff(
       u.path,
       (marchSpeed(s, u, attacker) *
         (s.realm.path.haste > s.tick ? dyn.bonus : 1) *
-        (u.role === 2 || u.role === 3 ? 1.6 : 1) *
+        ((u.role===2 && !house(attacker?s.realm.setup.faction:s.realm.setup.rival).elephant)||u.role===3 ? 1.6 : 1) *
         (s.realm.patrons.includes(1) ? 1.2 : 1) *
         (s.forts[0]!.banner ? campaign.speed : 1)) /
         cfg.tick,
@@ -1404,6 +1405,10 @@ function combat(s: World, trace?: MatchTrace) {
     let loss = damage.get(u.id)
     if (u.hp && u.burning && s.tick <= u.burning && s.tick % cfg.tick === 0)
       loss = (loss ?? 0) + campaign.burnDamage
+    if(loss && u.kind==='berserker'){
+      const owner=allies.includes(u)||friends.includes(u)?s.realm.setup.faction:s.realm.setup.rival
+      loss=elephantLoss(loss,owner)
+    }
     if (loss && s.realm.path.shield > s.tick && allies.includes(u)) loss = Math.ceil(loss * dyn.ward)
     if (loss && s.court.armour && allies.includes(u)) {
       // Carry fractional mitigation forward so small hits also benefit from armour.

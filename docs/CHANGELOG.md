@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Maharajesties
+
+The five-court build 1c277f6 passed 54 Chrome scenarios. Verified a live Jade mirror match and compared Pages audio and atlas bytes. Added india as save ID 5 and .india profile. Data, registry, skirmish and sim now apply farmBonus to completed farms and elephant speed and damageTaken to this court’s elite troops. Renderers include haveli, blackbuck, elephant, muslin, dhow and four jasmine looks. Added public/india-atlas.png. DIALOGUE_BIBLE and i18n cover IN-01 to IN-52, IN-B01 to IN-B16 and CN-B16, with public/sari and public/banter recordings. Decoded every file and auditioned both voices.
+
+Compared all six courts at playing zoom in output/india/{courts,plans,ranks,wardrobe,legend}.png. Corrected veil clipping, differentiated workers, outpost and tower. Checked foreign expansion and occupation in outpost.png and captured.png on the Sun Delta, seed 981. Build, typecheck, lint, court registry, setup, Sari persona and debut playback and India versus China passed. CN-B16 fetched but the Chrome playback assertion timed out on a busy machine. Rerun and full verify via Pages pending. Play balance and the additional garden types remain open.
+
 ## 2026-12-16 · Codex · The Mingin' Dynasty
 
 Released b5997e9 and verified all four labels in both Pages menus. Added china as save ID 4 with .china profile, pagoda architecture, siegeDiscount, AI roster and rankCost in data, sim, orders and i18n. The renderers cover panda, silk, imperial gear, junk ships, buildings, gates and four phoenix outfits. Added china-atlas and tools/dynasty-look.mjs. DIALOGUE_BIBLE and i18n route CN-01 to CN-52 and CN-B01 to CN-B15 through public/jade and public/banter. Sampled auditions, Legend and contact. All 67 files decoded.

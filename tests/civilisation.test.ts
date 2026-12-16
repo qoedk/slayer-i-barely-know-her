@@ -1,4 +1,5 @@
 import * as chinaBuildings from '../src/render/china'
+import * as indiaBuildings from '../src/render/india'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -70,7 +71,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -588,6 +589,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test('frontier settlements use their own court for buildings and workers', () => {
   const builders = {
+    india: vi.spyOn(indiaBuildings, 'haveli'),
     china: vi.spyOn(chinaBuildings, 'pagoda'),
     fjord: vi.spyOn(norseBuildings, 'building'),
     horizon: vi.spyOn(egyptBuildings, 'courtyard'),
@@ -697,7 +699,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -757,7 +759,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -826,4 +828,30 @@ test('the Mingin siege discount leaves the shared price table intact',()=>{
  expect(price[k]).toBe(Math.round(unitRanks[kind].cost[k]*(kind==='guard'?1:.8)))
  expect(rankCost(kind,house(0).siegeDiscount)).toBe(unitRanks[kind].cost)
  }
+})
+
+import { farmLoad, elephantLoss } from '../src/data/dynasty'
+test('the Maharajesties boost only farms and field slower, tougher elephants on either side',()=>{
+  for(const friendly of [true,false]){
+    const state=start({...standard,faction:friendly?5:4,rival:friendly?4:5})
+    const u=fighter('berserker',99,{x:10,z:2})
+    expect(marchSpeed(state,u,friendly)).toBe(ranks.berserker.speed*.72)
+    expect(marchSpeed(state,u,!friendly)).toBe(ranks.berserker.speed)
+    expect(marchSpeed(state,fighter('guard',100,u.position),friendly)).toBe(ranks.guard.speed)
+  }
+  expect(elephantLoss(40,5)).toBe(30)
+  expect(elephantLoss(40,4)).toBe(40)
+  expect(farmLoad(20,5,true)).toBe(25)
+  expect(farmLoad(24,5,true)).toBe(30)
+  expect(farmLoad(20,5,false)).toBe(20)
+  expect(farmLoad(20,4,true)).toBe(20)
+})
+test('the nineteen peacock feathers spread at Legend',()=>{
+ const queen=makeQueen(3,courtFor(5).queen.design)
+ const fans=queen.root.getObjectsByProperty('name','peacock-eye')
+ expect(fans).toHaveLength(19)
+ queen.animate(0,0,0,0)
+ const closed=Math.abs(fans[0]!.rotation.z)
+ queen.animate(0,0,0,1)
+ expect(Math.abs(fans[0]!.rotation.z)).toBeGreaterThan(closed*4)
 })

@@ -3,7 +3,7 @@ import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 const court = process.argv[2] ?? 'japan'
-if (!['japan', 'egypt', 'vikings', 'mexicana', 'china'].includes(court))
+if (!['japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
   throw Error('Unknown atlas court: ' + court)
 const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
 await server.listen()
@@ -95,6 +95,13 @@ try {
           actor.traverse((o) => {
             if (o.isSprite) o.visible = false
           })
+          if (slug === 'india' && kind === 'berserker') {
+            actor.position.y = 1.53
+            const beast = mount('elephant').horse
+            actor.scale.divideScalar(beast.scale.x)
+            actor.position.y /= beast.scale.y
+            return beast.add(actor)
+          }
           if (role === 2 || role === 3 || key === 'jaguar') {
             actor.position.y = 0.66
             return mount(role === 2 ? 'horse' : court.art.scout).horse.add(actor)

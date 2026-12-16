@@ -7,7 +7,8 @@ import { horizon } from './horizon'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import china from './civilisations/china'
-const packs = { china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
+import india from './civilisations/india'
+const packs = { india, china, fjord, horizon, japan, mexicana } satisfies Record<(typeof houses)[number]['id'], Civilisation>
 export const courts = factions.map((i) => {
   const id = houses[i].id
   const pack = packs[id]
@@ -85,12 +86,12 @@ export function gaps(c: Civilisation, rule: House) {
   for (const [target, ids] of Object.entries(c.victoryAgainst))
     if (!ids.length || !houses.some((h) => h.id === target)) missing.push('victoryAgainst.' + target)
   const supported = {
-    scout: ['panda','sika', 'hippo', 'fjord', 'jaguar'],
-    ships: ['junk','longship', 'sun barge', 'coaster', 'canoe'],
-    villagers: ['silk','linen', 'wool', 'indigo', 'cotton'],
-    units: ['imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
-    icons: ['lantern','sun', 'raven', 'blossom', 'rosette'],
-    effects: ['ember','radiance', 'frost', 'petals', 'jade'],
+    scout: ['blackbuck','panda','sika', 'hippo', 'fjord', 'jaguar'],
+    ships: ['dhow','junk','longship', 'sun barge', 'coaster', 'canoe'],
+    villagers: ['muslin','silk','linen', 'wool', 'indigo', 'cotton'],
+    units: ['procession','imperial','chariot', 'cavalry', 'samurai', 'jaguar'],
+    icons: ['lotus','lantern','sun', 'raven', 'blossom', 'rosette'],
+    effects: ['monsoon','ember','radiance', 'frost', 'petals', 'jade'],
   }
   for (const field of Object.keys(supported) as (keyof typeof supported)[])
     if (!supported[field].includes(c.art[field])) missing.push('art.' + field)

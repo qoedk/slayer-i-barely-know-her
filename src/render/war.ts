@@ -1,6 +1,7 @@
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
 import { panda, imperialGear } from './china'
+import { elephant, blackbuck, processionGear } from './india'
 import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
 import { armour, keep } from './japan'
@@ -293,12 +294,14 @@ export function mount(animal = 'horse') {
   const hippo = animal === 'hippo',
     stag = animal === 'sika',
     pony = animal === 'fjord'
-  const hide = animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
+  const hide = animal==='elephant'?0x75657b:animal==='blackbuck'?0x623620:animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
   const horse = new T.Group(),
     mane = 0x322025,
     tack = 0xb99b57
   const coat = new Batch()
-  if(animal==='panda') panda(coat)
+  if(animal==='elephant') elephant(coat)
+  else if(animal==='panda') panda(coat)
+  else if(animal==='blackbuck') blackbuck(coat)
   else if (cat) spotted(coat)
   else if (hippo) {
     coat.ball([0, 0.67, 0], [0.57, 0.54, 0.91], hide)
@@ -363,6 +366,7 @@ export function mount(animal = 'horse') {
       )
     }
   }
+  if(animal==='elephant')horse.scale.setScalar(1.29)
   horse.name = animal
   horse.add(coat.mesh())
   const legs = [-1, 1].flatMap((d) =>
@@ -372,10 +376,11 @@ export function mount(animal = 'horse') {
       leg.box([0, -0.606, 0.014], [0.14, 0.11, 0.17], mane)
       const m = leg.mesh()
       if (animal==='panda') m.scale.set(2,1,2)
+      if(animal==='elephant')m.scale.set(2.4,1.08,2.4)
       if (cat) m.scale.set(1.48, 1, 1.42)
       if (pony) m.scale.set(1.38, 0.96, 1.38)
       if (hippo) m.scale.set(2, 1, 1.84)
-      m.position.set(d * (hippo ? 0.32 : 0.19), 0.68, f * 0.47)
+      m.position.set(d * (animal==='elephant'?.37:hippo ? 0.32 : 0.19), 0.68, f * 0.47)
       horse.add(m)
       return { m, phase: cat ? f + 0.19 * d : d * f }
     }),
@@ -391,7 +396,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
-  const gear = art.units==='imperial' ? imperialGear(kind,rival,role) : lake
+  const gear = art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
     ? jaguarGear(kind, rival, role)
     : egypt
       ? deltaGear(kind, rival, role)
@@ -402,7 +407,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
             : uniform(kind, rival, role)
-  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || egypt || lake) && kind === 'ram')) rig.root.clear()
+  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || art.units==='procession' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(
@@ -416,8 +421,8 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
     )
   }
   rig.root.add(gear)
-  rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
-  if (art.units!=='imperial' && !lake && !egypt && kind === 'ram') {
+  rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
+  if (art.units!=='imperial' && art.units!=='procession' && !lake && !egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {
@@ -597,9 +602,10 @@ function soldier(
     if (magic) magic.visible = enchanted
     if (selected && !dying) markers.rings.pose(body.position)
     const cart = kind === 'chariot' && art.units === 'chariot'
-    const mounted = cart || u.role === 2 || u.kind === 'scout' || u.role === 3
+    const tusker=art.units==='procession' && kind==='berserker'
+    const mounted = tusker || cart || u.role === 2 || u.kind === 'scout' || u.role === 3
     if (mounted && !ride) {
-      ride = mount(u.kind === 'scout' || u.role === 3 ? art.scout : undefined)
+      ride = mount(tusker?'elephant':u.kind === 'scout' || u.role === 3 ? art.scout : undefined)
       body.add(ride.horse)
     }
     if (ride) {
@@ -610,7 +616,7 @@ function soldier(
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     if (cart) rig.root.position.set(-0.65 * sin(face), 0, -0.65 * cos(face))
-    rig.root.position.y = cart
+    rig.root.position.y = tusker ? 1.53 : cart
       ? 0.63
       : mounted
         ? ride?.horse.name === 'hippo'

@@ -8,7 +8,7 @@ import { campaignRules } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { atlas, cell, centre, sq, passable } from './terrain'
 import { posts, caches } from '../data/realm'
-import {house} from '../data/dynasty'
+import {farmLoad,house} from '../data/dynasty'
 import { battle, rankCost, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
 import { court } from './court'
@@ -624,7 +624,7 @@ function updateWorker(s: World, w: Worker) {
     w.cargo = {
       kind,
       amount:
-        rules.load[kind] * yieldRate + ((site?.level ?? 1) - 1) * rules.upgradeLoad[kind] +
+        farmLoad(rules.load[kind] * yieldRate + ((site?.level ?? 1) - 1) * rules.upgradeLoad[kind],s.realm.setup.faction,site?.kind==='farm') +
         (bonus ? rules.extraGrain : 0) +
         (s.court.studied.includes('worker') ? extras.workerBonus : 0),
     }

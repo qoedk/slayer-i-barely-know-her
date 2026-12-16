@@ -17,7 +17,12 @@ function coil(yard: Shipyard, x: number, y: number, z: number, radius: number) {
 export function longship(style = 'longship'): T.Group {
   const yard = new Shipyard()
   hull(yard, false)
-  if(style==='junk'){
+  if(style==='dhow'){
+ for(const s of [-1,1]){
+ yard.curl([[s*2,.68,0],[s*3.1,1.27,0],[s*3.55,2.35,0],[s*3.14,2.09,0]],.12,gold)
+ for(let j=-4;j<=4;j++)yard.plank([.46,.36,.15],[j*.49,.67,s*(1-.05*j*j)],j%2?0xb42759:gold)
+ }
+ } else if(style==='junk'){
  for(const s of [-1,1]){
  yard.plank([1.3,.75,1.35],[s*2,.99,0],red)
  for(let i=0;i<4;i++)yard.plank([1.8-i*.3,.14,1.9-i*.33],[s*2,1.42+i*.14,0],i===0?gold:0x19504c)

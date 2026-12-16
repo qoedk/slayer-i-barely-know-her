@@ -7,7 +7,9 @@ import { atlas, cell } from './terrain'
 // Frontier allies use the player's court. Opposing outposts use the rival's.
 export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
   const { faction, rival } = s.realm.setup
-  const factor = house(friendly ? faction : rival).forestSpeed
+  const owner=house(friendly?faction:rival)
+  if(owner.elephant && u.kind==='berserker')return ranks.berserker.speed*owner.elephant.speed
+  const factor=owner.forestSpeed
   const base = ranks[u.kind].speed
   if (!factor || u.kind === 'queen' || u.kind === 'catapult' || u.kind === 'ram') return base
   return atlas[cell(u.position)] === 'forest' ? base * factor : base

@@ -1,4 +1,5 @@
 import china from './civilisations/china'
+import india from './civilisations/india'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -10,6 +11,8 @@ export type House = {
   id: string
   slug: string
   profileSuffix: string
+  farmBonus?: number
+  elephant?: {speed:number;damageTaken:number}
   siegeDiscount?: number
   forestSpeed?: number
   shinobi?: boolean
@@ -96,6 +99,7 @@ export const houses = [
   japan,
   mexicana,
   china,
+  india,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>
@@ -147,4 +151,12 @@ export const dynasty = {
   gateCost: 6,
   aiWatch: 24,
   aiBudget: 2,
+}
+
+export function farmLoad(amount:number,owner:number|undefined,farm:boolean){
+ return farm?amount+Math.round(amount*(house(owner).farmBonus??0)):amount
+}
+
+export function elephantLoss(loss:number,owner:number|undefined){
+ return Math.ceil(loss*(house(owner).elephant?.damageTaken??1))
 }

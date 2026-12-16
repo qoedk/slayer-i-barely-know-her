@@ -33,6 +33,10 @@ export function portrait(kind: string) {
     const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
     return index < 0 ? null : sprite('china-atlas.png', index, lakePortraits.length)
   }
+  if (style === 'haveli') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
+    return index < 0 ? null : sprite('india-atlas.png', index, lakePortraits.length)
+  }
   if (style === 'terrace') {
     const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
     return index < 0 ? null : sprite('lake-atlas.png', index, lakePortraits.length)

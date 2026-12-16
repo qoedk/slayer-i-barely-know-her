@@ -2138,3 +2138,82 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | CN-B13 | reply | `Take the scenic route. It’s longer.` |
 | CN-B14 | reply | `Do send the bill to my predecessor.` |
 | CN-B15 | reply | `I hope the carp enjoyed the seal.` |
+
+## The Maharajesties · Sari Not Sorry and Taj Ma-Haul
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| IN-01 | host preview | `Welcome to my garden. The roses have been briefed.` |
+| IN-02 | host select | `I wear the family jewels. The family can wait.` |
+| IN-03 | host move | `Send the parasols ahead. I refuse to arrive in sunlight.` |
+| IN-04 | host attack | `Take the courtyard. Leave the fountain running.` |
+| IN-05 | host raid | `Guests at the gate! Hide the good cushions.` |
+| IN-06 | host age | `Yes, those are real pearls. I had a very patient oyster.` |
+| IN-07 | host crown | `My crown! Nobody move the carpets.` |
+| IN-08 | host return | `I was gone a minute. Who rearranged my garden?` |
+| IN-09 | host win | `Her palace is charming. The gardener can stay.` |
+| IN-10 | host defeat | `She won the palace. I kept the keys.` |
+| IN-11 | host ship | `Mind the hem. It has its own cabin.` |
+| IN-12 | seer preview | `The first drop of rain tells me everything.` |
+| IN-13 | seer select | `The lotus opens at dawn. I open at noon.` |
+| IN-14 | seer move | `Follow the water down the steps.` |
+| IN-15 | seer attack | `Turn the tide. Start with her front row.` |
+| IN-16 | seer raid | `I hear thunder. No, that’s the neighbours.` |
+| IN-17 | seer age | `The monsoon has arrived in full colour.` |
+| IN-18 | seer crown | `A crown in the well. Make a wish.` |
+| IN-19 | seer return | `I came up with the lilies.` |
+| IN-20 | seer win | `The rain washed her claims clean away.` |
+| IN-21 | seer defeat | `Even a monsoon has to stop for breath.` |
+| IN-22 | seer ship | `Downstream, please. The clouds know the way.` |
+| IN-23 | warrior preview | `Clear the avenue. My elephants have a very wide entrance.` |
+| IN-24 | warrior select | `The drummer takes his cue from my ankle bells.` |
+| IN-25 | warrior move | `One step for us. Three for the infantry.` |
+| IN-26 | warrior attack | `Forward! Give them the full procession.` |
+| IN-27 | warrior raid | `Raiders! Bring the elephants round the front.` |
+| IN-28 | warrior age | `That was the rehearsal. Now bring out the gold.` |
+| IN-29 | warrior crown | `My crown is under a very large foot.` |
+| IN-30 | warrior return | `Thank you for waiting. We had to reverse an elephant.` |
+| IN-31 | warrior win | `She asked for a little space. I gave her the whole road home.` |
+| IN-32 | warrior defeat | `Call off the drums. I need to think.` |
+| IN-33 | warrior ship | `One elephant at a time. We’ve discussed this.` |
+| IN-34 | debut 0 | `A string of jasmine and a little morning sunshine.` |
+| IN-35 | debut 1 | `A silk veil. You may look through it if you dare.` |
+| IN-36 | debut 2 | `Every eye on my train is watching you.` |
+| IN-37 | debut 3 | `Spread the feathers. Let the whole garden applaud.` |
+| IN-38 | rival contact | `I’ve booked your palace for a week. Do you mind moving out?` |
+| IN-39 | rival return | `I left a bracelet. And a small army.` |
+| IN-40 | victory | `Her longship is now a very long flower bed.` |
+| IN-41 | victory | `I borrowed her sunlight. Look at my mangoes.` |
+| IN-42 | select | `You rang my ankle bells?` |
+| IN-43 | select | `I could use a second pair of hands.` |
+| IN-44 | select | `The pearls are counted, darling.` |
+| IN-45 | select | `You’re just in time for the procession.` |
+| IN-46 | select | `Did you bring the jasmine?` |
+| IN-47 | select | `Come closer. Mind the fountain.` |
+| IN-48 | select | `Another invitation? Put it with the others.` |
+| IN-49 | select | `You have my undivided attention. Briefly.` |
+| IN-50 | select | `Careful. The peacock is competitive.` |
+| IN-51 | select | `Tell me there’s a breeze.` |
+| IN-52 | victory | `Her paper decoy wilted in the rain.` |
+| IN-B01 | rival | `The first guests have arrived. They brought drums.` |
+| IN-B02 | rival | `More guests! We’re going to need a bigger palace.` |
+| IN-B03 | rival | `Back to the garden. The party is elsewhere.` |
+| IN-B04 | rival | `Where did they go? I ordered chairs for everyone.` |
+| IN-B05 | rival | `That opens up the view considerably.` |
+| IN-B06 | rival | `Is that my silk? I recognise the border.` |
+| IN-B07 | rival | `Not the courtyard! We just laid the tiles.` |
+| IN-B08 | rival | `She dropped a crown. Add it to the inventory.` |
+| IN-B09 | reply | `Doomed? I haven’t even made my entrance.` |
+| IN-B10 | reply | `This silk has been in the family longer than you.` |
+| IN-B11 | reply | `One bowl? My elephant drinks by the fountain.` |
+| IN-B12 | reply | `Send the canoe. I’ll send the flowers.` |
+| IN-B13 | reply | `Do take the chairs with you.` |
+| IN-B14 | reply | `Lovely. Just the spot for another fountain.` |
+| IN-B15 | reply | `A week? You can have the broom cupboard.` |
+
+## The Jade Throne and Lotus Court · Opening replies
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| CN-B16 | Jade to Taj | `Your booking was declined. The palace has a strict trunk limit.` |
+| IN-B16 | Sari to Empress | `The carp invited me personally. We share a pond.` |

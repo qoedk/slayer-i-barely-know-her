@@ -25,7 +25,9 @@ Open **Haus of Tutorials** for three independent Viking matches on the classic c
 
 ## Nine skirmish maps
 
-Choose **New skirmish** from the main menu or press **P** during a match. Pick The Fjordashians, The Nile Queens, Kimon-oh No She Didn't, Mexicunt Dynasty or The Mingin' Dynasty. Choose your rival independently.
+Choose **New skirmish** from the main menu or press **P** during a match. Pick The Fjordashians, The Nile Queens, Kimon-oh No She Didn't, Mexicunt Dynasty, The Mingin' Dynasty or The Maharajesties. Choose your rival independently.
+
+[Play Sari Not Sorry against Taj Ma-Haul in the Monsoon Gardens](https://qoedk.github.io/slayer-i-barely-know-her/?faction=india&rival=india&terrain=gardens&seed=981). Farms yield 25% more grain before other bonuses. War elephants march at 72% of the usual elite infantry speed and take 25% less damage, rounded up to whole points.
 
 [Play Jade Expectations against Empress Pending on the Jade Stair](https://qoedk.github.io/slayer-i-barely-know-her/?faction=china&rival=china&terrain=jade&seed=981). Firework carts and Dragon rams cost 20% less. The discount also applies when cancelling a queue.
 

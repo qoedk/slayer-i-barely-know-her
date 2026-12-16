@@ -156,6 +156,12 @@ try {
         unit.traverse((o) => {
           if (o.isSprite) o.visible = false
         })
+        if (slug === 'india' && kind === 'berserker') {
+          const beast = mount('elephant').horse
+          unit.scale.divideScalar(beast.scale.x)
+          unit.position.y = 1.53 / beast.scale.y
+          return beast.add(unit)
+        }
         if (kind === 'scout' || role === 2 || role === 3) {
           unit.position.y = 0.66
           return mount(role === 2 ? 'horse' : pack.art.scout).horse.add(unit)
@@ -180,7 +186,15 @@ try {
   for (const [key, data] of Object.entries(sheets))
     await writeFile('output/' + slug + '/' + key + '.png', Buffer.from(data.split(',')[1], 'base64'))
   await page.addInitScript(() => localStorage.setItem('ravenfjord.sound', 'off'))
-  await page.goto(url + '?faction=' + slug + '&rival=' + slug + '&seed=0&terrain=jade')
+  await page.goto(
+    url +
+      '?faction=' +
+      slug +
+      '&rival=' +
+      slug +
+      '&seed=0&terrain=' +
+      (slug === 'india' ? 'gardens' : 'jade'),
+  )
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 45000 })
   for (const [name, key] of [
     ['town', 'Shift'],

@@ -13,7 +13,7 @@ function weave(style: string) {
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
     ctx.fillStyle =
-      style === 'junk' ? '#ac2520' : style === 'canoe'
+      style==='dhow'?i%2?'#9c1c55':'#bc2761':style === 'junk' ? '#ac2520' : style === 'canoe'
         ? i % 2
           ? '#096964'
           : '#158879'
@@ -44,7 +44,10 @@ function weave(style: string) {
   ctx.lineWidth = 3
   ctx.strokeRect(26, 26, 1100, 716)
   ctx.translate(576, 397)
-  if(style==='junk'){
+  if(style==='dhow'){
+ for(let j=0;j<12;j++){ctx.fillStyle=j%2?amber:cream;ctx.beginPath();ctx.ellipse(0,122,42,128,0,0,tau);ctx.fill();ctx.rotate(tau/12)}
+ ctx.fillStyle='#146e76';ctx.beginPath();ctx.arc(0,0,64,0,tau);ctx.fill()
+ }else if(style==='junk'){
  ctx.fillStyle=amber
  ctx.beginPath();ctx.arc(0,0,215,0,tau);ctx.fill()
  ctx.fillStyle=brick

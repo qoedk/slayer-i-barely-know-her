@@ -19,6 +19,7 @@ import { active } from './dynasty'
 import { district, towers, warlord } from '../data/battle'
 import { battle as b, harvesters } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
+import {farmLoad} from '../data/dynasty'
 import { plans, economy, resources, type Resource, type Stock } from '../data/settlement'
 import { complete, shortage, type Site } from './settlement'
 import { walk } from './paths'
@@ -104,8 +105,8 @@ function bringGoods(t: Town, s: State) {
         (v) => industry[v.kind] === kind && complete(v) && sq(v, source) < campaign.radius ** 2,
       )
       const amount =
-        economy.load[kind] * (facility ? economy.harvest : 1) +
-        ((facility?.level ?? 1) - 1) * economy.upgradeLoad[kind] +
+        farmLoad(economy.load[kind] * (facility ? economy.harvest : 1) +
+        ((facility?.level ?? 1) - 1) * economy.upgradeLoad[kind],s.realm.setup.rival,facility?.kind==='farm') +
         (s.forts[2]!.rival ? campaign.harvest : 0) +
         (t.studied.includes('worker') ? rules.workerBonus : 0)
       w.amount = harvest(source, amount, s.tick)
