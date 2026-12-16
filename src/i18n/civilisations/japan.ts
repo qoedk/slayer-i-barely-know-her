@@ -31,7 +31,7 @@ export default {
   voicePreview: { host: 'JP-01', seer: 'JP-12', warrior: 'JP-23' },
   moves: ['JP-01', 'JP-03', 'JP-15', 'JP-26'],
   debut: ['JP-34', 'JP-35', 'JP-36', 'JP-37'],
-  audio: { recordings: 'yumi', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'yumi', music: 'japan', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#292449',
     edge: '#ed97a2',

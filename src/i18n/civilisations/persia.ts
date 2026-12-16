@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'PS-01', seer: 'PS-12', warrior: 'PS-23' },
   moves: ['PS-02', 'PS-13', 'PS-24', 'PS-25'],
   debut: ['PS-34', 'PS-35', 'PS-36', 'PS-37'],
-  audio: { recordings: 'persia', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'persia', music: 'persia', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#007e88',
     edge: '#f7cb52',

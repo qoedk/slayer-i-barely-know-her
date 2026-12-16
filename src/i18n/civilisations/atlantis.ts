@@ -69,7 +69,7 @@ export default {
   voicePreview: { host: 'AT-01', seer: 'AT-12', warrior: 'AT-23' },
   moves: ['AT-02', 'AT-13', 'AT-24', 'AT-25'],
   debut: ['AT-34', 'AT-35', 'AT-36', 'AT-37'],
-  audio: { recordings: 'aqua', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'aqua', music: 'atlantis', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#087879',
     edge: '#ff8c90',

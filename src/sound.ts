@@ -1,3 +1,4 @@
+import { scores, musicMix } from './data/music'
 import { banter } from './data/banter'
 import type { Civilisation, Cue } from './i18n/civilisation'
 import type { Look } from './sim/court'
@@ -5,10 +6,24 @@ import { signal } from '@preact/signals'
 
 const soundKey = 'ravenfjord.sound'
 const volumeKey = 'ravenfjord.voiceVolume'
+const musicKey = 'ravenfjord.musicVolume'
+export const musicVolume = signal(musicMix.defaultVolume)
+let musicGain: GainNode | undefined
+
+export function setMusicVolume(value: number) {
+  musicVolume.value = value
+  if (musicGain) {
+    musicGain.gain.setTargetAtTime(value, musicGain.context.currentTime, musicMix.smoothing)
+  }
+  try { localStorage.setItem(musicKey, String(value)) } catch { /* Session only. */ }
+}
+
 export const audible = signal(typeof Audio !== 'undefined')
 export const voiceVolume = signal(0.8)
 try {
   audible.value = localStorage.getItem(soundKey) !== 'off'
+  const music = localStorage.getItem(musicKey)
+  if (music !== null && +music >= 0 && +music <= 1) musicVolume.value = +music
   const volume = localStorage.getItem(volumeKey)
   if (volume !== null && +volume >= 0 && +volume <= 1) voiceVolume.value = +volume
 } catch { /* Storage is optional for sound. */ }
@@ -57,12 +72,39 @@ export function chime(age: number) {
     note.stop(t + 2.42)
   }
 }
+let matchScore = ''
+async function playScore(ctx: AudioContext) {
+  const score = scores[matchScore]
+  if (!score) return
+  const response = await fetch(new URL(score.file, document.baseURI))
+  if (!response.ok) throw Error(score.file)
+  // Decode at the master rate to bound memory on high sample rate devices.
+  const decoder = new OfflineAudioContext(2, 1, musicMix.sampleRate)
+  const buffer = await decoder.decodeAudioData(await response.arrayBuffer())
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.loop = true
+  source.loopStart = musicMix.handle
+  source.loopEnd = musicMix.handle + score.seconds
+  const gain = ctx.createGain()
+  // The slider must stay independent of the opening fade and other game sounds.
+  musicGain = ctx.createGain()
+  musicGain.gain.value = musicVolume.value
+  source.connect(gain).connect(musicGain).connect(ctx.destination)
+  const now = ctx.currentTime
+  gain.gain.setValueAtTime(0, now)
+  gain.gain.linearRampToValueAtTime(musicMix.level, now + musicMix.fadeIn)
+  source.start(now, source.loopStart)
+}
+
 // The button reflects the player's choice even while autoplay needs a gesture.
-export function startSound() {
+export function startSound(score = matchScore) {
+  matchScore = score
   if (!audible.value || audio || typeof AudioContext === 'undefined') return
   const ctx = new AudioContext()
   audio = ctx
   surf(ctx)
+  void playScore(ctx).catch((error: unknown) => console.warn('Music unavailable', error))
   if (ctx.state === 'running') return
   const unlock = new AbortController()
   function resume() {

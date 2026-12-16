@@ -69,7 +69,7 @@ export default {
   voicePreview: { host: 'FR-01', seer: 'FR-12', warrior: 'FR-23' },
   moves: ['FR-02', 'FR-13', 'FR-24', 'FR-25'],
   debut: ['FR-34', 'FR-35', 'FR-36', 'FR-37'],
-  audio: { recordings: 'joan', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'joan', music: 'france', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#193b86',
     edge: '#d9b056',

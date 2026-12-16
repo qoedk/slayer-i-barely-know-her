@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'IN-01', seer: 'IN-12', warrior: 'IN-23' },
   moves: ['IN-02', 'IN-13', 'IN-24', 'IN-25'],
   debut: ['IN-34', 'IN-35', 'IN-36', 'IN-37'],
-  audio: { recordings: 'sari', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'sari', music: 'india', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#912253',
     edge: '#ffaa27',

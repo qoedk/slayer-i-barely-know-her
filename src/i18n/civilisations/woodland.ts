@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'LH-01', seer: 'LH-12', warrior: 'LH-23' },
   moves: ['LH-02', 'LH-13', 'LH-24', 'LH-25'],
   debut: ['LH-34', 'LH-35', 'LH-36', 'LH-37'],
-  audio: { recordings: 'woodland', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'woodland', music: 'woodland', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#9a3823',
     edge: '#e69626',

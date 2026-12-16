@@ -69,7 +69,7 @@ export default {
   voicePreview: { host: 'TS-01', seer: 'TS-12', warrior: 'TS-23' },
   moves: ['TS-02', 'TS-13', 'TS-24', 'TS-25'],
   debut: ['TS-34', 'TS-35', 'TS-36', 'TS-37'],
-  audio: { recordings: 'rus', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'rus', music: 'rus', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#ae173e',
     edge: '#ffc354',

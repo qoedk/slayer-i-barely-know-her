@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'MA-01', seer: 'MA-12', warrior: 'MA-23' },
   moves: ['MA-02', 'MA-13', 'MA-24', 'MA-25'],
   debut: ['MA-34', 'MA-35', 'MA-36', 'MA-37'],
-  audio: { recordings: 'morocco', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'morocco', music: 'morocco', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#08756a',
     edge: '#eec242',

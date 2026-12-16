@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'GR-01', seer: 'GR-12', warrior: 'GR-23' },
   moves: ['GR-02', 'GR-13', 'GR-24', 'GR-25'],
   debut: ['GR-34', 'GR-35', 'GR-36', 'GR-37'],
-  audio: { recordings: 'aphrodite', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'aphrodite', music: 'greece', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#573484',
     edge: '#e8c261',

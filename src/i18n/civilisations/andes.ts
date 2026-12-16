@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'IC-01', seer: 'IC-12', warrior: 'IC-23' },
   moves: ['IC-02', 'IC-13', 'IC-24', 'IC-25'],
   debut: ['IC-34', 'IC-35', 'IC-36', 'IC-37'],
-  audio: { recordings: 'andes', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'andes', music: 'andes', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#c6372e',
     edge: '#f2c243',

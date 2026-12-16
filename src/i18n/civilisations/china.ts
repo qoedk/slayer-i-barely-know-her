@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'CN-01', seer: 'CN-12', warrior: 'CN-23' },
   moves: ['CN-02', 'CN-13', 'CN-24', 'CN-25'],
   debut: ['CN-34', 'CN-35', 'CN-36', 'CN-37'],
-  audio: { recordings: 'jade', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'jade', music: 'china', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#721f24',
     edge: '#f6bb56',

@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Music for all 17 playable courts
+
+- Added 17 distinct Suno masters in `public/music`, 69 minutes 27 seconds in total. See [the score guide](MUSIC.md) for recording links, the Norwegian cattle call, instruments and durations. Four courts blend three takes each. Thirteen use one continuous suite each, requested in three movements. Each loop has an eight-second return blend and a second of audio outside each end.
+- Set `audio.music` in the fjord, horizon and fifteen other civilisation packs. `src/data/music.ts`, `src/main.tsx` and `src/sound.ts` load only the player's music. `src/menu.tsx` and `src/i18n/realm.ts` add Music volume at 40%, saved in `ravenfjord.musicVolume`. No gameplay, save, model or dialogue changes.
+- Compared before and after Options at 1280 × 720, Vikings vs Egypt, Petal Bay seed 9, normal playing zoom. Local evidence in the original checkout under `output/music/{options,grey}.png`. Both percentage readouts and the complete panel fit. Checked decoded lengths, peaks, seam deltas, unique file hashes, built asset equality, typecheck, lint, registry, build and whitespace. The local verification run hit a pathfinding timeout under load. All three formation tests passed on a longer timeout. Four Chrome menu tests passed. `tests/music.spec.ts` exercises score selection, loop bounds, mute, resume and independent volume for every registered court.
+- At commit time the remaining local browser and simulation tests and the Pages gate are pending. Full by-ear review of the generated instruments against dialogue remains open.
+
 ## 2026-12-16 · Codex · Live technology tree integration
 
 - Merged A0–A4 with the current court roster. Kept the choice prompt and court-specific study time in src/court.tsx. In src/technology.ts the library uses studySeconds and training uses siegeDiscount. The workshop retains its own clock. No further save changes.

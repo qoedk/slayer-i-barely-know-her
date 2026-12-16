@@ -31,7 +31,7 @@ export default {
   voicePreview: { host: 'MX-01', seer: 'MX-12', warrior: 'MX-23' },
   moves: ['MX-02', 'MX-13', 'MX-24', 'MX-25'],
   debut: ['MX-34', 'MX-35', 'MX-36', 'MX-37'],
-  audio: { recordings: 'reina', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'reina', music: 'mexicana', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#073831',
     edge: '#ffae43',

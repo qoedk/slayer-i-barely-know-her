@@ -69,7 +69,7 @@ export default {
   voicePreview: { host: 'ML-01', seer: 'ML-12', warrior: 'ML-23' },
   moves: ['ML-02', 'ML-13', 'ML-24', 'ML-25'],
   debut: ['ML-34', 'ML-35', 'ML-36', 'ML-37'],
-  audio: { recordings: 'mali', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'mali', music: 'mali', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#342789',
     edge: '#fbc14c',

@@ -61,7 +61,7 @@ export const fjord: Civilisation = structuredClone<Civilisation>({
     personas: text.persona,
     gowns: { fjord: text.fjord, wine: text.wine, aurora: text.aurora },
   },
-  audio: { recordings: 'yrsa', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'yrsa', music: 'ravenfjord', ambience: 'surf', effects: 'harbour' },
   victoryAgainst: { fjord: [...lines.win] },
   manuscript: script,
   voicePreview: { host: 'SEL-02', seer: 'SEL-17', warrior: 'SEL-13' },

@@ -69,7 +69,7 @@ export default {
   voicePreview: { host: 'AU-01', seer: 'AU-12', warrior: 'AU-23' },
   moves: ['AU-02', 'AU-13', 'AU-24', 'AU-25'],
   debut: ['AU-34', 'AU-35', 'AU-36', 'AU-37'],
-  audio: { recordings: 'arctic', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'arctic', music: 'arctic', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#086388',
     edge: '#83edff',

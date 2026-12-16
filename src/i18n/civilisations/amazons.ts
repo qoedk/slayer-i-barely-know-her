@@ -68,7 +68,7 @@ export default {
   voicePreview: { host: 'AZ-01', seer: 'AZ-12', warrior: 'AZ-23' },
   moves: ['AZ-02', 'AZ-13', 'AZ-24', 'AZ-25'],
   debut: ['AZ-34', 'AZ-35', 'AZ-36', 'AZ-37'],
-  audio: { recordings: 'amazons', music: 'silent', ambience: 'surf', effects: 'harbour' },
+  audio: { recordings: 'amazons', music: 'amazons', ambience: 'surf', effects: 'harbour' },
   theme: {
     field: '#983421',
     edge: '#edb958',

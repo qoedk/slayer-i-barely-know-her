@@ -457,7 +457,7 @@ document.title = en.title
 if (initial === 'play') requestAnimationFrame(() => {
   try {
     game = play(document.querySelector('canvas')!)
-    startSound()
+    startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
   } catch (err) {
     failed.value = true
     console.error(err)
