@@ -5,7 +5,7 @@ import { signal } from '@preact/signals'
 
 const soundKey = 'ravenfjord.sound'
 const volumeKey = 'ravenfjord.voiceVolume'
-export const audible = signal(true)
+export const audible = signal(typeof Audio !== 'undefined')
 export const voiceVolume = signal(0.8)
 try {
   audible.value = localStorage.getItem(soundKey) !== 'off'
