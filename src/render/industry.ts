@@ -188,6 +188,16 @@ export function skiff(style = '') {
  if(style==='sambuk')g.rod([0,.78,0],[0,1.14,0],.72,0x007e88,.11,5)
  root.add(g.mesh());return root
  }
+ if(style==='dugout'||style==='dugoutFish'){
+ const root=rowboat(),g=new Batch()
+ for(const s of [-1,1]){
+ g.rod([s*.61,.21,0],[s*1.14,0.77,0],.15,0x9a3823,.036)
+ if(style==='dugout')g.box([s*.35,.49,0],[.11,.63,.94],0x9a3823)
+ else g.rod([s*.41,.24,0],[s*.41,.64,0],.27,brass)
+ }
+ if(style==='dugout')g.rod([0,.78,0],[0,1.14,0],.72,0x9a3823,.11,6)
+ root.add(g.mesh());return root
+ }
  if(style==='dhow'||style==='dhowFish'){
  const root=rowboat(),g=new Batch()
  for(const s of [-1,1]){

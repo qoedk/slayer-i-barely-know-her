@@ -3,6 +3,7 @@ import { gothic } from './france'
 import { reef } from './atlantis'
 import { marble } from './greece'
 import { turquoise } from './persia'
+import { bark } from './woodland'
 import { haveli } from './india'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture } from '../data/architecture'
@@ -43,6 +44,7 @@ export function townBuilding(
       if (style === 'reef') return reef(kind, seed, rival)
       if (style === 'marble') return marble(kind, seed, rival)
       if (style === 'turquoise') return turquoise(kind, seed, rival)
+      if (style === 'bark') return bark(kind, seed, rival)
       if (style === 'haveli') return haveli(kind, seed, rival)
       if (style === 'terrace') return terrace(kind, seed, rival)
   if (style === 'keep') return keep(kind, seed)

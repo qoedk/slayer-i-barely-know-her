@@ -6,6 +6,7 @@ for (const [slug, rival, contact, answer] of [
   ['atlantis', 'atlantis', 'AT-38', 'AT-B15'],
   ['greece', 'greece', 'GR-38', 'GR-B15'],
   ['persia', 'persia', 'PS-38', 'PS-B15'],
+  ['woodland', 'woodland', 'LH-38', 'LH-B15'],
   ['india', 'china', 'CN-38', 'IN-B16'],
   ['china', 'india', 'IN-38', 'CN-B16'],
   ['india', 'india', 'IN-38', 'IN-B15'],

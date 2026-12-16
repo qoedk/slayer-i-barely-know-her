@@ -4,6 +4,7 @@ import * as franceBuildings from '../src/render/france'
 import * as atlantisBuildings from '../src/render/atlantis'
 import * as greeceBuildings from '../src/render/greece'
 import * as persiaBuildings from '../src/render/persia'
+import * as woodlandBuildings from '../src/render/woodland'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -75,7 +76,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -591,6 +592,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test.each(factions)('frontier settlements use the right buildings and workers against court %i', (rival) => {
   const builders = {
+    woodland: vi.spyOn(woodlandBuildings, 'bark'),
     persia: vi.spyOn(persiaBuildings, 'turquoise'),
     greece: vi.spyOn(greeceBuildings, 'marble'),
     atlantis: vi.spyOn(atlantisBuildings, 'reef'),
@@ -705,7 +707,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,10,9,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -765,7 +767,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,10,9,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -1009,4 +1011,15 @@ test('Shah-Stoppers sell at a premium and field faster guards on either side',()
   const guard=fighter('guard',40,{x:10,z:2})
   expect(marchSpeed(s,guard,friendly)).toBe(ranks.guard.speed*1.25)
  }
+})
+
+test('woodland gates the white-stag at Legend and carries it around the queen',()=>{
+ const design=courtFor(10).queen.design
+ for(const age of [0,1,2] as const)expect(makeQueen(age,design).root.getObjectByName('white-stag')).toBeUndefined()
+ const q=makeQueen(3,design)
+ const pet=q.root.getObjectByName('white-stag')!
+ q.animate(1.75,0,0)
+ expect(pet.position.z).toBeGreaterThan(45)
+ q.animate(5.25,0,0)
+ expect(pet.position.z).toBeLessThan(-45)
 })

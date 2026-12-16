@@ -86,7 +86,7 @@ export function skirmishText(setup: Setup) {
 
 function applyCourt(c: Civilisation) {
   const q = c.queen
-  if (c.id === 'france' || c.id === 'atlantis' || c.id === 'greece' || c.id === 'persia' || c.id === 'china' || c.id === 'india') {
+  if (c.id === 'france' || c.id === 'atlantis' || c.id === 'greece' || c.id === 'persia' || c.id === 'woodland' || c.id === 'china' || c.id === 'india') {
     const b=c.buildings,u=c.units
     Object.assign(ui.benefit,{
       hall:'Train villagers and a '+u.scout+'. Receive supplies and defend the palace.',

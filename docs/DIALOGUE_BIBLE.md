@@ -2505,3 +2505,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | PS-B13 | reply | `Fetch my travelling rug.` |
 | PS-B14 | reply | `I prefer an open courtyard.` |
 | PS-B15 | reply | `Send the bill to my lion.` |
+
+## The Longhousewives · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| LH-01 | host preview | `Come in. We saved you a seat by the fire.` |
+| LH-02 | host select | `Plenty of room on the bench.` |
+| LH-03 | host move | `Take the path by the maples.` |
+| LH-04 | host attack | `Clear the orchard!` |
+| LH-05 | host raid | `Visitors! Count the baskets.` |
+| LH-06 | host age | `Another hearth under one roof.` |
+| LH-07 | host crown | `My clasp! Look in the ashes.` |
+| LH-08 | host return | `Put the kettle back on.` |
+| LH-09 | host win | `We’ll need a longer table.` |
+| LH-10 | host defeat | `Keep the seed corn safe.` |
+| LH-11 | host ship | `Pack the dry baskets.` |
+| LH-12 | seer preview | `The leaves turn before the wind does.` |
+| LH-13 | seer select | `Let the branches settle.` |
+| LH-14 | seer move | `Follow the falling leaves.` |
+| LH-15 | seer attack | `Shake their branches!` |
+| LH-16 | seer raid | `The jays are making a fuss.` |
+| LH-17 | seer age | `A golden season begins.` |
+| LH-18 | seer crown | `The last leaf falls.` |
+| LH-19 | seer return | `New shoots already.` |
+| LH-20 | seer win | `I saw their tracks turn back.` |
+| LH-21 | seer defeat | `A late frost after all.` |
+| LH-22 | seer ship | `Watch the mist on the lake.` |
+| LH-23 | warrior preview | `One trail, one pace. Keep up.` |
+| LH-24 | warrior select | `Check the tree line.` |
+| LH-25 | warrior move | `Through the birches!` |
+| LH-26 | warrior attack | `Out of the woods!` |
+| LH-27 | warrior raid | `Guard the west path.` |
+| LH-28 | warrior age | `We’ve grown a stronger roof.` |
+| LH-29 | warrior crown | `Down among the roots.` |
+| LH-30 | warrior return | `Back on my feet!` |
+| LH-31 | warrior win | `That clears the trail.` |
+| LH-32 | warrior defeat | `Back to the ridge.` |
+| LH-33 | warrior ship | `Paddles ready!` |
+| LH-34 | debut 0 | `My first sash. I made it myself.` |
+| LH-35 | debut 1 | `Autumn is my colour.` |
+| LH-36 | debut 2 | `A little gold between the leaves.` |
+| LH-37 | debut 3 | `Make room for my stag. He brought the whole forest!` |
+| LH-38 | rival contact | `My orchard ends where your boots begin.` |
+| LH-39 | rival return | `I took the scenic route.` |
+| LH-40 | victory | `Your mast makes a fine roof beam.` |
+| LH-41 | victory | `That sun ripened my entire crop.` |
+| LH-42 | select | `The squirrels keep my accounts.` |
+| LH-43 | select | `A leaf for every compliment.` |
+| LH-44 | select | `I have a branch office.` |
+| LH-45 | select | `Someone sat on my squash.` |
+| LH-46 | select | `The canopy is booked.` |
+| LH-47 | select | `That basket is for compliments.` |
+| LH-48 | select | `My sleeves are full of apples.` |
+| LH-49 | select | `I call this shade falling for me.` |
+| LH-50 | select | `The stag gets his own entrance.` |
+| LH-51 | select | `I run a very long house.` |
+| LH-52 | victory | `Your fan blew my leaves everywhere.` |
+| LH-B01 | rival | `Someone left the gate open!` |
+| LH-B02 | rival | `Here comes the neighbourhood.` |
+| LH-B03 | rival | `Out for a stroll?` |
+| LH-B04 | rival | `That was a short visit.` |
+| LH-B05 | rival | `I can see the sky through your roof.` |
+| LH-B06 | rival | `A fresh coat of bark!` |
+| LH-B07 | rival | `Your fence is looking thin.` |
+| LH-B08 | rival | `I found your clasp.` |
+| LH-B09 | reply | `Your boats are blocking my landing.` |
+| LH-B10 | reply | `We have sunshine at home.` |
+| LH-B11 | reply | `A little breeze would help.` |
+| LH-B12 | reply | `Lovely wings in this light.` |
+| LH-B13 | reply | `I have apples to pick.` |
+| LH-B14 | reply | `More room for the garden.` |
+| LH-B15 | reply | `That’s my favourite bench.` |
