@@ -295,7 +295,7 @@ export function play(canvas: HTMLCanvasElement) {
   }
   const cameraBlocked = () =>
     !aftermath.value &&
-    (paused.value || !!result.value || guide.value || regional.value || desk.council.value)
+    (paused.value || !!result.value || guide.value || regional.value || desk.council.value || !!desk.tree.value)
   let spaceHeld = false,
     spaceUsed = false
   canvas.onpointerdown = (e) => {
@@ -543,6 +543,14 @@ export function play(canvas: HTMLCanvasElement) {
     if (e.key === 'Shift') desk.releaseShift()
   }
   window.onkeydown = (e) => {
+    if (desk.tree.value) return
+    if (e.key.toLowerCase() === 'l' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !paused.value && !result.value && !guide.value && !inspect.value && !regional.value && !hidden.value &&
+        !(e.target instanceof HTMLInputElement)) {
+      keys.clear()
+      desk.tree.value = 'age-' + Math.min(state.court.era + 1, 3)
+      return
+    }
     if (monitor.shortcut(e)) return
     if (
       !paused.value &&
@@ -564,6 +572,10 @@ export function play(canvas: HTMLCanvasElement) {
     if (e.ctrlKey || e.altKey || e.metaKey) return
     const k = e.key.toLowerCase()
     if (e.target instanceof HTMLInputElement) {
+      if (k === 'escape' && desk.council.value && e.target.closest('.council')) {
+        desk.council.value = false
+        return
+      }
       if (k === 'escape' || k === 'enter') e.target.blur()
       return
     }
@@ -712,6 +724,7 @@ export function play(canvas: HTMLCanvasElement) {
         desk.plan.value = undefined
         desk.tracking.value = false
         desk.council.value = false
+        desk.tree.value = ''
         regional.value = guide.value = inspect.value = false
         aimOrder.value = undefined
         aimStart.value = undefined

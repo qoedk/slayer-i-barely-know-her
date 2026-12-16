@@ -589,7 +589,7 @@ dd {
   min-width: 105px;
 }
 .supplies > :not(:first-child),
-.desk > .act:not(:first-child) {
+.desk > .act:not(:first-of-type) {
   border-left: 1px solid #bf9a5d59;
 }
 .supplies b,
@@ -1901,4 +1901,345 @@ dd {
   border: 1px solid #ffc8a7;
   color: white;
   pointer-events: auto;
+}
+
+/* Changes to a job must never resize a neighbouring command. */
+.desk:is(.site, .hall, .army, .crew, .none) {
+  width: max-content;
+  max-width: calc(100vw - 248px);
+  flex-wrap: nowrap;
+  white-space: normal;
+  height: 136px;
+  padding-block: 6px;
+}
+.desk:is(.site, .hall, .army, .crew, .none) > .act {
+  flex: 0 1 152px;
+  width: 152px;
+  min-width: 0;
+  height: 122px;
+  padding: 2px 6px;
+  gap: 2px;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.desk:is(.site, .hall, .army, .crew, .none) > .act strong {
+  font-size: 16px;
+  line-height: 1.05;
+}
+.desk:is(.site, .hall, .army, .crew, .none) > .focus-label {
+  flex: 0 0 210px;
+  width: 210px;
+  padding: 0 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.desk .focus-label strong {
+  font-size: 18px;
+  line-height: 1.15;
+}
+.desk .rally-point {
+  flex: 0 0 114px;
+  white-space: normal;
+}
+#hud:has(.desk:not(.plans)) .camera {
+  flex-direction: column;
+  right: 12px;
+  bottom: 30px;
+}
+#hud:has(.desk:not(.plans)) .minimap {
+  right: 108px;
+  bottom: 177px;
+}
+.desk .property {
+  max-width: 60vw;
+  white-space: normal;
+  width: max-content;
+  min-height: 52px;
+}
+.desk .property button {
+  line-height: 1.15;
+}
+.desk .unit-job b {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}
+.desk > .unit-jobs {
+  position: absolute;
+  bottom: calc(100% + 78px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: max-content;
+  max-width: min(660px, 51vw);
+  background: var(--ink);
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  padding: 4px 8px;
+  gap: 12px;
+  align-items: center;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.desk.hall > .unit-jobs {
+  bottom: calc(100% + 12px);
+}
+.unit-job {
+  flex: none;
+  min-height: 34px;
+  margin: 0;
+  font-size: 14px;
+}
+.unit-job button {
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
+}
+.library-list.royal-panel {
+  bottom: calc(100% + 78px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 640px;
+  --rows: 3;
+  height: auto;
+  max-height: none;
+  grid-template-rows: 76px calc(var(--rows) * 72px - 6px);
+  padding: 8px;
+  overflow: hidden;
+  white-space: normal;
+}
+@media (min-height: 900px) {
+  .library-list.royal-panel { --rows: 4 }
+}
+@media (min-height: 1000px) {
+  .library-list.royal-panel { --rows: 5 }
+}
+@media (max-height: 690px) {
+  .library-list.royal-panel { --rows: 2 }
+}
+.library-list .study-queue {
+  position: static;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.library-list .study-queue progress {
+  margin-left: 8px;
+}
+/* One scroll step is a full card plus its gutter, including section breaks. */
+.catalogue-scroll {
+  scroll-snap-type: y mandatory;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.catalogue-scroll .research {
+  row-gap: 6px;
+}
+.catalogue-scroll > :is(h3, strong, button, .catalogue-levels, .branch-row),
+.catalogue-scroll > .research button {
+  scroll-snap-align: start;
+  height: 66px;
+  margin: 0;
+}
+.catalogue-scroll > :is(h3, strong) {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding-inline: 8px;
+  background: #ffffff08;
+}
+.catalogue-scroll h3 span {
+  font: 14px Jost;
+}
+.branch-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+}
+.desk .branch-row strong {
+  font-size: 16px;
+}
+.catalogue-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.library-list .research button,
+.catalogue-levels button {
+  display: grid;
+  height: 66px;
+  gap: 2px;
+  padding: 5px 9px;
+  align-content: center;
+  font-size: 15px;
+  line-height: 1.12;
+  text-align: left;
+}
+.library-list button[aria-disabled='true'] {
+  cursor: help;
+  color: #dec69e;
+}
+.library-list button[aria-pressed='true'] {
+  color: var(--ivory);
+}
+.library-list button:focus-visible,
+.desk button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+.command-hint {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--ivory);
+  font: 500 15px/1.35 Jost;
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  max-width: 255px;
+  padding: 9px 13px;
+  box-shadow: 0 4px 14px #0008;
+}
+#hud:not(.studio) .profile .name {
+  white-space: normal;
+}
+#hud:not(.studio) .profile .name small {
+  white-space: normal;
+}
+.desk > .site-upgrades {
+  display: grid;
+  width: min(700px, 55vw);
+  grid-template-columns: 90px minmax(0, 1fr) auto 98px;
+}
+.site-upgrades .danger {
+  grid-column: 4;
+}
+.site-upgrades [aria-disabled='true'] {
+  opacity: 0.8;
+  cursor: help;
+}
+.unit-jobs > .queue-size {
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--gold);
+  border: 1px solid var(--rim);
+  position: sticky;
+  left: 0;
+  background: var(--deep);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+#hud:has(.desk.plans) .camera {
+  right: 12px;
+}
+#hud:has(.desk.plans) .minimap {
+  right: 108px;
+  bottom: 265px;
+}
+#hud:not(.studio) .location {
+  padding-right: 0;
+  min-width: 0;
+}
+#hud:not(.studio) .top-left {
+  max-width: calc(48vw - 460px);
+}
+#hud:not(.studio) .standard {
+  flex: none;
+}
+#hud:not(.studio) .location small {
+  line-height: 1.15;
+}
+#hud:not(.studio) .location h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1450px) {
+  #hud:not(.studio) .top-left {
+    left: 15px;
+    gap: 10px;
+    max-width: calc(50vw - 417px);
+  }
+  #hud:not(.studio) .supplies {
+    zoom: 0.88;
+  }
+  #hud:not(.studio) .location h1 {
+    font-size: 23px;
+  }
+  #hud:not(.studio) .location small {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+}
+#hud .raid-clock {
+  max-width: 25vw;
+}
+#hud .raid-clock + .raid-clock {
+  top: 224px;
+}
+#hud:has(.war-report) .haus {
+  max-height: calc(100vh - max(202px, 24vh) - 216px);
+}
+#hud:has(.desk.plans) .haus {
+  width: min(275px, 21vw);
+}
+/* Keep the centred menu inside the two side rails, including the frame. */
+#hud:has(.desk.plans) .blueprints {
+  width: min(780px, 100vw - 600px);
+  min-width: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-height: calc(100vh - 245px);
+}
+@media (min-width: 1321px) and (max-width: 1500px) and (min-height: 781px) {
+  .desk.plans:has(.blueprints) {
+    zoom: 0.9;
+  }
+}
+@media (max-height: 780px) {
+  .blueprints .voxel-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-width: 1320px), (max-height: 780px) {
+  #hud:has(.desk.plans) .blueprints {
+    width: min(780px, 100vw - 530px);
+  }
+}
+#hud:has(.desk.plans) .blueprints section .act {
+  min-width: 0;
+  gap: 2px;
+  padding: 3px;
+  line-height: 1.1;
+}
+.blueprints .act em {
+  font-size: 12px;
+}
+.desk > .unit-jobs.expanded {
+  flex-wrap: wrap;
+  max-height: 165px;
+  overflow-y: auto;
+  gap: 5px 12px;
+}
+#hud .catalogue-levels .empty-level[aria-disabled='true'] {
+  filter: none;
+  transform: none;
+  border: 1px dashed #ba935566;
+  background: transparent;
+  cursor: default;
+  font-size: 13px;
+  color: #cebf9f;
+}
+.desk.site > .research {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 540px;
+}
+.desk.site > .research small {
+  display: block;
+  color: var(--gold);
+}
+.desk.site > span {
+  flex: 0 0 160px;
+  white-space: normal;
 }

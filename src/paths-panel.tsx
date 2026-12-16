@@ -1,3 +1,4 @@
+import { treeText } from './i18n/tree'
 import { courtFor } from './i18n/registry'
 import { dynasty as rules } from './data/dynasty'
 import { dynastyText as t } from './i18n/dynasty'
@@ -19,6 +20,7 @@ export function Paths({ d }: { d: Desk }) {
         {t.aether} {Math.floor(p.aether)} / {rules.limit} · +{flow(s).toFixed(2)} {t.income}
       </strong>
       <small>{t.permanent}</small>
+      <button onClick={() => (d.tree.value = 'power-0')}>{treeText.shortcut}</button>
       <h3>{t.school}</h3>
       <small>
         {t.tip} {pack.pathHint}
@@ -51,13 +53,15 @@ export function Paths({ d }: { d: Desk }) {
               return (
                 <button
                   aria-pressed={picked}
-                  disabled={!unlocked && !(picked && p.aether >= cost && wait <= 0 && s.war.yrsa.hp)}
+                  disabled={!unlocked && !(picked && !s.aboard && p.aether >= cost && wait <= 0 && s.war.yrsa.hp)}
                   onClick={() => order(picked ? 'invoke' : 'skill', i)}
                 >
                   {picked ? '✓ ' : ''}
                   {pack.powers[i]}
                   <small>
-                    {t.effects[i]}
+                    {t.effects[i]} · {t.cooldown} {rules.rest[n]}s
+                    {picked && s.aboard && ' · ' + t.ashore}
+                    {!picked && n >= s.hallLevel && ' · ' + t.required + ' ' + (n+1)}
                     <br />
                     {picked ? (wait > 0 ? wait + 's' : t.cast) : '✦'} · {cost} {t.aether}
                   </small>

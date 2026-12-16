@@ -1,3 +1,4 @@
+import { treeText } from './i18n/tree'
 import { allows, house } from './data/dynasty'
 import { courtFor } from './i18n/registry'
 import { complete } from './sim/settlement'
@@ -15,6 +16,7 @@ import {
   rules,
   spells,
   studies,
+  siegeStudies,
   styles,
   tech,
   wigs,
@@ -22,9 +24,9 @@ import {
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
 import type { Gown } from './sim/court'
-import { ready } from './sim/production'
+
 import { dynastyText as lore } from './i18n/dynasty'
-import { refusal, projectSite, projectTask, isStudy } from './sim/court'
+import { refusal, projectSite, isStudy } from './sim/court'
 import { en } from './i18n/en'
 import { text as t, name, listCost, studyNames } from './i18n/court'
 import { warText } from './i18n/battle'
@@ -33,51 +35,34 @@ import { Crest, Icon } from './icons'
 
 const seconds = (ticks: number) => Math.ceil(ticks / settings.tick) + 's'
 type Props = { d: Desk }
-export function ProjectProgress({
-  d,
-  building,
-  library = false,
-}: Props & { building: number; library?: boolean }) {
+function studyStatus(d: Desk, job: Desk['state']['court']['projects'][number]) {
+  const jobs = d.state.court.projects.filter((q) => projectSite(q) === projectSite(job))
+  const index = jobs.indexOf(job)
+  return index ? ui.queued + ' · ' + (index + 1) : t.active + ' · ' + seconds(job.left)
+}
+
+export function ProjectProgress({ d, building }: Props & { building: number }) {
   void d.revision.value
-  const s = d.state
-  const jobs = s.court.projects.filter((job) => projectSite(job) === building)
-  if (!library && !jobs.length) return null
-  const studies = jobs.filter(isStudy).length
+  const jobs = d.state.court.projects.filter((job) => projectSite(job) === building)
   return (
     <div class="study-queue">
-      {library && (
-        <small>
-          {ui.library} · {studies}/{research.slots}
-        </small>
-      )}
-      {jobs.map((job, i) => {
-        const site = job.action === 'upgrade' ? s.sites.find((v) => v.id === job.site) : undefined
-        const task = projectTask(job)
-        const active = i === 0 && (!task || ready(s, building, task))
-        const title = (() => {
-          switch (job.action) {
-            case 'research':
-              return studyNames[job.study]
-            case 'branch':
-              return lore.branches[job.index]
-            case 'engines':
-              return lore.engines
-            case 'armour':
-              return ui.armour
-            case 'hall':
-              return job.north ? warText.keep : ui.hall
-            case 'upgrade':
-              return site ? ui[site.kind] : t.upgrade
-          }
-        })()
-        return (
-          <div>
-            {library ? i + 1 + '. ' : task === 'upgrade' ? t.upgrade + ' · ' : ''}
-            {title} {active ? <progress max={job.total} value={job.total - job.left} /> : ui.queued}{' '}
-            {seconds(job.left)}
-          </div>
-        )
-      })}
+      <button class="tree-entry" onClick={() => (d.tree.value = 'study-worker')}>{treeText.shortcut}</button>
+      <small>
+        {ui.library} · {jobs.filter(isStudy).length}/{research.slots}
+      </small>
+      {jobs.map((job, i) => (
+        <div>
+          {i + 1}.{' '}
+          {job.action === 'research'
+            ? studyNames[job.study]
+            : job.action === 'branch'
+              ? lore.branches[job.index]
+              : t.upgrade}
+          {' · '}
+          {i ? ui.queued : studyStatus(d, job)}
+          {!i && <progress max={job.total} value={job.total - job.left} />}
+        </div>
+      ))}
     </div>
   )
 }
@@ -95,53 +80,94 @@ export function Studies({ d, library }: Props & { library: number }) {
       </h3>
       <div class="research">
         {studies
-          .filter((k) => allows(house(s.realm.setup.faction), k))
-          .sort((a, b) => Number(c.studied.includes(a)) - Number(c.studied.includes(b)))
+          .filter((k) => !siegeStudies.some((unit) => unit === k) && allows(house(s.realm.setup.faction), k))
           .map((study) => {
-            const pending = c.projects.some((q) => q.action === 'research' && q.study === study)
+            const order = { action: 'research', study, library } as const
+            const reason = refusal(s, order)
+            const pending = c.projects.find((q) => q.action === 'research' && q.study === study)
             const unlocked = c.studied.includes(study)
             const era =
               study === 'queen' || study === 'boat' || study === 'worker' ? 1 : (requires[study] ?? 1)
             const benefit =
               study === 'queen' || study === 'worker' || study === 'boat' ? t.perk[study] : t.perk.combat
+            const status = unlocked
+              ? '✓ ' + t.researched
+              : pending
+                ? studyStatus(d, pending)
+                : c.era < era
+                  ? en.ages[era]
+                  : reason
+                    ? t.error[reason]
+                    : t.ready
+            const hint = [benefit, listCost(tech), research.seconds + 's', status].join(' · ')
             return (
               <button
+                key={study}
+                data-tech={'study-'+study}
                 aria-label={t.study + ' ' + studyNames[study]}
-                disabled={!!refusal(s, { action: 'research', study, library })}
+                aria-disabled={!!reason}
                 aria-pressed={unlocked}
-                onClick={() => d.change({ action: 'research', study, library })}
+                data-hint={hint}
+                aria-description={hint}
+                onClick={() => !reason && d.change(order)}
               >
                 {studyNames[study]}
-                <small>
-                  {pending
-                    ? ui.queued
-                    : unlocked
-                      ? '✓ ' + t.researched
-                      : c.era < era
-                        ? en.ages[era] + ' · ' + benefit
-                        : benefit}
-                </small>
+                <small>{benefit}</small>
+                <small>{status}</small>
               </button>
             )
           })}
       </div>
+      <div class="research">
+        {(['workshop','forge'] as const).map(kind=>{
+          const site=s.sites.find(v=>v.kind===kind && complete(v))
+          return <button key={kind} disabled={!site} onClick={()=>{
+            if (!site) return
+            d.click({type:'site',id:site.id},false,false)
+            d.pan(site,true)
+          }}>
+            {ui[kind]} ↗
+            <small>{kind==='workshop' ? lore.engines : [ui.armour,ui.melee,ui.archery].join(' · ')}</small>
+          </button>
+        })}
+      </div>
       <h3>
         {lore.tech} · {research.seconds}s
+        <span>{lore.chooseTech}</span>
       </h3>
-      <small>{lore.chooseTech}</small>
       {en.ages.slice(1).map((age, tier) => (
-        <div>
+        <div class="branch-row">
           <strong>{age}</strong>
           <div class="research">
             {[tier * 2, tier * 2 + 1].map((index) => {
               const order = { action: 'branch', index, library } as const
               const picked = s.realm.path.tech[tier] === index
-              const pending = c.projects.some((q) => q.action === 'branch' && q.index === index)
+              const pending = c.projects.find((q) => q.action === 'branch' && q.index === index)
+              const reason = refusal(s, order)
+              const status = picked
+                ? '✓ ' + t.researched
+                : pending
+                  ? studyStatus(d, pending)
+                  : tier < s.realm.path.tech.length
+                    ? ui.excluded
+                    : tier > s.realm.path.tech.length
+                      ? ui.previous
+                      : reason
+                        ? t.error[reason]
+                        : t.ready
               return (
-                <button disabled={!!refusal(s, order)} aria-pressed={picked} onClick={() => d.change(order)}>
-                  {picked && '✓ '}
+                <button
+                  key={index}
+                  data-tech={'branch-'+index}
+                  aria-disabled={!!reason}
+                  aria-pressed={picked}
+                  data-hint={status}
+                  aria-description={status}
+                  aria-label={lore.branches[index]}
+                  onClick={() => !reason && d.change(order)}
+                >
                   {lore.branches[index]}
-                  {pending && <small>{ui.queued}</small>}
+                  <small>{status}</small>
                 </button>
               )
             })}
@@ -335,6 +361,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                     {name(c.profile.name)} · ✦ {c.profile.renown} {t.wallet}
                   </small>
                 </h2>
+                <button onClick={() => (d.tree.value = 'age-' + Math.min(next, 3))}>{treeText.shortcut}</button>
                 <button
                   onClick={() => {
                     close()

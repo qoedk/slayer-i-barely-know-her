@@ -3,7 +3,19 @@ import type { State } from './harbour'
 // Main halls use the same keys as rally points. Payloads stay with their
 // existing systems so population reservations and refunds remain unchanged.
 export const workplace = (site: boolean | number) => (typeof site === 'number' ? site : site ? -1 : 0)
-type Task = 'worker' | 'scout' | 'ship' | 'troop' | 'special' | 'upgrade' | 'armour' | 'engines'
+type Task =
+  | 'worker'
+  | 'scout'
+  | 'ship'
+  | 'troop'
+  | 'special'
+  | 'upgrade'
+  | 'armour'
+  | 'engines'
+  | 'ram'
+  | 'catapult'
+  | 'melee'
+  | 'archery'
 export type Production = Record<number, { order: Task[]; training: number }>
 export function enqueue(s: State, id: number, task: Task) {
   const line = (s.production[id] ??= { order: [], training: 0 })
@@ -35,7 +47,7 @@ export function restoreProduction(s: State & { training?: number }) {
   for (const job of s.realm.recruits) if (job.camp !== undefined) enqueue(s, job.camp, 'special')
   for (const job of s.court.projects) {
     if (job.action === 'hall') enqueue(s, workplace(job.north), 'upgrade')
-    if (job.action === 'upgrade' || job.action === 'engines') enqueue(s, job.site, job.action)
+    if ('site' in job && job.action !== 'armour') enqueue(s, job.site, job.action)
     if (job.action === 'armour') {
       job.site = s.sites.find((v) => v.kind === 'forge' && (v.level ?? 1) > s.court.armour)?.id
       if (job.site !== undefined) enqueue(s, job.site, 'armour')

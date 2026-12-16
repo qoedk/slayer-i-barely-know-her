@@ -1,6 +1,36 @@
 # Controls, research and menus
 
-16 December 2026 · UX-01 to UX-03 are research and planning only. UX-04 to UX-06 are implemented. Record a narrated playthrough after the first command panel fixes.
+16 December 2026 · Phase A0–A4 is implemented locally. UX-01 and UX-02 cover commands and research stability. UX-03 covers the unified technology tree. UX-04 to UX-06 are implemented.
+
+## Phase A · Polish and usability
+
+**Proposed delivery order, 16 December 2026.** A player who leaves the pointer still should be able to predict the next click even while work finishes, resources change and alerts arrive. Treat overlap, clipping and accidental clicks as release checks for every step. Keep existing simulation rules, saves and shortcuts.
+
+### Start with the busiest screen
+
+Reproduce the recorded harbour case below on the current checkout. Capture the same view empty, building, cancelled and complete. Add a raid warning, a long caption and a hover hint. Repeat in a guided match with a lesson open. Record which collisions actually occur. Check both visible text and the control receiving a click.
+
+| Area | Layout and input rule |
+| --- | --- |
+| Selection and actions | Reserve separate space for selection, command slots and work in progress. Only deliberate context changes may rearrange commands. Keep prices and countdowns inside their slots. |
+| Queue | Reserve its footprint even when empty. Keep Cancel apart from Buy. If entries exceed the space, show a count and expand on request inside a scrollable panel. Never push the command row. |
+| Map, minimap and messages | Keep the minimap and command row usable. Give warnings and captions separate space. Collapse optional lesson detail first. Preserve captions and replay. No map orders through interactive panels. |
+| Hints and panels | Show one hint on hover or focus. Measure it, flip at edges and keep it clear of the target and queue. Ignore pointer events on passive hints. Hide stale hints when panels open. Escape closes the top layer and restores focus without also cancelling an underlying order. |
+
+### Deliver in six playable steps
+
+1. **Command stability (UX-01).** Start with Port in [orders.tsx](../src/orders.tsx). Test the Cancel insertion and cost/countdown swap independently. Apply the proven layout to training and upgrades. Hold the pointer still through the first and last job. All unchanged targets must keep their bounds and action identity.
+2. **Research stability (UX-02).** Remove completion sorting in both Studies and Library. Preserve the benefit, scroll position and keyboard focus. For grouped upgrades, keep a stable building-type row and update counts within it. Test the final building leaving a level and a new level becoming available.
+3. **Tooltips and queues.** Before building the tree, derive one description of each action from existing costs, prerequisites, refusal reasons and per-building jobs. Use it in command hints, queue details and the tree. Show the effect first, then price, time, shortcut if present and the exact blocker. Keep blocked actions inspectable without issuing invalid orders. Show the active job, remaining time and waiting order. Verify cancellation targets the intended job and shows the actual refund.
+4. **Technology tree (UX-03).** Open the overview with **L**, from the Royal Court, from a library or from Royal paths. Use four age columns and rows by research location, with separate sections for ceremonies and Royal paths. Highlight prerequisites for the selected item and show permanent exclusions before commitment. Keep node positions fixed. At 1280×720 scroll inside the tree, keeping the detail pane visible. Link to the actual site or its build plan. When several qualify, show each queue and let the player choose. Opening the overview must not spend resources or change selection. Use the state and parallel-room checks below.
+5. **Walls, gates and construction.** Exercise the existing two-click line placement and Shift chaining in [game.ts](../src/game.ts) and [realm.tsx](../src/realm.tsx). Show the anchor, proposed end, gate opening, valid sections and total payable cost before confirmation. Explain blocked terrain or missing resources at the preview. Keep the anchor for a retry after rejection. Test cancelling, joining an existing wall, placing near the HUD and sending a worker through the finished gate. Check ordinary building footprints and repair selection too.
+6. **Army and workers.** Make the existing idle-worker selection, control groups and queued orders discoverable. Show selected counts by role, current task and next order. Offer finding one idle worker separately from selecting all. Test recalling a group after losses, reassigning one worker without disturbing the rest and returning to the army during a raid. Verify the resulting orders and selection, including passengers.
+
+### Evidence for each step
+
+- At 1280×720 and 1920×1080, cover all four courts, long labels and empty/full queues. Sweep intermediate widths for wrapping. In Playwright compare all four edges of unchanged controls and the action under a parked pointer. Check keyboard focus, clipped text, unintended intersections and clicks leaking to the map. A screenshot alone cannot catch a swapped action.
+- Keep matched before/after game views at playing zoom per the [visual review](DESIGN.md#side-by-side-visual-review). Record revision, court, rival, seed and save or orders. Repeat research and queue checks after reload. Follow [workflow checks](WORKFLOW.md) for implementation.
+- After steps 1–2, run the narrated walkthrough below. Repeat after step 4 with a player finding a completed effect, explaining a lock and using a free workshop while a Reading Room is full. Finish with the gate and raid tasks. Record wrong clicks, help needed and time to success. Revisit any task requiring coaching.
 
 ## What good controls do
 
@@ -12,26 +42,21 @@
 | [WCAG 2.2 target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) sets a 24 by 24 CSS pixel minimum with exceptions including spacing. | Aim for at least 24 by 24 for each direct target, especially cancellation. Inspect spacing and actual hit areas before judging conformance. |
 | [WAI modal dialog guidance](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) covers focus containment, Escape and focus restoration. | Keep keyboard input inside the open menu. Focus Cancel before a destructive confirmation. Test returning to gameplay without sending the last keystroke as an order. |
 
-## Fix order and evidence
+## 1. Command panel and research checks
 
-1. **High priority, reproduced.** At 1280×720 on cfafb9e, seed 0, Chrome, Viking player, a completed harbour inserted at the first berth and 500 Timber, clicking Build boat shifted four controls right. Rounded left edges in CSS pixels were Build boat 604 → 614, Trade timber 687 → 697, transport 788 → 798 and warship 984 → 994. The fleet label also overlaps nearby text. Capture both edges of each button in a regression test, reserve a separate status and queue area, then retest cancellation and completion. Repeat with a normally constructed harbour.
-2. **High priority, confirmed in code.** Remove automatic completion sorting in both Studies and the Library catalogue. Keep stable study IDs and preserve scroll and focus. Catalogue rows are grouped by kind and level, so also check removal of the final item in a group. Keep completed effects readable.
-3. **Next, verify in play.** [LocalOrders and Action](../src/orders.tsx) add queue content conditionally and use aria-disabled while still dispatching clicks. Test first and last recruits, unavailable actions, rising prices and resource exhaustion. Preserve helpful rejection feedback, prevent impossible orders, and ensure the accessible state matches behaviour. [Cancel controls](../src/style.css) specify 20px width. Check spacing and increase their hit area without covering adjacent commands.
-4. **Then build the overview.** Active and waiting research both use the same pending label on cards. ProjectProgress already knows the active job at the selected site. Use it and the simulation’s refusal rules to distinguish states across sites. Trial the discovery tasks below with a player before changing shortcuts. Keep production and save rules unchanged.
+**A0 · Layout.** Keep the command bar clear of the minimap, camera buttons and tutorial. Allow long court names to wrap. At 1280×720, check the crowded harbour, hall, workshop and Reading Room with raid warnings and captions. Repeat at 1440×900 and 1920×1080. The [Chrome tests](../tests/commands.spec.ts) check bounding boxes, overflow, the control under the pointer and keyboard focus. Use actual play to judge the amount of visible map and the readability of wrapped labels.
 
-## 1. Keep commands under the pointer
+**A1 · Commands (UX-01).** On cfafb9e the Viking harbour shifted four targets 10 CSS pixels when a fishing boat started. The command bar now reserves slots for actions and leaves prices visible. Fleet progress and cancellation live in the production queue. Test all three hulls, switching routes, upgrading, cancelling and finishing the final job. A click at the previous coordinates must still reach the same action.
 
-**UX-01 · Harbour.** Neighbouring buttons move during shipbuilding. In [Port](../src/orders.tsx), Cancel appears in the fleet label and a countdown replaces a cost. The [command bar](../src/style.css) centres controls with minimum widths. Isolate these two changes separately to identify their contributions.
+**A2 · Research (UX-02).** The Reading Room keeps the queue above a separately scrolling list. Studies keep their order and benefits. Building types have stable rows with level I, II and III columns. When the last building advances, the old cell reports zero and keeps focus. Check both scroll and focus while waiting work becomes active, including concurrent jobs in other buildings.
 
-- Select a harbour and record each command's rectangle. Start a ship, park the pointer over a neighbouring command and watch through the last ten seconds and completion. Repeat with cancellation and each hull type. Check route changes too.
-- Reserve space for status, progress and cancellation. Keep each action in its slot when unavailable. Keep Cancel away from the original build target.
-- Pass when unchanged commands retain their position and hit area with the same selection and viewport. A repeat click must never trigger a different order. Check both axes at 1280×720 and a larger desktop size with all three courts. Repeat for training, upgrades and research. Add a Playwright regression using bounding boxes and the actual target beneath the pointer.
-
-**UX-02 · Research.** [Studies](../src/court.tsx) sorts completed studies to the end and replaces the benefit with a completion label. Finish an early item while hovering over the next one. Keep the order stable by default and retain the benefit after completion.
+**A3 · Hints and queues.** Hover over a command or focus it with the keyboard to read its hint. Blocked commands stay inspectable. Check time left for active work, position for waiting jobs and the refund on each cancel button. Select the job count to expand a long queue. Test a mixed queue and cancel the middle item. Recheck after a named save and load.
 
 ## 2. Make research easy to find
 
-**UX-03 · Research overview.** Give the player one place to answer “What have I researched?”, “Where do I do this?” and “What is stopping me?”. Show the effect, cost, duration and responsible building. Offer a shortcut to that building or its build plan. Keep the distinction between these systems visible.
+**UX-03 · Technology tree implemented locally.** Press **L** in a match, or open Technology tree from the Royal Court, a library or Royal paths. The match continues while you browse. Use the section menu or type part of a name and press Enter to jump to a card. Select a requirement to see how to unlock it. The four age columns stay in place as work finishes.
+
+The detail pane shows effects, prices, time, blockers and permanent alternatives. Pick a numbered building to inspect its queue and continue there. View plan opens construction and can arm placement when a worker and resources are available. Browsing spends nothing. Escape returns to the previous view.
 
 | Where | What the player should find |
 | --- | --- |

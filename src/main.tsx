@@ -1,3 +1,4 @@
+import { TechnologyTree } from './technology-tree'
 import { Mother } from './haus'
 import { Diagnostics, PerformanceOverlay } from './diagnosticPanel'
 import {courtFor} from './i18n/registry'
@@ -273,6 +274,7 @@ function Hud() {
                 inactive={paused.value || !!result.value || guide.value || game.desk.council.value || table.value >= 0 || regional.value}
               />}
               <Supply desk={game.desk} />
+              {game.desk.tree.value && !result.value && <TechnologyTree d={game.desk} />}
               <Table d={game.desk} />
               {rivalView.value && <Report />}
             </>

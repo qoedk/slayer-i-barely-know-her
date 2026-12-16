@@ -49,6 +49,9 @@ export const requires: Partial<Record<Plan | Troop, Age>> = {
   catapult: 2,
   berserker: 3,
 }
+export const siegeStudies = ['ram', 'catapult'] as const
+export const forgeTracks = ['armour', 'melee', 'archery'] as const
+export const weaponBonus = 0.05
 export const studies = ['worker', 'boat', 'queen', ...troops] as const
 export type Study = (typeof studies)[number]
 export const powers = ['rally', 'return', 'frost'] as const
