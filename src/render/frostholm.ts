@@ -43,7 +43,7 @@ function iceQueen(design:QueenDesign) {
   return q
 }
 export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer) {
-  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='pagoda' || court.art.architecture==='gothic' || court.art.architecture==='reef' || court.art.architecture==='haveli' || court.art.architecture==='terrace'
+  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='pagoda' || court.art.architecture==='gothic' || court.art.architecture==='reef' || court.art.architecture==='marble' || court.art.architecture==='haveli' || court.art.architecture==='terrace'
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),

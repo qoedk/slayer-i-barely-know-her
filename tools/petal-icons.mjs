@@ -3,7 +3,7 @@ import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 const court = process.argv[2] ?? 'japan'
-if (!['france', 'atlantis', 'japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
+if (!['france', 'atlantis', 'greece', 'japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
   throw Error('Unknown atlas court: ' + court)
 const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
 await server.listen()

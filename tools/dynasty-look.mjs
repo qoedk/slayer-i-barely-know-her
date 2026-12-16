@@ -82,7 +82,7 @@ try {
         factions.map((f) =>
           Array.from({ length: 6 }, (_, i) => () => {
             const q = makeQueen(3, courtFor(f).queen.design)
-            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7][f]) / 6, 0, 0)
+            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2, 7, 7, 7][f]) / 6, 0, 0)
             if (front) q.root.rotation.y = -c.angle
             return q.root
           }),

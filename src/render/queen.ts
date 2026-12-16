@@ -1,5 +1,6 @@
 import { bonnet, franceRobe, franceSilk, franceColours, franceLegend } from './queen/france'
 import { fins, atlantisRobe, atlantisSilk, atlantisColours, atlantisLegend } from './queen/atlantis'
+import { curls, greeceRobe, greeceSilk, greeceColours, greeceLegend } from './queen/greece'
 import { companions } from './queen/companions'
 import { blankQueen, type QueenDesign } from '../data/queen'
 import { dragon } from './queen/dragon'
@@ -70,7 +71,8 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
   const shoulder: P = [s * 13, 74, 0]
   const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
   const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
-  const cloth = regalia === 'atlantis' ? atlantisColours[age] :
+  const cloth = regalia === 'greece' ? greeceColours[age] :
+    regalia === 'atlantis' ? atlantisColours[age] :
     regalia === 'france' ? franceColours[age] :
     regalia === 'india' ? indiaColours[age] :
     regalia === 'china' ? chinaColours[age] :
@@ -152,10 +154,11 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if(design.head==='jasmine') jasmine(head,age,wig)
   if(design.head==='bonnet') bonnet(head,age,wig)
   if(design.head==='fins') fins(head,age,wig)
+  if(design.head==='curls') curls(head,age,wig)
   if (design.head === 'coils') coils(head, age, wig)
   if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
-  const orbit = age !== 3 ? undefined : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
+  const orbit = age !== 3 ? undefined : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='greece' ? greeceLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
   const flight = regalia === 'china' && age === 3 ? dragon(upper) : regalia === 'india' && age === 3 ? peacock(upper) :
     regalia === 'mexicana' && age === 3
       ? monarch(upper)
@@ -172,6 +175,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   else if(regalia==='india') indiaRobe(body,age,complexion)
   else if(regalia==='france') franceRobe(body,age,complexion)
   else if(regalia==='atlantis') atlantisRobe(body,age,complexion)
+  else if(regalia==='greece') greeceRobe(body,age,complexion)
   else if (regalia === 'mexicana') mantle(body, age, complexion)
   else if (regalia === 'japan') robe(body, age, complexion)
   else bodice(body, age, complexion)
@@ -192,7 +196,8 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     }
   }
   body.addTo(upper)
-  const gown = regalia === 'atlantis' ? atlantisSilk(age) :
+  const gown = regalia === 'greece' ? greeceSilk(age) :
+    regalia === 'atlantis' ? atlantisSilk(age) :
     regalia === 'france' ? franceSilk(age) :
     regalia === 'india' ? indiaSilk(age) :
     regalia === 'china' ? chinaSilk(age) :
@@ -236,6 +241,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       step = Math.sin(beat) * walk,
       breath = Math.sin(time * 2.35)
     const lift = walk * (1 - Math.cos(beat * 2)) * 0.67
+    if(age===3 && regalia==='greece')model.position.y=.23+.08*Math.sin(time*1.7)
     upper.position.y = lift + 0.38 * breath + flourish
     upper.rotation.y = 0.064 * Math.sin(0.82 * time) + step * 0.094
     upper.rotation.z = -0.016 * step

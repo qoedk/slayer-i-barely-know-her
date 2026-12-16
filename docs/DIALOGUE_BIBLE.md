@@ -2361,3 +2361,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | AT-B13 | reply | `I’m following a better current.` |
 | AT-B14 | reply | `A little extra sea view.` |
 | AT-B15 | reply | `Put it on my tab.` |
+
+## The Olympussies · Court and rival
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| GR-01 | host preview | `Welcome to my symposium. I’m the subject.` |
+| GR-02 | host select | `I accept compliments in writing.` |
+| GR-03 | host move | `Scatter the petals ahead.` |
+| GR-04 | host attack | `Take their seats. The view is better.` |
+| GR-05 | host raid | `More admirers at the gates!` |
+| GR-06 | host age | `A new age of me!` |
+| GR-07 | host crown | `My laurel! It was still growing.` |
+| GR-08 | host return | `Did the statues miss me?` |
+| GR-09 | host win | `Their theatre is mine. Encore!` |
+| GR-10 | host defeat | `The judges were clearly related.` |
+| GR-11 | host ship | `Carry my couch aboard.` |
+| GR-12 | seer preview | `The oracle has spoken. Apparently I’m gorgeous.` |
+| GR-13 | seer select | `I see a handsome future.` |
+| GR-14 | seer move | `Follow the flight of the dove.` |
+| GR-15 | seer attack | `Make their prophecy come true.` |
+| GR-16 | seer raid | `The goats warned me about this.` |
+| GR-17 | seer age | `The stars just rearranged themselves.` |
+| GR-18 | seer crown | `A little help from the heavens?` |
+| GR-19 | seer return | `Even fate wants a second look.` |
+| GR-20 | seer win | `I foretold this. In verse.` |
+| GR-21 | seer defeat | `The oracle owes me a refund.` |
+| GR-22 | seer ship | `The wind has excellent taste.` |
+| GR-23 | warrior preview | `Shields together! I want one perfect reflection.` |
+| GR-24 | warrior select | `Polish the bronze.` |
+| GR-25 | warrior move | `March in time, beauties.` |
+| GR-26 | warrior attack | `Phalanx, forward!` |
+| GR-27 | warrior raid | `Form up by the columns!` |
+| GR-28 | warrior age | `Another medal? I’ll need a longer neck.` |
+| GR-29 | warrior crown | `Who tripped on my toga?` |
+| GR-30 | warrior return | `I’ve had my olive oil. Let’s go.` |
+| GR-31 | warrior win | `Carve that in marble!` |
+| GR-32 | warrior defeat | `Exit through the gift shop.` |
+| GR-33 | warrior ship | `Oars out, shoulders back!` |
+| GR-34 | debut 0 | `One little olive wreath and a lot of ambition.` |
+| GR-35 | debut 1 | `This drape takes three people.` |
+| GR-36 | debut 2 | `I commissioned my own sunset.` |
+| GR-37 | debut 3 | `Thunder, darling. My bird is making an entrance.` |
+| GR-38 | rival contact | `The seats in my arena are reserved.` |
+| GR-39 | rival return | `You’ve had the whole interval to surrender.` |
+| GR-40 | victory | `Your oars are now curtain rods.` |
+| GR-41 | victory | `My sphinx impression brought the house down.` |
+| GR-42 | select | `My good side? Walk around.` |
+| GR-43 | select | `A thousand ships and nobody brought snacks.` |
+| GR-44 | select | `It’s a tragedy in three fabulous acts.` |
+| GR-45 | select | `That statue took ten years off me.` |
+| GR-46 | select | `Beauty is in the eye of my sculptor.` |
+| GR-47 | select | `My toga has a standing ovation.` |
+| GR-48 | select | `The discus was a plate when I threw it.` |
+| GR-49 | select | `I only date men with a heroic flaw.` |
+| GR-50 | select | `I have a column in every newspaper.` |
+| GR-51 | select | `Stop touching the exhibit.` |
+| GR-52 | victory | `Your fan club changed its allegiance.` |
+| GR-B01 | rival | `Your understudies are here!` |
+| GR-B02 | rival | `We’re opening with a chorus.` |
+| GR-B03 | rival | `Leaving before the finale?` |
+| GR-B04 | rival | `The whole cast walked out.` |
+| GR-B05 | rival | `That column was holding something up.` |
+| GR-B06 | rival | `Lovely costume change.` |
+| GR-B07 | rival | `I hear your walls rehearsing a collapse.` |
+| GR-B08 | rival | `That wreath is looking tired.` |
+| GR-B09 | reply | `A boatload of critics!` |
+| GR-B10 | reply | `I ordered olives, not sand.` |
+| GR-B11 | reply | `That fan is blocking the stage.` |
+| GR-B12 | reply | `Let those wings join the chorus.` |
+| GR-B13 | reply | `I have another performance.` |
+| GR-B14 | reply | `I wanted an open air theatre.` |
+| GR-B15 | reply | `I’m the headline act.` |

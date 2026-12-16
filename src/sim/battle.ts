@@ -1198,6 +1198,25 @@ function recover(s: World) {
     }
 }
 
+// Snapshot both shield lines before resolving any casualties this tick.
+export function shieldLine(owner:number | undefined, army: Fighter[]) {
+  const rule = house(owner).phalanx
+  if (!rule) return
+  const shields = army.filter(u => u.hp > 0 && (u.kind === 'guard' || u.kind === 'warden'))
+  const protectedUnits = new Set<Fighter>()
+  for(const u of shields){
+    let nearby = 0
+    for(const v of shields){
+      if(u === v || !close(u.position,v.position,rule.radius)) continue
+      if(++nearby === rule.neighbours){
+        protectedUnits.add(u)
+        break
+      }
+    }
+  }
+  return {protectedUnits,taken:rule.taken}
+}
+
 export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighter, siege = false) {
   const w = s.war
   let amount: number = ranks[u.kind].damage
@@ -1404,11 +1423,16 @@ function combat(s: World, trace?: MatchTrace) {
   const group = [...allies, ...rivals, ...friends, ...hostileArmy]
   spread(s, group)
 
+  const {faction: homeCourt,rival: awayCourt}=s.realm.setup
+  const homeLine=house(homeCourt).phalanx && shieldLine(homeCourt,allies.concat(friends))
+  const awayLine=house(awayCourt).phalanx && shieldLine(awayCourt,rivals.concat(hostileArmy))
   // Resolve a whole tick together, so iteration order cannot prevent a reply.
   for (const u of group) {
     let loss = damage.get(u.id)
     if (u.hp && u.burning && s.tick <= u.burning && s.tick % cfg.tick === 0)
       loss = (loss ?? 0) + campaign.burnDamage
+    const line=homeLine?.protectedUnits.has(u)?homeLine:awayLine?.protectedUnits.has(u)?awayLine:undefined
+    if(loss && line) loss=Math.ceil(loss*line.taken)
     if(loss && u.kind==='berserker'){
       const owner=allies.includes(u)||friends.includes(u)?s.realm.setup.faction:s.realm.setup.rival
       loss=elephantLoss(loss,owner)

@@ -2,6 +2,7 @@ import * as chinaBuildings from '../src/render/china'
 import * as indiaBuildings from '../src/render/india'
 import * as franceBuildings from '../src/render/france'
 import * as atlantisBuildings from '../src/render/atlantis'
+import * as greeceBuildings from '../src/render/greece'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -73,7 +74,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -589,6 +590,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test('frontier settlements use their own court for buildings and workers', () => {
   const builders = {
+    greece: vi.spyOn(greeceBuildings, 'marble'),
     atlantis: vi.spyOn(atlantisBuildings, 'reef'),
     france: vi.spyOn(franceBuildings, 'gothic'),
     india: vi.spyOn(indiaBuildings, 'haveli'),
@@ -701,7 +703,7 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test.each([3,4,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
+test.each([3,4,8,7,6,5] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
@@ -761,7 +763,7 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test.each([3,4,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+test.each([3,4,8,7,6,5] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
   const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
@@ -955,4 +957,29 @@ test('only completed Atlantics harbours pay gold every twelve seconds', () => {
     courtTick(s)
     expect(s.realm.gold).toBe(before + (faction === 7 ? 1 : 0))
   }
+})
+
+import { shieldLine } from '../src/sim/battle'
+test('the Olympussies need two living shield neighbours to form a phalanx',()=>{
+  const units = (['guard','warden','guard','archer'] as const).map((kind,i)=>fighter(kind,44+i,{x:i,z:0}))
+  expect(shieldLine(7,units)).toBeUndefined()
+  const line=shieldLine(8,units)!
+  expect(line.taken).toBe(.75)
+  expect([...line.protectedUnits]).toEqual(units.slice(0,3))
+  units[1]!.position.x=11
+  expect(shieldLine(8,units)!.protectedUnits.size).toBe(0)
+  units[1]!.position.x=1
+  units[1]!.hp=0
+  expect(shieldLine(8,units)!.protectedUnits.size).toBe(0)
+})
+test('the Legend phoenix turns into embers behind Aphrodisiac then reforms',()=>{
+  const design=courtFor(8).queen.design
+  expect(makeQueen(2,design).root.getObjectByName('solar-phoenix')).toBeUndefined()
+  const queen=makeQueen(3,design)
+  const bird=queen.root.getObjectByName('solar-phoenix')!
+  queen.animate((1.48+Math.PI)*7/(2*Math.PI),0,0)
+  expect(bird.position.z).toBeLessThan(-55)
+  expect(bird.scale.x).toBeLessThan(.01)
+  queen.animate(6.6,0,0)
+  expect(bird.scale.x).toBeGreaterThan(.9)
 })
