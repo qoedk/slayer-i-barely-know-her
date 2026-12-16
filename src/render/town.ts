@@ -1,3 +1,4 @@
+import { pagoda } from './china'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture } from '../data/architecture'
 import { fjordSite } from './ravenfjord'
@@ -32,7 +33,8 @@ export function townBuilding(
   rival: boolean,
 ) {
   const style = architecture(art.architecture)
-  if (style === 'terrace') return terrace(kind, seed, rival)
+  if (style === 'pagoda') return pagoda(kind, seed, rival)
+      if (style === 'terrace') return terrace(kind, seed, rival)
   if (style === 'keep') return keep(kind, seed)
   if (style === 'courtyard') return courtyard(kind, seed)
   if (style !== 'timber') return missingArchitecture(style)

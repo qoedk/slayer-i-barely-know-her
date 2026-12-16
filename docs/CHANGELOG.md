@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · The Mingin' Dynasty
+
+Released b5997e9 and verified all four labels in both Pages menus. Added china as save ID 4 with .china profile, pagoda architecture, siegeDiscount, AI roster and rankCost in data, sim, orders and i18n. The renderers cover panda, silk, imperial gear, junk ships, buildings, gates and four phoenix outfits. Added china-atlas and tools/dynasty-look.mjs. DIALOGUE_BIBLE and i18n route CN-01 to CN-52 and CN-B01 to CN-B15 through public/jade and public/banter. Sampled auditions, Legend and contact. All 67 files decoded.
+
+Verified 172 tests and production build. Chrome setup, mirror exchange and seven preview clips passed after correcting the terrain selector in the test. Inspected output/china/{courts,plans,ranks,wardrobe,legend,outpost,captured}.png. Differentiated wharf, boathouse, archive, workshop, shrine and gate. Checked AI settlement and capture at seed 981 on the Delta. Later balance, extended districts and the next court remain open.
+
 ## 2026-12-16 · Codex · Civilisation and wardrobe names
 
 Updated label and picker in src/i18n/{fjord,horizon,civilisations/japan,civilisations/mexicana}.ts and listed all nine names in DESIGN. Registry and court.tsx include the four defaults and 16 guest names in wardrobe rolls. Updated civilisation and harbour tests. No save keys changed. Clean release passed bun run verify. Pages smoke check and five future courts remain open.

@@ -1,3 +1,4 @@
+import * as chinaBuildings from '../src/render/china'
 import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
@@ -69,7 +70,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -587,6 +588,7 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 
 test('frontier settlements use their own court for buildings and workers', () => {
   const builders = {
+    china: vi.spyOn(chinaBuildings, 'pagoda'),
     fjord: vi.spyOn(norseBuildings, 'building'),
     horizon: vi.spyOn(egyptBuildings, 'courtyard'),
     mexicana: vi.spyOn(lakeBuildings, 'terrace'),
@@ -695,12 +697,12 @@ test('forest march belongs to the owner, excludes engines and ends at the tree l
     }
   }
 })
-test('Mexicana opens a lodge and dispatches guards across all nine maps', () => {
+test.each([3,4] as const)('Court %i opens a lodge and dispatches guards across all nine maps', (owner) => {
   for (let terrain = 0; terrain < 9; terrain++) {
     const state = start({
       ...standard,
       terrain,
-      rival: 3,
+      rival: owner,
       temper: 2,
       seed: 981,
       starts: 2,
@@ -755,15 +757,15 @@ test('Mexicana models stay distinct and the two Monarch wings open only at Legen
   }
 })
 
-test('Mexicana retains a founded outpost and both sides of a palace capture across reload', () => {
-  const state = start({ ...standard, faction: 2, rival: 3, terrain: 1, temper: 3, seed: 981 })
+test.each([3,4] as const)('Court %i retains a founded outpost and both sides of a palace capture across reload', (owner) => {
+  const state = start({ ...standard, faction: 2, rival: owner, terrain: 1, temper: 3, seed: 981 })
   state.war.homeHP = 1e9
   for (let i = 0; i < 12000 && !state.realm.towns.some((t) => t.outpost); i++) step(state)
   const loaded = decode(snapshot(state, 'Marigold')).state
   expect(loaded.realm.towns.find((t) => t.outpost)).toMatchObject({ ally: false })
-  expect(courtFor(loaded.realm.setup.rival).art.architecture).toBe('terrace')
-  for (const faction of [0, 3] as const) {
-    const rival = faction === 3 ? 0 : 3
+  expect(courtFor(loaded.realm.setup.rival).art.architecture).toBe(courtFor(owner).art.architecture)
+  for (const faction of [0, owner] as const) {
+    const rival = faction === owner ? 0 : owner
     const s = start({ ...standard, faction, rival, terrain: 4 })
     const w = s.war
     w.town.perimeter = []
@@ -814,4 +816,14 @@ test('wardrobe rolls include all guest and default names once, skipping the curr
     expect(names.every((n) => n.length <= rules.nameLength)).toBe(true)
     expect(queenNameOptions(local, ' Jade Expectations ')).not.toContain('Jade Expectations')
   }
+})
+
+import { rankCost, ranks as unitRanks } from '../src/data/battle'
+test('the Mingin siege discount leaves the shared price table intact',()=>{
+ for(const kind of ['ram','catapult','guard'] as const){
+ const price=rankCost(kind,house(4).siegeDiscount)
+ for(const k of ['grain','timber','ore'] as const)
+ expect(price[k]).toBe(Math.round(unitRanks[kind].cost[k]*(kind==='guard'?1:.8)))
+ expect(rankCost(kind,house(0).siegeDiscount)).toBe(unitRanks[kind].cost)
+ }
 })

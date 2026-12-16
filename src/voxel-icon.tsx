@@ -29,6 +29,10 @@ export function portrait(kind: string) {
     const index = deltaPortraits.indexOf(key)
     return index < 0 ? null : sprite('delta-atlas.png', index, deltaPortraits.length)
   }
+  if (style === 'pagoda') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
+    return index < 0 ? null : sprite('china-atlas.png', index, lakePortraits.length)
+  }
   if (style === 'terrace') {
     const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
     return index < 0 ? null : sprite('lake-atlas.png', index, lakePortraits.length)

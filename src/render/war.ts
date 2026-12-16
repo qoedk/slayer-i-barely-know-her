@@ -1,5 +1,6 @@
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
+import { panda, imperialGear } from './china'
 import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
 import { armour, keep } from './japan'
@@ -292,12 +293,13 @@ export function mount(animal = 'horse') {
   const hippo = animal === 'hippo',
     stag = animal === 'sika',
     pony = animal === 'fjord'
-  const hide = cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
+  const hide = animal==='panda' ? 0x24212a : cat ? 0xe9952c : hippo ? 0x79677b : stag ? 0xc57138 : pony ? 0xd4ad76 : 0x663827
   const horse = new T.Group(),
     mane = 0x322025,
     tack = 0xb99b57
   const coat = new Batch()
-  if (cat) spotted(coat)
+  if(animal==='panda') panda(coat)
+  else if (cat) spotted(coat)
   else if (hippo) {
     coat.ball([0, 0.67, 0], [0.57, 0.54, 0.91], hide)
     coat.ball([0, 0.83, 0.68], [0.5, 0.4, 0.52], hide)
@@ -369,6 +371,7 @@ export function mount(animal = 'horse') {
       leg.rod([0, 0, 0], [0, -0.55, 0], 0.088, hide, 0.054)
       leg.box([0, -0.606, 0.014], [0.14, 0.11, 0.17], mane)
       const m = leg.mesh()
+      if (animal==='panda') m.scale.set(2,1,2)
       if (cat) m.scale.set(1.48, 1, 1.42)
       if (pony) m.scale.set(1.38, 0.96, 1.38)
       if (hippo) m.scale.set(2, 1, 1.84)
@@ -388,7 +391,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
-  const gear = lake
+  const gear = art.units==='imperial' ? imperialGear(kind,rival,role) : lake
     ? jaguarGear(kind, rival, role)
     : egypt
       ? deltaGear(kind, rival, role)
@@ -399,7 +402,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
             : uniform(kind, rival, role)
-  if ((egypt && kind === 'colossus') || ((egypt || lake) && kind === 'ram')) rig.root.clear()
+  if ((egypt && kind === 'colossus') || ((art.units==='imperial' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
     rig.root.add(
@@ -414,7 +417,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(kind === 'berserker' ? 1.34 : 1.16)
-  if (!lake && !egypt && kind === 'ram') {
+  if (art.units!=='imperial' && !lake && !egypt && kind === 'ram') {
     rig.root.clear()
     const frame = new Batch()
     for (const d of [-1, 1]) {

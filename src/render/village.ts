@@ -73,7 +73,7 @@ export function village(art:Civilisation['art']) {
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
   const boat =
-    art.ships === 'canoe'
+    art.ships === 'junk' ? craft('junkFish') : art.ships === 'canoe'
       ? craft('trap')
       : art.ships === 'coaster'
         ? craft('bream')
@@ -83,7 +83,7 @@ export function village(art:Civilisation['art']) {
   boat.position.set(4.15, 0, 3.15)
   boat.rotation.y = 1.28
   const skiff =
-    art.ships === 'canoe'
+    art.ships === 'junk' ? craft('junk') : art.ships === 'canoe'
       ? craft('canoe')
       : art.ships === 'coaster'
         ? craft('coaster')

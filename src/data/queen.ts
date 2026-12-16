@@ -1,8 +1,8 @@
 import type { Look } from '../sim/court'
 
 export type QueenDesign = {
-  head: 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
-  regalia: 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
+  head: 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
+  regalia: 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
   complexion: number
   scale: [number, number, number]
   wig: Look['wig']
@@ -114,4 +114,9 @@ export const mexicanaQueen: QueenDesign = {
     lip: 0xcd1740,
     wing: true,
   },
+}
+
+export const chinaQueen: QueenDesign = {
+ ...structuredClone(blankQueen),head:'phoenix',regalia:'china',complexion:0xe6a078,scale:[.97,1.04,1],stance:-.17,body:[.98,1.05,1],stride:.95,sway:.048,
+ makeup:{iris:0x432224,blush:0xde6958,contour:0xa45237,shadow:0x61435e,lid:0xeeba42,lip:0xb31727,wing:true}
 }

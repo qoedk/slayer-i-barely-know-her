@@ -86,6 +86,17 @@ export function skirmishText(setup: Setup) {
 
 function applyCourt(c: Civilisation) {
   const q = c.queen
+  if (c.id === 'china') {
+    const b=c.buildings,u=c.units
+    Object.assign(ui.benefit,{
+      hall:'Train villagers and a '+u.scout+'. Receive supplies and defend the palace.',
+      range:'Train '+u.archer+' troops.', forge:'Research armour at the '+b.forge+'.',
+      library:'Manage building upgrades in the '+b.library+'.',
+      farm:'Harvest grain for the court.', barracks:'Train '+[u.guard,u.seer,u.warden,u.berserker].join(', ')+'.',
+      harbour:'Launch '+c.ships.join(', ')+'. Switch fishing crews to trade.',
+    })
+    Object.assign(warText.troopTip,{scout:u.scout+' · Reveals hidden troops and decoys.',guard:u.guard+' · Durable front line',berserker:u.berserker+' · Elite fighter',witch:u.witch+' · Heals nearby allies',archer:u.archer+' · Ranged support',catapult:u.catapult+' · Long range siege',ram:u.ram+' · Breaks fortifications'})
+  }
   if (c.id === 'mexicana') {
     Object.assign(ui.benefit, {
       hall: 'Train villagers and a Jaguar scout. Receive supplies and defend the palace.',

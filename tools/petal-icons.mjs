@@ -3,7 +3,8 @@ import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 const court = process.argv[2] ?? 'japan'
-if (!['japan', 'egypt', 'vikings', 'mexicana'].includes(court)) throw Error('Unknown atlas court: ' + court)
+if (!['japan', 'egypt', 'vikings', 'mexicana', 'china'].includes(court))
+  throw Error('Unknown atlas court: ' + court)
 const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
 await server.listen()
 const browser = await chromium.launch({
@@ -17,10 +18,10 @@ try {
   )
   await page.goto(server.resolvedUrls.local[0] + 'preview.html')
   const egypt = court === 'egypt'
-  const lake = court === 'mexicana'
+  const lake = !egypt && !['vikings', 'japan'].includes(court)
   const vikings = court === 'vikings'
   const png = await page.evaluate(
-    async ({ egypt, vikings, lake }) => {
+    async ({ egypt, vikings, lake, slug }) => {
       const { fjordSite } = await import('/src/render/ravenfjord.ts')
       const { courtyard } = await import('/src/render/horizon.ts')
       const { rampart, segment } = await import('/src/render/realms.ts')
@@ -32,7 +33,8 @@ try {
       const { longship } = await import('/src/render/ships.ts')
       const { courtFor } = await import('/src/i18n/registry.ts')
       const rows = await import('/src/data/portraits.ts')
-      const { terrace } = await import('/src/render/mexicana.ts')
+      const { townBuilding } = await import('/src/render/town.ts')
+      const { factionSlug } = await import('/src/data/dynasty.ts')
       const portraits = lake
         ? rows.lakePortraits
         : vikings
@@ -49,17 +51,35 @@ try {
       sheet.width = size * frames
       sheet.height = portraits.length * size
       const ctx = sheet.getContext('2d')
-      const court = courtFor(lake ? 3 : vikings ? 0 : egypt ? 1 : 2)
+      const court = courtFor(lake ? factionSlug(slug) : vikings ? 0 : egypt ? 1 : 2)
       function sculpt(key) {
         if (key === 'wall' || key === 'gate')
-          return rampart(5, false, key === 'gate', false, !egypt && !vikings && !lake, egypt, lake)
+          return rampart(
+            5,
+            false,
+            key === 'gate',
+            false,
+            !egypt && !vikings && !lake,
+            egypt,
+            slug === 'mexicana',
+            lake && slug !== 'mexicana' ? court.art.architecture : '',
+          )
         if (['temple', 'bridge', 'road'].includes(key))
-          return segment(key, !egypt && !vikings && !lake, egypt, lake)
+          return segment(
+            key,
+            !egypt && !vikings && !lake,
+            egypt,
+            slug === 'mexicana',
+            lake && slug !== 'mexicana' ? court.art.architecture : '',
+          )
         if (key === 'workers') return makeVillager('fisher', 1, false, court.art.villagers).root
         if (lake) {
-          if (key in court.buildings) return terrace(key, 1)
-          if (key === 'warship') return longship('canoe')
-          if (key === 'ferry' || key === 'fish') return skiff(key === 'fish' ? 'trap' : 'canoe')
+          if (key in court.buildings) return townBuilding(court.art, key, 1, false)
+          if (key === 'warship') return longship(court.art.ships)
+          if (key === 'ferry' || key === 'fish')
+            return skiff(
+              key === 'fish' ? (slug === 'mexicana' ? 'trap' : court.art.ships + 'Fish') : court.art.ships,
+            )
           const role = ['', 'herbalist', 'mounted', 'patrol', 'valkyrie'].indexOf(key)
           const kind =
             role === 1
@@ -77,7 +97,7 @@ try {
           })
           if (role === 2 || role === 3 || key === 'jaguar') {
             actor.position.y = 0.66
-            return mount(role === 2 ? 'horse' : 'jaguar').horse.add(actor)
+            return mount(role === 2 ? 'horse' : court.art.scout).horse.add(actor)
           }
           return actor
         }
@@ -170,11 +190,11 @@ try {
       }
       return sheet.toDataURL()
     },
-    { egypt, vikings, lake },
+    { egypt, vikings, lake, slug: court },
   )
   await writeFile(
     lake
-      ? 'public/lake-atlas.png'
+      ? 'public/' + (court === 'mexicana' ? 'lake' : court) + '-atlas.png'
       : vikings
         ? 'public/fjord-atlas.png'
         : egypt

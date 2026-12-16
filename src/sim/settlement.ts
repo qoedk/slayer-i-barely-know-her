@@ -8,7 +8,8 @@ import { campaignRules } from '../data/saga'
 import { campaign } from '../data/expansion'
 import { atlas, cell, centre, sq, passable } from './terrain'
 import { posts, caches } from '../data/realm'
-import { battle, ranks, type Troop } from '../data/battle'
+import {house} from '../data/dynasty'
+import { battle, rankCost, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
 import { court } from './court'
 import type { State } from './harbour'
@@ -394,7 +395,7 @@ export function demolish(s: World, id: number, destroyed = false) {
   for (const k of resources) {
     if (destroyed) continue
     s.stock[k] += refund[k]
-    for (const unit of camp?.queue ?? []) s.stock[k] += ranks[unit].cost[k]
+    for (const unit of camp?.queue ?? []) s.stock[k] += rankCost(unit,house(s.realm.setup.faction).siegeDiscount)[k]
     if (site.fleet?.build) s.stock[k] += site.fleet.hull === undefined ? boat.cost[k] :
       k === 'grain' ? 0 : campaignRules.ships[site.fleet.hull]![k]
   }

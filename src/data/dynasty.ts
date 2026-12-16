@@ -1,3 +1,4 @@
+import china from './civilisations/china'
 import mexicana from './civilisations/mexicana'
 import japan from './civilisations/japan'
 import { courtPlot } from './court-plot'
@@ -9,6 +10,7 @@ export type House = {
   id: string
   slug: string
   profileSuffix: string
+  siegeDiscount?: number
   forestSpeed?: number
   shinobi?: boolean
   escort?: { radius: number; multiplier: number }
@@ -93,6 +95,7 @@ export const houses = [
   },
   japan,
   mexicana,
+  china,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>

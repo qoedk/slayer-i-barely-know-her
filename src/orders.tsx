@@ -486,7 +486,7 @@ function Training({ d }: { d: Desk }) {
           detail={
             s.court.era < (requires[kind] ?? 0)
               ? en.ages[requires[kind]!]
-              : price(kind) + (mana(kind) ? ' · ✦' + mana(kind) : '')
+              : price(kind,faction(s).siegeDiscount) + (mana(kind) ? ' · ✦' + mana(kind) : '')
           }
           tip={war.troopTip[kind] + ' · ' + ranks[kind].seconds + 's'}
           action={() => d.enlist(kind)}

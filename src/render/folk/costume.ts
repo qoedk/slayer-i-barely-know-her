@@ -12,6 +12,7 @@ export const clothes = {
 }
 export function wardrobe(role: VillagerRole, fabric: string) {
   const local = clothes[role]
+ if(fabric==='silk')return {...local,cloth:role==='porter'?0x137672:role==='fisher'?0x2b4051:0x992d21,sash:0xf2bc59,hair:0x201321,skin:0xd08b62}
   if (fabric === 'cotton' || fabric === 'quilt')
     return {
       ...local,
@@ -322,6 +323,13 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool') {
     )
     if (role === 'weaver' || role === 'baker') g.ball([s * 19, -5.37, 2], [1.44, 2.18, 1.62], gold, 6)
   }
+  if(fabric==='silk'){
+ g.ball([0,9,-4],[20,12,19],hair)
+ if(role==='fisher'||role==='porter'||role==='carpenter'){
+ for(let i=0;i<8;i++)g.ball([0,12+i*2,0],[34-3*i,2,34-3*i],i===1?sash:0xd19742)
+ }else{g.ball([0,22,-7],[10,10,10],hair);g.line([[-16,22,-7],[16,25,-7]],1.5,sash)}
+ return g
+ }
   if (fabric === 'cotton' || fabric === 'quilt') {
     g.ball([0, 8, -5], [20, 12, 18], hair)
     ring(g, 7, 21, 20, 5, sash)

@@ -148,7 +148,17 @@ export function port() {
   return root
 }
 export function skiff(style = '') {
-  if (style === 'canoe' || style === 'trap') {
+  if(style==='junk'||style==='junkFish'){
+ const root=rowboat(),g=new Batch()
+ for(const s of [-1,1]){
+ g.rod([s*.7,.19,0],[s*.7,.94,0],.05,red)
+ g.ball([s*.7,.86,0],[.12,.16,.12],brass)
+ }
+ if(style==='junk')for(let j=0;j<4;j++)g.box([0,.94+j*.07,0],[1.3-j*.17,.08,.91-j*.13],j?teal:red)
+ else for(const s of [-1,1])g.ball([s*.32,.4,0],[.24,.23,.22],wood)
+ root.add(g.mesh());return root
+ }
+ if (style === 'canoe' || style === 'trap') {
     const g = new Batch(),
       ferry = style === 'canoe'
     for (let i = -5; i <= 5; i++) {

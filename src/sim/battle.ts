@@ -21,6 +21,7 @@ import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
 import { house,allows } from '../data/dynasty'
+import {rankCost} from '../data/battle'
 import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
 import { frontier, warship, settle } from './realm'
@@ -205,10 +206,10 @@ export function trainError(s: World, site: number, kind: Troop) {
   if (s.realm.path.aether < mana(kind)) return 'aether'
   if (camp.queue.length >= b.queue) return 'busy'
   if (population(s) + weight(kind) > beds(s)) return 'limit'
-  return resources.find((k) => s.stock[k] < ranks[kind].cost[k])
+  return resources.find((k) => s.stock[k] < rankCost(kind,faction(s).siegeDiscount)[k])
 }
-function pay(stock: Stock, kind: Troop, direction = -1) {
-  for (const k of resources) stock[k] += direction * ranks[kind].cost[k]
+function pay(stock: Stock, kind: Troop, discount=0, direction = -1) {
+  for (const k of resources) stock[k] += direction * rankCost(kind,discount)[k]
 }
 function spawn(s: World, camp: Barracks, site: Site) {
   const kind = camp.queue[0]
@@ -335,7 +336,7 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
     if (cmd.type === 'enlist') {
       if (trainError(s, cmd.site, cmd.kind)) return
       s.realm.path.aether -= mana(cmd.kind)
-      pay(s.stock, cmd.kind)
+      pay(s.stock, cmd.kind,faction(s).siegeDiscount)
       c.queue.push(cmd.kind)
       enqueue(s, c.site, 'troop')
     } else {
@@ -343,7 +344,7 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
       if (!Number.isInteger(index) || index < 0 || index >= c.queue.length) return
       const k = c.queue.splice(index, 1)[0]
       if (k) {
-        pay(s.stock, k, 1)
+        pay(s.stock, k,faction(s).siegeDiscount, 1)
         s.realm.path.aether = Math.min(dyn.limit, s.realm.path.aether + mana(k))
       }
       removeTask(s, c.site, 'troop', index)
@@ -504,7 +505,7 @@ function defend(s: World) {
       ? 'guard'
       : desired)
   if (!t.training) {
-    if (resources.some((k) => t.stock[k] < ranks[kind].cost[k])) return
+    if (resources.some((k) => t.stock[k] < rankCost(kind,house(s.realm.setup.rival).siegeDiscount)[k])) return
     const trade=house(s.realm.setup.rival).trade
     if (trade && kind === trade.unit) {
       const { gold, tradeGold, tradeTimber } = trade
@@ -515,7 +516,7 @@ function defend(s: World) {
     }
     if (kind === 'solar') t.aether -= mana(kind)
     war.recruit = kind
-    pay(t.stock, kind)
+    pay(t.stock, kind,house(s.realm.setup.rival).siegeDiscount)
   }
   if (++t.training >= ranks[kind].seconds * cfg.tick) {
     const u = fighter(kind, war.next++, b.rivalSpawn)
@@ -1583,8 +1584,8 @@ export function battleTick(s: World, commands: MilitaryOrder[], trace?: MatchTra
       w.returned = true
       const p = landing(posts[w.refuge]!, s.sites).target
       for (const kind of defences.slice(0, 3)) {
-        if (resources.some((k) => ranks[kind].cost[k] > w.town.stock[k])) continue
-        pay(w.town.stock, kind)
+        if (resources.some((k) => rankCost(kind,house(s.realm.setup.rival).siegeDiscount)[k] > w.town.stock[k])) continue
+        pay(w.town.stock, kind,house(s.realm.setup.rival).siegeDiscount)
         const u = fighter(kind, w.next++, p)
         u.raid = true
         u.path = route(p, meadow.drop, s.sites)

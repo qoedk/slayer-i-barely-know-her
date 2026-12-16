@@ -2066,3 +2066,75 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | HAUS-34 | Stuck, sweetheart? Try the little shortcut on my card. I'll show you where to start. |
 | HAUS-35 | Look at you! I can practically hear the other queens updating their plans. |
 | HAUS-36 | Class dismissed. Go make somebody very nervous about their borders. |
+
+## The Mingin’ Dynasty · Jade Expectations and Empress Pending
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| CN-01 | host preview | `Your petition for an audience is approved. You have eight seconds.` |
+| CN-02 | host select | `My seal is missing. Who stamped the dumplings?` |
+| CN-03 | host move | `Clear the silk road. This train has no brakes.` |
+| CN-04 | host attack | `Take the gate. I have the receipt.` |
+| CN-05 | host raid | `Raiders! Nobody signed for these.` |
+| CN-06 | host age | `Three fittings and a formal inquiry. Worth it.` |
+| CN-07 | host crown | `My crown! File a lost property report.` |
+| CN-08 | host return | `Back by imperial demand. Mine.` |
+| CN-09 | host win | `Her surrender was beautifully written. I corrected the margins.` |
+| CN-10 | host defeat | `I demand a recount of the living.` |
+| CN-11 | host ship | `Board in order of importance. Me first.` |
+| CN-12 | seer preview | `The kite sees tomorrow. I see a loose thread.` |
+| CN-13 | seer select | `There’s a storm in the silk. Hold this end.` |
+| CN-14 | seer move | `Follow the tail of my kite.` |
+| CN-15 | seer attack | `Cut their strings. Let the wind decide.` |
+| CN-16 | seer raid | `An ill wind. And it brought relatives.` |
+| CN-17 | seer age | `Even the clouds are trying to copy my sleeves.` |
+| CN-18 | seer crown | `My crown fell. The sky caught its breath.` |
+| CN-19 | seer return | `A little wind and up I go.` |
+| CN-20 | seer win | `Her fortune said travel. I packed for her.` |
+| CN-21 | seer defeat | `The wind changed. My hair did not.` |
+| CN-22 | seer ship | `Let the river carry us. Gently.` |
+| CN-23 | warrior preview | `Light the lanterns. I want her to see who beat her.` |
+| CN-24 | warrior select | `I had a quiet entrance planned. Then I found fireworks.` |
+| CN-25 | warrior move | `Forward. Mind the fuse on my train.` |
+| CN-26 | warrior attack | `Drums first. Then give them the big finish.` |
+| CN-27 | warrior raid | `Raiders at the gates! Start the show early.` |
+| CN-28 | warrior age | `I asked for a little sparkle. They evacuated the courtyard.` |
+| CN-29 | warrior crown | `Crown down! Where’s the lighting crew?` |
+| CN-30 | warrior return | `Encore! From the top, with feeling.` |
+| CN-31 | warrior win | `She asked for a sign. We lit up the whole valley.` |
+| CN-32 | warrior defeat | `We lost the battle. We won the reviews.` |
+| CN-33 | warrior ship | `All aboard. Keep the powder dry.` |
+| CN-34 | debut 0 | `One jade pin. One very sharp opinion.` |
+| CN-35 | debut 1 | `Red silk. I had the gates widened.` |
+| CN-36 | debut 2 | `The phoenix requested a higher perch.` |
+| CN-37 | debut 3 | `Uncoil the dragon. I’m taking the long way round.` |
+| CN-38 | rival contact | `Still waiting for your invitation? I fed it to the carp.` |
+| CN-39 | rival return | `The carp sent me back. Apparently you’re still here.` |
+| CN-40 | victory | `A longship makes a lovely ink tray.` |
+| CN-41 | victory | `I put her sun to work drying my silk.` |
+| CN-42 | select | `Yes, darling?` |
+| CN-43 | select | `The audience queue starts behind the mountain.` |
+| CN-44 | select | `Is this about the carp?` |
+| CN-45 | select | `You may admire the embroidery.` |
+| CN-46 | select | `One bow will do. Make it deep.` |
+| CN-47 | select | `I can hear that eyebrow.` |
+| CN-48 | select | `Somebody fetch my red ink.` |
+| CN-49 | select | `Have we met, or do you owe me money?` |
+| CN-50 | select | `No touching the tassels.` |
+| CN-51 | select | `Go on. Surprise me.` |
+| CN-52 | victory | `Her paper double is holding up my desk.` |
+| CN-B01 | rival | `My procession is here. Clear the road.` |
+| CN-B02 | rival | `Another delegation. You’ll recognise the drums.` |
+| CN-B03 | rival | `Turn back. The road is unswept.` |
+| CN-B04 | rival | `Gone already? I just poured the tea.` |
+| CN-B05 | rival | `Your roof has applied for leave.` |
+| CN-B06 | rival | `New robes? How very last reign.` |
+| CN-B07 | rival | `Those gates took years to lacquer!` |
+| CN-B08 | rival | `A crown for the carp!` |
+| CN-B09 | reply | `I stamped your sail. You’re cleared to leave.` |
+| CN-B10 | reply | `I keep the sun on a short lease.` |
+| CN-B11 | reply | `My kite spotted both of you.` |
+| CN-B12 | reply | `The carp ate the invitation and the canoe.` |
+| CN-B13 | reply | `Take the scenic route. It’s longer.` |
+| CN-B14 | reply | `Do send the bill to my predecessor.` |
+| CN-B15 | reply | `I hope the carp enjoyed the seal.` |

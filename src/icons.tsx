@@ -92,7 +92,7 @@ export function Crest({ id, banner }: { id: Age | 4; banner?: string }) {
       fill="none"
       aria-hidden="true"
     >
-      {banner === 'rosette' && id >= 3 ? (
+      {banner === 'lantern' && id >= 3 ? <path d="M17 6H31M17 40H31M24 40V46M15 10H33Q48 23 33 36H15Q0 23 15 10ZM21 10Q13 23 21 36M27 10Q35 23 27 36M7 23H41"/> : banner === 'rosette' && id >= 3 ? (
         <>
           <path d="M5 8L16 12L24 8L32 12L43 8L39 26L24 41L9 26Z M12 20L20 23 M36 20L28 23 M21 29H27L24 33Z" />
           <circle cx="24" cy="16" r="3" fill="currentColor" />

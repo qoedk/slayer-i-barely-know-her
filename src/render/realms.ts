@@ -12,8 +12,21 @@ import { workLine, type Structure } from '../sim/realm'
 import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
-export function segment(k: Structure, japan: boolean, egypt = false, lake = false) {
+export function segment(k: Structure, japan: boolean, egypt = false, lake = false, style = "") {
   const g = new Batch()
+  if(style==='pagoda'){
+ if(k==='temple'){
+ for(let j=0;j<3;j++){
+ g.box([0,.42+j*.85,0],[1.54-j*.31,.81,1.54-j*.31],0xb53319)
+ g.box([0,.85+j*.85,0],[2.12-j*.31,.17,2.12-j*.31],0x12675b)
+ }
+ g.ball([0,2.8,0],[.24,.29,.24],0xfac246)
+ }else{
+ for(let j=-2;j<=2;j++)g.box([0,.07,j*.41],[2.08,.14,.4],j%2?0xc78e60:0xd9b484)
+ if(k==='bridge')for(const s of [-1,1])g.box([s*.91,.38,0],[.16,.68,2.06],0xb52619)
+ }
+ return g.mesh()
+ }
   if (lake) {
     if (k === 'wall' || k === 'gate') return rampart(5, false, k === 'gate', false, false, false, true)
     if (k === 'temple') {
@@ -161,10 +174,15 @@ export function rampart(
   turret: boolean,
   japan: boolean,
   egypt = false,
-  lake = false,
+  lake = false,style="",
 ) {
   const g = new Batch()
-  const tones = lake
+  if(style==='pagoda'){
+ const y=gate?2.45:stone?2:1.55
+ for(let j=0;j<3;j++)g.box([0,y+j*.14,0],[(gate?2.91:1.3)-j*.25,.16,1.35-j*.36],j?0x12675b:0xf6b541)
+ if(gate)for(const s of [-1,1])g.box([s*.87,1.24,0],[.3,2.48,.9],0xaa2015)
+ }
+  const tones = style==='pagoda'?[0xad4529,0x943320,0xad6a34,0xd19340]:lake
     ? stone
       ? [0xffcd93, 0xca6e43, 0xe29d70, 0x0e8377]
       : [0xad5031, 0xc17a42, 0x8e4824, 0xda9239]
@@ -179,7 +197,7 @@ export function rampart(
   if (lake && gate)
     for (let i = 0; i < 3; i++)
       g.box([0, 2.32 + 0.25 * i, 0], [2.71 - 0.72 * i, 0.25, 0.97], i % 2 ? 0xc75138 : 0x118978)
-  if (!lake && !japan && !egypt && gate)
+  if (!style && !lake && !japan && !egypt && gate)
     for (const d of [-1, 1]) {
       g.rod([0, 2.91, 0], [d * 1.35, 2.21, 0], 0.14, 0xb87a3d)
       g.rod([d * 0.74, 2.24, 0], [0, 2.88, 0], 0.12, 0x63321f)
@@ -255,7 +273,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
   const shipStyle = home.ships
   const style = architecture(home.architecture)
   architecture(rival.architecture)
-  if (style !== 'terrace' && style !== 'timber' && style !== 'keep' && style !== 'courtyard')
+  if (style !== 'pagoda' && style !== 'terrace' && style !== 'timber' && style !== 'keep' && style !== 'courtyard')
     return missingArchitecture(style)
   const egypt = style === 'courtyard'
   const japan = style === 'keep'
@@ -286,7 +304,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
   let fishing: T.Group | undefined
   const makeFishing = () =>
     (fishing ??= skiff(
-      lake ? 'trap' : shipStyle === 'sun barge' ? 'net' : shipStyle === 'coaster' ? 'fishing' : 'trawler',
+      shipStyle === 'junk' ? 'junkFish' : lake ? 'trap' : shipStyle === 'sun barge' ? 'net' : shipStyle === 'coaster' ? 'fishing' : 'trawler',
     )).clone()
   const makeTransport = () => (transport ??= skiff(shipStyle)).clone()
   const makeWarship = () => (warship ??= longship(shipStyle)).clone()
@@ -340,7 +358,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
     const vertical =
       preview && Math.abs(preview.to.z - preview.from.z) > Math.abs(preview.to.x - preview.from.x)
     for (const [i, p] of spots.entries()) {
-      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind, japan, egypt, lake))
+      if (!pieces.has(preview!.kind)) pieces.set(preview!.kind, segment(preview!.kind, japan, egypt, lake, style==="pagoda"?style:""))
       let ghost = ghosts[i]
       const geometry = pieces.get(preview!.kind)!.geometry
       if (!ghost) {
@@ -414,7 +432,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
           0,
         )
         const key = [gate, stone, mask, !!v.arrows].join('/')
-        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan, egypt, lake))
+        if (!forts.has(key)) forts.set(key, rampart(mask || 5, stone, gate, !!v.arrows, japan, egypt, lake, style==="pagoda"?style:""))
         const section = show(key + ':' + v.x + ',' + v.z, () => forts.get(key)!.clone(), v.x, v.z)
         section.scale.y = 1 + 0.09 * s.realm.path.fort
         if (gate) {
@@ -433,7 +451,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         }
         continue
       }
-      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind, japan, egypt, lake))
+      if (!pieces.has(v.kind)) pieces.set(v.kind, segment(v.kind, japan, egypt, lake, style==="pagoda"?style:""))
       const m = show(v.kind + v.x + ',' + v.z, () => pieces.get(v.kind)!.clone(), v.x, v.z)
 
       m.rotation.y =

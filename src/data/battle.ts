@@ -345,3 +345,11 @@ export const operations = {
   guardRadius: 7,
   pursuit: 7,
 } as const
+
+export function rankCost(kind:Unit,discount=0){
+ const base=ranks[kind].cost
+ if(!discount || (kind!=='catapult' && kind!=='ram')) return base
+ const cost:Record<Resource,number>={...base}
+ for(const k of Object.keys(cost) as Resource[])cost[k]=Math.round(base[k]*(1-discount))
+ return cost
+}

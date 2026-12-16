@@ -1,7 +1,7 @@
 import { shadows } from '../data/shinobi'
 import { campaign } from '../data/expansion'
 import { script } from './yrsa'
-import { ranks, type Troop } from '../data/battle'
+import { rankCost, type Troop } from '../data/battle'
 import { resources } from '../data/settlement'
 import { ui } from './strategy'
 import { captions } from './realm'
@@ -106,8 +106,8 @@ export const warText = {
   },
   tip: `Raze all buildings and hold the hall for ${campaign.hold}s`,
 }
-export function price(kind: Troop | 'scout') {
-  const c = ranks[kind].cost
+export function price(kind: Troop | 'scout',discount=0) {
+  const c = rankCost(kind,discount)
   return resources
     .filter((k) => c[k] > 0)
     .map((k) => c[k] + ' ' + ui[k])

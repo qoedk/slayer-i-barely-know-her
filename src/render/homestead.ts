@@ -1,3 +1,4 @@
+import { pagoda } from './china'
 import { terrace } from './mexicana'
 import { architecture, missingArchitecture, type Architecture } from '../data/architecture'
 import { homeX, homeZ } from '../data/realm'
@@ -393,6 +394,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     ] as const
     function site(kind: (typeof keys)[number], i: number) {
       if (style === 'courtyard') return courtyard(kind === 'hall' ? 'annex' : kind, i)
+      if (style === 'pagoda') return pagoda(kind, i, rival)
       if (style === 'terrace') return terrace(kind, i, rival)
       if (style === 'keep') return kind === 'farm' ? field(false, true) : keep(kind, i)
       if (style !== 'timber') return missingArchitecture(style)
@@ -408,13 +410,13 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       set.mine.scale.setScalar(0.62)
       set.yard.scale.setScalar(0.62)
     }
-    set.hall.scale.setScalar(style === 'keep' || style === 'terrace' ? 0.66 : 0.96)
+    set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
     return set
   }
   const models = settlement(homeStyle, false)
   const enemy =
-    homeStyle !== rivalStyle || homeStyle === 'terrace'
+    homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'terrace'
       ? settlement(rivalStyle, true)
       : homeStyle === 'timber'
         ? {
@@ -468,7 +470,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
+    ship = skiff(homeStyle==='pagoda'?'junkFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

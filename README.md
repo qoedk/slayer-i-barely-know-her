@@ -25,7 +25,9 @@ Open **Haus of Tutorials** for three independent Viking matches on the classic c
 
 ## Nine skirmish maps
 
-Choose **New skirmish** from the main menu or press **P** during a match. Pick Vikings, Egypt, Japan or Mexicana and choose your rival independently.
+Choose **New skirmish** from the main menu or press **P** during a match. Pick The Fjordashians, The Nile Queens, Kimon-oh No She Didn't, Mexicunt Dynasty or The Mingin' Dynasty. Choose your rival independently.
+
+[Play Jade Expectations against Empress Pending on the Jade Stair](https://qoedk.github.io/slayer-i-barely-know-her/?faction=china&rival=china&terrain=jade&seed=981). Firework carts and Dragon rams cost 20% less. The discount also applies when cancelling a queue.
 
 [Play Mexicana against Lola Lago on The Midnight Canopy](https://qoedk.github.io/slayer-i-barely-know-her/?faction=mexicana&rival=mexicana&terrain=canopy&seed=981).
 Reina Check’s troops and scouts move 25% faster in forests. Siege engines, workers and the queen keep their usual pace.
