@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Civilisation and wardrobe names
+
+Updated label and picker in src/i18n/{fjord,horizon,civilisations/japan,civilisations/mexicana}.ts and listed all nine names in DESIGN. Registry and court.tsx include the four defaults and 16 guest names in wardrobe rolls. Updated civilisation and harbour tests. No save keys changed. Clean release passed bun run verify. Pages smoke check and five future courts remain open.
+
 ## 2026-12-16 · Codex · Three guided chapters with Mother
 
 The Haus menu offers three independent chapters with 31 goals. The original

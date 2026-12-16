@@ -1,5 +1,5 @@
 import { allows, house } from './data/dynasty'
-import { courtFor } from './i18n/registry'
+import { courtFor, queenNameOptions } from './i18n/registry'
 import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
@@ -175,7 +175,7 @@ export function Dress({ d }: Props) {
           title={t.roll}
           aria-label={t.roll}
           onClick={() => {
-            const pool = t.names.filter((n) => n !== draft)
+            const pool = queenNameOptions(t.names, draft)
             rename(pool[Math.floor(Math.random() * pool.length)]!)
           }}
         >

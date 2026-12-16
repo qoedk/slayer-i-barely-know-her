@@ -1,3 +1,4 @@
+import { rules } from '../src/data/expansion'
 import { styles } from '../src/data/expansion'
 import { readFileSync } from 'node:fs'
 import * as craft from '../src/render/craft'
@@ -5,7 +6,7 @@ import { Sprite, PlaneGeometry, MeshBasicMaterial } from 'three'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { blankCivilisation } from '../src/i18n/civilisation'
 import { horizon } from '../src/i18n/horizon'
-import { courtFor, validateRegistry, gaps } from '../src/i18n/registry'
+import { courtFor, queenNameOptions, validateRegistry, gaps } from '../src/i18n/registry'
 import { blankHouse } from '../src/data/dynasty'
 import { skirmishText } from '../src/i18n/skirmish'
 import { town } from '../src/i18n/town'
@@ -800,5 +801,17 @@ test('Reina and Lola retain all their lines and route every manuscript ID', () =
     const rows = book.filter((r) => r.startsWith('| ' + id + ' |'))
     expect(rows).toHaveLength(1)
     expect(rows[0]).toContain('`' + line + '`')
+  }
+})
+
+test('wardrobe rolls include all guest and default names once, skipping the current name', () => {
+  for (const f of factions) {
+    const local = courtFor(f).queen.rolls
+    const names = queenNameOptions(local, '')
+    expect(names).toEqual(expect.arrayContaining([...local, ...factions.map((id) => courtFor(id).queen.name)]))
+    expect(names).toEqual(expect.arrayContaining(['Jade Expectations', 'Sari Not Sorry', 'Aphro Die Tee', 'Marina Trench', 'Marie Antoi-Not-Today']))
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.every((n) => n.length <= rules.nameLength)).toBe(true)
+    expect(queenNameOptions(local, ' Jade Expectations ')).not.toContain('Jade Expectations')
   }
 })

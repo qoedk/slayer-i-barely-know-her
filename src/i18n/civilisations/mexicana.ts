@@ -8,8 +8,8 @@ const clickLines = ['MX-42', 'MX-43', 'MX-44', 'MX-45', 'MX-46', 'MX-47', 'MX-48
 export default {
   ...blankCivilisation(),
   id: 'mexicana',
-  label: 'Mexicana',
-  picker: 'Mexicana · Jaguar Court',
+  label: 'Mexicunt Dynasty',
+  picker: 'Mexicunt Dynasty',
   name: 'Jaguar Court',
   city,
   palace: 'Palace',

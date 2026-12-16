@@ -699,7 +699,7 @@ test('Egypt quick start and confirmed faction switches', async ({ page }) => {
     await button('Pause game').click()
     await button('New skirmish').click()
     await page.getByText('Switch sides').click()
-    await button(egypt ? 'Play as Vikings' : 'Play as Egypt').click()
+    await button(egypt ? 'Play as The Fjordashians' : 'Play as The Nile Queens').click()
     await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
   }
 })

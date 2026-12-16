@@ -221,15 +221,15 @@ choice. For example, Viking players might move a whole workforce by longship to 
 
 | Faction | From Tower | Feel | Unique steel | Unique magic | Bonus |
 |---|---|---|---|---|---|
-| **Amazons** | Greece | Fast, proud, mounted archery | Horse archer | Oracle (a mage who sees through fog) | Cavalry trains faster |
-| **Vikings** | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
-| **Court of Falling Petals** | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |
-| [House of the Horizon](EGYPTIANS.md) | Egypt | Monuments and the sun | Chariot | Solar Adept (a wizard of sunfire) | Monuments raise Aether |
-| [Jaguar Court](MEXICANA.md) | Mexicana | Lake markets and forest paths | Jaguar Guard | Lake Seer | Troops and scouts move 25% faster in forests, excluding siege engines |
-| Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
-| Rajmata's Court | India | Elephants and gardens | War elephant | Stepwell witch | Farms produce more |
-| Drowned Crown | Atlantis | The sea and old magic | Tide guard | Coral warlock | Ley Stones on the coast count double |
-| Tidal Mount | Saint-Michel | Tides, abbey walls, sea mist | Knight of the causeway | Mist mage | Walls are cheap and fast |
+| **The Olympussies** · Amazons | Greece | Fast, proud, mounted archery | Horse archer | Oracle (a mage who sees through fog) | Cavalry trains faster |
+| **The Fjordashians** · Vikings | Norse | Raiders by land and sea | Berserker | Rune-witch (burning runes on the ground) | Longships carry troops along rivers and coasts |
+| **Kimon-oh No She Didn't** · Court of Falling Petals | Japan and Kanagawa | Open battle and misdirection | Samurai, Shinobi | Onmyōji, Wave Mage | Shinobi gain 25% power against units within five units of a friendly Samurai |
+| **The Nile Queens** · [House of the Horizon](EGYPTIANS.md) | Egypt | Monuments and the sun | Chariot | Solar Adept (a wizard of sunfire) | Monuments raise Aether |
+| **Mexicunt Dynasty** · [Jaguar Court](MEXICANA.md) | Mexicana | Lake markets and forest paths | Jaguar Guard | Lake Seer | Troops and scouts move 25% faster in forests, excluding siege engines |
+| **The Mingin' Dynasty** · Jade Throne | China | Engineering and dragons | Repeating crossbow | Dragon-kite mage | Cheaper siege |
+| **The Maharajesties** · Rajmata's Court | India | Elephants and gardens | War elephant | Stepwell witch | Farms produce more |
+| **The Atlantics Anonymous** · Drowned Crown | Atlantis | The sea and old magic | Tide guard | Coral warlock | Ley Stones on the coast count double |
+| **The Haute Crusaders** · Tidal Mount | Saint-Michel | Tides, abbey walls, sea mist | Knight of the causeway | Mist mage | Walls are cheap and fast |
 
 **Japan · Petal Bay.** The Castle of Falling Petals overlooks a fishing wharf. Yumi First
 leads one army from the Dojo. Keep a Samurai in front of a ranged Shinobi. The distance
