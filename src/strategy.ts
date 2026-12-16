@@ -890,6 +890,7 @@ export function commandDesk(
     setPoint,
     producer,
     pan,
+    lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
     issue: (d: import('./sim/realm').Directive) => orders.push(d),
     repair: (site: number) => {
       const crew = idle()

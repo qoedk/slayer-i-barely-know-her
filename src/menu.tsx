@@ -1,3 +1,4 @@
+import { chapters,mother,tuition } from './i18n/haus'
 import { menu as m } from './i18n/menu'
 import { captions } from './i18n/realm'
 import { dynastyText } from './i18n/dynasty'
@@ -5,7 +6,7 @@ import { introDuration } from './data/menu'
 import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
 import { graphicsModes } from './data/graphics'
 import { graphicsMode, setGraphicsMode } from './graphics'
-import { audible, voiceVolume, setVoiceVolume, toggleSound } from './sound'
+import { narrate, audible, voiceVolume, setVoiceVolume, toggleSound } from './sound'
 import { Diagnostics } from './diagnosticPanel'
 import { pickerNames, playAs } from './i18n/registry'
 import { factions } from './data/dynasty'
@@ -33,6 +34,7 @@ import { en } from './i18n/en'
 import { Crest } from './icons'
 import { activeLog, download, insights, playLogs } from './telemetry'
 import { playText as p } from './i18n/telemetry'
+const tutorial = { ...defaultSetup, seed: 0, faction: 0, rival: 0, temper: 0, tutorial: 1 } as const
 function PlayLog() {
   const log = activeLog()
   if (!log) return null
@@ -145,10 +147,16 @@ function Shortcuts() {
 function Results({ s }: { s: State }) {
   const w = s.war,
     win = result.value === 'victory'
+  useLayoutEffect(() => {
+    if (!win || s.realm.setup.tutorial !== 3 || !s.lesson) return
+    const clip = narrate(mother[35]!.id)
+    return () => clip?.pause()
+  }, [win, s])
   return (
     <>
       {result.value && (
         <>
+          {win && s.lesson && s.realm.setup.tutorial===3 && <p>{tuition.victory} {mother[35]!.caption}</p>}
           <button
             class="verdict"
             onClick={() => {
@@ -197,6 +205,7 @@ function Results({ s }: { s: State }) {
 }
 
 const pages = {
+  academy:m.haus,
   save: m.save,
   load: m.load,
   options: m.options,
@@ -390,6 +399,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                     </button>
                   )}
                   {!s && link('setup')}
+                  {!s && link('academy')}
                   {s && !outcome && (
                     <>
                       <button onClick={() => (paused.value = false)}>{t.resume}</button>
@@ -413,6 +423,10 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                 </nav>
               </>
             )}
+            {page === 'academy' && <nav class="chapter-list">{chapters.map(ch=>{
+              const begin=()=>launch({...tutorial,tutorial:ch.id})
+              return <button key={ch.id} onClick={()=>latest?confirm(begin,m.newLesson):begin()}>{ch.title}<small>{ch.detail}</small></button>
+            })}</nav>}
             {page === 'credits' && (
               <section>
                 <Crest id={2} />
@@ -432,7 +446,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                       .map((alternate) => (
                         <button
                           onClick={() =>
-                            confirm(() => launch({ ...s.realm.setup, faction: alternate, rival: side }))
+                            confirm(() => launch({ ...s.realm.setup, tutorial: undefined, faction: alternate, rival: side }))
                           }
                         >
                           {playAs[alternate]}

@@ -31,7 +31,7 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   aimStart.value = undefined
 }
 export function freshSetup(setup: Setup): Setup {
-  return { ...setup, faction: setup.faction ?? 0, terrain: setup.terrain ?? 0,
+  return { ...setup, tutorial: undefined, faction: setup.faction ?? 0, terrain: setup.terrain ?? 0,
     starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }
 }
 export function SetupPanel({ x, set, start }: { x: Setup; set: (x: Setup) => void; start: () => void }) {

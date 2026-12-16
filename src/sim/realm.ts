@@ -56,6 +56,7 @@ export const transport = 0,
   warship = 1,
   fisher = 2
 export type Setup = {
+  tutorial?: import('../data/haus').Course
   faction?: Faction
   rival?: Faction
   terrain?: number

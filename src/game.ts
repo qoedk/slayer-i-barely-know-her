@@ -160,6 +160,7 @@ export function play(canvas: HTMLCanvasElement) {
   }
   function navigate(chart: HTMLCanvasElement, x: number, y: number, right: boolean, append = false) {
     const p = chartPoint(chart, x, y)
+    if(state.lesson && !right) state.lesson.map=true
     if (right) {
       if (desk.setPoint(p)) return
       if (desk.fleet.value.length) {
@@ -270,6 +271,7 @@ export function play(canvas: HTMLCanvasElement) {
       if (delta > 0) portrait(false)
       return
     }
+    if(state.lesson) state.lesson.zoom=true
     zoom.value = clamp(zoom.value + delta, cam.close, cam.wide)
   }
   function ground(x: number, y: number) {
@@ -349,6 +351,7 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     manualCamera()
+    if(state.lesson) state.lesson.pan=true
     target.x = clamp(drag.tx - (dx * zoomHeight) / innerHeight, cam.panWest, cam.panEast)
     target.z = clamp(drag.tz - (dy * zoomHeight) / innerHeight / sin(pitch), cam.panNorth, cam.panSouth)
   }
@@ -498,6 +501,7 @@ export function play(canvas: HTMLCanvasElement) {
     pan(dx, dy) {
       if (!dx && !dy) return
       manualCamera()
+      if(state.lesson) state.lesson.pan=true
       const units = (zoom.value * aspect()) / innerHeight
       target.x += dx * units
       target.z += (dy * units) / sin(pitch)
@@ -512,6 +516,7 @@ export function play(canvas: HTMLCanvasElement) {
       const shift = ((before - next) * aspect()) / innerHeight
       target.x += (anchor.x - innerWidth / 2) * shift
       target.z += ((anchor.y - innerHeight / 2) * shift) / sin(pitch)
+      if(state.lesson) state.lesson.zoom=true
       zoom.value = next
     },
   })
@@ -804,6 +809,7 @@ export function play(canvas: HTMLCanvasElement) {
       const down = (key: string, arrow: string) => Number(keys.has(key) || keys.has(arrow))
       let moveX = down('d', 'arrowright') - down('a', 'arrowleft'),
         moveZ = down('s', 'arrowdown') - down('w', 'arrowup')
+      if(state.lesson) state.lesson.pan=true
       if (edgeReady) {
         moveX += edgeX
         moveZ += edgeZ

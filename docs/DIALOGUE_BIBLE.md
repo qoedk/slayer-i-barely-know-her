@@ -2016,3 +2016,53 @@ Reina Check sells the whole lake, reads reflections or commands the beat. Lola L
 | VK-B14 | reply Lola | `Keep the canoe. I’ll tow you home.` |
 | EG-B14 | reply Lola | `One for me. The rest are taking your palace.` |
 | JP-B14 | reply Lola | `Just one. My decoy’s an excellent swimmer.` |
+
+## Haus of Tutorials · Mother
+
+The fjord's visiting house mother. She ribs the aristocracy, never the beginner. Each lesson opens with the recorded line below. Practical hints stay on screen separately.
+
+| ID | Caption |
+| --- | --- |
+| HAUS-01 | Welcome to the Haus of Tutorials, darling. I'm Mother. You bring the ambition, I'll bring the emergency timber. |
+| HAUS-02 | Six villagers and one royal bed. I can see the appeal, but build a house. |
+| HAUS-03 | A lumberyard, love. Every grand entrance starts with somebody hauling planks. |
+| HAUS-04 | Time for your Banner ceremony. Chin up. The crown slips when you look at the bill. |
+| HAUS-05 | See that little house? Give her a second storey. She's earned a better view. |
+| HAUS-06 | Off to the library. Reading is fundamental, and so is getting more grain in that basket. |
+| HAUS-07 | Build the barracks near home. Nobody wants a long commute in chain mail. |
+| HAUS-08 | Three shieldmaidens, please. One for each flank and one to tell me what happened. |
+| HAUS-09 | Put a tower where it can watch the approach. Gossip is an early warning system. |
+| HAUS-10 | Hilda's coming over. Keep your girls under the tower and let her come to you. |
+| HAUS-11 | Your turn to visit. Send the squad together, and call them home before you run out of squad. |
+| HAUS-12 | Look at you, founding a second settlement. I taught you to build a house. You're building an empire. |
+
+### Mother's masterclasses
+
+Sarah continues as Mother. The last five lines are situational asides, with a quiet interval between them.
+
+| ID | Caption |
+| --- | --- |
+| HAUS-13 | Darling, take a look around. All that coastline, and we're staring at one goat. |
+| HAUS-14 | Gather the girls. Give them two errands in a row. That's delegation, baby. |
+| HAUS-15 | Your Great Hall is taking applications. We need somebody who can start yesterday. |
+| HAUS-16 | Grain for the table, ore for the treasury. Mother likes a balanced breakfast. |
+| HAUS-17 | Open the market. Let's see what twenty sacks of grain will fetch in this economy. |
+| HAUS-18 | Save your progress, darling. I refuse to lose this much work to a cat on a keyboard. |
+| HAUS-19 | Send a scout. I'd like to know who's coming before I set the table. |
+| HAUS-20 | Archers behind the shields, cavalry round the side. Nobody upstages the front row. |
+| HAUS-21 | Build a wall. Leave a gate. We made that mistake once and the band is still outside. |
+| HAUS-22 | That tower's had a rough night. Send somebody up there with a little timber and a lot of discretion. |
+| HAUS-23 | Hilda says she's closed to visitors. Bring the ram. |
+| HAUS-24 | Take the hall, darling. Stay long enough to get your name on the deed. |
+| HAUS-25 | Three of your finest to the watchpost. Stand together and look like you own it. |
+| HAUS-26 | Put a shrine on that stone. Even a miracle needs a steady income. |
+| HAUS-27 | Pick a royal power. Read the small print, darling. This marriage is for life. |
+| HAUS-28 | Hire a wizard. I want someone on the payroll who can actually deliver a spark. |
+| HAUS-29 | Build a harbour and order a transport. Mother is taking this show on tour. |
+| HAUS-30 | All aboard! Count the passengers again when you land. We have standards. |
+| HAUS-31 | From a handful of villagers to the age of Legend. Look at the empire you built, darling. |
+| HAUS-32 | Darling, you've got twelve unemployed villagers. Are we running a kingdom or a wellness retreat? |
+| HAUS-33 | We've run out of beds. Unless you're sharing yours, build another house. |
+| HAUS-34 | Stuck, sweetheart? Try the little shortcut on my card. I'll show you where to start. |
+| HAUS-35 | Look at you! I can practically hear the other queens updating their plans. |
+| HAUS-36 | Class dismissed. Go make somebody very nervous about their borders. |

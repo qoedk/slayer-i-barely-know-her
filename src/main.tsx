@@ -1,9 +1,10 @@
+import { Mother } from './haus'
 import { Diagnostics, PerformanceOverlay } from './diagnosticPanel'
 import {courtFor} from './i18n/registry'
 
 import { targets } from './sim/rival'
 import { Menu, Preferences } from './menu'
-import { Table } from './realm'
+import { Table, table } from './realm'
 import { speakers, voiceWarning } from './i18n/banter'
 import { subtitle, voiceError } from './sound'
 import { aftermath, paused, result, entry } from './match'
@@ -267,6 +268,10 @@ function Hud() {
           {!studio && (
             <>
               <Markers desk={game.desk} />
+              {game.desk.state.realm.setup.tutorial && <Mother
+                d={game.desk}
+                inactive={paused.value || !!result.value || guide.value || game.desk.council.value || table.value >= 0 || regional.value}
+              />}
               <Supply desk={game.desk} />
               <Table d={game.desk} />
               {rivalView.value && <Report />}

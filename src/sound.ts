@@ -182,6 +182,10 @@ function recording(folder: string, id: string, failed?: () => void) {
 type Line = { rival: boolean; name: string; text: string; folder: string; id: string }
 export const subtitle = signal<Line | undefined>(undefined)
 let timer: ReturnType<typeof setTimeout> | undefined
+export function narrate(id: string) {
+  clearExchange()
+  return recording('haus', id)
+}
 function clearExchange() {
   clearTimeout(timer)
   if (subtitle.value) voice?.pause()

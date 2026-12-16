@@ -1,3 +1,5 @@
+import { haus, classroom } from '../data/haus'
+import { prepareClass, enrol, lessonOrder, observeLesson, type LessonOrder } from './haus'
 import type { MatchTrace } from './trace'
 import { conceal } from './shinobi'
 import { guardMovement } from './barriers'
@@ -17,6 +19,7 @@ import { settlementCommand, settlement, economyTick, type Command } from './sett
 export { landing } from './paths'
 
 export type Order =
+  | LessonOrder
   | Directive
   | { type: 'court'; decree: Decree }
   | Command
@@ -27,6 +30,7 @@ export type Order =
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
   setup = { ...setup, starts: setup.seed ? (setup.starts ?? starts.version) : 0 }
+  if (setup.tutorial) setup.temper = 0
   generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts)
   const war = skirmish(setup.rival)
   war.difficulty = setup.temper
@@ -34,7 +38,10 @@ export function start(setup: Setup = standard) {
   const map = realm(setup),
     village = settlement()
   supplyCamps(map, village.nodes)
+  if (setup.tutorial) village.stock = { ...(setup.tutorial >= 3 ? classroom.stock : haus.grant) }
+  if (setup.tutorial === 3 || setup.tutorial === 4) prepareClass(setup.tutorial,village,war,map)
   return {
+    lesson: setup.tutorial ? enrol() : undefined,
     realm: map,
     ...village,
     war,
@@ -99,8 +106,14 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
+    if (cmd.type === 'lesson') {
+      lessonOrder(s, cmd.action)
+      continue
+    }
     if (cmd.type === 'realm') {
+      const gold = s.realm.gold
       if (cmd.action !== 'cancelShip') direct(s, cmd)
+      if(s.lesson && cmd.action==='trade' && gold!==s.realm.gold) s.lesson.traded=true
       continue
     }
     // Mixed production commands must keep their input order within a tick.
@@ -184,5 +197,6 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   scout(s)
   enforce?.()
   conceal(s)
+  if (s.lesson) observeLesson(s)
   s.tick++
 }

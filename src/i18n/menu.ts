@@ -1,4 +1,7 @@
 export const menu = {
+  haus: 'Haus of Tutorials',
+  lesson: 'Learn to play with Mother',
+  newLesson: 'Start a guided Viking match? This replaces Continue. Named saves are safe.',
   skip: 'Skip intro',
   music: 'Play music',
   muteMusic: 'Mute music',

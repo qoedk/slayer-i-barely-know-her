@@ -320,3 +320,10 @@
   background: #5b2525;
   padding: 6px;
 }
+.gateway.academy header {
+  padding-inline: 86px;
+}
+.gateway .chapter-list button:first-child small {
+  white-space: normal;
+  max-width: none;
+}

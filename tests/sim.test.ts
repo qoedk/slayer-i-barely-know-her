@@ -2074,3 +2074,159 @@ test('workshop research queues between units without a library', () => {
   expect(s.realm.path.siege).toBe(1)
   expect(s.war.camp[0]!.time).toBeGreaterThan(0)
 })
+
+import { achieved } from '../src/sim/haus'
+test('Haus graduates through real building, study, defence, sortie and settlement orders', () => {
+  const s = start({ ...standard, tutorial: 1, faction: 0, rival: 0 })
+  const ids = [1,2,3,4,5]
+  function waitFor(done:()=>boolean) {
+    for(let i=0;i<4800&&!done();i++) step(s)
+    expect(done(),JSON.stringify([s.lesson,s.sites,s.stock,s.war.wave,s.war.army.length,s.war.guards.length])).toBe(true)
+  }
+  function next() {
+    waitFor(()=>achieved(s))
+    step(s,[{type:'lesson',action:'next'}])
+  }
+  function build(kind:'house'|'yard'|'library'|'barracks'|'tower'|'outpost',target:{x:number;z:number}){
+    expect(placement(s,target,kind),kind).toBeUndefined()
+    step(s,[{type:'place',kind,ids,target}])
+    const site=s.sites.find(v=>v.kind===kind)!
+    waitFor(()=>complete(site))
+    return site.id
+  }
+  step(s,[{type:'gather',resource:'timber',ids:[0]}])
+  next()
+  const house=build('house',plot)
+  next()
+  build('yard',{x:25,z:-11})
+  next()
+  step(s,[{type:'court',decree:{action:'advance'}}])
+  next()
+  step(s,[{type:'court',decree:{action:'upgrade',site:house}}])
+  next()
+  const library=build('library',{x:25,z:-5})
+  step(s,[{type:'court',decree:{action:'research',library,study:'worker'}}])
+  next()
+  const site=build('barracks',east[1]!)
+  next()
+  for(let i=0;i<3;i++)step(s,[{type:'enlist',kind:'guard',site}])
+  next()
+  build('tower',east[0]!)
+  next()
+  expect(s.war.aggressive).toBe(false)
+  step(s,[{type:'lesson',action:'invite'}])
+  next()
+  expect(s.war.aggressive).toBe(false)
+  const squad=s.war.army.map(u=>u.id)
+  step(s,[{type:'assault',ids:squad}])
+  for(let i=0;i<60;i++)step(s)
+  step(s,[{type:'recall',ids:squad}])
+  next()
+  build('outpost',east[3]!)
+  next()
+  expect(s.lesson).toMatchObject({index:12,skipped:0,defended:true})
+  step(s,[{type:'lesson',action:'finish'}])
+  expect(s.lesson).toBeUndefined()
+},30000)
+
+import {goal} from '../src/sim/haus'
+function classroomRun(tutorial:2|3|4){
+  const s=start({...standard,tutorial,faction:0,rival:0})
+  const ids=s.workers.map(w=>w.id)
+  const squad=()=>s.war.army.map(u=>u.id)
+  function wait(done:()=>boolean){
+    for(let i=0;i<5000&&!done();i++)step(s)
+    expect(done(),JSON.stringify([goal(s),s.lesson,s.sites,s.war.army.map(u=>u.kind),s.war.town.hall,s.war.town.sites.length])).toBe(true)
+  }
+  function next(k:string){
+    expect(goal(s)).toBe(k)
+    wait(()=>achieved(s))
+    step(s,[{type:'lesson',action:'next'}])
+  }
+  function build(kind:import('../src/data/settlement').Plan,target:{x:number;z:number}){
+    expect(placement(s,target,kind),kind).toBeUndefined()
+    step(s,[{type:'place',kind,target,ids}])
+    const site=s.sites.find(v=>v.kind===kind)!
+    wait(()=>complete(site))
+    return site.id
+  }
+  return {s,wait,next,build,ids,squad}
+}
+
+test('Mother recognises group queues, new workers, resource jobs and paid trades',()=>{
+ const {s,ids,next,build}=classroomRun(2)
+ Object.assign(s.lesson!,{pan:true,zoom:true,map:true})
+ next('camera')
+ step(s,[{type:'go',ids,target:{x:18,z:-4}},{type:'go',ids,append:true,target:{x:20,z:-4}}])
+ next('queue')
+ step(s,[{type:'gather',ids:[0],resource:'timber'}])
+ next('gather')
+ build('house',plot)
+ next('house')
+ step(s,[{type:'train'}])
+ next('worker')
+ step(s,[{type:'gather',ids:[1],resource:'grain'},{type:'gather',ids:[2],resource:'ore'}])
+ next('income')
+ step(s,[{type:'realm',action:'trade',index:0}])
+ next('trade')
+})
+test('Empire class holds a post, casts a power, trains a wizard and lands passengers before Legend',()=>{
+ const {s,squad,build,next,wait}=classroomRun(4)
+ step(s,[{type:'march',ids:squad(),target:posts[0]!}])
+ next('post')
+ step(s,[{type:'realm',action:'shrine',index:0}])
+ next('shrine')
+ step(s,[{type:'realm',action:'skill',index:0},{type:'realm',action:'invoke',index:0}])
+ next('power')
+ const site=build('sanctum',plot)
+ step(s,[{type:'enlist',kind:'wizard',site}])
+ next('wizard')
+ const port=build('harbour',berths[0]!)
+ step(s,[{type:'realm',action:'ship',index:0,crew:[port]}])
+ next('port')
+ const index=s.realm.ships[0]!.id
+ step(s,[{type:'realm',action:'board',index,crew:[1]}])
+ wait(()=>!!s.lesson!.boarded)
+ step(s,[{type:'realm',action:'beach',index,p:{x:39,z:2}}])
+ next('crossing')
+ build('outpost',east[3]!)
+ next('expand')
+ step(s,[{type:'court',decree:{action:'advance'}}])
+ next('legend')
+ expect(goal(s)).toBeUndefined()
+},30000)
+test('Assets class builds defences, repairs, recalls and takes Frostholm',()=>{
+ const {s,squad,build,next,wait}=classroomRun(3)
+ const site=build('barracks',plot)
+ next('barracks')
+ for(let i=0;i<3;i++)step(s,[{type:'enlist',kind:'guard',site}])
+ next('guards')
+ step(s,[{type:'scout'}])
+ wait(()=>s.war.army.some(u=>u.kind==='scout'))
+ step(s,[{type:'explore',ids:squad()}])
+ next('scout')
+ const range=s.sites.find(v=>v.kind==='range')!.id
+ step(s,[{type:'enlist',kind:'archer',site:range},{type:'realm',action:'train',index:1}])
+ next('mixed')
+ const tower=build('tower',east[0]!)
+ next('tower')
+ for(const kind of ['wall','gate'] as const)step(s,[{type:'realm',action:'build',index:0,p:{x:23,z:-5},q:kind==='wall'?{x:23,z:-9}:undefined,crew:[1],kind}])
+ next('walls')
+ step(s,[{type:'lesson',action:'invite'}])
+ next('raid')
+ step(s,[{type:'mend',site:tower,ids:[1]}])
+ next('repair')
+ step(s,[{type:'assault',ids:squad()}])
+ advance(s,4)
+ step(s,[{type:'recall',ids:squad()}])
+ next('sortie')
+ const shop=build('workshop',east[3]!)
+ step(s,[{type:'enlist',kind:'ram',site:shop}])
+ next('siege')
+ for(let i=0;i<6;i++){
+   step(s,[{type:'enlist',kind:'guard',site},{type:'enlist',kind:'archer',site:range}])
+   advance(s,9)
+ }
+ step(s,[{type:'assault',ids:squad()}])
+ next('capture')
+},30000)

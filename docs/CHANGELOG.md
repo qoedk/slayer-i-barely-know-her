@@ -4,6 +4,30 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Three guided chapters with Mother
+
+The Haus menu offers three independent chapters with 31 goals. The original
+tour and its saves remain available. src/menu.tsx, menu.css, main.tsx,
+haus.tsx/css, game.ts, realm.tsx, strategy.ts and match.ts cover navigation,
+camera practice, shortcuts and named save recovery. src/data/haus.ts and
+sim/{haus,harbour,realm}.ts use setup.tutorial 1–4 and optional state.lesson
+in the existing save envelope. Ordinary skirmishes clear the tutorial flag.
+
+Added Mother's HAUS-01 through HAUS-36 in docs/DIALOGUE_BIBLE.md,
+src/i18n/{haus,menu}.ts and public/haus. src/sound.ts uses the existing
+voice channel. All 36 recordings decoded in Chrome. Checked local transcripts,
+IDs, captions and the selected housing take. README and docs/UX.md describe
+the courses and follow-up AI work. No changes to ordinary opponent strategy.
+
+bun run verify passed 168 tests and the build, with two existing chunk
+warnings. tests/sim.test.ts covers the original tour, new economy goals,
+the military route through capture, and the empire route through Legend.
+All ten focused Chrome scenarios in tests/{haus,menu}.spec.ts passed.
+Compared the menu and three starting views at 1280×720 in output/haus/chapters.png.
+Fixed the Back button overlap and separated guards from villagers. No model
+changes. Still open are human pacing tests, opponent development and broader
+performance work.
+
 ## 2026-12-16 · Codex · Explicit home and game addresses, Continue and intro music
 
 In src/match.ts the root no longer infers a launch from reload or stale setup

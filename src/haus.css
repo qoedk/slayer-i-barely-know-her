@@ -1,0 +1,87 @@
+.haus {
+  position: absolute;
+  left: 16px;
+  top: calc(clamp(96px, 19vh, 156px) + 3rem);
+  width: min(292px, 24vw);
+  padding: 10px 14px 14px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: linear-gradient(130deg, #411e3af7, #16182cf5);
+  border: 1px solid #d5ab73;
+  border-radius: 14px;
+  color: #fff5e0;
+  box-shadow: 0 6px 24px #12072155;
+  font:
+    15px/1.26 Jost,
+    sans-serif;
+  text-align: left;
+}
+.haus header,
+.haus footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.haus button {
+  font:
+    600 14px Jost,
+    sans-serif;
+  color: #ffdf9d;
+  border: 1px solid #e8c28e66;
+  background: #ffffff0b;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.haus header button,
+.haus .skip {
+  border-color: transparent;
+  background: none;
+  padding: 2px;
+}
+.haus button:hover,
+.haus button:focus-visible,
+.haus .primary {
+  background: #ffdfa4;
+  color: #341530;
+}
+.haus progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: #e6ac66;
+  margin: 5px 0 10px;
+}
+.haus h3 {
+  margin: 0;
+  font:
+    bold 20px Georgia,
+    serif;
+}
+.haus blockquote {
+  margin: 7px 0;
+  font:
+    italic 16px/1.22 Georgia,
+    serif;
+  color: #f9cddc;
+}
+.haus p {
+  margin: 9px 0;
+}
+@media (max-height: 760px) {
+  .haus {
+    font-size: 14px;
+  }
+  .haus blockquote {
+    font-size: 15px;
+  }
+}
+.haus {
+  max-height: calc(100vh - clamp(96px, 19vh, 156px) - 208px);
+  overflow: auto;
+}
+#hud:has(.war-report) .haus {
+  top: calc(max(202px, 24vh) + 3rem);
+}

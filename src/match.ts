@@ -69,6 +69,7 @@ export function entry() {
     const saved = readSlot(ticket?.slot ?? resumeSlot)
     if (saved && (ticket?.slot !== undefined || saved.gameId === gameId)) {
       restored = saved.state
+      if(ticket?.slot && ticket.slot!==resumeSlot && restored.lesson?.saved) restored.lesson.resumed=true
       saveName = saved.name
       return 'play'
     }
@@ -161,7 +162,10 @@ export function readSlot(id: number) {
 }
 export function writeSlot(s: State, id: number, name: string) {
   try {
-    localStorage.setItem(prefix + id, snapshot(s, name, gameId))
+    const named=id>0 && id!==resumeSlot
+    const saved=named && s.lesson ? {...s,lesson:{...s.lesson,saved:true}} : s
+    localStorage.setItem(prefix + id, snapshot(saved, name, gameId))
+    if(named && s.lesson)s.lesson.saved=true
     if (id > 0 && id !== resumeSlot) saveName = name
     storageError.value = false
     return true

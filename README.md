@@ -13,6 +13,16 @@ Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for 
 
 Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).
 
+## Learn with Mother
+
+Open **Haus of Tutorials** for three independent Viking matches on the classic coast. You can start with any chapter.
+
+- **Mother Knows Best** teaches camera controls, queued orders, jobs, building, trade, research and using a named save.
+- **Protect Your Assets** starts at Crown. Recruit a mixed army, invite an Easy raid, repair a tower, then take Frostholm.
+- **From Haus to Empire** starts with a squad. Claim a watchpost, cast a power, land a passenger, expand and reach Legend.
+
+**The original tour** keeps the shorter twelve-lesson route. All matches include extra supplies. Click Mother's name to fold her card, **Replay** for another reading, or **Skip** for the next goal. Progress uses Continue like a regular match. Save your existing match in a named slot before starting another.
+
 ## Nine skirmish maps
 
 Choose **New skirmish** from the main menu or press **P** during a match. Pick Vikings, Egypt, Japan or Mexicana and choose your rival independently.

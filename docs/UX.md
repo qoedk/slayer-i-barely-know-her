@@ -64,3 +64,20 @@ Capture the game window with the pointer and microphone visible and audible resp
 Start with the harbour, then find a completed study and an upgrade you want next. Press P, change a setting and return to play. Describe what you expect on launch. No script or transcription needed. For a slowdown, the [diagnostic exports](DIAGNOSTICS.md) are optional.
 
 For each finding, record the clip and elapsed time range, task ID, steps, expected and observed behaviour, impact, and a repeatable check. Use video time because pausing stops the game clock. Separate player reports from reproduced defects. Attach matching before and after evidence before closing a task. Keep raw recordings outside Git.
+
+## Haus of Tutorials
+
+Mother teaches a seed-zero Viking duel against Hilda. No time limit or automatic dismissal. A setting on the launch ticket distinguishes the guided match. The existing save envelope retains goals and raid progress. The War table, Royal Court and pause screens take priority over the lesson. Existing sound and queen volume settings control all 36 recordings. Captions and replay remain available if the browser blocks the first line.
+
+The original tour uses tutorial 1. The introduction (2), military class (3) and empire class (4) offer 12, 11 and 8 goals. A named slot must actually be loaded for the save exercise. The military exercise adds a small repair task if the tower survived unscathed. Capturing the last hall opens the victory screen. The empire class starts with a Storehouse and Archery range for the Legend ceremony.
+
+Mother can flag twelve idle villagers, full housing or a stalled objective, and celebrate completed tasks. She waits between reactions. Test the timing with a first-time player, especially during longer marches. Watch whether they can find construction space, build a second settlement, use the War table and start a normal skirmish without shortcuts.
+
+## AI priority · Opponents who build civilisations
+
+Player observation, 16 December: rivals produce troops in place, raid, then stockpile idle armies. They rarely use the full building roster. Treat this as a behaviour problem even when win rates are close.
+
+- Give each court an economic plan that changes with terrain, scouting and losses. Send workers to useful deposits, expand near resources and protect supply routes. Give settlements recognisable districts and new rally points as the frontier moves.
+- Build for a purpose. Use ranges, forges, libraries, shrines, siege workshops, harbours and court-specific buildings when useful. Budget for staffing, training, research, age advancement and repairs. Check what each building actually produces.
+- Give surplus troops jobs between attacks. Scout, escort, patrol, reinforce a threatened settlement, defend an ally or muster for a specific objective. Regroup after losses. Keep a reserve appropriate to threats.
+- Compare identical seeds across all four courts, independent villages and teams. At 5, 12 and 25 minutes log active buildings by type, unused production, upgrades, resource surplus, expansions, idle army time, raid intervals and recovery. Watch replays for repetitive layouts and behaviour before adjusting difficulty.
