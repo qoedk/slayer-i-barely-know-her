@@ -20,7 +20,7 @@ try {
     const { townBuilding } = await import('/src/render/town.ts')
     const { makeQueen } = await import('/src/render/queen.ts')
     const { factionSlug, factions } = await import('/src/data/dynasty.ts')
-    const id = factionSlug(slug)
+    const id = slug === 'legends' ? 4 : factionSlug(slug)
     const { makeVillager } = await import('/src/render/villagers.ts')
     const { mount, model } = await import('/src/render/war.ts')
     const { skiff } = await import('/src/render/industry.ts')
@@ -76,6 +76,23 @@ try {
       q.animate(0.4, pose === 1 ? 1 : 0, pose === 2 ? 1 : 0, pose === 3 ? 0.28 : 1)
       if (pose === 1) q.root.rotation.y = Math.PI
       return q.root
+    }
+    if (slug === 'legends') {
+      const frames = (front) =>
+        factions.map((f) =>
+          Array.from({ length: 6 }, (_, i) => () => {
+            const q = makeQueen(3, courtFor(f).queen.design)
+            q.animate((i * [5.6, 7.8, 6.4, 7.4, 6.4, 8.2][f]) / 6, 0, 0)
+            if (front) q.root.rotation.y = -c.angle
+            return q.root
+          }),
+        )
+      const stages = factions.map((f) => courts.map((a) => queen(f, a, 0)))
+      sheet('stages', 4, 300, 300, stages, 70, 0.18)
+      sheet('courts', 4, 186, 186, stages)
+      sheet('motion', 6, 320, 300, frames(true), 75, 0.14)
+      sheet('play', 6, 186, 186, frames(false))
+      return sheets
     }
     sheet(
       'wardrobe',
@@ -195,6 +212,13 @@ try {
   await mkdir('output/' + slug + '', { recursive: true })
   for (const [key, data] of Object.entries(sheets))
     await writeFile('output/' + slug + '/' + key + '.png', Buffer.from(data.split(',')[1], 'base64'))
+  if (slug !== 'legends') await inspectTown(page, url)
+} finally {
+  await browser.close()
+  await server.close()
+}
+
+async function inspectTown(page, url) {
   await page.addInitScript(() => localStorage.setItem('ravenfjord.sound', 'off'))
   await page.goto(
     url +
@@ -294,7 +318,4 @@ try {
   })
   await page.waitForTimeout(1600)
   await page.screenshot({ path: 'output/' + slug + '/captured.png' })
-} finally {
-  await browser.close()
-  await server.close()
 }

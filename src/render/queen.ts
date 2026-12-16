@@ -1,3 +1,4 @@
+import { companions } from './queen/companions'
 import { blankQueen, type QueenDesign } from '../data/queen'
 import { dragon } from './queen/dragon'
 import { phoenix, chinaRobe, chinaSilk, chinaColours } from './queen/china'
@@ -148,6 +149,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if (design.head === 'coils') coils(head, age, wig)
   if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
+  const orbit = age === 3 && regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
   const flight = regalia === 'china' && age === 3 ? dragon(upper) : regalia === 'india' && age === 3 ? peacock(upper) :
     regalia === 'mexicana' && age === 3
       ? monarch(upper)
@@ -232,6 +234,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       0.136 * Math.sin(1.11 * time) - step * 0.046,
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
+    orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
     emote(time, flourish)
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)

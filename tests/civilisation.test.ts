@@ -875,3 +875,28 @@ test('Jade’s Legend dragon circles her in depth, dips in front and follows its
  }
  expect(quadrants.size).toBe(4)
 })
+
+test.each([
+  [0, 'frost-raven', 1, 5.6],
+  [1, 'solar-scarab', 1, 7.8],
+  [2, 'pond-koi', 2, 6.4],
+  [3, 'monarch-flight', 3, 7.4],
+  [5, 'lotus-elephant', 1, 8.2],
+] as const)('court %i only summons %s at Legend', (id, name, count, period) => {
+  const design = courtFor(id).queen.design
+  for (const age of [0, 1, 2] as const)
+    expect(makeQueen(age, design).root.getObjectByName(name)).toBeUndefined()
+  const queen = makeQueen(3, design)
+  const companions = queen.root.getObjectsByProperty('name', name)
+  expect(companions).toHaveLength(count)
+  const paths = companions.map(() => new Set<string>())
+  for (let frame = 0; frame < 60; frame++) {
+    queen.animate(frame * period / 60, 0, 0)
+    companions.forEach(({ position: { x, y, z } }, index) => {
+      paths[index]!.add([Math.sign(x), Math.sign(z)].join('/'))
+      expect(Math.hypot(x, z)).toBeGreaterThan(55)
+      if (z > 33) expect(y).toBeLessThan(65)
+    })
+  }
+  for (const path of paths) expect(path.size).toBe(4)
+})

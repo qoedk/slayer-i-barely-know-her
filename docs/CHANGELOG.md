@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-16 · Codex · Legend companions for all six courts
+
+- Verified 51fcb99 on Pages. In src/render/queen.ts and queen/companions.ts, Legend adds frost-raven, solar-scarab, two pond-koi, three monarch-flight butterflies or lotus-elephant according to regalia. Jade retains her imperial dragon. src/game.ts gives Yumi the same Legend camera room as the other courts. No save, combat or voice changes.
+- Compared all four stages and six phases per court at playing zoom and close up with node tools/dynasty-look.mjs legends. Raised the rear arc to clear sails and fans. Local evidence in output/legends/{courts,stages,play,motion}.png, their grey variants and Legend-Queens.mp4.
+- Typecheck, lint, 182 serial tests and production build passed. tests/civilisation.test.ts checks stage gating, counts, depth and front clearance. Pages verification pending at commit.
+
 ## 2026-12-16 · Codex · Jade’s circling Legend dragon
 
 - Verified 56fb073 on Pages with six player and rival options, Sari mirror match and published audio and atlas bytes. CI passed. The local parallel suite had 13 timeouts. All five Maharajesties Chrome checks passed including a separate retry of Jade’s CN-B16 reply.
