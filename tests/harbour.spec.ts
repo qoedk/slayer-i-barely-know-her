@@ -1,3 +1,5 @@
+import { plans } from '../src/data/settlement'
+import { settings } from '../src/data/harbour'
 import { dynastyText } from '../src/i18n/dynasty'
 import { test, expect } from '@playwright/test'
 import type { play } from '../src/game'
@@ -367,6 +369,7 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   const btn = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const stats = () => page.evaluate(() => window.__game.stats())
   const ready = () => page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
   await page.goto('./?seed=0')
   await ready()
   // Isolate controls from the length of the initial gathering round.
@@ -404,30 +407,44 @@ test('Royal Court, working port, upgrades, demolition and saved queen', async ({
   const site = await page.evaluate((p) => window.__game.project(p), berth)
   await page.mouse.click(site.x, site.y)
   await expect.poll(async () => (await stats()).sites[0]?.kind).toBe('harbour')
+  // Check real builder arrival and completion without waiting through the full construction timer.
+  await page.evaluate((lastTick) => {
+    const site = window.__game.desk.state.sites[0]!
+    if (!site.fleet) site.progress = lastTick
+  }, plans.harbour.seconds * settings.tick - 1)
   await expect.poll(async () => (await stats()).sites[0]?.fleet?.trips.length, { timeout: 35000 }).toBe(0)
   const roof = await page.evaluate((p) => window.__game.project(p, 1.3), berth)
   await page.mouse.click(roof.x, roof.y)
   await btn(text.launch).click()
+  await page.waitForFunction(() => !!window.__game.desk.state.sites[0]?.fleet?.build)
+  await page.evaluate(() => (window.__game.desk.state.sites[0]!.fleet!.build = 1))
   await expect
     .poll(() => page.evaluate(() => window.__game.desk.state.realm.ships.length), { timeout: 35000 })
     .toBe(1)
   await btn(text.trade).click()
   await expect.poll(async () => (await stats()).sites[0]?.fleet?.trade).toBe(true)
   await expect.poll(async () => (await stats()).age).toBe(1)
-  const upgrade = page.getByRole('button', { name: /^Upgrade/ })
-  await expect(upgrade).toBeEnabled()
-  await upgrade.click()
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    s.sites.push({kind:'library', id:s.nextSite++, x:33, z:-18, progress:999})
+  })
+  await page.keyboard.press('u')
+  await page.locator('[data-tech="upgrade-harbour-2"]').click()
   await expect(page.locator('.study-queue progress')).toBeVisible()
   await page.evaluate(() => {
     window.__game.desk.state.court.projects[0]!.left = 1
   })
   await expect.poll(async () => (await stats()).sites[0]?.level).toBe(2)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.click({type:'site', id:d.state.sites[0]!.id}, false, false)
+  })
   await btn(text.remove).click()
   await btn(text.keep).click()
-  expect((await stats()).sites.length).toBe(1)
+  expect((await stats()).sites.length).toBe(2)
   await btn(text.remove).click()
   await btn(text.confirm).click()
-  await expect.poll(async () => (await stats()).sites.length).toBe(0)
+  await expect.poll(async () => (await stats()).sites.length).toBe(1)
   await btn(text.open).click()
   await expect(btn(text.study + ' ' + text.boat)).toHaveCount(0)
   await expect(page.locator('.study-queue')).toHaveCount(0)
@@ -577,7 +594,7 @@ test('double-click selects only visible villagers or matching soldiers', async (
   expect(selected).toEqual(expect.arrayContaining([4, 5]))
   expect(selected).not.toContain(3)
   await page.keyboard.press('Escape')
-  const { point, ids } = await page.evaluate(() => {
+  const { point, ids, guards, second } = await page.evaluate(() => {
     const game = window.__game,
       w = game.desk.state.war
     function add(kind: 'guard' | 'archer', x: number, role?: number) {
@@ -587,13 +604,17 @@ test('double-click selects only visible villagers or matching soldiers', async (
       return u.id
     }
     const ids = [add('archer', -5), add('archer', -2)]
-    add('guard', 2)
+    const guards = [add('guard', 2), add('guard', 3.5)]
     add('archer', 5, 3)
     add('archer', 143)
-    return { point: game.project({ x: -5, z: -4 }, 0.82), ids }
+    return { point: game.project({ x: -5, z: -4 }, 0.82), ids, guards, second: game.project({ x: 2, z: -4 }, 0.82) }
   })
   await page.mouse.dblclick(point.x, point.y)
   expect(await page.evaluate(() => window.__game.stats().soldiers)).toEqual(ids)
+  await page.keyboard.down('Shift')
+  await page.mouse.dblclick(second.x, second.y)
+  await page.keyboard.up('Shift')
+  expect(await page.evaluate(() => window.__game.stats().soldiers)).toEqual([...ids, ...guards])
 })
 
 test('guilds, visible building groups, cavalry and demolition', async ({ page }) => {

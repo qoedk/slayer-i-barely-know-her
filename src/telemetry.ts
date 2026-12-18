@@ -241,6 +241,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     const live = new Set<number>()
     const all = [
       ...s.war.army.map((u) => ({ u, side: 'ours' })),
+      ...s.sites.flatMap((v) => (v.garrison ?? []).map((u) => ({ u, side: 'ours' }))),
       ...s.realm.ships.flatMap((v) => v.army.map((u) => ({ u, side: 'ours' }))),
       ...s.war.guards.map((u) => ({ u, side: 'theirs' })),
       ...s.realm.towns.flatMap((t) => t.army.map((u) => ({ u, side: t.ally ? 'ally' : 'rival' }))),

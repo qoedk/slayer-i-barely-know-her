@@ -17,7 +17,7 @@ import { minimumTraining, ranks, type Troop } from './data/battle'
 import { settings } from './data/harbour'
 import { economy, groups, plans, resources, type Plan } from './data/settlement'
 import type { Sequence } from './data/voxels'
-import { projectSite, projectTask, refusal, type Project } from './sim/court'
+import { buildingLevel, projectSite, projectTask, refusal, type Project } from './sim/court'
 import { recruitError, complete, type Site } from './sim/settlement'
 import { scoutError, trainError } from './sim/battle'
 import { mana } from './sim/dynasty'
@@ -62,7 +62,6 @@ type Entry = {
   job?: State['court']['projects'][number]
   order?: (id: number) => Project
   troop?: Troop
-  level?: number
 }
 export type Technology = Entry & {
   status: 'completed' | 'excluded' | 'locked' | 'available' | 'working' | 'queued'
@@ -79,6 +78,8 @@ export function jobName(q: Project) {
       return studyNames[q.study]
     case 'engines':
       return lore.engines
+    case 'improve':
+      return t.upgrade + ' · ' + ui[q.kind] + ' ' + en.numbers[q.level - 1]
     case 'upgrade':
     case 'hall':
       return t.upgrade
@@ -89,7 +90,7 @@ export function jobName(q: Project) {
       return ui[q.action]
   }
 }
-// Study slots share the room with local upgrades. Other producers can have units ahead of a project.
+// Studies and building upgrades share a Reading Room queue. Other producers can have units ahead of a project.
 export function queue(s: State, id: number) {
   const jobs = s.court.projects.filter((q) => projectSite(q) === id)
   const line = s.production[id]?.order ?? []
@@ -300,14 +301,15 @@ export function technologies(s: State): Technology[] {
       age: i + 1,
       title: tx.main + ' ' + tier(n),
       icon: 'hall',
+      kind: 'library',
       effect: (i ? saga.fortify : saga.arrows) + ' · ' + lore.skills + ' ' + tier(n),
       cost: listCost(cost),
       seconds: rites[i]!.seconds,
       done: s.hallLevel >= n,
       needs: i ? [levelId('main', n - 1)] : [],
       reason: s.hallLevel < n - 1 ? lore.required + ' ' + (n - 1) : undefined,
-      order: () => ({ action: 'hall', north: false }),
-      job: s.hallLevel === n - 1 ? c.projects.find((q) => q.action === 'hall' && !q.north) : undefined,
+      order: (library) => ({ action: 'improve', library, kind: 'hall', level: n }),
+      job: c.projects.find((q) => q.action === 'improve' && q.kind === 'hall' && q.level === n),
     })
   }
   const workerError = recruitError(s)
@@ -358,10 +360,9 @@ export function technologies(s: State): Technology[] {
       done: built(kind),
       reason: resources.some((k) => s.stock[k] < plan.cost[k]) ? t.error.cost : undefined,
     })
-    upgrades.forEach((cost, i) => {
-      const n = i + 2,
-        sites = s.sites.filter((v) => v.kind === kind && complete(v))
-      const done = sites.length > 0 && sites.every((v) => (v.level ?? 1) >= n)
+    if (kind !== 'hall') upgrades.forEach((cost, i) => {
+      const n = i + 2
+      const done = buildingLevel(s, kind) >= n
       const effect =
         kind === 'tower'
           ? ui.tier[n - 1]!
@@ -372,17 +373,15 @@ export function technologies(s: State): Technology[] {
         age: Math.max(req(kind), i + 1),
         title: ui[kind] + ' ' + tier(n),
         icon: kind,
-        kind,
-        level: n,
+        kind: 'library',
         effect: effect + ' · ' + tx.local,
         cost: listCost(cost),
-        seconds: kind === 'hall' ? rites[i]!.seconds : research.seconds,
-        needs: i ? [levelId(kind, n - 1)] : [],
+        seconds: rule.studySeconds ?? research.seconds,
+        needs: [buildId(kind), ...(i ? [levelId(kind, n - 1)] : [])],
         done,
-        order: (site) => ({ action: 'upgrade', site }),
-        job: c.projects.find(
-          (q) => q.action === 'upgrade' && sites.some((v) => v.id === q.site && (v.level ?? 1) === n - 1),
-        ),
+        reason: !built(kind) ? missing(kind) : buildingLevel(s, kind) < n - 1 ? lore.required + ' ' + (n - 1) : undefined,
+        order: (library) => ({ action: 'improve', library, kind, level: n }),
+        job: c.projects.find((q) => q.action === 'improve' && q.kind === kind && q.level === n),
       })
     })
     for (const unit of recruits[kind] ?? []) {
@@ -414,14 +413,9 @@ export function technologies(s: State): Technology[] {
         const v = sites.find((v) => v.id === id)
         const err = e.order && refusal(s, e.order(id))
         const train = e.troop && trainError(s, id, e.troop)
-        const level = v?.level ?? 1
         const msg =
           v && !complete(v)
             ? tx.busy
-            : e.level && level >= e.level
-              ? tx.completed
-              : e.level && level < e.level - 1
-                ? tx.lockedBy + ' ' + t.level + ' ' + (e.level - 1)
                 : err
                   ? t.error[err]
                   : train
@@ -461,7 +455,7 @@ export function technologies(s: State): Technology[] {
     const needs = [
       ...(e.section !== 'ages' && e.age ? [ageId(e.age)] : []),
       ...(e.kind && e.section !== 'buildings' ? [buildId(e.kind)] : []),
-      ...(e.needs ?? []),
+      ...(e.needs ?? []).filter((id) => !e.kind || id !== buildId(e.kind)),
     ]
     return { ...e, reason, needs, sites, reasons, label, status }
   })

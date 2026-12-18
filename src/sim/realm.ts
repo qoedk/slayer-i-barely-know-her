@@ -1,3 +1,4 @@
+import { assignWatch, releaseWatch, stand } from './watch'
 import { rivalSpace } from './rival'
 import { change, freight } from './accounts'
 import { rideFrontier } from './scouting'
@@ -24,20 +25,20 @@ import { water, mooring, offset, type Port } from './ports'
 export { offshore } from './terrain'
 export { water, mooring } from './ports'
 import { fooled } from './shinobi'
-import { marchSpeed } from './march'
+import { marchSpeed, sailingLanes, travelSpeed } from './march'
 import { spellHit, dynastyState, pathOrder, schoolTick, faction } from './dynasty'
 import { dynasty as dyna, house, type Faction } from '../data/dynasty'
 import { campaignRules as c } from '../data/saga'
 import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
-import { battle, ranks, warlord } from '../data/battle'
+import { battle, melee, ranks, warlord } from '../data/battle'
 import { economy, meadow, resources } from '../data/settlement'
 import { region, homeX, homeZ, homeTerritory } from '../data/realm'
 import type { State } from './harbour'
 import { atlas, offshore, voyage, generate, cell, centre, nearest, sq, clearings, passable } from './terrain'
 import { route, walk, landing } from './paths'
 import { strength, fighter, muster, type Fighter } from './battle'
-import { purchase, sell, buyGoods, deposit, supplied, type Deposit, closest, harvest } from './resources'
+import { purchase, sell, buyGoods, deposit, type Deposit, closest, harvest } from './resources'
 import {
   type Site,
   courtBeds,
@@ -64,6 +65,7 @@ export type Ship = Point & {
   // The harbour a fishing boat works from, where it fishes and what it has caught.
   port?: number
   grounds?: Point
+  driftwood?: boolean
   catch?: number
   freight?: 'grain' | 'timber'
   timer?: number
@@ -88,6 +90,7 @@ export type Setup = {
   rival?: Faction
   terrain?: number
   starts?: number
+  port?: Faction
   seed: number
   mode: number
   temper: number
@@ -153,7 +156,10 @@ export function settle(s: State) {
     w.events.push('outpost')
     return
   }
-  if (s.tick % cfg.tick || !t.sites.every(complete) || s.realm.towns.some((a) => a.outpost && a.hp)) return
+  if (s.tick % cfg.tick || !t.sites.every(complete)) return
+  const bases = s.realm.towns.filter((a) => a.outpost && a.hp).length
+  if (bases >= warlord.outpostLimit[d]! ||
+      s.tick < (warlord.outpost[d]! + bases * warlord.expansionInterval[d]!) * cfg.tick) return
   const cost = plans.outpost.cost
   if (resources.some((k) => cost[k] > t.stock[k])) return
   const ours = [meadow.hall, ...s.sites]
@@ -162,7 +168,7 @@ export function settle(s: State) {
       (p) =>
         t.surveyed?.includes(cell(p)) &&
         sq(p, battle.keep) > 22 ** 2 &&
-        sq(p, battle.keep) < 75 ** 2 &&
+        sq(p, battle.keep) < warlord.surveyRadius[d]! ** 2 &&
         ours.every((q) => sq(q, p) > 26 ** 2) &&
         s.realm.towns.every((a) => sq(a, p) > 30 ** 2),
     )
@@ -270,6 +276,9 @@ export type Directive = {
     | 'storm'
     | 'patron'
     | 'stance'
+    | 'stand'
+    | 'garrison'
+    | 'release'
     | 'formation'
     | 'court'
     | 'speed'
@@ -285,6 +294,7 @@ export type Directive = {
   q?: Point
   kind?: Structure
   queen?: boolean
+  lane?: number
   crew?: number[]
   army?: number[]
 }
@@ -335,6 +345,20 @@ export function orderShip(s: State, site: Site, kind: number, rival = false) {
   site.fleet.build = c.shipSeconds[kind]! * cfg.tick
   site.fleet.hull = kind
 }
+// The first two reachable patches supply fish and driftwood. A narrow inlet can share one.
+export function coastalWaters(port: Port, level = 1) {
+  const home = mooring(port)
+  const patches: Point[] = []
+  if (!home) return patches
+  for (const [x, z] of c.grounds) {
+    const p = offset(home, port.facing ?? 0, x!, z!)
+    if (water(p) && voyage(home, p).length) patches.push(centre(cell(p)))
+    if (patches.length === 2 * level) break
+  }
+  if (!patches.length) patches.push(home)
+  return patches
+}
+
 export function launch(s: State, port: Port & { id: number }, kind: number, rival = false) {
   const fleet = rival ? s.war.town.ships : s.realm.ships
   const position = slipway(s, port)
@@ -350,8 +374,14 @@ export function launch(s: State, port: Port & { id: number }, kind: number, riva
     port: port.id,
   }
   if (kind === fisher) {
-    // Each new boat takes the next free fishing ground in front of its harbour.
+    const dock = !rival && s.sites.find((a) => a.id === port.id)?.fleet
     const used = fleet.filter((a) => a.kind === fisher && a.port === port.id).length
+    if (dock) {
+      const patches = dock.waters ??= coastalWaters(port)
+      const route = Number(dock.trade)
+      v.grounds = patches[2 * used + route] ?? patches[route] ?? patches[0]
+    }
+    // Rival boats also use reachable water in front of their harbour.
     for (let n = 0; n < c.grounds.length && !v.grounds; n++) {
       const [x, z] = c.grounds[(used + n) % c.grounds.length]!
       const q = offset(position, port.facing ?? 0, x!, z!)
@@ -403,13 +433,13 @@ function fish(s: State, v: Ship, rival = false) {
     } else if (due) v.path = voyage(v, home)
     return
   }
-  if (supplied(rival ? s.war.town.stock : s.stock, port.fleet!.trade ? 'timber' : 'grain')) return
+  const timber = v.driftwood ?? port.fleet!.trade
   const ground = v.grounds ?? home
   if (sq(v, ground) <= c.dock ** 2) {
     v.timer = (v.timer ?? 0) + 1
     if (v.timer >= boat.haul * cfg.tick * (house(rival ? s.realm.setup.rival : s.realm.setup.faction).tides?.haul ?? 1)) {
       v.catch = load
-      v.freight = port.fleet!.trade ? 'timber' : 'grain'
+      v.freight = timber ? 'timber' : 'grain'
       freight(wallet, v.freight, load, 'fish:catch')
       v.timer = 0
     }
@@ -523,6 +553,7 @@ export function canSummon(s: State) {
     faction(s).uniqueChampion &&
     (r.recruits.some((q) => living(q.unit)) ||
       s.war.army.some(living) ||
+      s.sites.some((v) => v.garrison?.some(living)) ||
       r.ships.some((ship) => ship.army.some(living)))
   )
     return false
@@ -648,7 +679,20 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
   }
   if (action === 'speed' && c.speed[i]) r.setup.speed = i
   if (action === 'formation') r.formation = i
-  if (action === 'stance') r.stance = i
+  if (action === 'stance') {
+    r.stance = i
+    for (const u of w.army) {
+      if (i === c.standGround) stand(u)
+      else u.station = undefined
+    }
+  }
+  if (action === 'stand')
+    for (const u of w.army) if (d.army?.includes(u.id)) stand(u)
+  if (action === 'garrison' || action === 'release') {
+    const tower = s.sites.find((a) => a.id === i && a.kind === 'tower')
+    if (tower && action === 'garrison') assignWatch(s, tower, d.army ?? [])
+    else if (tower) releaseWatch(s, tower)
+  }
   if (action === 'trade' && Number.isInteger(i) && i >= 0 && i < 6) {
     const k = resources[i % 3]!
     if (i < 3) sell(s.stock, r, k, faction(s).saleGold)
@@ -691,24 +735,35 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
       !r.matched,
       r.setup.terrain,
       r.setup.starts,
+      r.setup.port,
     )
   if (action === 'ship') {
-    const port = s.sites.find((a) => a.id === d.crew?.[0])
-    if (port) orderShip(s, port, i)
+    const selected = new Set(d.crew)
+    for (const port of s.sites) if (selected.has(port.id)) orderShip(s, port, i)
   }
   if (v && action === 'sail' && p) {
     const goal = water(p) ? p : offshore(p)
     if (!goal) return
-    v.path = voyage(v, goal)
+    v.path = sailingLanes(v, voyage(v, goal), d.lane)
     v.drop = undefined
-    // Steering a fishing boat moves its grounds. It fishes wherever it is sent.
-    if (v.kind === fisher) v.grounds = centre(cell(goal))
+    if (v.kind === fisher && (v.path.length || cell(v) === cell(goal))) {
+      v.grounds = centre(cell(goal))
+      v.timer = 0
+      for (const port of s.sites) {
+        const patches = port.fleet?.waters
+        const n = patches?.findIndex((q) => sq(q, goal) <= c.shoalReach ** 2) ?? -1
+        if (!patches || n < 0) continue
+        v.driftwood = n % 2 === 1
+        v.grounds = patches[n]
+        break
+      }
+    }
   }
   // Sail for the nearest water to a shore point and put everyone ashore on arrival.
   if (v && action === 'beach' && p && c.ships[v.kind]!.capacity) {
     const goal = offshore(p)
     if (!goal) return
-    v.path = voyage(v, goal)
+    v.path = sailingLanes(v, voyage(v, goal), d.lane)
     v.drop = { x: p.x, z: p.z }
   }
   if (
@@ -729,6 +784,8 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     const shore = landing(v, s.sites).target
     for (const u of w.army)
       if (d.army?.includes(u.id) && u.kind !== 'queen') {
+        u.station = undefined
+        u.tower = undefined
         u.board = v.id
         u.pending = []
         u.patrol = undefined
@@ -901,7 +958,15 @@ export function landingParty(s: State, v: Ship, port?: Port) {
       .sort((a, b) => sq(a, objective.at) - sq(b, objective.at))
     const beach = shore.find((p) => {
       const q = offshore(p)
-      return q && safeBeach(s, p) && voyage(home, q).length
+      if (!q || !safeBeach(s, p) || !voyage(home, q).length) return false
+      // An apparently close beach can be on the wrong side of an inlet.
+      const approach = route(p, landing(objective.at, s.sites).target, s.sites)
+      let from = p, distance = 0
+      for (const step of approach) {
+        distance += Math.sqrt(sq(from, step))
+        from = step
+      }
+      return distance <= warlord.navalReach * 2 && sq(from, objective.at) <= battle.sight ** 2
     })
     if (!beach) return false
     const sea = offshore(beach)!
@@ -968,15 +1033,28 @@ export function landingParty(s: State, v: Ship, port?: Port) {
       w.guards.push(g)
     }
     if (canRaid && !mission.returning && !w.wave) {
-      send(s, troops, mission.objective)
+      // A landing party can disrupt a visible coastal building while the field
+      // army prepares. Keep explicit siege and worker objectives intact.
+      const nearby = mission.objective.kind === 'invasion' && s.war.difficulty >= 2
+        ? s.sites.filter((a) => sq(a, mission.beach) <= battle.sight ** 2)
+            .sort((a, b) => sq(a, mission.beach) - sq(b, mission.beach))[0]
+        : undefined
+      const objective: Objective = nearby
+        ? { kind: 'siege', site: nearby.id, at: { x: nearby.x, z: nearby.z } }
+        : mission.objective
+      send(s, troops, objective)
       w.wave = {
         ids: troops.map((g) => g.id),
         size: troops.length,
-        objective: mission.objective,
+        objective,
         at: mission.beach,
         launch: s.tick,
         launched: true,
       }
+      // A landing occupies the main operation slot. Give the army time for
+      // full overland campaigns before another small party can take that slot.
+      if (w.difficulty >= 2)
+        t.landingAfter = s.tick + warlord.navalInterval * cfg.tick
       w.waveCount++
       w.events.push('raid')
     } else for (const g of troops) recall(s, g)
@@ -1054,6 +1132,7 @@ function fleetTick(s: State) {
       if (kind !== undefined) orderShip(s, port, kind, true)
     }
   }
+  const escorts = boats.filter((v) => v.kind === warship && !v.landing)
   for (const v of boats) {
     walk(v, v.path, c.shipSpeed / cfg.tick)
     if (v.kind === fisher) fish(s, v, true)
@@ -1065,7 +1144,10 @@ function fleetTick(s: State) {
       const escort = boats.find((a) => a.kind === fisher)
       const crossing = boats.find((a) => a !== v && a.landing && a.army.length)
       const goal = crossing ?? target ?? escort ?? (port && mooring(port))
-      if (goal && sq(goal, v) > c.dock ** 2) v.path = voyage(v, { x: goal.x, z: goal.z })
+      if (goal && sq(goal, v) > c.dock ** 2) {
+        const lane = (escorts.indexOf(v) - (escorts.length - 1) / 2) * region.unit
+        v.path = sailingLanes(v, voyage(v, { x: goal.x, z: goal.z }), lane)
+      }
     }
   }
 }
@@ -1222,7 +1304,6 @@ export function councilTick(s: State) {
         deposit(purse.stock, purse, h.kind, h.load)
         h.load = 0
       }
-      if (supplied(purse.stock, h.kind)) continue
       const source = closest(s, t, h.kind, true, Infinity, t.discovered)
       if (!source) continue
       const where = nearest(source)
@@ -1401,6 +1482,10 @@ export function frontier(
     u.cool = rank.cooldown
     u.attack = s.tick
     u.aim = { ...target.position }
+    if (target.station) {
+      target.foe = u.id
+      target.alert = s.tick + melee.alert * cfg.tick
+    }
     hurt(target.id, (u.hex ?? 0) > s.tick && u.raid ? Math.round(amount * dyna.hex) : amount)
     if (r.setup.mode === 1 && u !== w.yrsa && !w.army.includes(u)) uncredited.add(target.id)
     spellHit(s, u, target)
@@ -1472,7 +1557,7 @@ export function frontier(
       const rank = ranks[u.kind]
       if (u.kind === 'scout') {
         u.moving = !!u.path.length
-        walk(u.position, u.path, marchSpeed(s, u, t.ally) / cfg.tick)
+        walk(u.position, u.path, travelSpeed(s, u, t.ally) / cfg.tick)
         continue
       }
       if (u.raid) {
@@ -1506,7 +1591,7 @@ export function frontier(
         continue
       }
       if (u.path.length) {
-        walk(u.position, u.path, marchSpeed(s, u, t.ally) / cfg.tick)
+        walk(u.position, u.path, travelSpeed(s, u, t.ally) / cfg.tick)
         u.moving = true
         continue
       }
@@ -1538,7 +1623,7 @@ export function frontier(
       )
         continue
       const rank = ranks[a.kind]
-      const pursue = a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
+      const pursue = !a.station && a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
       const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
       if (!foe) continue
       if (pursue && sq(a.position, foe.position) > rank.range ** 2) {

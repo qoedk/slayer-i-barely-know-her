@@ -1,24 +1,41 @@
 import { homeX, homeZ, homeTerritory, region } from '../data/realm'
-import { journey, nearest } from './terrain'
+import { journey, nearest, port } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { meadow as m, sources } from '../data/settlement'
 type Rect = readonly [number, number, number, number]
 const lane: Rect = [cfg.shoreBounds[0], m.gate.x, cfg.shoreBounds[2], cfg.shoreBounds[3]]
-const docks: Rect[] = cfg.deck.map(([x, z, w, d], i) => {
-  const usable = w / 2 - cfg.clearance[i]!
-  return [x - usable, x + usable, lane[2], i === 0 ? cfg.cargoStart : z + d / 2 - cfg.endGap]
-})
-const [, pierZ, , length] = cfg.deck[0]
-const cargo: Rect = [...cfg.cargoLane, lane[2], pierZ + length / 2 - cfg.endGap]
-docks.push(cargo)
-const areas = [lane, ...docks]
+function pierAreas() {
+  const docks: Rect[] = port.landings.map(([x, z, w, d], i) => {
+    const usable =
+      w / 2 -
+      (i === 0 ? cfg.clearance[0] : x < 0 ? cfg.clearance[1] : Math.min(cfg.clearance[2], w / 2 - 0.18))
+    return [x - usable, x + usable, lane[2], i === 0 ? cfg.cargoStart : z + d / 2 - cfg.endGap]
+  })
+  const [, pierZ, , length] = cfg.deck[0]
+  const cargo: Rect = [...cfg.cargoLane, lane[2], pierZ + length / 2 - cfg.endGap]
+  docks.push(cargo)
+  return [lane, ...docks]
+}
+let cached: typeof port | undefined
+let bounds: Rect[]
+function walkable() {
+  if (cached !== port) {
+    bounds = pierAreas()
+    cached = port
+  }
+  return bounds
+}
 const clamp = (v: number, l: number, h: number) => Math.max(l, Math.min(v, h))
 const distance = (a: Point, b: Point) => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2)
 export function quay(p: Point) {
-  let best = Infinity, x: number = cfg.spawn.x, z: number = cfg.spawn.z
+  const areas = walkable()
+  let best = Infinity,
+    x: number = cfg.spawn.x,
+    z: number = cfg.spawn.z
   for (let i = 0; i < areas.length; i++) {
     const rect = areas[i]!
-    const u = clamp(p.x, homeX() + rect[0], homeX() + rect[1]), v = clamp(p.z, homeZ() + rect[2], homeZ() + rect[3])
+    const u = clamp(p.x, homeX() + rect[0], homeX() + rect[1]),
+      v = clamp(p.z, homeZ() + rect[2], homeZ() + rect[3])
     const d = Math.sqrt((p.x - u) ** 2 + (p.z - v) ** 2)
     if (d < best) {
       best = d
@@ -29,17 +46,25 @@ export function quay(p: Point) {
   }
   return { target: { x, z }, miss: best }
 }
-// The three jetties join on a single waterfront lane. Turn on its centre line
+// The jetties join on a single waterfront lane. Turn on its centre line
 // when crossing between them, so even interrupted orders cannot cut over water.
 function onPier(from: Point, to: Point) {
+  const areas = walkable()
   const same = areas.some(([l, r, b, t]) =>
-    [from, to].every((p) => p.x >= homeX() + l && p.x <= homeX() + r && p.z >= homeZ() + b && p.z <= homeZ() + t),
+    [from, to].every(
+      (p) => p.x >= homeX() + l && p.x <= homeX() + r && p.z >= homeZ() + b && p.z <= homeZ() + t,
+    ),
   )
   if (same) return [to]
   // The last section of the royal pier narrows between two cargo stacks.
-  if ([from, to].every((p) => Math.abs(p.x - homeX()) <= docks[0]![1])) return [{ x: homeX(), z: homeZ() + cfg.cargoStart }, to]
+  if ([from, to].every((p) => Math.abs(p.x - homeX()) <= areas[1]![1]))
+    return [{ x: homeX(), z: homeZ() + cfg.cargoStart }, to]
   const z = homeZ() + (lane[2] + lane[3]) / 2
-  return [...(from.z > homeZ() + lane[3] ? [{ x: from.x, z }] : []), ...(to.z > homeZ() + lane[3] ? [{ x: to.x, z }] : []), to]
+  return [
+    ...(from.z > homeZ() + lane[3] ? [{ x: from.x, z }] : []),
+    ...(to.z > homeZ() + lane[3] ? [{ x: to.x, z }] : []),
+    to,
+  ]
 }
 
 export function inside(p: Point) {
@@ -54,7 +79,13 @@ export function clear(p: Point, sites: Point[]) {
   return (
     inside(p) &&
     !sources.some((q) => overlaps(q, p, m.clearance)) &&
-    !sites.some((q) => overlaps(q, p, 'kind' in q && (q.kind === 'wall' || q.kind === 'gate') ? region.unit/2 + m.cell/2 : m.clearance))
+    !sites.some((q) =>
+      overlaps(
+        q,
+        p,
+        'kind' in q && (q.kind === 'wall' || q.kind === 'gate') ? region.unit / 2 + m.cell / 2 : m.clearance,
+      ),
+    )
   )
 }
 export function landing(p: Point, sites: Point[] = []) {
@@ -91,11 +122,19 @@ const point = (i: number) => ({
 const directions = [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
 let cells: Point[] = []
 let layout: string | undefined
+let meadowPort: typeof port | undefined
 const links: number[][] = []
 function meadowLinks(sites: Point[]) {
-  const key = m.gate.x + ":" + m.north + ":" + sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
-  if (layout !== key) {
-    if (cells[0]?.z !== m.north || cells[0]?.x !== m.gate.x) cells = Array.from({ length: width * depth }, (_, i) => point(i))
+  const key =
+    m.gate.x +
+    ':' +
+    m.north +
+    ':' +
+    sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
+  if (layout !== key || meadowPort !== port) {
+    meadowPort = port
+    if (cells[0]?.z !== m.north || cells[0]?.x !== m.gate.x)
+      cells = Array.from({ length: width * depth }, (_, i) => point(i))
     layout = key
     links.length = 0
   }
@@ -149,10 +188,12 @@ function cross(from: Point, to: Point, sites: Point[]) {
   if (distance(from, point(origin)) > 0) path.push(point(origin))
   return path.reverse()
 }
-export function route(from: Point, to: Point, sites: Point[],wade=false): Point[] {
-  if (!homeTerritory(from) && !homeTerritory(to)) return journey(from, to, sites,wade)
-  if (!homeTerritory(from)) return [...journey(from, region.gate, sites,wade), ...route(region.gate, to, sites)]
-  if (!homeTerritory(to)) return [...route(from, region.gate, sites), ...journey(region.gate, to, sites,wade)]
+export function route(from: Point, to: Point, sites: Point[], wade = false): Point[] {
+  if (!homeTerritory(from) && !homeTerritory(to)) return journey(from, to, sites, wade)
+  if (!homeTerritory(from))
+    return [...journey(from, region.gate, sites, wade), ...route(region.gate, to, sites)]
+  if (!homeTerritory(to))
+    return [...route(from, region.gate, sites), ...journey(region.gate, to, sites, wade)]
   const a = inside(from),
     b = inside(to)
   if (!a && !b) return onPier(from, to)

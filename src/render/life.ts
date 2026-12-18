@@ -1,3 +1,4 @@
+import { port } from '../sim/terrain'
 import { workforce } from './workforce'
 import { economy } from '../data/settlement'
 import type { State } from '../sim/harbour'
@@ -58,7 +59,7 @@ function pets(group: T.Group) {
   goose.root.rotation.y = 0.27
   rope.position.set(0, settings.height, 3.83)
   group.add(cat.root, goose.root, hen.root, raven.root, brooch, rope)
-  const perch = vec(-3.42, 4.2, -3.66),
+  const perch = port.deposits.some(([x]) => x === -4.5) ? vec(-1.35, 2.3, -3.08) : vec(-3.42, 4.2, -3.66),
     loot = vec(1.53, 1.6, 5.67)
   for (const bird of [goose, hen]) {
     const shade = shadow(0.79, 0.66, 0.68)
@@ -115,7 +116,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
   point('raven', animals.raven.root, 0.29, 0.26)
   const laundry = washingLine()
   laundry.root.position.set(-5.84, 0.77, -3.01)
-  group.add(laundry.root)
+  if (!port.deposits.some(([x]) => x === -4.5)) group.add(laundry.root)
   for (const kind of ['bread', 'fish'] as const) {
     const stand = marketStand(kind)
     const [x, z] = day.market[kind]
@@ -166,7 +167,8 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
     for (const [index, person] of folks.entries()) {
       const name = locals[index]!
       if (state.workers.some((w) => w.resident === name && w.job.type !== 'home')) continue
-      const { x, z, phase, leg } = routine(index, t * settings.tick)
+      const { x: localX, z, phase, leg } = routine(index, t * settings.tick)
+      const x = name === 'magda' ? localX + (port.fish[0] - settings.deck[2][0]) * smooth(z, -1.95, -.8) : localX
       let action = leg.gesture
       const gap = Math.hypot(x - queenX, z - queenZ)
       const meeting = gap < day.greetRange

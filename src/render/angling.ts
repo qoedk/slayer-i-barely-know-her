@@ -1,3 +1,5 @@
+import { port } from '../sim/terrain'
+import { settings } from '../data/harbour'
 import * as T from 'three'
 import { harbourSound } from '../sound'
 import { day } from '../data/life'
@@ -80,6 +82,7 @@ export function fishing(boat: T.Group, fabric = 'wool') {
   boat.add(haldis.root)
   root.add(hook, fish, ring, ripple, string.mesh, splash)
   const { sea, pier, shoal } = day.skiff
+  const shift = port.fish[0] - settings.deck[2][0]
   let wasUnderwater = false
   function animate(t: number, elapsed: number, goods: Day, wave: boolean, receiver: T.Group) {
     const progress = ease(elapsed, day.cast, day.alongside) - ease(elapsed, day.depart, day.atSea)
@@ -87,7 +90,7 @@ export function fishing(boat: T.Group, fabric = 'wool') {
       elapsed >= day.atSea ? (elapsed - day.atSea) / (fishingSeconds - day.atSea) : elapsed / day.cast
     const atSea = phase < 1
     const rowing = !atSea && progress > 0.025 && progress < 0.975
-    boat.position.x = T.MathUtils.lerp(sea[0], pier[0], progress)
+    boat.position.x = shift + T.MathUtils.lerp(sea[0], pier[0], progress)
     boat.position.z = T.MathUtils.lerp(sea[1], pier[1], progress)
     boat.rotation.y = 1.28 + progress * 0.27 + Math.sin(0.73 * t) * 0.024
     haldis.root.rotation.y = -1.84 + 2.03 * progress
@@ -127,7 +130,7 @@ export function fishing(boat: T.Group, fabric = 'wool') {
     const castOff = 1 - cast
     const splashPhase = (phase - day.bite) * 3.3
     const tug = ease(phase, 0.54, 0.61) * (1 - ease(phase, 0.61, 0.695))
-    const x = shoal[0] + Math.sin(t * 2) * 0.07,
+    const x = shift + shoal[0] + Math.sin(t * 2) * 0.07,
       z = shoal[1] + Math.sin(t) * 0.12
     hook.position.set(x, 0.054 + 0.052 * Math.sin(6 * t) - 0.19 * tug, z)
     hook.position.lerp(hand, castOff).lerp(bucket, pull)

@@ -1,5 +1,4 @@
 import { change } from './accounts'
-import { supplied } from './resources'
 import { campaign } from '../data/expansion'
 import { campaignRules as c } from '../data/saga'
 import { east, north, rules, prizes } from '../data/expansion'
@@ -96,8 +95,10 @@ export function scout(s: World) {
       reveal(s.chart, site, r.workerSight + extra, s.memory)
     }
     for (const wall of s.realm.works)
-      if (!wall.rival && wall.kind === 'wall' && wall.arrows)
-        reveal(s.chart, wall, r.workerSight + (wall.lookout ?? 0) * c.lookout.sight, s.memory)
+      if (!wall.rival && wall.hp > 0 && (wall.kind === 'wall' || wall.kind === 'gate')) {
+        const radius = wall.arrows ? c.rampartSight.turret : c.rampartSight.wall
+        reveal(s.chart, wall, radius + (wall.lookout ?? 0) * c.lookout.sight, s.memory)
+      }
     for (const [i, f] of s.forts.entries()) if (f.banner) reveal(s.chart, posts[i]!, r.watch, s.memory)
     for (const u of s.war.army)
       reveal(
@@ -135,7 +136,7 @@ export function scout(s: World) {
     const f = s.forts[i]!
     if (i === 1 && s.tick % (15 * cfg.tick) === 0) {
       const stock = f.banner ? s.stock : f.rival ? s.war.town.stock : undefined
-      if (stock && !supplied(stock, 'grain')) change(stock, 'grain', campaign.postTax, 'post')
+      if (stock) change(stock, 'grain', campaign.postTax, 'post')
     }
     const nearby = (u: { position: Point }) => sq(u.position, p) <= r.rally ** 2
     const crowd = party.filter(nearby)

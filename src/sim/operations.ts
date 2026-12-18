@@ -9,6 +9,7 @@ import { meadow } from '../data/settlement'
 import type { Fighter } from './battle'
 import type { State } from './harbour'
 import { landing, route } from './paths'
+import { filePosition, formationWidth, lanes } from './march'
 import { sq } from './terrain'
 
 // Frontier towns are appended, never reordered. An absent court is the player's settlement,
@@ -227,14 +228,17 @@ export function selectParty(ready: Fighter[], count: number, goal: Objective) {
 
 export function send(s: State, group: Fighter[], objective: Objective) {
   const at = objective.kind === 'invasion' ? objective.at : landing(objective.at, s.sites).target
-  for (const u of group) {
+  for (const [i, u] of group.entries()) {
+    u.file = filePosition(s, group, i, formationWidth(group.length))
     u.raid = true
     u.operation = { objective, started: s.tick, size: group.length }
     u.path = route(u.position, at, s.sites,u.kind==='guard' && !!house(s.realm.setup.rival).tides)
+    lanes(s, u)
   }
 }
 
 export function recall(s: State, u: Fighter) {
+  u.file = undefined
   u.raid = false
   u.operation = undefined
   u.foe = undefined
@@ -264,7 +268,7 @@ export function review(s: State, group: Fighter[], report?: Report) {
     if (court !== undefined && group.length >= tuning.overwhelming) return false
     if (
       court === undefined &&
-      s.war.difficulty === 3 &&
+      s.war.difficulty >= 2 &&
       op.size >= warlord.campaignPush.min - warlord.keep &&
       group.some((u) => s.war.guards.includes(u))
     )

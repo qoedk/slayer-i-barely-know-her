@@ -29,7 +29,9 @@ export class Batch {
     scale: V = [1, 1, 1],
     rot: V | T.Quaternion = [0, 0, 0],
   ) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone()
+    // Keep shared vertices through the transform and the final draw. Flat faces
+    // already have distinct normals and must never be welded by position.
+    const g = geo.clone()
     g.deleteAttribute('uv')
     if (scale[0] !== 1 || scale[1] !== 1 || scale[2] !== 1) g.scale(...scale)
     if (!Array.isArray(rot)) g.applyQuaternion(rot)
@@ -53,6 +55,10 @@ export class Batch {
   ball(p: V, size: V, col: Hue, rot: V = [0, 0, 0]) {
     return this.add(this.compact ? smallSphere : sphere, col, p, size, rot)
   }
+  flatBall(p: V, size: V, col: Hue) {
+    // Tapered feathers recompute a separate normal for each triangle.
+    return this.add((this.compact ? smallSphere : sphere).toNonIndexed(), col, p, size)
+  }
   rock(p: V, size: V, col: Hue, rot: V = [0, 0, 0], round = false) {
     return this.add(this.compact ? smallStone : stones[round ? 1 : 0]!, col, p, size, rot)
   }
@@ -72,7 +78,16 @@ export class Batch {
     this.add(new T.TubeGeometry(new T.CatmullRomCurve3(nodes.map((p) => vec(...p))), n, r, 5), c)
   }
   mesh(mat?: T.Material, shadow = true) {
+    // Three requires every part in a merge to use the same index layout.
+    for (const part of this.parts) {
+      if (part.index) continue
+      const count = part.getAttribute('position').count
+      const indices = count < 65535 ? new Uint16Array(count) : new Uint32Array(count)
+      for (let i = 0; i < count; i++) indices[i] = i
+      part.setIndex(new T.BufferAttribute(indices, 1))
+    }
     const g = mergeGeometries(this.parts)
+    g.userData.craft = true
     this.parts = []
     const mesh = new T.Mesh(g, mat ?? new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.89 }))
     mesh.castShadow = shadow

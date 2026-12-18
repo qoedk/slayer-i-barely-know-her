@@ -1,3 +1,7 @@
+import { port } from '../sim/terrain'
+import { villages } from '../data/villages'
+import type { Architecture } from '../data/architecture'
+import { crest } from './crest'
 import * as T from 'three'
 import { Batch, glow, shadow, tint, dice, type V } from './craft'
 import { settings as cfg } from '../data/harbour'
@@ -8,7 +12,9 @@ const iron = 0x433832,
   bronze = 0xb48047,
   rope = 0xc39c63,
   beam = 0x5d3925
-export function wharf(egypt = false) {
+export function wharf(style: Architecture) {
+  const egypt = style === 'courtyard'
+  const { deck, trim } = villages[style]
   const root = new T.Group(),
     b = new Batch(),
     lit = new Batch(),
@@ -100,7 +106,24 @@ export function wharf(egypt = false) {
     b.ball([x, top + 0.53, z], [0.065, 0.07, 0.065], bronze)
     root.add(glow(x, top + 0.2, z + 0.13, 1.25))
   }
-  for (const [x, z, w, d] of cfg.deck) {
+  // Keep the royal landing clear of overhead detail. The east jetty
+  // carries the same roofline as the court's gates and figureheads.
+  if (style !== 'timber') {
+    const [x, z, w, d] = port.fish
+    const arch = new Batch()
+    for (const side of [-1, 1]) {
+      const u = side * (w / 2 - 0.08)
+      arch.box([u, 1, 0], [0.21, 2, 0.22], trim)
+      for (const h of [0.59, 1.72]) arch.box([u, h, 0], [0.29, 0.15, 0.3], 0xffcc66)
+    }
+    arch.box([0, 2, 0], [w + 0.28, 0.28, 0.52], trim)
+    arch.box([0, 2.14, 0], [w + 0.36, 0.08, 0.56], 0xffcc66)
+    crest(arch, style, 2.18, trim)
+    const frame = arch.mesh()
+    frame.position.set(x, y, z + d / 2 - 0.26)
+    root.add(frame)
+  }
+  for (const [x, z, w, d] of port.landings) {
     const n = Math.floor(d / 0.335),
       start = z - d / 2
     for (const k of [-1, 0, 1]) b.box([x + k * (w * 0.5 - 0.24), y - 0.26, z], [0.29, 0.34, d], beam)
@@ -118,7 +141,15 @@ export function wharf(egypt = false) {
         }
         continue
       }
-      const c = tint(0xa57049, r(0.8, 1.28))
+      if (style !== 'timber') {
+        for (const side of [-1, 1])
+          b.box(
+            [x + side * (w / 2 - 0.33), y + 0.008, v],
+            [0.21, 0.018, d / n - 0.01],
+            i % 4 === 0 ? 0xffcf67 : trim,
+          )
+      }
+      const c = tint(deck, r(0.8, 1.28))
       b.box([x, y - 0.078, v], [w + r(-0.08, 0.08), 0.15, d / n - 0.01], c, [0, r(-0.006, 0.006), 0], 0.022)
       for (let j = 0; j < 11; j++) {
         const l = r(0.16, w * 0.65)
@@ -170,7 +201,7 @@ export function wharf(egypt = false) {
             rope,
           )
         }
-        if (i === spans || (i === 1 && k === 1 && x === 0)) lamp(u, v)
+        if ((i === spans && (x !== port.fish[0] || style === 'timber')) || (i === 1 && k === 1 && x === 0)) lamp(u, v)
       }
     }
   }
@@ -179,10 +210,14 @@ export function wharf(egypt = false) {
   crate(-1.51, 6.52, 0.79)
   crate(-0.87, 6.8, 0.46)
   crate(-1.35, 6.48, 0.57, 0.795)
-  barrel(-8.86, 2, 0.72)
-  crate(-7.16, 4.34, 0.58)
-  barrel(7.72, 2.1, 0.76)
-  barrel(7.69, 1.43, 0.67)
+  if (port.west) {
+    const [x,z,,d] = port.west
+    barrel(x - .86, Math.min(2,z), .72)
+    crate(x + .84, z + d/2 - 1.11, .58)
+  }
+  const fishX = port.fish[0]
+  barrel(fishX + .92, 2.1, .76)
+  barrel(fishX + .89, 1.43, .67)
   crate(-5.45, -0.5, 0.67)
   crate(-4.84, -0.51, 0.49)
   barrel(-3.04, -0.54, 0.82)
@@ -196,7 +231,7 @@ export function wharf(egypt = false) {
   for (const [x, z] of [
     [-1.42, 3.68],
     [1.38, 0.5],
-    [6.3, 2.1],
+    [fishX - .5, 2.1],
   ] as const) {
     for (let i = 0; i < 5; i++)
       b.add(

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { landscape } from '../sim/terrain'
 import { homeX, homeZ } from '../data/realm'
-import { settings } from '../data/harbour'
+import { port } from '../sim/terrain'
 import type { GraphicsProfile } from '../data/graphics'
 import { vec } from './craft'
 
@@ -10,11 +10,12 @@ import { vec } from './craft'
 export function fjord() {
   const reflection = new T.WebGLRenderTarget(1, 1)
   const time = { value: 0 }
-  const piers = settings.deck.map(
+  const piers = port.landings.map(
     ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
   )
   const material = new T.MeshStandardMaterial({ roughness: 0.58 })
   material.defines = { USE_UV: 1 }
+  material.customProgramCacheKey = () => 'piers-' + piers.length
   material.onBeforeCompile = (shader) => {
     shader.uniforms.deepTint = { value: landscape ? new T.Color(landscape.water[0]) : new T.Color(.015,.102,.15) }
     shader.uniforms.shallowTint = { value: landscape ? new T.Color(landscape.water[1]) : new T.Color(.075,.343,.315) }
@@ -35,7 +36,7 @@ export function fjord() {
       `
    varying vec3 world;varying vec2 screen;
    uniform sampler2D mirror;uniform float clock;
-   uniform vec4 piers[3];
+   uniform vec4 piers[${piers.length}];
    uniform vec3 deepTint, shallowTint;
    float postDistance(vec2 point,vec4 pier,float spans){
      vec2 q=abs(point-pier.xy);
@@ -76,7 +77,8 @@ export function fjord() {
     float glint=smoothstep(.733,.82,wave+.045*sin(p.y*50.+a*7.+t));
     outgoingLight=mix(outgoingLight,reflected*vec3(.8,.96,1.),.36+.14*a);
     outgoingLight+=vec3(.5,.8,.83)*glint+.06*smoothstep(.65,.73,wave);
-    float dist=min(postDistance(vUv,piers[0],4.),min(postDistance(vUv,piers[1],3.),postDistance(vUv,piers[2],3.)));
+    float dist=postDistance(vUv,piers[0],4.);
+    for(int i=1;i<${piers.length};i++) dist=min(dist,postDistance(vUv,piers[i],3.));
     float crest=sin((dist+.065*a)*34.-t*5.);
     float froth=smoothstep(.71,.96,crest)*smoothstep(.19,.62,b)*(1.-smoothstep(.13,.57,dist));
     outgoingLight*=.45+.55*smoothstep(.12,.77,dist);

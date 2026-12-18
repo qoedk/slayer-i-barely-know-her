@@ -142,7 +142,7 @@ export const campaign = {
   intercept: 5,
   waveSize: [0, 2, 3, 4],
   repair: { grain: 0, timber: 5, ore: 0 },
-  waves: [0, 180, 125, 85],
+  waves: [0, 180, 110, 65],
   missions: [0, 160, 100, 60],
   speed: 1.2,
   harvest: 3,

@@ -30,8 +30,10 @@ export type Order =
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
   setup = { ...setup, starts: setup.seed ? (setup.starts ?? starts.version) : 0 }
+  // The guided lessons retain their scripted targets. Older saves have no port ID.
+  setup.port = setup.tutorial ? 0 : (setup.faction ?? 0)
   if (setup.tutorial) setup.temper = 0
-  generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts)
+  generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts, setup.port)
   const war = skirmish()
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper

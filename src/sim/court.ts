@@ -1,5 +1,5 @@
 import { change } from './accounts'
-import { purchase, supplied } from './resources'
+import { purchase } from './resources'
 import { dynasty, house } from '../data/dynasty'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { settings as cfg, type Age } from '../data/harbour'
@@ -21,10 +21,10 @@ import {
   type wigs,
   type styles,
 } from '../data/expansion'
-import { resources, type Stock } from '../data/settlement'
+import { resources, type Plan, type Stock } from '../data/settlement'
 import type { State } from './harbour'
 import { complete } from './settlement'
-import { launch, fisher, berthAvailable, orderShip } from './realm'
+import { coastalWaters, launch, fisher, berthAvailable, orderShip } from './realm'
 export { boats } from './realm'
 
 export type Gown = keyof typeof gowns
@@ -40,13 +40,16 @@ export type Project =
   | { action: 'research'; study: Study; library: number }
   | { action: 'branch'; index: number; library: number }
   | { action: 'engines'; site: number }
-  | { action: 'upgrade'; site: number }
+  | { action: 'improve'; kind: Plan; library: number; level: number }
+  // Old saves may still have paid site or hall projects.
+  | { action: 'upgrade'; site: number; level?: number }
   | { action: 'armour'; site?: number }
   | { action: 'melee' | 'archery' | 'ram' | 'catapult'; site: number }
-  | { action: 'hall'; north: boolean }
+  | { action: 'hall'; north: boolean; level?: number }
 export function court() {
   return {
     era: 0 as Age,
+    levels: {} as Partial<Record<Plan, number>>,
     armour: 0,
     melee: 0,
     archery: 0,
@@ -81,10 +84,25 @@ export type Decree =
   | { action: 'raids'; on: boolean; difficulty?: number }
   | { action: 'launch' | 'trade'; site: number }
 
+export function buildingLevel(s: State, kind: Plan) {
+  return kind === 'hall' ? s.hallLevel : s.court.levels[kind] ?? 1
+}
+export function applyLevel(s: State, kind: Plan, level: number) {
+  s.court.levels[kind] = level
+  if (kind === 'hall') {
+    s.hallLevel = level
+    if (s.captured) s.northLevel = Math.max(s.northLevel, level)
+  }
+  for (const v of s.sites) {
+    if (v.kind !== kind) continue
+    v.level = Math.max(v.level ?? 1, level)
+    if (v.fleet) v.fleet.waters = undefined
+  }
+}
 export function price(s: State, d: Decree): Stock | undefined {
   switch (d.action) {
-    case 'hall':
-      return hallUpgrades[(d.north ? s.northLevel : s.hallLevel) - 1]
+    case 'improve':
+      return (d.kind === 'hall' ? hallUpgrades : upgrades)[d.level - 2]
 
     case 'melee':
     case 'archery':
@@ -101,8 +119,6 @@ export function price(s: State, d: Decree): Stock | undefined {
       return { grain: 0, timber: 0, ore: dynasty.siegeCost * (1 + s.realm.path.siege) }
     case 'research':
       return tech
-    case 'upgrade':
-      return upgrades[(s.sites.find((v) => v.id === d.site)?.level ?? 1) - 1]
     case 'launch':
       return boat.cost
   }
@@ -116,6 +132,7 @@ function isProject(d: Decree): d is Project {
     d.action === 'research' ||
     d.action === 'branch' ||
     d.action === 'engines' ||
+    d.action === 'improve' ||
     d.action === 'upgrade' ||
     d.action === 'hall' ||
     d.action === 'armour'
@@ -127,9 +144,8 @@ function forge(s: State, site?: number, tier = s.court.armour ?? 0) {
       (site === undefined || v.id === site) && v.kind === 'forge' && complete(v) && (v.level ?? 1) > tier,
   )
 }
-// Older catalogue upgrades can still carry a library id. Their target owns the work.
 export function isStudy(job: Project): job is Extract<Project, { library: number }> {
-  return job.action === 'research' || job.action === 'branch'
+  return job.action === 'research' || job.action === 'branch' || job.action === 'improve'
 }
 export function projectSite(job: Project) {
   if (job.action === 'hall') return workplace(job.north)
@@ -159,21 +175,25 @@ export function refusal(s: State, d: Decree) {
             q.action === 'engines' ||
             q.action === 'branch' ||
             (d.action === 'research' && q.action === 'research' && q.study === d.study) ||
-            (d.action === 'hall' && q.action === 'hall' && q.north === d.north) ||
-            (d.action === 'upgrade' && q.action === 'upgrade' && q.site === d.site)),
+            (d.action === 'improve' && q.action === 'improve' && q.kind === d.kind)),
       )
     )
       return 'queued'
   }
   switch (d.action) {
-    case 'hall': {
-      const level = d.north ? s.northLevel : s.hallLevel
-      if (d.north && !s.captured) return 'missing'
-      if (level === 3) return 'max'
+    case 'hall':
+    case 'upgrade':
+      return 'missing'
+    case 'improve': {
+      if (d.kind !== 'hall' && !s.sites.some((v) => v.kind === d.kind && complete(v))) return 'missing'
+      const level = buildingLevel(s, d.kind)
+      if (c.projects.some((q) => q.action === 'hall' ? d.kind === 'hall'
+        : q.action === 'upgrade' && s.sites.some((v) => v.id === q.site && v.kind === d.kind))) return 'queued'
+      if (level >= 3) return 'max'
+      if (d.level !== level + 1) return 'done'
       if (level > c.era) return 'age'
       break
     }
-
     case 'melee':
     case 'archery':
     case 'armour': {
@@ -217,19 +237,11 @@ export function refusal(s: State, d: Decree) {
       )
         return 'age'
       break
-    case 'upgrade':
     case 'launch':
     case 'trade': {
       const site = s.sites.find((v) => v.id === d.site)
-      if (!site || !complete(site)) return 'missing'
-      const level = site.level ?? 1
-      if (d.action === 'upgrade') {
-        if (!upgrades[level - 1]) return 'max'
-        if (level > c.era) return 'age'
-      } else {
-        if (!site.fleet) return 'missing'
-        if (d.action === 'launch' && !berthAvailable(s, site, fisher)) return 'full'
-      }
+      if (!site?.fleet || !complete(site)) return 'missing'
+      if (d.action === 'launch' && !berthAvailable(s, site, fisher)) return 'full'
       break
     }
     case 'outfit':
@@ -259,17 +271,10 @@ export function decree(s: State, d: Decree) {
   const cost = price(s, d)
   if (cost && !purchase(s.stock, cost, d.action)) return
   if (isProject(d)) {
-    const site = d.action === 'upgrade' ? s.sites.find((v) => v.id === d.site) : undefined
-    const level =
-      d.action === 'hall'
-        ? d.north
-          ? s.northLevel
-          : s.hallLevel
-        : site?.kind === 'hall'
-          ? (site.level ?? 1)
-          : 0
-    const seconds = isStudy(d) ? house(s.realm.setup.faction).studySeconds ?? research.seconds : research.seconds
-    const total = (level ? rites[level - 1]!.seconds : seconds) * cfg.tick
+    const seconds = d.action === 'improve' && d.kind === 'hall'
+      ? rites[d.level - 2]!.seconds
+      : isStudy(d) ? house(s.realm.setup.faction).studySeconds ?? research.seconds : research.seconds
+    const total = seconds * cfg.tick
     const job = { ...d, total, left: total, paid: { ...cost! } }
     if (job.action === 'armour') job.site ??= forge(s)!.id
     const id = projectSite(job)
@@ -292,7 +297,18 @@ export function decree(s: State, d: Decree) {
       break
     case 'trade': {
       const site = s.sites.find((v) => v.id === d.site)!
-      site.fleet!.trade = !site.fleet!.trade
+      const fleet = site.fleet!
+      fleet.trade = !fleet.trade
+      const patches = fleet.waters ??= coastalWaters(site, site.level)
+      let slot = Number(fleet.trade)
+      for (const ship of s.realm.ships) {
+        if (ship.kind !== fisher || ship.port !== site.id) continue
+        ship.driftwood = undefined
+        ship.grounds = patches[slot] ?? patches[Number(fleet.trade)] ?? patches[0]
+        slot += 2
+        ship.timer = 0
+        if (!ship.catch) ship.path = []
+      }
       break
     }
     case 'outfit':
@@ -353,16 +369,21 @@ export function courtTick(s: State) {
       }
       if (--job.left > 0) return true
       if (task && id !== undefined) removeTask(s, id, task)
-      if (job.action === 'research') c.studied.push(job.study)
+      if (job.action === 'improve') applyLevel(s, job.kind, job.level)
+      else if (job.action === 'research') c.studied.push(job.study)
       else if (job.action === 'branch') s.realm.path.tech.push(job.index)
       else if (job.action === 'engines') s.realm.path.siege++
       else if (job.action === 'ram' || job.action === 'catapult') c.studied.push(job.action)
       else if (job.action === 'armour' || job.action === 'melee' || job.action === 'archery')
         c[job.action] = (c[job.action] ?? 0) + 1
-      else if (job.action === 'hall') {
-        if (job.north) s.northLevel++
-        else s.hallLevel++
-      } else if (site) site.level = (site.level ?? 1) + 1
+      else if (job.action === 'hall' || (job.action === 'upgrade' && site)) {
+        // Several paid jobs from an older save may cover the same tier.
+        const kind = job.action === 'hall' ? 'hall' : site!.kind
+        const current = buildingLevel(s, kind)
+        const level = job.level ?? current + 1
+        if (level > current && level <= 3) applyLevel(s, kind, level)
+        else for (const k of resources) change(s.stock, k, job.paid[k], 'refund')
+      }
       return false
     })
   if (c.ceremony && !--c.ceremony) {
@@ -372,6 +393,7 @@ export function courtTick(s: State) {
   for (const v of s.sites) {
     const fleet = v.fleet
     if (!fleet) continue
+    fleet.waters ??= coastalWaters(v, v.level)
     const tides=house(s.realm.setup.faction).tides
     if(tides && complete(v) && s.tick>0 && s.tick%(cfg.tick*tides.incomeSeconds)===0)change(s.realm, 'gold', 1, 'harbour')
     // A finished boat puts to sea as a real fishing boat. Older saves keep their abstract trips.
@@ -382,7 +404,6 @@ export function courtTick(s: State) {
       } else fleet.build = 1 // Keep the paid hull queued until a slipway clears.
     }
     for (let i = 0; i < fleet.trips.length; i++) {
-      if (supplied(s.stock, fleet.trade ? 'timber' : 'grain')) continue
       const age = fleet.trips[i]! + 1
       if (age >= boat.trip * cfg.tick * (tides?.haul ?? 1)) {
         change(

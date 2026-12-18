@@ -9,7 +9,6 @@ import {
   sell,
   buyGoods,
   deposit,
-  supplied,
   purchase,
   closest,
   harvest,
@@ -209,7 +208,6 @@ function bringGoods(t: Town, s: State) {
       deposit(t.stock, t, kind, w.amount!, ((store?.level ?? 1) - 1) * rules.storeBonus)
       w.cargo = undefined
     }
-    if (supplied(t.stock, kind)) continue
     const farm =
       kind === 'grain' && !home.amount ? t.sites.find((v) => v.kind === 'farm' && complete(v)) : undefined
     if (farm && !t.farmGrain && !t.replantAt) {
@@ -292,9 +290,9 @@ function investAtSea(t: Town, s: State) {
 }
 function investOnLand(t: Town, s: State) {
   if (!t.era || s.tick % (cfg.tick * campaignRules.portReview)) return
-  const types = ['library', 'forge', 'workshop'] as const
-  const kind = types.find((k) => !t.sites.some((v) => v.kind === k) && t.era >= (requires[k] ?? 1))
-  if (!kind || shortage(t.stock, kind)) return
+  const types = warlord.industry.slice(0, warlord.industryLimit[s.war.difficulty])
+  const kind = types.find((k) => !t.sites.some((v) => v.kind === k) && t.era >= (requires[k] ?? 1) && !shortage(t.stock, k))
+  if (!kind) return
   const occupied = [...s.nodes, ...s.sites, ...targets(t), ...s.realm.works, ...warlord.estates, b.gate]
   const p = seek(b.keep, (i) => {
     const point = centre(i)

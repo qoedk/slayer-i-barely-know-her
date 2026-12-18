@@ -1,5 +1,33 @@
 # Ravenfjord performance checks
 
+## 17 December 2026 · Mounted troops and depth sampling
+
+Tested local production builds on the same Apple A18 Pro Mac with 8 GB RAM and Chrome 159 using ANGLE Metal. High settings stayed fixed. The renderer retains the source vertex indices, including separate normals at seams. Each regiment draws matching mounts in groups with independent transforms for the body and four legs. The final shading pass compiles the loop length for the selected quality level. It still uses 16, 8 or 4 samples. Shadow resolution, reflections, models, animation and antialiasing are unchanged.
+
+The Persia test used seed 680489, France, the Monsoon Gardens and the playlog's 2393 × 1298 resolution. It started a fresh match and added 80 mounted guards and 24 archers near the queen. This is a synthetic workload. The playlog lacks the orders to reconstruct the original match. Each scene used 180 browser frame intervals after warm-up with a fixed 50 ms game clock step per frame. The order was new, original, original, new. P95 measures the browser frame interval. Workload counts are from the last frame at the same tick.
+
+| Scene | Original FPS | New FPS | Original p95 ms | New p95 ms | Draw calls | Triangles |
+| --- | --- | --- | --- | --- | --- | --- |
+| Town | 36.9 / 38.2 | 41.5 / 39.6 | 33.4 / 33.4 | 33.4 / 33.4 | 488 → 488 | 2,132,289 |
+| 104 troops | 32.3 / 31.8 | 36.0 / 34.2 | 33.4 / 50.0 | 33.4 / 33.4 | 1,789 → 619 | 2,945,845 |
+
+Two runs per build give an indication of performance on this Mac. The 65% reduction in army draw calls yielded a much smaller 9.5% increase in mean FPS. Other hardware and long matches remain untested. Local evidence is in `output/render17`. Run `node output/render17/compare-lens.mjs lens base base lens` against the saved builds to reproduce `lens-match.json`.
+
+### Other scenes and image checks
+
+The standard 1280 × 720 High tests ran on the new build then the original, with 5.5 seconds per scene after warm-up. These live scenes can end at slightly different ticks. The recorded workload is the final frame, including any reflection update. See `release/report.json` and `repeat/report.json` under the same evidence directory.
+
+| Scene | FPS before → after | p95 ms before → after | Calls before → after | Triangles before → after |
+| --- | --- | --- | --- | --- |
+| Harbour | 60.0 → 60.0 | 16.7 → 16.7 | 316 → 316 | 1,655,683 → 1,655,683 |
+| 300 marching in harbour | 51.7 → 54.0 | 33.4 → 33.3 | 675 → 675 | 4,934,199 → 4,934,199 |
+| 300 in forest | 23.6 → 24.1 | 50.1 → 50.1 | 532 → 527 | 4,372,009 → 4,367,169 |
+| 120 in battle | 54.9 → 51.1 | 33.3 → 33.4 | 807 → 768 | 2,841,701 → 2,841,619 |
+
+Two further battle pairs in reverse order gave 46.8 / 48.6 FPS before and 50.0 / 50.0 after, with p95 of 50.0 / 33.4 ms before and 33.4 / 33.4 ms after. See `battle.json`. Across all three runs the means were 50.1 and 50.4 FPS. No consistent battle gain. Forest performance remains well below 60 FPS.
+
+Side-by-side captures show the previous build on the left. Reviewed `persia.png`, `coasts.png`, `wardrobe.png`, `seeded-cavalry.png` and their greyscale versions. Compared 15 fixed-clock pairs covering normal play, zoom, selected riders, falls, two maps with 300 troops, portraits and all four Persian outfits. The six coast and delta snapshots matched exactly in state with up to three pixels differing by one colour level. The Persian army differed at 103 of 3,106,114 pixels with no visible detail loss. The first fall capture had different random dust. Reseeding the effect immediately before removal in the test harness left a maximum one-level difference in that frame. Moving and wide views retained small edge differences. State and triangles matched after excluding draw counts.
+
 ## Phase B · 16 December 2026
 
 ### Run on either laptop

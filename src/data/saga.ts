@@ -25,6 +25,7 @@ export const campaignRules = {
   // A warship's own archers, before anyone embarks.
   warshipArrows: 3,
   // Default fishing grounds, as offsets from a harbour's mooring. Boats spread across them.
+  shoalReach: 2,
   grounds: [
     [0, 6],
     [6, 4],
@@ -38,6 +39,9 @@ export const campaignRules = {
   building: { road: 1, wall: 4, gate: 6, bridge: 8, temple: 25 },
   // Palisades must survive a raiding party for a while, not a single swing.
   arrowCost: 30,
+  garrison: { capacity: 4, reach: 3, survival: 0.5, spacing: 0.38 },
+  standGround: 4,
+  rampartSight: { wall: 13, turret: 17 },
   lookout: { cost: 15, ranks: 2, sight: 2 },
   volleys: { cost: 25, rapid: 0.8, heavy: 2.5 },
   lineLimit: 40,

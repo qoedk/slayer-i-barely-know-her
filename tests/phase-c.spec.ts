@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { economy, resources } from '../src/data/settlement'
+import { resources } from '../src/data/settlement'
 import { ui } from '../src/i18n/strategy'
 import { text } from '../src/i18n/court'
 import { warText } from '../src/i18n/battle'
@@ -8,11 +8,18 @@ test('local studies, forge, lookout and paid farm automation', async ({ page }) 
   await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
   await page.goto('./?seed=0&terrain=vikings&rival=egypt&faction=vikings')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.stock = { grain: 9999, timber: 10000, ore: 123456 }
+    d.revision.value++
+  })
+  const balances = [9999, 10000, 123456]
   for (const [i, kind] of resources.entries()) {
     await expect(page.locator('.supplies > div').nth(i)).toHaveAttribute(
       'title',
-      new RegExp(ui.reserve + ' ' + economy.reserve[kind] + ' ' + ui[kind]),
+      new RegExp(ui[kind] + ' ' + balances[i] + '$'),
     )
+    await expect(page.locator('.supplies > div strong').nth(i)).toHaveText(i ? '9999+' : '9999')
   }
   await page.evaluate(() => {
     const d = window.__game.desk,

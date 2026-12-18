@@ -1,3 +1,5 @@
+import { houses, type Faction } from '../data/dynasty'
+import { ports, type Port } from '../data/waterfront'
 import { landscapes, type Landscape } from '../data/landscapes'
 import { crane } from '../data/crane'
 import { campaignRules as c } from '../data/saga'
@@ -36,9 +38,10 @@ export function hash(x: number, z: number) {
 // The atlas is shared for one match. Keep pre-expansion saves on their original roads.
 // Always project from the authored coordinates. Repeated rematches and bridge
 // rebuilds must never accumulate rounding errors or move a settlement twice.
+export let port: Port = ports.fjord
 const homePoints: Point[] = [
   settings.spawn, r.gate, r.home, r.meadow, meadow.gate, meadow.hall, meadow.drop,
-  meadow.centre, ...sources, ...economy.arrivals, ...berths, ...east, battle.homeRally,
+  meadow.centre, ...economy.arrivals, ...berths, ...east, battle.homeRally,
   areas.meadow, areas.east, areas.berths,
 ]
 const { north: meadowNorth, south: meadowSouth } = meadow
@@ -96,6 +99,11 @@ function positionStarts(value: number, legacy: boolean, layout?: ReturnType<type
   homePoints.forEach((p,i) => {
     p.x = originals[i]!.x + x
     p.z = originals[i]!.z + z
+  })
+  port.deposits.forEach(([u, v], i) => {
+    const source: Point = sources[i]!
+    source.x = x + u
+    source.z = z + v
   })
   const bounds: { north: number; south: number; east: number } = meadow
   bounds.north = z + meadowNorth
@@ -314,9 +322,10 @@ const landRows = Array.from({ length: rows }, () => [] as number[])
 const floodOrder = new Int32Array(length)
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0) {
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0, portId: Faction = 0) {
+  const next = ports[houses[portId].id]
   if (
-    layoutVersion === version && seed === value && terrainId === terrain &&
+    port === next && layoutVersion === version && seed === value && terrainId === terrain &&
     totalLand &&
     !bridges.length &&
     !bridged &&
@@ -324,6 +333,7 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     legacy === oldMap
   )
     return
+  port = next
   terrainId = terrain
   landscape = landscapes[terrain]
   deltaMap = terrain === 1

@@ -57,7 +57,7 @@ export function ProjectProgress({ d, building }: Props & { building: number }) {
             ? studyNames[job.study]
             : job.action === 'branch'
               ? lore.branches[job.index]
-              : t.upgrade}
+              : job.action === 'improve' ? ui[job.kind] + ' ' + en.numbers[job.level - 1] : t.upgrade}
           {' · '}
           {i ? ui.queued : studyStatus(d, job)}
           {!i && <progress max={job.total} value={job.total - job.left} />}

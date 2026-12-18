@@ -252,7 +252,7 @@ test('hulls, blocked actions and mixed queues preserve the command bar', async (
   expect(await check(page)).toEqual(hall)
 })
 
-test('the last building leaves its level without moving focus or adjacent catalogue rows', async ({
+test('one type upgrade keeps focus when the next level becomes available', async ({
   page,
 }) => {
   await open(page, 0)
@@ -263,13 +263,10 @@ test('the last building leaves its level without moving focus or adjacent catalo
   await expect(first).toContainText(ui.queued)
   const position = await first.boundingBox()
   await page.evaluate(() => (window.__game.desk.state.court.projects[0]!.left = 1))
-  await expect(first).toHaveClass('empty-level')
-  await first.hover()
-  await expect(first).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await expect(first).toHaveCSS('filter', 'none')
+  await expect(first).toHaveAttribute('data-tech', 'upgrade-house-3')
   await expect(first).toBeFocused()
   expect(await first.boundingBox()).toEqual(position)
-  await expect(row.locator('button').nth(1)).toContainText(ui.house)
+  await expect(row.locator('button')).toHaveCount(1)
 })
 
 test('research and production are still in order after loading a named save', async ({ page }) => {
@@ -385,4 +382,141 @@ test('the tree opens the chosen plan without spending or placing it', async ({ p
   expect(after.ore).toBe(before.ore)
   expect(after.timber).toBeGreaterThanOrEqual(before.timber)
   expect(after.grain).toBeGreaterThanOrEqual(before.grain)
+})
+
+test('group orders use every free harbour and the Reading Room upgrades a whole tier', async ({ page }) => {
+  await open(page, 0)
+  await page.evaluate((second) => {
+    const d = window.__game.desk
+    const s = d.state
+    s.sites.push({ ...structuredClone(s.sites[0]!), ...second, id: s.nextSite++ })
+    for (let i = 0; i < 4; i++)
+      s.sites.push({ ...structuredClone(s.sites.find((v) => v.id === 7)!), id: s.nextSite++ })
+    d.pan({x:20,z:1.5}, true)
+  }, berths[1]!)
+  await page.waitForFunction(() => Math.abs(window.__game.desk.project({x:20,z:1.5}).x - innerWidth / 2) < 5)
+  const [a,b] = await page.evaluate((ports) => ports.map((p) => window.__game.desk.project(p,1)), berths)
+  await page.mouse.click(a!.x,a!.y)
+  await page.keyboard.down('Shift')
+  await page.mouse.click(b!.x,b!.y)
+  await page.keyboard.up('Shift')
+  expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([1,11])
+  await page.mouse.dblclick(a!.x,a!.y)
+  expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([1,11])
+  await expect(page.locator('.property [data-tech]')).toHaveCount(0)
+  const ships = page.getByRole('button', {name:'Warship',exact:true})
+  await page.screenshot({path:'output/orders/ports.png'})
+  await ships.click()
+  await page.waitForFunction(() => window.__game.desk.state.sites.filter((v) => v.fleet?.hull === 1).length === 2)
+  await page.keyboard.press('u')
+  await expect(page.locator('.library-list')).toBeVisible()
+  await page.locator('.catalogue-levels').filter({ hasText: ui.house }).locator('button').first().click()
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.court.projects.filter((q) => q.action === 'improve').length)).toBe(1)
+  await page.screenshot({path:'output/orders/room.png'})
+  await page.evaluate(() => window.__game.desk.state.court.projects[0]!.left = 1)
+  await page.waitForFunction(() => window.__game.desk.state.sites.filter((v) => v.kind === 'house' && v.level === 2).length === 5)
+})
+
+test('double-click a fleet and shift-double-click a second hull type', async ({ page }) => {
+  await open(page, 2)
+  await page.evaluate(() => window.__game.desk.pan({ x: 35, z: 10 }, true))
+  await page.waitForFunction(() => Math.abs(window.__game.desk.project({ x: 35, z: 10 }, 0).x - innerWidth / 2) < 10)
+  const points = await page.evaluate(() => {
+    const d = window.__game.desk
+    const s = d.state
+    d.select([])
+    const points = []
+    for (let i = 0; i < 4; i++) {
+      const ship = { x: i >= 2 ? 80 + i * 3 : 35 + (i - 1.5) * 3, z: 10, id: 100 + i,
+        kind: i % 2, hp: 100, army: [], crew: [], path: [] }
+      s.realm.ships.push(ship)
+      points.push(d.project(ship, -0.45))
+    }
+    return points
+  })
+  await page.mouse.dblclick(points[0]!.x, points[0]!.y)
+  expect(await page.evaluate(() => window.__game.desk.fleet.value)).toEqual([100, 102])
+  await page.keyboard.down('Shift')
+  await page.mouse.dblclick(points[1]!.x, points[1]!.y)
+  await page.keyboard.up('Shift')
+  expect(await page.evaluate(() => window.__game.desk.fleet.value.sort())).toEqual([100, 101, 102, 103])
+})
+
+test('post archers, send them into a tower and let them out', async ({ page }) => {
+  await open(page, 2)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    const w = d.state.war
+    const tower = d.state.sites.find((v) => v.kind === 'tower')!
+    Object.assign(tower, { x: 19, z: -6 })
+    d.pan(tower, true)
+    for (let i = 0; i < 4; i++) {
+      const position = { x: 24, z: -7 + i }
+      w.army.push({ ...structuredClone(w.yrsa), kind: 'archer', id: w.next++, position, home: { ...position }, hp: 72 })
+    }
+    d.select([])
+  })
+  await page.waitForFunction(() => Math.abs(window.__game.desk.project({ x: 19, z: -6 }).x - innerWidth / 2) < 5)
+  const [roof, edge] = await page.evaluate(() => {
+    const d = window.__game.desk
+    const points = d.state.war.army.map((u) => d.project(u.position, 0.82))
+    return [d.project({x:19,z:-6}, 2.5), {
+      x: Math.max(...points.map((p) => p.x)),
+      y: Math.max(...points.map((p) => p.y)),
+    }] as const
+  })
+  await page.mouse.move(roof.x,roof.y)
+  await page.mouse.down()
+  await page.mouse.move(edge.x-4,edge.y+5,{steps:4})
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.__game.desk.soldiers.value.length)).toBe(4)
+  await page.screenshot({path:'output/orders/army.png'})
+  const unit = await page.evaluate(() => {
+    const d = window.__game.desk
+    const w = d.state.war
+    const far = { x: 90, z: -6 }
+    w.army.push({ ...structuredClone(w.army[0]!), id: w.next++, position: far, home: far })
+    return d.project(w.army[0]!.position, .82)
+  })
+  await page.mouse.click(unit.x, unit.y, {clickCount: 3})
+  expect(await page.evaluate(() => window.__game.desk.soldiers.value.length)).toBe(5)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.war.army.pop()
+    d.selectArmy(d.state.war.army.map((u) => u.id))
+  })
+  await page.locator('.desk.army').getByRole('button', { name: 'Stand your ground' }).click()
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.war.army.filter((u) => u.station).length)).toBe(4)
+  await check(page)
+  const point = await page.evaluate(() => window.__game.desk.project({ x: 19, z: -6 }, 1))
+  await page.mouse.click(point.x, point.y, { button: 'right' })
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.sites.find((v) => v.kind === 'tower')!.garrison?.length)).toBe(4)
+  await page.mouse.click(point.x, point.y)
+  const leave = page.locator('.desk.site').getByRole('button', { name: 'Leave tower' })
+  await expect(leave).toContainText('4/4')
+  await check(page)
+  await leave.click()
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.war.army.length)).toBe(4)
+})
+
+test('fresh tilapia and driftwood have visible grounds and distinct harbour orders', async ({page}) => {
+  await open(page, 2)
+  await page.waitForFunction(() => window.__game.desk.state.sites[0]!.fleet?.waters?.length === 2)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    const p = d.state.sites[0]!.fleet!.waters![0]!
+    d.pan(p, false, 21.5)
+  })
+  await page.waitForFunction(() => {
+    const d = window.__game.desk
+    return Math.abs(d.project(d.state.sites[0]!.fleet!.waters![0]!).x - innerWidth / 2) < 3
+  })
+  await page.getByRole('button', {name:text.trade, exact:true}).click()
+  await expect(page.getByRole('button', {name:text.fish, exact:true})).toBeVisible()
+  await page.mouse.move(350,150)
+  await page.screenshot({path:'output/orders/grounds.png'})
+  await page.locator('canvas').first().evaluate((el) => { el.style.filter = 'grayscale(1)' })
+  await page.screenshot({path:'output/orders/grey.png'})
+  await page.getByRole('button', {name:text.fish, exact:true}).click()
+  await expect(page.getByRole('button', {name:text.trade, exact:true})).toBeVisible()
 })

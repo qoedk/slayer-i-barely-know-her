@@ -25,7 +25,7 @@ export const treeText = {
   independent: 'Runs separately from production.',
   lockedBy: 'Requires',
   engine: 'More damage to buildings from rams and catapults',
-  local: 'Each building upgrades separately.',
+  local: 'One payment covers all current and future buildings of this type.',
   main: 'Main hall',
   active: 'Active',
   queue: 'Queue',

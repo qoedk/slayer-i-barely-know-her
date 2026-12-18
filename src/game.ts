@@ -54,7 +54,9 @@ const period = 1 / cfg.tick
 export function play(canvas: HTMLCanvasElement) {
   const state = newMatch()
   const origin = vec(homeX(), 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
+  // Leave the western harvest clear of the War Table on narrow displays.
   const center = vec(...cam.start).add(origin)
+  if (state.realm.setup.port) center.x -= Math.max(0, 2 * cam.normal - innerWidth * cam.normal / innerHeight) / 2
   const harbour = vec(...cam.harbour).add(origin)
   const localMap = vec(...cam.map).add(origin)
   skirmishText(state.realm.setup)
@@ -150,7 +152,7 @@ export function play(canvas: HTMLCanvasElement) {
     follow = false
     if (desk.soldiers.value.length) {
       desk.march(dest, append)
-      return
+      if (!desk.ids.value.length) return
     }
     if (desk.queenSelected.value) speak('move')
     const target = landing(dest, state.sites).target
@@ -166,7 +168,7 @@ export function play(canvas: HTMLCanvasElement) {
       if (desk.fleet.value.length) {
         desk.steer(p)
         regional.value = false
-        return
+        if (!desk.hasUnits.value) return
       }
       if (!desk.hasUnits.value) return say(en.selectFirst)
       const fort = posts.find((q) => Math.abs(p.x - q.x) < region.rally && Math.abs(p.z - q.z) < region.rally)
@@ -338,14 +340,14 @@ export function play(canvas: HTMLCanvasElement) {
     }
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
-    if (dx * dx + dy * dy < 16 && !drag.moved) return
+    if (dx * dx + dy * dy < cam.input.dragThreshold ** 2 && !drag.moved) return
     drag.moved = true
     canvas.style.cursor = 'grabbing'
     if (inspect.value) {
       turn = drag.rot + dx * 0.012
       return
     }
-    if (!drag.pan && e.buttons === 1 && !desk.plan.value) {
+    if (!drag.pan && !desk.plan.value) {
       desk.drawBox(drag, { x: e.clientX, y: e.clientY })
       canvas.style.cursor = 'crosshair'
       return
@@ -398,6 +400,12 @@ export function play(canvas: HTMLCanvasElement) {
       aim(desk, order, end, end)
       return
     }
+    // Trackpads can coalesce the last movement into the release event.
+    if (!drag.pan && !inspect.value && !desk.plan.value &&
+        (drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= cam.input.dragThreshold)) {
+      desk.drawBox(drag, { x: e.clientX, y: e.clientY })
+      drag.moved = true
+    }
     const { moved, pan } = drag
     drag = undefined
     canvas.style.cursor = 'grab'
@@ -428,11 +436,11 @@ export function play(canvas: HTMLCanvasElement) {
     // Ships take a right-click as a heading, a beach to land on or an enemy to attack.
     if (right && desk.fleet.value.length && item?.type !== 'ship') {
       desk.steer(hit, item)
-      return
+      if (!desk.hasUnits.value) return
     }
     // Shift-click on another friendly unit still toggles group membership.
     const queuedClick =
-      e.shiftKey && desk.hasUnits.value && !over && item?.type !== 'worker' && item?.type !== 'soldier'
+      e.shiftKey && desk.hasUnits.value && !over && item?.type !== 'worker' && item?.type !== 'soldier' && item?.type !== 'ship'
     if (right || queuedClick) {
       if (!desk.hasUnits.value) return say(en.selectFirst)
       if (item?.type === 'enemy' && desk.soldiers.value.length) {
@@ -440,6 +448,7 @@ export function play(canvas: HTMLCanvasElement) {
         return
       }
       if (item?.type === 'ship' && desk.click(item, true, e.shiftKey)) return
+      if (right && item?.type === 'site' && desk.soldiers.value.length && desk.click(item, true, e.shiftKey)) return
       if (desk.ids.value.length && item && desk.click(item, true, e.shiftKey)) return
       if (homeTerritory(hit) && miss > cfg.pickupRadius && !desk.soldiers.value.length && !item)
         return say(en.noPath)
@@ -489,7 +498,14 @@ export function play(canvas: HTMLCanvasElement) {
     }
     const item = desk.hit(e.clientX, e.clientY)
     if (item?.type === 'site') desk.selectSites(item.id)
-    if (item?.type === 'worker' || item?.type === 'soldier') desk.selectVisibleType(item)
+    if (item?.type === 'worker' || item?.type === 'soldier' || item?.type === 'ship')
+      desk.selectType(item, e.shiftKey)
+  }
+  canvas.onclick = (e) => {
+    if (e.detail !== 3 || aftermath.value || inspect.value || desk.plan.value || e.ctrlKey) return
+    const item = desk.hit(e.clientX, e.clientY)
+    if (item?.type === 'worker' || item?.type === 'soldier' || item?.type === 'ship')
+      desk.selectType(item, e.shiftKey, true)
   }
   cameraInput(canvas, {
     placing: () => !!desk.plan.value || aimOrder.value?.action === 'build',
@@ -643,6 +659,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === 'r' && !e.repeat) visit()
     if (k === 't' && !inspect.value && !e.repeat) desk.rally()
     if (k === 'b' && !inspect.value && !e.repeat) desk.openBuild()
+    if (k === 'g' && !inspect.value && !e.repeat) desk.stand()
     if (k === 'u' && !inspect.value && !e.repeat) desk.upgrade()
     if (k === 'e' && !inspect.value && !e.repeat) desk.explore()
     if (k === 'v' && !inspect.value && !e.repeat) overview()

@@ -502,3 +502,65 @@ test('Hard armies stay together when they spot a worker and withdraw after sever
   expect(group.every(g => g.operation?.objective.kind === 'invasion')).toBe(true)
   expect(review(s, group.slice(0, 1), report)).toBe(true)
 })
+
+import { scout } from '../src/sim/scouting'
+import { cell } from '../src/sim/terrain'
+import { filePosition, regroup, sailingLanes, travelSpeed } from '../src/sim/march'
+
+test('walls, turrets and lookout levels extend live vision and leave only memory after removal', () => {
+  const s = start()
+  const wall = { x: 101, z: -64, kind: 'wall' as const, hp: 100, arrows: false, lookout: 0 }
+  s.realm.works.push(wall)
+  const visible = (distance: number) => s.chart[cell({ x: wall.x + distance, z: wall.z })] === 255
+  scout(s)
+  expect(visible(12)).toBe(true)
+  expect(visible(16)).toBe(false)
+  wall.arrows = true
+  scout(s)
+  expect(visible(16)).toBe(true)
+  expect(visible(20)).toBe(false)
+  wall.lookout = 2
+  scout(s)
+  expect(visible(20)).toBe(true)
+  s.realm.works.length = 0
+  scout(s)
+  expect(visible(12)).toBe(false)
+})
+
+test('mixed ranks share pace on both sides and separate orders do not throttle each other', () => {
+  const s = start()
+  for (const friendly of [true, false]) {
+    const group = [fighter('guard', 1, field), fighter('catapult', 2, field)]
+    for (const [i, unit] of group.entries()) {
+      unit.file = filePosition(s, group, i, 2)
+      unit.path = [{ x: 60, z: field.z }]
+    }
+    const [guard, engine] = group as [typeof group[number], typeof group[number]]
+    regroup(s, group, friendly)
+    expect(travelSpeed(s, guard, friendly)).toBe(travelSpeed(s, engine, friendly))
+    guard.file = undefined
+    regroup(s, group, friendly)
+    expect(travelSpeed(s, guard, friendly)).toBeGreaterThan(travelSpeed(s, engine, friendly))
+  }
+})
+
+test('fleet routes widen over open water and keep the original destination', () => {
+  start()
+  const path = Array.from({ length: 10 }, (_, i) => ({ x: 21 + i * 2, z: 10 }))
+  const lane = sailingLanes({ x: 19, z: 10 }, path, 1)
+  expect(lane.some((p) => p.z === 11)).toBe(true)
+  expect(lane.at(-1)).toEqual(path.at(-1))
+})
+
+test('a late Hard court can commit its available army even below the growing cap', () => {
+  const s = start({ ...standard, temper: 3 })
+  const w = s.war
+  w.town.era = 3
+  w.waveCount = 20
+  w.guards = Array.from({ length: 25 }, () => fighter('guard', w.next++, battle.gate))
+  s.tick = 5000 * settings.tick
+  w.raidTimer = s.tick
+  battleTick(s, [])
+  expect(w.wave?.size).toBeGreaterThanOrEqual(22)
+  expect(w.wave?.objective?.kind).toBe('invasion')
+})

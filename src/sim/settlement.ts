@@ -1,3 +1,4 @@
+import { releaseWatch } from './watch'
 import { buildingWork } from '../data/dynasty'
 import { change, freight } from './accounts'
 import type { MatchTrace } from './trace'
@@ -10,7 +11,6 @@ import {
   unlockCrops,
   purchase,
   deposit,
-  supplied,
   deposits,
   closest,
   harvest,
@@ -22,7 +22,7 @@ import { posts, caches } from '../data/realm'
 import {farmLoad,house} from '../data/dynasty'
 import { battle, rankCost, type Troop } from '../data/battle'
 import { berths, north, lots, industry, boat, prizes, requires, rules as extras } from '../data/expansion'
-import { court, projectSite } from './court'
+import { buildingLevel, court, projectSite } from './court'
 import type { State } from './harbour'
 import { region, homeX, homeZ, homeTerritory } from '../data/realm'
 import { nearest } from './terrain'
@@ -79,7 +79,8 @@ export type Site = Point &
     loss?: number
     repairPaid?: boolean
     level?: number
-    fleet?: { trips: number[]; build: number; hull?: number; trade: boolean }
+    garrison?: import('./battle').Fighter[]
+    fleet?: { trips: number[]; build: number; hull?: number; trade: boolean; waters?: Point[] }
   }
 export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
@@ -152,6 +153,7 @@ export function villagers(s: Settlement) {
 export function population(s: World) {
   return (
     villagers(s) +
+    s.sites.reduce((n, v) => n + (v.garrison?.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0) ?? 0), 0) +
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
     s.realm.recruits.reduce((n, j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
     s.queue +
@@ -229,7 +231,7 @@ export function placement(s: World, p: Point, kind?: Plan) {
   if (homeTerritory(p)) {
     if (kind === 'harbour') {
       if (harbourFacing(p, s.sites) === undefined) return 'berth'
-    } else if (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size }))
+    } else if (!spent && (!inside({ x: p.x - size, z: p.z - size }) || !inside({ x: p.x + size, z: p.z + size })))
       return 'outside'
   } else {
     const i = cell(p)
@@ -284,7 +286,10 @@ function send(s: Settlement, w: Worker, p: Point) {
 }
 function approach(s: Settlement, w: Worker, p: Point & { facing?: number }) {
   const places: Point[] = []
-  if (p.facing !== undefined && !homeTerritory(p)) {
+  if (homeTerritory(p) && p.x < meadow.gate.x) {
+    // Waterfront fields and their replacement farms open onto the shore path.
+    for (const d of [0, -1, 1, -1.5, 1.5]) places.push({ x: p.x + d, z: meadow.gate.z })
+  } else if (p.facing !== undefined && !homeTerritory(p)) {
     const rear = offset(p, p.facing, 0, -size)
     if (w.job.type !== 'build') return send(s, w, rear)
     places.push(rear)
@@ -479,6 +484,7 @@ function workTarget(s: State, w: Worker, cmd: Extract<Task, { type: 'gather' }>)
 export function demolish(s: World, id: number, destroyed = false) {
   const site = s.sites.find((v) => v.id === id)
   if (!site || (!destroyed && !complete(site))) return
+  if (site.kind === 'tower') releaseWatch(s, site, destroyed)
   if (site.kind === 'farm') {
     const plot = s.plots[plotKey(site)]
     if (plot) delete plot.due
@@ -617,6 +623,8 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
     if (placement(s, target, cmd.kind) || shortage(s.stock, cmd.kind)) return
     if (!purchase(s.stock, plans[cmd.kind].cost, 'build:' + cmd.kind)) return
     const site: Site = { ...target, kind: cmd.kind, progress: 0, id: s.nextSite++ }
+    const level = buildingLevel(s, cmd.kind)
+    if (level > 1) site.level = level
     if (cmd.kind === 'harbour') site.facing = harbourFacing(target, s.sites)
     s.sites.push(site)
     // A foundation may close a route which somebody was already using.
@@ -761,10 +769,6 @@ function updateWorker(s: World, w: Worker) {
         w,
         other ? { type: 'gather', resource: kind, target: { x: other.x, z: other.z } } : undefined,
       )
-    }
-    if (supplied(s.stock, kind)) {
-      w.wait = gatherTicks(s.court.era) - 1
-      return
     }
     w.cargo = {
       kind,

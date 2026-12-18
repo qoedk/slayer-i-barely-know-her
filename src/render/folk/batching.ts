@@ -1,20 +1,23 @@
 import * as T from 'three'
 
+// Craft ornaments keep their own finish even when they share vertices like the clothing.
+export function finishFor(part: T.Mesh<T.BufferGeometry, T.Material>) {
+  if (!part.geometry.index || part.geometry.userData.craft) return 'plumage'
+  return 'map' in part.material && part.material.map ? 'fabric' : 'paint'
+}
+
 // Keep the articulated rig for animation and picking. Draw its rigid parts
 // together so a new villager doesn't add a separate pass per joint.
 export function crowd(world: T.Group, actors: T.Group[]) {
-  const painted: T.Mesh[] = [],
-    fabric: T.Mesh[] = [],
-    plumage: T.Mesh[] = []
+  const groups: Record<ReturnType<typeof finishFor>, T.Mesh[]> = { paint: [], fabric: [], plumage: [] }
   for (const actor of actors)
     actor.traverse((node) => {
       if (!(node instanceof T.Mesh) || !node.material.vertexColors || !node.castShadow) return
-      if (node.geometry.index) (node.material.map ? fabric : painted).push(node)
-      else plumage.push(node)
+      groups[finishFor(node)].push(node)
     })
   const inverse = new T.Matrix4(),
     relative = new T.Matrix4()
-  const batches = [painted, fabric, plumage]
+  const batches = Object.values(groups)
     .filter((parts) => parts.length > 0)
     .map((parts) => {
       const vertices = parts.reduce((n, p) => n + p.geometry.getAttribute('position').count, 0)

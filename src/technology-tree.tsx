@@ -33,7 +33,7 @@ function Badge({ node, banner }: { node: Technology; banner: string }) {
 function Location({ d, site, node, go }: { d: Desk; site?: Site; node: Technology; go: () => void }) {
   const id = site?.id ?? 0
   const jobs = queue(d.state, id)
-  const studies = jobs.filter(({ job }) => job?.action === 'branch' || job?.action === 'research').length
+  const studies = jobs.filter(({ job }) => job?.action === 'branch' || job?.action === 'research' || job?.action === 'improve').length
   const name = site ? ui[site.kind] + ' #' + site.id : tx.main
   return (
     <div class="tree-location" data-site={id}>
@@ -57,11 +57,7 @@ function Location({ d, site, node, go }: { d: Desk; site?: Site; node: Technolog
               {tx.queue} · {studies}/{research.slots} {studies === research.slots && t.error.queueFull}
             </small>
           )}
-          {node.level && (
-            <small>{node.reasons.get(id) ?? (node.status === 'locked' ? tx.locked : tx.available)}</small>
-          )}
-          {!node.level &&
-            !node.troop &&
+          {!node.troop &&
             node.status === 'available' &&
             node.reasons.has(id) &&
             site?.kind !== 'library' && <small>{node.reasons.get(id)}</small>}

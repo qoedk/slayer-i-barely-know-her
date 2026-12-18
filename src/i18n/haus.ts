@@ -205,7 +205,7 @@ export const tuition = {
   working: 'Work remaining',
   seconds: 's',
   wait: 'Let the builder finish. If work stops, select the site and send builders.',
-  placeHint: 'Click a clear grid square. Try East fields if space is tight. Escape cancels placement.',
+  placeHint: 'Click where the building turns green. Try clear, explored ground. Escape cancels placement.',
   next: 'Next lesson',
   done: 'Done',
   skip: 'Skip',
@@ -239,7 +239,7 @@ export const tuition = {
   ],
   upgrade: [
     'Upgrade your house',
-    'Select a finished House and click Upgrade in its orders. Wait for level II to add housing.',
+    'Open the Reading Room with U and choose House II. All your houses gain extra housing.',
   ],
   study: [
     'Read the realm',

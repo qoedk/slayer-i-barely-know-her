@@ -12,7 +12,19 @@ previews all four ages. The pause menu offers three named browser saves and a tw
 
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
 Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
-Coastal harbours run automated fishing and timber routes.
+Harbours mark reachable schools of fresh tilapia and floating driftwood. Fishing boats gather
+tilapia for Grain or driftwood for Timber. Switch routes at the harbour or right-click a patch
+with a fishing boat selected. Cargo already aboard keeps its original type.
+
+Each court has a fixed starting village. The plans in `src/data/waterfront.ts` set two to
+four walkable piers and the actual grain, timber and ore positions. Waterfront deposits
+replace buildings along the shore path. Workers can turn a spent field there into a farm.
+The royal landing stays central. Fishing crews, moorings and cargo follow the side piers.
+Yields stay the same, while hauling times depend on the layout. Building rows, crops,
+trees and pier finishes are in `src/data/villages.ts`. Saves from before these layouts
+and guided lessons retain the original three piers and eastern resources.
+The building preview shows whether
+the chosen footprint is clear. Only harbours show suggested berths.
 Fresh skirmishes roll a seed. Both courts can start in any quadrant, with at least 100 world
 units between the main halls. Extra camps start at least 48 units from each hall and one another.
 The generator reserves room for each settlement, connects gates to roads and checks access to the
@@ -30,7 +42,7 @@ watchposts. The Mistbound Mount (8) puts its second watchpost on an island with 
 causeways and a southern bypass. Mist is cosmetic and the tide stays fixed. These six landscapes
 keep the objectives and road junctions fixed. The seed bends long road segments and varies the
 edges of water, forest and ridges. Snow and foliage add no movement penalties to passable ground.
-Buildings can be upgraded twice, with **U** or a button, or dismantled for salvage. Orders accept Shift-click to queue jobs.
+Press **U** to open a Reading Room or plan one. Buildings can be dismantled for salvage. Orders accept Shift-click to queue jobs.
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
 Gatherers can choose another accessible edge of the same resource when a wall blocks their working spot. An army leaving or entering the meadow can use an offset gate or a gap left by a destroyed section if the usual road is blocked. Gate permissions still apply.
 
@@ -39,9 +51,10 @@ A player siege engine on assault stops to fire when a visible structure is in ra
 The Great Hall trains one horseback scout at a time. After capturing the rival capital, an exploring scout prioritises unseen clearings and avoids visible hostile settlements. When the rider runs out of reachable unexplored ground,
 it returns to the home rally. The queen can board a transport with a right-click and disembark on a beach.
 General studies and age technologies require a completed Reading Room. Each one queues three studies including the active
-one. Multiple Reading Rooms work in parallel. Each building processes its own upgrades, specialist
-research and units in order. Catalogue shortcuts send upgrades to the target building without using
-research slots. The forge handles armour and the workshop handles siege research.
+one. Multiple Reading Rooms work in parallel. The Reading Room also queues building upgrades. Each level costs one payment per type and
+applies to all existing and future buildings of that type, including halls. A second room cannot
+duplicate the order. Production continues during research. Older saves inherit the highest paid
+level of each type. The forge handles armour and the workshop handles siege research.
 Construction runs separately. Studies, armour and building
 upgrades take 30 seconds, except Great Hall upgrades, which take 60 and 90 seconds. Age ceremonies
 run separately for 60, 90 and 120 seconds. All durations use simulation time. Training takes at least five
@@ -76,6 +89,21 @@ After contact, Easy waits 16 seconds between recruits. Medium waits 14 seconds a
 On Hard, threatened gatherers take short retreats. A court short of grain gatherers can sell ordinary market lots and buy Grain for the next paid worker. After a warship loss the court postpones replacement orders, avoids the last danger area and seeks an escort after repeated losses. Large armies stay together on the way to the hall and survivors return for another muster after a timed-out invasion. See the [competitive rematch](PLAYTEST-HARD-REMATCH-2026-12-16.md).
 
 Workers, soldiers and queued recruits share housing up to 200 population. Completed Barracks add ten shared beds. The player has no separate army cap. The HUD shows living villagers and field troops separately from population.
+
+Drag across any part of a soldier to select troops, including behind buildings.
+Double-click a villager, soldier or building to select the matching type on screen.
+Triple-click any ordinary unit to select its type across the map. Boats and harbours do this on double-click. Shift-click to toggle individual harbours.
+Shift-double-click another unit type to add it. A production click sends one order to each selected
+producer, subject to availability, housing and payment. Each harbour can build one hull at a time.
+Walls and gates reveal 13 units. Wall turrets reveal 17, plus two per lookout level.
+Stand your ground (**G**) on the unit bar posts the selected troops. The War Table stance applies across
+the army. Posted soldiers engage enemies within seven units of their post and return when the area clears or their target moves beyond eight units.
+Right-click a finished friendly tower with archers selected to send up to four inside. Each occupant
+adds one arrow per second at tower range, using its own attack bonuses. Occupants count towards
+housing and leave the field selection. Select Leave tower to release them. Destruction caps each
+survivor at half maximum health. Dismantling returns them unharmed.
+Mixed troop groups share a pace while marching. The default frontage grows with group size.
+Open routes allow parallel files, narrowing at bends and crossings. Combat releases individual movement.
 
 The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
 
@@ -171,6 +199,9 @@ Use the invitation to open the first skirmish. Later campaigns can tell the same
   a cache of timber. Keep the centre of the match about rival queens and control of the Ley Stones.
 
 ## 4. Economy
+
+All courts keep gathering until a source runs out, regardless of stock. The top bar shows
+9999+ for grain, timber, ore and gold above 9,999. Hover for the exact spendable balance.
 
 Four resources. The first three are real, the last is magic:
 
@@ -306,7 +337,11 @@ working titles.
 - The balance bots are the same AI at fixed levels, playing each other headless on every faction pair overnight.
 ### Military operations
 
-The main rival musters real troops outside her gate and keeps two guards back. Difficulty sets
+The main rival musters real troops outside her gate and keeps two guards back.
+Easy, Medium and Hard can maintain one, two or three surveyed outposts respectively.
+Medium and Hard commit a field army once 14 fighters are available against the player.
+They leave six minutes between successful naval landings to allow overland operations.
+Hard can add a sanctum and an obelisk where the opening left room. Difficulty sets
 recruitment, army limits and the time between decisions. The Warmonger and Hoarder change that
 interval. The Opportunist gives contested watchposts extra priority. Peaceful and truces recall parties.
 
