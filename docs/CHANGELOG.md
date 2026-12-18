@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-18 · Codex · Naval landing release check
+
+- The Pages run on e4e5145 passed 604 of 605 tests. Reproduced the Blossom Sound seed 981 failure with no surviving invaders and no hit. Verified the shared tests/phase-c.test.ts change that orders the defending army back to meadow.drop for the open beach case. The ambush and truce cases still reload the original crossing. The targeted Vitest test passed. No gameplay or save changes. Full Pages rerun pending.
+
 ## 2026-12-18 · Codex · Production release candidate
 
 - Integrated the harbour and group orders, library tiers, waterfront layouts, continuous gathering, army movement and rendering changes in src, tests and gameplay docs for the Pages release from 7c13b8a. Save additions include court.levels, realm.setup.port and fleet.waters.
