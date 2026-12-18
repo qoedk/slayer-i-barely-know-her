@@ -8,7 +8,9 @@ Read the latest entries before starting, so you build on the current behaviour i
 
 - [Court guide and review sheets](THREE_COURTS.md) describe the first playable scope and separate remaining workshop ideas. Added the DAN, JEL and AXM manuscript pages to the Royal Library, with 49 court IDs and eleven exchange IDs per court.
 - New content and rule packs in `src/{data,i18n}/civilisations` use `fae`, `pelagia` and `axiom`. Save slots 17–19 are appended. Art keys are dandelion, upfall and presswork. The sky wardrobe, newCourts buildings, critters, fleets, ground growth, role names and command atlases share the existing match rules. The captured hall changes to the victor’s style.
-- All three targeted expansion, capture and reload tests passed. All three browser matchups passed after retrying a browser teardown timeout on the shared machine. Review notes and remaining visual work are in the guide. Recordings, full verification and publication must be confirmed separately.
+- All three targeted expansion, capture and reload tests passed. All three browser matchups passed after retrying a browser teardown timeout on the shared machine. Review notes and remaining visual work are in the guide.
+- Approved Polly Nation (Woodland 2), Stella Plasma (A) and Dee Frag (Stella B with a robotic treatment). Added 60 distinct MP3s per queen in `public/{fae,pelagia,axiom,banter}`. All 180 IDs match the manuscript. Auditions and voice account metadata stay local. The alternate debut lines JEL-34 and AXM-34 are in the library. Their first stage uses the approved -01 entrance.
+- Updated README, DESIGN, ROADMAP and THREE_COURTS with match links, home screenshots and limits of visual terraforming. Type checking, the 20-court registry check, waterfront tests and targeted AI checks passed. The longer browser sweep is running. Pages runs the full verification gate before deploying main. Check the served revision after deployment.
 
 ## 2026-12-18 · Codex · Naval landing release check
 

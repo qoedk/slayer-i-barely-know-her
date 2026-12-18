@@ -18,6 +18,8 @@ Ground art belongs to the building model, grows out on completion and spreads fu
 
 Run `node tools/three-courts-review.mjs` to recreate the unlabelled sheets in `output/courts`. [Playing scale](art/three-courts/play.jpg) and [greyscale](art/three-courts/play-grey.jpg) compare Arctic, Atlantis and Mali with the three new courts. [All 20](art/three-courts/all-grey.jpg) follow save order. Compare [four ages and units](art/three-courts/looks.jpg), [rear silhouettes](art/three-courts/back-grey.jpg), [trade buildings](art/three-courts/trade.jpg), [pets](art/three-courts/pets.jpg) and [boats](art/three-courts/fleet.jpg). The review raised Stella’s brim, added separate crown antennae and a Legend halo, shortened the bee wings, forked the beetle horn and gave the puffer spines.
 
+After integrating the waterfront update, checked the actual starting harbours of [Wishwick](art/three-courts/fae-home.jpg), [Suspended Animation](art/three-courts/pelagia-home.jpg) and [Factory Settings](art/three-courts/axiom-home.jpg).
+
 ## Workshop brief
 
 The invitation to the Queenless Throne arrives three ways. A bumblebee delivers a folded petal with a bite out of the wax. A pulse from an empty patch of sky makes every jelly in Pelagia light up at once. Axiom receives a purchase order for one chair, assembly required.

@@ -1,12 +1,14 @@
 # Roadmap and civilisation handoff
 
-**Integration status, 16 December 2026.** The 14 December planning pause and two-court snapshot are historical. See the [changelog](CHANGELOG.md) for the scope of each release. Local work can be ahead of Pages.
+**Integration status, 18 December 2026.** The 14 December planning pause and two-court snapshot are historical. See the [changelog](CHANGELOG.md) for the scope of each release. Local work can be ahead of Pages.
 
 ## Next review
 
+[Three new courts](THREE_COURTS.md) records the first visual terraforming pass. Test boundary effects, regeneration, repair rates and transport balance separately before adding area bonuses.
+
 Start with [Phase A · Polish and usability](UX.md#phase-a--polish-and-usability). The cinematic, main menu, skirmish setup and shared pause options are implemented. Playtest the local A0–A4 controls and technology tree (**L**) in a guided match. Walls, gates and construction are next.
 
-All 17 courts are playable. Review each brief for identity, signature mechanic, counterplay, economy, age unlocks, powers and an affordable AI opening. Use the [authoring workflow](CIVILISATION_TEMPLATE.md) and [side-by-side design review](DESIGN.md#side-by-side-visual-review) for every new or revised asset.
+All 20 courts are playable. Review each brief for identity, signature mechanic, counterplay, economy, age unlocks, powers and an affordable AI opening. Use the [authoring workflow](CIVILISATION_TEMPLATE.md) and [side-by-side design review](DESIGN.md#side-by-side-visual-review) for every new or revised asset.
 
 ## Phase C · Gameplay depth
 
@@ -23,7 +25,7 @@ Player observation, 16 December: rivals produce troops in place, raid, then stoc
 - Give each court an economic plan that changes with terrain, scouting and losses. Send workers to useful deposits, expand near resources and protect supply routes. Give settlements recognisable districts and new rally points as the frontier moves.
 - Build for a purpose. Use ranges, forges, libraries, shrines, siege workshops, harbours and court-specific buildings when useful. Budget for staffing, training, research, age advancement and repairs. Check what each building actually produces.
 - Give surplus troops jobs between attacks. Scout, escort, patrol, reinforce a threatened settlement, defend an ally or muster for a specific objective. Regroup after losses. Keep a reserve appropriate to threats.
-- Compare identical seeds across all 17 courts, independent villages and teams. At 5, 12 and 25 minutes log active buildings by type, unused production, upgrades, resource surplus, expansions, idle army time, raid intervals and recovery. Watch replays for repetitive layouts and behaviour before adjusting difficulty.
+- Compare identical seeds across all 20 courts, independent villages and teams. At 5, 12 and 25 minutes log active buildings by type, unused production, upgrades, resource surplus, expansions, idle army time, raid intervals and recovery. Watch replays for repetitive layouts and behaviour before adjusting difficulty.
 
 ## Phase 1 · Playable Viking skirmish and controls
 
@@ -48,7 +50,7 @@ local play logs, and prior balance and performance runs. See the [changelog](CHA
 | Agreed item | Local behaviour | Still open for review or playtesting |
 |---|---|---|
 | 1. Magic and mythology | Aether, shrines at captured Ley Stones, Wizard, Mage, Warlock, Witch, Warden and faction champions. Egypt adds the Obelisk and Solar Adept. | The prototype covers damage, slow, curse and healing. Warlock summons and the broader spell ideas are targets, and some magic and champion labels still need a faction pass. Verify role clarity, Aether pacing and counterplay. |
-| 2. Queen powers | **Royal paths** offers one of two permanent choices per level of the primary hall, across three hall levels. Aether activates the chosen powers. Secondary halls do not grant extra choices. | Test choices and save/load end to end for all 17 courts. The larger creator, equipment and perk overhaul is deferred. |
+| 2. Queen powers | **Royal paths** offers one of two permanent choices per level of the primary hall, across three hall levels. Aether activates the chosen powers. Secondary halls do not grant extra choices. | Test choices and save/load end to end for all 20 courts. The larger creator, equipment and perk overhaul is deferred. |
 | 3. Branching research | Choose one of two age technologies at a completed Reading Room, separate from the queen's hall choices. Economy, troop and magic branches are wired into the simulation. | Check that both choices stay useful on multiple seeds and that their tooltips match the actual effects. |
 | 4. Naval play and expansion | Train steerable transports and fighting longships from a harbour. Archers can fire from a transport. Secondary Great Halls and cheaper outposts provide local expansion and villager training. At Legend a second Great Hall costs 80 Grain, 140 Timber and 40 Ore and requires 34 units of spacing. | Playtest whether the second hall is attainable on schedule and whether the cheaper outpost is a better deal too often. The primary opponent can build a harbour, fish, escort and attempt landings. Check recovery after losing a fleet. |
 | Fortification and siege | Place walls and gates and reinforce them through Royal paths. The siege workshop trains rams and catapults and unlocks siege research. | Test gate movement, wall interception, siege damage and the cost of breaking a defended position. Treat deeper fortification behaviour as open until a playtest confirms it meets the request. |
@@ -57,7 +59,7 @@ local play logs, and prior balance and performance runs. See the [changelog](CHA
 
 ## Phase 3 · Distinct civilisations
 
-All 17 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. Campaigns and lockstep multiplayer remain future work.
+All 20 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. Campaigns and lockstep multiplayer remain future work.
 
 Use the [regression checklist](WORKFLOW.md) across all three modes. Open work includes human balance after the shared population and research changes, seat bias, transport AI, testing [outpost coordination and unresolved matches](PLAYTEST-OPERATIONS-2026-12-16.md) on fresh seeds, in-game listening and [forest performance](PERFORMANCE.md). Check local changes against the intended release before reporting them live.
 

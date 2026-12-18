@@ -5,6 +5,14 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
 
+## Three new courts
+
+- [Ride with Polly Nation in Wishwick](https://qoedk.github.io/slayer-i-barely-know-her/?faction=fae&rival=pelagia&seed=981). Watch for dandelions around a finished house. Click Buzzby twice at the pier.
+- [Take Stella Plasma to Factory Settings](https://qoedk.github.io/slayer-i-barely-know-her/?faction=pelagia&rival=axiom&seed=981). The Higher Jellies travel on crescent gliders and build over violet pools.
+- [Lead Dee Frag against the Fae](https://qoedk.github.io/slayer-i-barely-know-her/?faction=axiom&rival=fae&seed=981). Watch copper tracks spread from your workshops and recruit discounted siege engines.
+
+See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship names, harbour jokes and workshop ideas.
+
 ## Start and pause
 
 Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press Escape to skip. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).

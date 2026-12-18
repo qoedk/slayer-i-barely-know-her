@@ -2,10 +2,10 @@
 
 A desktop browser real-time strategy game, the sister of *Tower… I Barely Know Her!*: gather, build, rise through four
 ages and break the other queen's hold on the map. Armies mix the real (spears, bows, horse, catapults) with the
-magical (wizards, mages, warlocks, witches). Every faction comes from a culture in Tower and is led by a queen who
+magical (wizards, mages, warlocks, witches). The original Tower cultures and three [fantasy courts](THREE_COURTS.md) each have a queen who
 fights on the field. See the [civilisation template](CIVILISATION_TEMPLATE.md) for the blank queen, content slots and integration checklist.
 
-**Playable skirmish, 16 December 2026.** All 17 courts can play or oppose any court on any of nine maps. The Viking example below uses [The Shattered Coast](../README.md) for economy, exploration and battle. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
+**Playable skirmish, 18 December 2026.** All 20 courts can play or oppose any court on any of nine maps. The Viking example below uses [The Shattered Coast](../README.md) for economy, exploration and battle. Start with Yrsa Major and six workers in Ravenfjord. Deliver Grain, Timber and
 Ore to fund construction and three age ceremonies. The Royal Court manages raids and
 age advancement. The Reading Room handles general research. The queen's name, look, personality and Renown persist locally. The wardrobe
 previews all four ages. The pause menu offers three named browser saves and a two-minute autosave.
@@ -284,13 +284,16 @@ The [Viking wardrobe](VIKINGS.md#four-ages-of-yrsa-major) is the first test. Kee
 
 ## 7. Factions
 
-All 17 courts below are playable. Japan fields Samurai and Shinobi together.
+All 20 courts below are playable. Japan fields Samurai and Shinobi together.
 Share basic commands, resources and ages. Let each faction break a familiar rule in ways that
 change where players settle, what they build or how they win fights. Unique units and buildings support that
 choice. For example, Viking players might move a whole workforce by longship to start a second settlement.
 
 | Faction | From Tower | Feel | Unique steel | Unique magic | Bonus |
 |---|---|---|---|---|---|
+| **The Dandy Lions** · Wishwick | Fae | Polly Nation | Bumble Battalion | Social Butterfly | Pollination · Farm loads carry 20% more grain. |
+| **The Higher Jellies** · Suspended Animation | Pelagia | Stella Plasma | Joy Ride | Glow Up | Slipstream · The mounted rank travels 30% faster. |
+| **The Motherboard** · Factory Settings | Axiom | Dee Frag | Wheel Estate | Patch Notes | Assembly line · Siege costs 15% less. |
 | **The Shah-Stoppers** · Rosewater Court | Persia | Persianality Disorder | Immortitty | Pool Reader | Silk exchange · Sell goods for 12 gold. Mounted guards move 25% faster. |
 | **The Longhousewives** · Maple Bend | Woodland | Autumn Attitude | Trail Guard | Leaf Reader | Forest paths · Infantry move 35% faster through forest. Farms yield 10% more grain. |
 | **The Northern Highnesses** · Ribbon Bay | Arctic | Aurora Borealness | Shore Guard | Sky Reader | Open channels · Fishing takes 40% less time. Harbours earn gold every 20 seconds. Guards cross shallows. |
