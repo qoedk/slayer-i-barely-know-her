@@ -1,9 +1,11 @@
+import { newCourt } from './newCourts'
+import { harbourPet } from './critters'
 import * as T from 'three'
 import { Batch, canvasTexture } from './craft'
 
 // The ducklings follow the same wake with a delay, so the family stays in
 // order as it rounds the bend between the pilings.
-export function ducks() {
+export function ducks(fabric='wool') {
   const family = new T.Group()
   const rings = canvasTexture(128, (ctx) => {
     ctx.lineWidth = 1.6
@@ -59,7 +61,7 @@ export function ducks() {
     const water = new T.Mesh(new T.PlaneGeometry(1.05, 1.05), ringMaterial)
     water.rotation.x = -Math.PI * 0.5
     water.position.y = 0.018
-    const mesh = b.mesh()
+    const mesh = newCourt(fabric)?harbourPet(fabric,4).root:b.mesh()
     bird.scale.setScalar(scale)
     bird.add(mesh, water)
     family.add(bird)

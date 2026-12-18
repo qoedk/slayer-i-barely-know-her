@@ -3,6 +3,9 @@ import type { houses } from './dynasty'
 // A draft can claim a new style before joining houses. Every published court must
 // have an entry, and two owners cannot share a style, even through a copied pack.
 export const architectureByCourt = {
+  axiom: 'presswork',
+  pelagia: 'upfall',
+  fae: 'dandelion',
   fjord: 'timber',
   horizon: 'courtyard',
   japan: 'keep',

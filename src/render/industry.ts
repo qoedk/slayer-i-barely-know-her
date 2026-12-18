@@ -1,3 +1,4 @@
+
 import { Group } from 'three'
 import { Batch, dice, tint } from './craft'
 import { building } from './buildings'
@@ -148,6 +149,28 @@ export function port() {
   return root
 }
 export function skiff(style = '') {
+ const hull=style.replace(/Fish$/,'')
+ if(['lilypad','skyLens','steelTug'].includes(hull)){
+ const g=new Batch(), root=new Group(),fish=style!==hull
+ if(hull==='lilypad'){
+ g.ball([0,.15,0],[.96,.21,1.35],0x459043)
+ for(let j=0;j<7;j++)g.ball([.68*Math.cos(j*.9),.33,.95*Math.sin(j*.9)],[.31,.19,.4],j%2?0xa2d04d:0x84b943)
+ }else if(hull==='skyLens'){
+ for(const s of [-1,1]){
+ g.ball([s*.47,.22,0],[.29,.34,1.51],0x4abde0)
+ g.ball([s*.47,.85,0],[.16,.22,.71],0xb58af9)
+ }
+ g.box([0,.46,0],[1,.1,1.66],0x613996)
+ }else{
+ g.box([0,.18,0],[1.55,.47,2.4],0x443f49)
+ for(const s of [-1,1])for(let j=-1;j<=1;j++)g.rod([s*.71,.28,j*.68],[s*.89,.28,j*.68],.32,brass)
+ }
+ if(fish){
+ g.rod([0,.4,0],[.75,1.37,.4],.045,brass)
+ g.rod([.75,1.37,.4],[.75,.65,.4],.02,0xffedcc,.28)
+ }else g.box([0,.5,-1.16],[.88,.12,1.1],0xe9bc74,[.21,0,0])
+ root.add(g.mesh());return root
+ }
   if(style==='cog'||style==='cogFish'){
  const root=rowboat(),g=new Batch()
  for(const s of [-1,1]){

@@ -1,3 +1,4 @@
+
 import * as T from 'three'
 import { Shipyard, type Point, fabric, tar, hemp, red, ivory, pine, gold, tau } from './yard'
 import { railHeight, railWidth } from './hull'
@@ -13,7 +14,7 @@ function weave(style: string) {
     ink = '#233f48'
   for (let i = 0; i < 9; i++) {
     ctx.fillStyle =
-      style==='cog'?'#214da5':style==='nautilus'?'#008e91':style==='trireme'?'#772da0':style==='sambuk'?'#007e88':style==='dugout'?'#9a3823':style==='umiak'?'#086388':style==='riverBarge'?'#ae173e':style==='felucca'?'#08756a':style==='triremeRace'?'#983421':style==='reedRaft'?'#c6372e':style==='riverPirogue'?'#342789':style==='dhow'?i%2?'#9c1c55':'#bc2761':style === 'junk' ? '#ac2520' : style === 'canoe'
+      style==='lilypad'?'#477926':style==='skyLens'?'#5530a5':style==='steelTug'?'#38353c':style==='cog'?'#214da5':style==='nautilus'?'#008e91':style==='trireme'?'#772da0':style==='sambuk'?'#007e88':style==='dugout'?'#9a3823':style==='umiak'?'#086388':style==='riverBarge'?'#ae173e':style==='felucca'?'#08756a':style==='triremeRace'?'#983421':style==='reedRaft'?'#c6372e':style==='riverPirogue'?'#342789':style==='dhow'?i%2?'#9c1c55':'#bc2761':style === 'junk' ? '#ac2520' : style === 'canoe'
         ? i % 2
           ? '#096964'
           : '#158879'
@@ -64,6 +65,13 @@ function weave(style: string) {
  for(let j=0;j<14;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/14)}
  }else if(style==='reedRaft'){
  for(let j=0;j<15;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/15)}
+ }else if(style==='steelTug'){
+ ctx.fillStyle=amber
+ for(let j=-1;j<=1;j++)ctx.fillRect(j*97-32,-155+48*Math.abs(j),64,290-48*Math.abs(j))
+ }else if(style==='lilypad'||style==='skyLens'){
+ ctx.fillStyle=style==='lilypad'?cream:'#8bfbff'
+ const n=style==='lilypad'?18:5
+ for(let j=0;j<n;j++){ctx.beginPath();ctx.ellipse(0,116,style==='lilypad'?13:45,92,0,0,tau);ctx.fill();ctx.rotate(tau/n)}
  }else if(style==='riverPirogue'){
  for(let j=0;j<16;j++){ctx.fillStyle=amber;ctx.beginPath();ctx.ellipse(0,104,38,132,0,0,tau);ctx.fill();ctx.rotate(tau/16)}
  }else if(style==='dhow'){

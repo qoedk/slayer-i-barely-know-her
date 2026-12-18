@@ -1,3 +1,4 @@
+import * as newCourts from '../src/render/newCourts'
 import * as chinaBuildings from '../src/render/china'
 import * as indiaBuildings from '../src/render/india'
 import * as franceBuildings from '../src/render/france'
@@ -101,7 +102,7 @@ test('rapid queen clicks shuffle every recorded reply before repeating for each 
       const pool = court.dialogue[style].select
       const expected = new Set(pool.map((id) => court.manuscript[id]))
       expect(expected.size).toBe(10)
-      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42], ['MA', 42], ['AZ', 42], ['IC', 42], ['ML', 42]][faction]! as [string, number]
+      const [prefix, start] = [['SEL', 25], ['EG', 39], ['JP', 42], ['MX', 42], ['CN', 42], ['IN', 42], ['FR', 42], ['AT', 42], ['GR', 42], ['PS', 42], ['LH', 42], ['AU', 42], ['TS', 42], ['MA', 42], ['AZ', 42], ['IC', 42], ['ML', 42], ['DAN', 40], ['JEL', 40], ['AXM', 40]][faction]! as [string, number]
       expect(new Set(pool)).toEqual(new Set(Array.from({ length: 10 }, (_, i) => prefix + '-' + (start + i))))
       expect(pool).not.toContain(court.voicePreview[style])
       for (const { select, ...other } of Object.values(court.dialogue)) {
@@ -622,6 +623,9 @@ test('drafts cannot borrow another court’s buildings and unknown styles never 
 test.each(factions)('frontier settlements use the right buildings and workers against court %i', (rival) => {
   const barracks = vi.spyOn(fjordArt, 'fjordSite')
   const builders = {
+    axiom: vi.spyOn(newCourts, 'presswork'),
+    pelagia: vi.spyOn(newCourts, 'upfall'),
+    fae: vi.spyOn(newCourts, 'dandelion'),
     mali: vi.spyOn(maliBuildings, 'banco'),
     andes: vi.spyOn(andesBuildings, 'terraceHouse'),
     amazons: vi.spyOn(amazonsBuildings, 'arenaFort'),

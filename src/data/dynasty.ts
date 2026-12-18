@@ -1,3 +1,6 @@
+import axiom from './civilisations/axiom'
+import pelagia from './civilisations/pelagia'
+import fae from './civilisations/fae'
 import china from './civilisations/china'
 import india from './civilisations/india'
 import france from './civilisations/france'
@@ -132,6 +135,9 @@ export const houses = [
   amazons,
   andes,
   mali,
+  fae,
+  pelagia,
+  axiom,
 ] as const satisfies readonly House[]
 type Index<T> = T extends `${infer N extends number}` ? N : never
 export type Faction = Index<keyof typeof houses>

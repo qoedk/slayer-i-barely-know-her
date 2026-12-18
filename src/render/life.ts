@@ -1,3 +1,5 @@
+import { newCourt } from './newCourts'
+import { harbourPet } from './critters'
 import { workforce } from './workforce'
 import { economy } from '../data/settlement'
 import type { State } from '../sim/harbour'
@@ -45,11 +47,11 @@ function jewels() {
   return b.mesh()
 }
 
-function pets(group: T.Group) {
-  const cat = makeCat(),
-    goose = makeGoose(),
-    hen = makeChicken(20),
-    raven = makeRaven()
+function pets(group: T.Group,fabric:string) {
+  const cat = newCourt(fabric)?harbourPet(fabric,0):makeCat(),
+    goose = newCourt(fabric)?harbourPet(fabric,1):makeGoose(),
+    hen = newCourt(fabric)?harbourPet(fabric,2):makeChicken(20),
+    raven = newCourt(fabric)?harbourPet(fabric,3):makeRaven()
   const brooch = jewels(),
     rope = guestList()
   cat.root.position.set(...day.cat)
@@ -108,7 +110,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
   point('haldis', fish.haldis, 0.41, 0.62)
   point('float', fish.hook, 0.25, 0.08)
   point('ducks', ducks.children[0]!, 0.31, 0.25)
-  const animals = pets(group)
+  const animals = pets(group,fabric)
   point('goose', animals.goose.root, 0.31, 0.43)
   point('hen', animals.hen.root, 0.27, 0.25)
   point('cat', animals.cat.root, 0.36, 0.19)

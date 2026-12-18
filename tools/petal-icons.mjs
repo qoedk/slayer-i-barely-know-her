@@ -3,7 +3,7 @@ import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 const court = process.argv[2] ?? 'japan'
-if (!['france', 'atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali', 'japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
+if (!['fae', 'pelagia', 'axiom', 'france', 'atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali', 'japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
   throw Error('Unknown atlas court: ' + court)
 const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
 await server.listen()
@@ -91,11 +91,13 @@ try {
                   : key === 'jaguar'
                     ? 'scout'
                     : key
-          const actor = model(kind, false, 0, court.art, Math.max(0, role)).rig.root
+          const special = ['fae','pelagia','axiom'].includes(slug) && role === 2
+          const actor = model(special?'chariot':kind, false, 0, court.art, Math.max(0, role)).rig.root
+          if(special){actor.position.y=.66;return mount(slug).horse.add(actor)}
           actor.traverse((o) => {
             if (o.isSprite) o.visible = false
           })
-          if((slug==='mali' && kind==='berserker') || (slug==='amazons' && kind==='archer') || (slug==='morocco' && kind==='guard') || (slug==='persia' && kind==='guard') || (slug==='france' && kind==='berserker')){actor.position.y=.66;return mount('horse').horse.add(actor)}
+          if((slug==='mali' && kind==='berserker') || (slug==='amazons' && kind==='archer') || (slug==='morocco' && kind==='guard') || (slug==='persia' && kind==='guard') || (slug==='fae', 'pelagia', 'axiom', 'france' && kind==='berserker')){actor.position.y=.66;return mount('horse').horse.add(actor)}
           if (slug === 'india' && kind === 'berserker') {
             actor.position.y = 1.53
             const beast = mount('elephant').horse

@@ -1,3 +1,6 @@
+import { presswork } from './newCourts'
+import { upfall } from './newCourts'
+import { dandelion } from './newCourts'
 import { pagoda } from './china'
 import { gothic } from './france'
 import { reef } from './atlantis'
@@ -56,6 +59,9 @@ export function townBuilding(
       if (style === 'kasbah') return kasbah(kind, seed, rival)
       if (style === 'arenaFort') return arenaFort(kind, seed, rival)
       if (style === 'terraceHouse') return terraceHouse(kind, seed, rival)
+      if (style === 'dandelion') return dandelion(kind, seed, rival)
+      if (style === 'upfall') return upfall(kind, seed, rival)
+      if (style === 'presswork') return presswork(kind, seed, rival)
       if (style === 'banco') return banco(kind, seed, rival)
       if (style === 'haveli') return haveli(kind, seed, rival)
       if (style === 'terrace') return terrace(kind, seed, rival)

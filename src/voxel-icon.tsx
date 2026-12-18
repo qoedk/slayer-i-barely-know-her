@@ -73,6 +73,18 @@ export function portrait(kind: string) {
     const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
     return index < 0 ? null : sprite('andes-atlas.png', index, lakePortraits.length)
   }
+  if (style === 'dandelion') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind === 'chariot' ? 'mounted' : kind)
+    return index < 0 ? null : sprite('fae-atlas.png', index, lakePortraits.length)
+  }
+  if (style === 'upfall') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind === 'chariot' ? 'mounted' : kind)
+    return index < 0 ? null : sprite('pelagia-atlas.png', index, lakePortraits.length)
+  }
+  if (style === 'presswork') {
+    const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind === 'chariot' ? 'mounted' : kind)
+    return index < 0 ? null : sprite('axiom-atlas.png', index, lakePortraits.length)
+  }
   if (style === 'banco') {
     const index = lakePortraits.indexOf(kind === 'scout' ? 'jaguar' : kind)
     return index < 0 ? null : sprite('mali-atlas.png', index, lakePortraits.length)

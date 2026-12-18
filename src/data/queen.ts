@@ -1,8 +1,8 @@
 import type { Look } from '../sim/court'
 
 export type QueenDesign = {
-  head: 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'eaglePlume' | 'plumeBand' | 'turbanFold' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
-  regalia: 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'andes' | 'mali' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
+  head: 'fae' | 'pelagia' | 'axiom' | 'bonnet' | 'fins' | 'curls' | 'veil' | 'autumn' | 'hoodTrim' | 'kokoshnik' | 'diademBraid' | 'eaglePlume' | 'plumeBand' | 'turbanFold' | 'jasmine' | 'phoenix' | 'plain' | 'braids' | 'bob' | 'bun' | 'coils'
+  regalia: 'fae' | 'pelagia' | 'axiom' | 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'andes' | 'mali' | 'india' | 'china' | 'plain' | 'fjord' | 'horizon' | 'japan' | 'mexicana'
   complexion: number
   scale: [number, number, number]
   wig: Look['wig']

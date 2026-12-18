@@ -42,8 +42,8 @@ function iceQueen(design:QueenDesign) {
   q.root.add(plumes.mesh())
   return q
 }
-export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer) {
-  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='pagoda' || court.art.architecture==='gothic' || court.art.architecture==='reef' || court.art.architecture==='marble' || court.art.architecture==='turquoise' || court.art.architecture==='bark' || court.art.architecture==='snowhouse' || court.art.architecture==='kremlin' || court.art.architecture==='kasbah' || court.art.architecture==='arenaFort' || court.art.architecture==='terraceHouse' || court.art.architecture==='banco' || court.art.architecture==='haveli' || court.art.architecture==='terrace'
+export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer,home?:Civilisation) {
+  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='pagoda' || court.art.architecture==='gothic' || court.art.architecture==='reef' || court.art.architecture==='marble' || court.art.architecture==='turquoise' || court.art.architecture==='bark' || court.art.architecture==='snowhouse' || court.art.architecture==='kremlin' || court.art.architecture==='kasbah' || court.art.architecture==='arenaFort' || court.art.architecture==='terraceHouse' || court.art.architecture==='dandelion'||court.art.architecture==='upfall'||court.art.architecture==='presswork'||court.art.architecture==='banco' || court.art.architecture==='haveli' || court.art.architecture==='terrace'
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),
@@ -56,6 +56,8 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     root.add(o, shade)
     return shade
   }
+  let successor:T.Group|undefined
+  let successorCrown:ReturnType<typeof regalia>|undefined
   const hall = townBuilding(court.art, 'hall', 72, true)
   place(hall, b.keep, 9, 7)
   const smoke = gradient()
@@ -210,6 +212,17 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
       root.add(queen.root)
     }
     const won = !town.hall
+    if(s.captured&&home&&!successor){
+      successor=townBuilding(home.art,'hall',72,false)
+      successor.position.copy(hall.position)
+      root.add(successor)
+      successorCrown=regalia(hallBase,successor,1.68)
+    }
+    if(successor){
+      hall.visible=!s.captured
+      successor.visible=s.captured
+      successorCrown?.(s.court.era,t,s.northLevel)
+    }
     crown(won ? s.court.era : town.era, t, won ? s.northLevel : town.level)
     for (const update of suburbs) update(s, t)
     dyeFlags.color.setHex(s.captured ? b.colours.home : won ? 0x726b66 : red)

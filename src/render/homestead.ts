@@ -1,3 +1,6 @@
+import { presswork } from './newCourts'
+import { upfall } from './newCourts'
+import { dandelion } from './newCourts'
 import { pagoda } from './china'
 import { gothic } from './france'
 import { reef } from './atlantis'
@@ -267,6 +270,8 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   base.add(edge)
   const beams = frame.clone()
   const building = model.clone()
+  const garden=building.getObjectByName('court-ground')
+  let planted:number|undefined
   base.add(building, shade, beams)
   const flags = sides.map((s) => {
     const banner = flag.clone()
@@ -304,6 +309,14 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     base.position.set(site.x, ground, site.z)
     base.rotation.y = (site.facing ?? 0) * PI / 2
     const finished = complete(site)
+    if(garden){
+      garden.visible=finished
+      if(!finished)planted=t
+      else {
+        const extent=(1+.09*((site.level??1)-1))*(planted===undefined?1:Math.min(1,.17+Math.max(0,t-planted)/3))
+        garden.scale.set(extent,Math.min(1,extent*2),extent)
+      }
+    }
     beams.visible = !finished
     flags.forEach((f, i) => (f.visible = (site.level ?? 1) > i + 1))
     site.fleet?.trips.forEach((time, i) => {
@@ -417,6 +430,9 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       if (style === 'kasbah') return kasbah(kind, i, rival)
       if (style === 'arenaFort') return arenaFort(kind, i, rival)
       if (style === 'terraceHouse') return terraceHouse(kind, i, rival)
+      if (style === 'dandelion') return dandelion(kind, i, rival)
+      if (style === 'upfall') return upfall(kind, i, rival)
+      if (style === 'presswork') return presswork(kind, i, rival)
       if (style === 'banco') return banco(kind, i, rival)
       if (style === 'haveli') return haveli(kind, i, rival)
       if (style === 'terrace') return terrace(kind, i, rival)
@@ -434,13 +450,13 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       set.mine.scale.setScalar(0.62)
       set.yard.scale.setScalar(0.62)
     }
-    set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'bark' || style === 'snowhouse' || style === 'kremlin' || style === 'kasbah' || style === 'arenaFort' || style === 'terraceHouse' || style === 'banco' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
+    set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'bark' || style === 'snowhouse' || style === 'kremlin' || style === 'kasbah' || style === 'arenaFort' || style === 'terraceHouse' || style==='dandelion'||style==='upfall'||style==='presswork'||style === 'banco' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
     return set
   }
   const models = settlement(homeStyle, false)
   const enemy =
-    homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'turquoise' || homeStyle === 'bark' || homeStyle === 'snowhouse' || homeStyle === 'kremlin' || homeStyle === 'kasbah' || homeStyle === 'arenaFort' || homeStyle === 'terraceHouse' || homeStyle === 'banco' || homeStyle === 'haveli' || homeStyle === 'terrace'
+    homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'turquoise' || homeStyle === 'bark' || homeStyle === 'snowhouse' || homeStyle === 'kremlin' || homeStyle === 'kasbah' || homeStyle === 'arenaFort' || homeStyle === 'terraceHouse' || homeStyle==='dandelion'||homeStyle==='upfall'||homeStyle==='presswork'||homeStyle === 'banco' || homeStyle === 'haveli' || homeStyle === 'terrace'
       ? settlement(rivalStyle, true)
       : homeStyle === 'timber'
         ? {
@@ -494,7 +510,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   world.add(root)
   const frame = scaffold(),
     flag = standard(),
-    ship = skiff(homeStyle==='pagoda'?'junkFish':homeStyle==='gothic'?'cogFish':homeStyle==='reef'?'nautilusFish':homeStyle==='marble'?'triremeFish':homeStyle==='turquoise'?'sambukFish':homeStyle==='bark'?'dugoutFish':homeStyle==='snowhouse'?'umiakFish':homeStyle==='kremlin'?'riverBargeFish':homeStyle==='kasbah'?'feluccaFish':homeStyle==='arenaFort'?'triremeRaceFish':homeStyle==='terraceHouse'?'reedRaftFish':homeStyle==='banco'?'riverPirogueFish':homeStyle==='haveli'?'dhowFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
+    ship = skiff(homeStyle==='presswork'?'steelTugFish':homeStyle==='upfall'?'skyLensFish':homeStyle==='dandelion'?'lilypadFish':homeStyle==='pagoda'?'junkFish':homeStyle==='gothic'?'cogFish':homeStyle==='reef'?'nautilusFish':homeStyle==='marble'?'triremeFish':homeStyle==='turquoise'?'sambukFish':homeStyle==='bark'?'dugoutFish':homeStyle==='snowhouse'?'umiakFish':homeStyle==='kremlin'?'riverBargeFish':homeStyle==='kasbah'?'feluccaFish':homeStyle==='arenaFort'?'triremeRaceFish':homeStyle==='terraceHouse'?'reedRaftFish':homeStyle==='banco'?'riverPirogueFish':homeStyle==='haveli'?'dhowFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')
   const reach = new T.Mesh(
     new T.RingGeometry(0.992, 1, 96),
     new T.MeshBasicMaterial({

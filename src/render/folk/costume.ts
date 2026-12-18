@@ -1,3 +1,4 @@
+
 import { Sculpt, cream, gold, glint, shade, tau, type P } from '../queen/sculpt'
 
 export type { Role as VillagerRole } from '../../data/life'
@@ -12,6 +13,9 @@ export const clothes = {
 }
 export function wardrobe(role: VillagerRole, fabric: string) {
   const local = clothes[role]
+ if(fabric==='fae')return {...local,cloth:role==='porter'?0x609938:0xffd12f,sash:0xfffad4,hair:0xeccba3}
+ if(fabric==='pelagia')return {...local,cloth:0x6543be,sash:0x83f4ff,skin:0x9a8bff}
+ if(fabric==='axiom')return {...local,cloth:0x343543,sash:0xff9a32,skin:0xad9585}
  if(fabric==='damask')return {...local,cloth:role==='porter'?0x214da5:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x214da5,skin:0xf1ba99}
  if(fabric==='kelp')return {...local,cloth:role==='porter'?0x008e91:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x008e91,skin:0x995853}
  if(fabric==='chiton')return {...local,cloth:role==='porter'?0x772da0:role==='fisher'?0x267d90:role==='baker'?0xffd184:0xe9e1d7,sash:0x772da0,skin:0xd98855}
@@ -406,6 +410,22 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool', compact 
  if(role==='child'){g.ball([0,18,-6],[11,8,11],hair);return g}
  if(role==='fisher')g.ball([0,8,0],[30,3,28],sash)
  g.ball([0,10,0],[22,4,22],sash);for(const s of [-1,1])g.line([[s*15,10,-8],[s*22,19,-9],[s*26,27,-11]],[4,5,.21],gold)
+ return g
+ }
+ if(fabric==='fae'){
+ for(const s of [-1,1])g.ball([s*23,-19,-21],[16,31,4],0xbbf6ec,10,-s*.65)
+ g.ball([0,9,-3],[21,11,20],hair)
+ for(let j=0;j<6;j++)g.ball([11*Math.sin(j),19,11*Math.cos(j)],[7,4,7],gold)
+ return g
+ }
+ if(fabric==='pelagia'){
+ g.ball([0,13,-2],[27,14,27],sash)
+ for(const s of [-1,1])g.ball([s*19,-6,-5],[4,21,6],0x914cff)
+ return g
+ }
+ if(fabric==='axiom'){
+ g.ball([0,7,-4],[23,14,22],0x343543,5)
+ g.ball([0,4,18],[16,2,4],sash)
  return g
  }
  if(fabric==='indigoWrap'){
