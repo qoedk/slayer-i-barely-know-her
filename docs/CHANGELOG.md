@@ -10,6 +10,10 @@ Read the latest entries before starting, so you build on the current behaviour i
 - New content and rule packs in `src/{data,i18n}/civilisations` use `fae`, `pelagia` and `axiom`. Save slots 17–19 are appended. Art keys are dandelion, upfall and presswork. The sky wardrobe, newCourts buildings, critters, fleets, ground growth, role names and command atlases share the existing match rules. The captured hall changes to the victor’s style.
 - All three targeted expansion, capture and reload tests passed. All three browser matchups passed after retrying a browser teardown timeout on the shared machine. Review notes and remaining visual work are in the guide. Recordings, full verification and publication must be confirmed separately.
 
+## 2026-12-18 · Codex · Naval landing release check
+
+- The Pages run on e4e5145 passed 604 of 605 tests. Reproduced the Blossom Sound seed 981 failure with no surviving invaders and no hit. Verified the shared tests/phase-c.test.ts change that orders the defending army back to meadow.drop for the open beach case. The ambush and truce cases still reload the original crossing. The targeted Vitest test passed. No gameplay or save changes. Full Pages rerun pending.
+
 ## 2026-12-18 · Codex · Production release candidate
 
 - Integrated the harbour and group orders, library tiers, waterfront layouts, continuous gathering, army movement and rendering changes in src, tests and gameplay docs for the Pages release from 7c13b8a. Save additions include court.levels, realm.setup.port and fleet.waters.
