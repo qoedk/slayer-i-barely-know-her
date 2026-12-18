@@ -10,8 +10,7 @@ import { clean } from './match'
 import { targets } from './sim/rival'
 import { cell } from './sim/terrain'
 import { durability } from './sim/settlement'
-import { areas, industry, requires, rules, upgrades } from './data/expansion'
-import { en } from './i18n/en'
+import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
 import { persist } from './profile'
@@ -110,15 +109,10 @@ export function commandDesk(
       id,
       ...state.sites
         .filter((v) => {
+          if (v.id === id || v.kind !== source.kind) return false
+          if (source.kind === 'harbour') return true
           const p = project(v, 1)
-          return (
-            v.id !== id &&
-            v.kind === source.kind &&
-            p.x >= 0 &&
-            p.x < innerWidth &&
-            p.y >= 0 &&
-            p.y < innerHeight
-          )
+          return p.x >= 0 && p.x < innerWidth && p.y >= 0 && p.y < innerHeight
         })
         .map((v) => v.id),
     ]
@@ -188,7 +182,7 @@ export function commandDesk(
       ' / ' +
       spec.hp +
       (v.kind === fisher
-        ? ' · ' + sea.catch + ' ' + (v.catch ?? 0)
+        ? ' · ' + (v.freight === 'timber' && v.catch ? text.driftwood : v.catch ? text.tilapia : sea.catch) + ' ' + (v.catch ?? 0)
         : ' · ' + sea.aboard + ' ' + cargo(v) + ' / ' + spec.capacity + (v.queen ? ' · '+text.royal : ''))
     )
   }
@@ -249,20 +243,23 @@ export function commandDesk(
     say(target ? saga.flag : saga.clearPoint)
     return true
   }
-  function select(group: number[]) {
+  function select(group: number[], preserve = false) {
     siteGroup.value = []
     setting.value = false
-    soldiers.value = []
-    fleet.value = []
+    if (!preserve) {
+      soldiers.value = []
+      fleet.value = []
+    }
     tracking.value = false
     escort.value = false
     ids.value = group
     plan.value = undefined
-    panel.value = group.length ? 'crew' : 'none'
+    panel.value = group.length ? 'crew' : soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
     say('')
   }
-  function selectFleet(group: number[]) {
-    select([])
+  function selectFleet(group: number[], preserve = false) {
+    if (!preserve || !['crew', 'army', 'fleet'].includes(panel.value)) select([])
+    else if (!group.length) panel.value = soldiers.value.length ? 'army' : ids.value.length ? 'crew' : 'none'
     fleet.value = group
     if (group.length) panel.value = 'fleet'
   }
@@ -279,9 +276,11 @@ export function commandDesk(
     }
     const afloat = water(goal)
     for (const [k, v] of ships.entries()) {
-      const q = { x: goal.x + ((k % 3) - 1) * region.unit, z: goal.z + Math.floor(k / 3) * region.unit }
+      const width = Math.ceil(Math.sqrt(ships.length))
+      const lane = ((k % width) - (width - 1) / 2) * region.unit
+      const q = { x: goal.x + lane, z: goal.z + Math.floor(k / width) * region.unit }
       const beach = !afloat && item?.type !== 'enemy' && v.kind === transport && cargo(v) > 0
-      orders.push({ type: 'realm', action: beach ? 'beach' : 'sail', index: v.id, p: beach ? goal : q })
+      orders.push({ type: 'realm', action: beach ? 'beach' : 'sail', index: v.id, lane, p: beach || !water(q) ? goal : q })
     }
     harbourSound('tor')
     say('')
@@ -318,8 +317,9 @@ export function commandDesk(
   function stopQueen() {
     if (queenSelected.value) orders.push({ type: 'stopQueen' })
   }
-  function selectArmy(group: number[], track = false) {
-    select([])
+  function selectArmy(group: number[], track = false, preserve = false) {
+    if (!preserve || !['crew', 'army', 'fleet'].includes(panel.value)) select([])
+    else if (!group.length) panel.value = fleet.value.length ? 'fleet' : ids.value.length ? 'crew' : 'none'
     soldiers.value = group
     if (!group.length) return
     panel.value = 'army'
@@ -455,43 +455,37 @@ export function commandDesk(
       height: Math.abs(start.y - end.y),
     }
   }
-  function selectVisibleType(hit: Extract<Hit, { type: 'worker' | 'soldier' }>) {
+  function selectType(hit: Extract<Hit, { type: 'worker' | 'soldier' | 'ship' }>, shift = false, acrossMap = false) {
     const visible = (p: Screen | undefined) =>
-      p && p.x >= 0 && p.x < innerWidth && p.y >= 0 && p.y < innerHeight
-    if (hit.type === 'worker') {
-      select(
-        state.workers.filter((v) => !v.aboard && visible(people.project(v.id, view.camera))).map((v) => v.id),
-      )
-      return
+      acrossMap || (p && p.x >= 0 && p.x < innerWidth && p.y >= 0 && p.y < innerHeight)
+    const merge = (old: number[], group: number[]) => [...new Set([...(shift ? old : []), ...group])]
+    if (hit.type === 'ship') {
+      const source = state.realm.ships.find((v) => v.id === hit.id)
+      const group = state.realm.ships.filter((v) => v.kind === source?.kind)
+      selectFleet(merge(fleet.value, group.map((v) => v.id)), shift)
+    } else if (hit.type === 'worker') {
+      const group = state.workers.filter((v) => !v.aboard && visible(people.project(v.id, view.camera)))
+      select(merge(ids.value, group.map((v) => v.id)), shift)
+    } else {
+      const source = w.army.find((a) => a.id === hit.id)
+      if (!source) return
+      const group = w.army.filter((a) => a.hp > 0 && a.kind === source.kind &&
+        a.role === source.role && !!a.myth === !!source.myth && visible(project(a.position, 0.82)))
+      selectArmy(merge(soldiers.value, group.map((a) => a.id)), false, shift)
     }
-    const source = w.army.find((a) => a.id === hit.id)
-    if (!source) return
-    // Specialists share a base model and combat rank with ordinary troops.
-    selectArmy(
-      w.army
-        .filter(
-          (a) =>
-            a.hp > 0 &&
-            a.kind === source.kind &&
-            a.role === source.role &&
-            !!a.myth === !!source.myth &&
-            visible(project(a.position, 0.82)),
-        )
-        .map((a) => a.id),
-    )
   }
   function releaseBox(shift: boolean) {
     const bounds = box.value
     box.value = undefined
     if (!bounds) return
+    // A drag only needs to touch a soldier's projected body, even behind a roof.
+    const scale = innerHeight / (2 * view.camera.top)
+    const pad = cfg.camera.input.dragPadding
     const squad = w.army.filter((u) => {
-      const p = project(u.position, 0.8)
-      return (
-        p.x >= bounds.x &&
-        p.x <= bounds.x + bounds.width &&
-        p.y >= bounds.y &&
-        p.y <= bounds.y + bounds.height
-      )
+      const p = project(u.position, 0.82)
+      const dx = Math.max(bounds.x - p.x, p.x - bounds.x - bounds.width, 0)
+      const dy = Math.max(bounds.y - p.y, p.y - bounds.y - bounds.height, 0)
+      return u.hp > 0 && (dx / (0.55 * scale + pad)) ** 2 + (dy / (0.85 * scale + pad)) ** 2 <= 1
     })
     if (squad.length)
       return selectArmy([...new Set([...(shift ? soldiers.value : []), ...squad.map((a) => a.id)])])
@@ -579,28 +573,16 @@ export function commandDesk(
     }
   }
   function upgrade() {
-    if (panel.value === 'hall') return change({ action: 'hall', north: northern.value })
-    if (panel.value !== 'site') return
-    const site = state.sites.find((v) => v.id === siteId.value)
-    if (!site || !complete(site)) return
-    const level = site.level ?? 1
-    const group = state.sites.filter(
-      (v) => (siteGroup.value.length ? siteGroup.value : [site.id]).includes(v.id) && complete(v),
-    )
-    const same = group.filter((v) => (v.level ?? 1) === level)
-    const reason = refusal(state, { action: 'upgrade', site: site.id })
-    if (reason) return say(text.error[reason])
-    const cost = upgrades[level - 1]!
-    const n = Math.min(
-      same.length,
-      ...(['grain', 'timber', 'ore'] as const)
-        .filter((k) => cost[k])
-        .map((k) => Math.floor(state.stock[k] / cost[k])),
-    )
-    for (const v of same.slice(0, Math.max(1, n)))
-      orders.push({ type: 'court', decree: { action: 'upgrade', site: v.id } })
-    chime(1)
-    say(ui[site.kind] + ' · ' + text.upgrade + ' ' + en.numbers[level])
+    const room = state.sites.find((v) => v.kind === 'library' && complete(v))
+    if (room) click({ type: 'site', id: room.id }, false, false)
+    else {
+      openBuild()
+      if (panel.value === 'plans') choose('library')
+    }
+  }
+  function stand() {
+    if (soldiers.value.length)
+      orders.push({ type: 'realm', action: 'stand', index: 0, army: [...soldiers.value] })
   }
   function scout() {
     const error = scoutError(state)
@@ -621,7 +603,9 @@ export function commandDesk(
   function train(site?: number) {
     const error = recruitError(state)
     if (error) return say(ui.error[error])
-    if (site !== undefined) orders.push({ type: 'train', site })
+    if (site !== undefined) {
+      for (const id of siteGroup.value.length ? siteGroup.value : [site]) orders.push({ type: 'train', site: id })
+    }
     else orders.push({ type: 'train', north: northern.value })
     say('')
   }
@@ -644,6 +628,7 @@ export function commandDesk(
           : group.includes(target.id)
             ? group.filter((n) => n !== target.id)
             : [...group, target.id],
+        shift,
       )
       say(shipLabel(target.id))
       return true
@@ -657,6 +642,7 @@ export function commandDesk(
           : group.includes(target.id)
             ? group.filter((n) => n !== target.id)
             : [...group, target.id],
+        false, shift,
       )
       return true
     }
@@ -679,6 +665,7 @@ export function commandDesk(
           : group.includes(target.id)
             ? group.filter((id) => id !== target.id)
             : [...group, target.id],
+        shift,
       )
       return true
     }
@@ -699,12 +686,29 @@ export function commandDesk(
     } else {
       const site = state.sites.find((v) => v.id === target.id)!
       if (right) {
+        if (site.kind === 'tower' && complete(site) &&
+            w.army.some((u) => selectedFighters.value.has(u.id) && u.kind === 'archer')) {
+          orders.push({ type: 'realm', action: 'garrison', index: site.id, army: [...soldiers.value] })
+          say(sea.garrisonHint)
+          return true
+        }
         if (!ids.value.length) return false
         if (!complete(site)) resume(site.id, shift)
         else if (site.loss) order({ type: 'mend', site: site.id }, shift)
         else if (industry[site.kind]) gather(industry[site.kind]!, site.id, shift)
         else return false
       } else {
+        if (shift && panel.value === 'site' && complete(site) &&
+            state.sites.some((v) => v.id === siteId.value && v.kind === site.kind && complete(v))) {
+          const group = siteGroup.value.length ? siteGroup.value : [siteId.value]
+          const next = group.includes(site.id) ? group.filter((id) => id !== site.id) : [...group, site.id]
+          if (!next.length) select([])
+          else {
+            siteId.value = next[0]!
+            siteGroup.value = next
+          }
+          return true
+        }
         select([])
         siteId.value = site.id
         panel.value = 'site'
@@ -735,17 +739,17 @@ export function commandDesk(
       const live = ids.value.filter((id) => !state.workers[id]?.aboard)
       if (live.length !== ids.value.length) {
         ids.value = live
-        if (!live.length && panel.value === 'crew') panel.value = 'none'
+        if (!live.length && panel.value === 'crew') panel.value = soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
       }
     }
     if (soldiers.value.length) {
       const present = new Set(w.army.map((u) => u.id))
       const live = soldiers.value.filter((id) => present.has(id))
-      if (live.length !== soldiers.value.length) selectArmy(live, tracking.value)
+      if (live.length !== soldiers.value.length) selectArmy(live, tracking.value, true)
     }
     if (fleet.value.length) {
       const live = fleet.value.filter((id) => state.realm.ships.some((v) => v.id === id))
-      if (live.length !== fleet.value.length) selectFleet(live)
+      if (live.length !== fleet.value.length) selectFleet(live, true)
     }
     if (w.contact && w.town.hall) {
       const recent = [...w.guards, ...w.army, w.hilda, w.yrsa].find(
@@ -950,7 +954,7 @@ export function commandDesk(
     openHall,
     back,
     drawBox,
-    selectVisibleType,
+    selectType,
     releaseBox,
     order,
     gather,
@@ -960,6 +964,7 @@ export function commandDesk(
     scout,
     explore,
     upgrade,
+    stand,
     train,
     cancel,
     resume,

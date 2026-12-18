@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { troopPageSize } from '../../data/graphics'
+import { finishFor } from './batching'
 
 // A formation reuses one articulated model. Snapshot its joints into instance buffers
 // before posing the next soldier. Transparent effects stay in the normal sorted scene.
@@ -13,7 +14,7 @@ export function formation(world: T.Group, rig: T.Group) {
   rig.traverseVisible((part) => {
     if (!(part instanceof T.Mesh)) return
     // Keep the original crowd renderer's shared finish for each geometry layout.
-    const layout = part.geometry.index ? (part.material.map ? 'fabric' : 'paint') : 'plumage'
+    const layout = finishFor(part)
     if (!finishes.has(layout)) finishes.set(layout, part.material)
     part.material = finishes.get(layout)!
     parts.push(part)

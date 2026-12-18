@@ -37,6 +37,8 @@ export const settings = {
       minAspect: 1.34,
       edgeSize: 44,
       verticalEdge: 78,
+      dragPadding: 5,
+      dragThreshold: 4,
       edgeDelay: 0.12,
     },
     close: 6.3,

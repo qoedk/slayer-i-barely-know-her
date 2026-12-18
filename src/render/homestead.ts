@@ -1,6 +1,9 @@
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
 import { dandelion } from './newCourts'
+import { villages } from '../data/villages'
+import { nativeTree } from './landscapes'
+import { cherry } from './japan'
 import { pagoda } from './china'
 import { gothic } from './france'
 import { reef } from './atlantis'
@@ -32,7 +35,7 @@ import { standard, skiff } from './industry'
 import { berths, boat, campaign } from '../data/expansion'
 import { fjordSite } from './ravenfjord'
 import * as T from 'three'
-import { meadow as m, plans, type Plan } from '../data/settlement'
+import { sources, plans, type Plan } from '../data/settlement'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete, placement, type Site } from '../sim/settlement'
@@ -107,21 +110,28 @@ function wildflowers() {
   b.add(geo, 0xffffff)
   return b.mesh(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), false)
 }
-export function field(mill: boolean, rice = false) {
+export function field(mill: boolean, crop: Village['crop'] = 'wheat') {
+  const rice = crop === 'rice'
   const root = new T.Group(),
     b = new Batch(),
     r = dice(154)
   b.box([0, 0, 0], [3.1, 0.18, 3.04], rice ? 0x5d9c99 : 0x775332, [0, 0, 0], 0.07)
   for (let row = 0; row < 8; row++) {
     const x = (row - 3.5) * 0.378
-    if (!rice) b.rock([x, 0.052, 0], [0.27, 0.116, 1.83], tint(0x986135, r(0.7, 1.09)))
+    const lift = crop === 'terraces' ? Math.floor(row / 2) * .19 : 0
+    if (lift) b.box([x, lift / 2, 0], [.38, lift, 3], 0x957554)
+    if (!rice) b.rock([x, lift + 0.052, 0], [0.27, 0.116, 1.83], tint(0x986135, r(0.7, 1.09)))
     for (let j = 0; j < 36; j++) {
       const u = x + r(-0.136, 0.136),
         v = r(-1.37, 1.39)
       if ((mill && u < 0.44 && v < 0.46) || (u > 0.62 && v > 0.88)) continue
-      const h = r(0.43, 0.69) + 0.091 * sin(x * 3 + v * 1.6)
+      const h = lift + (crop === 'maize' ? .38 : 0) + r(0.43, 0.69) + 0.091 * sin(x * 3 + v * 1.6)
       const ear: V = [u + 0.07, h, v - 0.02]
-      b.rod([u, 0.09, v], ear, 0.022, tint(rice ? 0x739c39 : 0xd1a142, r(0.72, 1.26)), 0.014, 4)
+      if (crop === 'maize') {
+        const d = j % 2 ? .16 : -.16
+        b.rod([u, h - .47, v], [u + d, h - .12, v], .069, 0x72a13b, .008, 4)
+      }
+      b.rod([u, lift + 0.09, v], ear, 0.022, tint(rice || crop === 'maize' ? 0x739c39 : 0xd1a142, r(0.72, 1.26)), 0.014, 4)
       b.rock(
         ear,
         [0.059, 0.147, 0.048],
@@ -171,7 +181,8 @@ export function field(mill: boolean, rice = false) {
   root.add(b.mesh())
   return root
 }
-function grove() {
+type Village = (typeof villages)[Architecture]
+function grove(species: Village['tree'] = 'native') {
   const root = new T.Group(),
     b = new Batch()
   for (const [x, z, height] of [
@@ -181,8 +192,13 @@ function grove() {
     [-0.88, 0.25, 2.7],
     [1.11, 0.49, 2.32],
   ] as const) {
-    const tree = deltaMap?palm():spruce(Math.round(height * 9))
-    tree.scale.setScalar(height)
+    const seed = Math.round(height * 9)
+    const blossom = species === 'cherry' && z < -.7
+    const tree = blossom ? cherry()
+      : species === 'cherry' ? nativeTree('cedar', seed)
+      : species === 'palm' || (species === 'native' && deltaMap) ? palm()
+      : species === 'native' ? spruce(seed) : nativeTree(species, seed)
+    tree.scale.setScalar(blossom ? height * .21 : height)
     tree.position.set(x, -0.03, z)
     root.add(tree)
   }
@@ -197,7 +213,7 @@ function grove() {
   root.add(b.mesh())
   return root
 }
-function mine() {
+function mine(stone = 0x53616b) {
   const b = new Batch(),
     r = dice(517)
   for (let i = 0; i < 64; i++) {
@@ -208,7 +224,7 @@ function mine() {
     b.rock(
       [x, 0.02, z],
       [size, Math.max(0.2, h + size - 0.25), size],
-      tint(i % 2 ? 0x53616b : 0x807d77, r(0.63, 1.16)),
+      tint(i % 2 ? stone : 0x807d77, r(0.63, 1.16)),
       [0.14, i, 0.18],
     )
   }
@@ -396,7 +412,9 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   rails.position.set(homeX(), ground, homeZ())
   root.add(rails)
   const shots = volleys(world)
-  const natural = { grain: field(false, homeStyle === 'keep'), timber: grove(), ore: mine() }
+  const { tree, crop, stone } = villages[homeStyle]
+  const local = { grain: field(false, crop), timber: grove(tree), ore: mine(stone) }
+  const natural = { grain: field(false), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
   function settlement(style: Architecture, rival: boolean) {
     const keys = [
@@ -436,7 +454,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       if (style === 'banco') return banco(kind, i, rival)
       if (style === 'haveli') return haveli(kind, i, rival)
       if (style === 'terrace') return terrace(kind, i, rival)
-      if (style === 'keep') return kind === 'farm' ? field(false, true) : keep(kind, i)
+      if (style === 'keep') return kind === 'farm' ? field(false, 'rice') : keep(kind, i)
       if (style !== 'timber') return missingArchitecture(style)
       if (kind === 'farm') return field(true)
       if (kind === 'obelisk') return monument()
@@ -480,20 +498,8 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     })
     ghost.add(outline)
   }
-  const guides = new T.Group(),
-    lines: V[] = []
-  const a = m.gate.x,
-    b = m.east,
-    c = m.north,
-    d = m.south
-  for (let x = a; x <= b; x += m.cell) lines.push([x, 0, c], [x, 0, d])
-  for (let z = c; z <= d; z += m.cell) lines.push([a, 0, z], [b, 0, z])
-  const grid = new T.LineSegments(
-    new T.BufferGeometry().setFromPoints(lines.map((v) => vec(...v))),
-    new T.LineBasicMaterial({ color: 0xfff1ac, transparent: true, opacity: 0.29, depthWrite: false }),
-  )
-  grid.position.y = ground + 0.075
-  guides.add(grid, tile, ghost)
+  const guides = new T.Group()
+  guides.add(tile, ghost)
   const plots = berths.map((p) => {
     const ring = plotRing()
     ring.material.color.setHex(0x99fbe0)
@@ -551,7 +557,8 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     state.nodes.forEach((p, i) => {
       let model = nodes[i]
       if (!model) {
-        model = natural[p.kind].clone()
+        const home = sources.some(q => q.x === p.x && q.z === p.z)
+        model = home ? local[p.kind] : natural[p.kind].clone()
         nodes.push(model)
         model.position.set(p.x, ground, p.z)
         root.add(model)
@@ -573,11 +580,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       model.rotation.z = felled ? 0.035 * Math.max(0, sin(t * 7.5 + i)) : 0
     })
     guides.visible = !!plan
-    grid.visible = plan !== 'harbour'
-    if (plan)
-      for (const { p, ring } of plots) {
-        ring.visible = !placement(state, p, plan)
-      }
+    for (const { p, ring } of plots) ring.visible = plan === 'harbour' && !placement(state, p, plan)
     tile.visible = ghost.visible = !!p
     highlight.visible = !!selection && !plan
     if (selection) highlight.position.set(selection.x, ground + 0.073, selection.z)

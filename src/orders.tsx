@@ -1,9 +1,8 @@
 import { crops, plans as farmPlans } from './data/settlement'
 import { plotKey } from './sim/settlement'
-import { mooring } from './sim/ports'
 import { useCommandHints } from './command-hints'
 import { shinobi } from './sim/shinobi'
-import {allows, dynasty} from './data/dynasty'
+import {allows, dynasty, house} from './data/dynasty'
 import {courtFor} from './i18n/registry'
 import { portrait, Voxel } from './voxel-icon'
 import type { Sequence } from './data/voxels'
@@ -16,12 +15,11 @@ import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
 import { forgeTracks, siegeStudies, tech, weaponBonus, armourCosts, campaign, research, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
-import { Fragment, type JSX } from 'preact'
 import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
-import { projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
-import { cargo, fisher } from './sim/realm'
+import { buildingLevel, projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
+import { berthAvailable, cargo, fisher } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, listCost } from './i18n/court'
 import { en } from './i18n/en'
@@ -345,6 +343,10 @@ function Action({
     </button>
   )
 }
+function counter(amount: number) {
+  return amount > economy.counterMax ? economy.counterMax + '+' : amount
+}
+
 export function Supply({ desk: d }: { desk: Desk }) {
   void d.revision.value
   const s = d.state
@@ -358,7 +360,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
             ' · ' +
             working[k] +
             ' ' +
-            ui.onJob + ' · ' + ui.reserve + ' ' + economy.reserve[k] + ' ' + ui[k] + ' ' + ui.restock
+            ui.onJob + ' · ' + ui[k] + ' ' + s.stock[k]
           }
         >
           <span class="stock-art">
@@ -367,7 +369,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </span>
           <span>
             <b>{ui[k]}</b>
-            <strong>{s.stock[k]}</strong>
+            <strong>{counter(s.stock[k])}</strong>
           </span>
         </div>
       ))}
@@ -387,8 +389,8 @@ export function Supply({ desk: d }: { desk: Desk }) {
           </strong>
         </span>
       </button>
-      <button class="coins" onClick={() => (table.value = 0)} title={captions.mine}>
-        <span><b>◆ {captions.gold}</b><strong>{s.realm.gold}</strong></span>
+      <button class="coins" onClick={() => (table.value = 0)} title={captions.mine + ' · ' + captions.gold + ' ' + s.realm.gold}>
+        <span><b>◆ {captions.gold}</b><strong>{counter(s.realm.gold)}</strong></span>
       </button>
       <button class="mana" onClick={() => (table.value = 5)} title={lore.tip}>
         <span>
@@ -669,7 +671,9 @@ function Training({ d }: { d: Desk }) {
                   ? t.error.cost
                   : undefined
           }
-          action={() => d.issue({ type: 'realm', action: 'train', index: 1, crew: [site.id] })}
+          action={() => (d.siteGroup.value.length ? d.siteGroup.value : [site.id]).forEach((id) => {
+            if (s.sites.some((v) => v.id === id && complete(v))) d.issue({ type: 'realm', action: 'train', index: 1, crew: [id] })
+          })}
         />
       )}
 
@@ -709,6 +713,11 @@ function Army({ d }: { d: Desk }) {
                     : war.defence}
         </em>
       </div>
+      {units.some((u) => u.kind !== 'scout') && (
+        <Action kind="guard" voxel="wall" title={captions.stand} tip={captions.standHint}
+          detail={units.every((u) => u.station || u.kind === 'scout') ? '✓ G' : 'G'}
+          action={d.stand} />
+      )}
       {d.state.war.town.hall > 0 && (
         <Action
           kind="attack"
@@ -777,110 +786,42 @@ function Upcoming({ d }: { d: Desk }) {
 function Library({ d, site }: { d: Desk; site: Site }) {
   const s = d.state
   const list = s.sites.filter(complete)
-  const batch = site.level ?? 1
   const library = site.id
-  // Keep the three levels in fixed columns, including while a whole group upgrades.
-  const rows: { key: string; node: JSX.Element }[] = []
-  for (const north of [false, true]) {
-    if (north && !s.captured) continue
-    const level = north ? s.northLevel : s.hallLevel
-    const cost = hallUpgrades[level - 1]
-    const reason = blocked(d, { action: 'hall', north })
-    const hint = cost
-      ? [listCost(cost), rites[level - 1]!.seconds + 's', reason].filter(Boolean).join(' · ')
-      : t.error.max
-    rows.push({
-      key: north ? 'north' : 'hall',
-      node: (
-        <button
-          aria-disabled={!!reason}
-          aria-description={hint}
-          data-hint={hint}
-          onClick={() => !reason && d.change({ action: 'hall', north })}
-        >
-          {north ? war.keep : ui.hall} · {level}{' '}
-          <small>
-            {cost
-              ? level > s.court.era
-                ? en.ages[level]
-                : listCost(cost) + ' · ' + rites[level - 1]!.seconds + 's'
-              : t.error.max}
-          </small>
-        </button>
-      ),
-    })
-  }
-  for (const kind of blueprints) {
-    if (!list.some((v) => v.kind === kind)) continue
-    const levels = []
-    for (const level of [1, 2, 3]) {
-      const group = list.filter((v) => v.kind === kind && (v.level ?? 1) === level)
-      const available = group.filter((v) => !refusal(s, { action: 'upgrade', site: v.id }))
-      if (!group.length) {
-        // Preserve the focused node even when the last building advances.
-        levels.push(
-          <button
-            key={level}
-            tabIndex={-1}
-            aria-disabled="true"
-            class="empty-level"
-            aria-label={ui[kind] + ' · ' + level + ' × 0'}
-          >
-            {t.level} {en.numbers[level - 1]} · 0
-          </button>,
-        )
-        continue
-      }
-      const cost = upgrades[level - 1]
-      const n = cost
-        ? Math.min(
-            batch,
-            available.length,
-            ...resources.filter((k) => cost[k]).map((k) => Math.floor(s.stock[k] / cost[k])),
-          )
-        : 0
-      const reason = blocked(d, { action: 'upgrade', site: group[0]!.id })
-      const hint = cost
-        ? [
-            listCost(cost),
-            (kind === 'hall' ? rites[level - 1]!.seconds : research.seconds) + 's',
-            !n && reason,
-          ]
-            .filter(Boolean)
-            .join(' · ')
-        : t.error.max
-      levels.push(
-        <button
-          key={level}
-          aria-disabled={!n}
-          data-hint={hint}
-          aria-description={hint}
-          onClick={() => available.slice(0, n).forEach((v) => d.change({ action: 'upgrade', site: v.id }))}
-        >
-          {ui[kind]} · {level} × {group.length}
-          <small>
-            {!cost
-              ? '✓ ' + t.error.max
-              : level > s.court.era
-                ? en.ages[level]
-                : !n && reason === t.error.queued
-                  ? ui.queued
-                  : listCost(cost) + (n > 1 ? ' × ' + n : '')}
-          </small>
-        </button>,
-      )
-    }
-    rows.push({ key: kind, node: <div class="catalogue-levels">{levels}</div> })
-  }
+  const kinds = blueprints.filter((kind) => kind === 'hall' || list.some((v) => v.kind === kind))
   return (
     <section class="library-list royal-panel">
       <ProjectProgress d={d} building={library} />
       <div class="catalogue-scroll">
-        <Studies d={d} library={library} />
         <strong>{ui.catalogue}</strong>
-        {rows.map((r) => (
-          <Fragment key={r.key}>{r.node}</Fragment>
-        ))}
+        {kinds.map((kind) => {
+          const level = buildingLevel(s, kind)
+          const order = { action: 'improve', library, kind, level: level + 1 } as const
+          const cost = (kind === 'hall' ? hallUpgrades : upgrades)[level - 1]
+          const queued = s.court.projects.some((q) => q.action === 'improve' && q.kind === kind)
+          const reason = queued ? ui.queued : blocked(d, order)
+          const seconds = kind === 'hall' ? rites[level - 1]?.seconds
+            : house(s.realm.setup.faction).studySeconds ?? research.seconds
+          const gain = kind === 'tower' ? ui.tier[level] : kind === 'hall'
+            ? level === 1 ? saga.arrows : saga.fortify
+            : t.benefit[kind in t.benefit ? (kind as keyof typeof t.benefit) : 'camp']
+          const hint = cost ? [gain, listCost(cost), seconds + 's', reason].filter(Boolean).join(' · ') : t.error.max
+          return (
+            <div class="catalogue-levels" key={kind}>
+              <button
+                data-tech={'upgrade-' + (kind === 'hall' ? 'main' : kind) + '-' + (level + 1)}
+                aria-disabled={!cost || !!reason}
+                data-hint={hint}
+                aria-description={hint}
+                onClick={() => cost && !reason && d.change(order)}
+              >
+                {ui[kind]} · {en.numbers[level - 1]}{cost && ' → ' + en.numbers[level]}
+                <small>{!cost ? t.error.max : queued ? ui.queued : level > s.court.era
+                  ? en.ages[level] : listCost(cost) + ' · ' + seconds + 's'}</small>
+              </button>
+            </div>
+          )
+        })}
+        <Studies d={d} library={library} />
       </div>
     </section>
   )
@@ -888,25 +829,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
 function Property({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
   const [confirm, setConfirm] = useState(false)
-  const level = site.level ?? 1,
-    upgrade = upgrades[level - 1]
-  const selected =
-    d.siteGroup.value.length > 1
-      ? d.state.sites.filter(
-          (a) => d.siteGroup.value.includes(a.id) && complete(a) && (a.level ?? 1) === level,
-        )
-      : [site]
-  const count = upgrade
-    ? Math.min(
-        selected.length,
-        ...resources.filter((k) => upgrade[k]).map((k) => Math.floor(d.state.stock[k] / upgrade[k])),
-      )
-    : 0
-  const reason = blocked(d, { action: 'upgrade', site: site.id })
-  const gain =
-    site.kind === 'tower'
-      ? ui.tier[level]
-      : t.benefit[site.kind in t.benefit ? (site.kind as keyof typeof t.benefit) : 'camp']
+  const level = site.level ?? 1
   return (
     <div class={confirm ? 'property' : 'property site-upgrades'}>
       {confirm ? (
@@ -930,30 +853,6 @@ function Property({ d, site }: { d: Desk; site: Site }) {
             {d.siteGroup.value.length > 1 ? ui.group + ' × ' + d.siteGroup.value.length + ' · ' : ''}
             {t.level} {en.numbers[level - 1]} {site.kind === 'tower' ? ui.tier[level - 1] : ''}
           </span>
-          {upgrade ? (
-            <button
-              data-tech={'upgrade-' + site.kind + '-' + (level + 1)}
-              data-hint={[
-                gain,
-                listCost(upgrade),
-                (site.kind === 'hall' ? rites[level - 1]!.seconds : research.seconds) + 's',
-                reason,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-              aria-description={reason}
-              aria-disabled={!!reason}
-              onClick={() =>
-                !reason &&
-                selected.slice(0, count).forEach((v) => d.change({ action: 'upgrade', site: v.id }))
-              }
-            >
-              {count > 1 ? ui.batch + ' × ' + count : t.upgrade} ·{' '}
-              {level > d.state.court.era ? en.ages[level] : listCost(upgrade)} · {gain}
-            </button>
-          ) : (
-            t.error.max
-          )}
           {!!site.loss && (
             <button onClick={() => d.repair(site.id)}>
               {saga.repair} · {listCost(campaign.repair)}
@@ -978,7 +877,8 @@ function Fleet({ d }: { d: Desk }) {
       ? (v.catch ?? 0) > 0
         ? captions.hauling
         : v.timer
-          ? captions.fishing
+          ? (v.driftwood ?? d.state.sites.find((p) => p.id === v.port)?.fleet?.trade)
+            ? captions.salvaging : captions.fishing
           : captions.sailing
       : v.path.length
         ? captions.sailing
@@ -986,7 +886,7 @@ function Fleet({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{one ? captions.ships[one.kind] : ships.length + ' · ' + captions.kinds.join(', ')}</strong>
+        <strong>{one ? captions.ships[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
       </div>
       {laden && (
@@ -1015,7 +915,10 @@ function Fleet({ d }: { d: Desk }) {
 function Port({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
   const fleet = site.fleet!
-  const berth = mooring(site)
+  const ports = d.state.sites.filter((v) =>
+    (d.siteGroup.value.length ? d.siteGroup.value.includes(v.id) : v.id === site.id) && v.fleet && complete(v),
+  )
+  const fishing = ports.filter((v) => !refusal(d.state, { action: 'launch', site: v.id }))
   const cargo = d.state.court.studied.includes('boat') ? boat.improved : boat.cargo
   return (
     <>
@@ -1025,7 +928,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
           {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
         </em>
         <em>
-          {cargo} {fleet.trade ? ui.timber : ui.grain} {t.route} {boat.trip}s
+          {cargo} {fleet.trade ? t.driftwood : t.tilapia}
         </em>
       </div>
       <Rally d={d} />
@@ -1035,16 +938,23 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         title={t.launch}
         detail={listCost(boat.cost)}
         tip={t.launch + ' · ' + boat.seconds + 's'}
-        reason={blocked(d, { action: 'launch', site: site.id })}
-        action={() => d.change({ action: 'launch', site: site.id })}
+        reason={fishing.length ? undefined : blocked(d, { action: 'launch', site: site.id })}
+        action={() => fishing.forEach((v) => d.change({ action: 'launch', site: v.id }))}
       />
       <Action
         kind={fleet.trade ? 'grain' : 'timber'}
+        voxel={fleet.trade ? 'fish' : undefined}
         title={fleet.trade ? t.fish : t.trade}
-        action={() => d.change({ action: 'trade', site: site.id })}
+        tip={t.catchTip}
+        action={() => ports.filter((v) => v.fleet?.trade === fleet.trade)
+          .forEach((v) => d.change({ action: 'trade', site: v.id }))}
       />
       {[0, 1].map((kind) => {
         const spec = campaignRules.ships[kind]!
+        const ready = ports.filter((v) => berthAvailable(d.state, v, kind))
+        const count = Math.min(ready.length,
+          spec.timber ? Math.floor(d.state.stock.timber / spec.timber) : Infinity,
+          spec.ore ? Math.floor(d.state.stock.ore / spec.ore) : Infinity)
         return (
           <Action
             kind={kind ? 'attack' : 'harbour'}
@@ -1052,12 +962,12 @@ function Port({ d, site }: { d: Desk; site: Site }) {
             voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
-            detail={listCost({ grain: 0, timber: spec.timber, ore: spec.ore })}
+            detail={(count > 1 ? '×' + count + ' · ' : '') + listCost({ grain: 0, timber: spec.timber, ore: spec.ore })}
             tip={captions.navy + ' · ' + campaignRules.shipSeconds[kind] + 's'}
             reason={
-              fleet.build
+              !ready.length && ports.every((v) => v.fleet?.build)
                 ? t.error.queued
-                : !berth
+                : !ready.length
                   ? ui.error.berth
                   : d.state.stock.timber < spec.timber
                     ? deficit('timber', spec.timber - d.state.stock.timber)
@@ -1065,7 +975,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
                       ? deficit('ore', spec.ore - d.state.stock.ore)
                       : undefined
             }
-            action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: [site.id] })}
+            action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: ready.map((v) => v.id) })}
           />
         )
       })}
@@ -1267,19 +1177,6 @@ export function Orders({ desk: d }: { desk: Desk }) {
           )}
           <Rally d={d} />
           <Action
-            kind="tower"
-            title={hallLevel === 1 ? saga.arrows : saga.fortify}
-            detail={
-              hallLevel > s.court.era && hallLevel < 3
-                ? en.ages[hallLevel]
-                : hallUpgrades[hallLevel - 1]
-                  ? listCost(hallUpgrades[hallLevel - 1]!) + ' · ' + rites[hallLevel - 1]!.seconds + 's'
-                  : t.error.max
-            }
-            reason={blocked(d, { action: 'hall', north: d.northern.value })}
-            action={() => d.change({ action: 'hall', north: d.northern.value })}
-          />
-          <Action
             kind="hall"
             title={t.title}
             detail={en.ages[s.court.era]}
@@ -1316,7 +1213,14 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     : lore.disabled}
                 </span>
               )}
-              {site.kind === 'tower' && <TowerOrders d={d} tower={site} site={site.id} />}
+              {site.kind === 'tower' && <>
+                <TowerOrders d={d} tower={site} site={site.id} />
+                <Action kind="archer" title={site.garrison?.length ? captions.release : captions.garrison}
+                  detail={(site.garrison?.length ?? 0) + '/' + campaignRules.garrison.capacity}
+                  tip={captions.garrisonHint + ' ' + captions.escape}
+                  muted={!site.garrison?.length}
+                  action={() => d.issue({ type: 'realm', action: 'release', index: site.id })} />
+              </>}
               {site.kind === 'library' && <Library d={d} site={site} />}
               {site.kind === 'forge' && forgeTracks.map(action => {
                 const tier = s.court[action] ?? 0

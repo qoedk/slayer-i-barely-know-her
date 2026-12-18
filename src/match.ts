@@ -1,5 +1,6 @@
 import { resources } from './data/settlement'
 import { crops } from './data/settlement'
+import { applyLevel } from './sim/court'
 import { restoreProduction } from './sim/production'
 import { ruse } from './sim/shinobi'
 import { rules } from './data/expansion'
@@ -134,6 +135,20 @@ export function decode(raw: string) {
   s.war.ruse ??= ruse()
   s.war.enemyRuse ??= ruse()
   s.war.hallDamage ??= 0
+  for (const job of s.court.projects ?? []) {
+    if (job.action === 'upgrade') job.level ??= (s.sites.find((v) => v.id === job.site)?.level ?? 1) + 1
+    if (job.action === 'hall') job.level ??= (job.north ? s.northLevel : s.hallLevel) + 1
+  }
+  if (!s.court.levels) {
+    s.court.levels = {}
+    // Preserve the highest purchased tier from saves with individual upgrades.
+    for (const v of s.sites) {
+      if ((v.level ?? 1) > (s.court.levels[v.kind] ?? 1)) s.court.levels[v.kind] = v.level
+    }
+    for (const [kind, level] of Object.entries(s.court.levels))
+      applyLevel(s, kind as keyof typeof s.court.levels, level)
+    applyLevel(s, 'hall', Math.max(s.hallLevel, s.court.levels.hall ?? 1))
+  }
   // Old Court studies had no workplace. Return their payment without changing completed studies.
   s.court.projects = (s.court.projects ?? []).filter((job) => {
     if (job.action !== 'research' || job.library !== undefined) return true
@@ -250,6 +265,7 @@ export function newMatch() {
     !s.realm.matched,
     s.realm.setup.terrain,
     s.realm.setup.starts,
+    s.realm.setup.port,
   )
   if (!s.court.profile.name) {
     const court = courtFor(s.realm.setup.faction)

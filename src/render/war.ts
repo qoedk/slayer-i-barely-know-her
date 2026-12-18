@@ -528,6 +528,29 @@ function batchable(kind: Fighter['kind']) {
   return kind === 'guard' || kind === 'archer' || kind === 'berserker' || kind === 'chariot'
 }
 
+// Each regiment can reuse one articulated rig per animal. Copy the pose before
+// the next rider changes the gait, facing or fall angle.
+function stable(world: T.Group) {
+  function create(animal: string) {
+    const ride = mount(animal)
+    return { ...ride, instances: formation(world, ride.horse) }
+  }
+  const rides = new Map<string, ReturnType<typeof create>>()
+  return {
+    get(animal = 'horse') {
+      let ride = rides.get(animal)
+      if (!ride) {
+        ride = create(animal)
+        rides.set(animal, ride)
+      }
+      return ride
+    },
+    finish() {
+      for (const ride of rides.values()) ride.instances.finish()
+    },
+  }
+}
+
 function regiment(
   world: T.Group,
   kind: Unit,
@@ -548,7 +571,8 @@ function regiment(
   ring.position.y = 0.033
   const rings = formation(world, new T.Group().add(ring))
   const pads = shared && formation(world, new T.Group().add(shadowPad))
-  const markers = { shadowPad, rings, pads }
+  const mounts = stable(world)
+  const markers = { shadowPad, rings, pads, mounts }
   const pool: ReturnType<typeof soldier>[] = []
   let used = 0
   function draw(u: Fighter, s: State, t: number, selected: boolean, falling: number, reduced: boolean) {
@@ -564,6 +588,7 @@ function regiment(
   }
   function finish() {
     instances?.finish()
+    mounts.finish()
     rings.finish()
     pads?.finish()
     for (let n = used; n < pool.length; n++) pool[n]!.root.visible = false
@@ -594,7 +619,12 @@ function soldier(
   rival: boolean,
   seed: number,
   art: Civilisation['art'],
-  markers: { pads?: ReturnType<typeof formation>; shadowPad: T.Mesh; rings: ReturnType<typeof formation> },
+  markers: {
+    pads?: ReturnType<typeof formation>
+    shadowPad: T.Mesh
+    rings: ReturnType<typeof formation>
+    mounts: ReturnType<typeof stable>
+  },
   shared?: ReturnType<typeof model>,
   instances?: ReturnType<typeof formation>,
   role = 0,
@@ -611,7 +641,6 @@ function soldier(
   let veil: T.Sprite | undefined
   let fire: T.Group | undefined
   const batch = instances ? () => instances.pose(body.position) : crowd(root, [rig.root])
-  let ride: ReturnType<typeof mount> | undefined
   world.add(root)
   function draw(u: Fighter, s: State, t: number, selected: boolean, dying = 0) {
     root.visible = true
@@ -646,12 +675,10 @@ function soldier(
     const cart = kind === 'chariot' && art.units === 'chariot'
     const tusker=art.units==='procession' && kind==='berserker'
     const mounted = (newCourt(art.units)&&kind==='chariot') || (art.units==='goldCourt' && kind==='berserker') || (art.units==='hippodrome' && kind==='archer') || (art.units==='caravan' && kind==='guard') || (art.units==='satrap' && kind==='guard') || (art.units==='couture' && kind==='berserker') || tusker || cart || u.role === 2 || u.kind === 'scout' || u.role === 3
-    if (mounted && !ride) {
-      ride = mount(tusker?'elephant':u.kind === 'scout' || u.role === 3 ? art.scout : newCourt(art.units)?art.units:undefined)
-      body.add(ride.horse)
-    }
+    const ride = mounted
+      ? markers.mounts.get(tusker ? 'elephant' : u.kind === 'scout' || u.role === 3 ? art.scout : newCourt(art.units) ? art.units : undefined)
+      : undefined
     if (ride) {
-      ride.horse.visible = mounted
       ride.horse.rotation.y = face
       if(newCourt(art.units)&&art.units!=='axiom')ride.horse.position.y=.045*Math.sin(t*7)
       if (cart) ride.horse.position.set(0.9 * sin(face), 0, 0.9 * cos(face))
@@ -677,6 +704,7 @@ function soldier(
       rig.root.position.y -= Math.max(0, dying - 0.7) * 1.4
       if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
     } else if (ride) ride.horse.rotation.z = 0
+    ride?.instances.pose(body.position)
     rig.pose(
       dying ? 0 : t * 1.24 + u.id * 0.9,
       dying

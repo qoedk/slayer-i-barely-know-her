@@ -1,6 +1,8 @@
 import { signal } from '@preact/signals'
 import type { WebGLRenderer } from 'three'
 import { Recording, type Scene } from './diagnostics'
+// Keep export available if a deployment replaces this build's assets during play.
+import { saveReport } from './diagnosticReport'
 import type { State } from './sim/harbour'
 import { graphicsMode } from './graphics'
 import { diagnosticsText as t } from './i18n/diagnostics'
@@ -147,7 +149,6 @@ export function message() {
   return notice ? t.marked : ''
 }
 export async function download(s: State) {
-  const { saveReport } = await import('./diagnosticReport')
   const setup = s.realm.setup
   if (sample) log.flush(sample)
   saveReport(log.snapshot(), renderer, {

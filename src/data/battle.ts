@@ -174,6 +174,7 @@ export const battle = {
   pursuit: 12,
   recovery: 6,
   formation: 4,
+  cohesion: { mounted: 1.6, lane: 1.25, taper: 3, slack: 2, minimum: 0.45, response: 0.16 },
   spacing: 1.16,
   gap: 1.03,
   yieldAhead: 2.6,
@@ -210,6 +211,7 @@ export const battle = {
 export const melee = {
   alert: 6,
   leash: 15,
+  postLeash: 8,
   call: 9,
   buildingCall: 16,
   hunt: 6,
@@ -254,6 +256,7 @@ export const warlord = {
   navalParty: 3,
   navalWait: 45,
   navalRetry: 90,
+  navalInterval: 360,
   navalReach: 32,
   estates: [
     { x: 45, z: -56 },
@@ -283,6 +286,11 @@ export const warlord = {
   waveLife: 90,
   // Seconds into the match before she founds an outpost, and its price.
   outpost: [0, 480, 390, 300],
+  outpostLimit: [0, 1, 2, 3],
+  expansionInterval: [0, 0, 210, 150],
+  surveyRadius: [0, 75, 96, 120],
+  industry: ['library', 'forge', 'workshop', 'sanctum', 'range', 'yard', 'mine', 'store', 'obelisk'],
+  industryLimit: [0, 3, 6, 9],
   // Recruits widen with her age: archers from the first, berserkers from the second.
   roster: [
     ['guard', 'seer', 'guard'],

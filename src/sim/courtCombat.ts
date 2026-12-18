@@ -7,7 +7,7 @@ import type { Fighter } from './battle'
 import type { State } from './harbour'
 import { engine, handsAt, pointOf, sitesAt, standing, type Court } from './operations'
 import { landing, route, walk } from './paths'
-import { marchSpeed } from './march'
+import { travelSpeed } from './march'
 import { sq } from './terrain'
 import { traceWall, type MatchTrace } from './trace'
 
@@ -66,7 +66,7 @@ export function fightCourt(
     }
   }
   const move = () => {
-    walk(u.position, u.path, marchSpeed(s, u, friendly) / settings.tick)
+    walk(u.position, u.path, travelSpeed(s, u, friendly) / settings.tick)
     u.moving = true
   }
   function attack(p: Point, key: number, building = false) {

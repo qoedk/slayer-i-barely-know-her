@@ -1,6 +1,7 @@
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
 import { dandelion } from './newCourts'
+import { crest } from './crest'
 import { architecture, missingArchitecture } from '../data/architecture'
 import { cell } from '../sim/terrain'
 import { posts } from '../data/realm'
@@ -226,63 +227,6 @@ const parapets: Record<string, { colour: number; ship: string }> = {
   presswork: { colour: 0x704333, ship: 'steelTug' },
   banco: { colour: 0x342789, ship: 'riverPirogue' },
 }
-function crest(g: Batch, style: string, y: number, colour: number) {
-  const gold = 0xffcf5a
-  switch (style) {
-    case 'reef':
-      for (let i = -2; i <= 2; i++)
-        g.rod([i * .17, y, 0], [i * .42, y + 1 - .12 * Math.abs(i), 0], .1, gold, .23)
-      break
-    case 'marble':
-      for (const d of [-1, 1])
-        g.box([d * .49, y + .24, 0], [1.24, .24, 1.13], gold, [0, 0, -d * .48])
-      break
-    case 'turquoise':
-      g.ball([0, y + .18, 0], [.76, .64, .62], colour)
-      g.rod([0, y + .7, 0], [0, y + 1.14, 0], .14, gold, .025)
-      break
-    case 'bark':
-      for (const d of [-1, 1])
-        g.rod([-d * .65, y, 0], [d * .86, y + .94, 0], .15, gold, .09)
-      break
-    case 'snowhouse':
-      for (const d of [-1, 1]) g.ball([d * .47, y, 0], [.54, .52, .55], 0xe9f9ff)
-      break
-    case 'kremlin':
-      for (const d of [-1, 0, 1]) {
-        const h = y + (d ? .38 : .8)
-        g.rod([d * .61, y, 0], [d * .61, h, 0], .2, colour, .37)
-        g.rod([d * .61, h, 0], [d * .61, h + .42, 0], .37, gold, .025)
-      }
-      break
-    case 'kasbah':
-      for (const d of [-1, 0, 1]) g.box([d * .67, y + .26, 0], [.42, .55, .81], gold)
-      break
-    case 'arenaFort':
-      for (const d of [-1, 1]) g.rod([d * .39, y, 0], [d * 1.07, y + .98, 0], .32, gold, .04)
-      break
-    case 'terraceHouse':
-      for (let i = 0; i < 3; i++)
-        g.box([0, y + .15 + i * .29, 0], [1.64 - i * .54, .3, .92 - i * .2], i === 1 ? colour : gold)
-      break
-    case 'dandelion':
-      for(let j=0;j<7;j++)g.ball([.43*Math.sin(j*.898),y+.45+.43*Math.cos(j*.898),0],[.21,.2,.17],0xfffcdc)
-      g.ball([0,y+.45,0],[.31,.31,.24],gold)
-      break
-    case 'upfall':
-      g.ball([0,y+.52,0],[.72,.4,.58],colour)
-      for(const j of [-1,0,1])g.rod([j*.26,y+.49,0],[j*.42,y-.08,0],.09,0x88ffff,.02)
-      break
-    case 'presswork':
-      for(const j of [-1,0,1])g.box([j*.45,y+.42,0],[.33,j===0?1.32:.8,.42],j?gold:colour)
-      break
-    case 'banco':
-      g.rod([0, y, 0], [0, y + 1.05, 0], .54, colour, .22, 4)
-      for (const h of [.3, .71]) g.box([0, y + h, 0], [1.56, .13, .23], gold)
-      break
-  }
-}
-
 export function rampart(
   mask: number,
   stone: boolean,
@@ -428,6 +372,28 @@ export function makeHull(style: Civilisation['art']['ships'], kind: number) {
   }
 }
 
+// Broad, striped fish and forked branches read differently from a boat at playing zoom.
+function seaSupply(wood: boolean) {
+  const g = new Batch(true)
+  if (wood) {
+    for (const [x, z, length, skew] of [[-1, -.45, 2, .28], [-.65, .25, 1.65, .46], [-1.12, .83, 1.3, -.3]] as const) {
+      g.rod([x, 0, z], [x + length, .05, z + skew], .16, 0x985026, .12)
+      g.rod([x - .02, 0, z], [x + .06, 0, z], .165, 0xffcf84)
+      g.rod([x + .55, 0, z + skew / 3], [x + .94, .22, z + skew / 3 - .38], .09, 0xb06a36, .05)
+      g.rod([x + .12, .115, z], [x + length - .1, .14, z + skew], .045, 0xefab5d)
+    }
+  } else {
+    for (const [x, z] of [[-.45, -.86], [.57, -.35], [-.58, .13], [.52, .66], [-.38, 1.1]] as const) {
+      g.ball([x, 0, z], [.43, .16, .21], 0x8febda)
+      g.ball([x, .1, z], [.35, .095, .15], 0x197586)
+      g.rod([x - .31, .035, z], [x - .61, .055, z], .045, 0xffb05d, .205, 4)
+      g.ball([x + .26, .135, z], [.055, .05, .055], 0x11283f)
+      for (const dx of [-.16, 0]) g.box([x + dx, .18, z], [.055, .035, .23], 0xd7fff3)
+    }
+  }
+  return g.mesh(undefined, false)
+}
+
 export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisation['art']) {
   const style = architecture(home.architecture)
   const rivalStyle = architecture(rival.architecture)
@@ -502,6 +468,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
   const heading = new Map<number, number>()
   const shipKeys = new Map<number, string>()
   const afloat = new Set<number>()
+  const supplies = [seaSupply(false), seaSupply(true)] as const
   return (
     s: State,
     time: number,
@@ -535,6 +502,25 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
     if (c) {
       crown.position.set(c.x, 3 + 0.23 * Math.sin(time * 2), c.z)
       crown.rotation.y = time
+    }
+    const patches = new Set<number>()
+    let patch = 0
+    function supply(p: Point, wood: boolean) {
+      const tile = cell(p)
+      if (patches.has(tile) || !s.chart[tile]) return
+      patches.add(tile)
+      const kind = Number(wood)
+      const phase = time * (wood ? 1.3 : 2.4) + tile
+      const model = show('supply' + kind + '-' + patch++, () => supplies[kind]!.clone(),
+        p.x + (wood ? 0 : .25 * Math.cos(phase)), p.z, .19 + .052 * Math.sin(phase))
+      model.rotation.y = wood ? .14 * Math.sin(phase) : .42 * Math.sin(phase * .55)
+    }
+    for (const port of s.sites)
+      port.fleet?.waters?.forEach((p, i) => supply(p, i % 2 === 1))
+    for (const v of s.realm.ships) {
+      if (v.kind !== 2 || !v.grounds) continue
+      const port = s.sites.find((a) => a.id === v.port)
+      if (port?.fleet) supply(v.grounds, v.driftwood ?? port.fleet.trade)
     }
     afloat.clear()
     for (const v of [...s.realm.ships,...s.war.town.ships]) {

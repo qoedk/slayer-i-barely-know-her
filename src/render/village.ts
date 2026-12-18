@@ -1,7 +1,9 @@
 import { newCourt } from './newCourts'
+import { architecture } from '../data/architecture'
+import { villages } from '../data/villages'
 import { homeX, homeZ } from '../data/realm'
 import type {Civilisation} from '../i18n/civilisation'
-import { deltaMap,japanMap,landscape } from '../sim/terrain'
+import { deltaMap,japanMap,landscape,port } from '../sim/terrain'
 import { cherry } from './japan'
 import { palms } from './horizon'
 import { regalia } from './ages'
@@ -23,14 +25,16 @@ export function village(art:Civilisation['art']) {
   const world = new T.Group()
   scene.add(world)
   world.position.set(homeX(), 0, homeZ())
+  const style = architecture(art.architecture)
+  const { front, back, recess, turn } = villages[style]
   const bank = land()
   if (deltaMap)
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, deltaMap ? palms() : forest(japanMap || landscape?.tree==='cedar'), meadow(), wharf(art.architecture==='courtyard'))
+  world.add(bank, deltaMap ? palms() : forest(japanMap || landscape?.tree==='cedar'), meadow(), wharf(style))
   const tiers: ReturnType<typeof regalia>[] = []
-  if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[11.9,-6.5],[.3,-8.8],[-10,-8]] as const){
+  if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[.3,-8.8],[-10,-8]] as const){
     const tree=cherry()
     tree.position.set(x,.76,z)
     world.add(tree)
@@ -62,13 +66,15 @@ export function village(art:Civilisation['art']) {
     tiers.push(regalia(root, h, kind === 'hall' ? 1.68 : 1))
   }
   house('hall', 2, 3.54, -5.51, -0.08)
-  house('house', 1, -3.65, -5.08, 0.2, 1.03)
-  house('boathouse', 3, -8.97, -4.63, 0.08)
-  house('tower', 5, -11.68, -2.16, 0.22)
-  house('house', 2, 9.43, -4.8, -0.25, 1.13)
-  house('tower', 3, 9.44, -8.36, -0.28)
-  house('house', 2, -6.3, -8.26, -0.35)
-  house('house', 3, -1.27, -9.48, 0.46)
+  // Deposits along the shore replace an entire frontage, including its shadow.
+  const occupied = (x: number) => port.deposits.some(([u]) => Math.abs(u - x) < 3)
+  if (!occupied(-9)) house(front[0], 3, -9.05, -4.7 - recess * .55, turn * .65)
+  if (!occupied(-4.5)) house(front[1], 1, -3.65, -4.8 - recess, turn, 1.03)
+  if (!occupied(9.5)) house(front[2], 2, 9.43, -4.8 - recess * .45, -turn, 1.05)
+  house(back[0], 2, -6.3, -8.65 - recess, -turn)
+  house(back[1], 3, -1.27, -9.48, turn)
+  house(back[2], 3, 9.44, -8.65 - recess, -turn)
+  if (style === 'timber') house('tower', 5, -11.68, -2.16, 0.22)
   const ship = longship(art.ships)
   ship.position.set(-4.55, 0, 4.52)
   ship.rotation.y = 1.28
@@ -91,7 +97,7 @@ export function village(art:Civilisation['art']) {
         : art.ships === 'sun barge'
           ? craft('sun barge')
           : boat.clone()
-  skiff.position.set(-10, 0, 3.1)
+  skiff.position.set(port.west ? port.west[0] - 2.25 : -9.5, 0, port.west ? port.west[1] + .7 : 2.1)
   skiff.rotation.y = 1.69
   const { family, swim } = ducks(art.villagers)
   world.add(ship, boat, skiff, family)

@@ -1,3 +1,4 @@
+import { port } from '../sim/terrain'
 import { homeX } from '../data/realm'
 import { landscape, scattered } from '../sim/terrain'
 import { nativeTree } from './landscapes'
@@ -21,7 +22,8 @@ export function shore(x: number) {
 }
 export function elevation(x: number, z: number) {
   const distance = z - shore(x)
-  const ridge = 7 + 7.6 * clip((x - 8.5) * 0.34)
+  // Keep the back lane level under the houses and start the hillside behind them.
+  const ridge = Math.max(7 + 7.6 * clip((x - 8.5) * 0.34), 7 + 4.5 * clip((x + 14) / 4))
   const back = clip((-z - ridge) * 0.22) + clip(-x - 13) * clip(0.66 - distance)
   return (
     cfg.height -
@@ -101,7 +103,7 @@ export function land() {
     const x = r(-20, 36),
       z = shore(x) + r(-0.48, 1.08)
     if (x > 29 || (scattered && x < -15)) continue
-    if (cfg.deck.some(([u, , w]) => Math.abs(u - x) < w / 2 - 0.24)) continue
+    if (port.landings.some(([u, , w]) => Math.abs(u - x) < w / 2 - 0.24)) continue
     const rad = r(0.07, 0.53)
     const underPier = berths.some((p) => Math.abs(p.x - homeX() - x) < 1.17)
     b.rock(
@@ -127,7 +129,8 @@ export function land() {
       z = r(-19, -8)
     if ((scattered && x < -15) || (x > 8.5 && z > -16)) continue
     const w = r(0.6, 2.5)
-    b.rock([x, elevation(x, z) - 1, z], [w, w * r(0.7, 1.15), w], tint(0x645d50, r(0.6, 1.4)), [
+    const rockZ = x > -12 && z > -12 - w ? -12 - w : z
+    b.rock([x, elevation(x, rockZ) - 1, rockZ], [w, w * r(0.7, 1.15), w], tint(0x645d50, r(0.6, 1.4)), [
       0.06,
       r(0, 6),
       r(-0.5, 0.5),
@@ -211,7 +214,7 @@ export function forest(blossom=false) {
   for (let i = 0; i < 155; i++) {
     const x = r(-24, 17),
       z = r(-20, -8.7)
-    if (x < 10.5 || z < -15) spots.push([x, z, r(2.5, 8)])
+    if (x < 10.5 || z < -15) spots.push([x, x > -11 ? Math.min(-12, z) : z, r(2.5, 8)])
   }
   for (let i = 0; i < 48; i++) {
     const x = (i % 2 ? -1 : 1) * r(12.8, 19),
@@ -278,7 +281,7 @@ export function meadow() {
       z = r(-4, 0.85)
     if (z < -2.3 && (Math.abs(x - 6.16) < 1.02 || Math.abs(x + 0.96) < 1.03)) continue
     if (Math.abs(z + 1.5 + 0.2 * sin(x * 2)) < r(0.76, 1.3) || z > shore(x) - 0.32) continue
-    if (z > -0.8 && cfg.deck.some(([u, , w]) => Math.abs(x - u) < w * 0.5)) continue
+    if (z > -0.8 && port.landings.some(([u, , w]) => Math.abs(x - u) < w * 0.5)) continue
     const h = r(0.12, 0.44)
     for (let j = 0; j < 11; j++) {
       const a = r(0, PI * 2),

@@ -1923,6 +1923,23 @@ dd {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
+.desk.crew > .act {
+  flex-basis: 124px;
+  width: 124px;
+  position: relative;
+  gap: 5px;
+  font-size: 19px;
+}
+.desk.crew > .act .voxel-icon { width: 68px; height: 68px }
+.desk.crew > .act .carving { width: 44px; height: 44px }
+.desk.crew .crew-count {
+  top: 8px;
+  left: min(calc(50% + 15px), calc(100% - 39px));
+  min-width: 30px;
+  height: 30px;
+  border-radius: 16px;
+  font: 600 18px/28px Jost;
+}
 /* Leave room for three-line workshop studies alongside the resource cost. */
 @media (max-width: 1440px) {
   .desk.site > .act[data-tech^="study-"] > span {
@@ -2071,7 +2088,6 @@ dd {
 }
 .catalogue-levels {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
 .library-list .research button,
@@ -2228,15 +2244,6 @@ dd {
   max-height: 165px;
   overflow-y: auto;
   gap: 5px 12px;
-}
-#hud .catalogue-levels .empty-level[aria-disabled='true'] {
-  filter: none;
-  transform: none;
-  border: 1px dashed #ba935566;
-  background: transparent;
-  cursor: default;
-  font-size: 13px;
-  color: #cebf9f;
 }
 .desk.site > .research {
   grid-template-columns: repeat(3, minmax(0, 1fr));

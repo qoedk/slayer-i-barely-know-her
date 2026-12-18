@@ -508,6 +508,9 @@ import { refusal, type Decree } from '../src/sim/court'
 import type { State } from '../src/sim/harbour'
 
 const act = (s: State, decree: Decree) => step(s, [{ type: 'court', decree }])
+function addRoom(s: State) {
+  s.sites.push({ kind: 'library', id: 99, x: 43, z: -12, progress: 999 })
+}
 function rich() {
   const s = start()
   s.stock = { grain: 900, timber: 1500, ore: 990 }
@@ -539,10 +542,11 @@ test('construction and upgrades earn renown, preview ages grant no power, each o
   act(s, { action: 'outfit', gown: 'wine' })
   expect(s.court.profile.gown).toBe('wine')
   expect(s.court.profile.renown).toBe(prizes.era + 2 * prizes.build - gowns.wine)
-  act(s, { action: 'upgrade', site: 1 })
+  addRoom(s)
+  act(s, { action: 'improve', library: 99, kind: 'house', level: 2 })
   advance(s, 30)
   expect(beds(s)).toBe(economy.housing + economy.beds * 2 + 1)
-  expect(refusal(s, { action: 'upgrade', site: 1 })).toBe('age')
+  expect(refusal(s, { action: 'improve', library: 99, kind: 'house', level: 3 })).toBe('age')
 })
 test('new fields are connected to the road, improve loads and survive a change of work orders', () => {
   const s = rich()
@@ -633,7 +637,7 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   s.sites.push({ kind: 'library', id: 2, x: 19, z: -6, progress: 999 })
   act(s, { action: 'research', study: 'boat', library: 2 })
   advance(s, 30)
-  act(s, { action: 'upgrade', site: 1 })
+  act(s, { action: 'improve', library: 2, kind: 'harbour', level: 2 })
   advance(s, 30)
   act(s, { action: 'launch', site: 1 })
   act(s, { action: 'trade', site: 1 })
@@ -651,6 +655,25 @@ test('fishing boats launch from the shore, fish their grounds, bring the catch h
   advance(ashore, boat.haul + 8)
   expect(s.stock).toEqual(ashore.stock)
 })
+test('a fishing boat can gather driftwood directly and switch back to tilapia', () => {
+  const s = start()
+  const fleet = { trips: [], build: 0, trade: false }
+  const port = { ...berths[0]!, id: 1, kind: 'harbour' as const, progress: 999, fleet }
+  s.sites.push(port)
+  const ship = launch(s, port, fisher)!
+  const [fish, logs] = s.sites[0]!.fleet!.waters!
+  expect(ship.grounds).toEqual(fish)
+  expect(logs).toBeDefined()
+  direct(s, { type: 'realm', action: 'sail', index: ship.id, p: logs! })
+  expect(ship.driftwood).toBe(true)
+  advance(s, boat.haul + 10)
+  expect(s.realm.delivered.timber).toBeGreaterThanOrEqual(boat.cargo)
+  direct(s, { type: 'realm', action: 'sail', index: ship.id, p: fish! })
+  expect(ship.driftwood).toBe(false)
+  advance(s, boat.haul + 12)
+  expect(s.realm.delivered.grain).toBeGreaterThanOrEqual(boat.cargo)
+})
+
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
   const s = rich()
   s.stock = { grain: 5000, timber: 5000, ore: 5000 }
@@ -687,9 +710,10 @@ test('the three production buildings train distinct units, with faster upgrades,
   ])
   advance(s, 38)
   expect(trainError(s, 2, 'archer')).toBe('incomplete')
-  act(s, { action: 'upgrade', site: 2 })
+  addRoom(s)
+  act(s, { action: 'improve', library: 99, kind: 'workshop', level: 2 })
   advance(s, 30)
-  act(s, { action: 'upgrade', site: 2 })
+  act(s, { action: 'improve', library: 99, kind: 'workshop', level: 3 })
   advance(s, 30)
   step(s, [
     { type: 'enlist', site: 1, kind: 'archer' },
@@ -785,7 +809,8 @@ test('a remote tower needs exploration and can be built beyond the original dist
 test('upgraded hall and defence tower both shoot nearby raiders', () => {
   const s = rich()
   s.court.era = 1
-  act(s, { action: 'hall', north: false })
+  addRoom(s)
+  act(s, { action: 'improve', library: 99, kind: 'hall', level: 2 })
   advance(s, 60)
   expect(s.hallLevel).toBe(2)
   step(s, [{ type: 'place', kind: 'tower', target: plot, ids: [4, 5] }])
@@ -947,7 +972,7 @@ test('Legend houses, divine patronage and a mythical recruit use shared housing'
 
 import { generate } from '../src/sim/terrain'
 import { campaignRules } from '../src/data/saga'
-import { hallUpgrades } from '../src/data/expansion'
+import { hallUpgrades, upgrades } from '../src/data/expansion'
 test('Frostholm moves with its roads and deposits while old maps keep the old court', () => {
   generate(0, [], 0, true)
   expect(battle.keep.x).toBe(57)
@@ -962,11 +987,12 @@ test('Frostholm moves with its roads and deposits while old maps keep the old co
 test('Great Hall charges its full price and refuses an underfunded upgrade', () => {
   const s = start()
   s.court.era = 1
+  addRoom(s)
   s.stock = { ...hallUpgrades[0]! }
   s.stock.ore--
-  expect(refusal(s, { action: 'hall', north: false })).toBe('cost')
+  expect(refusal(s, { action: 'improve', library: 99, kind: 'hall', level: 2 })).toBe('cost')
   s.stock.ore++
-  act(s, { action: 'hall', north: false })
+  act(s, { action: 'improve', library: 99, kind: 'hall', level: 2 })
   expect(s.stock).toEqual({ grain: 0, timber: 0, ore: 0 })
   expect(s.hallLevel).toBe(1)
   advance(s, 60)
@@ -1029,7 +1055,8 @@ test('forge tiers gate permanent armour and mage halls train a distinct army typ
   advance(s, 30)
   expect(s.court.armour).toBe(1)
   expect(refusal(s, { action: 'armour' })).toBe('missing')
-  act(s, { action: 'upgrade', site: 10 })
+  addRoom(s)
+  act(s, { action: 'improve', library: 99, kind: 'forge', level: 2 })
   advance(s, 30)
   act(s, { action: 'armour' })
   advance(s, 30)
@@ -1978,7 +2005,7 @@ test('general research needs a finished Reading Room and cannot bypass it throug
   expect(saved.court.projects).toHaveLength(0)
 })
 
-test('a full Reading Room leaves other libraries and direct upgrades free', () => {
+test('a full Reading Room leaves another library free to upgrade all houses once', () => {
   const s = rich()
   s.court.era = 2
   for (const id of [1, 2, 3, 4, 5, 6])
@@ -1987,9 +2014,18 @@ test('a full Reading Room leaves other libraries and direct upgrades free', () =
   expect(refusal(s, { action: 'research', study: 'guard', library: 1 })).toBe('queueFull')
   expect(refusal(s, { action: 'research', study: 'queen', library: 2 })).toBe('queued')
   act(s, { action: 'research', study: 'guard', library: 2 })
-  for (const site of [3, 4, 5, 6]) act(s, { action: 'upgrade', site })
+  const order = { action: 'improve', library: 2, kind: 'house', level: 2 } as const
+  expect(refusal(s, { ...order, library: 1 })).toBe('queueFull')
+  expect(refusal(s, { action: 'upgrade', site: 3 })).toBe('missing')
+  const before = s.stock.ore
+  act(s, order)
+  act(s, order)
+  expect(s.stock.ore).toBe(before - upgrades[0]!.ore)
+  expect(s.court.projects).toHaveLength(5)
+  s.court.projects.find((q) => q.action === 'research' && q.study === 'guard')!.left = 1
+  courtTick(s)
   for (let i = 0; i < 30 * settings.tick; i++) courtTick(s)
-  expect(s.court.studied).toEqual(['worker', 'guard'])
+  expect(s.court.studied).toEqual(['guard', 'worker'])
   expect(s.sites.slice(2).map(v => v.level)).toEqual([2, 2, 2, 2])
   step(s, [{ type: 'demolish', site: 1 }])
   const ore = s.stock.ore
@@ -1999,12 +2035,29 @@ test('a full Reading Room leaves other libraries and direct upgrades free', () =
   expect(refusal(s, { action: 'research', study: 'queen', library: 2 })).toBeUndefined()
 })
 
+test('type upgrades survive losing the last site and apply to new foundations after reload', () => {
+  const s = rich()
+  s.court.era = 2
+  const order = { action: 'improve', library: 99, kind: 'house', level: 2 } as const
+  s.sites.push({ kind: 'house', id: 8, x: 33, z: -12, progress: 999 })
+  expect(refusal(s, order)).toBe('missing')
+  addRoom(s)
+  act(s, order)
+  step(s, [{ type: 'demolish', site: 8 }])
+  s.court.projects[0]!.left = 1
+  courtTick(s)
+  const copy = decode(snapshot(s, 'Shared')).state
+  step(copy, [{ type: 'place', kind: 'house', target: plot, ids: [4] }])
+  expect(copy.sites.find((v) => v.kind === 'house')?.level).toBe(2)
+  expect(copy.court.levels.house).toBe(2)
+})
+
 test('a Reading Room upgrades in order between its own studies', () => {
   const s = rich()
   s.court.era = 2
   s.sites.push({ kind: 'library', id: 1, x: 19, z: -6, progress: 999 })
   act(s, { action: 'research', study: 'worker', library: 1 })
-  act(s, { action: 'upgrade', site: 1 })
+  act(s, { action: 'improve', library: 1, kind: 'library', level: 2 })
   act(s, { action: 'research', study: 'queen', library: 1 })
   for (const job of s.court.projects) job.left = 1
   courtTick(s)
@@ -2017,7 +2070,7 @@ test('a Reading Room upgrades in order between its own studies', () => {
   expect(s.court.studied).toEqual(['worker', 'queen'])
 })
 
-test('barracks train in order around upgrades and other buildings progress independently', () => {
+test('barracks train while the library upgrades building types in order', () => {
   const s = rich()
   s.court.era = 2
   s.sites.push(
@@ -2025,24 +2078,22 @@ test('barracks train in order around upgrades and other buildings progress indep
     { kind: 'house', id: 2, x: 23, z: -6, progress: 999 },
     { kind: 'hall', id: 3, x: 28, z: -6, progress: 999 },
   )
+  addRoom(s)
   step(s, [
     { type: 'enlist', site: 1, kind: 'guard' },
-    { type: 'court', decree: { action: 'upgrade', site: 1 } },
+    { type: 'court', decree: { action: 'improve', library: 99, kind: 'barracks', level: 2 } },
     { type: 'enlist', site: 1, kind: 'guard' },
-    { type: 'court', decree: { action: 'upgrade', site: 2 } },
+    { type: 'court', decree: { action: 'improve', library: 99, kind: 'house', level: 2 } },
     { type: 'train' }, { type: 'train', site: 3 },
   ])
   const saved = decode(snapshot(s, 'Local')).state
   step(saved)
   const [camp, house] = saved.court.projects
-  expect(camp!.left).toBe(camp!.total)
-  expect(house!.left).toBe(house!.total - 1)
+  expect(camp!.left).toBe(camp!.total - 1)
+  expect(house!.left).toBe(house!.total)
   expect(saved.production[0]!.training).toBe(2)
   expect(saved.production[3]!.training).toBe(2)
-  step(saved, [{ type: 'withdraw', site: 1, index: 0 }])
-  step(saved)
-  expect(camp!.left).toBe(camp!.total - 1)
-  expect(saved.war.camp[0]!.time).toBe(0)
+  expect(saved.production[1]!.order).toEqual(['troop', 'troop'])
   camp!.left = 1
   step(saved)
   expect(saved.sites[0]!.level).toBe(2)
@@ -2053,7 +2104,8 @@ test('older saves keep paid training and upgrades at their original buildings', 
   const s = rich()
   s.court.era = 2
   s.sites.push({ kind: 'house', id: 1, x: 19, z: -6, progress: 999 })
-  step(s, [{ type: 'train' }, { type: 'court', decree: { action: 'upgrade', site: 1 } }])
+  step(s, [{ type: 'train' }])
+  s.court.projects.push({ action: 'upgrade', site: 1, paid: upgrades[0]!, total: 600, left: 600 })
   const legacy = JSON.parse(snapshot(s, 'Before')) as { state: { production?: unknown; training: number } }
   delete legacy.state.production
   legacy.state.training = 27
@@ -2125,15 +2177,15 @@ test('Haus graduates through real building, study, defence, sortie and settlemen
   }
   step(s,[{type:'gather',resource:'timber',ids:[0]}])
   next()
-  const house=build('house',plot)
+  build('house',plot)
   next()
   build('yard',{x:25,z:-11})
   next()
   step(s,[{type:'court',decree:{action:'advance'}}])
   next()
-  step(s,[{type:'court',decree:{action:'upgrade',site:house}}])
-  next()
   const library=build('library',{x:25,z:-5})
+  step(s,[{type:'court',decree:{action:'improve',library,kind:'house',level:2}}])
+  next()
   step(s,[{type:'court',decree:{action:'research',library,study:'worker'}}])
   next()
   const site=build('barracks',east[1]!)

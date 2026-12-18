@@ -30,12 +30,12 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     height: { value: 0 },
     focus: { value: 0 },
     portrait: { value: 0 },
-    taps: { value: 16 },
     tapCount: { value: 16 },
     blurStrength: { value: 1 },
   }
   const shader = new T.ShaderMaterial({
     uniforms,
+    defines: { TAPS: uniforms.tapCount.value },
     depthWrite: false,
     depthTest: false,
     vertexShader: `
@@ -55,7 +55,6 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     uniform float height;
     uniform float focus;
     uniform float portrait;
-    uniform int taps;
     uniform float tapCount;
     uniform float blurStrength;
     float z(vec2 uv){return texture2D(depth,uv).r*span;}
@@ -83,8 +82,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      float weights=1.,shade=0.;
      float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(angle),sin(angle));
-     for(int i=0;i<16;++i){
-       if(i>=taps) break;
+     for(int i=0;i<TAPS;++i){
        dir=mat2(-.7374,.6755,-.6755,-.7374)*dir;
        float a=(float(i)+.5)/tapCount;
        vec2 delta=dir*(a*a*.36+.025);
@@ -123,7 +121,11 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
       buffer.samples = profile.multisampling
       buffer.dispose()
     }
-    uniforms.taps.value = profile.depthSamples
+    // Let the driver schedule independent texture reads for the entire kernel.
+    if (shader.defines.TAPS !== profile.depthSamples) {
+      shader.defines.TAPS = profile.depthSamples
+      shader.needsUpdate = true
+    }
     uniforms.tapCount.value = profile.depthSamples
     uniforms.blurStrength.value = profile.blur
   }

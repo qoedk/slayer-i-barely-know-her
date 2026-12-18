@@ -14,7 +14,7 @@ import './haus.css'
 const buildings: Partial<Record<Goal, Plan>> = {
   house: 'house',
   yard: 'yard',
-  upgrade: 'house',
+  upgrade: 'library',
   study: 'library',
   barracks: 'barracks',
   guards: 'barracks',
@@ -104,9 +104,7 @@ export function Mother({ d, inactive }: { d: Desk; inactive: boolean }) {
   const job = s.court.projects.find(
     (q) =>
       (k === 'study' && q.action === 'research' && q.study === 'worker') ||
-      (k === 'upgrade' &&
-        q.action === 'upgrade' &&
-        s.sites.some((v) => v.id === q.site && v.kind === 'house')),
+      (k === 'upgrade' && q.action === 'improve' && q.kind === 'house'),
   )
   const ticks = k === 'banner' || k === 'legend' ? s.court.ceremony : job?.left
   function hint() {

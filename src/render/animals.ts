@@ -36,7 +36,7 @@ function plume(b: Batch, base: V, end: V, width: number, c: ColorRepresentation,
   const d = vec(...end).sub(vec(...base))
   const length = d.length()
   const p = vec(...base).lerp(vec(...end), 0.5)
-  const g = b.ball([0, 0, 0], [width, depth, length * 0.5], c)
+  const g = b.flatBall([0, 0, 0], [width, depth, length * 0.5], c)
   const xyz = g.getAttribute('position')
   for (let i = 0; i < xyz.count; i++) {
     const k = xyz.getZ(i) / length

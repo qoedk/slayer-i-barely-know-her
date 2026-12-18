@@ -598,7 +598,20 @@ import * as villagers from '../src/render/villagers'
 
 import { townBuilding } from '../src/render/town'
 import { homestead } from '../src/render/homestead'
-import { ownsArchitecture } from '../src/data/architecture'
+import { villages } from '../src/data/villages'
+import { architecture, ownsArchitecture } from '../src/data/architecture'
+
+test('each court has a distinct waterfront and starter resources', () => {
+  const fronts = new Set<string>()
+  const resources = new Set<string>()
+  for (const court of courts) {
+    const { front, crop, tree, stone } = villages[architecture(court.art.architecture)]
+    fronts.add(front.join(','))
+    resources.add([crop, tree, stone].join(','))
+  }
+  expect(fronts.size).toBe(courts.length)
+  expect(resources.size).toBe(courts.length)
+})
 
 test('drafts cannot borrow another court’s buildings and unknown styles never render', () => {
   for (const id of factions) {

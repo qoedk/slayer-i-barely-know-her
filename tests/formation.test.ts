@@ -3,8 +3,54 @@ import * as T from 'three'
 import { troopPageSize } from '../src/data/graphics'
 import { region } from '../src/data/realm'
 import { formation } from '../src/render/folk/formation'
+import { Batch } from '../src/render/craft'
+import { finishFor } from '../src/render/folk/batching'
 import { cell, centre, cols, generate, nearest, passable, sq } from '../src/sim/terrain'
 import { route } from '../src/sim/paths'
+
+test('craft batches reuse vertices without changing triangle order, seams or finish', () => {
+  const batch = new Batch()
+  const shapes = [new T.SphereGeometry(1, 10, 7), new T.IcosahedronGeometry(), new T.BoxGeometry()]
+  for (const shape of shapes) batch.add(shape, 0xabcdef)
+  const mesh = batch.mesh()
+  expect(finishFor(mesh)).toBe('plumage')
+  const expanded = mesh.geometry.toNonIndexed()
+  expect(mesh.geometry.getAttribute('position').count).toBeLessThan(expanded.getAttribute('position').count)
+  for (const name of ['position', 'normal']) {
+    const reference = shapes.flatMap((shape) =>
+      Array.from((shape.index ? shape.toNonIndexed() : shape).getAttribute(name).array),
+    )
+    expect(Array.from(expanded.getAttribute(name).array)).toEqual(reference)
+  }
+})
+
+test('mount poses preserve independent legs, falls and scale when the group is reused', async () => {
+  const { mount } = await import('../src/render/war')
+  for (const animal of ['horse', 'elephant', 'hippo', 'onager']) {
+    const world = new T.Group()
+    const { horse, legs } = mount(animal)
+    const group = formation(world, horse)
+    const expected: T.Matrix4[][] = []
+    for (const i of [0, 1, 2]) {
+      horse.rotation.set(0, i, i === 1 ? 1.2 : 0)
+      for (const { m, phase } of legs) m.rotation.x = phase * i * 0.2
+      group.pose(new T.Vector3(i, 1, -i))
+      expected.push(horse.children.map((part) => part.matrixWorld.clone()))
+    }
+    group.finish()
+    expect(world.children).toHaveLength(5)
+    for (const [part, mesh] of (world.children as T.InstancedMesh[]).entries()) {
+      expect(mesh.count).toBe(3)
+      for (const [i, pose] of expected.entries()) {
+        const actual = new T.Matrix4()
+        mesh.getMatrixAt(i, actual)
+        expect(actual.elements).toEqual(pose[part]!.elements.map(Math.fround))
+      }
+    }
+    group.finish()
+    expect(world.children.every((part) => !part.visible)).toBe(true)
+  }
+})
 
 test('independent poses survive page boundaries, camera changes and reuse', () => {
   const world = new T.Group()

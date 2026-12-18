@@ -227,7 +227,6 @@ test('a naval landing boards and unloads the same troops once across a save', ()
 })
 
 import { economy } from '../src/data/settlement'
-import { supplied } from '../src/sim/resources'
 import { water } from '../src/sim/terrain'
 import type { State } from '../src/sim/harbour'
 
@@ -237,24 +236,25 @@ function until(s: State, seconds: number, done: () => boolean) {
   expect(done(), 'condition at tick ' + s.tick).toBe(true)
 }
 
-test('reserves leave resources in the field and resume the same jobs after spending', () => {
+test('large balances do not stop gathering and the full stock survives a save', () => {
   const s = start({ ...standard, temper: 3, mode: 1 })
-  const t = s.war.town,
-    a = s.realm.towns[0]!
-  s.stock = { ...economy.reserve }
-  t.stock = { ...economy.reserve }
-  a.stock = { ...economy.reserve }
-  a.rebuild = 100 * settings.tick
-  const initial = s.nodes.map((n) => n.amount)
-  step(s, [{ type: 'gather', resource: 'grain', ids: [0] }])
-  for (let i = 0; i < settings.tick * 15; i++) step(s)
-  expect(s.stock.grain).toBe(economy.reserve.grain)
-  expect(s.nodes[0]!.amount).toBe(initial[0])
-  expect(s.nodes[4]!.amount).toBe(initial[4])
-  expect(supplied(a.stock, 'grain')).toBe(true)
-  s.stock.grain -= 500
-  t.stock.grain -= 500
-  until(s, 30, () => s.nodes[0]!.amount < initial[0]! && s.nodes[4]!.amount < initial[4]!)
+  const stock = { grain: 10000, timber: 10000, ore: 10000 }
+  s.stock = { ...stock }
+  s.war.town.stock = { ...stock }
+  const initial = s.nodes[4]!.amount
+  step(s, [
+    { type: 'gather', resource: 'grain', ids: [0] },
+    { type: 'gather', resource: 'timber', ids: [1] },
+    { type: 'gather', resource: 'ore', ids: [2] },
+  ])
+  until(s, 60, () =>
+    s.nodes[4]!.amount < initial && s.stock.grain > stock.grain &&
+    s.stock.timber > stock.timber && s.stock.ore > stock.ore,
+  )
+  const restored = decode(snapshot(s, 'surplus')).state
+  expect(restored.stock).toEqual(s.stock)
+  expect(purchase(restored.stock, stock, 'test')).toBe(true)
+  expect(restored.stock.ore).toBe(s.stock.ore - stock.ore)
 })
 
 test('both rival halls pay before replacing casualties, one job at a time across saves', () => {

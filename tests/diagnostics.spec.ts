@@ -4,8 +4,6 @@ import { unzipSync, strFromU8 } from 'three/addons/libs/fflate.module.js'
 import { diagnosticsText as t } from '../src/i18n/diagnostics'
 
 test('local report, shortcuts, privacy, reset and end-of-match controls', async ({ page }) => {
-  const requests: string[] = []
-  page.on('request', (req) => requests.push(req.url()))
   await page.goto('./?seed=0&secret=PRIVATE_TEST_TOKEN')
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
   await page.keyboard.press('F3')
@@ -22,11 +20,13 @@ test('local report, shortcuts, privacy, reset and end-of-match controls', async 
   const frozen = await tick()
   await page.getByLabel(t.overlay).selectOption('2')
   await expect(overlay).toContainText(t.calls)
-  expect(requests.some((r) => r.includes('diagnosticReport'))).toBe(false)
+  // A deployment can remove the old build's assets during a long match.
+  await page.context().setOffline(true)
   const pending = page.waitForEvent('download')
   await page.getByText(t.save, { exact: true }).click()
   const download = await pending
   const files = unzipSync(await readFile(await download.path()))
+  await page.context().setOffline(false)
   for (const path of [
     'summary.html',
     'session.json',

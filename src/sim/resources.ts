@@ -6,9 +6,6 @@ import { clearings, cell, sq } from './terrain'
 import type { State } from './harbour'
 import type { Point } from '../data/harbour'
 
-export function supplied(stock: Stock, kind: Resource) {
-  return stock[kind] >= economy.reserve[kind]
-}
 export function purchase(stock: Stock, cost: Partial<Stock>, reason: string) {
   if (
     resources.some((k) => !Number.isFinite(cost[k] ?? 0) || (cost[k] ?? 0) < 0 || stock[k] < (cost[k] ?? 0))
