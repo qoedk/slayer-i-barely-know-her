@@ -3009,3 +3009,194 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | ML-B13 | reply | `I have another appointment.` |
 | ML-B14 | reply | `Call it a renovation.` |
 | ML-B15 | reply | `I recognise that tailor.` |
+## Three new courts · audition pages
+
+18 December 2026. Drafts for [Three new courts](THREE_COURTS.md). The three court packs carry IDs 01 to 49. Rival contact and return use 38 and 39 in the banter folder. Battlefield exchanges use B01 to B11. Keep the pause before each reversal. Read each trio with one performer.
+
+| ID | Queen · persona · cue | Manuscript |
+|---|---|---|
+| DAN-01 | Polly Nation · Show Judge · raid | `Oh, a surprise entry in the garden show. Put her down for best in compost.` |
+| DAN-02 | Polly Nation · Wish Keeper · victory | `You wished to be remembered. We’ve named a little patch of nettles after you.` |
+| DAN-03 | Polly Nation · Head Gardener · attack | `I gave that bitch a cutting. She’s taken the whole bloody border. Dig her up.` |
+| JEL-01 | Stella Plasma · Luminary · debut | `I dimmed myself for the other guests. Then I saw what they’d worn.` |
+| JEL-02 | Stella Plasma · Medium · raid | `I can feel every thought in this room. Would the horse mind staying?` |
+| JEL-03 | Stella Plasma · Conductor · raid | `See that little pink flash? That’s their captain trying to keep a secret.` |
+| AXM-01 | Dee Frag · Chair · debut | `I’ve circulated the minutes of tomorrow’s coronation. You were very gracious.` |
+| AXM-02 | Dee Frag · Analyst · defeat | `I’ve run the figures again. Apparently I was the common denominator.` |
+| AXM-03 | Dee Frag · Forewoman · attack | `That gate’s load-bearing. Take it off and let’s see what else she’s lied about.` |
+
+### Field performances
+
+| ID | Cue | Manuscript |
+|---|---|---|
+| DAN-04 | preview | `I judge the show. I also enter it.` |
+| DAN-05 | preview | `Every wish takes root eventually.` |
+| DAN-06 | preview | `My secateurs settle border disputes.` |
+| DAN-07 | move | `Mind the prize begonias.` |
+| DAN-08 | attack | `Deadhead the opposition.` |
+| DAN-09 | raid | `They’re trampling the entries!` |
+| DAN-10 | age | `A blue ribbon, for little old me?` |
+| DAN-11 | crown | `Somebody catch my bouquet.` |
+| DAN-12 | return | `Back by perennial demand.` |
+| DAN-13 | win | `First prize. The judges were unanimous.` |
+| DAN-14 | defeat | `I demand a recount of the petals.` |
+| DAN-15 | ship | `All aboard the lily pad.` |
+| DAN-16 | move | `Follow the drifting seeds.` |
+| DAN-17 | attack | `Let the thorns decide.` |
+| DAN-18 | raid | `I smell boots in the clover.` |
+| DAN-19 | age | `Another wish takes wing.` |
+| DAN-20 | crown | `My last seed is falling.` |
+| DAN-21 | return | `One seed was enough.` |
+| DAN-22 | win | `Their last wish was a mistake.` |
+| DAN-23 | defeat | `Even wishes go to seed.` |
+| DAN-24 | ship | `The wind owes us a favour.` |
+| DAN-25 | move | `Bees, on me!` |
+| DAN-26 | attack | `Cut them down to size.` |
+| DAN-27 | raid | `Get those boots off my lawn!` |
+| DAN-28 | age | `Bigger shears. Lovely.` |
+| DAN-29 | crown | `I’ve been well and truly clipped.` |
+| DAN-30 | return | `You missed the roots.` |
+| DAN-31 | win | `That’s the bloody weeding done.` |
+| DAN-32 | defeat | `Who gave them the weedkiller?` |
+| DAN-33 | ship | `Launch the bloody leaf!` |
+| DAN-34 | debut | `A bee brought me this invitation.` |
+| DAN-35 | debut | `I’ve come to inspect the borders.` |
+| DAN-36 | debut | `My crown’s still in bud.` |
+| DAN-37 | debut | `Make a wish. I dare you.` |
+| DAN-38 | contact | `Bea Have here. Your hedge is over the line.` |
+| DAN-39 | rival return | `I’ve brought the whole committee.` |
+| DAN-40 | select | `Oh, pollen my leg.` |
+| DAN-41 | select | `A little less poking.` |
+| DAN-42 | select | `Mind my wings.` |
+| DAN-43 | select | `Busy as advertised.` |
+| DAN-44 | select | `That tickles my stamens.` |
+| DAN-45 | select | `I’m all ears. Mostly petals.` |
+| DAN-46 | select | `Who’s a good little bee?` |
+| DAN-47 | select | `Wish wisely.` |
+| DAN-48 | select | `Is that honey for me?` |
+| DAN-49 | select | `Yes, buttercup?` |
+| JEL-04 | preview | `I bring my own lighting.` |
+| JEL-05 | preview | `Feel that little pulse? That’s tomorrow.` |
+| JEL-06 | preview | `I conduct the entire sky.` |
+| JEL-07 | move | `Float me over there.` |
+| JEL-08 | attack | `Darlings, dazzle them.` |
+| JEL-09 | raid | `Somebody’s crashed the party!` |
+| JEL-10 | age | `Finally, my flattering light.` |
+| JEL-11 | crown | `Dim the lights for me.` |
+| JEL-12 | return | `Encore? Oh, go on then.` |
+| JEL-13 | win | `They looked better in the dark.` |
+| JEL-14 | defeat | `What a humiliating shade of pink.` |
+| JEL-15 | ship | `Fetch my private gondola.` |
+| JEL-16 | move | `Trust the current.` |
+| JEL-17 | attack | `Break their concentration.` |
+| JEL-18 | raid | `A hostile thought, very close.` |
+| JEL-19 | age | `I can see beyond the glass.` |
+| JEL-20 | crown | `The signal’s fading.` |
+| JEL-21 | return | `I heard you thinking of me.` |
+| JEL-22 | win | `Even their dreams went quiet.` |
+| JEL-23 | defeat | `I saw it coming. Still hurts.` |
+| JEL-24 | ship | `Let the tide read us.` |
+| JEL-25 | move | `Drift in formation.` |
+| JEL-26 | attack | `Flash on my mark!` |
+| JEL-27 | raid | `Intruders in our orbit!` |
+| JEL-28 | age | `Turn up the voltage.` |
+| JEL-29 | crown | `I’m losing altitude.` |
+| JEL-30 | return | `Signal restored.` |
+| JEL-31 | win | `They folded in perfect unison.` |
+| JEL-32 | defeat | `We lost the rhythm.` |
+| JEL-33 | ship | `All hands, secure your tentacles.` |
+| JEL-34 | debut | `I brought a little atmosphere.` |
+| JEL-35 | debut | `Gravity and I are taking a break.` |
+| JEL-36 | debut | `The sky sent me an invitation.` |
+| JEL-37 | debut | `Careful, I glow when I blush.` |
+| JEL-38 | contact | `Anita Dimmer here. You’re obscuring my view.` |
+| JEL-39 | rival return | `I’ve adjusted the brightness. There you are.` |
+| JEL-40 | select | `I felt that.` |
+| JEL-41 | select | `Keep your thoughts tidy.` |
+| JEL-42 | select | `My eyes are up here. All three.` |
+| JEL-43 | select | `You’re glowing.` |
+| JEL-44 | select | `Is my bell straight?` |
+| JEL-45 | select | `I’m having a little wobble.` |
+| JEL-46 | select | `Let me collect my moons.` |
+| JEL-47 | select | `Ooh, a warm thought.` |
+| JEL-48 | select | `Please don’t tap the glass.` |
+| JEL-49 | select | `Feeling a bit jelly?` |
+| AXM-04 | preview | `I chair every meeting standing up.` |
+| AXM-05 | preview | `Tomorrow’s in the spreadsheet.` |
+| AXM-06 | preview | `I build empires on the night shift.` |
+| AXM-07 | move | `Move to the next item.` |
+| AXM-08 | attack | `Table their motion. Hard.` |
+| AXM-09 | raid | `Unscheduled visitors at reception!` |
+| AXM-10 | age | `Promotion approved unanimously.` |
+| AXM-11 | crown | `Adjourn without me.` |
+| AXM-12 | return | `Meeting reconvened.` |
+| AXM-13 | win | `Their resignation is accepted.` |
+| AXM-14 | defeat | `Strike that from the minutes.` |
+| AXM-15 | ship | `Book the executive launch.` |
+| AXM-16 | move | `Route calculated.` |
+| AXM-17 | attack | `Subtract the opposition.` |
+| AXM-18 | raid | `Unexpected input at the gate.` |
+| AXM-19 | age | `My forecast just improved.` |
+| AXM-20 | crown | `Critical error. Me.` |
+| AXM-21 | return | `Restored from a flattering backup.` |
+| AXM-22 | win | `Exactly as projected.` |
+| AXM-23 | defeat | `I forgot to carry the one.` |
+| AXM-24 | ship | `Check the displacement.` |
+| AXM-25 | move | `Shift it!` |
+| AXM-26 | attack | `Put a dent in them!` |
+| AXM-27 | raid | `Somebody’s nicking our tools!` |
+| AXM-28 | age | `Now that’s a proper upgrade.` |
+| AXM-29 | crown | `Where’s my spare head?` |
+| AXM-30 | return | `Good as new. Slight rattle.` |
+| AXM-31 | win | `Another job under budget.` |
+| AXM-32 | defeat | `Whose bloody measurements were these?` |
+| AXM-33 | ship | `Get the barge in gear.` |
+| AXM-34 | debut | `One throne. Assembly required.` |
+| AXM-35 | debut | `I kept the receipt for this body.` |
+| AXM-36 | debut | `I’m here to inspect the chair.` |
+| AXM-37 | debut | `My crown came with a warranty.` |
+| AXM-38 | contact | `Connie Struction speaking. Show me your permit.` |
+| AXM-39 | rival return | `Your extension has been denied.` |
+| AXM-40 | select | `I’m listening. Both channels.` |
+| AXM-41 | select | `That’s my reset button.` |
+| AXM-42 | select | `A little oil, please.` |
+| AXM-43 | select | `You rang the brass bell?` |
+| AXM-44 | select | `I’ve got a screw loose.` |
+| AXM-45 | select | `Hold my spanner.` |
+| AXM-46 | select | `Are we on the clock?` |
+| AXM-47 | select | `I’m perfectly well adjusted.` |
+| AXM-48 | select | `Mind the fresh enamel.` |
+| AXM-49 | select | `You have my undivided processing power.` |
+| DAN-B01 | raid | `Your lawn inspection starts now!` |
+| DAN-B02 | raid | `Release the weevils!` |
+| DAN-B03 | retreat | `Back to the privet!` |
+| DAN-B04 | routed | `We’ve had a little frost.` |
+| DAN-B05 | building | `That shed was never approved.` |
+| DAN-B06 | age | `We’ve gone up a garden grade.` |
+| DAN-B07 | siege | `I can see the rot in that gate.` |
+| DAN-B08 | queenFalls | `My tiara’s in the mulch.` |
+| DAN-B09 | answer | `Sweetheart, you’re standing in the fertiliser.` |
+| DAN-B10 | withdrawal | `There she goes. All bark.` |
+| DAN-B11 | building lost | `I grew that from a cutting!` |
+| JEL-B01 | raid | `Incoming transmission!` |
+| JEL-B02 | raid | `Drop out of orbit!` |
+| JEL-B03 | retreat | `Dim the formation.` |
+| JEL-B04 | routed | `I’ve lost the whole constellation.` |
+| JEL-B05 | building | `One less light in the window.` |
+| JEL-B06 | age | `We’ve reached a higher plane.` |
+| JEL-B07 | siege | `That roof is about to reach escape velocity.` |
+| JEL-B08 | queenFalls | `Catch me before I hit the ground.` |
+| JEL-B09 | answer | `You’re blocking my good light.` |
+| JEL-B10 | withdrawal | `There goes the atmosphere.` |
+| JEL-B11 | building lost | `That was my favourite view.` |
+| AXM-B01 | raid | `Inspection team incoming!` |
+| AXM-B02 | raid | `Bring the big drill!` |
+| AXM-B03 | retreat | `Reverse the whole operation.` |
+| AXM-B04 | routed | `There goes the labour budget.` |
+| AXM-B05 | building | `Demolition complete.` |
+| AXM-B06 | age | `New specifications installed.` |
+| AXM-B07 | siege | `That’s a lovely structural weakness.` |
+| AXM-B08 | queenFalls | `Keep the receipt.` |
+| AXM-B09 | answer | `You’re several upgrades behind.` |
+| AXM-B10 | withdrawal | `Someone’s clocked off early.` |
+| AXM-B11 | building lost | `I’d just finished paying for that!` |

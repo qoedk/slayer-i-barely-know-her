@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-18 · Codex · Three court production work
+
+- [Court guide and review sheets](THREE_COURTS.md) describe the first playable scope and separate remaining workshop ideas. Added the DAN, JEL and AXM manuscript pages to the Royal Library, with 49 court IDs and eleven exchange IDs per court.
+- New content and rule packs in `src/{data,i18n}/civilisations` use `fae`, `pelagia` and `axiom`. Save slots 17–19 are appended. Art keys are dandelion, upfall and presswork. The sky wardrobe, newCourts buildings, critters, fleets, ground growth, role names and command atlases share the existing match rules. The captured hall changes to the victor’s style.
+- All three targeted expansion, capture and reload tests passed. All three browser matchups passed after retrying a browser teardown timeout on the shared machine. Review notes and remaining visual work are in the guide. Recordings, full verification and publication must be confirmed separately.
+
 ## 2026-12-17 · Codex · Harbour animal release
 
 - All 17 courts have distinct jobs for town keys `cat`, `goose`, `hen`, `raven` and `ducks`. Updated `src/i18n/town.ts` and 14 packs in `src/i18n/civilisations/`. Egypt and Japan already had complete sets. No models, voices, saves or gameplay rules changed.
