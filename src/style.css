@@ -2257,3 +2257,13 @@ dd {
   flex: 0 0 160px;
   white-space: normal;
 }
+
+/* The flight roster adds three Workshop commands. Keep the whole price visible. */
+.desk.site:has([data-tech="train-airbow"]) {
+  max-width: calc(100vw - 184px);
+  > .focus-label { flex-basis: 152px; }
+  > .act { padding-inline: 3px; font-size: 14px; line-height: 1.02; }
+  > .act em { font-size: 12px; line-height: 1.05; }
+  > .act .voxel-icon { width: 32px; height: 32px; }
+  > .act[data-tech^="train-air"], > .act[data-tech="train-bomber"] { flex-basis: 206px; }
+}

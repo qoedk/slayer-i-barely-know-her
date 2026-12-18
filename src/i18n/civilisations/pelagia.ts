@@ -294,6 +294,7 @@ export default {
     guard: 'Bell Guard',
     seer: 'Foreglow',
     archer: 'High Beam',
+    airbow: 'Air archer', bomber: 'Siege bomber', airlift: 'Air transport',
     catapult: 'Slingshot',
     berserker: 'Her Tremendousness',
     mage: 'Cold Front',

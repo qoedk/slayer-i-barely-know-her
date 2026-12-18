@@ -1,3 +1,6 @@
+import {flight} from './data/flight'
+import {loadSize,dropZone} from './sim/airlift'
+import {airLabels} from './i18n/flight'
 import { crops, plans as farmPlans } from './data/settlement'
 import { plotKey } from './sim/settlement'
 import { useCommandHints } from './command-hints'
@@ -690,6 +693,9 @@ function Training({ d }: { d: Desk }) {
 function Army({ d }: { d: Desk }) {
   void d.revision.value
   const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
+  const lifts=units.filter(u=>u.kind==='airlift')
+  const loaded=lifts.reduce((n,u)=>n+loadSize(u),0)
+  const canDrop=lifts.some(u=>loadSize(u)&&dropZone(d.state,u))
   const action = units[0]?.action
   const agent=units.find(u=>shinobi(d.state,u))
   const ruse=d.state.war.ruse
@@ -713,6 +719,10 @@ function Army({ d }: { d: Desk }) {
                     : war.defence}
         </em>
       </div>
+      {!!lifts.length&&<>
+        <Action kind="airlift" title={airLabels.load} tip={airLabels.loadTip} detail={airLabels.full+' '+loaded+' / '+lifts.length*flight.capacity} muted={loaded===lifts.length*flight.capacity} action={()=>d.command('embarkAir')}/>
+        <Action kind="guard" title={airLabels.unload} tip={airLabels.unloadTip} detail={loaded&&!canDrop?airLabels.blocked:undefined} muted={!canDrop} action={()=>d.command('landAir')}/>
+      </>}
       {units.some((u) => u.kind !== 'scout') && (
         <Action kind="guard" voxel="wall" title={captions.stand} tip={captions.standHint}
           detail={units.every((u) => u.station || u.kind === 'scout') ? '✓ G' : 'G'}

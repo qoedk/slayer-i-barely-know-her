@@ -1,3 +1,5 @@
+import {flyer} from './flight'
+import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
 import { crowdDetail } from '../data/graphics'
@@ -283,7 +285,7 @@ function strike(world: T.Group, rival: boolean, kind?: Unit, petals = false, lak
     root.visible = f <= 1 || hurt <= 1
     if (!root.visible) return
     hit.visible = hurt < 1
-    hit.position.set(u.position.x, 1.76, u.position.z)
+    hit.position.set(u.position.x, flying(u.kind)?flight.height:1.76, u.position.z)
     hit.material.opacity = (1 - hurt) * 0.94
     const cast = u.kind !== 'guard' && u.kind !== 'berserker'
     for (const [i, dot] of trail.entries()) {
@@ -291,10 +293,10 @@ function strike(world: T.Group, rival: boolean, kind?: Unit, petals = false, lak
       if (!dot.visible) continue
       const a = Math.max(0, f - i * 0.043)
       const { x, z } = u.position
-      const h = cast ? (u.kind === 'queen' ? 1.93 : 1.55) : 0.78
+      const h = flying(u.kind)?flight.height:cast ? (u.kind === 'queen' ? 1.93 : 1.55) : 0.78
       dot.position.set(
         x + (u.aim.x - x) * a,
-        cfg.height + h + sin(a * PI) * (u.kind === 'catapult' ? 2.8 : cast ? 1.18 : 0.21) - a * (h - 0.88),
+        cfg.height + h + sin(a * PI) * (u.kind === 'catapult' ? 2.8 : u.kind==='bomber'?0.15:cast ? 1.18 : 0.21) - a * (h - 0.88),
         z + (u.aim.z - z) * a,
       )
       dot.scale.setScalar((i === 0 ? 0.79 : 0.67 - i * 0.068) * (cast ? 1 : 0.74))
@@ -558,6 +560,7 @@ function regiment(
   art: Civilisation['art'],
   role = 0,
   compact = false,
+  owner = "",
 ) {
   // These uniforms have no attached sprites or seed-dependent geometry.
   const shared = batchable(kind) ? model(kind, rival, 0, art, role, compact) : undefined
@@ -582,7 +585,7 @@ function regiment(
     }
     const actor =
       pool[used] ??
-      (pool[used] = soldier(world, kind, rival, u.id + 91, art, markers, shared, instances, role))
+      (pool[used] = soldier(world, kind, rival, u.id + 91, art, markers, shared, instances, role, owner))
     used++
     actor.draw(u, s, t, selected, falling)
   }
@@ -628,6 +631,7 @@ function soldier(
   shared?: ReturnType<typeof model>,
   instances?: ReturnType<typeof formation>,
   role = 0,
+  owner = "",
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
   const root = new T.Group()
@@ -635,6 +639,12 @@ function soldier(
   let cast: ReturnType<typeof strike> | undefined
   // Effects use world coordinates, while the figure travels in its own local frame.
   const body = new T.Group()
+  if(flying(kind)){
+    rig.root.clear()
+    const plane=flyer(owner,kind,rival,art)
+    rig.root.add(plane)
+    rig.root.scale.setScalar(flight.scale)
+  }
   if (!shared) body.add(rig.root)
   if (!markers.pads) body.add(markers.shadowPad.clone())
   root.add(body)
@@ -686,7 +696,7 @@ function soldier(
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     if (cart) rig.root.position.set(-0.65 * sin(face), 0, -0.65 * cos(face))
-    rig.root.position.y = tusker ? 1.53 : cart
+    rig.root.position.y = flying(kind)?flight.height+.14*sin(t*2.7+u.id)-(kind==='bomber'?.42*lunge:0):tusker ? 1.53 : cart
       ? 0.63
       : mounted
         ? ride?.horse.name === 'hippo'
@@ -696,7 +706,7 @@ function soldier(
           ? 0.38 + 0.15 * Math.sin(t * 5)
           : 0
     if (art.units === 'samurai' && kind === 'seer') rig.root.scale.y = u.hidden ? 0.79 : 1.16
-    rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, 0)
+    rig.root.rotation.set(0.145 * lunge, face + 0.25 * lunge, flying(kind)&&u.moving?.09*sin(t*3+u.id):0)
     // A fallen fighter topples, settles and sinks away. No gore, just a slow fall.
     if (dying) {
       const f = Math.min(1, dying * 1.8)
@@ -705,7 +715,7 @@ function soldier(
       if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
     } else if (ride) ride.horse.rotation.z = 0
     ride?.instances.pose(body.position)
-    rig.pose(
+    if(!flying(kind))rig.pose(
       dying ? 0 : t * 1.24 + u.id * 0.9,
       dying
         ? 'idle'
@@ -790,6 +800,7 @@ export function battlefield(
         if (town.ally !== rival && town.hp) for (const u of town.army) remember(u, rival)
     }
     aboard.clear()
+    for(const v of s.war.army)for(const u of v.passengers??[])aboard.add(u.id)
     for (const ship of s.realm.ships) for (const u of ship.army) aboard.add(u.id)
     for (const [id, was] of seen)
       if (!(was.rival && was.u.hidden) && !now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
@@ -848,7 +859,7 @@ export function battlefield(
       const key = u.kind + Number(rival) + '/' + role
       let squad = squads.get(key)
       if (!squad) {
-        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role, compact)
+        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role, compact,(rival?enemy:home).id)
         squads.set(key, squad)
       }
       squad.draw(u, s, t, !falling && selected.has(u.id), falling, compact)

@@ -7,7 +7,7 @@ import { landing, route } from './paths'
 import { complete, type Site } from './settlement'
 import { sq } from './terrain'
 
-function stop(u: Fighter) {
+export function stop(u: Fighter) {
   u.pending = []
   u.path = []
   u.action = 'hold'

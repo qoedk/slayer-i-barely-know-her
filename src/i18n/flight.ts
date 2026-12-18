@@ -1,0 +1,27 @@
+export const airLabels = {
+  load: 'Load nearby',
+  unload: 'Unload',
+  loadTip: 'Pick up nearby ground troops, up to four housing spaces.',
+  unloadTip: 'Stop over clear ground to drop troops. Passengers are lost if shot down.',
+  blocked: 'Move to open ground',
+  full: 'On board',
+}
+export const airTypes: Partial<Record<string, string[]>> = {
+  fjord: ['Valkyrie', 'Battle Puffin', 'Winged longship'],
+  horizon: ['Nile eagle', 'Royal scarab', 'Winged sphinx'],
+  japan: ['War fan', 'Taiko thunder drum', 'Origami crane'],
+  china: ['Dragon kite', 'Imperial dragon', 'Cloud junk'],
+  india: ['Peacock archer', 'Flying palace', 'Flying elephant'],
+  france: ['Gargoyle', 'Royal balloon', 'Flying carriage'],
+  greece: ['Mechanical Icarus', 'Bronze bull', 'Pegasus cavalry'],
+  mexicana: ['Hummingbird', 'Feathered serpent', 'Floating flower garden'],
+  atlantis: ['Sky manta', 'Jellyfish', 'Pearl shell'],
+  persia: ['Winged lion', 'Rosewater brazier', 'Magic carpet'],
+  morocco: ['Rooftop stork', 'Brass lantern', 'Silver tea tray'],
+  rus: ['Firebird', 'Witch’s mortar', 'Winter sleigh'],
+  woodland: ['Barn owl', 'Flying squirrel', 'Acorn airship'],
+  arctic: ['Arctic tern', 'Winged narwhal', 'Aurora whale'],
+  amazons: ['Dragonfly', 'War eagle', 'Arena chariot'],
+  andes: ['Condor glider', 'Flying llama', 'Reed ferry'],
+  mali: ['Enchanted manuscript', 'Golden calabash', 'Sky barge'],
+}

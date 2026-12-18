@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { haus, classroom } from '../data/haus'
 import { prepareClass, enrol, lessonOrder, observeLesson, type LessonOrder } from './haus'
 import type { MatchTrace } from './trace'
@@ -62,7 +63,7 @@ export type State = ReturnType<typeof start>
 // Give a marching column room before shoulders meet. Idle units keep their jobs and
 // take a short walk perpendicular to the approaching route, never a shove along it.
 function makeRoom(s: State) {
-  const people = [...s.workers.filter((w) => !w.aboard), ...s.war.army]
+  const people = [...s.workers.filter((w) => !w.aboard), ...s.war.army.filter(u=>!flying(u.kind))]
   const movers = [...people, s].filter((u) => u.path.length)
   for (const a of people) {
     a.sidestep = undefined
@@ -153,7 +154,7 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
       cmd.type === 'march' ||
       cmd.type === 'assault' ||
       cmd.type === 'recall' ||
-      cmd.type === 'decoy' ||
+      cmd.type === 'embarkAir' || cmd.type === 'landAir' || cmd.type === 'decoy' ||
       cmd.type === 'halt' ||
       cmd.type === 'explore'
     )
@@ -188,8 +189,8 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
       }
     }
     if (!s.aboard) outside(s.position)
-    for (const a of s.war.army) outside(a.position)
-    for (const a of s.war.guards) outside(a.position)
+    for (const a of s.war.army) if(!flying(a.kind)) outside(a.position)
+    for (const a of s.war.guards) if(!flying(a.kind)) outside(a.position)
     for (const a of s.workers) if (!a.aboard && a.job.type !== 'home') outside(a.position)
     for (const town of s.realm.towns) {
       for (const a of town.army) outside(a.position)

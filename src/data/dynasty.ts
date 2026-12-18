@@ -1,3 +1,4 @@
+import {airframes,flying} from './flight'
 import axiom from './civilisations/axiom'
 import pelagia from './civilisations/pelagia'
 import fae from './civilisations/fae'
@@ -152,6 +153,7 @@ export function otherFaction(id: Faction = 0): Faction {
 }
 export const factionSlug = (slug: string | null) => factions.find((i) => houses[i].slug === slug)
 export function allows(rule: House, kind: string) {
+  if(flying(kind)&&!airframes[rule.id])return false
   return !rule.excluded.some((unit) => unit === kind)
 }
 export const dynasty = {

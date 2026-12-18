@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { assignWatch, releaseWatch, stand } from './watch'
 import { rivalSpace } from './rival'
 import { change, freight } from './accounts'
@@ -552,7 +553,7 @@ export function canSummon(s: State) {
   if (
     faction(s).uniqueChampion &&
     (r.recruits.some((q) => living(q.unit)) ||
-      s.war.army.some(living) ||
+      s.war.army.some(u=>living(u)||u.passengers?.some(living)) ||
       s.sites.some((v) => v.garrison?.some(living)) ||
       r.ships.some((ship) => ship.army.some(living)))
   )
@@ -783,7 +784,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
   if (v && action === 'board' && c.ships[v.kind]!.capacity) {
     const shore = landing(v, s.sites).target
     for (const u of w.army)
-      if (d.army?.includes(u.id) && u.kind !== 'queen') {
+      if (d.army?.includes(u.id) && !flying(u.kind) && u.kind !== 'queen') {
         u.station = undefined
         u.tower = undefined
         u.board = v.id
@@ -806,7 +807,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     const max = c.ships[v.kind]!.capacity
     for (const u of [...w.army])
       if (
-        d.army?.includes(u.id) &&
+        d.army?.includes(u.id) && !flying(u.kind) &&
         sq(u.position, v) <= c.landing ** 2 &&
         cargo(v) + (u.myth ? 4 : weight(u.kind)) <= max
       ) {
@@ -929,7 +930,7 @@ export function landingParty(s: State, v: Ship, port?: Port) {
     const objective = w.report.objective
     const free = w.guards.filter(
       (g) =>
-        g.kind !== 'scout' &&
+        !flying(g.kind) && g.kind !== 'scout' &&
         g.hp &&
         !g.raid &&
         !g.post &&
@@ -1450,7 +1451,7 @@ function nearestEnemy(u: Fighter, enemies: Fighter[], reach: number) {
     dist = reach ** 2
   for (const a of enemies) {
     if (
-      a.hp <= 0 ||
+      a.hp <= 0 || (flying(a.kind)&&ranks[u.kind].range<=2) ||
       Math.abs(a.position.x - u.position.x) > reach ||
       Math.abs(a.position.z - u.position.z) > reach
     )
@@ -1616,7 +1617,7 @@ export function frontier(
     }
     for (const a of nearby) {
       if (
-        a.operation?.objective.court !== undefined ||
+        a.kind==='bomber'||a.kind==='airlift'||a.operation?.objective.court !== undefined ||
         !a.hp ||
         a.cool ||
         (a === w.hilda && s.court.active.frost > s.tick)
@@ -1640,13 +1641,14 @@ export function frontier(
     if (power) t.rebuild = s.tick + f.rebuildDelay * cfg.tick
     for (const a of attackers) {
       const d = sq(a.position, t)
-      if (!a.hp || d > f.watch ** 2) continue
+      if (!a.hp || d > f.watch ** 2 || (flying(a.kind)&&!w.army.includes(a))) continue
       t.rebuild = s.tick + f.rebuildDelay * cfg.tick
       const goal = a.operation?.objective
       const player = w.army.includes(a)
       const legacy = !goal && a.raid && sq(a.home, t) < 1
       if (!player && !legacy && !(goal?.court === id && goal.kind === 'invasion')) continue
-      if (d <= f.arrival ** 2) {
+      if (flying(a.kind) && (a.kind!=='bomber'||d>ranks.bomber.range**2))continue
+      if (!flying(a.kind) && d <= f.arrival ** 2) {
         const owner = r.towns.findIndex((v) => v.army.includes(a))
         const contender = player ? 'player' : side(s, owner < 0 ? 'main' : owner)
         if (holder && holder !== contender) contested = true
@@ -1658,6 +1660,7 @@ export function frontier(
       if (tick && !a.cool) {
         const amount = player ? strength(s, a, true, undefined, true) : ranks[a.kind].damage
         if (player) playerDamage = true
+        if(a.kind==='bomber'){a.attack=s.tick;a.aim={x:t.x,z:t.z};a.cool=ranks.bomber.cooldown}
         power += amount
         if (t.buildings) trace?.hit('frontier' + id, a, amount)
       }

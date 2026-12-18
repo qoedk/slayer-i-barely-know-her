@@ -1,3 +1,5 @@
+import {airTypes} from './flight'
+import {wings} from '../data/flight'
 import { landscapesText } from './landscapes'
 import { campaign } from '../data/expansion'
 import { courtFor } from './registry'
@@ -26,6 +28,7 @@ export function skirmishText(setup: Setup) {
   const clean = structuredClone(original)
   for (const k of Object.keys(tables) as (keyof typeof tables)[]) Object.assign(tables[k], clean[k])
   applyCourt(structuredClone(home))
+  wings.forEach((kind,i)=>{const label=airTypes[home.id]?.[i]; if(label)warText.troopTip[kind]=label+' · '+warText.troopTip[kind]})
   coast.title = lore.maps[setup.terrain ?? 0]!
   const landscape = landscapesText[(setup.terrain ?? 0) - 3]
   if (landscape) {

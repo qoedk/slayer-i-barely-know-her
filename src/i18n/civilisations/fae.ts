@@ -294,6 +294,7 @@ export default {
     guard: 'Lady in Red',
     seer: 'Fortune Tellerpillar',
     archer: 'Bow Peep',
+    airbow: 'Air archer', bomber: 'Siege bomber', airlift: 'Air transport',
     catapult: 'Peashooter',
     berserker: 'Sir Cumference',
     mage: 'Frosted Tips',

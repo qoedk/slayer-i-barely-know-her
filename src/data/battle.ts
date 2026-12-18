@@ -16,10 +16,14 @@ export const troops = [
   'solar',
   'chariot',
   'colossus',
+  'airbow','bomber','airlift',
 ] as const
 export type Troop = (typeof troops)[number]
 export const minimumTraining = 5
 export const ranks = {
+airbow:{hp:86,damage:16,range:7,cooldown:24,speed:6.4,cost:{grain:35,timber:35,ore:15},seconds:12},
+bomber:{hp:142,damage:20,range:5,cooldown:55,speed:4.1,cost:{grain:40,timber:70,ore:35},seconds:18},
+airlift:{hp:165,damage:0,range:0,cooldown:20,speed:5,cost:{grain:30,timber:65,ore:20},seconds:15},
   wizard: {
     hp: 65,
     damage: 35,

@@ -1,3 +1,4 @@
+import {flying,flight} from './data/flight'
 import {courtFor} from './i18n/registry'
 
 import { rivalry } from './banter'
@@ -144,12 +145,12 @@ export function commandDesk(
         u.hp && !u.hidden &&
         near(
           u.position,
-          u === w.hilda ? 1.42 : 0.82,
+          flying(u.kind)?flight.height:u === w.hilda ? 1.42 : 0.82,
           u === w.hilda ? 0.86 : 0.54,
           u === w.hilda ? 1.38 : 0.83,
         ),
     )
-    const soldier = w.army.find((u) => near(u.position, 0.82, 0.55, 0.85))
+    const soldier = w.army.find((u) => flying(u.kind)?near(u.position,flight.height,1.34,1.24):near(u.position, 0.82, 0.55, 0.85))
     if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
     const paper=w.enemyRuse.tower
@@ -359,7 +360,7 @@ export function commandDesk(
     }
     return centre
   }
-  function command(type: 'assault' | 'recall' | 'halt' | 'decoy', focus?: number, append = false) {
+  function command(type: 'assault' | 'recall' | 'halt' | 'decoy' | 'embarkAir' | 'landAir', focus?: number, append = false) {
     if (!soldiers.value.length) return
     if (type === 'assault') speak('attack')
     orders.push({ type, ids: [...soldiers.value], focus, append })
@@ -470,7 +471,7 @@ export function commandDesk(
       const source = w.army.find((a) => a.id === hit.id)
       if (!source) return
       const group = w.army.filter((a) => a.hp > 0 && a.kind === source.kind &&
-        a.role === source.role && !!a.myth === !!source.myth && visible(project(a.position, 0.82)))
+        a.role === source.role && !!a.myth === !!source.myth && visible(project(a.position, flying(a.kind)?flight.height:0.82)))
       selectArmy(merge(soldiers.value, group.map((a) => a.id)), false, shift)
     }
   }
@@ -482,7 +483,7 @@ export function commandDesk(
     const scale = innerHeight / (2 * view.camera.top)
     const pad = cfg.camera.input.dragPadding
     const squad = w.army.filter((u) => {
-      const p = project(u.position, 0.82)
+      const p = project(u.position, flying(u.kind)?flight.height:0.82)
       const dx = Math.max(bounds.x - p.x, p.x - bounds.x - bounds.width, 0)
       const dy = Math.max(bounds.y - p.y, p.y - bounds.y - bounds.height, 0)
       return u.hp > 0 && (dx / (0.55 * scale + pad)) ** 2 + (dy / (0.85 * scale + pad)) ** 2 <= 1
@@ -852,7 +853,7 @@ export function commandDesk(
           (!enemy || (u !== w.hilda && !soldiers.value.length)))
       )
         continue
-      const p = project(u.position, u.kind === 'queen' ? 3.76 : 1.85)
+      const p = project(u.position, flying(u.kind)?flight.height+1.55:u.kind === 'queen' ? 3.76 : 1.85)
       p.y -= u.kind === 'queen' ? 22 : 8
       if (p.x < 0 || p.x > innerWidth || p.y < 0 || p.y > innerHeight) continue
       next.push({

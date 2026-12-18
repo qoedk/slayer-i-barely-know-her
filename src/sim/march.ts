@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { battle, ranks } from '../data/battle'
 import { dynasty, house } from '../data/dynasty'
 import type { Fighter } from './battle'
@@ -29,6 +30,7 @@ export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
     ranks[u.kind].speed *
     (returning ? (court.regroup ?? 1) : 1) *
     (!friendly && s.war.town.haste > s.tick ? dynasty.bonus : 1)
+  if (flying(u.kind))return base
   if (!factor || u.kind === 'queen' || u.kind === 'catapult' || u.kind === 'ram') return base
   return atlas[cell(u.position)] === 'forest' ? base * factor : base
 }
@@ -117,7 +119,7 @@ export function regroup(s: State, units: Fighter[], friendly: boolean) {
   const groups = new Map<string, { unit: Fighter; left: number; speed: number }[]>()
   for (const unit of units) {
     const file = unit.file
-    if (!file) continue
+    if (!file || flying(unit.kind)) continue
     file.pace = undefined
     if (!unit.hp || unit.board || unit.sieging || !unit.path.length) continue
     // A neighbouring soldier can occupy a turning point. Skip it only when the

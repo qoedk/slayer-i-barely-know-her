@@ -302,6 +302,7 @@ export default {
     guard: 'Body Shop',
     seer: 'Predictive Text',
     archer: 'Nail Technician',
+    airbow: 'Air archer', bomber: 'Siege bomber', airlift: 'Air transport',
     catapult: 'Throwing Arm',
     berserker: 'Major Malfunction',
     mage: 'Chill Pill',

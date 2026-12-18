@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import type { Point } from '../data/harbour'
 import { region, homeTerritory } from '../data/realm'
 import { journey, nearest, sq } from './terrain'
@@ -74,6 +75,7 @@ export function guardMovement(s: State) {
   if (!walls.length) return
   const checks: { u: Traveller; from: Point; side: Side }[] = []
   function watch(u: Traveller, side: Side) {
+    if("kind" in u && typeof u.kind==="string" && flying(u.kind))return
     checks.push({ u, from: { ...u.position }, side })
   }
   watch(s, 'own')

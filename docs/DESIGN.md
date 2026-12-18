@@ -229,6 +229,8 @@ Each age costs resources and some time at the Palace, and unlocks new buildings,
 
 ## 6. Units
 
+[Royal Air Wings](AIR_WINGS.md) lists the 51 national Workshop flyers, age gates, counters and boarding rules.
+
 ### Steel (every faction, in its own dress)
 
 Melee infantry, spearmen, archers, light and heavy horse, catapults and a later siege engine. The real units counter

@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { releaseWatch } from './watch'
 import { buildingWork } from '../data/dynasty'
 import { change, freight } from './accounts'
@@ -139,6 +140,7 @@ export type Settlement = ReturnType<typeof settlement>
 type World = State
 export const populationLimit = () => rules.limit
 export function weight(k: Troop | 'scout' | 'queen') {
+  if(flying(k))return k==='airbow'?2:3
   return k === 'catapult' || k === 'ram'
     ? 3
     : k === 'chariot' || k === 'warden'
@@ -157,7 +159,7 @@ export function population(s: World) {
     s.realm.ships.reduce((n, v) => n + v.army.reduce((m, u) => m + (u.myth ? 4 : weight(u.kind)), 0), 0) +
     s.realm.recruits.reduce((n, j) => n + (j.unit.myth ? 4 : weight(j.unit.kind)), 0) +
     s.queue +
-    s.war.army.reduce((n, u) => n + (u.myth ? 4 : weight(u.kind)), 0) +
+    s.war.army.reduce((n, u) => n + (u.passengers?.reduce((a,v)=>a+weight(v.kind),0)??0) + (u.myth ? 4 : weight(u.kind)), 0) +
     s.war.camp.reduce((n, c) => n + c.queue.reduce((m, k) => m + weight(k), 0), 0) +
     Number((s.war.scouting ?? 0) > 0)
   )

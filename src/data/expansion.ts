@@ -28,7 +28,7 @@ export const industry: Partial<Record<Plan, Resource>> = { farm: 'grain', mine: 
 export const recruits: Partial<Record<Plan, Troop[]>> = {
   barracks: ['guard', 'seer', 'berserker', 'warden'],
   range: ['archer'],
-  workshop: ['catapult', 'ram'],
+  workshop: ['catapult', 'ram','airbow','bomber','airlift'],
   sanctum: ['mage', 'wizard', 'witch', 'warlock', 'solar'],
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
@@ -47,13 +47,13 @@ export const requires: Partial<Record<Plan | Troop, Age>> = {
   chariot: 1,
   colossus: 3,
   archer: 1,
-  catapult: 2,
+  catapult: 2, airbow:2,bomber:3,airlift:2,
   berserker: 3,
 }
 export const siegeStudies = ['ram', 'catapult'] as const
 export const forgeTracks = ['armour', 'melee', 'archery'] as const
 export const weaponBonus = 0.05
-export const studies = ['worker', 'boat', 'queen', ...troops] as const
+export const studies = ['worker', 'boat', 'queen', ...troops.filter(k=>k!=='airlift')] as const
 export type Study = (typeof studies)[number]
 export const powers = ['rally', 'return', 'frost'] as const
 export type Power = (typeof powers)[number]

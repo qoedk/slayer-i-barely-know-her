@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-18 · Codex · Royal Air Wings
+
+- [Roster and controls](AIR_WINGS.md) lists all 51 named flyers for the original 17 courts. The three newer courts keep their existing rosters. Workshop training, technology, names and hints use `airbow`, `bomber`, `airlift` in data/battle, expansion, dynasty, flight and i18n. Crown unlocks arrows and transport, Legend unlocks bombers. Site queues and housing apply. Higher difficulty rivals can recruit combat flyers. AI transport missions and extended balance testing remain open.
+- In sim/battle, march, operations, realm, scouting, barriers, harbour, watch, settlement and airlift, flights cross terrain directly. Ranged units can retaliate. Occupation needs ground troops. Commands `embarkAir` and `landAir` store up to four housing spaces in optional Fighter.passengers. No new storage namespace. Orders, strategy, voxel-icon, style and render/war integrate controls, airborne selection, projectiles, hovering and banking.
+- src/render/flight.ts uses court art, equipment and crews. Run node tools/air-wings.mjs to rebuild public/air-wings.png and output/air/{playing,rear,detail}.jpg. Reviewed all models at shared scale, rear rival in greyscale on a dark field and close range. Refined Valkyrie helmet, French carriage wheels and roof, bolt reach and outboard bomb racks during prototype comparisons. Adjusted Workshop pricing layout after browser captures. Fittings can be obscured from behind. Flight motion is shared, with rigid wings.
+- tests/flight.test.ts checks all names, designs, eras, paid training, passengers through reload, crossing water, counters, bombing and occupation. tests/flight.spec.ts exercises production Workshop recruitment, icons, overflow and load/unload with accelerated queues. Full-match play on all maps and low-end GPU performance remain open.
+
 ## 2026-12-18 · Codex · Continuous gathering live playtest
 
 - [Play Ravenfjord](https://qoedk.github.io/slayer-i-barely-know-her/). The gathering changes in e4e5145 shipped with 43f2b10 and remain in ff827fe. [Pages verification and deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/50330258175) passed. Checked ff827fe in the public page, economy.counterMax in index-CU-1oxpM.js and the overflow formatter in main-DNUOWfnY.js. This entry updates docs/CHANGELOG.md only.

@@ -1,3 +1,5 @@
+import {wings,flying,airframes} from './data/flight'
+import {courts} from './i18n/registry'
 import { architecture, missingArchitecture } from './data/architecture'
 import { commandArt } from './i18n/skirmish'
 import { lakePortraits, portraits, deltaPortraits, fjordPortraits } from './data/portraits'
@@ -18,6 +20,13 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
+  if(flying(kind)){
+    const owner=courts.find(c=>c.art===commandArt)
+    const keys=Object.keys(airframes)
+    const row=owner?keys.indexOf(owner.id):-1
+    if(row<0)return null
+    return <span aria-hidden="true" class="voxel-icon" style={{animation:'none',backgroundImage:'url('+import.meta.env.BASE_URL+'air-wings.png)',backgroundSize:'300% '+keys.length*100+'%',backgroundPosition:(wings.indexOf(kind)*50)+'% '+(row*100/(keys.length-1))+'%'}}/>
+  }
   const style = architecture(commandArt.architecture)
   if (style === 'timber') {
     const key = kind === 'scout' ? 'fjord' : kind

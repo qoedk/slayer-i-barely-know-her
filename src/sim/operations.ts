@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { house } from "../data/dynasty"
 import { battle, operations as tuning, ranks, warlord } from '../data/battle'
 import { recruits, rules } from '../data/expansion'
@@ -232,8 +233,8 @@ export function send(s: State, group: Fighter[], objective: Objective) {
     u.file = filePosition(s, group, i, formationWidth(group.length))
     u.raid = true
     u.operation = { objective, started: s.tick, size: group.length }
-    u.path = route(u.position, at, s.sites,u.kind==='guard' && !!house(s.realm.setup.rival).tides)
-    lanes(s, u)
+    u.path = flying(u.kind)?[point(at)]:route(u.position, at, s.sites,u.kind==='guard' && !!house(s.realm.setup.rival).tides)
+    if(!flying(u.kind))lanes(s, u)
   }
 }
 
@@ -246,7 +247,7 @@ export function recall(s: State, u: Fighter) {
   u.detour = undefined
   if (u.post) u.home = u.post
   u.post = undefined
-  u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
+  u.path = flying(u.kind)?[point(u.home)]:route(u.position, landing(u.home, s.sites).target, s.sites)
 }
 
 // Reassess on approach. Once committed, finish the local task or break off.

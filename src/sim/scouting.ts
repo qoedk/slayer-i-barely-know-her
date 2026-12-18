@@ -1,3 +1,4 @@
+import {flying} from '../data/flight'
 import { change } from './accounts'
 import { campaign } from '../data/expansion'
 import { campaignRules as c } from '../data/saga'
@@ -140,8 +141,8 @@ export function scout(s: World) {
     }
     const nearby = (u: { position: Point }) => sq(u.position, p) <= r.rally ** 2
     const crowd = party.filter(nearby)
-    const troops = s.war.army.filter((u) => u.hp > 0 && nearby(u))
-    const defenders = s.war.guards.filter((u) => u.hp > 0 && nearby(u))
+    const troops = s.war.army.filter((u) => u.hp > 0 && !flying(u.kind) && nearby(u))
+    const defenders = s.war.guards.filter((u) => u.hp > 0 && !flying(u.kind) && nearby(u))
     const rivalCount =
       defenders.length +
       (s.war.town.hall
