@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-18 · Codex · Continuous gathering live playtest
+
+- [Play Ravenfjord](https://qoedk.github.io/slayer-i-barely-know-her/). The gathering changes in e4e5145 shipped with 43f2b10 and remain in ff827fe. [Pages verification and deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/50330258175) passed. Checked ff827fe in the public page, economy.counterMax in index-CU-1oxpM.js and the overflow formatter in main-DNUOWfnY.js. This entry updates docs/CHANGELOG.md only.
+- To reproduce the original Atlantis case, keep workers on grain, timber and ore past 1,200, 900 and 500 respectively. Watch for repeated deliveries and falling source amounts without spending. Above 9,999, hover over the counter to see the full balance. Save, reload and spend from it. Check nearby sources and paid farm renewal after depletion. Report the match ID and game time for any unexpected stall.
+- The original local gathering build passed 605 tests and the Chrome counter check. Long-match balance with the new courts remains open.
+
 ## 2026-12-18 · Codex · Three court production work
 
 - [Court guide and review sheets](THREE_COURTS.md) describe the first playable scope and separate remaining workshop ideas. Added the DAN, JEL and AXM manuscript pages to the Royal Library, with 49 court IDs and eleven exchange IDs per court.
