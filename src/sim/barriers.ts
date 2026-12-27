@@ -1,4 +1,4 @@
-import {flying} from '../data/flight'
+import { flying } from '../data/flight'
 import type { Point } from '../data/harbour'
 import { region, homeTerritory } from '../data/realm'
 import { journey, nearest, sq } from './terrain'
@@ -75,7 +75,7 @@ export function guardMovement(s: State) {
   if (!walls.length) return
   const checks: { u: Traveller; from: Point; side: Side }[] = []
   function watch(u: Traveller, side: Side) {
-    if("kind" in u && typeof u.kind==="string" && flying(u.kind))return
+    if ('kind' in u && typeof u.kind === 'string' && flying(u.kind)) return
     checks.push({ u, from: { ...u.position }, side })
   }
   watch(s, 'own')
@@ -103,14 +103,18 @@ export function guardMovement(s: State) {
       if (detour.length && detour.at(-1)!.x === goal.x && detour.at(-1)!.z === goal.z) u.path = detour
       else {
         if (!u.path.length) u.path = [goal]
-        if (!inside(from) || !inside(goal)) continue
-        // A wall may cover the chosen working position. Try another actual
-        // edge of the same resource. Never credit cargo from across a wall.
+        if (!inside(goal)) continue
+        // A wall may cover a working position. An incoming builder can be
+        // on the regional grid while the work itself is in the meadow.
         const worker = side === 'own' && s.workers.find((w) => w === u)
-        if (worker && worker.job.type === 'gather' && !worker.cargo) {
-          const source = worker.job.target
+        const job = worker ? worker.job : undefined
+        const work = job?.type === 'build' || job?.type === 'mend'
+        if (!inside(from) && !work) continue
+        if (worker && !worker.cargo && (job?.type === 'gather' || work)) {
+          const source = work ? s.sites.find((v) => v.id === job.site) : job.target
+          if (!source || (work && !inside(source))) continue
           const d = meadow.clearance
-          const options = []
+          let options: Point[] = []
           for (const offset of [0, -1, 1, -1.5, 1.5]) {
             for (const sign of [-1, 1]) {
               options.push(
@@ -119,10 +123,22 @@ export function guardMovement(s: State) {
               )
             }
           }
+          if (work) {
+            const occupied = s.workers
+              .filter((v) => v !== worker && !v.aboard)
+              .map((v) => v.destination ?? v.position)
+            const vacant = options.filter((p) => occupied.every((q) => sq(p, q) >= meadow.workerGap ** 2))
+            const inUse = options.filter((p) => !vacant.includes(p))
+            const byDistance = (a: Point, b: Point) => sq(goal, a) - sq(goal, b)
+            options = [...vacant.sort(byDistance), ...inUse.sort(byDistance)]
+          }
+          const needsGate = !homeTerritory(from) && closed.some((w) => sq(w, region.gate) < 1)
           for (const spot of options) {
             if (!clear(spot, obstacles) || closed.some((w) => crosses(spot, source, w))) continue
-            const path = route(from, spot, obstacles)
-            if (!path.length || path.at(-1)!.x !== spot.x || path.at(-1)!.z !== spot.z) continue
+            const path = needsGate
+              ? gateRoute(from, spot, walls, closed, obstacles)
+              : route(from, spot, obstacles)
+            if (!path?.length || sq(path.at(-1)!, spot) !== 0) continue
             worker.path = path
             worker.destination = spot
             break

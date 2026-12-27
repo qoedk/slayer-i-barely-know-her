@@ -44,6 +44,7 @@ export const meadow = {
   south: -1,
   cell: 0.5,
   clearance: 2,
+  workerGap: 1.5,
   centre: { x: 19, z: -7 },
   hall: { x: 3.54, z: -5.51 },
   drop: { x: 3.5, z: -1.5 },

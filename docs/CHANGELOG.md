@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Let builders find the free edge of a walled plot
+
+- On Blossom Sound with terrain index 6, seed 981, Japan versus Egypt and a mixed fleet opening, two workers stood outside their own wall for the rest of a scripted crown contest. Their assigned side of the house touched a wall. With 17 beds full they could never replace a lost scout.
+- In src/sim/barriers.ts let builders and repairers try another clear working edge, route from the region through the gate and favour places another worker has not claimed. Use the existing spacing in src/data/settlement.ts and src/sim/settlement.ts. No new save keys. Locked gates and walls still obstruct the route.
+- tests/gate-workers.test.ts reproduces the failure, a closed gate, a reload, opening the gate, both kinds of work and an actual replacement. All 158 cases in six movement, combat and old-save suites passed, along with typecheck, targeted lint and the content audit. The longer balance runs and a separate blocked escort case remain under review.
+- Run 52164816467 published f0f6136 and the public site served that revision.
+
 ## 2026-12-27 · Codex · Check two complete score loops and all three victory paths
 
 - In tests/score-loops.spec.ts use an isolated Web Audio graph to decode each of the 20 local masters and render two full periods plus a second. Committed only the measurements in docs/SCORE_PLAYBACK.csv. The production Chrome pass measured 9,198 seconds across both cycles and matched every repeated sample. No silent second was detected. No new audio, voice lines or save keys.

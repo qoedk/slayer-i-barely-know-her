@@ -328,7 +328,7 @@ function approach(s: Settlement, w: Worker, p: Point & { facing?: number }) {
     const occupied = s.workers.filter((v) => v !== w && !v.aboard).map((v) => v.destination ?? v.position)
     const free = places
       .map((q) => landing(q, s.sites).target)
-      .filter((q) => occupied.every((v) => dist(v, q) >= 1.5 ** 2))
+      .filter((q) => occupied.every((v) => dist(v, q) >= meadow.workerGap ** 2))
     if (free.length) return send(s, w, free.sort((a, b) => dist(a, w.position) - dist(b, w.position))[0]!)
   }
   const score = (q: Point) =>
