@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Bound the cost of searching around walls
+
+- A Hard Strike a Pose siege at seed 2027, terrain 5, Arctic versus Rus, walls script, exposed repeated reconstruction of the same meadow routes whenever an owner, ally or enemy needed a different set of closed gates. In src/sim/paths.ts cache up to four grids per current harbour, keyed by obstacle coordinates and clearance. Cache open cells and up to eight breadth-first frontiers per grid. Each result gets fresh waypoints. No simulation or save fields, unit costs or terrain rules changed.
+- Compared 12,062 exact route arrays to b34fd14 across all 20 owners at seeds 0, 73, 981 and 2027, with changing coordinates, ownership obstacles, buildings and gates. tests/routes.test.ts compares every turn against an uncached reference including diagonals and tied paths. 29/29 routing, formation and waterfront cases passed plus typecheck and lint.
+- Replayed 72,000 ticks with the same scripted player. The trial JSON was byte-identical including orders, snapshots, 234 objective transitions and unresolved result. Local Bun CPU profile duration changed from 522.63 s to 131.12 s. Of 119 completed 30-second simulation windows, 48 vs 13 had a tick of at least 50 ms. Worst observed tick 435 vs 106 ms. These are single runs with changing background load. Recheck in a browser before making playback or energy claims. Traces in output/public27/modes/{trace,routes-trace}.
+
 ## 2026-12-27 · Codex · Optional reports that players can inspect before sharing
 
 - Pause or results → Diagnostics → Report a problem shows build, random match ID, courts, game time, difficulty, battle, format, map and seed. Copy selects the text if clipboard access is unavailable. The public GitHub link carries no session details and opens only on request. Added .github/ISSUE_TEMPLATE/gameplay.md and updated README and DIAGNOSTICS.

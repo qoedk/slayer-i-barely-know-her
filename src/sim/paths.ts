@@ -140,46 +140,84 @@ const point = (i: number) => ({
   x: m.gate.x + (i % width) * m.cell,
   z: m.north + Math.floor(i / width) * m.cell,
 })
-// A group order often searches the same meadow hundreds of times. Cache only the
-// current layout, never a path or a reference to mutable simulation objects.
+// Walls require different routes for the owner, allies and enemies. Retain
+// a few recent meadow grids so switching between gates, closed walls and
+// ordinary site checks does not rebuild every cell on every tick. Each key
+// contains all inputs to clear(). No actor, site or returned path is shared.
 const directions = [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
+const count = width * depth
+type Search = { previous: Int16Array; queue: Int16Array; head: number; tail: number }
+type Grid = {
+  clear: Uint8Array
+  links: number[][]
+  searches: Map<number, Search>
+}
+const grids = new Map<string, Grid>()
 let cells: Point[] = []
-let layout: string | undefined
 let meadowPort: typeof port | undefined
-const links: number[][] = []
-function meadowLinks(sites: Point[]) {
-  const key =
-    m.gate.x +
-    ':' +
-    m.north +
-    ':' +
-    sites.map((p) => [p.x, p.z, 'kind' in p ? p.kind : ''].join(',')).join(';')
-  if (layout !== key || meadowPort !== port) {
+function meadowGrid(sites: Point[]) {
+  if (meadowPort !== port || cells[0]?.x !== m.gate.x || cells[0]?.z !== m.north) {
+    grids.clear()
     meadowPort = port
-    if (cells[0]?.z !== m.north || cells[0]?.x !== m.gate.x)
-      cells = Array.from({ length: width * depth }, (_, i) => point(i))
-    layout = key
-    links.length = 0
+    cells = Array.from({ length: count }, (_, i) => point(i))
   }
-  return (current: number) => {
-    if (links[current]) return links[current]
-    const a = cells[current]!
-    const next: number[] = []
-    for (const delta of directions) {
-      const i = current + delta
-      const b = cells[i]
-      if (!b || Math.abs(b.x - a.x) > m.cell || !clear(b, sites)) continue
-      if (
-        a.x !== b.x &&
-        a.z !== b.z &&
-        (!clear({ x: a.x, z: b.z }, sites) || !clear({ x: b.x, z: a.z }, sites))
-      )
-        continue
-      next.push(i)
+  let key = ''
+  for (const p of sites) {
+    const narrow = 'kind' in p && (p.kind === 'wall' || p.kind === 'gate')
+    key += p.x + ',' + p.z + (narrow ? 'w' : 's')
+  }
+  const old = grids.get(key)
+  if (old) return old
+  if (grids.size >= 4) grids.delete(grids.keys().next().value!)
+  const grid: Grid = { clear: new Uint8Array(count), links: [], searches: new Map() }
+  grids.set(key, grid)
+  return grid
+}
+function open(grid: Grid, i: number, sites: Point[]) {
+  if (!grid.clear[i]) grid.clear[i] = clear(cells[i]!, sites) ? 1 : 2
+  return grid.clear[i] === 1
+}
+function neighbours(grid: Grid, current: number, sites: Point[]) {
+  if (grid.links[current]) return grid.links[current]
+  const a = cells[current]!
+  const next: number[] = []
+  for (const delta of directions) {
+    const i = current + delta
+    const b = cells[i]
+    if (!b || Math.abs(b.x - a.x) > m.cell || !open(grid, i, sites)) continue
+    // A diagonal can only pass between two open orthogonal neighbours.
+    if (a.x !== b.x && a.z !== b.z) {
+      const row = b.z > a.z ? width : -width
+      if (!open(grid, current + row, sites) || !open(grid, i - row, sites)) continue
     }
-    links[current] = next
-    return next
+    next.push(i)
   }
+  grid.links[current] = next
+  return next
+}
+function reach(grid: Grid, origin: number, end: number, sites: Point[]) {
+  let search = grid.searches.get(origin)
+  if (!search) {
+    if (grid.searches.size >= 8) grid.searches.delete(grid.searches.keys().next().value!)
+    const previous = new Int16Array(count).fill(-1)
+    previous[origin] = origin
+    const queue = new Int16Array(count)
+    queue[0] = origin
+    search = { previous, queue, head: 0, tail: 1 }
+    grid.searches.set(origin, search)
+  }
+  // Resume exactly the same breadth-first traversal. Finish every neighbour
+  // of the current cell so a later destination has identical tie breaking.
+  const { previous, queue } = search
+  while (search.head < search.tail && previous[end] === -1) {
+    const current = queue[search.head++]!
+    for (const next of neighbours(grid, current, sites)) {
+      if (previous[next] !== -1) continue
+      queue[search.tail++] = next
+      previous[next] = current
+    }
+  }
+  return previous
 }
 function cross(from: Point, to: Point, sites: Point[]) {
   const start = landing(from, sites).target
@@ -188,18 +226,7 @@ function cross(from: Point, to: Point, sites: Point[]) {
   // A wall can interrupt a step between grid points. An off-grid goal has
   // no predecessor, so leave the move blocked for the caller to retry.
   if (!Number.isInteger(end) || end < 0 || end >= width * depth) return []
-  const previous = new Int16Array(width * depth).fill(-1)
-  previous[origin] = origin
-  const queue = [origin]
-  const neighbours = meadowLinks(sites)
-  for (let i = 0; i < queue.length && previous[end] === -1; i++) {
-    const current = queue[i]!
-    for (const next of neighbours(current)) {
-      if (previous[next] !== -1) continue
-      queue.push(next)
-      previous[next] = current
-    }
-  }
+  const previous = reach(meadowGrid(sites), origin, end, sites)
   if (previous[end] === -1) return []
   const path: Point[] = []
   let last = 0
