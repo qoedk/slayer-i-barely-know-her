@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · France ranged art
+
+- Twin spires frame a moving beam and gold shot. Chill Valet has an ermine collar and a forked ice sceptre. Longbow Lawn has edged grass lanes with arrow strikes. Bow Peep draws a longbow under a plumed cap. Updated src/render/france.ts, src/render/war.ts and public/france-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/france-play.png) · [Greyscale neighbours](art/ranged/france-family-grey.png) · [HUD](art/ranged/france-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/france. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 31.6 → 30.2, p95 50.0 → 66.6 ms, median calls 913 → 913, triangles 2,804,590 → 2,828,374. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed india live on 0613a82 via run 52180391913 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · India ranged art
 
 - Petal cradle and trunnion tassels on the Monsoon Sling, a peacock fan and drop staff, braced targets in planted beds and a drawn recurve with quiver. High host load affected both benchmark passes. Updated src/render/india.ts, src/render/workshop.ts, src/render/war.ts and public/india-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
