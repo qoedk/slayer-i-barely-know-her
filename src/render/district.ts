@@ -189,11 +189,22 @@ export function district(kind: string, seed: number) {
       break
     case 'range':
       deck(0.11, 3.61, 1.08, -1.14)
+      screen(0, 0.95, -1.554, 3.29, 1.54)
+      for (const s of sides) {
+        lantern(s * 1.47, 1.42, -0.623)
+        for (const z of [-0.62, 1.49]) beam(1.84 * s, z, 0.706, vermilion)
+        for (const y of [0.213, 0.54]) g.box([s * 1.84, y, 0.43], [0.096, 0.077, 2.26], dark)
+        g.box([s * 1.84, 0.732, 0.43], [0.143, 0.068, 2.38], vermilion)
+      }
       for (const s of sides) beam(1.61 * s, -1.32, 1.83)
       gable(1.78, 1.85, 0.56, -1.2, 0.35, jade)
       for (let i = -1; i <= 1; i++) {
         const x = i * 1.24,
           y = i ? 1 : 1.55
+        g.box([x, 0.052, 0.568], [0.983, 0.102, 2.32], rice)
+        for (const z of [-0.24, 1.34]) g.box([x, 0.109, z], [0.986, 0.026, 0.069], jade)
+        g.rod([x, y, 0.95], [x + 0.13, y + 0.089, 1.524], 0.021, cedar)
+        g.box([x + 0.13, y + 0.089, 1.524], [0.073, 0.055, 0.119], silk)
         for (const f of sides) g.rod([x + f * 0.42, 0, 0.85], [x, y + 0.22, 0.78], 0.072, cedar)
         for (let j = 0; j < 5; j++)
           g.rod(

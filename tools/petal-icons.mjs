@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises'
 const court = process.argv[2] ?? 'japan'
 if (!['fae', 'pelagia', 'axiom', 'france', 'atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali', 'japan', 'egypt', 'vikings', 'mexicana', 'china', 'india'].includes(court))
   throw Error('Unknown atlas court: ' + court)
-const server = await createServer({ server: { host: '127.0.0.1', port: 5348, open: false } })
+const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false } })
 await server.listen()
 const browser = await chromium.launch({
   channel: process.env.PW_BROWSER ?? 'chrome',
@@ -21,7 +21,7 @@ try {
   const lake = !egypt && !['vikings', 'japan'].includes(court)
   const vikings = court === 'vikings'
   const png = await page.evaluate(
-    async ({ egypt, vikings, lake, slug }) => {
+    async ({ egypt, vikings, lake, slug, ranged }) => {
       const { fjordSite } = await import('/src/render/ravenfjord.ts')
       const { courtyard } = await import('/src/render/horizon.ts')
       const { rampart, segment } = await import('/src/render/realms.ts')
@@ -164,7 +164,17 @@ try {
         })
         return root
       }
+      if (ranged) {
+        const previous = new Image()
+        const name = vikings ? 'fjord' : egypt ? 'delta' : slug === 'japan' ? 'petal' : slug === 'mexicana' ? 'lake' : slug
+        previous.src = '/' + name + '-atlas.png'
+        await previous.decode()
+        if (previous.width !== sheet.width || previous.height !== sheet.height) throw Error('Atlas size mismatch')
+        ctx.drawImage(previous, 0, 0)
+      }
       for (const [row, key] of portraits.entries()) {
+        if (ranged && !['archer','catapult','mage','range'].includes(key)) continue
+        ctx.clearRect(0, row * size, sheet.width, size)
         const sc = new T.Scene(),
           l = new T.DirectionalLight(0xffeed9, 2.4),
           o = sculpt(key)
@@ -200,7 +210,7 @@ try {
       }
       return sheet.toDataURL()
     },
-    { egypt, vikings, lake, slug: court },
+    { egypt, vikings, lake, slug: court, ranged: process.argv.includes('--ranged') },
   )
   await writeFile(
     lake

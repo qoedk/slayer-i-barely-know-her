@@ -3,7 +3,8 @@ import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-const output = 'output/p11'
+const court = process.env.COURT
+const output = court ? 'output/wave/' + court : 'output/p11'
 await mkdir(output, { recursive: true })
 const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false, hmr: false } })
 await server.listen()
@@ -14,12 +15,13 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   page.setDefaultTimeout(120000)
-  page.on('pageerror', console.error)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
   const url = server.resolvedUrls.local[0]
   await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(url + 'preview.html')
   const { sheets, counts } = await page.evaluate(
-    async (before) => {
+    async ({ before, court }) => {
       const T = await import('/node_modules/three/build/three.module.js')
       const {
         settings: { camera: c },
@@ -28,7 +30,7 @@ try {
       const { factions, factionSlug } = await import('/src/data/dynasty.ts')
       const jelly = factionSlug('pelagia')
       async function load(path) {
-        const { model } = await import(path + '/war.ts')
+        const { model, mount } = await import(path + '/war.ts')
         const { fjordSite } = await import(path + '/ravenfjord.ts')
         const { townBuilding } = await import(path + '/town.ts')
         return (f, k, r, small, action) => {
@@ -47,31 +49,42 @@ try {
             const arm = gear.getObjectByName('throwing-arm')
             if (arm) arm.rotation.x = 1.54
           }
+          if (courtFor(f).art.units === 'hippodrome' && k === 'archer') {
+            rig.root.position.y = 0.66
+            return mount('horse').horse.add(rig.root)
+          }
           return rig.root
         }
       }
       const current = await load('/src/render'),
-        old = before ? await load('/output/p11/before/render') : null
+        old = before ? await load(court ? '/output/wave/before/render' : '/output/p11/before/render') : null
       const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
       renderer.toneMapping = T.ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.05
       const sheets = {},
         counts = {}
       const kinds = ['catapult', 'mage', 'range', 'archer']
-      const rows = old
+      const id = factionSlug(court)
+      if (court && (id === undefined || !old)) throw Error('Need a registered court and original source')
+      const rows = court
         ? [
-            [0, old],
-            [0, current],
-            [1, old],
-            [1, current],
-            [jelly, old],
-            [jelly, current],
+            [id, old],
+            [id, current],
           ]
-        : [
-            [0, current],
-            [1, current],
-            [jelly, current],
-          ]
+        : old
+          ? [
+              [0, old],
+              [0, current],
+              [1, old],
+              [1, current],
+              [jelly, old],
+              [jelly, current],
+            ]
+          : [
+              [0, current],
+              [1, current],
+              [jelly, current],
+            ]
       for (const [name, scale, w, h] of [
         ['courts', 720 / c.normal, 192, 188],
         ['play', 720 / c.normal, 192, 188],
@@ -80,6 +93,7 @@ try {
         ['action', 48, 358, 314],
         ['family', 720 / c.normal, 192, 188],
       ]) {
+        if (court && name === 'courts') continue
         const canvas = document.createElement('canvas'),
           ctx = canvas.getContext('2d')
         const roles =
@@ -125,14 +139,24 @@ try {
         sheets[name + '-grey'] = canvas.toDataURL()
       }
       // Verify the four HUD rows against the refreshed atlas, at native size.
-      const { fjordPortraits, deltaPortraits, lakePortraits } = await import('/src/data/portraits.ts')
+      const { fjordPortraits, deltaPortraits, lakePortraits, portraits } =
+        await import('/src/data/portraits.ts')
       const strip = document.createElement('canvas')
       strip.width = 384
-      strip.height = 768
+      strip.height = court ? 256 : 768
       const pen = strip.getContext('2d')
-      for (const [j, list] of [fjordPortraits, deltaPortraits, lakePortraits].entries()) {
+      for (const [j, list] of (court
+        ? [court === 'japan' ? portraits : lakePortraits]
+        : [fjordPortraits, deltaPortraits, lakePortraits]
+      ).entries()) {
         const img = new Image()
-        img.src = j === 2 ? '/pelagia-atlas.png' : j ? '/delta-atlas.png' : '/fjord-atlas.png'
+        img.src = court
+          ? '/' + (court === 'japan' ? 'petal' : court === 'mexicana' ? 'lake' : court) + '-atlas.png'
+          : j === 2
+            ? '/pelagia-atlas.png'
+            : j
+              ? '/delta-atlas.png'
+              : '/fjord-atlas.png'
         await img.decode()
         for (const [i, k] of kinds.entries()) {
           const row = list.indexOf(k)
@@ -143,13 +167,13 @@ try {
       sheets.icons = strip.toDataURL()
       return { sheets, counts }
     },
-    existsSync(output + '/before/render/war.ts'),
+    { court, before: existsSync((court ? 'output/wave' : output) + '/before/render/war.ts') },
   )
   for (const [name, data] of Object.entries(sheets))
     await writeFile(output + '/' + name + '.png', Buffer.from(data.split(',')[1], 'base64'))
   await writeFile(output + '/counts.json', JSON.stringify(counts, null, 2))
   if (process.argv.includes('--match'))
-    for (const faction of ['vikings', 'egypt', 'pelagia']) {
+    for (const faction of court ? [court] : ['vikings', 'egypt', 'pelagia']) {
       const rival = faction === 'vikings' ? 'egypt' : 'vikings'
       await page.goto(url + '?faction=' + faction + '&rival=' + rival + '&terrain=coast&seed=0')
       await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 90000 })
@@ -222,6 +246,7 @@ try {
       await page.waitForTimeout(400)
       await page.screenshot({ path: output + '/' + faction + '-ghost.png' })
     }
+  if (errors.length) throw Error(errors.join('\n'))
 } finally {
   await browser.close()
   await server.close()

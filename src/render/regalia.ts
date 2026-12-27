@@ -73,8 +73,38 @@ export function vestments(k: School, rival: boolean, japan = false) {
         g.rod([x, y, -0.24], [x, y, -0.22], 0.093, cloth)
       }
     } else {
+      // A curling breaker stays distinct from the wizard's round drum halo.
+      g.rope(
+        [
+          [-0.24, 1.08, -0.16],
+          [0.223, 1.24, -0.22],
+          [0.397, 1.62, -0.2],
+          [0.268, 1.846, -0.153],
+          [0.038, 1.778, -0.11],
+        ],
+        0.115,
+        cloth,
+        8,
+      )
+      for (let j = 0; j < 4; j++) {
+        const a = j * 0.673
+        g.rock(
+          [0.232 + 0.244 * Math.cos(a), 1.69 + 0.218 * Math.sin(a), -0.09],
+          [0.109, 0.094, 0.112],
+          j % 2 ? light : 0xfff5ec,
+        )
+      }
       for (const s of [-1, 1])
         for (let i = 0; i < 10; i++) {
+          if (i % 3 === 0)
+            g.rod(
+              [s * 0.23, 0.74, 0.14],
+              [s * (0.23 + 0.55 * Math.sin(i * 0.19)), 0.74 + 0.55 * Math.cos(i * 0.19), 0.15],
+              0.017,
+              hem,
+              0.017,
+              4,
+            )
           const a = i * 0.19
           g.box(
             [s * (0.23 + 0.46 * Math.sin(a)), 0.74 + 0.46 * Math.cos(a), 0.11],

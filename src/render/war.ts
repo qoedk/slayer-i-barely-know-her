@@ -25,9 +25,8 @@ import { savannaBuffalo, goldCourtGear } from './mali'
 import { elephant, blackbuck, processionGear } from './india'
 import { spotted,jaguarGear } from './jaguars'
 import { deltaGear } from './delta-guard'
-import { armour, keep } from './japan'
+import { armour, keep, petalEngine } from './japan'
 import { caster, vestments, schools } from './regalia'
-import { runecart } from './industry'
 import * as T from 'three'
 import { battle as b, type Unit } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -448,19 +447,20 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
       : art.units === 'samurai' && ['guard', 'berserker', 'warden', 'seer', 'archer', 'scout'].includes(kind)
         ? armour(kind, rival, role, compact)
         : kind === 'catapult'
-          ? runecart(art.units === 'samurai')
+          ? petalEngine(rival)
           : caster(kind)
             ? vestments(kind, rival, art.units === 'samurai')
             : uniform(kind, rival, role, compact)
   if ((egypt && kind === 'colossus') || ((newCourt(art.units)||art.units==='imperial' || art.units==='procession' || art.units==='couture' || art.units==='tidal' || art.units==='bronze' || art.units==='satrap' || art.units==='trail' || art.units==='floe' || art.units==='streltsy' || art.units==='caravan' || art.units==='hippodrome' || art.units==='sunbirds' || art.units==='goldCourt' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
+    const lever = gear.getObjectByName('throwing-arm')
     if (art.units === 'pelagia') {
       gear.add(glow(0, 1.33, -0.24, 0.9, 0x92eaff))
-    } else if (egypt || art.units === 'cavalry') {
-      gear.getObjectByName('throwing-arm')?.add(glow(0, 0.96, -0.934, 0.86, egypt ? 0xffba39 : 0x66fffc))
+    } else if (lever) {
+      lever.add(glow(0, 0.96, -0.934, 0.86, egypt ? 0xffba39 : art.units === 'samurai' ? 0xffbdd4 : 0x66fffc))
     } else {
-      rig.root.add(glow(0, 1.21, 0, 0.94, art.units === 'samurai' ? 0xffbdd4 : 0x66fffc))
+      rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
     }
   }
   rig.root.add(gear)
@@ -648,7 +648,7 @@ function soldier(
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
   const aiming = !role && (kind === 'archer' || kind === 'mage') &&
-    (art.units === 'cavalry' || art.units === 'chariot')
+    (art.units === 'cavalry' || art.units === 'chariot' || art.units === 'samurai')
   const lever = kind === 'catapult' ? gear.getObjectByName('throwing-arm') : undefined
   const root = new T.Group()
   let magic: T.Sprite | undefined

@@ -13,11 +13,14 @@ await page.addInitScript(() => {
   localStorage.setItem('ravenfjord.sound', 'off')
 })
 const data = []
+const court = process.env.COURT
+const folder = court ? 'output/wave/' : 'output/p11/'
+const output = court ? folder + court + '/' : folder
 try {
-  for (const faction of ['vikings', 'egypt', 'pelagia'])
+  for (const faction of court ? [court] : ['vikings', 'egypt', 'pelagia'])
     for (const build of faction === 'vikings' ? ['original', 'new'] : ['new', 'original']) {
       const server = await preview({
-        build: { outDir: 'output/p11/' + build },
+        build: { outDir: folder + build },
         preview: { host: '127.0.0.1', port: 0 },
       })
       try {
@@ -78,8 +81,8 @@ try {
         })
         console.log(build, faction, stats)
         data.push({ build, faction, ...stats })
-        await writeFile('output/p11/stress.json', JSON.stringify(data, null, 2))
-        await page.screenshot({ path: 'output/p11/' + faction + build + '300.png' })
+        await writeFile(output + 'stress.json', JSON.stringify(data, null, 2))
+        await page.screenshot({ path: output + faction + build + '300.png' })
       } finally {
         await server.close()
       }

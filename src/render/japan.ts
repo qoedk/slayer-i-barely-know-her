@@ -1,3 +1,4 @@
+import { carriage, flanks, pivot, quiver, throwingBeam } from './workshop'
 import { district } from './district'
 import { Group } from 'three'
 import { Batch } from './craft'
@@ -110,17 +111,33 @@ export function armour(kind: Unit, rival: boolean, role = 0, compact = false) {
       for (let j = 0; j < 2; j++) g.box([-0.28, 1.81 - j * 0.22, -0.46], [0.05, 0.14, 0.53], j ? gold : trim)
       g.rod([0.28, 0.6, -0.19], [0.28, 0.67, 0.47], 0.079, gold, 0.12)
     } else {
+      quiver(g, lacquer, paper, compact)
+      // The grip sits below centre on the long asymmetric yumi.
       g.rope(
         [
-          [-0.35, 0.17, 0.19],
-          [-0.42, 0.84, 0.57],
-          [-0.37, 1.86, 0.24],
+          [-0.185, 0.084, 0.162],
+          [-0.31, 0.27, 0.39],
+          [-0.43, 0.681, 0.553],
+          [-0.655, 1.547, 0.46],
+          [-0.843, 1.942, 0.119],
         ],
-        0.039,
-        timber,
+        0.045,
+        0xe6a24e,
+        compact ? 6 : 11,
       )
-      g.rod([-0.35, 0.17, 0.19], [-0.37, 1.86, 0.24], 0.01, paper)
-      for (let i = 0; i < 4; i++) g.rod([0.09, 0.49, -0.27], [0.22 + i * 0.056, 1.38, -0.3], 0.019, ink, 0.04)
+      g.rod([-0.185, 0.084, 0.162], [-0.843, 1.942, 0.119], 0.012, paper, 0.012, 3)
+      g.rod([-0.403, 0.59, 0.523], [-0.469, 0.804, 0.534], 0.052, gold, 0.052, 5)
+      g.rod([-0.43, 0.714, 0.14], [-0.43, 0.714, 0.977], 0.021, gold, 0.021, 4)
+      g.rod([-0.43, 0.714, 0.89], [-0.43, 0.714, 1.055], 0.071, ink, 0.003, 4)
+      for (const s of flanks)
+        for (let j = 0; j < 3; j++)
+          g.box(
+            [s * (0.312 + j * 0.028), 0.866 - 0.071 * j, 0],
+            [0.16, 0.06, 0.36],
+            j === 1 ? trim : lacquer,
+            [0, 0, s * 0.23],
+          )
+      g.rod([0, 1.462, 0], [0, 1.52, 0], 0.095, lacquer, 0.059, 8)
     }
   } else if (kind === 'warden') {
     g.rod([0, 1.18, 0], [0, 1.52, 0], 0.25, 0x506372, 0.19, 6)
@@ -174,4 +191,44 @@ export function armour(kind: Unit, rival: boolean, role = 0, compact = false) {
     }
   }
   return g.mesh()
+}
+
+// A folding lacquer fan guards each bearing. The cup unfolds into a blossom.
+export function petalEngine(rival: boolean) {
+  const team = rival ? 0xe63742 : 0x2a9097
+  const { g, arm } = carriage(red, ink, team)
+  throwingBeam(arm, timber, gold)
+  for (const s of flanks) {
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.319
+      g.rod(
+        [s * 0.566, 1.29, 0],
+        [s * 0.782, 1.29 + 0.575 * Math.cos(a), 0.652 * Math.sin(a)],
+        0.023,
+        i % 2 ? team : paper,
+        0.126,
+        4,
+      )
+      g.rod(
+        [s * 0.597, 1.267, 0.026],
+        [s * 0.812, 1.29 + 0.61 * Math.cos(a), 0.677 * Math.sin(a)],
+        0.015,
+        gold,
+        0.024,
+        4,
+      )
+    }
+    g.box([s * 0.348, 0.679, 0.845], [0.82, 0.095, 0.257], tile, [0, 0, s * 0.31])
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 0.4
+    arm.rock(
+      [0.232 * Math.sin(a), 0.78, -0.92 + 0.232 * Math.cos(a)],
+      [0.149, 0.162, 0.116],
+      i % 2 ? 0xff94af : paper,
+      [0.33, a, 0],
+    )
+  }
+  arm.rock([0, 0.982, -0.92], [0.234, 0.337, 0.234], 0xff7eb5)
+  return pivot(g, arm)
 }

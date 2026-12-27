@@ -70,3 +70,17 @@ Build the original and revised versions into output/p11/original and output/p11/
 | Pelagia | 37.0 → 52.9 | 50.0 → 33.3 | 894 → 590 | 2,842,297 → 2,283,825 |
 
 Single samples under variable machine load. The first two results are close enough to warrant repeats. Pelagia saves geometry on its two floating troops despite a more complex Slingshot. The compressed main JS chunk grew by 3.21 kB. The three portrait atlases grew by 27,650 bytes combined. The review sheets stay outside the deployed assets. Further tests should include prolonged battles, motion, slower hardware and WebGL 1. Keep the 300-guard march separate from these mixed formations.
+
+## Individual court releases
+
+Review one court at a time. The side-by-side sheets under [art/ranged](art/ranged/) use the same poses, scale and lighting before and after each redesign. Top row is the original. Bottom row is the replacement. Columns show siege, mage, training ground and archer. The wider greyscale sheet adds the ram, wizard, barracks and guard. Preserve the existing upgrade and special role rules.
+
+For reproducible checks, copy the original src into output/wave/before and build it into output/wave/original. Build the candidate into output/wave/new. Use the same court slug for the portrait update, review and mixed-army comparison. For example, for Japan run
+
+```sh
+node tools/petal-icons.mjs japan --ranged
+COURT=japan node tools/phase11.mjs --match
+COURT=japan node tools/phase11-stress.mjs
+```
+
+The benchmark uses the Phase 1.1 fixture with the original 28abd9c build as a fixed reference across the rollout. This captures the combined renderer cost at each release. Compare frame times alongside calls and triangles. Each release has its own changelog entry and public revision.
