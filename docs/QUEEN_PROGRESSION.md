@@ -1,0 +1,43 @@
+# A distinct queen for every court
+
+**Planned for later.** The player asked for a full character pass and a separate review of every Legend companion. Beard styles are an earlier wardrobe feature. Both columns below start open. A model being present in source only tells us where to begin looking.
+
+## What should change
+
+Pick out the queen in an unlabelled line-up, even at Hearth with the crown, wig and beard hidden. Start with her character in the court brief and [dialogue manuscript](DIALOGUE_BIBLE.md). Give her an individual facial sculpt, proportions, stance, stride and gestures. Shape the brow, lids, nose, cheeks, smile, jaw and profile in three dimensions. Work from individual personality, avoiding caricatures of a population. Explore different anatomy and motion for the three otherworldly courts. Sharing controls, skeleton interfaces and animation utilities is useful. A scaled copy of the original face with different cosmetics fails this check.
+
+Keep the same person through **Hearth → Banner → Crown → Legend**. Each transition should change the cut and structure of her clothing, posture, hair or headpiece and her performance. Give Legend the largest silhouette. Preserve her saved wardrobe including the optional beard, pronouns and name, her face in the medal and her existing approved voice and line IDs. Keep cosmetics independent of reach, collisions and selection.
+
+## Two reviews per queen
+
+First make one comparison using Yrsa, the Egyptian queen and Stella, then finish and release one court at a time. The movement column names the current starting point in the renderer and a specific test to run. The Chinese dragon sets the standard for how easily a player can follow an animated feature around a queen.
+
+| Court and queen | Starting direction for character studies | Legend movement to inspect in play | Character | Legend |
+| --- | --- | --- | --- | --- |
+| Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | Open | Open |
+| Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | Open | Open |
+| Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | Open | Open |
+| Mexicana · Reina Check | Bright open smile, quick pivots, strong elbows | Monarch flight separates from the butterfly mantle | Open | Open |
+| China · Jade Expectations | Long smooth turns, arched brow, economical hand gestures | Trace the dragon from head to tail through a complete coil and reveal | Open | Open |
+| India · Sari Not Sorry | Asymmetric smile, mobile eyebrows, rhythmic weight shifts | Lotus elephant passes in front of and behind the peacock display | Open | Open |
+| France · Joan of Arse | High chin, amused glance, theatrical bows | Wingbeats of the celestial pegasus clear the skirt | Open | Open |
+| Atlantis · Aqua Net Worth | Fin-shaped profile, smooth floating gait | Pocket kraken swims with articulated arms clear of the costume | Open | Open |
+| Greece · Aphrodisiac | Classical profile, open shoulders, stage gestures | Solar phoenix banks and flares above the clouds | Open | Open |
+| Persia · Persianality Disorder | Playful side glance, relaxed sweeping turns | Winged lion strides clear of the flying carpet | Open | Open |
+| Woodland · Autumn Attitude | Alert expression, grounded gait, quick changes of focus | White stag bounds with readable legs and antlers | Open | Open |
+| Arctic · Aurora Borealness | Strong cheek planes, compact silhouette, balanced steps | Narwhal dives and resurfaces through the aurora | Open | Open |
+| Rus · Catherine the Extra | Precise chin tilt, dancer’s carriage, emphatic wrists | Ballroom bear dances around her and clears her train | Open | Open |
+| Morocco · Casablanca Blanca | Graphic profile, sidelong smile, gliding steps | Lantern fox runs with its light visible on pale ground | Open | Open |
+| Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | Open | Open |
+| Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | Open | Open |
+| Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | Open | Open |
+| Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | Open | Open |
+| Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | Open | Open |
+| Axiom · Dee Frag | Articulated faceplates, jointed posture, deliberate pauses | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
+
+## How to close a row
+
+1. Save comparable old and proposed meshes, starting at playing zoom. Follow the [side-by-side review](DESIGN.md#side-by-side-visual-review) with every stage in order. Include neutral front, profile and rear, greyscale, light and dark terrain, portrait, wardrobe, selection and a crowded battle. Compare the nearest lookalikes in other courts.
+2. Watch an actual full circuit around the queen during idle and movement, plus the transition from Crown and the flourish. The companion must be relevant to her court, animate its own body, stay legible in front and behind, and avoid hiding her face, troops, orders and selection ring. Redesign a generic orbit or static ornament that fails. Inspect the shared motion in `src/render/queen/sky.ts` particularly closely.
+3. Exercise both player and rival roles, an old save, age preview, reload at Legend, rematch with another court, and capture or revival where applicable. Check the lowest supported graphics path, startup cost, draw calls, frame times and disposal after outfit changes. Keep earlier stages clear of the Legend companion.
+4. Record the revision, screenshots and motion evidence, the closest pair, problems fixed and remaining issues in the [changelog](CHANGELOG.md). Mark each column separately once it passes. Retain the dragon as a reference throughout.

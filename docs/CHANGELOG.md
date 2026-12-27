@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Plan individual queen models and a full Legend companion review
+
+- Added the later art phase to docs/PUBLIC_READINESS.md and a two-column checklist in docs/QUEEN_PROGRESSION.md. It covers distinct physical designs and performances across the four ages, plus a separate moving feature for each Legend queen. The Chinese dragon is the reference.
+- Cross-checked the 20 registered identities and the current renderer branches in queen.ts, companions.ts, individual court modules and sky.ts. All 40 review cells remain open for the later pass. No change to gameplay, voices or saves.
+- Run 52171404426 published 0ad96fa and the public URL served that revision.
+
 ## 2026-12-27 · Codex · Remember a defended stand between scout losses
 
 - src/sim/crowns.ts can keep one optional contest.crowns[].guarded observation per court, using only the opposing owner and tick. A replacement scout may try another target for 45 seconds after seeing a defended home stand. Keep an existing rider's course and always allow a sole target. Documented in docs/DESIGN.md.
