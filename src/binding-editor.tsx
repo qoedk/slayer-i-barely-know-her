@@ -22,7 +22,10 @@ export function BindingEditor() {
             type="button"
             aria-label={t.actions[action]}
             aria-pressed={capture === action}
-            onClick={() => {
+            onClick={(event) => {
+              // WebKit can leave the previous control focused after a click.
+              // Capture the next key on the action the player actually chose.
+              event.currentTarget.focus({ preventScroll: true })
               setCapture(action)
               show('')
             }}

@@ -1971,7 +1971,8 @@ dd {
 .desk:is(.site, .hall, .army, .crew, .none) > .focus-label {
   flex: 0 0 210px;
   width: 210px;
-  padding: 0 9px;
+  /* Reserve the descenders on the last line at fractional HUD zoom. */
+  padding: 4px 9px;
   white-space: normal;
   overflow-wrap: anywhere;
 }

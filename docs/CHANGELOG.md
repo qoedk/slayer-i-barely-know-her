@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Make production controls usable across browsers and preserve the original saves
+
+- WebKit rendered the crown action with a zero-size hit target and sometimes kept focus on a previous control after a click. In src/objectives.css prevent the outer row from wrapping. In src/binding-editor.tsx focus the chosen action without scrolling. Reserve four vertical pixels in src/style.css for the site caption at fractional zoom. Firefox had reported a 65-pixel caption in a 63-pixel box. Added focus and action assertions in input and crown-ui browser tests. No save or preference change.
+- Added playwright.release.config.ts and reproduction steps in README and GRAPHICS. At the Pages path 28 of 30 first-pass Chrome, Firefox and WebKit checks passed. The caption and Chrome tutorial failed. Firefox passed after the spacing change. One tutorial rerun stalled during system-wide resource pressure, then Chrome passed the full lesson in 40.4 seconds in a separate run. All 30 cases passed across the runs. Reviewed screenshots of the Japanese Library caption, Snatch button and binding editor side by side at 1280×720 in colour and greyscale under output/public27/review/browsers. Typecheck, lint, build and 19 binding and crown cases passed. Physical Safari and trackpad testing remain open.
+- Added tests/legacy-saves.test.ts, synthetic tests/fixtures/1e8a294.json.gz and tools/save-probes.ts. All four historical games match the original simulation at tick 601, including passengers, paths, economy and research. All 60 generated 5173e7c slots also reopened in b7f2616 with the same state and 100 subsequent ticks. Repeat after any further AI work.
+
 ## 2026-12-27 · Codex · Both WIP campaigns on main
 
 - Start from `main` and read [the full implementation prompt](../campaigns/BUILD_BOTH.md). The [campaign index](../campaigns/README.md) links to the stories, decision trees and individual build briefs for *Return to Sender* and *Neighbourhood Takeover*.

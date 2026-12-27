@@ -341,6 +341,8 @@ GitHub Pages serves the production build from `dist` after verification.
   `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
 - `bun run test:e2e` exercises the harbour, economy, expedition and army controls at 1280×720. Playwright starts or
   reuses the local server on port 5187. It uses Chrome by default. Set `PW_BROWSER=chromium` for Playwright's installed Chromium.
+- After `bun run build`, use the [production browser checks](docs/GRAPHICS.md#production-browser-checks) to test
+  the Pages path in Chrome, Firefox and WebKit. Install Playwright’s separate Firefox and WebKit builds first.
 - With the server running on port 5187, `node tools/look.mjs m` captures the settlement and regional map
   in the system temporary directory. Set `GAME_URL` to test another local address.
   `node tools/strategy-look.mjs farm` captures construction. Omit `farm` for the expedition to Fox Pass.

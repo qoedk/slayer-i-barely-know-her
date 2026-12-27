@@ -29,3 +29,36 @@ The production bundle under the Pages base path loaded the approximately 120 kB 
 - The production music tests exercised failure, one retry, mute and resume. A separate transition test kept one loop through play, pause, save/load, forced results and aftermath, then switched between Fae and Japan.
 
 Reproduce with `bun run test:e2e tests/graphics-recovery.spec.ts tests/music.spec.ts --workers=1`. Record other browsers, older physical GPUs and laptop battery measurements separately. A short GL test cannot establish battery savings or performance on another computer.
+
+## Production browser checks
+
+Run these checks in a desktop checkout with Chrome installed. The production configuration starts a separate local preview at the public path on port 5199. It uses a fresh browser context for each case. WebKit here is the Playwright engine. Run installed Safari separately.
+
+```sh
+bunx playwright install firefox webkit
+bun run build
+bun run test:e2e --config playwright.release.config.ts \
+  tests/{vault,input,crown-ui,commands,haus,menu,groups}.spec.ts \
+  -g 'reduced motion|key conflicts|select a Snatcher|encrypted transfer|Mother teaches timber|group orders use every free harbour|a real drag from a building|wall double-click|Build stays on|Royal Library shows local'
+```
+
+Include the browser and OS versions when reporting a problem. Rerun a single project by appending `--project=chrome`, `--project=firefox` or `--project=webkit`. Keep the separate Chrome file-picker and context tests. Some browser fixtures require a Chromium API even when the game has a fallback.
+
+## Checking a rollback
+
+On the proposed release, run `bun tools/save-probes.ts write ../candidate-probes` with a new directory. In a separate checkout of the proposed rollback, run the same script against that checkout's game modules with `bun tools/save-probes.ts read ../candidate-probes`. If the older version lacks the script, first copy just the script into its tools directory.
+
+The probes write synthetic slots in a new directory and refuse to overwrite existing files. They cover all courts and battle types with rotating terrain and format. Two Libraries have four jobs between them. A harbour has two hulls in order. A scout is carrying an enemy crown where applicable. The second run checks both the decoded simulation and 100 subsequent ticks. A rules change can legitimately alter subsequent ticks. Investigate such a mismatch separately from any loss of save data. Never use a player's actual data for these probes.
+
+## Original save fixtures
+
+`tests/fixtures/1e8a294.json.gz` contains four synthetic named slots created before integration, with the expected simulation 500 ticks later on that same original revision. The archive is for tests only. It never enters the browser build. Run `bun run test tests/legacy-saves.test.ts` to check every field. The recorded starting tick is 101 and the final tick is 601. No extra orders are issued during replay. They use seed 981, starting layout 2, Medium Duel, normal speed, Egyptian rival, the original central pier and no explicit battle type. The original slot timestamps and synthetic match labels stay outside the state comparison.
+
+| Slot | Player | Map index | Starting order or condition |
+| --- | --- | --- | --- |
+| research | Vikings | 0 | Queue worker research in Reading Room 1 at the third age |
+| air | Vikings | 0 | Board four guards on one air transport |
+| atlantis | Atlantis | 0 | Gather grain, timber and ore from stocks of 1,400, 1,000 and 600 |
+| fae | Fae | 4 | March 52 guards towards (80, −40) |
+
+These are simulation fixtures. They carry no display settings. For a browser check, use 1280×720 and record the actual preset and camera span. Use the original save on a new browser profile. Leave player slots alone.

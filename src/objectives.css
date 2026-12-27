@@ -69,7 +69,7 @@
   flex-wrap: wrap;
 }
 #hud .objective.crowns {
-  flex-direction: column;
+  flex-flow: column nowrap;
   padding-bottom: 7px;
 }
 #hud .objective :is(.standings, .objective-actions) button {

@@ -1,0 +1,85 @@
+// bun tools/save-probes.ts write <new folder>, then run this same script
+// with "read" against a proposed rollback checkout and the same folder.
+// Only generated matches. No browser storage, user saves or vault secrets.
+import { strict as assert } from 'node:assert'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { factions } from '../src/data/dynasty'
+import { berths } from '../src/data/expansion'
+import { battleTypes } from '../src/data/modes'
+import { snapshot, decode } from '../src/match'
+import { decree } from '../src/sim/court'
+import { resolveCrowns } from '../src/sim/crowns'
+import { start, step, type State } from '../src/sim/harbour'
+import { orderShip, shipOrders, standard } from '../src/sim/realm'
+import { generate } from '../src/sim/terrain'
+
+const task = process.argv[2],
+  folder = process.argv[3]
+if ((task !== 'write' && task !== 'read') || !folder) throw Error('Use read or write and a test directory')
+if (task === 'write') mkdirSync(folder, { recursive: true })
+function capture(s: State) {
+  return JSON.parse(snapshot(s, 'probe')).state
+}
+function restored(raw: string) {
+  const s = decode(raw).state
+  const p = s.realm.setup
+  generate(p.seed, [], p.mode, false, p.terrain, p.starts, p.port, p.waterfront === 1)
+  assert.equal(s.court.projects.length, 4)
+  assert.deepEqual(
+    shipOrders(s.sites[2]!.fleet!).map((h) => h.hull),
+    [0, 1],
+  )
+  if (p.battle === 'crown') assert.equal(s.contest?.crowns[1]?.state.status, 'carried')
+  const before = capture(s)
+  for (let i = 0; i < 100; i++) step(s)
+  assert.equal(s.tick, before.tick + 100)
+  return [before, capture(s)]
+}
+let checked = 0
+for (const faction of factions)
+  for (const battle of battleTypes) {
+    const file = join(folder, [faction, battle].join('-') + '.json')
+    if (task === 'write') {
+      const s = start({
+        ...standard,
+        battle,
+        seed: 0,
+        temper: 2,
+        terrain: faction % 9,
+        mode: faction % 3,
+        faction,
+        rival: 1,
+      })
+      s.stock = { grain: 900, timber: 900, ore: 900 }
+      s.court.era = 2
+      for (const id of [1, 2]) s.sites.push({ kind: 'library', id, x: 15 + id * 4, z: -10, progress: 999 })
+      s.sites.push({
+        kind: 'harbour',
+        id: 3,
+        ...berths[0]!,
+        progress: 999,
+        fleet: { trips: [], build: 0, trade: false },
+      })
+      s.nextSite = 4
+      for (const study of ['worker', 'boat', 'queen'] as const)
+        decree(s, { action: 'research', library: 1, study })
+      decree(s, { action: 'research', library: 2, study: 'guard' })
+      for (const kind of [0, 1] as const) orderShip(s, s.sites[2]!, kind)
+      step(s)
+      if (s.contest) {
+        const u = s.war.army.find((a) => a.kind === 'scout')!
+        const crown = s.contest.crowns[1]!
+        u.position = { ...crown.stand }
+        u.snatch = crown.owner
+        resolveCrowns(s)
+      }
+      const raw = snapshot(s, 'probe')
+      writeFileSync(file, JSON.stringify({ raw, expected: restored(raw) }), { flag: 'wx' })
+    } else {
+      const { raw, expected } = JSON.parse(readFileSync(file, 'utf8'))
+      assert.deepEqual(restored(raw), expected, file)
+    }
+    checked++
+  }
+console.log(task, checked, 'generated fixtures')

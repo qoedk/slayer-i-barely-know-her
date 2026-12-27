@@ -33,6 +33,7 @@ test('key conflicts, clear, reset, modal ownership, local persistence and pause 
   const frozen = (await stats(page)).tick
   const house = button(page, t.actions.house)
   await house.click()
+  await expect(house).toBeFocused()
   await page.keyboard.press('q')
   await expect(page.locator('.bindings [role=status]')).toHaveText(t.conflict + t.actions.queen)
   await expect(house).toHaveText(t.capture)

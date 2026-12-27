@@ -15,6 +15,7 @@ test('select a Snatcher, click a stand, save in transit, return and win, inspect
   await expect(page.locator('.objective')).toContainText(format.title.crown)
   await button(format.find).click()
   await expect(page.locator('.snatch')).toBeVisible()
+  await page.locator('.snatch').click({ trial: true })
   expect(await page.evaluate(() => window.__game.desk.soldiers.value.length)).toBe(1)
   await page.waitForTimeout(1000)
   await page.screenshot({ path: info.outputPath('home.png') })
