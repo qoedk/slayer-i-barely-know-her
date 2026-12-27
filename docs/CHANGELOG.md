@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Both WIP campaigns on main
+
+- Start from `main` and read [the full implementation prompt](../campaigns/BUILD_BOTH.md). The [campaign index](../campaigns/README.md) links to the stories, decision trees and individual build briefs for *Return to Sender* and *Neighbourhood Takeover*.
+- Merged the campaign folders from `8212630`, the project README, roadmap, WIP signpost, Garden Party proposal and dialogue references. Kept the intervening game changes and both sets of changelog entries.
+- Checked the merged documents, links, twelve dialogue cues and 4,352 order sequences. No gameplay, save keys or assets changed. The next chat owns implementation, in-game tests, visual review and recording approval.
+
 ## 2026-12-27 · Codex · Finish a scouting trip in three-queen contests
 
 - In sim/crowns, keep the current search while the visible or last known destination is still a valid opposing crown. This gives a rider time to arrive when a distant sentry repeatedly enters and leaves sight. A hidden crown still requires a new live sighting before theft. No new fields, sight, speed or strength changes.
@@ -52,6 +58,33 @@ Read the latest entries before starting, so you build on the current behaviour i
 - Added raids, strategic and crown to realm.setup.battle, with an absent field resolving to legacy raids. Menu, realm, match, vault, i18n/modes, court, objectives, monitor, diagnosticReport and telemetry carry the label through saves, results, rematch and logs. Preserve future saves. New preference ravenfjord.saga.2.battle. bindings preserves older remaps when adding X. Updated DESIGN.
 - Added sim/crowns, data/modes, contest, fighter.snatch and scoutHall. Updated game, strategy, orders, render/chart and war, harbour, battle, settlement, production, airlift, realm, rival, scouting and operations. Added in-sight decisions, paid replacements, escorts, interception, team rules, legal drops, transport and a single result. tools/release-trials records seeded trials. Selection now uses the worker torso after the full controls suite caught a drag collecting three neighbours at the opening.
 - Typecheck, lint and 58 tests passed together in crowns, modes, operations, flight, vault and bindings. Individual fixes verified for real ferry and aircraft transfers and frontier training. All stand pairs routed on nine maps at seeds 0, 73, 981 and 2027 across three formats. 22/24 four-minute active and passive scripted trials reached results after the interception fix. Medium seed 73 Duel on Sound took 70.55s to win or 127.5s to lose. Setup, keyboard, theft, reload, results and fog passed in Chrome. Compared 1280×720 home, theft and setup in output/public27/review/crown. Moved scout away from stand and stacked notifications. Greyscale capture timed out under concurrent browser load. Recheck alone before publishing. Two additional tests for peaceful and future saves, AI calibration, visual pass, crowded drag and full suites pending. Pages 2477a34 verified.
+
+## 2026-12-27 · Codex · Campaign implementation handoff
+
+- Prepared [the full build prompt](../campaigns/BUILD_BOTH.md) for the next implementation chat. The [campaign index](../campaigns/README.md) links to the two treatments, decision trees and individual build briefs. Both stories remain WIP.
+- Brought the eight campaign files, project README, roadmap, earlier campaign notes and `docs/WIP_CAMPAIGNS.md` together on the current game base. Included the separate [Garden Party proposal](GARDEN_PARTY.md) and the eleven [trailer manuscript extracts](DIALOGUE_BIBLE.md#the-garden-party--trailer-dialogue) used by Takeover. IN-10 was already in the catalogue. The private trailer recordings remain local.
+- Compared both stories with the originals, checked the links and twelve dialogue cues, and verified the 4,352 order sequences before cast variations. Documentation only. No game code, assets or save keys changed. Mission implementation, in-game tests, visual review and recording approval are still open.
+
+## 2026-12-27 · Codex · WIP campaign folders and build prompts
+
+- Start at the [campaign index](../campaigns/README.md) or [implementation prompt for both campaigns](../campaigns/BUILD_BOTH.md). Keep each treatment, decision tree and mission brief in its own folder under `campaigns/`. Both `Campaign - Bring Your Own Crown` and `Campaign - Neighbourhood Takeover` contain `README.md`, `DECISIONS.md` and `BUILD.md`. Updated the project README and roadmap. Kept [the earlier handoff](WIP_CAMPAIGNS.md#handoff-for-the-next-chat) as a signpost.
+- Compared both stories with the previous treatment. Preserved all 20 chapters and six endings. Checked the 48 orders, 12 manuscript extracts and local recording paths, links, anchors and Markdown tables. Verified all 256 BYOC and 4,096 Takeover order sequences against the written rules, repeating Takeover for each neighbour selection. Checked all 18 single-order changes, 30 routes that vary final battle conditions, six sample routes and both tactical options per ending.
+- Documentation only. No runtime, save keys, campaign data keys, art or recordings changed. The next chat owns implementation, in-game playtests, visual review and recording approval. The route checks cover the written decision trees.
+
+## 2026-12-27 · Codex · Branching WIP campaigns and handoff
+
+- Start the next campaign session at the [implementation handoff](WIP_CAMPAIGNS.md#handoff-for-the-next-chat). Updated `docs/WIP_CAMPAIGNS.md` and `docs/ROADMAP.md`. These independent treatments supersede the six-chapter keeper mystery and supper settlement. The nine-mission Garden Party plan is a separate proposal.
+- Return to Sender runs eight chapters. The player chooses an allied queen, recovers her crown, gives her the keys and traces the invitations to her takeover. Neighbourhood Takeover runs twelve chapters. Shah and Sari go to war over seating, the guests judge Miss Conquest and the first three orders eliminate the Hostess. Yrsa, Autumn or both can own the street on every route.
+- Each chapter offers two orders. The proposed counts, tiebreak and six example routes are in the handoff document. Earlier orders determine one of three final battles per campaign. Checked all 256 BYOC and 4,096 Takeover order sequences against the story preview, including both eliminations, all three ownership choices and each finale. Reached all six endings in the preview and checked replay, undo, switching campaigns and reload. Checked the links, branch table, twelve quoted manuscript IDs and local audio file presence.
+- Documentation only in this checkout. No game data or save keys changed. The next chat owns implementation, recording approval checks and in-game playtests.
+
+## 2026-12-27 · Codex · Expanded WIP campaign treatments
+
+- Reworked `docs/WIP_CAMPAIGNS.md` and updated its roadmap entry. The workshop chose Return to Sender, rotating takeover perspectives and player-selected ownership. Six BYOC chapters trace the invitation to its sender. Twelve takeover chapters support Yrsa, Autumn or a joint deed with separate endings. Checked chapter order, branch payoffs and trailer manuscript references. Mission scripting and playtesting remain open. No runtime or save keys changed.
+
+## 2026-12-27 · Codex · WIP campaign stories
+
+- Added `docs/WIP_CAMPAIGNS.md` and linked it from `docs/ROADMAP.md`. Pitched three BYOC premises, outlined The Missing Seat and drafted twelve escalating Neighbourhood Takeover chapters. Checked the throne invitation, trailer manuscript cues, earlier Garden Party proposal and chapter sequence. Story and casting choices are provisional. Documentation only. No game data keys changed.
 
 ## 2026-12-27 · Codex · Camera-neutral construction and assignable controls
 
