@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Rus ranged art
+
+- The Bell Ringer has a banded brass bell on a moving arm. Snow-capped gables shelter three target decks. Added a diamond frame and faceted skirts for Crystal Dancer and a scarf, white limbs and quiver for Birch Bow. Updated src/render/rus.ts, src/render/war.ts and public/rus-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/rus-play.png) · [Greyscale neighbours](art/ranged/rus-family-grey.png) · [HUD](art/ranged/rus-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/rus. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 38.6 → 35.8, p95 50.0 → 50.0 ms, median calls 908 → 908, triangles 2,850,083 → 2,869,907. Single paired sample against 28abd9c, with timing subject to load. Rechecked after Stand Ground integration. Unchanged comparison sheets, FPS 36.5 → 32.3 and p95 50 ms for both builds. Human recognition and lower-end hardware remain open.
+- Confirmed arctic live on a6e813d via run 52187245853 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Stand Ground in every new army
 
 - Changed the new realm.stance default to campaignRules.standGround in src/sim/realm.ts. No migration. A saved stance stays selected. In src/sim/battle.ts ground and air units take up a post after movement and rally queues finish. Direct moves and returns keep priority on every front. Posted troops defend their area, then come back. Scouts can still explore and bring crowns home. The queen, workers and boats retain their independent commands.
