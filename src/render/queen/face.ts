@@ -1,5 +1,6 @@
 import type { QueenDesign } from '../../data/queen'
 import { Color, Group } from 'three'
+import { courtBeard } from './beards'
 import { Sculpt, shade, jewel, tau, gold, glint, hair, umber, copper, type Era, type P } from './sculpt'
 
 const cheek = (x: number, y: number) => Math.exp(-((Math.abs(x) - 5.8) ** 2 + (y + 1.35) ** 2) / 6)
@@ -202,64 +203,6 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
   return { lid: g.addTo(parent, [s * 4, 1.41, 8]), arch: brow.addTo(parent, [s * 4, 4, 8]) }
 }
 
-function beard(g: Sculpt) {
-  g.ball([0, -5.85, 4.13], [8.8, 5.47, 5.78], 0x742f0f, 18)
-  for (let i = -8; i <= 8; i++) {
-    const t = i / 8,
-      b = Math.abs(t)
-    const x = t * 8.4,
-      y = -3.93 + b ** 3 * 3,
-      z = 9.92 - 3.83 * b * b
-    const paint = shade(i % 2 ? hair : 0xa74c21)
-    const wave = Math.sin(i * 1.35)
-    g.line(
-      [
-        [x * 0.96, y + 0.71, z - 0.58],
-        [x + 0.21 * wave, y - 1.35, z + 0.28],
-        [x + 0.75 * wave, y - 3.78, z + 0.24],
-        [x - 0.62 * wave, y - 5.77, z - 0.74],
-        [x + 0.45 * wave, y - 7.62 + 1.45 * Math.cos(i * 3.28), z - 0.4],
-      ],
-      [0.05, 1.13, 1.53, 0.92, 0.03],
-      (u, v) => paint((0.49 + 0.72 * Math.sin(Math.PI * v)) * (0.84 + 0.16 * Math.cos(u * tau * 5 + v * 3))),
-      12,
-      11,
-      0.067,
-    )
-    if (i % 2 === 0)
-      g.line(
-        [
-          [x + 0.1, y - 0.54, z + 1.23],
-          [x + 0.34 * wave, y - 2.37, z + 1.68],
-          [x + 0.75 * wave, y - 3.72, z + 1.54],
-          [x - 0.45 * wave, y - 5.06, z + 0.67],
-        ],
-        [0.05, 0.19, 0.16, 0.03],
-        0xcb6a28,
-        5,
-        7,
-      )
-  }
-  for (const s of [-1, 1]) {
-    const lock = shade(0xa5491b)
-    g.line(
-      [
-        [0, -1.48, 10.59],
-        [s * 1.52, -1.35, 10.79],
-        [s * 3.75, -2.3, 10.38],
-        [s * 5.22, -2.14, 9.5],
-        [s * 5.88, -1.05, 9.42],
-        [s * 5.51, -0.49, 9.67],
-      ],
-      [0.06, 0.71, 0.64, 0.41, 0.19, 0.03],
-      (u, v) => lock(0.68 + 0.23 * Math.cos(tau * u * 4 + v * 4) + 0.48 * Math.sin(v * Math.PI)),
-      15,
-      20,
-      0.035,
-    )
-  }
-}
-
 function coiffure(g: Sculpt, age: Era) {
   g.ball([0, 2.64, -3.88], [11.32, 11.33, 8.74], umber, 22)
   if (age > 0) g.ball([0, 8.23, -4.88], [9.6, 6.03, 6.7], hair, 17)
@@ -351,8 +294,8 @@ export function visage(parent: Group, age: Era, bearded: boolean, design: QueenD
   head.position.set(0, 89.35, 2.7)
   const g = new Sculpt()
   face(g, design)
-  if (bearded) beard(g)
-  else g.ball([4.94, -1.62, 8.94], [0.32, 0.32, 0.28], 0x402333)
+  const moveBeard = bearded ? courtBeard(head, design) : undefined
+  if (!bearded) g.ball([4.94, -1.62, 8.94], [0.32, 0.32, 0.28], 0x402333)
   if (design.head === 'braids') coiffure(g, age)
   head.scale.set(...design.scale)
   g.addTo(head)
@@ -360,7 +303,8 @@ export function visage(parent: Group, age: Era, bearded: boolean, design: QueenD
     r = eye(head, 1, design.makeup)
   return {
     head,
-    emote(time: number, flourish: number) {
+    emote(time: number, flourish: number, step: number) {
+      moveBeard?.(time, flourish, step)
       const blink = Math.max(0, 1 - Math.abs(((time + 1.3) % 4.7) - 2.35) / 0.128)
       l.lid.scale.y = r.lid.scale.y = 1 - 0.91 * blink
       l.arch.position.y = 4 + 0.21 * Math.sin(time * 1.42) + flourish * 0.66

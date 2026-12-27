@@ -1,6 +1,6 @@
 # A distinct queen for every court
 
-**Planned for later.** The player asked for a full character pass and a separate review of every Legend companion. Beard styles are an earlier wardrobe feature. Both columns below start open. A model being present in source only tells us where to begin looking.
+**Scheduled after aviation.** The player approved all twenty beards and requested a full character pass next, with a separate review of every Legend companion. Keep the approved national beard designs and fit them to the new heads. Both columns below start open. A model being present in source only tells us where to begin looking.
 
 ## What should change
 
@@ -33,7 +33,7 @@ First make one comparison using Yrsa, the Egyptian queen and Stella, then finish
 | Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | Open | Open |
 | Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | Open | Open |
 | Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | Open | Open |
-| Axiom · Dee Frag | Articulated faceplates, jointed posture, deliberate pauses | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
+| Axiom · Dee Frag | Fully mechanical sovereign with a display, articulated plates and a machine chassis. Keep the cable beard. Remove all human anatomy | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
 
 ## How to close a row
 

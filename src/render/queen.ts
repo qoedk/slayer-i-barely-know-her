@@ -296,7 +296,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     )
     orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
-    emote(time, flourish)
+    emote(time, flourish, step)
     hem.rotation.y = -0.062 * step + 0.021 * Math.sin(time)
     hem.rotation.x = (age === 3 ? 0.023 : 0.039) * walk
     hem.position.y = 62 + lift + 0.35 * flourish

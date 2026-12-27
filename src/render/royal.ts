@@ -109,7 +109,7 @@ export function royal(design: QueenDesign = fjordQueen) {
     active = models.get(a) ?? makeQueen(a, { ...design, beard: profile.beard, wig: profile.wig })
     if (!models.has(a))
       active.root.traverse((o) => {
-        if (!(o instanceof T.Mesh)) return
+        if (!(o instanceof T.Mesh) || o.name === 'court-beard') return
         const colour = o.geometry.getAttribute('color')
         for (let i = 0; i < colour.count; i++) {
           const r = colour.getX(i),

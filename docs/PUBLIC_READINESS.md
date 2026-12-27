@@ -194,9 +194,9 @@ Use a release sheet with one row per browser/device/backend, listing the scenari
 
 Use [encrypted save files](CLOUD_SAVES.md) with a password and a separate recovery key in a player’s own synced folder. Guest play is independent of file sync.
 
-## Later art phase · individual queens and Legend companions
+## Art phase after aviation · individual queens and Legend companions
 
-[Track the two reviews for every court](QUEEN_PROGRESSION.md). Give each queen her own facial sculpt, proportions, silhouette and performance across Hearth, Banner, Crown and Legend. Separately verify that a fitting animated companion moves around every Legend queen as clearly as the Chinese dragon. Use the actual game at playing zoom, including rear views and motion in a crowd. This is future work after the current wardrobe and aviation releases.
+[Track the two reviews for every court](QUEEN_PROGRESSION.md). Give each queen her own facial sculpt, proportions, silhouette and performance across Hearth, Banner, Crown and Legend. Separately verify that a fitting animated companion moves around every Legend queen as clearly as the Chinese dragon. Use the actual game at playing zoom, including rear views and motion in a crowd. Complete this phase after the wardrobe and aviation releases. Keep Dee Frag fully mechanical.
 
 ## Handoff sequence
 

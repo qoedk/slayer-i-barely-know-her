@@ -1,3 +1,4 @@
+import type { QueenDesign } from '../data/queen'
 import { captions } from './realm'
 import { armourCosts, elite, weaponBonus, type forgeTracks } from '../data/expansion'
 import { script } from './yrsa'
@@ -78,6 +79,29 @@ export const text = {
   he: 'He / him',
   they: 'They / them',
   beard: 'Beard',
+  beards: {
+    fjord: 'Fjord plaits',
+    horizon: 'Pharaoh’s lapis',
+    japan: 'Silk knot',
+    mexicana: 'Jade feather fan',
+    china: 'Flowing silk',
+    india: 'Jasmine curl',
+    france: 'Van Dyke',
+    atlantis: 'Pearl fins',
+    greece: 'Marble scrolls',
+    persia: 'Gilded ringlets',
+    woodland: 'Autumn leaves',
+    arctic: 'Icicle fringe',
+    rus: 'Split spade',
+    morocco: 'Emerald curl',
+    amazons: 'Eagle wings',
+    andes: 'Woven tassels',
+    mali: 'Golden drops',
+    fae: 'Dandelion down',
+    pelagia: 'Tidal tentacles',
+    axiom: 'Circuit fringe',
+    plain: 'Goatee',
+  } satisfies Record<QueenDesign['regalia'], string>,
   hair: 'Hair',
   copper: 'Copper',
   silver: 'Silver',

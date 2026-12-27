@@ -277,6 +277,8 @@ spells and are the steel answer to magic.
 
 ### Queens
 
+**Wardrobe.** Space opens the wardrobe. Beard toggles one optional 3D sculpt for the selected queen’s court, regardless of map, rival, age or player name. The existing profile flag is sufficient. Show the style name by Hair. Hair plaits use the selected wig colour. Metalwork, stone, fins, cables and tendrils keep their own materials when a gown changes. The fitted medal leaves room for the tip below the chin. Use `node tools/beard-review.mjs output/beards [earlier-sheets]` to compare all four ages. `node tools/beard-gallery.mjs output/beards` renders the labelled collection.
+
 Start with a named, dressed queen ready to play. Keep her name, roll a new one or type your own. Save her
 per faction and let the player rename her later. Anyone can be queen, including a man performing in drag.
 

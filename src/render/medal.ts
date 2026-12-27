@@ -12,14 +12,25 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
       : model.name === 'horizon' && age === 3
         ? 0.89
         : 0.55 + age * 0.017
-  const camera = new T.OrthographicCamera(-half, half, half, -half, 0.1, 10)
-  camera.position.set(0, model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015, 4)
   const key = new T.DirectionalLight(0xffefd7, 2.4)
   key.position.set(-2, 3, 5)
   const rim = new T.DirectionalLight(0xffc662, 2.8)
   rim.position.set(3, 2, -3)
   const figure = model.clone()
   figure.rotation.y = 0.18
+  // Leave the original top edge in place. A long beard needs extra room
+  // at the bottom of the circular crop, especially on the Hearth portrait.
+  const centre = model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015
+  const beard = figure.getObjectByName('court-beard')
+  let extra = 0
+  if (beard) {
+    figure.updateMatrixWorld(true)
+    const jaw = new T.Box3().setFromObject(beard, true)
+    extra = Math.max(0, centre - half - jaw.min.y + 0.11) / 2
+  }
+  const radius = half + extra
+  const camera = new T.OrthographicCamera(-radius, radius, radius, -radius, 0.1, 10)
+  camera.position.set(0, centre - extra, 4)
   scene.add(figure, key, rim, new T.HemisphereLight(0xfffaff, 0xffc5ac, 1.64))
   const target = new T.WebGLRenderTarget(size, size, { colorSpace: T.SRGBColorSpace })
   const previous = renderer.getRenderTarget()
