@@ -127,17 +127,9 @@ function MapView() {
         <canvas
           id="chart"
           aria-label={big ? coast.title : coast.small}
-          onContextMenu={(e) => e.preventDefault()}
-          onPointerDown={(e) => {
-            if (e.button === 0 || e.button === 2)
-              game.navigate(
-                e.currentTarget,
-                e.clientX,
-                e.clientY,
-                e.button === 2 || e.ctrlKey || e.shiftKey,
-                e.shiftKey,
-              )
-          }}
+          onContextMenu={game.chartInput}
+          onAuxClick={game.chartInput}
+          onPointerDown={game.chartInput}
         />
         {big && (
           <footer>

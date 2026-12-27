@@ -128,6 +128,8 @@ Mixed troop groups share a pace while marching. The default frontage grows with 
 Open routes allow parallel files, narrowing at bends and crossings. Combat releases individual movement.
 
 The player starts with no units selected. On Mac, two-finger scrolling pans and pinching zooms.
+A two-finger click or Control-click sends the selected group to the point where the press began.
+Hold Shift to queue a destination. Slight drift is ignored. A deliberate secondary drag of 14 pixels or more pans the view.
 
 The [300-unit march tests](PERFORMANCE.md) fell short of 60 FPS. A full forest crossing on a modest laptop remains unverified. See the [Viking creative brief](VIKINGS.md)
 for the proposed cast, art, dialogue and first match. Sections 2 to 9 describe the wider game.

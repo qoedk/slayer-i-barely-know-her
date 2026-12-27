@@ -173,10 +173,23 @@ test('pan inertia remains pan on entering placement, HUD and blur stop edges', a
   expect((await stats(page)).zoom).toBeCloseTo(before.zoom, 2)
   await page.keyboard.press('Escape')
   await page.mouse.move(640, 360)
-  await page.waitForTimeout(600)
+  // Let easing finish in simulation frames. On a loaded machine a separate trip
+  // through Playwright to blur the page can outlast the edge activation delay.
+  await page.evaluate(async () => {
+    const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()))
+    for (let i = 0; i < 180; i++) {
+      const [x, , z] = window.__game.stats().camera
+      await frame()
+      const current = window.__game.stats().camera
+      if (current[0] === x && current[2] === z) break
+    }
+    window.addEventListener('pointermove', () => window.dispatchEvent(new Event('blur')), { once: true })
+  })
   const p = await stats(page)
   await page.mouse.move(1, 360)
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
   await page.waitForTimeout(650)
   expect((await stats(page)).camera[0]).toBeCloseTo(p.camera[0]!, 2)
+  // The same exposed edge without blur must actually pan.
+  await page.mouse.move(2, 360)
+  await expect.poll(async () => (await stats(page)).camera[0]!).toBeLessThan(p.camera[0]! - 0.1)
 })

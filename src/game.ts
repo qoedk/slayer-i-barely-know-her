@@ -1,3 +1,4 @@
+import { secondary, secondaryInput, type ClickPoint } from './secondary'
 import { actionKey } from './bindings'
 import { controlText } from './i18n/keys'
 import { onScreen } from './selection'
@@ -110,6 +111,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     talkUntil = 0,
     follow = false,
     frameCount = 0
+  const fieldInput = secondaryInput()
+  window.addEventListener('pointerup', fieldInput.release, true)
+  window.addEventListener('pointercancel', fieldInput.release, true)
   let drag:
     {
       x: number
@@ -120,6 +124,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       id: number
       moved: boolean
       pan: boolean
+      right: boolean
+      menu: boolean
+      shift: boolean
     }
     | undefined
   const desk = commandDesk(state, view, orders, say, (p, wide, height) => {
@@ -169,6 +176,18 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if (desk.queenSelected.value)
       orders.push({ type: 'move', target, append, escort: desk.escort.value ? [...desk.ids.value] : [] })
     if (desk.ids.value.length) desk.order({ type: 'go', target }, append)
+  }
+  // Closing the full chart can put the field under the pointer before the
+  // browser sends contextmenu. Both surfaces must recognise the same press.
+  function chartInput(e: MouseEvent) {
+    if (!(e.currentTarget instanceof HTMLCanvasElement)) return
+    if (e.type === 'pointerdown') {
+      fieldInput.start()
+      if (e.button !== 0 && e.button !== 2) return
+      if (secondary(e) && e instanceof PointerEvent) fieldInput.hold(e)
+    } else if (!fieldInput.fallback(e)) return
+    if (paused.value || result.value || graphicsFault.value) return
+    navigate(e.currentTarget, e.clientX, e.clientY, secondary(e) || e.shiftKey, e.shiftKey)
   }
   function navigate(chart: HTMLCanvasElement, x: number, y: number, right: boolean, append = false) {
     const p = chartPoint(chart, x, y)
@@ -335,7 +354,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const h = innerHeight / zoomHeight
     return Math.abs(head.x - x) < h * (currentAge === 3 ? 1.34 : 0.74) && Math.abs(head.y - y) < h * 1.3
   }
-  function location(event: PointerEvent) {
+  function location(event: ClickPoint) {
     const hit = ground(event.clientX, event.clientY)
     const over = overQueen(event.clientX, event.clientY)
     const who = view.life.pick(event.clientX, event.clientY, view.camera)
@@ -354,6 +373,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     cursor = undefined
     edgeSince = undefined
     if (spaceHeld) spaceUsed = true
+    fieldInput.start()
     canvas.setPointerCapture(e.pointerId)
     drag = {
       x: e.clientX,
@@ -364,6 +384,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       id: e.pointerId,
       moved: false,
       pan: aftermath.value || e.button !== 0 || e.ctrlKey || spaceHeld,
+      right: secondary(e),
+      menu: false,
+      shift: e.shiftKey,
     }
   }
   function cancelDrag() {
@@ -371,11 +394,24 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     desk.box.value = undefined
     canvas.style.cursor = 'default'
   }
-  canvas.onpointercancel = cancelDrag
-  canvas.onlostpointercapture = () => {
-    if (drag) cancelDrag()
+  function pressPoint(d: NonNullable<typeof drag>): ClickPoint {
+    return { clientX: d.x, clientY: d.y, shiftKey: d.shift }
   }
-  canvas.onpointermove = (e) => {
+  canvas.onpointercancel = (e) => {
+    if (!drag || drag.id !== e.pointerId) return
+    if (drag.right) fieldInput.finish(pressPoint(drag), e)
+    cancelDrag()
+  }
+  canvas.onlostpointercapture = (e) => {
+    if (!drag || drag.id !== e.pointerId) return
+    const start = pressPoint(drag)
+    const confirmed = drag.menu && !drag.moved
+    if (drag.moved || confirmed) fieldInput.finish(start, e)
+    cancelDrag()
+    if (confirmed) fieldClick(start, true)
+  }
+  canvas.onpointermove = movePointer
+  function movePointer(e: PointerEvent) {
     if (aimOrder.value) {
       canvas.style.cursor = 'crosshair'
       cursor = { x: e.clientX, y: e.clientY }
@@ -388,7 +424,8 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if (e.pointerId!==drag.id) return
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
-    if (dx * dx + dy * dy < cam.input.dragThreshold ** 2 && !drag.moved) return
+    const threshold = drag.right ? cam.input.secondaryDrag : cam.input.dragThreshold
+    if (!drag.moved && dx * dx + dy * dy < threshold ** 2) return
     drag.moved = true
     canvas.style.cursor = 'grabbing'
     if (inspect.value) {
@@ -423,9 +460,21 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     cursor = undefined
     edgeSince = undefined
   }
-  canvas.oncontextmenu = (e) => e.preventDefault()
-  canvas.onauxclick = (e) => e.preventDefault()
-  function selectDefences(e:MouseEvent,multiple=false,acrossMap=false) {
+  function secondaryEvent(e: MouseEvent) {
+    if (drag) {
+      // Wait until release so a deliberate secondary drag can still pan.
+      e.preventDefault()
+      if (secondary(e) && !drag.moved) {
+        drag.pan = drag.right = drag.menu = true
+        drag.shift ||= e.shiftKey
+      }
+      return
+    }
+    if (fieldInput.fallback(e)) fieldClick(e, true)
+  }
+  canvas.oncontextmenu = secondaryEvent
+  canvas.onauxclick = secondaryEvent
+  function selectDefences(e:ClickPoint,multiple=false,acrossMap=false) {
     const works=state.realm.works.filter(v=>!v.rival && (v.kind==='wall'||v.kind==='gate'))
     let section:typeof works[number]|undefined
     let best=innerHeight/zoomHeight
@@ -461,13 +510,16 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   let dragged=false
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
-    if (aftermath.value) return cancelDrag()
+    const right = drag.right || secondary(e)
+    const press = pressPoint(drag)
+    if (right) fieldInput.finish(press, e)
+    if (aftermath.value || cameraBlocked()) return cancelDrag()
     if (aimOrder.value) {
       const order = aimOrder.value,
         end = ground(e.clientX, e.clientY)
       drag = undefined
       cursor = { x: e.clientX, y: e.clientY }
-      if (e.button !== 0 || e.ctrlKey) {
+      if (e.button !== 0 || right) {
         aimOrder.value = undefined
         aimStart.value = undefined
         return
@@ -490,6 +542,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       return
     }
     // Trackpads can coalesce the last movement into the release event.
+    if (drag.right) movePointer(e)
     if (!drag.pan && !inspect.value && !desk.plan.value &&
         (drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= cam.input.dragThreshold)) {
       desk.drawBox(drag, { x: e.clientX, y: e.clientY })
@@ -498,7 +551,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const { moved, pan } = drag
     drag = undefined
     canvas.style.cursor = 'grab'
-    dragged=moved
+    dragged = moved || right
     if (moved) {
       if (!pan && desk.box.value) {
         follow=false
@@ -507,15 +560,24 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       }
       return
     }
-    if (e.button === 1 || (pan && e.button === 0 && !e.ctrlKey)) return
+    if (e.button === 1 || (pan && !right)) return
+    // Keep the intended target even if the second finger lifts first.
+    if (right) fieldClick({ ...press, shiftKey: press.shiftKey || e.shiftKey }, true)
+    else if (e.button === 0) fieldClick(e, false)
+  }
+  function fieldClick(e: ClickPoint, right: boolean) {
+    if (cameraBlocked() || aftermath.value) return
+    if (right && aimOrder.value) {
+      aimOrder.value = undefined
+      aimStart.value = undefined
+      return
+    }
     if (inspect.value) {
       outfit(currentAge)
       return
     }
     const { over, who, item, hit, miss } = location(e)
     cursor = { x: e.clientX, y: e.clientY }
-    if (e.button !== 0 && e.button !== 2) return
-    const right = e.button === 2 || e.ctrlKey
     if (right && desk.setting.value) {
       desk.setting.value = false
       return
@@ -636,6 +698,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     repaintStill()
   }
   window.onblur = () => {
+    fieldInput.start()
     endPress()
     edgePointer = undefined
     keys.clear()
@@ -1166,6 +1229,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     say,
     home,
     visit,
+    chartInput,
     navigate,
     local,
     project: (p: Point, h?: number) => desk.project(p, h),

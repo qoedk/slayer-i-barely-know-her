@@ -41,6 +41,8 @@ export const settings = {
       queenDoubleMs: 350,
       gestureGapMs: 190,
       dragThreshold: 4,
+      secondaryDrag: 14,
+      secondaryEchoMs: 550,
       edgeDelay: 0.12,
     },
     close: 6.3,

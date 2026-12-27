@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Two-finger orders and Control-click
+
+- In src/game.ts, src/secondary.ts and the field and map canvases in src/main.tsx, keep the target and modifiers from the press. Accept a standalone context menu or auxiliary click, handle lost capture and suppress duplicated events, including when a long press closes the atlas. Keep deliberate secondary drags for panning. In src/data/harbour.ts, camera.input.secondaryDrag is 14 CSS pixels and secondaryEchoMs is 550. Left-drag selection still starts at four. Updated docs/DESIGN.md. No save keys changed.
+- Ran 62 Chromium cases in commands, input, groups and the new tests/secondary.spec.ts including all 20 courts. 61 passed first time, one edge test passed on retry after the browser round trip outlasted the edge delay under load. Synchronized blur to pointer movement in tests/input.spec.ts, added a positive panning check and repeated that case three times. Production preview passed all nine secondary input checks in Chrome, Firefox and WebKit. An earlier preview sent an extra order when the atlas closed before the pointer lifted. Kept the shared press through release and added a 650 ms hold to the regression. Typecheck, lint and build passed. The full verification rerun passed 836 tests after earlier test timeouts under machine load. Actual two-finger gestures on the player's Mac and the IdeaPad remain a hands-on check.
+
 ## 2026-12-27 · Codex · Greece ranged art
 
 - A forked throwing arm supports an inset bronze discus. Added the frost lyre, a plumed archer with a strung bow and quiver, and braced targets. Extended all three lane slabs to meet the curved stands after visual review. Updated src/render/greece.ts, src/render/war.ts and public/greece-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
