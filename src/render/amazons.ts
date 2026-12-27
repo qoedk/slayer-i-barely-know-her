@@ -1,3 +1,4 @@
+import { carriage, pivot, throwingBeam, recurve, quiver } from './workshop'
 import type { Unit } from '../data/battle'
 import { Batch } from './craft'
 import { settlement, regimentKit, both, linen, brass, ink } from './atelier'
@@ -5,6 +6,18 @@ import { settlement, regimentKit, both, linen, brass, ink } from './atelier'
 const p = [0x994826, 0x97102e, 0xf3b24c, 0x472daa] as const
 export function arenaFort(kind: string, seed: number, rival = false) {
   return settlement('arenaFort', kind, seed, rival, p, (g, c) => (x, z, r, h) => {
+    if (kind === 'range')
+      for (const lane of [-1.37, 0, 1.37]) {
+        g.box([lane, 0.064, 1.35], [1.368, 0.131, 1.78], 0xcf904e)
+        for (const d of both) {
+          g.rod([lane + 0.48 * d, 0.117, 1.03], [lane, 1.16, 1.33], 0.069, ink)
+          g.box([lane + d * 0.589, 0.417, 2.1], [0.101, 0.782, 0.116], p[0])
+          g.box([lane, 0.381, 2.1], [1.23, 0.113, 0.103], c)
+          g.box([lane, 0.619, 2.1], [1.23, 0.089, 0.092], linen)
+        }
+        g.rod([lane, 1.36, 1.55], [lane, 1.36, 1.66], 0.155, brass)
+      }
+
     const ring = kind === 'hall' || kind === 'outpost' || kind === 'barracks'
     g.rod([x, 0, z], [x, h * 0.34, z], r, p[0], r * 1.04, 12)
     if (!ring) g.rod([x, h * 0.34, z], [x, h * 0.81, z], 0.81 * r, c, r * 0.87, 12)
@@ -49,15 +62,57 @@ export function lioness(g: Batch) {
   g.ball([0.21, 1.08, -1.64], [0.1, 0.14, 0.14], ink)
 }
 export function hippodromeGear(kind: Unit, rival: boolean, role: number) {
-  return regimentKit(kind, rival, role, p, (g, c) => {
-    if (kind === 'ram' || kind === 'catapult') {
-      for (const s of both) g.rod([s * 0.51, 0.51, 0.51], [s * 0.89, 1.22, 0.16], 0.19, brass, 0.01)
-      return
+  if (kind === 'catapult') {
+    const team = rival ? p[3] : p[1]
+    const { g: base, arm } = carriage(p[0], ink, team)
+    throwingBeam(arm, p[0], brass)
+    arm.rod([0, 0.66, -0.92], [0, 0.824, -0.92], 0.455, brass, 0.483, 12)
+    arm.rod([0, 0.824, -0.92], [0, 0.876, -0.92], 0.369, team, 0.354, 12)
+    arm.rock([0, 0.86, -0.92], [0.198, 0.099, 0.198], brass)
+    for (const d of both) {
+      base.rod([d * 0.49, 0.57, 0.6], [d * 0.63, 1.54, 0.41], 0.117, brass, 0.016)
+      for (let j = 0; j < 3; j++)
+        base.rod(
+          [d * 0.51, 0.8 + j * 0.14, 0],
+          [d * 0.71, 1.062 + j * 0.173, -0.55 + j * 0.093],
+          0.123,
+          j === 1 ? team : brass,
+          0.018,
+          5,
+        )
     }
-    g.rod([0, 0.33, 0], [0, 0.66, 0], 0.37, c, 0.19, 10)
-    g.ball([0, 0.75, 0.03], [0.32, 0.24, 0.25], 0xc88244)
-    g.ball([0, 1.29, 0], [0.28, 0.19, 0.3], brass)
-    for (let i = 0; i < 6; i++) g.ball([0, 1.4 - i * 0.106, -0.25 - 0.084 * i], [0.13, 0.16, 0.13], ink)
-    g.rod([0, 1.39, 0], [0, kind === 'berserker' || role === 4 ? 1.99 : 1.67, -0.29], 0.15, c, 0.04)
-  })
+    return pivot(base, arm)
+  }
+  return regimentKit(
+    kind,
+    rival,
+    role,
+    p,
+    (g, c) => {
+      if (!role && kind === 'mage') {
+        for (const d of both) {
+          g.rod([-0.43, 1.43, 0.21], [-0.43 + d * 0.276, 1.846, 0.21], 0.12, 0xff6829, 0.01)
+          g.rod([d * 0.25, 0.73, -0.193], [d * 0.62, 1.38, -0.48], 0.158, 0xff9f22, 0.014)
+        }
+        g.rod([-0.43, 1.71, 0.21], [-0.361, 2.13, 0.21], 0.144, brass, 0)
+      }
+      if (!role && kind === 'archer') {
+        recurve(g, p[0], brass, 0.39, 0.61)
+        quiver(g, ink, linen, true)
+        g.rod([-0.26, 0.76, 0.19], [-0.296, 0.814, 0.428], 0.102, brass, 0.074)
+      }
+
+      if (kind === 'ram') {
+        for (const s of both) g.rod([s * 0.51, 0.51, 0.51], [s * 0.89, 1.22, 0.16], 0.19, brass, 0.01)
+        return
+      }
+      g.rod([0, 0.33, 0], [0, 0.66, 0], 0.37, c, 0.19, 10)
+      g.ball([0, 0.75, 0.03], [0.32, 0.24, 0.25], 0xc88244)
+      g.ball([0, 1.29, 0], [0.28, 0.19, 0.3], brass)
+      for (let i = 0; i < 6; i++) g.ball([0, 1.4 - i * 0.106, -0.25 - 0.084 * i], [0.13, 0.16, 0.13], ink)
+      g.rod([0, 1.39, 0], [0, kind === 'berserker' || role === 4 ? 1.99 : 1.67, -0.29], 0.15, c, 0.04)
+    },
+    !role,
+    true,
+  )
 }
