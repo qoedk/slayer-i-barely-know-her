@@ -39,6 +39,8 @@ export const en = {
   return: 'Back to harbour',
   full: 'Full screen',
   exitFull: 'Exit full screen',
+  fullFailed: 'The browser blocked full screen. You can keep playing in this window.',
+  exitFullFailed: 'Press Escape to leave full screen.',
   turn: 'Drag to turn',
   view: 'Harbour view',
   controls: [

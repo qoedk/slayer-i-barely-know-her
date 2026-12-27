@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Handle refused full-screen requests and check tab recovery
+
+- In src/main.tsx catch both entry and exit failures and keep the icon bound to the browser’s actual full-screen state. Use the existing timed status caption in src/game.ts with interface copy in src/i18n/en.ts. No new storage keys, audio or queen dialogue.
+- The initial denied-request regression reproduced an absent message. After the fix tests/lifecycle.spec.ts passed three Chrome cases at the Pages base path. Entered and exited native full screen with a selected queen, simulated denied permission and issued Q successfully, then saved through a simulated visibility change while paused and resumed from the same match. Typecheck, lint, content ledger and production build passed. Compared 1280×720 refusal screenshots side by side in colour and greyscale under output/public27/review/browsers/refusal-pair.png. Real lid-close, low battery and a second device remain open.
+- Pages run 52157670359 published fc86b19. Repeated the actual public Snatch, victory, reload and remapping flows in WebKit. Firefox checked the two-room upgrade, cancellation and refund on the same public build. All three live cases passed.
+
 ## 2026-12-27 · Codex · Keep synced-drive choices separate for each save
 
 - In src/vault/panel.tsx reset the custom name, wardrobe and automatic update choices when choosing a different slot. If a link is active for this slot, use only its own choices. In src/vault/drive.ts check the session after waiting for the browser lock and again before committing the temporary file. Abort unfinished writes when the vault locks. No format, storage key, service or permission changes. Updated CLOUD_SAVES.

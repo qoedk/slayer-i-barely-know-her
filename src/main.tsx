@@ -35,9 +35,19 @@ import { Crest, Icon, type SymbolName } from './icons'
 import { audible, startSound, toggleSound } from './sound'
 
 let game: ReturnType<typeof play>
-const full = signal(false)
+const full = signal(!!document.fullscreenElement)
 document.onfullscreenchange = () => {
   full.value = !!document.fullscreenElement
+}
+async function toggleFullscreen() {
+  const exiting = !!document.fullscreenElement
+  try {
+    if (exiting) await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  } catch {
+    full.value = !!document.fullscreenElement
+    if (exiting === full.value) game.say(exiting ? en.exitFullFailed : en.fullFailed)
+  }
 }
 function Tool({
   id,
@@ -338,11 +348,7 @@ function Hud() {
               <Tool
                 id="full"
                 title={full.value ? en.exitFull : en.full}
-                action={() =>
-                  document.fullscreenElement
-                    ? document.exitFullscreen()
-                    : document.documentElement.requestFullscreen()
-                }
+                action={toggleFullscreen}
               />
             )}
           </div>

@@ -1163,6 +1163,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   requestAnimationFrame(frame)
   const api = {
     desk,
+    say,
     home,
     visit,
     navigate,
