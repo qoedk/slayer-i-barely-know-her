@@ -1,3 +1,5 @@
+import { identities, type Identity } from '../../data/queenIdentity'
+import { planes, sculptFace } from './portrait'
 import type { QueenDesign } from '../../data/queen'
 import { Color, Group } from 'three'
 import { courtBeard } from './beards'
@@ -93,7 +95,7 @@ function face(g: Sculpt, design: QueenDesign) {
   g.ball([-0.58, -3.06, 11.06], [0.69, 0.09, 0.06], 0xff8493, 10)
 }
 
-function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
+function eye(parent: Group, s: number, palette: QueenDesign['makeup'], shape?: Identity) {
   const horizon = palette.wing
   const g = new Sculpt()
   const a = (u: number) => s * (1.56 + u * 5.77)
@@ -133,7 +135,7 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
       14,
       4,
       (u, v) => {
-        const f = 0.48 + ((u - 0.5) * 2 * w) / 5.77
+        const f = 0.48 + ((u - 0.5) * 2 * w + (shape?.eye[5] ?? 0) * s) / 5.77
         const r = h * Math.sqrt(1 - (2 * u - 1) ** 2)
         const l = Math.max(lower(f), 1.68 - r),
           t = Math.min(rim(f), 1.68 + r)
@@ -145,7 +147,7 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
       s < 0,
     )
   }
-  const q = 0.48 - 0.073 * s
+  const q = 0.48 - 0.073 * s + (shape?.eye[5] ?? 0)*s/5.77
   g.ball([a(q), 1.84, z(q, 1.84) + 0.21], [0.26, 0.28, 0.16], 0xfffef3, 8)
   const liner = (u: number, dy = 0): P => [a(u), rim(u) + dy, z(u, rim(u)) + 0.21]
   g.line(
@@ -185,7 +187,7 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
     )
   }
   const brow = new Sculpt()
-  const lift = s < 0 ? 0.55 : 0
+  const lift = s < 0 ? shape?.brow[3] ?? 0.55 : 0
   const browAt = (x: number, y: number): P => [s * x, y, faceZ(s * x, y) + 0.45]
   brow.line(
     [
@@ -195,12 +197,28 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup']) {
       browAt(6.39, 4.94 + lift),
       browAt(8.43, 3.15),
     ],
-    [0.21, 0.6, 0.66, 0.45, 0.02],
+    [0.21, 0.6, 0.66, 0.45, 0.02].map(w=>w*(shape?.brow[2]??1)),
     horizon ? 0x271720 : 0x672411,
     10,
     19,
   )
-  return { lid: g.addTo(parent, [s * 4, 1.41, 8]), arch: brow.addTo(parent, [s * 4, 4, 8]) }
+  if (shape) {
+    const [spacing, width, opening, tilt, level] = shape.eye
+    const [rise,peak]=shape.brow
+    const {front}=planes(shape)
+    const fit=(arch:boolean)=>(x:number,y:number,z:number):P=>{
+      const dx=x*s-4.44
+      const newX=s*(spacing+dx*width)
+      const newY=arch ? y+rise+peak*Math.exp(-(dx**2)/5.6)
+        : 1.54+(y-1.54)*opening+level+tilt*dx/5.77
+      // Retain the liner's projection beyond the cheek at both outer corners.
+      const offset=front(newX,newY)-faceZ(x,y)
+      return [newX,newY,z+Math.max(-1.6,Math.min(1.6,offset))]
+    }
+    g.fit(fit(false))
+    brow.fit(fit(true))
+  }
+  return { lid: g.addTo(parent, [s * 4, 1.41+(shape?.eye[4]??0), 8]), arch: brow.addTo(parent, [s * 4, 4, 8]) }
 }
 
 function coiffure(g: Sculpt, age: Era) {
@@ -291,24 +309,28 @@ function coiffure(g: Sculpt, age: Era) {
 export function visage(parent: Group, age: Era, bearded: boolean, design: QueenDesign) {
   const head = new Group()
   parent.add(head)
-  head.position.set(0, 89.35, 2.7)
+  head.name = 'royal-head'
+  const shape=identities[design.regalia]
+  head.position.set(0, 89.35+(shape?.figure[6]??0), 2.7)
   const g = new Sculpt()
-  face(g, design)
+  if(shape)sculptFace(g,design,shape)
+  else face(g, design)
   const moveBeard = bearded ? courtBeard(head, design) : undefined
-  if (!bearded) g.ball([4.94, -1.62, 8.94], [0.32, 0.32, 0.28], 0x402333)
+  if (!shape && !bearded) g.ball([4.94, -1.62, 8.94], [0.32, 0.32, 0.28], 0x402333)
   if (design.head === 'braids') coiffure(g, age)
   head.scale.set(...design.scale)
-  g.addTo(head)
-  const l = eye(head, -1, design.makeup),
-    r = eye(head, 1, design.makeup)
+  g.addTo(head).name = 'royal-portrait'
+  const l = eye(head, -1, design.makeup, shape),
+    r = eye(head, 1, design.makeup, shape)
+  const expression = shape?.walk[5] ?? 1
   return {
     head,
     emote(time: number, flourish: number, step: number) {
       moveBeard?.(time, flourish, step)
-      const blink = Math.max(0, 1 - Math.abs(((time + 1.3) % 4.7) - 2.35) / 0.128)
+      const blink = Math.max(0, 1 - Math.abs(((time * expression + 1.3) % 4.7) - 2.35) / 0.128)
       l.lid.scale.y = r.lid.scale.y = 1 - 0.91 * blink
-      l.arch.position.y = 4 + 0.21 * Math.sin(time * 1.42) + flourish * 0.66
-      r.arch.position.y = 4 - 0.13 * Math.sin(time * 1.42) + flourish * 0.22
+      l.arch.position.y = 4 + 0.21 * Math.sin(time * 1.42 * expression) + flourish * 0.66 * expression
+      r.arch.position.y = 4 - 0.13 * Math.sin(time * 1.42 * expression) + flourish * 0.22 / expression
     },
   }
 }

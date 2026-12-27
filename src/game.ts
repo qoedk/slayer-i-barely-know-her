@@ -32,6 +32,7 @@ import { signal, effect } from '@preact/signals'
 import { GraphicsUnavailable } from './render/backend'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
+import { fitting, fittingPitch } from './data/wardrobe'
 import { settings as cfg, ages, type Age } from './data/harbour'
 import { landing, step, type Order } from './sim/harbour'
 import { vec } from './render/craft'
@@ -896,7 +897,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       repaintId=undefined
       if (graphicsFault.peek() || !(paused.peek() || (result.peek() && !aftermath.peek()))) return
       try {
-        view.aim(focus,zoomHeight,inspect.peek()?0.119:pitch)
+        view.aim(focus,zoomHeight,inspect.peek() ? fittingPitch : pitch)
         view.draw(clock,inspect.peek(),hero.group.position,state,desk.ids.peek())
       } catch(error) {
         graphicsFault.value=renderer.getContext().isContextLost()?'lost':'renderer'
@@ -1123,8 +1124,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     target.copy(board.applyAxisAngle(upAxis, cam.angle))
     const big = currentAge === 3
     // Leave room for the circling companions above and beside the Legend outfits.
-    const goal = display ? vec(big && innerWidth >= 960 ? -0.94 : 0, big ? (court.id === 'fjord' ? 1.62 : 1.44) : 1.13, 0) : target
-    const height = display ? (big ? cam.legend * 1.11 : cam.inspection) : zoom.value * aspect()
+    const studio = display && fitting(court.queen.design.regalia, currentAge)
+    const goal = studio ? vec(big && innerWidth >= 960 ? -0.94 : 0, studio[0], 0) : target
+    const height = studio ? studio[1] : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch
     const cameraMoved =
       updateCamera ||
@@ -1135,7 +1137,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       focus.lerp(goal, updateCamera ? 1 : factor)
       zoomHeight += (height - zoomHeight) * (updateCamera ? 1 : factor)
       pitch += (desiredPitch - pitch) * (updateCamera ? 1 : factor)
-      view.aim(focus, zoomHeight, display ? 0.119 : pitch)
+      view.aim(focus, zoomHeight, display ? fittingPitch : pitch)
       updateCamera = false
     }
     if (returning && state.war.yrsa.hp) {
@@ -1277,6 +1279,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       turn,
       zoom: zoomHeight,
       graphics: graphicsMode.value,
+      ...view.renderer.info.memory,
       ...view.renderer.info.render,
     }),
   }

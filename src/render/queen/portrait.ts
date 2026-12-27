@@ -1,0 +1,173 @@
+import { Color } from 'three'
+import type { QueenDesign } from '../../data/queen'
+import type { Identity } from '../../data/queenIdentity'
+import { Sculpt, jewel, gold, glint, tau, type P } from './sculpt'
+
+const { abs, sin, cos, exp, max, min, sqrt, PI } = Math
+const falloff = (v: number, r: number) => exp(-((v / r) ** 2))
+const blend = (a: number, b: number, k: number) => new Color(a).lerp(new Color(b), k).getHex()
+
+// Each horizontal section has its own jaw width, forward chin and cheek plane.
+// Sample the very same surface when setting features, including the eyelids.
+export function planes(id: Identity) {
+  const [width, height, jaw, chin, roundness] = id.outline
+  const [centre, rise, full] = id.cheek
+  const [space, , , , level] = id.eye
+  const meridian = (y: number) => sqrt(max(0, 1 - (y / (y > 0 ? 10.6 : height)) ** 2))
+  const span = (y: number) =>
+    width * meridian(y) ** (y > 0 ? 1 : roundness) * (1 + (jaw - 1) * falloff(y + 6.6, 3.8))
+  const cheek = (x: number, y: number) => falloff(abs(x) - centre, 2.77) * falloff(y - rise, 2.29)
+  const base = (y: number) => 9.35 * meridian(y)
+  const relief = (x: number, y: number) =>
+    full * cheek(x, y) +
+    chin * falloff(x, 4.2) * falloff(y + 7.5, 2.32) +
+    1.07 * falloff(x, 4.1) * falloff(y - id.smile[1], 1.78) -
+    0.39 * falloff(abs(x) - space, 2.48) * falloff(y - 1.6 - level, 1.43) +
+    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37)
+  function front(x: number, y: number) {
+    const t = x / max(0.01, span(y))
+    return base(y) * sqrt(max(0.006, 1 - t * t)) + relief(x, y)
+  }
+  return { span, cheek, base, relief, front }
+}
+
+export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
+  const { complexion: skin, makeup } = design
+  const p = planes(id)
+  const light = new Color(skin),
+    shadow = new Color(makeup.contour),
+    rouge = new Color(makeup.blush)
+  const pigment = new Color(),
+    powder = new Color(makeup.shadow)
+  const [space, , , , level] = id.eye
+  let x = 0,
+    y = 0,
+    z = 0
+  g.surface(
+    64,
+    48,
+    (u, v) => {
+      const a = cos(tau * u)
+      y = -cos(PI * v) * (v < 0.5 ? id.outline[1] : 10.6)
+      x = p.span(y) * sin(tau * u)
+      z = p.base(y) * a
+      return [x, y, z + min(1, max(0, a * 6)) * p.relief(x, y)]
+    },
+    () => {
+      const lid = falloff(abs(x) - space, 2.91) * falloff(y - level - 2.55, 1.52)
+      return pigment
+        .copy(light)
+        .lerp(shadow, max(0, 0.27 - 0.048 * z))
+        .lerp(rouge, 0.69 * p.cheek(x, y))
+        .lerp(powder, 0.88 * lid)
+    },
+    true,
+  )
+  const edge = blend(skin, makeup.contour, 0.42),
+    tip = blend(skin, makeup.blush, 0.31)
+  const highlight = blend(skin, 0xffefd4, 0.49)
+  for (const s of [-1, 1]) {
+    const ear = p.span(-0.52) - 0.49
+    const lobe = ear + 0.79
+    g.ball([s * ear, -0.47, 1.15], [1.68, 2.63, 1.27], skin, 16, -s * 0.2)
+    g.ball([s * (ear + 0.27), -0.6, 2.11], [0.87, 1.61, 0.46], tip, 12, -s * 0.2)
+    g.ball([s * lobe, -2.16, 2.72], [0.71, 0.78, 0.76], gold)
+    g.line(
+      [
+        [s * lobe, -2.44, 2.75],
+        [s * (lobe + 0.17), -3.68, 3],
+      ],
+      0.22,
+      glint,
+    )
+    jewel(g, [s * (lobe + 0.17), -5, 3], 1.46)
+  }
+  const [width, length, bridge, bulb, lean] = id.nose
+  const baseY = -0.28 - length
+  // A continuous bridge leaves the brow and meets the tip at a different angle on each face.
+  g.surface(
+    16,
+    18,
+    (u, v) => {
+      const a = 2 * u - 1,
+        arch = max(0, 1 - a * a)
+      const x = lean * v + width * a * (1.15 - 0.29 * sin(v * PI))
+      const y = 3.79 + (baseY - 3.79) * v
+      const z = p.front(x, y) + arch * (v * (bridge + 0.58) + 0.49 * bridge * sin(v * PI)) - 0.105
+      return [x, y, z]
+    },
+    (u, v) =>
+      pigment
+        .copy(light)
+        .lerp(shadow, 0.38 * abs(u * 2 - 1) ** 2)
+        .lerp(rouge, 0.24 * v),
+    false,
+    true,
+  )
+  const tipZ = p.front(lean, baseY) + bridge * 0.75 + 0.29
+  g.ball([lean, baseY, tipZ], [width, bulb * 0.76, bulb], tip, 20)
+  g.ball([lean - 0.23, baseY + bulb * 0.28, tipZ + bulb * 0.95], [width * 0.31, 0.14, 0.08], highlight, 10)
+  for (const s of [-1, 1]) {
+    const nx = lean + s * width * 0.85
+    g.ball([nx, baseY - 0.23, tipZ - 0.38], [width * 0.61, 0.48, 0.62], tip, 14)
+    g.ball(
+      [lean + s * width * 0.76, baseY - 0.51, tipZ + 0.39],
+      [width * 0.32, 0.14, 0.105],
+      edge,
+      10,
+      -s * 0.22,
+    )
+  }
+  const [w, h, lift, asym, fullness, grin] = id.smile
+  const mouth = (u: number, v: number, part: 'top' | 'open' | 'lower' | 'teeth'): P => {
+    const a = 2 * u - 1,
+      b = 1 - a * a,
+      x = w * a,
+      bow = 0.63 + 0.23 * sin(7 * abs(a))
+    const line = h + lift * a * a + asym * a
+    const gap = grin * b
+    const y =
+      line +
+      (part === 'top'
+        ? bow * fullness * v * b
+        : part === 'lower'
+          ? -gap - 0.84 * fullness * v * b
+          : part === 'teeth'
+            ? -gap * v * 0.68
+            : -gap * v)
+    const z = p.front(x, line) + 0.32 + 0.41 * fullness * sin(v * PI) * b
+    return [x, y, part === 'teeth' ? p.front(x, line) + 0.27 : part === 'open' ? p.front(x, line) + 0.19 : z]
+  }
+  g.surface(30, 6, (u, v) => mouth(u, v, 'top'), blend(makeup.lip, 0x62162f, 0.35))
+  g.surface(30, 6, (u, v) => mouth(u, v, 'lower'), makeup.lip, false, true)
+  if (grin > 0) {
+    g.surface(28, 4, (u, v) => mouth(u, v, 'open'), 0x59172e, false, true)
+    g.surface(28, 4, (u, v) => mouth(u, v, 'teeth'), 0xffefd9, false, true)
+  } else {
+    g.line(
+      Array.from({ length: 15 }, (_, i) => mouth(i / 14, 0, 'top')),
+      0.08,
+      0x61132a,
+      7,
+      22,
+    )
+  }
+  const sheen = Array.from({ length: 6 }, (_, i) => mouth(0.34 + i * 0.054, 0.49, 'lower'))
+  g.line(sheen, [0.02, 0.08, 0.09, 0.08, 0.06, 0.02], blend(makeup.lip, 0xffefdf, 0.65), 6)
+  const mark = (x: number, y: number, r: number, colour: number) =>
+    g.ball([x, y, p.front(x, y) + 0.046], [r, r, r * 0.79], colour, 8)
+  const ink = blend(makeup.contour, 0x3c2025, 0.67)
+  if (id.detail === 'freckles') {
+    const dots = [
+      [3.72, -0.92, 0.17],
+      [4.72, -1.47, 0.22],
+      [5.91, -0.73, 0.14],
+      [6.68, -1.45, 0.17],
+      [5.72, -2.25, 0.12],
+      [2.65, -0.83, 0.11],
+    ]
+    for (const s of [-1, 1])
+      for (const [x, y, r] of dots as P[]) mark(s * x, y + s * 0.12, r, blend(ink, skin, 0.22))
+  }
+  if (id.detail === 'beautySpot') mark(-4.46, -3.22, 0.31, ink)
+}

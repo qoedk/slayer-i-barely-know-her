@@ -20,16 +20,23 @@ import { coils,cotton,mantle,monarch,wrap } from './queen/mexicana'
 import { brocade, pins, robe, silk } from './queen/japan'
 import { crown, bobCut, coronation, deltaSilk } from './queen/horizon'
 import { Group } from 'three'
+import { identities } from '../data/queenIdentity'
+import { tailor } from './queen/tailoring'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
 import { coronet, fur, fleet } from './queen/regalia'
 import { Sculpt, cream, glint, gold, jewel, teal, type Era, type P } from './queen/sculpt'
 
-function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number) {
+function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number, tilt=0) {
   const pointing = age === 1
   // Local hand frame. The same fingers can rest on the waist or turn palm up.
   function at(i: number, j: number, k: number): P {
     if (hip) return [x - s * i, y + j - 0.32 * i, z + k + 0.64 * i]
+    if (tilt) {
+      const t=i
+      i=t*Math.cos(tilt)-k*Math.sin(tilt)
+      k=t*Math.sin(tilt)+k*Math.cos(tilt)
+    }
     if (pointing) return [x + s * j, y + i, z + k + 0.17 * i]
     return [x + s * i * 0.83 + j * 0.56, y + k + i * 0.33 + 0.47 * j, z - j + i * 0.56]
   }
@@ -78,9 +85,12 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
   const g = new Sculpt()
   const horizon = regalia === 'horizon'
   const hip = age === 2 ? s > 0 : s < 0
-  const shoulder: P = [s * 13, 74, 0]
-  const elbow: P = hip ? [s * 24, 64, 1.2] : [s * 23, 66, 8]
-  const wrist: P = hip ? [s * 18.6, 61, 13] : age === 3 ? [s * 33, 81, 12] : [s * 26, 71, 17]
+  const shape=identities[regalia]
+  const [flare,reach,lift,tilt,volume]=shape?.gesture ?? [0,0,0,0,1]
+  const shoulder: P = [s * 13 * (shape?.figure[0]??1), 74, 0]
+  const elbow: P = hip ? [s * (24+flare), 64, 1.2] : [s * (23+flare), 66+.36*lift, 8]
+  const wrist: P = hip ? [s * 18.6 * (shape?.figure[1]??1), 61, 13*(shape?.figure[5]??1)] :
+    age === 3 ? [s * (33+reach), 81+lift, 12] : [s * (26+reach), 71+lift, 17]
   const cloth = newCourt(regalia) ? skyColours[regalia][age] : regalia === 'mali' ? maliColours[age] :
     regalia === 'andes' ? andesColours[age] :
     regalia === 'amazons' ? amazonsColours[age] :
@@ -103,8 +113,8 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
           : age === 0
             ? cream
             : teal
-  g.line([shoulder, [s * 20, 70, 2], elbow], [5.28, 5.51, 4.26], cloth, 17, 9, 0.036)
-  g.ball(elbow, [4.31, 4.2, 4.23], cloth, 13)
+  g.line([shoulder, [s * (20+flare), 70, 2], elbow], [5.28*volume, 5.51*volume, 4.26*volume], cloth, 17, 9, 0.036)
+  g.ball(elbow, [4.31*volume, 4.2*volume, 4.23*volume], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
   g.line([elbow, fore(0.49), wrist], [3.58, 3.34, 2.12], skin, 14, 9)
   g.ball(wrist, [2.16, 2.14, 2.3], skin, 10)
@@ -152,12 +162,15 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
       s < 0,
     )
   }
-  hand(g, s, age, hip, wrist, skin)
+  hand(g, s, age, hip, wrist, skin, tilt)
   return g
 }
 
 export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const { complexion, beard, wig, regalia } = design
+  const shape=identities[regalia]
+  const fit=shape&&tailor(shape)
+  const [stance,stride,spring,turn,lean,attention]=shape?.walk ?? [1,1,1,1,0,1]
   const horizon = regalia === 'horizon'
   const fjord = regalia === 'fjord'
   const root = new Group()
@@ -231,7 +244,8 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       }
     }
   }
-  body.addTo(upper)
+  if(fit) body.fit(fit)
+  body.addTo(upper).name = 'royal-bodice'
   const gown = newCourt(regalia) ? sky[regalia].skirt(age) : regalia === 'mali' ? maliSilk(age) :
     regalia === 'andes' ? andesSilk(age) :
     regalia === 'amazons' ? amazonsSilk(age) :
@@ -266,6 +280,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       cream,
       true,
     )
+  if(fit) gown.fit(fit)
   const hem = gown.addTo(model, [0, 62, 0], 0.78, true)
   const train = age === 3 && fjord ? fleet(upper) : null
   const sides = [-1, 1].map((s) => {
@@ -273,25 +288,27 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     foot.ball([s * 11, 3, 4], [5, 3.07, 8.35], 0x482519)
     foot.ball([s * 11, 1.24, 5], [5.21, 1.29, 8.45], 0x321f18)
     foot.ball([s * 11, 7, 1], [4.32, 7.19, 4.85], 0x663617)
+    if(shape)foot.fit((x,y,z)=>[x+s*11*(stance-1),y,z*stride])
     return {
       s,
-      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, regalia).addTo(upper, [s * 13, 74, 0]),
+      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, regalia).addTo(upper, [s * 13 * (shape?.figure[0]??1), 74, 0]),
       lock: design.head !== 'braids' ? undefined : braid(s, age).addTo(upper, [s * 9, 82, 6]),
-      boot: foot.addTo(model, [s * 11, 5, 0]),
+      boot: foot.addTo(model, [s * 11 * stance, 5, 0]),
     }
   })
   function animate(time: number, walk: number, flourish: number, reveal = 1) {
     const beat = time * 9 * design.stride,
       step = Math.sin(beat) * walk,
       breath = Math.sin(time * 2.35)
-    const lift = walk * (1 - Math.cos(beat * 2)) * 0.67
+    const lift = walk * (1 - Math.cos(beat * 2)) * 0.67 * spring
     if(age===3 && (regalia==='persia'||regalia==='greece'))model.position.y=.23+.08*Math.sin(time*1.7)
     upper.position.y = lift + 0.38 * breath + flourish
-    upper.rotation.y = 0.064 * Math.sin(0.82 * time) + step * 0.094
-    upper.rotation.z = -0.016 * step
+    upper.rotation.x = lean * (.42+walk*.33+.28*flourish)
+    upper.rotation.y = (0.064 * Math.sin(0.82 * time * attention) + step * 0.094) * turn
+    upper.rotation.z = -0.016 * step * spring
     head.rotation.set(
       design.stance + 0.033 * breath - 0.17 * flourish,
-      0.136 * Math.sin(1.11 * time) - step * 0.046,
+      0.136 * Math.sin(1.11 * time * attention) * turn - step * 0.046,
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
     orbit?.(time,walk,flourish,reveal)
@@ -303,13 +320,13 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     train?.(time,walk,flourish,reveal)
     for (const { s, arm, lock, boot } of sides) {
       const gesturing = age === 2 ? s < 0 : s > 0
-      arm.rotation.x = 0.047 * Math.sin(time * 2 + s) + s * step * 0.15 - (gesturing ? 0.32 : 0.11) * flourish
-      arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish)
+      arm.rotation.x = 0.047 * Math.sin(time * 2 * attention + s) + s * step * 0.15 * turn - (gesturing ? 0.32 : 0.11) * flourish * turn
+      arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish * attention)
       if (lock) lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
       if (lock) lock.rotation.x = 0.037 * breath + 0.079 * step
       boot.visible = !(age === 3 && (regalia === 'persia'||regalia === 'atlantis'))
-      boot.position.z = s * step * 8
-      boot.position.y = 5 + walk * Math.max(0, s * Math.cos(beat)) * 3
+      boot.position.z = s * step * 8 * stride
+      boot.position.y = 5 + walk * Math.max(0, s * Math.cos(beat)) * 3 * spring
     }
   }
   animate(0, 0, 0)

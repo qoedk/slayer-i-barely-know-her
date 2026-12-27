@@ -81,7 +81,10 @@ function raven(parent: Group): Companion {
     root,
     pose(t, a) {
       const stroke = Math.sin(t * 7.5 + 0.7 * Math.sin(a))
-      for (const { joint, s } of wings) joint.rotation.set(0.16 * stroke, 0, s * (0.29 + 0.68 * stroke))
+      // Sweep the flight feathers back in a shallow dive beside the figureheads.
+      const sweep = 0.83 * Math.sin(a) ** 2
+      for (const { joint, s } of wings)
+        joint.rotation.set(0.16 * stroke, s * sweep, s * (0.29 + 0.68 * stroke))
       root.rotation.z = 0.24 * Math.cos(a * 2)
     },
   }
@@ -393,7 +396,8 @@ function wake(parent: Group, colour: number) {
   const mesh = g.addTo(parent).children[0] as Mesh
   const geo = mesh.geometry,
     pos = geo.getAttribute('position')
-  geo.boundingSphere = new Sphere(new Vector3(0, 65, 0), 110)
+  mesh.name = 'companion-trail'
+  geo.boundingSphere = new Sphere(new Vector3(0, 77, 0), 148)
   return (path: (a: number, p: Vector3) => void, phase: number, p: Vector3) => {
     for (let j = 0; j <= n; j++) {
       const v = j / n,
@@ -438,11 +442,13 @@ export function companions(parent: Group, style: Style) {
       lift = 0
     function path(a: number, p: Vector3) {
       const flutter = style === 'mexicana'
-      const r = 61 + 3 * Math.sin(3 * a + clock) + lift * 3 + (flutter ? i * 3 : 0)
+      // Swing outside the figureheads before climbing over the striped sail.
+      const clearance = style === 'fjord' ? 33 + 6 * Math.sin(a) ** 2 - 20 * Math.max(0, Math.cos(a)) ** 2 : 0
+      const r = 61 + clearance + 3 * Math.sin(3 * a + clock) + lift * 3 + (flutter ? i * 3 : 0)
       const y =
         62 -
         27 * Math.cos(a) +
-        (style === 'fjord' ? 50 : 36) * Math.max(0, -Math.cos(a)) ** 2 +
+        (style === 'fjord' ? 61 : 36) * Math.max(0, -Math.cos(a)) ** 2 +
         6 * Math.sin(2 * a - clock * 2 + i) +
         lift * 4 +
         (flutter ? 8 * Math.sin(clock * 4 + i) - i * 3 : 0)

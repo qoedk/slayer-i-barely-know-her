@@ -4,7 +4,7 @@ import { regalia, scars } from './ages'
 import * as T from 'three'
 import { collapseFx, fallFx } from './effects'
 import { battle as b, district, towers, warlord, harvesters } from '../data/battle'
-import { settings as cfg, type Point } from '../data/harbour'
+import { settings as cfg, type Age, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete } from '../sim/settlement'
 import { dye, townBuilding } from './town'
@@ -22,18 +22,19 @@ const ground = 0.776,
   red = b.colours.rival
 const { sin, cos, PI } = Math
 
-function iceQueen(design:QueenDesign) {
-  const q = makeQueen(2, { ...design, beard: false }),
+function iceQueen(age: Age, design: QueenDesign) {
+  const q = makeQueen(age, { ...design, beard: false }),
     plumes = new Batch()
   dye(q.root, true)
-  for (let i = -6; i <= 6; i++) {
+  const fan = [1, 3, 6, 6][age]!
+  for (let i = -fan; i <= fan; i++) {
     const a = i * 0.225,
       tip: V = [sin(a) * 1.12, 1.81 + cos(a) * (i % 2 ? 0.92 : 1.12), -0.48]
     plumes.rod([sin(a) * 0.35, 1.69, -0.21], tip, 0.14, i % 2 ? 0x9cb6cf : 0xe9f9ff, 0.01, 5)
     plumes.rock(tip, [0.044, 0.076, 0.044], gold)
   }
   for(const s of [-1,1]){
-    for(let j=0;j<6;j++){
+    for(let j=0;j<Math.min(6, age*3);j++){
       const x=s*(.38+j*.079)
       plumes.rock([x,1.71-j*.105,-.18],[.14,.42,.18],j%2?0x799ab9:0xe9f9ff,[0,0,-s*.59])
       plumes.rod([s*.33,1.25,-.28],[s*(.76+j*.08),.09,-.9+j*.178],.094,j%2?0x496794:0x91bfdc,.17,5)
@@ -42,8 +43,12 @@ function iceQueen(design:QueenDesign) {
   q.root.add(plumes.mesh())
   return q
 }
+// Keep Hilda's frost and plumes as her era changes. Architecture is independent
+// of the rival's identity, including on another court's terrain.
+export function rivalQueen(age: Age, court: Civilisation) {
+  return court.rival.ice ? iceQueen(age, court.queen.design) : makeQueen(age, court.queen.design)
+}
 export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLRenderer,home?:Civilisation) {
-  const followsAge = court.art.architecture==='courtyard' || court.art.architecture==='pagoda' || court.art.architecture==='gothic' || court.art.architecture==='reef' || court.art.architecture==='marble' || court.art.architecture==='turquoise' || court.art.architecture==='bark' || court.art.architecture==='snowhouse' || court.art.architecture==='kremlin' || court.art.architecture==='kasbah' || court.art.architecture==='arenaFort' || court.art.architecture==='terraceHouse' || court.art.architecture==='dandelion'||court.art.architecture==='upfall'||court.art.architecture==='presswork'||court.art.architecture==='banco' || court.art.architecture==='haveli' || court.art.architecture==='terrace'
   const root = new T.Group()
   world.add(root)
   const trim = new Batch(),
@@ -162,10 +167,8 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     decor = trim.mesh()
   flags.position.y = decor.position.y = ground
   root.add(flags, decor)
-  let rivalAge = followsAge ? 0 : 2
-  let queen = court.rival.ice
-    ? iceQueen(court.queen.design)
-    : makeQueen(followsAge ? 0 : 2, court.queen.design)
+  let rivalAge: Age = 0
+  let queen = rivalQueen(rivalAge, court)
   function portrait() {
     const image = medal(renderer, queen.root, rivalAge, court.theme.deep)
     document.documentElement.style.setProperty('--rival-medal', 'url(' + image + ')')
@@ -197,7 +200,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
   )
   return (s: State, t: number) => {
     const { town, hilda, lastHit } = s.war
-    if (followsAge && town.era !== rivalAge) {
+    if (town.era !== rivalAge) {
       root.remove(queen.root)
       queen.root.traverse((o) => {
         if (o instanceof T.Mesh) {
@@ -205,8 +208,8 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
           o.material.dispose()
         }
       })
-      rivalAge = town.era
-      queen = makeQueen(town.era as 0 | 1 | 2 | 3, court.queen.design)
+      rivalAge = town.era as Age
+      queen = rivalQueen(rivalAge, court)
       portrait()
       queen.root.position.set(b.throne.x, 0.807, b.throne.z)
       root.add(queen.root)

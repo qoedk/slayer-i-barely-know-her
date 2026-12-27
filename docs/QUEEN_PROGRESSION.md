@@ -1,6 +1,6 @@
 # A distinct queen for every court
 
-**Scheduled after aviation.** The player approved all twenty beards and requested a full character pass next, with a separate review of every Legend companion. Keep the approved national beard designs and fit them to the new heads. Both columns below start open. A model being present in source only tells us where to begin looking.
+**The character pass follows the Airfield release.** Keep all [twenty approved beard designs](art/queens/beards.jpg) and fit them to the new heads. Each row has two reviews. Open means that the new design or its motion review is outstanding. Follow each tick for a comparison of the actual models.
 
 ## What should change
 
@@ -10,11 +10,11 @@ Keep the same person through **Hearth → Banner → Crown → Legend**. Each tr
 
 ## Two reviews per queen
 
-First make one comparison using Yrsa, the Egyptian queen and Stella, then finish and release one court at a time. The movement column names the current starting point in the renderer and a specific test to run. The Chinese dragon sets the standard for how easily a player can follow an animated feature around a queen.
+An initial study compared Yrsa, NeverTitties and Stella. Release one court at a time. The movement column names the current starting point in the renderer and a specific test to run. The Chinese dragon sets the standard for how easily a player can follow an animated feature around a queen.
 
 | Court and queen | Starting direction for character studies | Legend movement to inspect in play | Character | Legend |
 | --- | --- | --- | --- | --- |
-| Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | Open | Open |
+| Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | [✓](art/queens/fjord.jpg) | [✓](art/queens/fjord-legend.jpg) |
 | Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | Open | Open |
 | Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | Open | Open |
 | Mexicana · Reina Check | Bright open smile, quick pivots, strong elbows | Monarch flight separates from the butterfly mantle | Open | Open |
@@ -34,6 +34,14 @@ First make one comparison using Yrsa, the Egyptian queen and Stella, then finish
 | Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | Open | Open |
 | Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | Open | Open |
 | Axiom · Dee Frag | Fully mechanical sovereign with a display, articulated plates and a machine chassis. Keep the cable beard. Remove all human anatomy | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
+
+### Reading the evidence
+
+On each **character** sheet, start with the four pairs at playing zoom. Across each pair the earlier model is on the left. The four rows show the front, the unlabelled rear in greyscale, a moving pose and the optional beard. Next come the four stages before and after the change, face and profile, then a greyscale check of the underlying figure at Hearth. Nonhuman monarchs keep the parts of their heads that form their bodies.
+
+On the **Legend** sheet, the first two rows show all four rival stages front and rear. The next four sample the reveal and a complete circuit from opposite directions. The bottom rows show the companion and outfit against light and dark backgrounds during a turn. A [renderer log](QUEEN_RENDER_CHECKS.md) records the low-detail battle and wardrobe passes.
+
+Run `node tools/queen-studies.mjs path/to/b8486d3 output/queens fjord` for the sheets. For a silent 11-second film, insert `--film` before the court ID and use an empty output folder. Film rendering uses FFmpeg with H.264. Run `bun tools/queen-clearance.ts fjord frost-raven` to flag close vertices during idle turns, walks and flourishes for visual inspection. Run `bun tools/wardrobe-bounds.ts fjord` for projected margins at every wardrobe rotation and `bun run test:e2e --config playwright.release.config.ts --workers=1 --project=chrome tests/royals.spec.ts -g 'fjord '` after the production build. Set `ROYAL_GL=1` for WebGL 1. Repeat with the next court ID. All character work keeps the existing wardrobe keys, role names, spoken lines and manuscript IDs.
 
 ## How to close a row
 

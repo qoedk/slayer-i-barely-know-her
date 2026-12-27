@@ -160,6 +160,17 @@ export class Sculpt {
     )
   }
 
+  // Fit a garment or a lid to its supporting surface before calculating normals and UVs.
+  fit(profile: (x: number, y: number, z: number) => P) {
+    for (let i=0;i<this.p.length;i+=3) {
+      const [x,y,z]=profile(this.p[i]!,this.p[i+1]!,this.p[i+2]!)
+      this.p[i]=x
+      this.p[i+1]=y
+      this.p[i+2]=z
+    }
+    return this
+  }
+
   addTo(parent: Group, pivot: P = [0, 0, 0], roughness = 0.67, woven = false) {
     const geo = new BufferGeometry()
     geo.setIndex(this.faces)
