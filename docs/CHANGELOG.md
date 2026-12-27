@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Woodland ranged art
+
+- A layered pine cone rides a birch-railed carriage. Fruit and shrubs flank the orchard targets. Mist Weaver carries a forked branch over misty shoulders and Birch Archer has leaf fletching and a pale strung bow. Updated src/render/woodland.ts, src/render/war.ts and public/woodland-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/woodland-play.png) · [Greyscale neighbours](art/ranged/woodland-family-grey.png) · [HUD](art/ranged/woodland-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/woodland. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 43.5 → 39.4, p95 33.4 → 33.5 ms, median calls 895 → 895, triangles 2,624,242 → 2,761,258. Single paired sample against 28abd9c, with timing subject to load. Rechecked after villager defence integration. Art unchanged, FPS 47.8 → 47.0, p95 33.4 ms on both. Human recognition and lower-end hardware remain open.
+- Confirmed persia live on 4e41c98 via run 52184745416 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Villagers and defences on both sides
 
 - Updated src/sim/battle.ts, courtCombat.ts and realm.ts. Staffed towers, ordinary completed towers, heavy and rapid volleys, wall turrets and secondary defences prioritise troops, then target exposed enemy workers. Respect alliances, range, frost, transport, recovery and capture. Collect damage once after all shots and avoid player credit for independent kills. Garrisoned and posted troops can strike without leaving their posts. No save keys changed.
