@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Personal drive saves and offline recovery
+
+- Cloud saves in menu, entry, match, profile, vault/* and i18n/vault. Choose local slots and optional wardrobe and custom names. Keep the existing browser keys and guest flow. File format Ravenfjord/1 wraps a random AES-GCM key under a password and a separately verified random recovery key. Preview and restore per slot with conflict and quota handling, optional writes to a synced file while unlocked, manual encrypted downloads on other browsers and fresh secrets on password change. Added a privacy notice and production CSP in vite.config. Updated CLOUD_SAVES and PUBLIC_READINESS. No server, identity cookie, email collection, or new hosting account.
+- Typecheck, lint, build and three vault unit cases passed, including all 20 courts and invalid file controls. Desktop Chrome vault.spec passed twice, once against production with four menu checks (6/6). Transferred to a fresh context, recovered, changed password, restored 640 ore and played. Used a browser file in place of the system picker, confirmed automatic saves and refusal after an external edit. Reviewed 1280×720 screens in output/public27/review/vault-*.png. Physical drive sync, cross-browser trials and independent review remain open. Hosted account and confirmed mail remain a proposal pending an available server. Harbour rollout 7a563e3 successful after integration with 73109d3.
+
 ## 2026-12-27 · Codex · Independent harbour queues
 
 - Changed sim/realm, court, production and settlement, orders, realm UI, i18n/court and DESIGN. A player harbour accepts battle.queue (8) mixed hulls, reserves each fishing berth and keeps one active build. Optional fleet.waiting, fleet.ticket and fleet.issued distinguish identical jobs. War Table and local queue cancellation refund exactly once. Existing fleet.hull/build and rival decisions remain compatible.

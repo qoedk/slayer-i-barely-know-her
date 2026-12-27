@@ -336,3 +336,34 @@
   white-space: normal;
   max-width: none;
 }
+
+/* Keep all title actions visible with a Continue slot at laptop height. */
+@media (max-height: 800px) {
+  .gateway.title-screen nav { gap: 7px }
+  .gateway.title-screen nav button { min-height: 42px; font-size: 19px }
+}
+.gateway.vault { width: min(702px, 94vw) }
+.vault-panel { display: grid; gap: 12px; font: 16px/1.35 Jost; overflow-wrap: anywhere }
+.vault-panel p, .vault-panel small { margin: 0 }
+.vault-panel aside { background: #101f26; padding: 14px; border: 1px solid #aa8f5c99; border-radius: 9px }
+.vault-panel aside strong, .vault-panel > strong, .vault-panel .vault-pair > strong { color: #ffda92 }
+.vault-panel .privacy-note { display: grid; gap: 8px; grid-template-columns: minmax(0,1fr) auto; align-items: center }
+.privacy-note > :is(strong,p) { grid-column:1/-1 }
+.gateway .privacy-note details { margin: 0 }
+.vault-panel code { display: block; font-size: clamp(13px, 2vw, 18px); user-select: all; padding: 7px 0; color: #a4ffdc }
+.vault-panel input[type=password] { display:block; font-size: 17px; width:100%; min-width:0; border: 1px solid #b39767; border-radius:6px; padding:7px; color:#fff9e8; background:#0b2328 }
+.vault-panel label { min-width: 0 }
+.vault-checks { display:grid; gap:5px }
+.vault-panel label:has(input[type=checkbox]) { display:flex; gap:6px; align-items:center }
+.vault-pair { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.vault-row { border-top: 1px solid #dcb47566; padding-top: 8px }
+.vault-row button { margin: 5px 6px 0 0 }
+.vault-actions, .vault-link { display:flex; gap: 8px; flex-wrap:wrap; align-items: center }
+.vault-actions > button:first-child, .vault-actions > strong { flex: 1 }
+.vault-link { margin: 8px 0 }
+.vault-panel button:disabled { opacity: .6 }
+@media (max-width: 590px) {
+  .gateway.vault { padding: 14px }
+  .gateway.vault header { padding-top: 45px }
+  .vault-panel button { font-size:14px; padding-inline:8px }
+}

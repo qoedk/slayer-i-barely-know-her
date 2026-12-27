@@ -22,6 +22,8 @@ export const paused = signal(false),
   clean = signal(false),
   storageError = signal(false)
 const prefix = 'ravenfjord.saga.2.'
+export const slotKey = (id:number) => prefix + id
+export const onLocalSave = new Set<(id:number)=>void>()
 export const resumeSlot = 4
 export const defaultSetup = { ...standard, temper: warlord.defaultTemper }
 let gameId = ''
@@ -86,11 +88,15 @@ export function loadingSetup() {
   return restored?.realm.setup ?? requestedSetup
 }
 
+let launchHere: ((url:string)=>boolean) | undefined
+export function onMenuLaunch(handler:(url:string)=>boolean) {
+  launchHere = handler
+}
 function enterGame(ticket: { setup: Setup } | { slot: number }) {
   try {
     const id = crypto.randomUUID()
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    location.replace('?game=' + id)
+    if (!launchHere?.('?game='+id)) location.replace('?game=' + id)
   } catch {
     storageError.value = true
   }
@@ -238,10 +244,11 @@ export function writeSlot(s: State, id: number, name: string) {
   try {
     const named=id>0 && id!==resumeSlot
     const saved=named && s.lesson ? {...s,lesson:{...s.lesson,saved:true}} : s
-    localStorage.setItem(prefix + id, snapshot(saved, name, gameId))
+    localStorage.setItem(slotKey(id), snapshot(saved, name, gameId))
     if(named && s.lesson)s.lesson.saved=true
     if (id > 0 && id !== resumeSlot) saveName = name
     storageError.value = false
+    if (slots.includes(id)) for (const listener of onLocalSave) queueMicrotask(() => listener(id))
     return true
   } catch {
     storageError.value = true

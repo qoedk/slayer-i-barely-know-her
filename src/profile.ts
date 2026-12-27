@@ -3,10 +3,11 @@ const factionKey = (id:number)=>house(id).profileSuffix
 import { gowns, rules, styles, wigs } from './data/expansion'
 import type { Gown, Profile } from './sim/court'
 const key = 'ravenfjord.royal.v1'
+export const profileKey = (faction:number) => key + factionKey(faction)
 export function restore(p: Profile, faction = 0) {
   try {
     const saved: Partial<Profile> | null = JSON.parse(
-      localStorage.getItem(key + factionKey(faction)) ?? 'null',
+      localStorage.getItem(profileKey(faction)) ?? 'null',
     )
     if (!saved) return
     if (typeof saved.name === 'string') p.name = saved.name.trim().slice(0, rules.nameLength)
@@ -29,7 +30,7 @@ export function persist(profile: Profile, faction = 0) {
     if (value === last) return
     last = value
     try {
-      localStorage.setItem(key + factionKey(faction), value)
+      localStorage.setItem(profileKey(faction), value)
       return true
     } catch {
       return false

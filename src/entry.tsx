@@ -1,5 +1,6 @@
 import { render } from 'preact'
-import { entry, loadingSetup } from './match'
+import { activeVault } from './vault/drive'
+import { entry, loadingSetup, onMenuLaunch } from './match'
 import { en } from './i18n/en'
 import { matchLoader } from './loading'
 import { Menu } from './menu'
@@ -10,7 +11,7 @@ import './menu.css'
 const root = document.querySelector('#app')!
 const initial = entry()
 document.title = en.title
-if (initial === 'play') {
+function play() {
   // Keep the 3D engine and model factories out of the film and setup route.
   const loader = matchLoader(loadingSetup())
   render(loader, root)
@@ -22,4 +23,19 @@ if (initial === 'play') {
       render(<div class="loading">{en.error}</div>, root)
       console.error(error)
     })
-} else render(<Menu intro={initial === 'intro'} />, root)
+}
+if (initial === 'play') play()
+else {
+  render(<Menu intro={initial === 'intro'} />, root)
+  // Keep the unlocked file handle in memory while starting this match.
+  // Never put a vault key, credential or permission in browser storage.
+  let started=false
+  onMenuLaunch(url=>{
+    if (started || !activeVault.peek()) return false
+    started=true
+    history.replaceState(null,'',url)
+    if (entry() !== 'play') return false
+    play()
+    return true
+  })
+}

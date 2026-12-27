@@ -190,7 +190,7 @@ Use a release sheet with one row per browser/device/backend, listing the scenari
 
 ## Optional account service
 
-See [private cloud saves](CLOUD_SAVES.md) for the opt-in passkey, confirmed recovery email, essential cookie notice and encrypted transfer proposal. Guest play remains independent of that service.
+See [private cloud saves](CLOUD_SAVES.md) for encrypted files in a player’s own synced folder and the separate hosted account proposal. Guest play remains independent of that service.
 
 ## Handoff sequence
 

@@ -4,6 +4,13 @@ export default defineConfig({
   base: './',
   plugins: [
     {
+      name: 'production-privacy',
+      apply: 'build',
+      transformIndexHtml: html => html.replace('<head>', `<head>
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; form-action 'none'; connect-src 'self'; frame-src 'none'">`),
+    },
+    {
       name: 'revision',
       transformIndexHtml: (html) =>
         html.replace(

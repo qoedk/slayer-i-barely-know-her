@@ -1,3 +1,6 @@
+import { VaultPanel } from './vault/panel'
+import { activeVault, driveStatus } from './vault/drive'
+import { vaultText } from './i18n/vault'
 import { chapters,mother,tuition } from './i18n/haus'
 import { menu as m } from './i18n/menu'
 import { captions } from './i18n/realm'
@@ -212,6 +215,7 @@ function Results({ s }: { s: State }) {
 }
 
 const pages = {
+  vault:vaultText.title,
   academy:m.haus,
   save: m.save,
   load: m.load,
@@ -416,6 +420,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                     </>
                   )}
                   {link('load')}
+                  {link('vault')}
                   {link('options')}
                   {s ? (
                     <>
@@ -465,6 +470,12 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                 )}
               </>
             )}
+            {page === 'vault' && <VaultPanel close={back} refresh={()=>{
+              const rows = slots.map(id=>({id,data:readSlot(id)}))
+              setSaves(rows)
+              setNames(rows.map(row=>row.data?.name ?? ''))
+              setSaved(-1)
+            }} />}
             {page === 'options' && <Preferences />}
             {page === 'diagnostics' && s && (
               <>
@@ -475,6 +486,9 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
             {(page === 'load' || page === 'save') && (
               <>
                 <p>{!saves.some((row) => row.data) && page === 'load' ? m.noSaves : t.autoInfo}</p>
+                <div class="vault-link">{link('vault')}
+                  {activeVault.value && <small role="status">{vaultText.status[driveStatus.value]}</small>}
+                </div>
                 {saves.map(({ id, data }, i) => {
                   const save = () => {
                     if (s && writeSlot(s, id, names[i] || t.slot + ' ' + id)) {
