@@ -64,6 +64,12 @@ try {
   assert.deepEqual(await page.context().cookies(), [])
   assert.deepEqual(failures, [])
   console.log('Offline film, vault, score and match restored', before, after, loaded.size, 'local resources')
+  if (process.argv.includes('--travel')) {
+    await browser.close()
+    browser = undefined
+    const { travel } = await import('./vault-trip.mjs')
+    await travel(url, process.argv.includes('--live'))
+  }
 } finally {
   await browser?.close()
   child.kill('SIGINT')

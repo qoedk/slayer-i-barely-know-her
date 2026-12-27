@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Private save handoff and live Stand Ground checks
+
+- Added an optional --travel path to tools/check-offline.mjs and tools/vault-trip.mjs. Instructions are in docs/CLOUD_SAVES.md. Transfer only the encrypted file through isolated Chrome, Firefox and WebKit profiles. Reject unexpected requests and any cookies. The optional --live flag mixes the hosted game with the local archive. No save keys, secrets or player-facing settings change.
+- Public b8486d3 to offline Firefox and back to the public game in WebKit worked at ticks 13 and 24. Repeated on 860289c with ticks 15 and 32. The moving scout, orders, stock and crown contest travelled with the match. Password and recovery-key unlock both worked. Underlying drive propagation and conflict handling on two physical devices still need a real provider check.
+- Confirmed Pages 52187902677 served 860289c and passed four Chrome checks on the live site. New troops and aircraft post by default. A saved Attack-move choice survives reload. All 60 older synthetic Airfield matches from b8486d3 kept their paid queues, research, resource state and positions and matched the next 100 ticks after loading.
+
 ## 2026-12-28 · Codex · Rus ranged art
 
 - The Bell Ringer has a banded brass bell on a moving arm. Snow-capped gables shelter three target decks. Added a diamond frame and faceted skirts for Crystal Dancer and a scarf, white limbs and quiver for Birch Bow. Updated src/render/rus.ts, src/render/war.ts and public/rus-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

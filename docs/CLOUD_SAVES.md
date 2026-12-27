@@ -32,6 +32,14 @@ node tools/check-offline.mjs ../Ravenfjord.pyz
 
 The check uses an isolated Chrome session and stops its own local server afterwards. It blocks and fails on any game request outside the loopback origin. The public site and the local package do not share cookies, file handles or local storage.
 
+With Playwright Firefox and WebKit installed, add `--travel` for a check across three browser engines. Each one uses its own disposable profile. Chrome saves a moving scout, Firefox unlocks the file with a password and saves again after playing on, then WebKit restores that later file with the recovery key. The check compares setup, tick, resources, crowns, units and pending scout orders. It checks each profile for cookies. No personal file or real cloud directory is involved.
+
+```sh
+node tools/check-offline.mjs ../Ravenfjord.pyz --travel
+```
+
+Adding `--live` to that command runs the Chrome and WebKit steps on the public URL and Firefox on the local copy. This makes normal public game requests to GitHub Pages. The test allows only same-origin GET requests in each browser and passes the encrypted file locally. Any other request fails the test. Use matching local and published revisions.
+
 ### Checks
 
 tests/vault.test.ts covers Web Crypto, invalid credentials, tampering, name omission, all 20 courts, preserving conflicts and storage failure. tests/vault.spec.ts moves a file into a fresh browser, recovers it, changes both secrets, restores and plays, then exercises automatic named saves and conflict refusal with an actual browser file. The test substitutes origin-private storage for the native file chooser. It does not submit personal data to a cloud provider.
