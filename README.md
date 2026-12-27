@@ -305,6 +305,8 @@ Refreshing an active game address restores its matching checkpoint. A stale game
 
 See the [setup and regression checklist](docs/WORKFLOW.md) before changing courts, maps, gameplay or rendering.
 
+Develop each [WIP campaign](campaigns/README.md) in its own folder under `campaigns/`. The index links to the stories, decision trees, endings and implementation briefs.
+
 Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.yml).
 GitHub Pages serves the production build from `dist` after verification.
 

@@ -3009,6 +3009,30 @@ Sarah continues as Mother. The last five lines are situational asides, with a qu
 | ML-B13 | reply | `I have another appointment.` |
 | ML-B14 | reply | `Call it a renovation.` |
 | ML-B15 | reply | `I recognise that tailor.` |
+
+## The Garden Party · Trailer dialogue
+
+[Neighbourhood Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/BUILD.md#cue-sheet) uses these manuscript extracts and Sari’s existing IN-10. Keep the original IDs. Check recording approval separately.
+
+| ID | Speaker | Manuscript |
+|---|---|---|
+| GP-04 | Sari Not Sorry | `I only changed one word. Guest... to hostess.` |
+| GP-07 | Sari Not Sorry | `Shah, darling! You're over there. With the children.` |
+| GP-26 | Sari Not Sorry | `Double the guard. If she's coming for dinner, she can queue.` |
+| GP-32 | Sari Not Sorry | `Fine! You can have your chair back!` |
+
+### The Garden Party · Afterparty cut
+
+| ID | Speaker | Manuscript |
+|---|---|---|
+| GP-40 | Sari Not Sorry | `Who else has seen that?` |
+| GP-41 | Producer | `Was the chair really that small?` |
+| GP-42 | Carpenter | `She made me take another inch off.` |
+| GP-43 | Carpenter | `Twice.` |
+| GP-44 | Yrsa Major | `The port. The mines. The outpost. Both sides of the river.` |
+| GP-45 | Shah Nuff | `Do I look like I open doors myself?!` |
+| GP-46 | Shah Nuff | `Keep the fucking chair! I want your throne!` |
+
 ## Three new courts · audition pages
 
 18 December 2026. Drafts for [Three new courts](THREE_COURTS.md). The three court packs carry IDs 01 to 49. Rival contact and return use 38 and 39 in the banter folder. Battlefield exchanges use B01 to B11. Keep the pause before each reversal. Read each trio with one performer.

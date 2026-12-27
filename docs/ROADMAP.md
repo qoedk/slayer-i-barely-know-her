@@ -2,6 +2,12 @@
 
 **Integration status, 18 December 2026.** The 14 December planning pause and two-court snapshot are historical. See the [changelog](CHANGELOG.md) for the scope of each release. Local work can be ahead of Pages.
 
+## WIP campaigns
+
+Develop each [WIP campaign](../campaigns/README.md) in its own folder under `campaigns/`. In eight chapters of [Return to Sender](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/README.md), a trusted ally lures the queens away from their capitals. In twelve chapters of [Neighbourhood Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/README.md), the guests judge a war as a beauty pageant. The opening orders decide whether Shah or Sari goes out first. Each campaign has three final battles and endings shaped by earlier orders. See [six routes to try](../campaigns/README.md#six-routes-to-try) and the [prompt to build both campaigns](../campaigns/BUILD_BOTH.md).
+
+[The Garden Party](GARDEN_PARTY.md) is the earlier nine-mission production proposal. It remains separate from the two WIP stories.
+
 ## Next review
 
 [Three new courts](THREE_COURTS.md) records the first visual terraforming pass. Test boundary effects, regeneration, repair rates and transport balance separately before adding area bonuses.
