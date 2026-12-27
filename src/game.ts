@@ -982,6 +982,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       checkMatch(state)
       playlog.observe(result.value, orders, before)
       orders.length = 0
+      if(paused.peek()){accum=0;break}
       if (result.value) {
         accum = 0
         Object.assign(old, state.position)

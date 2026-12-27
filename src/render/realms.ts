@@ -8,6 +8,7 @@ import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
+import {courtFor} from '../i18n/registry'
 import type { Civilisation } from '../i18n/civilisation'
 import { economy } from '../data/settlement'
 import { campaignRules } from '../data/saga'
@@ -533,7 +534,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        () => shipModel(hostile ? rival : home, v.kind),
+        () => shipModel(v.court===undefined?(hostile ? rival : home):courtFor(v.court).art, v.kind),
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),

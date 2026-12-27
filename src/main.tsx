@@ -1,3 +1,5 @@
+import {StoryHud} from './stories'
+import {active as storyBook} from './storySave'
 import { Recovery } from './recovery'
 import { createRenderer, GraphicsUnavailable } from './render/backend'
 import {Objectives,CrownMarkers} from './objectives'
@@ -260,7 +262,7 @@ function Hud() {
     )
   const current = age.value
   const studio = inspect.value
-  const mission=!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
+  const mission=!storyBook&&!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
   const high = !lowView.value
   const hover = tooltip.value
   return (
@@ -445,7 +447,7 @@ function Hud() {
       )}
       <PerformanceOverlay />
       {guide.value && <Help />}
-      {(paused.value || result.value) && <Menu s={game.desk.state} />}
+      {storyBook?<StoryHud d={game.desk}/>: (paused.value || result.value) && <Menu s={game.desk.state} />}
     </div>
   )
 }

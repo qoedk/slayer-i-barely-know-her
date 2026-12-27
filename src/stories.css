@@ -1,0 +1,167 @@
+.chronicle {
+  color: #fff3d5;
+  font:
+    500 17px/1.45 Jost,
+    sans-serif;
+  pointer-events: auto;
+  text-align: left;
+}
+.chronicle.library {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background:
+    linear-gradient(90deg, #061721f7, #081524ab),
+    url('/harbour.jpg') center/cover;
+}
+.chronicle.library > div {
+  max-width: 980px;
+  margin: auto;
+  padding: 5vh 5vw 12vh;
+}
+.chronicle h1,
+.chronicle h2 {
+  font: normal clamp(27px, 4vh, 44px)/1.1 var(--display);
+  color: #ffe09f;
+  margin: 0.55em 0;
+}
+.chronicle h1 {
+  font-size: clamp(36px, 7vh, 84px);
+}
+.chronicle header,
+.chronicle footer,
+.library section,
+.orders > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chronicle footer {
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.chronicle.library section {
+  align-items: stretch;
+}
+.chronicle article,
+.chronicle.dispatch,
+.chronicle.orders {
+  background: linear-gradient(130deg, #173e42fa, #0a1a28fa 78%);
+  border: 1px solid #bc9759;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #01081188;
+}
+.chronicle article {
+  flex: 1;
+  padding: 2vw;
+  min-width: 0;
+}
+.chronicle small {
+  display: block;
+  color: #f2d89e;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.chronicle button,
+.chronicle select {
+  cursor: pointer;
+  background: #16323d;
+  border: 1px solid #ac925d;
+  border-radius: 6px;
+  color: inherit;
+  padding: 9px 16px;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+}
+.chronicle button:hover,
+.chronicle [aria-pressed='true'],
+.chronicle button:focus-visible,
+.chronicle select:focus-visible {
+  background: #85402d;
+  outline: 2px solid #ffdc84;
+}
+.chronicle button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.chronicle label,
+.chronicle summary {
+  display: block;
+  cursor: pointer;
+  margin: 1em 0;
+  color: #ffe5aa;
+}
+.chronicle select,
+.chronicle details button,
+.dispatch section button {
+  display: block;
+  width: 100%;
+  margin: 0.6em 0;
+}
+.chronicle.dispatch {
+  width: min(640px, 85vw);
+  max-height: 85vh;
+  margin: auto;
+  padding: clamp(20px, 4vh, 54px);
+  overflow: auto;
+}
+.chronicle.dispatch::backdrop {
+  background: #041320aa;
+}
+.chronicle .passage {
+  font: normal clamp(20px, 3vh, 30px)/1.45 var(--display);
+  white-space: pre-line;
+}
+.chronicle.orders {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  padding: 8px 12px;
+  font-size: 14px;
+  max-width: 35vw;
+}
+.chronicle.orders button {
+  padding: 3px 8px;
+  margin-top: 4px;
+}
+.story-pin {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+  transform: translate(-50%, -100%) rotate(45deg);
+  background: #ffdfa0;
+  color: #112334;
+  padding: 5px 10px;
+  box-shadow: 0 2px 6px #000b;
+  border: 2px solid #192630;
+  border-radius: 50% 50% 0;
+}
+@media (max-width: 780px) {
+  .chronicle.library section {
+    display: block;
+  }
+  .chronicle article {
+    margin: 12px 0;
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chronicle .passage {
+    animation: page-in 0.32s ease-out;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+.story-pin span {
+  display: block;
+  transform: rotate(-45deg);
+}

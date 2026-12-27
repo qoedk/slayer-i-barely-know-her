@@ -1,3 +1,4 @@
+import {active as campaignBook} from './storySave'
 import {format} from './i18n/modes'
 import {allegiance,carrying,crownView,contenders,type Owner} from './sim/crowns'
 import { combine, onScreen, touches, workerBody, soldierBody, shipBody } from './selection'
@@ -60,14 +61,14 @@ export function commandDesk(
   pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
   const rival = courtFor(state.realm.setup.rival), home=courtFor(state.realm.setup.faction)
-  const banter = rivalry(state, home, rival)
+  const banter = campaignBook?()=>false:rivalry(state, home, rival)
   let besieged = state.war.occupation > 0
   const tree = signal('')
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
   const saved = signal(true),
-    save = persist(state.court.profile, state.realm.setup.faction)
+    save = campaignBook?()=>true:persist(state.court.profile, state.realm.setup.faction)
   function change(d: Decree) {
     const reason = refusal(state, d)
     if (reason) return say(text.error[reason])
@@ -814,7 +815,7 @@ export function commandDesk(
       const event = w.events[events++]!
       const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
-      const line = !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
+      const line = !campaignBook && !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
       const alert = state.contest && (event==='victory'||event==='defeat')?format.result[event]:event === 'raid' && w.wave?.objective ? text.operations[w.wave.objective.kind] : war.event[event]
       if (!talking || (event !== 'contact' && event !== 'queenBack')) say(alert + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')

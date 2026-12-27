@@ -8,6 +8,7 @@ import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
 import { stairLift } from '../sim/paths'
 import { crowdDetail, wideView } from '../data/graphics'
+import {courtFor} from '../i18n/registry'
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
 import { panda, imperialGear } from './china'
@@ -885,10 +886,11 @@ export function battlefield(
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
       const compact = (wide || crowded) && batchable(u.kind)
-      const key = u.kind + Number(rival) + '/' + role
+      const owner=u.court===undefined?(rival?enemy:home):courtFor(u.court)
+      const key = u.kind + Number(rival) + '/' + role+'/'+owner.id
       let squad = squads.get(key)
       if (!squad) {
-        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role, compact,(rival?enemy:home).id)
+        squad = regiment(world, u.kind, rival, owner.art, role, compact,owner.id)
         squads.set(key, squad)
       }
       squad.draw(u, s, t, !falling && selected.has(u.id), falling, compact)

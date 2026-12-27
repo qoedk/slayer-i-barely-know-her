@@ -1,3 +1,4 @@
+import {active,enterStory,openStory,saveStory,storyTick} from './storySave'
 import {validContest} from './sim/crowns'
 import {battleType,UnsupportedBattle,type BattleType} from './data/modes'
 import { resources } from './data/settlement'
@@ -68,6 +69,15 @@ export function entry() {
   } catch {
     storageError.value = true
   }
+  const story=params.get('story')
+  if(story==='byoc'||story==='takeover'){
+    const session=enterStory(story,decode)
+    if(!session)return 'home'
+    requestedSetup=session.setup
+    restored=session.state
+    gameId=crypto.randomUUID()
+    return 'play'
+  }
   const side = factionSlug(params.get('faction'))
   const seed = params.get('seed') ?? ''
   const explicit = /^\d{1,6}$/.test(seed)
@@ -120,7 +130,7 @@ export function entry() {
 export function retryGame(started:boolean) {
   // A failed import consumes the first ticket before the simulation starts.
   // Issue a new ticket for exactly that setup or saved slot, never a new roll.
-  if (started || !requestedSetup && requestedSlot===undefined) location.reload()
+  if (active || started || !requestedSetup && requestedSlot===undefined) location.reload()
   else if (requestedSlot!==undefined) enterGame({slot:requestedSlot})
   else if (requestedSetup) enterGame({setup:requestedSetup})
 }
@@ -310,6 +320,7 @@ export function loadSlot(id: number) {
 }
 
 export function checkpoint(s: State) {
+  if(active)return saveStory(s,snapshot)
   if (!result.value && !s.resolved) writeSlot(s, resumeSlot, saveName)
 }
 
@@ -335,7 +346,11 @@ export function newMatch() {
     s.court.profile.wig = court.queen.design.wig
   }
   const style = s.court.profile.style
-  restore(s.court.profile, s.realm.setup.faction)
+  if(active){
+    openStory(s)
+    const court=courtFor(s.realm.setup.faction)
+    s.court.profile.name=court.id==='persia'?'Shah Nuff':court.queen.name
+  }else restore(s.court.profile, s.realm.setup.faction)
   if (s.tick) s.court.profile.style = style
   return s
 }
@@ -348,6 +363,9 @@ export function toggleClean() {
   }
 }
 export function checkMatch(s: State) {
+  if(active){if(storyTick(s,snapshot))paused.value=true
+    return
+  }
   if(s.contest){
     if(s.contest.result)result.value=s.contest.result.outcome
     else if(s.tick%(settings.tick*120)===0)writeSlot(s,0,'')

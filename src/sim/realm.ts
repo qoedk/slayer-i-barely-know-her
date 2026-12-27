@@ -60,6 +60,7 @@ export type Turret = { lookout?: number; volley?: 'rapid' | 'heavy' }
 export type Work = Point &
   Turret & { rival?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
 export type Ship = Point & {
+  court?:number
   id: number
   kind: number
   hp: number

@@ -69,6 +69,7 @@ import { rivalTown, grow, rivalSpace, grainHand } from './rival'
 type Rank = Unit | 'queen'
 type Manoeuvre = { file?: FilePosition; action: 'move' | 'return' | 'attack'; target: Point; focus?: number }
 export type Fighter = {
+  court?:number
   passengers?: Fighter[]
   file?: FilePosition
   station?: Point
