@@ -38,7 +38,7 @@ import { campaign, weaponBonus, elite } from '../data/expansion'
 import { rideFrontier } from './scouting'
 import { posts } from '../data/realm'
 import { targets } from './rival'
-import { prizes, recruits, requires, rules } from '../data/expansion'
+import { prizes, recruits, requires, rites, rules } from '../data/expansion'
 import type { State } from './harbour'
 import {
   battle as b,
@@ -659,7 +659,16 @@ function treasury(s: World) {
     return
   }
   if(!d&&!s.contest) return
-  if((t.era || s.contest || s.realm.setup.battle==='strategic') && !w.guards.some(g=>g.kind==='scout') && purchase(t.stock,ranks.scout.cost,'train:scout')){
+  // A court that cannot muster before Banner still needs its first scout.
+  // Once it has made contact, keep the rite affordable before replacing it.
+  const strategic = s.realm.setup.battle === 'strategic'
+  const first = house(s.realm.setup.rival).ai.firstRaid
+  const fundOpening = strategic && d === 3 && w.contact && !w.waveCount && !t.era &&
+    !t.ceremony && first && (requires[first] ?? 0) > t.era
+  const reserve = fundOpening ? rites[t.era]!.cost.grain : 0
+  if((t.era || s.contest || strategic) && !w.guards.some(g=>g.kind==='scout') &&
+      t.stock.grain >= reserve + ranks.scout.cost.grain &&
+      purchase(t.stock,ranks.scout.cost,'train:scout')){
     t.scoutReady=s.tick+ranks.scout.seconds*cfg.tick
     return
   }

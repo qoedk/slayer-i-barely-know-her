@@ -1,7 +1,8 @@
 import { test, expect } from 'vitest'
 import { battleType, intelligence, UnsupportedBattle } from '../src/data/modes'
 import { settings as cfg } from '../src/data/harbour'
-import { battle, warlord } from '../src/data/battle'
+import { rites } from '../src/data/expansion'
+import { battle, ranks, warlord } from '../src/data/battle'
 import { standard } from '../src/sim/realm'
 import { start, step } from '../src/sim/harbour'
 import { fighter } from '../src/sim/battle'
@@ -173,4 +174,32 @@ test('after a confirmed breach strong Medium and Hard parties can press once on 
     expect(review(s, party), condition).toBe(true)
     expect(party[0]!.operation?.pressed).toBeUndefined()
   }
+})
+
+test('Hard keeps the Banner price after contact if the first strategic raid needs an age-locked unit', () => {
+  function opening(
+    grain: number,
+    contact = true,
+    temper = 3,
+    rival: 0 | 1 = 1,
+    battle: 'strategic' | 'crown' = 'strategic',
+  ) {
+    const s = start({ ...standard, faction: 0, rival, terrain: 6, seed: 981, temper, battle })
+    const w = s.war,
+      t = w.town
+    w.contact = contact
+    w.guards = w.guards.filter((g) => g.kind !== 'scout')
+    t.sites.push({ kind: 'house', id: 72, progress: 999, x: 165, z: -25 })
+    t.stock.grain = grain
+    step(s)
+    return t.scoutReady
+  }
+  const cost = ranks.scout.cost.grain,
+    total = rites[0]!.cost.grain + cost
+  expect(opening(total - 1)).toBe(0)
+  expect(opening(total)).toBe(ranks.scout.seconds * cfg.tick)
+  expect(opening(cost, false)).toBeGreaterThan(0)
+  expect(opening(cost, true, 2)).toBeGreaterThan(0)
+  expect(opening(cost, true, 3, 0)).toBeGreaterThan(0)
+  expect(opening(cost, true, 3, 1, 'crown')).toBeGreaterThan(0)
 })

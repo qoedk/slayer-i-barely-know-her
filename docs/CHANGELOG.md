@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Keep the first Hard chariot attack affordable
+
+- On Blossom Sound, Egypt against itself on Hard at seed 981 reached contact but paid for 31 replacement scouts and never advanced. The army required a chariot for the first strategic attack. With the new reserve the ritual completed at 271.05 seconds and the attack left at 289.05. It won at 437.6 instead of losing at 989.05. An unaffected seed and the separate held-out pair were also replayed.
+- In src/sim/battle.ts, only for Hard strategic starts that require an age-locked first unit, protect the ritual grain after contact and before a first dispatch. The first scout, all prices and all other battle types are unchanged. No new save keys. tests/modes.test.ts covers the grain boundary, contact, difficulty, unlocked opening and Crown.
+- Typecheck, lint, content audit and 95 tests in seven targeted suites passed on the integration branch. Run 52168082650 previously published 59c3705 and the public URL served the same revision. Further route and free-for-all experiments are separate.
+
 ## 2026-12-27 · Codex · Give a successful strategic siege one visible follow-up
 
 - In Strike a Pose, Medium and Hard main armies that destroy the objective may use their remaining time against one other visible local siege or hall target. Keep the original deadline, losses, reserve, reachability and defence checks. No follow-up if home is threatened. Use intelligence.pressWith in src/data/modes.ts and the optional operation.pressed flag in src/sim/operations.ts. Reviewed in docs/DESIGN.md.
