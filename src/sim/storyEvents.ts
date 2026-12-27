@@ -1,94 +1,344 @@
-import { fleet, plots, offsets, type Mark } from '../data/stories'
+import { choreography as cue, fleet, plots, offsets, staging, type Mark } from '../data/stories'
+import { district, locationOf, properties } from '../data/storyMaps'
+import { settings as cfg, type Point } from '../data/harbour'
 import { campaignRules } from '../data/saga'
-import { homeX, homeZ, homeTerritory } from '../data/realm'
+import { plans, type Plan } from '../data/settlement'
+import { factionSlug } from '../data/dynasty'
 import type { State } from './harbour'
-import type { Point } from '../data/harbour'
-import { offshore, water, voyage, sq } from './terrain'
-import { landing } from './paths'
+import { voyage, sq, cell } from './terrain'
+import { landing, route, walk } from './paths'
 import { direct, type Ship } from './realm'
 import { complete, placement, snapPlot, settlementCommand } from './settlement'
 import type { Run } from './stories'
+import { fighter, type Fighter } from './battle'
+import type { Battle } from './storyBattle'
 
+export type Failure =
+  | 'ship'
+  | 'workers'
+  | 'thief'
+  | 'barge'
+  | 'routed'
+  | 'fallen'
+  | 'witness'
+  | 'food'
+  | 'time'
+  | 'column'
+  | 'stores'
+  | 'crew'
+  | 'stand'
+  | 'landing'
+  | 'judges'
+export type Parcel = { id?: number; at: Point; source: Mark; serial: number }
+export type Procession = {
+  role:
+    | 'elephants'
+    | 'carpet'
+    | 'west'
+    | 'east'
+    | 'judges'
+    | 'band'
+    | 'children'
+    | 'lunch'
+    | 'barge'
+    | 'thief'
+    | 'carpenter'
+    | 'keeper'
+    | 'postmistress'
+    | 'keybearer'
+    | 'admirals'
+    | 'cavalry'
+  at: Point
+  path: Point[]
+  start: number
+  danger: number
+  arrived: boolean
+  pause?: number
+}
 export type Events = {
+  lead?: number
+  handoff?: Point
+  partner?: Point
+  deadline?: number
+  salvo?: number
+  guards?: number[]
+  navy?: number
+  landed?: number[]
+  shipGoal?: Point
+  late?: number
+  caution?: Mark
+  entry?: Mark
+  scheme?: Mark
+  covered?: number
+  reserve?: number[]
+  control?: Partial<Record<Mark, number>>
   flagship?: number
+  block?: number
+  signed?: number[]
+  bar?: number
+  turns?: number
+  damages?: number
+  crewIds?: number[]
   jetty?: Point
   roll?: number[]
+  saved?: number[]
   works?: Partial<Record<Mark, number>>
-  lost?: boolean
+  engineer?: { plot: Mark; started: number }
+  lost?: Failure
+  source?: Mark
+  focus?: Point
+  cargo: Parcel[]
+  parade: Procession[]
+  exposed?: number
+  sent?: number
+  counter?: number
+  posted?: number[]
+  warning?: Mark
+  rescue?: number
+  assists: Mark[]
+  released: Mark[]
+  heldSites: Mark[]
+  progress?: number
+  shift?: boolean
 }
-export function flagship(s: State, r: Run, e: Events) {
-  const jetty = offshore({ x: homeX() + fleet.search, z: homeZ() }, fleet.search)
-  if (!jetty) return
-  const lane = offsets
-    .map((dx) => ({ x: jetty.x + dx, z: jetty.z + fleet.return }))
-    .find((p) => water(p) && voyage(p, jetty).length)
-  const v: Ship = {
-    ...(lane ?? jetty),
+export const closeTo = (p: Point, q: Point, r: number) => sq(p, q) <= r * r
+export const crew = (s: State, b: Events) => s.realm.ships.find((a) => a.id === b.flagship)
+export function hull(s: State, owner: number, p: Point, kind: number): Ship {
+  const ship: Ship = {
+    ...p,
     id: s.war.next++,
-    kind: 1,
-    hp: campaignRules.ships[1]!.hp,
-    path: lane ? voyage(lane, jetty) : [],
-    crew: [],
+    kind,
+    hp: campaignRules.ships[kind]!.hp,
+    path: [],
     army: [],
-    court: r.friend,
+    crew: [],
+    court: owner,
   }
-  s.realm.ships.push(v)
-  e.flagship = v.id
-  e.jetty = jetty
-  e.roll = []
-  const shore = landing(jetty, s.sites).target
-  for (const u of s.workers.slice(0, fleet.passengers))
-    u.position = { ...shore, x: shore.x + (u.id % fleet.formation) * 0.3 }
+  s.realm.ships.push(ship)
+  return ship
 }
-export function rescue(s: State, e: Events) {
-  const v = s.realm.ships.find((a) => a.id === e.flagship)
-  if (!v || !e.jetty || !e.roll) {
-    e.lost = true
+export function lineUp(s: State, b: Events, p: Point) {
+  b.roll = []
+  for (const [i, w] of s.workers.slice(0, fleet.passengers).entries()) {
+    w.position = landing(
+      { x: p.x + (i % fleet.formation) - 1, z: p.z - Math.floor(i / fleet.formation) },
+      s.sites,
+    ).target
+    w.job = { type: 'idle' }
+    w.path = []
+  }
+}
+export function flagship(s: State, r: Run, b: Battle) {
+  const { id: ship } = hull(s, r.friend, cue.originalFlagship, cue.warship)
+  b.flagship = ship
+  b.jetty = { ...district.berth }
+  lineUp(s, b, district.shore)
+}
+// Use the same boarding orders as the harbour. The baker is sixth even when
+// the game is saved on the tick between her arriving and being recorded.
+export function rescue(s: State, b: Battle, atQuay: boolean) {
+  const v = crew(s, b)
+  if (!v || !b.jetty || !b.roll) {
+    b.lost = 'ship'
     return false
   }
-  if (e.roll.length === fleet.passengers) return true
-  if (sq(v, e.jetty) > campaignRules.dock ** 2) {
-    if (!v.path.length) v.path = voyage(v, e.jetty)
+  if (b.roll.length === fleet.passengers) return true
+  if (!atQuay) return false
+  if (!b.rescue) b.rescue = s.tick
+  if (!closeTo(v, b.jetty, campaignRules.dock)) {
+    if (!v.path.length || !closeTo(v.path.at(-1)!, b.jetty, campaignRules.dock)) v.path = voyage(v, b.jetty)
     return false
   }
   if (s.tick % fleet.boarding) return false
-  const worker = s.workers.find((a) => a.id === e.roll!.length)
-  if (!worker) {
-    e.lost = true
+  const worker = s.workers.find((a) => a.id === b.roll!.length)
+  if (!worker || worker.aboard === -1 || worker.hp === 0) {
+    b.lost = 'workers'
     return false
   }
   if (!v.crew.includes(worker.id)) {
-    if (sq(worker.position, v) > campaignRules.landing ** 2) {
-      direct(s, { type: 'realm', action: 'board', index: v.id, crew: [worker.id] })
+    if (!closeTo(worker.position, v, campaignRules.landing)) {
+      if (worker.board !== v.id || !worker.path.length)
+        direct(s, { type: 'realm', action: 'board', index: v.id, crew: [worker.id] })
     } else direct(s, { type: 'realm', action: 'load', index: v.id, crew: [worker.id] })
   }
   if (v.crew.includes(worker.id)) {
-    if (!e.roll.length) v.hp = Math.max(1, v.hp - fleet.shot)
-    e.roll.push(worker.id)
+    if (!b.roll.length && b.scenario === 'byoc1') v.hp = Math.max(1, v.hp - fleet.shot)
+    b.roll.push(worker.id)
   }
-  return e.roll.length === fleet.passengers
+  if (b.roll.length !== fleet.passengers) return false
+  v.path = voyage(v, district.mouth)
+  return true
 }
-export function found(s: State, e: Events, key: Mark, p: Point) {
+export function evade(s: State, b: Battle, p: Point) {
+  if (b.flagship) return
+  const v = hull(s, s.realm.setup.faction!, district.berth, cue.raft)
+  b.flagship = v.id
+  b.jetty = { ...district.berth }
+  lineUp(s, b, p)
+  const crewIds = s.workers.slice(0, fleet.passengers).map((u) => u.id)
+  settlementCommand(s, { type: 'go', ids: crewIds, target: district.shore })
+}
+// Escorted non-combatants use the same pathfinder and do not occupy a formation
+// slot on a narrow bridge. A guard answering a challenge can leave them behind.
+export function procession(
+  s: State,
+  role: Procession['role'],
+  from: Point,
+  to: Point,
+  start = s.tick,
+): Procession {
+  return {
+    role,
+    at: { ...from },
+    path: role === 'barge' ? voyage(from, to) : route(from, to, s.sites),
+    start,
+    danger: 0,
+    arrived: false,
+  }
+}
+export function travel(s: State, p: Procession, speed: number, escorted: boolean) {
+  if (p.arrived || s.tick < p.start) return
+  const attack = s.war.guards.some((g) => g.hp && closeTo(g.position, p.at, cue.danger))
+  const guard = !escorted || s.war.army.some((u) => u.hp && closeTo(u.position, p.at, cue.screen))
+  if (attack && !guard) p.danger++
+  else p.danger = Math.max(0, p.danger - 1)
+  if ((guard || !attack) && s.tick >= (p.pause ?? 0)) walk(p.at, p.path, speed / cfg.tick)
+  p.arrived = !p.path.length
+}
+export function soldier(s: State, p: Point, kind: Fighter['kind'], owner?: number, foe = false) {
+  const u = fighter(kind, s.war.next++, landing(p, s.sites).target)
+  u.court = owner
+  if (foe) {
+    u.sortie = true
+    u.post = { ...u.home }
+    s.war.guards.push(u)
+  } else s.war.army.push(u)
+  return u
+}
+export function ranksAt(
+  s: State,
+  p: Point,
+  n: number,
+  owner: number,
+  role: 'bows' | 'horse' | 'foot' | 'siege' | 'elephant',
+  foe = false,
+) {
+  const units: Fighter[] = []
+  for (let i = 0; i < n; i++) {
+    const u = soldier(
+      s,
+      {
+        x: p.x + ((i % cue.narrow) - 1) * cue.unitRadius,
+        z: p.z + Math.floor(i / cue.narrow) * cue.unitRadius,
+      },
+      role === 'bows'
+        ? 'archer'
+        : role === 'siege'
+          ? 'catapult'
+          : role === 'elephant'
+            ? 'berserker'
+            : 'guard',
+      owner,
+      foe,
+    )
+    if (role === 'horse') u.role = 2
+    units.push(u)
+  }
+  return units
+}
+export function screen(
+  s: State,
+  b: Battle,
+  from: Point,
+  to: Point,
+  count: number,
+  owner: number = s.realm.setup.rival!,
+  role: Parameters<typeof ranksAt>[4] = 'foot',
+) {
+  const troops = ranksAt(s, from, count, owner, role, true)
+  for (const u of troops) {
+    u.home = { ...to }
+    u.path = route(u.position, to, s.sites)
+  }
+  b.posted = [...(b.posted ?? []), ...troops.map((u) => u.id)]
+  return troops
+}
+export function support(
+  s: State,
+  b: Battle,
+  mark: Mark,
+  owner: number,
+  role: Parameters<typeof ranksAt>[4],
+  count: number = staging.support,
+) {
+  if (b.assists.includes(mark)) return
+  b.assists.push(mark)
+  ranksAt(s, locationOf(mark), count, owner, role)
+}
+export function replenish(s: State, b: Battle, m: Mark) {
+  if (b.assists.includes(m)) return
+  b.assists.push(m)
+  s.stock.timber += staging.freeBuild.timber
+  s.stock.grain += staging.freeBuild.grain
+  s.stock.ore += staging.freeBuild.ore
+}
+export function found(s: State, b: Battle, key: Mark, p: Point) {
   if (!(key in plots)) return true
-  const kind = plots[key as keyof typeof plots]
-  const works = (e.works ??= {})
-  const site = s.sites.find((a) => a.id === works[key])
+  if (key === 'barracks' && b.saved?.length !== fleet.passengers) return false
+  const kind: Plan = plots[key as keyof typeof plots]
+  const works = (b.works ??= {})
+  const site = s.sites.find((a) => a.id === works[key] && a.kind === kind)
   if (site && complete(site)) return true
-  if (s.tick % fleet.boarding) return false
-  const ids = s.workers.filter((w) => !w.aboard).map((w) => w.id)
+  if (s.tick % staging.builderCheck) return false
+  const ids = s.workers.filter((w) => !w.aboard && w.hp !== 0).map((w) => w.id)
+  if (!ids.length) return false
   if (site) {
     if (!s.workers.some((w) => w.job.type === 'build' && w.job.site === site.id))
       settlementCommand(s, { type: 'build', ids, site: site.id })
     return false
   }
+  // Teams can exhaust their stock by training. Show the real price and let
+  // them gather more rather than silently completing a settlement on a timer.
+  if (Object.entries(plans[kind].cost).some(([k, cost]) => s.stock[k as keyof typeof s.stock] < cost)) {
+    b.engineer ??= { plot: key, started: s.tick }
+    return false
+  }
   for (const x of offsets)
     for (const z of offsets) {
-      const target = snapPlot({ x: p.x + x, z: p.z + z }, kind, s)
-      if (!homeTerritory(target) || target.x < homeX() + fleet.reach || placement(s, target, kind)) continue
+      const deed = key === 'mine' || key === 'outpost' ? properties[key] : undefined
+      const target = snapPlot(
+        deed && x === offsets[0] && z === offsets[0] ? deed : { x: p.x + x, z: p.z + z },
+        kind,
+        s,
+      )
+      if (placement(s, target, kind) || sq(target, p) < cue.guardRadius ** 2 || !s.chart[cell(target)])
+        continue
       const id = s.nextSite
       settlementCommand(s, { type: 'place', kind, target, ids })
-      if (s.nextSite !== id) works[key] = id
+      if (s.nextSite !== id) {
+        works[key] = id
+        b.engineer = undefined
+        if (b.shift) s.sites.find((v) => v.id === id)!.court = factionSlug('woodland')
+      }
       return false
     }
   return false
+}
+export function advanceShip(s: State, b: Battle, to: Point) {
+  const ship = crew(s, b)
+  if (!ship) {
+    b.lost = 'ship'
+    return false
+  }
+  if (closeTo(ship, to, campaignRules.dock)) return true
+  if (!ship.path.length) ship.path = voyage(ship, to)
+  return false
+}
+// Scripted traffic must have a berth on the same navigable channel as the
+// destination. Never sail over a bank because an animation finished.
+export function sail(s: State, b: Battle, p: Point, owner: number, kind: number, to?: Point) {
+  const ship = hull(s, owner, p, kind)
+  b.flagship = ship.id
+  if (to) ship.path = voyage(ship, to)
+  return ship
 }

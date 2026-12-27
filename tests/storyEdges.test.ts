@@ -2,11 +2,10 @@ import { test, expect } from 'vitest'
 import { resolve, valid, type Run } from '../src/sim/stories'
 import { advance, order, plan, point, prepare, resume } from '../src/sim/storyBattle'
 import { start, step } from '../src/sim/harbour'
-import { standard } from '../src/sim/realm'
 import { decode, snapshot } from '../src/match'
 import { votes } from '../src/data/stories'
 import { scenes } from '../src/i18n/stories'
-import type { Faction } from '../src/data/dynasty'
+import { setupFor } from '../src/sim/stories'
 
 const base: Run = {
   story: 'takeover',
@@ -18,8 +17,7 @@ const base: Run = {
   seed: 9,
 }
 function setup(r: Run) {
-  const x = resolve(r)
-  const s = start({ ...standard, faction: x.player as Faction, rival: x.enemy as Faction, seed: r.seed })
+  const s = start(setupFor(r))
   const b = prepare(s, r)
   resume(r, b)
   return { s, b }

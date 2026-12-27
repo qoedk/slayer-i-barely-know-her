@@ -1,0 +1,301 @@
+scenario,prefix,order,owner,hero,friend,rival,eliminated,result,tick,checkpoints,troops,starts
+takeover3,AA,A,Both,2,1,0,,won,561,10,16,0 99 263
+takeover4,AAA,A,Both,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAA,A,Both,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,A,Both,2,1,0,Shah,won,766,9,17,0 50 152
+takeover7,AAAAAA,A,Both,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,A,Both,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,A,Both,2,1,0,Shah,won,1224,10,18,0 152 988
+takeover10,AAAAAAABB,A,Both,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,A,Both,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,A,Both,2,1,0,,won,561,10,16,0 99 263
+takeover4,AAB,A,Both,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,AABA,A,Both,2,1,0,Sari,won,713,10,24,0 147 461
+takeover6,AABAA,A,Both,2,1,0,Sari,won,766,9,17,0 50 152
+takeover7,AABAAA,A,Both,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,A,Both,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,A,Both,2,1,0,Sari,won,1224,10,18,0 152 988
+takeover10,AABAAAAAB,A,Both,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,A,Both,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,A,Both,2,1,0,,won,561,10,16,0 99 263
+takeover4,BBB,A,Both,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,BBBB,A,Both,2,1,0,Sari,won,648,9,20,0 50 364
+takeover6,BBBBB,A,Both,2,1,0,Sari,won,766,9,18,0 16 152
+takeover7,BBBBBB,A,Both,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,A,Both,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,A,Both,2,1,0,Sari,won,1224,10,18,0 152 988
+takeover10,BBBBBBBBB,A,Both,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,A,Both,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,A,Both,2,1,0,,won,561,10,16,0 99 263
+takeover4,AAA,A,Both,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAB,A,Both,2,1,0,Shah,won,732,10,20,0 142 456
+takeover6,AAABB,A,Both,2,1,0,Shah,won,766,9,18,0 16 152
+takeover7,AAABBA,A,Both,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,A,Both,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,A,Both,2,1,0,Shah,won,1224,10,18,0 152 988
+takeover10,AAABBAABA,A,Both,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,A,Both,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,A,Both,2,1,0,Shah,won,945,16,24,0 193 272 408 544 680
+Crowd,AAAAAAAABBB,A,Both,2,1,0,Shah,won,1260,18,20,0 196 263 391 566 647 825 877
+Street,AAABAAAABBB,A,Both,2,1,0,Shah,won,1491,17,17,0 225 294 529 805 925 1096
+Judges,AABAAAABBBB,A,Both,2,1,0,Sari,won,887,15,26,0 196 263 405 489 621
+Crowd,AABAAAAABBB,A,Both,2,1,0,Sari,won,1381,19,17,0 183 262 403 557 694 890 941
+Street,AABBAAAABBB,A,Both,2,1,0,Sari,won,1496,17,18,0 225 294 529 805 929 1101
+takeover3,AA,A,Yrsa,2,1,0,,won,450,8,16,0 99
+takeover4,AAA,A,Yrsa,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAA,A,Yrsa,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,A,Yrsa,2,1,0,Shah,won,926,9,17,0 50 152
+takeover7,AAAAAA,A,Yrsa,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,A,Yrsa,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,A,Yrsa,2,1,0,Shah,won,1034,10,18,0 152 798
+takeover10,AAAAAAABB,A,Yrsa,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,A,Yrsa,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,A,Yrsa,2,1,0,,won,450,8,16,0 99
+takeover4,AAB,A,Yrsa,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,AABA,A,Yrsa,2,1,0,Sari,won,713,10,24,0 147 461
+takeover6,AABAA,A,Yrsa,2,1,0,Sari,won,926,9,17,0 50 152
+takeover7,AABAAA,A,Yrsa,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,A,Yrsa,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,A,Yrsa,2,1,0,Sari,won,1034,10,18,0 152 798
+takeover10,AABAAAAAB,A,Yrsa,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,A,Yrsa,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,A,Yrsa,2,1,0,,won,450,8,16,0 99
+takeover4,BBB,A,Yrsa,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,BBBB,A,Yrsa,2,1,0,Sari,won,648,9,20,0 50 364
+takeover6,BBBBB,A,Yrsa,2,1,0,Sari,won,936,9,17,0 16 152
+takeover7,BBBBBB,A,Yrsa,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,A,Yrsa,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,A,Yrsa,2,1,0,Sari,won,1034,10,18,0 152 798
+takeover10,BBBBBBBBB,A,Yrsa,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,A,Yrsa,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,A,Yrsa,2,1,0,,won,450,8,16,0 99
+takeover4,AAA,A,Yrsa,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAB,A,Yrsa,2,1,0,Shah,won,732,10,20,0 142 456
+takeover6,AAABB,A,Yrsa,2,1,0,Shah,won,936,9,17,0 16 152
+takeover7,AAABBA,A,Yrsa,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,A,Yrsa,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,A,Yrsa,2,1,0,Shah,won,1034,10,18,0 152 798
+takeover10,AAABBAABA,A,Yrsa,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,A,Yrsa,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,A,Yrsa,2,1,0,Shah,won,945,16,24,0 193 272 408 544 680
+Crowd,AAAAAAAABBB,A,Yrsa,2,1,0,Shah,won,1260,18,20,0 196 263 391 566 647 825 877
+Street,AAABAAAABBB,A,Yrsa,2,1,0,Shah,won,1415,18,21,0 193 272 408 774 854 1020
+Judges,AABAAAABBBB,A,Yrsa,2,1,0,Sari,won,887,15,26,0 196 263 405 489 621
+Crowd,AABAAAAABBB,A,Yrsa,2,1,0,Sari,won,1381,19,17,0 183 262 403 557 694 890 941
+Street,AABBAAAABBB,A,Yrsa,2,1,0,Sari,won,1430,18,21,0 193 272 411 769 842 1035
+takeover3,AA,A,Autumn,2,1,0,,won,440,8,16,0 103
+takeover4,AAA,A,Autumn,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAA,A,Autumn,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,A,Autumn,2,1,0,Shah,won,866,8,15,0 50 112
+takeover7,AAAAAA,A,Autumn,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,A,Autumn,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,A,Autumn,2,1,0,Shah,won,1184,10,16,0 114 948
+takeover10,AAAAAAABB,A,Autumn,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,A,Autumn,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,A,Autumn,2,1,0,,won,440,8,16,0 103
+takeover4,AAB,A,Autumn,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,AABA,A,Autumn,2,1,0,Sari,won,713,10,24,0 147 461
+takeover6,AABAA,A,Autumn,2,1,0,Sari,won,866,8,15,0 50 112
+takeover7,AABAAA,A,Autumn,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,A,Autumn,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,A,Autumn,2,1,0,Sari,won,1184,10,16,0 114 948
+takeover10,AABAAAAAB,A,Autumn,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,A,Autumn,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,A,Autumn,2,1,0,,won,440,8,16,0 103
+takeover4,BBB,A,Autumn,2,1,0,Sari,won,847,9,16,0 39 499
+takeover5,BBBB,A,Autumn,2,1,0,Sari,won,648,9,20,0 50 364
+takeover6,BBBBB,A,Autumn,2,1,0,Sari,won,896,9,15,0 16 119
+takeover7,BBBBBB,A,Autumn,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,A,Autumn,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,A,Autumn,2,1,0,Sari,won,1184,10,16,0 114 948
+takeover10,BBBBBBBBB,A,Autumn,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,A,Autumn,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,A,Autumn,2,1,0,,won,440,8,16,0 103
+takeover4,AAA,A,Autumn,2,1,0,Shah,won,873,10,16,0 107 543
+takeover5,AAAB,A,Autumn,2,1,0,Shah,won,732,10,20,0 142 456
+takeover6,AAABB,A,Autumn,2,1,0,Shah,won,896,9,15,0 16 119
+takeover7,AAABBA,A,Autumn,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,A,Autumn,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,A,Autumn,2,1,0,Shah,won,1184,10,16,0 114 948
+takeover10,AAABBAABA,A,Autumn,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,A,Autumn,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,A,Autumn,2,1,0,Shah,won,945,16,24,0 193 272 408 544 680
+Crowd,AAAAAAAABBB,A,Autumn,2,1,0,Shah,won,1260,18,20,0 196 263 391 566 647 825 877
+Street,AAABAAAABBB,A,Autumn,2,1,0,Shah,won,1415,18,21,0 193 272 408 774 854 1020
+Judges,AABAAAABBBB,A,Autumn,2,1,0,Sari,won,887,15,26,0 196 263 405 489 621
+Crowd,AABAAAAABBB,A,Autumn,2,1,0,Sari,won,1381,19,17,0 183 262 403 557 694 890 941
+Street,AABBAAAABBB,A,Autumn,2,1,0,Sari,won,1430,18,21,0 193 272 411 769 842 1035
+Judges,AAAAAAABAAA,A,Both,2,1,0,Shah,won,754,13,27,0 63 255 307 366 502
+Crowd,AAAAABBAAAA,A,Both,2,1,0,Shah,won,1059,17,22,0 56 234 275 397 469 631 681
+Street,AAABABBBAAA,A,Both,2,1,0,Shah,won,1254,16,24,0 99 263 327 644 698 859
+Judges,AAAAAAABAAB,A,Both,2,1,0,Shah,won,838,15,27,0 63 255 341 443 582
+Crowd,AAAAABBAAAB,A,Both,2,1,0,Shah,won,1181,18,22,0 56 234 340 495 576 741 800
+Street,AAABABBBAAB,A,Both,2,1,0,Shah,won,1241,17,23,0 99 263 377 639 694 846
+Judges,AAAAAAABABA,A,Both,2,1,0,Shah,won,883,14,27,0 63 154 380 450 594
+Crowd,AAAAABBAABA,A,Both,2,1,0,Shah,won,1175,18,22,0 56 133 335 456 542 730 785
+Street,AAABABBBABA,A,Both,2,1,0,Shah,won,1357,17,23,0 99 167 378 716 790 962
+Judges,AAAAAAABABB,A,Both,2,1,0,Shah,won,888,15,26,0 63 154 307 443 611
+Crowd,AAAAABBAABB,A,Both,2,1,0,Shah,won,1162,18,22,0 56 133 263 409 510 685 737
+Street,AAABABBBABB,A,Both,2,1,0,Shah,won,1311,17,23,0 99 167 403 679 752 916
+Judges,AAAAAAABBAA,A,Both,2,1,0,Shah,won,891,14,25,0 193 397 438 504 643
+Crowd,AAAAABBABAA,A,Both,2,1,0,Shah,won,1313,18,19,0 196 364 419 549 630 830 885
+Street,AAABABBBBAA,A,Both,2,1,0,Shah,won,1471,17,20,0 225 389 456 798 915 1076
+Judges,AAAAAAABBAB,A,Both,2,1,0,Shah,won,971,16,26,0 193 397 498 594 729
+Crowd,AAAAABBABAB,A,Both,2,1,0,Shah,won,1304,19,21,0 196 364 457 608 685 863 917
+Street,AAABABBBBAB,A,Both,2,1,0,Shah,won,1473,18,18,0 225 389 518 788 905 1078
+Judges,AAABAAAABBA,A,Both,2,1,0,Shah,won,961,15,24,0 193 272 500 553 688
+Crowd,AAAAABBABBA,A,Both,2,1,0,Shah,won,1358,18,18,0 196 263 477 590 692 860 908
+Street,AAABABBBBBA,A,Both,2,1,0,Shah,won,1544,17,19,0 225 294 518 846 966 1149
+Judges,AAAAAAABBBB,A,Both,2,1,0,Shah,won,945,16,24,0 193 272 408 544 680
+Crowd,AAAAABBABBB,A,Both,2,1,0,Shah,won,1260,18,20,0 196 263 391 566 647 825 877
+Street,AAABABBBBBB,A,Both,2,1,0,Shah,won,1491,17,17,0 225 294 529 805 925 1096
+takeover3,AA,B,Both,2,1,0,,won,535,10,16,0 99 263
+takeover4,AAA,B,Both,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAA,B,Both,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,B,Both,2,1,0,Shah,won,766,9,17,0 50 152
+takeover7,AAAAAA,B,Both,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,B,Both,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,B,Both,2,1,0,Shah,won,1224,10,18,0 152 988
+takeover10,AAAAAAABB,B,Both,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,B,Both,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,B,Both,2,1,0,,won,535,10,16,0 99 263
+takeover4,AAB,B,Both,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,AABA,B,Both,2,1,0,Sari,won,716,10,24,0 147 461
+takeover6,AABAA,B,Both,2,1,0,Sari,won,766,9,17,0 50 152
+takeover7,AABAAA,B,Both,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,B,Both,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,B,Both,2,1,0,Sari,won,1224,10,18,0 152 988
+takeover10,AABAAAAAB,B,Both,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,B,Both,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,B,Both,2,1,0,,won,535,10,16,0 99 263
+takeover4,BBB,B,Both,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,BBBB,B,Both,2,1,0,Sari,won,615,9,20,0 50 364
+takeover6,BBBBB,B,Both,2,1,0,Sari,won,766,9,18,0 16 152
+takeover7,BBBBBB,B,Both,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,B,Both,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,B,Both,2,1,0,Sari,won,1224,10,18,0 152 988
+takeover10,BBBBBBBBB,B,Both,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,B,Both,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,B,Both,2,1,0,,won,535,10,16,0 99 263
+takeover4,AAA,B,Both,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAB,B,Both,2,1,0,Shah,won,728,10,20,0 142 456
+takeover6,AAABB,B,Both,2,1,0,Shah,won,766,9,18,0 16 152
+takeover7,AAABBA,B,Both,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,B,Both,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,B,Both,2,1,0,Shah,won,1224,10,18,0 152 988
+takeover10,AAABBAABA,B,Both,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,B,Both,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,B,Both,2,1,0,Shah,won,876,15,21,0 193 272 408 544 602
+Crowd,AAAAAAAABBB,B,Both,2,1,0,Shah,won,1262,19,20,0 196 263 391 566 647 825 981
+Street,AAABAAAABBB,B,Both,2,1,0,Shah,won,1435,16,20,0 225 294 529 805 1093 1140
+Judges,AABAAAABBBB,B,Both,2,1,0,Sari,won,820,15,22,0 196 263 405 489 570
+Crowd,AABAAAAABBB,B,Both,2,1,0,Sari,won,1381,20,17,0 183 262 403 557 694 890 1109
+Street,AABBAAAABBB,B,Both,2,1,0,Sari,won,1441,16,20,0 225 294 529 805 1099 1146
+takeover3,AA,B,Yrsa,2,1,0,,won,523,8,15,0 99
+takeover4,AAA,B,Yrsa,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAA,B,Yrsa,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,B,Yrsa,2,1,0,Shah,won,926,9,17,0 50 152
+takeover7,AAAAAA,B,Yrsa,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,B,Yrsa,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,B,Yrsa,2,1,0,Shah,won,1034,10,18,0 152 798
+takeover10,AAAAAAABB,B,Yrsa,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,B,Yrsa,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,B,Yrsa,2,1,0,,won,523,8,15,0 99
+takeover4,AAB,B,Yrsa,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,AABA,B,Yrsa,2,1,0,Sari,won,716,10,24,0 147 461
+takeover6,AABAA,B,Yrsa,2,1,0,Sari,won,926,9,17,0 50 152
+takeover7,AABAAA,B,Yrsa,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,B,Yrsa,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,B,Yrsa,2,1,0,Sari,won,1034,10,18,0 152 798
+takeover10,AABAAAAAB,B,Yrsa,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,B,Yrsa,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,B,Yrsa,2,1,0,,won,523,8,15,0 99
+takeover4,BBB,B,Yrsa,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,BBBB,B,Yrsa,2,1,0,Sari,won,615,9,20,0 50 364
+takeover6,BBBBB,B,Yrsa,2,1,0,Sari,won,936,9,17,0 16 152
+takeover7,BBBBBB,B,Yrsa,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,B,Yrsa,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,B,Yrsa,2,1,0,Sari,won,1034,10,18,0 152 798
+takeover10,BBBBBBBBB,B,Yrsa,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,B,Yrsa,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,B,Yrsa,2,1,0,,won,523,8,15,0 99
+takeover4,AAA,B,Yrsa,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAB,B,Yrsa,2,1,0,Shah,won,728,10,20,0 142 456
+takeover6,AAABB,B,Yrsa,2,1,0,Shah,won,936,9,17,0 16 152
+takeover7,AAABBA,B,Yrsa,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,B,Yrsa,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,B,Yrsa,2,1,0,Shah,won,1034,10,18,0 152 798
+takeover10,AAABBAABA,B,Yrsa,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,B,Yrsa,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,B,Yrsa,2,1,0,Shah,won,876,15,21,0 193 272 408 544 602
+Crowd,AAAAAAAABBB,B,Yrsa,2,1,0,Shah,won,1262,19,20,0 196 263 391 566 647 825 981
+Street,AAABAAAABBB,B,Yrsa,2,1,0,Shah,won,1444,18,19,0 193 272 408 774 982 1149
+Judges,AABAAAABBBB,B,Yrsa,2,1,0,Sari,won,820,15,22,0 196 263 405 489 570
+Crowd,AABAAAAABBB,B,Yrsa,2,1,0,Sari,won,1381,20,17,0 183 262 403 557 694 890 1109
+Street,AABBAAAABBB,B,Yrsa,2,1,0,Sari,won,1441,18,20,0 193 272 411 769 977 1146
+takeover3,AA,B,Autumn,2,1,0,,won,420,8,15,0 103
+takeover4,AAA,B,Autumn,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAA,B,Autumn,2,1,0,Shah,won,712,10,24,0 142 456
+takeover6,AAAAA,B,Autumn,2,1,0,Shah,won,866,8,15,0 50 112
+takeover7,AAAAAA,B,Autumn,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAAAAAA,B,Autumn,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAAAAAAB,B,Autumn,2,1,0,Shah,won,1184,10,16,0 114 948
+takeover10,AAAAAAABB,B,Autumn,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAAAAAABBB,B,Autumn,2,1,0,Shah,won,758,9,18,0 130 172
+takeover3,AA,B,Autumn,2,1,0,,won,420,8,15,0 103
+takeover4,AAB,B,Autumn,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,AABA,B,Autumn,2,1,0,Sari,won,716,10,24,0 147 461
+takeover6,AABAA,B,Autumn,2,1,0,Sari,won,866,8,15,0 50 112
+takeover7,AABAAA,B,Autumn,2,1,0,Sari,won,462,10,16,0 44 176
+takeover8,AABAAAA,B,Autumn,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,AABAAAAA,B,Autumn,2,1,0,Sari,won,1184,10,16,0 114 948
+takeover10,AABAAAAAB,B,Autumn,2,1,0,Sari,won,561,9,12,0 157 213
+takeover11,AABAAAAABB,B,Autumn,2,1,0,Sari,won,780,9,20,0 168 214
+takeover3,BB,B,Autumn,2,1,0,,won,420,8,15,0 103
+takeover4,BBB,B,Autumn,2,1,0,Sari,won,856,9,16,0 39 499
+takeover5,BBBB,B,Autumn,2,1,0,Sari,won,615,9,20,0 50 364
+takeover6,BBBBB,B,Autumn,2,1,0,Sari,won,896,9,15,0 16 119
+takeover7,BBBBBB,B,Autumn,2,1,0,Sari,won,371,10,20,0 44 176
+takeover8,BBBBBBB,B,Autumn,2,1,0,Sari,won,477,12,17,0 91 163 258
+takeover9,BBBBBBBB,B,Autumn,2,1,0,Sari,won,1184,10,16,0 114 948
+takeover10,BBBBBBBBB,B,Autumn,2,1,0,Sari,won,495,10,12,0 78 160
+takeover11,BBBBBBBBBB,B,Autumn,2,1,0,Sari,won,724,9,18,0 130 172
+takeover3,AA,B,Autumn,2,1,0,,won,420,8,15,0 103
+takeover4,AAA,B,Autumn,2,1,0,Shah,won,923,10,16,0 107 543
+takeover5,AAAB,B,Autumn,2,1,0,Shah,won,728,10,20,0 142 456
+takeover6,AAABB,B,Autumn,2,1,0,Shah,won,896,9,15,0 16 119
+takeover7,AAABBA,B,Autumn,2,1,0,Shah,won,462,10,16,0 44 176
+takeover8,AAABBAA,B,Autumn,2,1,0,Shah,won,477,12,17,0 91 163 258
+takeover9,AAABBAAB,B,Autumn,2,1,0,Shah,won,1184,10,16,0 114 948
+takeover10,AAABBAABA,B,Autumn,2,1,0,Shah,won,527,9,12,0 167 225
+takeover11,AAABBAABAB,B,Autumn,2,1,0,Shah,won,758,9,18,0 130 172
+Judges,AAAAAAABBBB,B,Autumn,2,1,0,Shah,won,876,15,21,0 193 272 408 544 602
+Crowd,AAAAAAAABBB,B,Autumn,2,1,0,Shah,won,1262,19,20,0 196 263 391 566 647 825 981
+Street,AAABAAAABBB,B,Autumn,2,1,0,Shah,won,1444,18,19,0 193 272 408 774 982 1149
+Judges,AABAAAABBBB,B,Autumn,2,1,0,Sari,won,820,15,22,0 196 263 405 489 570
+Crowd,AABAAAAABBB,B,Autumn,2,1,0,Sari,won,1381,20,17,0 183 262 403 557 694 890 1109
+Street,AABBAAAABBB,B,Autumn,2,1,0,Sari,won,1441,18,20,0 193 272 411 769 977 1146
+Judges,AAAAAAABAAA,B,Both,2,1,0,Shah,won,709,12,23,0 63 255 307 366 431
+Crowd,AAAAABBAAAA,B,Both,2,1,0,Shah,won,1060,18,22,0 56 234 275 397 469 631 780
+Street,AAABABBBAAA,B,Both,2,1,0,Shah,won,1193,16,24,0 99 263 327 644 851 898
+Judges,AAAAAAABAAB,B,Both,2,1,0,Shah,won,777,14,23,0 63 255 341 443 503
+Crowd,AAAAABBAAAB,B,Both,2,1,0,Shah,won,1163,19,22,0 56 234 340 495 576 741 882
+Street,AAABABBBAAB,B,Both,2,1,0,Shah,won,1168,17,24,0 99 263 377 639 826 873
+Judges,AAAAAAABABA,B,Both,2,1,0,Shah,won,798,13,23,0 63 154 380 450 517
+Crowd,AAAAABBAABA,B,Both,2,1,0,Shah,won,1168,19,22,0 56 133 335 456 542 730 892
+Street,AAABABBBABA,B,Both,2,1,0,Shah,won,1311,17,22,0 99 167 378 716 926 1016
+Judges,AAAAAAABABB,B,Both,2,1,0,Shah,won,775,14,23,0 63 154 307 443 497
+Crowd,AAAAABBAABB,B,Both,2,1,0,Shah,won,1127,19,22,0 56 133 263 409 510 685 858
+Street,AAABABBBABB,B,Both,2,1,0,Shah,won,1223,16,23,0 99 167 403 679 881 928
+Judges,AAAAAAABBAA,B,Both,2,1,0,Shah,won,867,13,20,0 193 397 438 504 569
+Crowd,AAAAABBABAA,B,Both,2,1,0,Shah,won,1290,19,20,0 196 364 419 549 630 830 1014
+Street,AAABABBBBAA,B,Both,2,1,0,Shah,won,1401,16,20,0 225 389 456 798 1059 1106
+Judges,AAAAAAABBAB,B,Both,2,1,0,Shah,won,907,15,22,0 193 397 498 594 654
+Crowd,AAAAABBABAB,B,Both,2,1,0,Shah,won,1306,20,21,0 196 364 457 608 685 863 1032
+Street,AAABABBBBAB,B,Both,2,1,0,Shah,won,1421,17,19,0 225 389 518 788 1069 1126
+Judges,AAABAAAABBA,B,Both,2,1,0,Shah,won,903,15,21,0 193 272 500 553 626
+Crowd,AAAAABBABBA,B,Both,2,1,0,Shah,won,1389,19,18,0 196 263 477 590 692 860 1031
+Street,AAABABBBBBA,B,Both,2,1,0,Shah,won,1485,16,19,0 225 294 518 846 1143 1190
+Judges,AAAAAAABBBB,B,Both,2,1,0,Shah,won,876,15,21,0 193 272 408 544 602
+Crowd,AAAAABBABBB,B,Both,2,1,0,Shah,won,1262,19,20,0 196 263 391 566 647 825 981
+Street,AAABABBBBBB,B,Both,2,1,0,Shah,won,1435,16,20,0 225 294 529 805 1093 1140

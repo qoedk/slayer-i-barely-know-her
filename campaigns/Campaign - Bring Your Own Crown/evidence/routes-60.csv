@@ -1,0 +1,105 @@
+scenario,prefix,order,owner,hero,friend,rival,eliminated,result,tick,checkpoints,troops,starts
+Crown,ABAAABA,A,Both,2,1,0,,won,809,10,19,0 100 388
+Crown,ABAAABA,A,Both,2,17,0,,won,809,10,19,0 100 388
+Crown,ABAAABB,A,Both,2,1,0,,won,842,10,20,0 164 419
+Crown,ABAAABB,A,Both,2,17,0,,won,842,10,20,0 164 419
+Courts,AAABAAA,A,Both,2,1,0,,won,666,8,16,0 156
+Courts,AAABAAA,A,Both,2,17,0,,won,666,8,16,0 156
+Courts,AAABAAB,A,Both,2,1,0,,won,684,8,16,0 153
+Courts,AAABAAB,A,Both,2,17,0,,won,684,8,16,0 153
+Pact,AABAAAA,A,Both,2,1,0,,won,1166,12,16,0 193 565 736
+Pact,AABAAAA,A,Both,2,17,0,,won,1166,12,16,0 193 565 736
+Pact,AABAAAB,A,Both,2,1,0,,won,1234,12,16,0 257 628 804
+Pact,AABAAAB,A,Both,2,17,0,,won,1234,12,16,0 257 628 804
+byoc3,AA,A,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,A,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAA,A,Both,2,1,0,,won,999,14,24,0 244 321 401 588
+byoc7,AAAAAA,A,Both,2,1,0,,won,1147,15,18,0 207 454 598 915
+byoc3,BB,A,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,BBB,A,Both,2,1,0,,won,319,9,15,0 95
+byoc5,BBBB,A,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,BBBBB,A,Both,2,1,0,,won,1235,14,19,0 267 447 615 813
+byoc7,BBBBBB,A,Both,2,1,0,,won,676,12,19,0 47 266 393
+byoc3,BA,A,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,BAA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,BAAB,A,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,BAABA,A,Both,2,1,0,,won,1239,14,20,0 244 439 611 809
+byoc7,BAABAA,A,Both,2,1,0,,won,853,13,18,0 207 454 568
+byoc3,AB,A,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,ABA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,ABAB,A,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,ABABA,A,Both,2,1,0,,won,999,14,24,0 244 321 401 588
+byoc7,ABABAB,A,Both,2,1,0,,won,941,14,20,0 47 266 396 711
+byoc3,BA,A,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,BAB,A,Both,2,1,0,,won,319,9,15,0 95
+byoc5,BABA,A,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,BABAB,A,Both,2,1,0,,won,1235,14,19,0 267 447 615 813
+byoc7,BABABA,A,Both,2,1,0,,won,853,13,18,0 207 454 568
+byoc3,BB,A,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,BBA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,BBAA,A,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,BBAAA,A,Both,2,1,0,,won,1239,14,20,0 244 439 611 809
+byoc7,BBAAAA,A,Both,2,1,0,,won,682,12,19,0 47 294 406
+byoc3,AA,A,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,A,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAB,A,Both,2,1,0,,won,1078,14,22,0 267 386 466 657
+byoc7,AAAABA,A,Both,2,1,0,,won,1147,15,18,0 207 454 598 915
+byoc3,AA,A,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,A,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,A,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAB,A,Both,2,1,0,,won,1078,14,22,0 267 386 466 657
+byoc7,AAAABB,A,Both,2,1,0,,won,1095,15,20,0 207 425 555 867
+Crown,ABAAABA,B,Both,2,1,0,,won,811,10,19,0 205 397
+Crown,ABAAABA,B,Both,2,17,0,,won,811,10,19,0 205 397
+Crown,ABAAABB,B,Both,2,1,0,,won,881,10,19,0 257 468
+Crown,ABAAABB,B,Both,2,17,0,,won,881,10,19,0 257 468
+Courts,AAABAAA,B,Both,2,1,0,,won,656,8,20,0 212
+Courts,AAABAAA,B,Both,2,17,0,,won,656,8,20,0 212
+Courts,AAABAAB,B,Both,2,1,0,,won,735,8,15,0 297
+Courts,AAABAAB,B,Both,2,17,0,,won,735,8,15,0 297
+Pact,AABAAAA,B,Both,2,1,0,,won,1049,12,16,0 193 565 748
+Pact,AABAAAA,B,Both,2,17,0,,won,1049,12,16,0 193 565 748
+Pact,AABAAAB,B,Both,2,1,0,,won,1139,12,16,0 257 628 820
+Pact,AABAAAB,B,Both,2,17,0,,won,1139,12,16,0 257 628 820
+byoc3,AA,B,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,B,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAA,B,Both,2,1,0,,won,1128,14,24,0 244 321 489 677
+byoc7,AAAAAA,B,Both,2,1,0,,won,1147,15,18,0 207 454 598 915
+byoc3,BB,B,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,BBB,B,Both,2,1,0,,won,319,9,15,0 95
+byoc5,BBBB,B,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,BBBBB,B,Both,2,1,0,,won,1365,14,19,0 267 447 668 868
+byoc7,BBBBBB,B,Both,2,1,0,,won,676,12,19,0 47 266 393
+byoc3,BA,B,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,BAA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,BAAB,B,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,BAABA,B,Both,2,1,0,,won,1324,14,20,0 244 439 680 865
+byoc7,BAABAA,B,Both,2,1,0,,won,853,13,18,0 207 454 568
+byoc3,AB,B,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,ABA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,ABAB,B,Both,2,1,0,,won,873,13,18,0 229 381 511
+byoc6,ABABA,B,Both,2,1,0,,won,1128,14,24,0 244 321 489 677
+byoc7,ABABAB,B,Both,2,1,0,,won,941,14,20,0 47 266 396 711
+byoc3,BA,B,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,BAB,B,Both,2,1,0,,won,319,9,15,0 95
+byoc5,BABA,B,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,BABAB,B,Both,2,1,0,,won,1365,14,19,0 267 447 668 868
+byoc7,BABABA,B,Both,2,1,0,,won,853,13,18,0 207 454 568
+byoc3,BB,B,Both,2,1,0,,won,834,13,18,0 114 373 482
+byoc4,BBA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,BBAA,B,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,BBAAA,B,Both,2,1,0,,won,1324,14,20,0 244 439 680 865
+byoc7,BBAAAA,B,Both,2,1,0,,won,682,12,19,0 47 294 406
+byoc3,AA,B,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,B,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAB,B,Both,2,1,0,,won,1191,14,22,0 267 386 548 733
+byoc7,AAAABA,B,Both,2,1,0,,won,1147,15,18,0 207 454 598 915
+byoc3,AA,B,Both,2,1,0,,won,725,12,17,0 164 337 406
+byoc4,AAA,B,Both,2,1,0,,won,902,9,18,0 168
+byoc5,AAAA,B,Both,2,1,0,,won,784,13,18,0 185 323 450
+byoc6,AAAAB,B,Both,2,1,0,,won,1191,14,22,0 267 386 548 733
+byoc7,AAAABB,B,Both,2,1,0,,won,1095,15,20,0 207 425 555 867

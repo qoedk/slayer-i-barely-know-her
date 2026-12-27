@@ -1,8 +1,9 @@
-import { votes, type Story, type Ending } from '../data/stories'
-import { factionSlug, factions } from '../data/dynasty'
+import { chapterIds, maps, recordLimits, staging, votes, type Story, type Ending } from '../data/stories'
+import { factionSlug, factions, type Faction } from '../data/dynasty'
 export type Run = {
   story: Story
   seed: number
+  token?: string
   hero: number
   friend: number
   rival: number
@@ -13,12 +14,16 @@ export function valid(r: Run) {
   return (
     r &&
     (r.story === 'byoc' || r.story === 'takeover') &&
+    (r.token === undefined ||
+      (typeof r.token === 'string' &&
+        r.token.length <= recordLimits.token &&
+        /^[a-zA-Z0-9_-]+$/.test(r.token))) &&
     typeof r.orders === 'string' &&
     /^[AB]*$/.test(r.orders) &&
     r.orders.length <= votes[r.story].length + 1 &&
     Number.isInteger(r.seed) &&
     r.seed > 0 &&
-    r.seed <= 999999 &&
+    r.seed <= staging.seedMax &&
     [r.hero, r.friend, r.rival].every((i) => factions.some((f) => f === i)) &&
     new Set([r.hero, r.friend, r.rival]).size === 3 &&
     ['Both', 'Yrsa', 'Autumn'].includes(r.owner)
@@ -57,7 +62,20 @@ export function resolve(r: Run) {
         ending === 'Judges' ? contender : ending === 'Crowd' ? out : neighbour,
       ][n]!
     : r.hero
-  const enemy = pageant ? (player === sari ? shah : sari) : n >= 5 ? r.friend : r.rival
+  const id = ending ?? chapterIds[r.story][n]!
+  const enemy = pageant
+    ? id === 'takeover5'
+      ? factionSlug('atlantis')!
+      : id === 'takeover6'
+        ? factionSlug('china')!
+        : id === 'takeover10' || id === 'Judges'
+          ? factionSlug('amazons')!
+          : player === sari
+            ? shah
+            : sari
+    : n >= 5
+      ? r.friend
+      : r.rival
   return {
     player,
     enemy,
@@ -65,10 +83,38 @@ export function resolve(r: Run) {
     ending,
     n,
     support,
-    id: ending ?? r.story + (n + 1),
+    id,
     done: r.orders.length > n,
     contender,
     out,
     neighbour,
   }
+}
+
+export function setupFor(r: Run): import('./realm').Setup {
+  const { id, player, enemy } = resolve(r),
+    theatre = maps[id]
+  return {
+    seed: r.seed,
+    terrain: staging.terrain[theatre],
+    theatre,
+    starts: staging.placement,
+    mode: 0,
+    temper: staging.temper,
+    personality: 0,
+    speed: 1,
+    patron: 0,
+    faction: player as Faction,
+    rival: enemy as Faction,
+  }
+}
+export const chapterKey = (r: Run) =>
+  [r.token ?? '', r.seed, r.story, r.hero, r.friend, r.rival, r.owner, r.orders, resolve(r).id].join('.')
+
+export function decisionIds(r: Run) {
+  return Array.from(r.orders, (choice, i) => {
+    const prefix = { ...r, orders: r.orders.slice(0, i) }
+    const { id } = resolve(prefix)
+    return [r.story, String(i + 1).padStart(2, '0'), id, choice].join('.')
+  })
 }

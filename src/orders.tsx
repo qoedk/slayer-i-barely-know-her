@@ -737,7 +737,7 @@ function Army({ d }: { d: Desk }) {
           detail={(units.every((u) => u.station || u.kind === 'scout') ? '✓ ' : '')+display('stand')}
           action={d.stand} />
       )}
-      {d.state.war.town.hall > 0 && (
+      {!d.state.realm.setup.theatre && d.state.war.town.hall > 0 && (
         <Action
           kind="attack"
           title={war.attack}
@@ -745,7 +745,7 @@ function Army({ d }: { d: Desk }) {
           action={(append) => d.command('assault', undefined, append)}
         />
       )}
-      {d.state.war.aggressive && (
+      {!d.state.realm.setup.theatre && d.state.war.aggressive && (
         <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
       )}
       {units.some((u) => u.kind === 'scout') && (

@@ -1,139 +1,29 @@
-import { flagship, found, rescue, type Events } from './storyEvents'
+import { campaignRules } from '../data/saga'
+import { flying } from '../data/flight'
 import { factionSlug } from '../data/dynasty'
-import { field, marks, stations, deployment, type Choice, type Mark } from '../data/stories'
-import { homeX, homeZ } from '../data/realm'
-import type { Point } from '../data/harbour'
-import type { State } from './harbour'
-import { fighter } from './battle'
-import { landing } from './paths'
-import { sq } from './terrain'
-import { resolve, type Run } from './stories'
+import {
+  field,
+  staging,
+  choreography,
+  operations as op,
+  type Choice,
+  type Mark,
+  type Scenario,
+} from '../data/stories'
+import { district, locationOf } from '../data/storyMaps'
+import type { State, Order } from './harbour'
+import type { Fighter } from './battle'
+import { centre, sq } from './terrain'
+import { scout } from './scouting'
+import { chapterKey, resolve, type Run } from './stories'
+import { plan, beforeOrder, limit, type Phase } from './storyPlan'
+import { soldier, found, closeTo, type Events } from './storyEvents'
+import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
 
-export type Stage = { targets: Mark[]; ticks: number; pick?: number; deliver?: boolean; limit?: number }
-const visit = (...targets: Mark[]): Stage => ({ targets, ticks: field.visit })
-const hold = (...targets: Mark[]): Stage => ({ targets, ticks: field.defend })
-const pick = (target: Mark, count = 1) => ({ ...visit(target), pick: count })
-const deliver = (target: Mark) => ({ ...hold(target), deliver: true })
-export function plan(r: Run, pending?: Choice) {
-  const { id, player, contender, ending } = resolve(r),
-    a = pending === 'A',
-    was = (n: number) => r.orders[n - 1] === 'A'
-  const passage: Stage[] =
-    r.story === 'takeover' && ending
-      ? [
-          visit(was(9) ? 'heralds' : 'carts'),
-          pick(was(10) ? 'fan' : 'escort'),
-          visit(was(11) ? 'balcony' : 'reverse'),
-        ]
-      : []
-  const water = r.owner !== 'Autumn'
-  const stages: Stage[] = [],
-    add = (...s: Stage[]) => stages.push(...s)
-  let decision = Infinity
-  function choose(...s: Stage[]) {
-    decision = stages.length
-    if (pending) add(...s)
-  }
-  add(...passage)
-  switch (id) {
-    case 'byoc1':
-      add({ ...pick('orchard'), limit: deployment.escape }, hold('bridge'), deliver('quay'))
-      break
-    case 'byoc2':
-      add(hold('west', 'east'), hold('quay'))
-      break
-    case 'byoc3':
-      add(visit(was(2) ? 'marine' : 'siege'), pick('post'), pick('book'), deliver('safe'))
-      break
-    case 'byoc4':
-      add(visit(was(3) ? 'riders' : 'signal'), hold('lock'))
-      break
-    case 'byoc5':
-      add(visit(was(4) ? 'front' : 'stair'), pick('keeper'), pick('bird'), deliver('postmistress'))
-      break
-    case 'byoc6':
-      add(visit(was(5) ? 'tables' : 'seal'), visit(was(1) ? 'orchestra' : 'gallery'))
-      choose(pick(a ? 'admirals' : 'cavalry'), pick(a ? 'cavalry' : 'admirals'), deliver('quay'))
-      break
-    case 'byoc7':
-      add(visit(was(2) ? 'mill' : 'quarry'), visit(was(6) ? 'battery' : 'breach'))
-      if (was(1)) add(pick('workers', 6), deliver('barracks'))
-      else add(visit('ovens'))
-      add(hold('hall'))
-      break
-    case 'Crown':
-      choose(visit(a ? 'coffin' : 'colours'), hold('tower'), {
-        ...hold('tower', 'palace'),
-        ticks: field.hold,
-      })
-      break
-    case 'Courts':
-      choose(visit(a ? 'guns' : 'rival'), hold('first', 'second', 'third'))
-      break
-    case 'Pact':
-      add(pick('yard'), deliver('recall'))
-      choose(pick(a ? 'prison' : 'boom', 6), deliver('landing'))
-      break
-    case 'takeover1':
-      choose({ ...hold(a ? 'rose' : 'jewels'), limit: deployment.escape })
-      break
-    case 'takeover2':
-      add(pick('elephant'), deliver(was(1) ? 'jewels' : 'band'))
-      choose(hold(a ? 'bells' : 'wine'))
-      break
-    case 'takeover3':
-      add(pick(water ? 'boat' : 'orchardGate'))
-      if (r.owner === 'Both') add(visit('orchardGate'))
-      choose(deliver(a ? 'kitchen' : 'service'))
-      break
-    case 'takeover4':
-      add(visit(was(3) ? 'timber' : 'haul'), hold('settle'))
-      choose(hold(a ? 'stand' : 'build'))
-      break
-    case 'takeover5':
-      add(visit(was(2) ? 'drum' : 'fountain'), hold(was(4) ? 'chain' : 'barrier'))
-      choose(hold(a ? 'judges' : 'seats'))
-      break
-    case 'takeover6':
-      add(visit(was(5) ? 'lane' : 'stage'), visit('wharf'), hold('wharf', 'mine'))
-      break
-    case 'takeover7':
-      add(pick('witness'), pick('bag'), deliver(was(6) ? 'silver' : 'docks'))
-      break
-    case 'takeover8':
-      add(visit('ridge'), visit('checkpoint'), visit('carpet'), hold('gate'))
-      break
-    case 'takeover9':
-      add(visit(water ? 'ferry' : 'hedge'), hold('outpost'), hold('outpost', 'crossing'))
-      break
-    case 'takeover10':
-      add(visit(was(7) ? 'pass' : 'music'), visit('ready'), {
-        ...visit('horses', 'siegeCrew'),
-        ticks: 1,
-        limit: field.deadline,
-      })
-      break
-    case 'takeover11':
-      add(visit(was(8) ? 'supply' : 'cover'), visit('perimeter'), { ...hold('throne'), ticks: field.hold })
-      break
-    case 'Judges':
-      add(visit(player === contender && resolve(r).hostess === 'Sari' ? 'keys' : 'guards'))
-      choose(pick(a ? 'ballroom' : 'chute', 3), deliver('score'))
-      break
-    case 'Crowd':
-      add(visit('cordon'), pick('left'), pick('right'))
-      choose(pick(a ? 'brass' : 'children'), deliver('square'))
-      break
-    case 'Street':
-      add(hold('wharf', 'crossing', 'outpost'))
-      choose(pick(a ? 'bellsFirst' : 'fringe'), pick(a ? 'fringe' : 'bellsFirst'), deliver('arch'))
-      break
-    default:
-      throw Error()
-  }
-  return { stages, decision: Math.min(decision, stages.length) }
-}
+export { plan, limit }
 export type Battle = Events & {
+  scenario: Scenario
+  key: string
   contested?: boolean[]
   started?: boolean
   phase: number
@@ -141,48 +31,84 @@ export type Battle = Events & {
   held: number
   pending?: Choice
   mode: 'brief' | 'play' | 'order' | 'won' | 'lost' | 'reveal'
-  cargo: { id?: number; at: Point; source: Mark }[]
   wave: boolean
   flags: boolean[]
-  posts: Point[]
+  frame?: number
+  activeCourt?: number
+  simultaneous?: boolean
 }
 export function prepare(s: State, r: Run): Battle {
-  const posts = stations.map(([x, z]) => landing({ x: homeX() + x, z: homeZ() + z }, s.sites).target)
-  const { ending, id, neighbour, player } = resolve(r)
-  const p = ending && r.story === 'byoc' && r.orders[6] === 'A' ? posts[1]! : s.position
-  for (let i = 0; i < field.party; i++) {
-    const u = fighter(
-      i === 0 ? 'scout' : i % 3 ? 'guard' : 'archer',
-      s.war.next++,
-      landing(
-        { x: p.x + (i % 4) * deployment.spacing, z: p.z - Math.floor(i / 4) * deployment.spacing },
-        s.sites,
-      ).target,
-    )
-    if (r.story === 'byoc' && r.orders.length < 5 && i % 3 === 0) u.court = r.friend
-    if (r.story === 'takeover' && r.owner === 'Both' && player === neighbour && i % 2 === 1)
-      u.court = factionSlug('woodland')
-    s.war.army.push(u)
-  }
-  Object.assign(s.stock, { grain: deployment.grain, ore: deployment.ore, timber: deployment.timber })
-  const battle: Battle = {
+  const { id, ending, player, neighbour } = resolve(r)
+  const flank = ending && r.story === 'byoc' && r.orders[6] === 'A'
+  const joint = r.story === 'takeover' && r.owner === 'Both' && player === neighbour
+  const p = flank
+    ? locationOf('marine')
+    : id === 'takeover2'
+      ? locationOf('front')
+      : id === 'takeover6'
+        ? locationOf('kitchen')
+        : district.assembly
+  const b: Battle = {
+    scenario: id,
+    key: chapterKey(r),
     phase: 0,
     elapsed: 0,
     held: 0,
     mode: 'brief',
-    cargo: [],
     wave: false,
     flags: [],
-    posts,
+    cargo: [],
+    parade: [],
+    assists: [],
+    released: [],
+    heldSites: [],
+    activeCourt: joint ? neighbour : undefined,
   }
-  if (id === 'byoc1') flagship(s, r, battle)
-  return battle
+  s.bunks = field.bunks
+  s.realm.stance = campaignRules.standGround
+  s.position = { ...p }
+  s.war.yrsa.position = { ...p }
+  const n = id === 'takeover1' ? staging.single : staging.force
+  for (let i = 0; i < n; i++) {
+    const onLand = joint && i >= n / 2
+    const base = onLand ? locationOf('orchardGate') : p
+    const at = {
+      x: base.x + ((i % staging.row) - 1) * op.aisle,
+      z: base.z - (1 + Math.floor((i % Math.max(1, n / 2)) / staging.row)) * op.aisle,
+    }
+    if (!joint && i >= n / 2) at.z -= op.aisle * 2
+    const friend = r.story === 'byoc' && r.orders.length < 5 && i % staging.infantryPerBow === 1
+    const kind =
+      id === 'takeover1'
+        ? 'warden'
+        : i === 0 && id === 'takeover2'
+          ? 'berserker'
+          : i === 0
+            ? 'scout'
+            : i % staging.infantryPerBow
+              ? 'guard'
+              : 'archer'
+    const u = soldier(s, at, kind, onLand ? factionSlug('woodland') : friend ? r.friend : player)
+    if (id === 'takeover1' || id === 'takeover8') u.role = 2
+    if (i === 0) b.lead = u.id
+  }
+  Object.assign(s.stock, choreography.resources)
+  // The royal survey shows roads and landmarks, never live enemy locations.
+  for (let i = 0; i < s.memory.length; i++) {
+    const a = centre(i)
+    if (a.x >= district.west && a.x <= district.east && a.z >= district.north && a.z <= district.beach)
+      s.memory[i] = Math.max(s.memory[i]!, op.fog)
+  }
+  setPiece(s, r, b)
+  scout(s)
+  return b
 }
 export function point(b: Battle, m: Mark) {
-  return b.posts[marks[m]]!
+  return b.focus && b.source === m ? b.focus : locationOf(m)
 }
 export function resume(r: Run, b: Battle) {
-  if (b.mode !== 'brief') return
+  if (b.mode !== 'brief' || b.key !== chapterKey(r) || resolve(r).done) return
+  b.frame = 0
   b.mode = plan(r).decision === 0 ? 'order' : 'play'
 }
 export function order(r: Run, b: Battle, key: string, c: Choice) {
@@ -190,90 +116,184 @@ export function order(r: Run, b: Battle, key: string, c: Choice) {
     b.mode !== 'order' ||
     b.pending ||
     resolve(r).done ||
-    resolve(r).id !== key ||
+    b.key !== chapterKey(r) ||
+    b.scenario !== key ||
     !['A', 'B'].includes(c) ||
     plan(r).decision !== b.phase
   )
     return false
   b.pending = c
+  b.frame = 0
   b.mode = plan(r, c).stages.length === b.phase ? 'won' : 'play'
   return true
 }
-export function advance(s: State, r: Run, b: Battle) {
-  if (b.mode !== 'play') return
-  const { stages, decision } = plan(r, b.pending),
-    stage = stages[b.phase]!,
-    w = s.war
-  const units = w.army.filter((u) => u.hp > 0 && !u.tower),
-    { id, ending } = resolve(r)
-  const near = (p: Point, q: Point) => sq(p, q) <= field.radius ** 2
-  const rescued = id !== 'byoc1' || rescue(s, b)
-  const targets = stage.targets.map((m) => point(b, m))
-  if (!b.wave) {
-    b.wave = true
-    const recall = ending && r.story === 'byoc' && r.orders[6] === 'B' && b.phase === 0
-    const count =
-      recall || stage.limit === field.deadline ? 0 : stage.ticks >= field.defend ? field.pressure : 1
-    for (let i = 0; i < count; i++) {
-      const dest = targets[i % targets.length]!
-      const origin =
-        id === 'takeover11' && stage.ticks === field.hold
-          ? point(b, r.orders[0] === 'A' ? 'rose' : 'jewels')
-          : dest
-      const enemy = fighter(i ? 'guard' : 'archer', w.next++, {
-        x: origin.x + i * deployment.spacing,
-        z: origin.z,
-      })
-      enemy.home = dest
-      enemy.post = dest
-      w.guards.push(enemy)
-    }
+function available(u: Fighter) {
+  return u.hp > 0 && !u.tower && !flying(u.kind)
+}
+export function controlled(b: Battle, u: Fighter) {
+  return available(u) && (b.activeCourt === undefined || b.simultaneous || u.court === b.activeCourt)
+}
+// These are ordinary army commands. Every destination is reached by the game's
+// pathfinder. A detachment at one flag keeps its orders when another is sent.
+export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo = false): Order[] {
+  if (b.mode !== 'play' || b.key !== chapterKey(r)) return []
+  const stage = plan(r, b.pending).stages[b.phase],
+    mark = stage?.targets[index]
+  if (!stage || !mark) return []
+  const dropped = b.cargo.find((c) => c.id === undefined)
+  const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
+  if (mark === 'carpet' && b.navy && !onlyCargo) {
+    const air = s.war.army.find((u) => u.id === b.navy)
+    if (air?.passengers?.length) return [{ type: 'march', ids: [air.id], target: dest }]
   }
-  const used = new Set(b.cargo.map((c) => c.id))
+  const escort = new Set(b.cargo.map((c) => c.id))
+  const units = s.war.army.filter((u) => controlled(b, u))
+  const detachment = units.filter((u, i) => {
+    if (onlyCargo) return dropped || escort.has(u.id)
+    if (stage.deliver && escort.has(u.id)) return index === 0
+    if (b.simultaneous && stage.targets.length > 1) {
+      if (stage.targets.length === 2) return (u.court === factionSlug('woodland')) === (index === 1)
+      const isLand = u.court === factionSlug('woodland')
+      return isLand ? index === 2 : index === i % 2
+    }
+    return stage.targets.length === 1 || i % stage.targets.length === index
+  })
+  // Keep people and valuables in the centre. Single orders for carriers
+  // avoid the rear ranks snapping to the opposite bank beside a quay.
+  const groups: Fighter[][] = []
+  const reserve: Fighter[] = []
+  for (const u of detachment) {
+    if (escort.has(u.id) || (u.id === b.lead && mark === 'bridge')) groups.push([u])
+    else reserve.push(u)
+  }
+  for (let i = 0; i < reserve.length; i += op.echelon) groups.push(reserve.slice(i, i + op.echelon))
+  return groups.map((group, i) => {
+    const [dx, dz] = op.steps[i % op.steps.length]!
+    const target = escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
+    return { type: 'march', ids: group.map((u) => u.id), target }
+  })
+}
+function carriers(b: Battle, units: Fighter[]) {
+  const used = new Set(b.cargo.map((p) => p.id))
   for (const item of b.cargo) {
     const u =
-      units.find((v) => v.id === item.id) ?? units.find((v) => !used.has(v.id) && near(v.position, item.at))
+      units.find((v) => v.id === item.id) ??
+      units.find((v) => !used.has(v.id) && closeTo(v.position, item.at, field.radius))
     item.id = u?.id
     if (u) {
       used.add(u.id)
       item.at = { ...u.position }
     }
   }
-  const here = targets.map((p) => units.filter((u) => near(u.position, p)))
-  b.contested = targets.map((p) => w.guards.some((g) => g.hp && near(g.position, p)))
-  b.flags = targets.map(
-    (_, i) => (!!here[i]!.length && !b.contested![i]) || (stage.limit === field.deadline && !!b.flags[i]),
-  )
-  const arrived =
-    !stage.deliver || b.cargo.every((c) => c.id !== undefined && sq(c.at, targets[0]!) <= field.arrival ** 2)
-  const enough = !stage.pick || here[0]!.filter((u) => !used.has(u.id)).length >= stage.pick
-  const built = stage.targets.every((m, i) => !b.flags[i] || found(s, b, m, targets[i]!))
-  b.held = built && (rescued || b.phase === 0) && arrived && enough && b.flags.every(Boolean) ? b.held + 1 : 0
-  if (b.held) b.started = true
-  b.elapsed++
-  if (b.lost || !w.homeHP || !units.length) {
-    b.mode = 'lost'
-    return
+  return used
+}
+function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter[]) {
+  const mark = stage.targets[0]!
+  if (stage.pick) {
+    for (const u of ready.slice(0, stage.pick))
+      b.cargo.push({ source: mark, at: { ...u.position }, id: u.id, serial: b.cargo.length })
   }
-  if (b.held >= stage.ticks) {
-    if (stage.pick)
-      for (const u of here[0]!.filter((u) => !used.has(u.id)).slice(0, stage.pick))
-        b.cargo.push({ source: stage.targets[0]!, at: { ...u.position }, id: u.id })
-    if (stage.deliver) b.cargo = []
-    b.phase++
-    b.wave = false
-    b.elapsed = b.held = 0
-    b.flags = []
-    b.contested = []
-    b.started = false
-    if (!b.pending && b.phase === decision)
-      b.mode = ['byoc1', 'byoc3', 'byoc4', 'byoc5', 'byoc7', 'takeover7'].includes(id) ? 'reveal' : 'order'
-    else if (b.phase === stages.length) b.mode = 'won'
-  } else if (b.elapsed >= limit(stage, id)) b.mode = 'lost'
+  if (stage.deliver) b.cargo = []
+  for (const key of stage.targets) if (!b.heldSites.includes(key)) b.heldSites.push(key)
+  secure(s, r, b, stage)
+  b.phase++
+  b.frame = 0
+  b.wave = false
+  b.elapsed = b.held = 0
+  b.flags = []
+  b.contested = []
+  b.started = false
+  b.counter = b.sent = b.progress = undefined
+  b.warning = b.source = b.focus = undefined
+  if (mark === 'signal') {
+    b.source = 'lock'
+    b.focus = { x: district.shore.x, z: Math.min(district.shore.z, b.parade[0]!.at.z) }
+  }
+  b.posted = []
+  handover(s, b)
+  const { stages, decision } = plan(r, b.pending)
+  if (!b.pending && b.phase === decision) b.mode = beforeOrder.includes(b.scenario) ? 'reveal' : 'order'
+  else if (b.phase === stages.length) b.mode = 'won'
+}
+export function advance(s: State, r: Run, b: Battle) {
+  if (b.mode !== 'play' || b.key !== chapterKey(r) || resolve(r).done) return
+  const stage = plan(r, b.pending).stages[b.phase]
+  if (!stage) return
+  if (!b.wave) {
+    b.wave = true
+    encounter(s, r, b, stage)
+  }
+  b.elapsed++
+  const units = s.war.army.filter(available),
+    used = carriers(b, units)
+  const targets = stage.targets.map((m) => point(b, m))
+  const here = targets.map((p) =>
+    units.filter((u) => controlled(b, u) && closeTo(u.position, p, field.radius)),
+  )
+  b.contested = targets.map((p) => s.war.guards.some((g) => g.hp && closeTo(g.position, p, field.radius)))
+  b.flags = targets.map((_, i) =>
+    Boolean((here[i]!.length && !b.contested![i]) || (stage.parallel && b.flags[i])),
+  )
+  const ready = here[0]!.filter((u) => !used.has(u.id))
+  if (stage.targets[0] === 'orchard') ready.sort((a, c) => Number(c.id === b.lead) - Number(a.id === b.lead))
+  else if (stage.pick) ready.sort((a, c) => Number(a.kind === 'scout') - Number(c.kind === 'scout'))
+  const transfer = b.scenario === 'takeover3' && b.phase === 1 && r.owner === 'Both'
+  const arrived =
+    (!stage.deliver && !transfer) ||
+    b.cargo.every((c) => c.id !== undefined && sq(c.at, targets[0]!) <= field.arrival ** 2)
+  const enough =
+    (!stage.pick || ready.length >= stage.pick) &&
+    (stage.targets[0] !== 'orchard' || !units.some((u) => u.id === b.lead) || ready[0]?.id === b.lead)
+  const built = stage.targets.every((m, i) => !b.flags[i] || found(s, b, m, targets[i]!))
+  const qualifies = onField(s, r, b, stage, here) && built && arrived && enough && b.flags.every(Boolean)
+  b.held = qualifies ? b.held + 1 : 0
+  if (b.held) b.started = true
+  if (!s.war.homeHP) b.lost = 'fallen'
+  if (
+    !units.length &&
+    !s.war.army.some((u) => u.passengers?.length) &&
+    !s.realm.ships.some((v) => v.army.length)
+  )
+    b.lost = 'routed'
+  if (b.lost) b.mode = 'lost'
+  else if (b.held >= stage.ticks) completePhase(s, b, r, stage, ready)
+  else if (b.elapsed >= limit(stage, b.scenario)) {
+    b.lost = b.scenario === 'byoc1' && !b.phase ? 'thief' : b.scenario === 'takeover3' ? 'food' : 'time'
+    b.mode = 'lost'
+  }
 }
 
-export function limit(stage: Stage, id: string) {
-  return (
-    stage.limit ?? (['byoc3', 'byoc4', 'byoc5', 'takeover3'].includes(id) ? deployment.short : field.limit)
-  )
+// Selection and keyboard groups can outlive a joint command change. Validate
+// both the normal controls and the objective buttons at the same boundary.
+export function filterCommands(s: State, b: Battle, orders: Order[]) {
+  if (b.mode !== 'play') {
+    orders.length = 0
+    return
+  }
+  for (let i = orders.length - 1; i >= 0; i--) {
+    const cmd = orders[i]!
+    if (
+      cmd.type === 'realm' &&
+      cmd.index === b.flagship &&
+      (b.scenario === 'byoc1' || b.scenario === 'Pact') &&
+      ['board', 'load', 'land', 'sail', 'beach'].includes(cmd.action)
+    ) {
+      orders.splice(i, 1)
+      continue
+    }
+    if (b.activeCourt === undefined || b.simultaneous) continue
+    const ours = (id: number) => s.war.army.some((u) => u.id === id && u.court === b.activeCourt)
+    if (
+      cmd.type === 'march' ||
+      cmd.type === 'assault' ||
+      cmd.type === 'halt' ||
+      cmd.type === 'recall' ||
+      cmd.type === 'explore' ||
+      cmd.type === 'embarkAir' ||
+      cmd.type === 'landAir' ||
+      cmd.type === 'decoy'
+    )
+      cmd.ids = cmd.ids.filter(ours)
+    if (cmd.type === 'realm' && cmd.army) cmd.army = cmd.army.filter(ours)
+  }
 }

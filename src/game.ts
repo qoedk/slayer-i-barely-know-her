@@ -1,4 +1,8 @@
 import { courtPalette } from './theme'
+import {storyName} from './i18n/storyCast'
+import {choreography} from './data/stories'
+import {active as campaignBook} from './storySave'
+import {filterCommands,plan as chapterPlan,point as waypoint} from './sim/storyBattle'
 import { secondary, secondaryInput, type ClickPoint } from './secondary'
 import { actionKey } from './bindings'
 import { controlText } from './i18n/keys'
@@ -84,9 +88,17 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     checkpoint(state)
     playlog.save()
   })
+  if(campaignBook)document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden||!ready.peek())return
+    paused.value=true
+    checkpoint(state)
+  })
   const view = stage(renderer, court.art)
   const drawRealms = realms(view.world, court.art, rival.art)
-  const hero = royal(court.queen.design)
+  let commanding=campaignBook?.battle?.activeCourt??state.realm.setup.faction
+  let hero = royal(courtFor(commanding).queen.design)
+  const cast=new Map([[commanding,hero]])
+  if(campaignBook)courtVoice(courtFor(commanding),()=>state.court.profile.style,say,rival)
   const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
@@ -141,6 +153,24 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     lowView.value = false
     zoom.value = cam.normal
   }
+  if(campaignBook)desk.pan(campaignBook.battle?.handoff??state.position,true,choreography.mapZoom)
+  function changeCommand(){
+    const b=campaignBook?.battle
+    if(!b||b.activeCourt===undefined||commanding===b.activeCourt)return
+    commanding=b.activeCourt
+    const actor=courtFor(commanding)
+    hero.group.removeFromParent()
+    hero.marker.removeFromParent()
+    hero=cast.get(commanding)??royal(actor.queen.design)
+    cast.set(commanding,hero)
+    view.world.add(hero.group,hero.marker)
+    Object.assign(state.court.profile,{name:storyName(commanding,'takeover'),beard:actor.queen.design.beard,wig:actor.queen.design.wig})
+    courtVoice(actor,()=>state.court.profile.style,say,rival)
+    Object.assign(old,state.position)
+    lastLook=''
+    desk.selectArmy(state.war.army.filter(u=>u.court===commanding).map(u=>u.id))
+    desk.pan(state.position,true,choreography.mapZoom)
+  }
   const paintMap = cartographer()
   function map() {
     if (inspect.value) portrait(false)
@@ -157,6 +187,12 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   }
   function visit() {
     if (inspect.value) portrait(false)
+    if(campaignBook?.battle){
+      const current=campaignBook.battle
+      const mark=chapterPlan(campaignBook.run,current.pending).stages[current.phase]?.targets[0]
+      if(mark)desk.pan(waypoint(current,mark),true,choreography.mapZoom)
+      return
+    }
     if (rivalView.value) {
       home()
       return
@@ -976,10 +1012,12 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)
+      if(campaignBook?.battle)filterCommands(state,campaignBook.battle,orders)
       const before = orders.length ? playlog.balances() : undefined
       step(state, orders, playlog.trace)
       accum -= period
       checkMatch(state)
+      if(campaignBook)changeCommand()
       playlog.observe(result.value, orders, before)
       orders.length = 0
       if(paused.peek()){accum=0;break}
@@ -1030,14 +1068,14 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
-      const line = !desk.banter('age') && speak('age', state.court.era - 1)
+      const line = !campaignBook && !desk.banter('age') && speak('age', state.court.era - 1)
       say(en.ages[lastEra] + ' · ' + text.chapters[lastEra] + (line ? '\n' + line : ''))
       chime(lastEra)
     }
     if (wanted !== currentAge || lastLook !== look) {
       currentAge = age.value = wanted
       const model = hero.outfit(currentAge, profile)
-      html.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge,court.theme.deep) + ')')
+      html.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge,courtFor(commanding).theme.deep) + ')')
       lastLook = look
       reveal = clock
     }
@@ -1143,7 +1181,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       reveal = clock
       burst('flash', pos.x, 1, pos.z, 8)
       burst('sparks', pos.x, 2, pos.z, 36, 1.4)
-      speak('return')
+      if(!campaignBook)speak('return')
     }
     returning = !!state.war.yrsaReturn
     if (returning || state.aboard) hero.marker.visible = false

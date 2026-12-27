@@ -39,7 +39,7 @@ export function start(setup: Setup = standard) {
   setup.waterfront ??= setup.port === undefined ? 1 : 0
   setup.port = setup.tutorial ? 0 : (setup.faction ?? 0)
   if (setup.tutorial) setup.temper = 0
-  generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts, setup.port, setup.waterfront === 1)
+  generate(setup.seed, [], setup.mode, false, setup.terrain, setup.starts, setup.port, setup.waterfront === 1, setup.theatre)
   const war = skirmish()
   war.difficulty = setup.temper
   war.aggressive = !!setup.temper

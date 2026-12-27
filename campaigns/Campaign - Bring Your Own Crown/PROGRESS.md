@@ -1,0 +1,20 @@
+# Return to Sender · implementation and trials
+
+## 28 December 2026 · first integration
+
+The branch began on 5b44e0b with the notes empty. The menu reload baseline in tests/menu.spec.ts passed in Chrome. The first implementation commit was replayed on a7e0fd2 after the movement, court and worker updates. No publishing.
+
+- Initial resolver tests cover 128 histories × two tactics, giving Crown 110, Courts 80 and Pact 66. The player, chosen friend and third rival persist by court. The friendly escort and ship use the friend's art. The six villagers board in order.
+- Initial scenarios 1–7 and all three battles run through the local game and its simulation. A first pass with marker holds, escort cargo and checkpoints is insufficient for production. Still staging the physical pursuit, rescue, ambushes, city assaults, real ship evacuation, cinematics and callbacks.
+- Chrome on 5b44e0b with campaign changes restored an opening checkpoint. Finals starting from saved prefixes won both Crown and Courts tactics and Pact B. Pact A held the quay while a carrier missed formation. The UI test timed out. Restore this case after improving boarding. No claim of a full playthrough.
+- On a7e0fd2 with the first campaign commit, 54 focused Vitest cases passed across both stories. Seed 9, Japanese player, Egyptian ally, Viking rival for this initial simulation. This pass reissued march orders every nine seconds.
+
+## 28 December · field and storage pass
+
+On top of a4a96ff, using a7e0fd2 as the shared base, the army now fights across two bridges, an orchard, a working harbour, locks and the two capitals. The choice at the ceremony changes both the escape and the mobilisation. The landing, post house fire, barge, aviary, two groups of prisoners, six workers and rebuilding use the normal pathfinder, cargo, troop, worker and naval commands. The first six board in order, and the Pact extraction counts six separate workers again. The captain can start a party behind the water gate. The alternative removes a detachment from the first signal point in each final battle.
+
+- The earlier test repeated a march every nine seconds. Replaced that behaviour with **one HUD dispatch per objective**, including a separate half or third of the army per flag. The first trials lost an escort to pursuit, let a garrison kill a prisoner before the release and left a fan out of range. Gave the force its existing stand-ground stance, kept still-imprisoned workers out of target selection, waited for all six distinct arrivals before the build and put the valuables under guard.
+- [Immediate orders](evidence/routes-0.csv) give 104 wins with 1,208 checkpoint deserialisations. [Three seconds before each dispatch](evidence/routes-60.csv) gives 104 wins with 1,232 deserialisations. Reproduce the joint matrix with `bun tools/storyRoutes.ts` or `bun tools/storyRoutes.ts 60`. The two CSVs are filtered for this story. Includes the six 7A and 7B pairs with both tactics and Egyptian or Fae ally. The ordinary 48-variant Vitest suite also covers the three reference prefixes. These are **automated simulation trials**, including deliberate earlier-order variants. Browser evidence is separate.
+- Seed 9, placement 0, Normal (temper 1), mode 0, personality 0, ordinary speed, Japanese player, Egyptian or Fae ally and Viking rival. During occupation the former friend is the opponent. Island terrain 0, capital 3, locks 1, banquet 5, palace 8. Scenario, prefix, pending choice, ending tick, phase start ticks and remaining army are in the CSV.
+- Campaign saves use `ravenfjord.campaign.1.byoc` and a small `.chapters` recovery index. The latest tick and the last useful phase boundary are separate. A pending order is saved immediately. Only victory appends to the ledger. A saved closing shot restores the previous perspective with the win already recorded. A new run or replay uses a new token. Whole-record replacement preserves the previous save if writing fails. Revision checks reject stale tabs. No changes to the saga slot version.
+- Further passes cover staged scenes, art, live UI, delayed intervention review and browser routes. No release or upload.

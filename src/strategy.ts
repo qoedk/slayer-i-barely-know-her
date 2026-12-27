@@ -813,6 +813,7 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
+      if(campaignBook&&['contact','queenBack','fallen','victory','defeat','outpost','retreat','raid'].includes(event))continue
       const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
       const line = !campaignBook && !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
@@ -947,6 +948,7 @@ export function commandDesk(
     setPoint,
     producer,
     pan,
+    queue: (list:Order[])=>orders.push(...list),
     lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
     issue: (d: import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),
     repair: (site: number) => {

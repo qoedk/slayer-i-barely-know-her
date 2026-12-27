@@ -91,6 +91,7 @@ export const transport = 0,
   warship = 1,
   fisher = 2
 export type Setup = {
+  theatre?: import('../data/storyMaps').Theatre
   battle?:import('../data/modes').BattleType
   tutorial?: import('../data/haus').Course
   faction?: Faction
@@ -776,6 +777,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
       r.setup.starts,
       r.setup.port,
       r.setup.waterfront === 1,
+      r.setup.theatre,
     )
   if (action === 'ship') {
     const selected = new Set(d.crew)
@@ -835,7 +837,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         u.path = route(u.position, shore, s.sites)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.aboard) {
+      if (d.crew?.includes(u.id) && !u.captive && !u.aboard) {
         u.board = v.id
         u.pending = []
         u.job = { type: 'walk', target: shore }
@@ -856,7 +858,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         w.army.splice(w.army.indexOf(u), 1)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
+      if (d.crew?.includes(u.id) && !u.captive && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
         u.aboard = v.id
         u.job = { type: 'idle' }
         u.pending = []

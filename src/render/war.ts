@@ -882,7 +882,7 @@ export function battlefield(
     }
     crowded = nearby >= threshold
     function draw(u: Fighter, rival: boolean, falling = 0) {
-      if (u.kind === 'queen' || (rival && (u.hidden||(s.contest&&s.chart[cell(u.position)]!==255)))) return
+      if (u.kind === 'queen' || (rival && (u.hidden||((s.contest||s.realm.setup.theatre)&&s.chart[cell(u.position)]!==255)))) return
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
       const compact = (wide || crowded) && batchable(u.kind)

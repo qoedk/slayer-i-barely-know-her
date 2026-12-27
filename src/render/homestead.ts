@@ -1,3 +1,4 @@
+import {courtFor} from '../i18n/registry'
 import { airfield, runwayLights } from './airfields'
 import { readingRoof } from './reading-room'
 import { presswork } from './newCourts'
@@ -479,6 +480,14 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   const natural = { grain: field(false), timber: grove(), ore: mine() }
   const nodes: T.Group[] = []
   const models = settlement(homeStyle, false)
+  const joint=new Map<number,typeof models>()
+  function domestic(owner?:number){
+    if(owner===undefined)return models
+    const style=architecture(courtFor(owner).art.architecture)
+    if(style===homeStyle)return models
+    if(!joint.has(owner))joint.set(owner,settlement(style,false))
+    return joint.get(owner)!
+  }
   const enemy =
     homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'turquoise' || homeStyle === 'bark' || homeStyle === 'snowhouse' || homeStyle === 'kremlin' || homeStyle === 'kasbah' || homeStyle === 'arenaFort' || homeStyle === 'terraceHouse' || homeStyle==='dandelion'||homeStyle==='upfall'||homeStyle==='presswork'||homeStyle === 'banco' || homeStyle === 'haveli' || homeStyle === 'terrace'
       ? settlement(rivalStyle, true)
@@ -624,7 +633,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     for (const site of lots) {
       let instance = builds.get(site.id)
       if (!instance) {
-        instance = newSite(site.id < 0 ? enemy[site.kind] : models[site.kind], frame, flag, ship)
+        instance = newSite(site.id < 0 ? enemy[site.kind] : domestic(site.court)[site.kind], frame, flag, ship)
         root.add(instance.base)
         builds.set(site.id, instance)
       }

@@ -3,29 +3,39 @@ import { createPortal } from 'preact/compat'
 import type { ComponentChildren } from 'preact'
 import { paused, checkpoint, rollSeed } from './match'
 import { audible, voiceVolume } from './sound'
-import { courtFor, courts } from './i18n/registry'
+import { storyName as name } from './i18n/storyCast'
+import { courts } from './i18n/registry'
 import { chapterFailure, events, places, scenes, storyText as t } from './i18n/stories'
 import { plots, votes, type Choice, type Story } from './data/stories'
 import { resolve, type Run } from './sim/stories'
-import { limit, resume, order, plan, point } from './sim/storyBattle'
-import { active, address, book, changes, launchStory, warning } from './storySave'
+import { limit, resume, order, plan, point, dispatch } from './sim/storyBattle'
+import {
+  active,
+  address,
+  book,
+  changes,
+  launchStory,
+  warning,
+  closeChapter,
+  rememberFrame,
+  issue,
+  problem,
+  recover,
+  recovery,
+} from './storySave'
 import type { Desk } from './strategy'
 import './stories.css'
 
-function name(i: number) {
-  const c = courtFor(i)
-  return c.id === 'persia' ? 'Shah Nuff' : c.queen.name
-}
 function cast(r: Run) {
   const x = resolve(r)
   return r.story === 'byoc'
     ? [name(r.hero), name(r.friend), name(r.rival)].join('  ·  ')
-    : [name(x.player), t.owners[r.owner], x.hostess && t.out + ' · ' + x.hostess]
+    : [name(x.player, r.story), t.owners[r.owner], x.hostess && t.out + ' · ' + x.hostess]
         .filter(Boolean)
         .join('   /   ')
 }
-function payoff(r: Run) {
-  const { id, hostess } = resolve(r),
+function payoff(r: Run, id = resolve(r).id) {
+  const { hostess } = resolve(r),
     end = scenes[id]![3]
   switch (id) {
     case 'takeover3':
@@ -43,9 +53,12 @@ function payoff(r: Run) {
   }
 }
 function Pages({ lines, finish, label }: { lines: string[]; finish: () => void; label: string }) {
-  const [i, set] = useState(0),
+  const [i, set] = useState(Math.min(active?.battle?.frame ?? 0, lines.length - 1)),
     text = lines[i] ?? '',
     last = i + 1 >= lines.length
+  useEffect(() => {
+    rememberFrame(i)
+  }, [i])
   useEffect(() => {
     if (!text.includes('IN-10') || !audible.value) return
     const audio = new Audio('./sari/IN-10.mp3')
@@ -69,7 +82,7 @@ function Pages({ lines, finish, label }: { lines: string[]; finish: () => void; 
   )
 }
 function Warning() {
-  return warning.value ? <p role="alert">{t.error}</p> : null
+  return warning.value ? <p role="alert">{problem.value ? t.problems[problem.value] : t.error}</p> : null
 }
 export function StoryMenu() {
   const [story, set] = useState<Story>(),
@@ -176,9 +189,19 @@ export function StoryMenu() {
                     <p>{t.premise[id]}</p>
                     <small>{r ? cast(r) : id === 'takeover' ? t.fixed : t.cast}</small>
                     <footer>
-                      {r && !resolve(r).done && (
+                      {x === null && issue(id) === 'corrupt' && recovery(id) && (
+                        <button
+                          onClick={() => {
+                            if (confirm(t.recoverPrompt) && recover(id)) location.reload()
+                          }}
+                        >
+                          {t.recover}
+                        </button>
+                      )}
+                      {r && (!resolve(r).done || x?.battle?.mode === 'won') && (
                         <button onClick={() => location.assign(address(id))}>
-                          {t.resume} · {r.orders.length + 1}
+                          {x?.battle?.mode === 'won' ? t.unfinished : t.resume} ·{' '}
+                          {r.orders.length + Number(x?.battle?.mode !== 'won')}
                         </button>
                       )}
                       <button disabled={x === null} onClick={() => set(id)}>
@@ -198,7 +221,7 @@ export function StoryMenu() {
                             <button
                               disabled={!won}
                               onClick={() => {
-                                if (confirm(t.replace)) launchStory(prefix)
+                                if (confirm(t.replace)) launchStory(prefix, x?.revision)
                               }}
                             >
                               {i + 1} · {i > r.orders.length ? t.locked : scene[0]}
@@ -296,7 +319,7 @@ export function StoryHud({ d }: { d: Desk }) {
   }
   const done = { ...r, orders: r.orders + (b.pending ?? '') }
   const reveal = ['byoc1', 'byoc3', 'byoc4', 'byoc5', 'byoc7', 'takeover7'].includes(id)
-  const scene = payoff(done)
+  const scene = payoff(done, id)
   const recap = orders[b.pending === 'A' ? 0 : 1]![1]
   const label =
     mode === 'brief'
@@ -321,7 +344,7 @@ export function StoryHud({ d }: { d: Desk }) {
         }}
       >
         <small>
-          {label} · {t.chapter} {n + 1} · {name(player)}
+          {label} · {t.chapter} {n + 1} · {name(b.activeCourt ?? player, r.story)}
         </small>
         <h2>{title}</h2>
         <small>{cast(r)}</small>
@@ -343,6 +366,7 @@ export function StoryHud({ d }: { d: Desk }) {
             lines={id === 'byoc3' || id === 'takeover7' ? scene.slice(0, -1) : scene}
             label={t.orders}
             finish={() => {
+              b.frame = 0
               b.mode = 'order'
               update()
             }}
@@ -380,8 +404,7 @@ export function StoryHud({ d }: { d: Desk }) {
             ]}
             label={ending ? t.menu : t.continue}
             finish={() => {
-              if (!warning.value) location.replace(ending ? '?campaigns' : address(r.story))
-              else update()
+              closeChapter()
             }}
           />
         )}
@@ -423,12 +446,11 @@ export function StoryHud({ d }: { d: Desk }) {
       </Pause>
     )
   if (!stage) return null
-  const army = d.state.war.army
-  function march(ids: number[], target: typeof d.state.position) {
-    d.select([])
-    d.soldiers.value = ids
-    d.march(target)
-    d.pan(target)
+  function march(index: number, carriers = false) {
+    const commands = dispatch(d.state, r, b, index, carriers)
+    d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
+    d.queue(commands)
+    d.pan((carriers && b.cargo.find((c) => !c.id)?.at) || point(b, stage!.targets[index]!))
   }
   return createPortal(
     <>
@@ -444,16 +466,7 @@ export function StoryHud({ d }: { d: Desk }) {
               <button title={t.find} onClick={() => d.pan(p)}>
                 {i + 1} · {places[m]} {b.flags[i] ? '✓' : b.contested?.[i] ? events.enemies : '○'}
               </button>
-              <button
-                onClick={() =>
-                  march(
-                    army.filter((_, k) => k % stage.targets.length === i).map((u) => u.id),
-                    p,
-                  )
-                }
-              >
-                {t.march}
-              </button>
+              <button onClick={() => march(i)}>{t.march}</button>
             </div>
           )
         })}
@@ -474,15 +487,7 @@ export function StoryHud({ d }: { d: Desk }) {
           </button>
         )}
         {b.cargo.length > 0 && (
-          <button
-            onClick={() => {
-              const drop = b.cargo.find((c) => !c.id)
-              march(
-                army.filter((u) => drop || b.cargo.some((c) => c.id === u.id)).map((u) => u.id),
-                drop?.at ?? point(b, stage.targets[0]!),
-              )
-            }}
-          >
+          <button onClick={() => march(0, true)}>
             {b.cargo.some((c) => !c.id) ? t.dropped : t.carrier} · {b.cargo.length}
           </button>
         )}

@@ -1,133 +1,202 @@
 import { signal } from '@preact/signals'
-import { type Story, field } from './data/stories'
-import { resolve, valid, type Run } from './sim/stories'
-import { advance, prepare, plan, type Battle } from './sim/storyBattle'
+import { type Story, field, recordLimits } from './data/stories'
+import { resolve, valid, setupFor, decisionIds, type Run } from './sim/stories'
+import { advance, prepare, type Battle } from './sim/storyBattle'
+import { archive, castIds, onStage, readRecord, type RecordBook } from './sim/storyRecords'
 import type { State } from './sim/harbour'
-import type { Faction } from './data/dynasty'
-import { standard } from './sim/realm'
-type RecordBook = { version: 1; revision: string; run: Run; history: Run[]; battle?: Battle; world?: string }
+
 const key = (story: Story) => 'ravenfjord.campaign.1.' + story
+const backup = (story: Story) => key(story) + '.chapters'
 export const warning = signal(false),
   changes = signal(0)
+export const problem = signal<'corrupt' | 'future' | 'conflict' | 'quota' | 'unavailable' | 'invalid' | ''>(
+  '',
+)
 export let active: RecordBook | undefined
-export function book(story: Story) {
-  try {
-    const raw = localStorage.getItem(key(story))
-    if (raw === null) return
-    const x = JSON.parse(raw) as RecordBook
-    if (
-      x.version !== 1 ||
-      typeof x.revision !== 'string' ||
-      !valid(x.run) ||
-      x.run.story !== story ||
-      !Array.isArray(x.history) ||
-      !x.history.every((h) => valid(h) && h.story === story && resolve(h).done) ||
-      !!x.world !== !!x.battle
-    )
-      throw Error()
-    if (x.battle) {
-      const b = x.battle,
-        p = plan(x.run, b.pending)
-      if (
-        resolve(x.run).done ||
-        !['brief', 'play', 'order', 'reveal'].includes(b.mode) ||
-        !Number.isInteger(b.phase) ||
-        b.phase < 0 ||
-        b.phase > p.stages.length ||
-        (b.mode === 'play' && !p.stages[b.phase]) ||
-        (b.pending && (!['A', 'B'].includes(b.pending) || b.phase < p.decision)) ||
-        b.posts.length !== 5 ||
-        !b.posts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z)) ||
-        !Array.isArray(b.cargo) ||
-        !Array.isArray(b.flags) ||
-        !Number.isInteger(b.elapsed) ||
-        !Number.isInteger(b.held)
-      )
-        throw Error()
-    }
-    return x
-  } catch {
-    warning.value = true
-    return null
-  }
+const issues = new Map<Story, typeof problem.value>()
+export const issue = (id: Story) => issues.get(id)
+function report(story: Story, error: typeof problem.value) {
+  if (error) issues.set(story, error)
+  else issues.delete(story)
+  problem.value = Array.from(issues.values()).at(-1) ?? ''
+  warning.value = !!problem.value
+  return false
 }
-function store(x: RecordBook) {
+function future(raw: string) {
   try {
-    const current = book(x.run.story)
-    if (current === null || (current?.revision ?? '') !== x.revision) throw Error()
-    const revision = crypto.randomUUID()
-    localStorage.setItem(key(x.run.story), JSON.stringify({ ...x, revision }))
-    x.revision = revision
-    warning.value = false
-    return true
+    return JSON.parse(raw).version > 1
   } catch {
-    warning.value = true
     return false
   }
 }
-export const address = (story: Story) => '?story=' + story
-export function launchStory(run: Run) {
-  const old = book(run.story)
-  if (old === null || !valid(run) || resolve(run).done) return
-  if (store({ version: 1, revision: old?.revision ?? '', run, history: old?.history ?? [] })) {
-    active = undefined
-    location.replace(address(run.story))
+export function book(story: Story) {
+  let raw
+  try {
+    raw = localStorage.getItem(key(story))
+  } catch {
+    report(story, 'unavailable')
+    return null
+  }
+  if (raw === null) return
+  try {
+    return readRecord(raw, story)
+  } catch {
+    report(story, future(raw) ? 'future' : 'corrupt')
+    return null
   }
 }
-export function enterStory(story: Story, decode: (raw: string) => { state: State }) {
-  const x = book(story)
-  if (!x || resolve(x.run).done) return
-  const { player, enemy } = resolve(x.run)
-  const setup = {
-    ...standard,
-    seed: x.run.seed,
-    terrain: story === 'takeover' ? 7 : 0,
-    temper: 1,
-    faction: player as Faction,
-    rival: enemy as Faction,
+// A compact chapter index has no world. It is the fallback if the active
+// envelope is torn, and never replaces an unknown version automatically.
+export function recovery(story: Story) {
+  try {
+    const raw = localStorage.getItem(backup(story))
+    return raw ? readRecord(raw, story) : undefined
+  } catch {
+    return
   }
+}
+export function recover(story: Story) {
+  const last = recovery(story)
+  if (!last || issue(story) !== 'corrupt') return false
+  try {
+    const raw = localStorage.getItem(key(story))
+    if (!raw || future(raw)) return false
+    try {
+      readRecord(raw, story)
+      return false
+    } catch {
+      /* Confirmed bad envelope. */
+    }
+    localStorage.setItem(key(story), JSON.stringify({ ...last, revision: crypto.randomUUID() }))
+    report(story, '')
+    return true
+  } catch {
+    return report(story, 'unavailable')
+  }
+}
+function store(x: RecordBook) {
+  const story = x.run.story
+  try {
+    const current = book(story)
+    if (current === null) return false
+    if ((current?.revision ?? '') !== x.revision) return report(story, 'conflict')
+    const revision = crypto.randomUUID()
+    const row = { ...x, revision, ledger: decisionIds(x.run), cast: castIds(x.run) }
+    const raw = JSON.stringify(row)
+    if (raw.length > recordLimits.characters) return report(story, 'quota')
+    // Refuse to replace an intact save with one that cannot be read back.
+    try {
+      readRecord(raw, story)
+    } catch {
+      return report(story, 'invalid')
+    }
+    localStorage.setItem(key(story), raw)
+    x.revision = revision
+    if (!current || current.run.orders !== row.run.orders || current.run.token !== row.run.token) {
+      const { version, run, history, ledger, cast } = row
+      try {
+        localStorage.setItem(backup(story), JSON.stringify({ version, revision, run, history, ledger, cast }))
+      } catch {
+        report(story, 'quota')
+        return true
+      }
+    }
+    report(story, '')
+    return true
+  } catch (error) {
+    return report(
+      story,
+      error instanceof DOMException && error.name === 'QuotaExceededError' ? 'quota' : 'unavailable',
+    )
+  }
+}
+export const address = (story: Story) => '?story=' + story
+export function launchStory(run: Run, expected?: string) {
+  if (!valid(run) || resolve(run).done) return false
+  const old = book(run.story)
+  if (old === null) return false
+  const guard = expected ?? (active?.run.story === run.story ? active.revision : undefined)
+  if (guard !== undefined && guard !== (old?.revision ?? '')) return report(run.story, 'conflict')
+  const next = { ...run, token: crypto.randomUUID() }
+  if (!store({ version: 1, revision: old?.revision ?? '', run: next, history: old?.history ?? [] }))
+    return false
+  active = undefined
+  location.replace(address(run.story))
+  return true
+}
+export function enterStory(story: Story, decode: (raw: string) => { state: State }) {
+  active = undefined
+  const x = book(story)
+  if (!x) return
+  const run = onStage(x)
+  if (resolve(run).done) return
+  const setup = setupFor(run)
   try {
     const state = x.world ? decode(x.world).state : undefined
-    if (
-      state &&
-      (state.realm.setup.seed !== setup.seed ||
-        state.realm.setup.faction !== player ||
-        state.realm.setup.rival !== enemy)
-    )
-      throw Error()
-    active = x
+    active = { ...x, run }
     return { setup, state }
   } catch {
-    warning.value = true
+    report(story, 'corrupt')
     return
   }
 }
 export function openStory(s: State) {
   if (active) active.battle ??= prepare(s, active.run)
 }
-export function preserve(s: State, snapshot: (s: State, name: string) => string) {
+// Never mutate the live prefix. Repeating the save of a winning frame writes
+// the same completed order and the same award while its film is on screen.
+function commit(x: RecordBook) {
+  const b = x.battle!
+  const result = b.mode === 'won'
+  const run = result ? { ...x.run, orders: x.run.orders + b.pending } : x.run
+  const history = result ? archive(x.history, run) : x.history
+  const envelope = { ...x, run, history, retry: result ? undefined : x.retry }
+  if (!store(envelope)) return false
+  x.revision = envelope.revision
+  x.history = history
+  return true
+}
+function safe(b: Battle, tick: number) {
+  return (
+    b.mode === 'play' &&
+    b.elapsed === 0 &&
+    (b.deadline === undefined || b.deadline - tick >= recordLimits.reloadMargin || !!b.pending)
+  )
+}
+export function saveStory(s: State, snapshot: (s: State, name: string) => string) {
   const x = active,
     b = x?.battle
-  if (!x || !b || b.mode === 'lost') return
-  if (b.mode === 'won') {
-    const run = { ...x.run, orders: x.run.orders + b.pending }
-    const history = resolve(run).done
-      ? [
-          ...x.history.filter(
-            (h) => resolve(h).ending !== resolve(run).ending || h.orders.at(-1) !== b.pending,
-          ),
-          run,
-        ]
-      : x.history
-    if (store({ version: 1, revision: x.revision, run, history })) finished = true
-    return
+  if (!x || !b) return false
+  // A defeat keeps the boundary before the loss playable. A manual save or
+  // tab switch still records the exact tick, independently of that boundary.
+  if (b.mode === 'lost') {
+    if (!x.retry) return false
+    const retry = { version: x.version, revision: x.revision, run: x.run, history: x.history, ...x.retry }
+    if (!store(retry)) return false
+    x.revision = retry.revision
+    return true
   }
   x.world = snapshot(s, '')
-  store(x)
+  if (safe(b, s.tick)) x.retry = { battle: structuredClone(b), world: x.world }
+  if (x.retry?.battle.pending !== b.pending) x.retry = undefined
+  return commit(x)
 }
-let finished = false
-export function saveStory(s: State, snapshot: (s: State, name: string) => string) {
-  if (!finished) preserve(s, snapshot)
+export function rememberFrame(frame: number) {
+  const x = active,
+    b = x?.battle
+  if (!x || !b || !x.world || b.mode === 'lost' || b.mode === 'play' || frame === b.frame) return
+  b.frame = frame
+  commit(x)
+}
+export function closeChapter() {
+  const x = active,
+    b = x?.battle
+  if (!x || !b || b.mode !== 'won' || !b.pending) return false
+  const run = { ...x.run, orders: x.run.orders + b.pending }
+  if (!store({ version: 1, revision: x.revision, run, history: archive(x.history, run) })) return false
+  active = undefined
+  location.replace(resolve(run).done ? '?campaigns' : address(run.story))
+  return true
 }
 export function storyTick(s: State, snapshot: (s: State, name: string) => string) {
   const x = active,

@@ -10,7 +10,7 @@ import { atlas, cell, openLine, water } from './terrain'
 // Frontier allies use the player's court. Opposing outposts use the rival's.
 export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
   const { faction, rival } = s.realm.setup
-  const court = house(friendly ? faction : rival)
+  const court = house(u.court ?? (friendly ? faction : rival))
   const factor = court.forestSpeed
   const returning =
     u.action === 'return' ||
@@ -110,7 +110,7 @@ export function sailingLanes(from: Point, route: Point[], offset = 0) {
 }
 
 export function riding(s: State, u: Fighter) {
-  return (u.role === 2 && !house(s.realm.setup.faction).elephant) || u.role === 3 ? tuning.mounted : 1
+  return (u.role === 2 && !house(u.court ?? s.realm.setup.faction).elephant) || u.role === 3 ? tuning.mounted : 1
 }
 
 // Compare remaining walking distance, not straight-line distance across water.

@@ -1,3 +1,4 @@
+import { district as storyLand, groves, inChannel, onDeck, type Theatre } from '../data/storyMaps'
 import { geography, type Geography } from '../data/geography'
 import { houses, type Faction } from '../data/dynasty'
 import { ports, type Port } from '../data/waterfront'
@@ -168,6 +169,7 @@ export let deltaMap = false
 export let japanMap=false
 export let landscape: Landscape | undefined
 let terrainId = 0
+let theatre: Theatre | undefined
 
 // Bend only the middle of long legs. Junctions and both ends of a pass stay connected.
 function scenicRoads(map: Landscape, value: number) {
@@ -243,6 +245,13 @@ function tile(p: Point): Tile {
   if (x === r.gate.x && z === r.gate.z) return 'road'
   if (homeTerritory(p)) return 'village'
   if (!scattered && x <= r.gate.x && z > homeZ() + 12) return 'sea'
+  if(theatre && x>=storyLand.west&&x<=storyLand.east&&z>=storyLand.north){
+    if(z>storyLand.beach)return 'sea'
+    if(inChannel(x,z))return onDeck(x,z)?'road':'sea'
+    if(posts.some(a=>sq(a,p)<5))return 'fort'
+    if (groves[theatre].some(([l,t,r,b])=>x>=l&&x<=r&&z>=t&&z<=b))return 'forest'
+    return road(x,z)<1.9?'road':'grass'
+  }
   if (lots.some((q) => sq(q, p) < 4)) return 'fort'
   if (inVillage(p)) {
     if (Math.abs(x - battle.keep.x) <= 2 && Math.abs(z - battle.keep.z) <= 2) return 'fort'
@@ -333,10 +342,10 @@ const classicPorts = houses.map(({ id }): Port => {
   const royal = settings.deck[0]
   return { royal, deposits, fish, west, landings: [royal, ...landings.slice(1)] }
 })
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0, portId: Faction = 0, waterfront = true) {
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0, portId: Faction = 0, waterfront = true, board?:Theatre) {
   const next = waterfront ? ports[houses[portId].id] : classicPorts[portId]!
   if (
-    port === next && layoutVersion === version && seed === value && terrainId === terrain &&
+    theatre===board && port === next && layoutVersion === version && seed === value && terrainId === terrain &&
     totalLand &&
     !bridges.length &&
     !bridged &&
@@ -344,6 +353,7 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
     legacy === oldMap
   )
     return
+  theatre=board
   port = next
   seat = waterfront ? geography[houses[portId].id] : geography.fjord
   terrainId = terrain
@@ -359,6 +369,14 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
   const base = landscape ? [...trails.slice(0,3), ...scenicRoads(landscape, value)]
     : japanMap ? [...trails.slice(0,3), ...crane.trails] : trails
   scattered = version === starts.version && !!value && !legacy
+  if (board) {
+    scattered=false
+    positionStarts(0,false)
+    positionCourt(storyLand.keep)
+    roads=[...base,...storyLand.roads]
+    buildAtlas(bridges)
+    return
+  }
   if (scattered) {
     // Validate the unmodified map first. Player-built bridges must never
     // change which candidate wins when regenerating a save.
@@ -565,7 +583,7 @@ export function seek(
 export function water(p: Point) {
   return (
     p.x >= (scattered ? r.west : 13) && p.x <= r.east && p.z >= r.north && p.z <= r.south &&
-    (p.z >= 10 || (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
+    ((theatre && onDeck(centre(cell(p)).x,centre(cell(p)).z)) || p.z >= 10 || (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
   )
 }
 

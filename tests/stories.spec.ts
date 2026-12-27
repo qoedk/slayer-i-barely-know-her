@@ -24,8 +24,11 @@ for (const story of ['byoc', 'takeover'])
     await button('March').click()
     await page.waitForTimeout(1400)
     await page.screenshot({ path: info.outputPath('field.png') })
+    // Escape closes the selected army first. P opens the pause menu even
+    // if the selected unit was lost between frames.
     await page.keyboard.press('Escape')
-    await button('Campaign menu').click()
+    if (!(await button('Campaign menu').isVisible())) await page.keyboard.press('p')
+    await button('Campaign menu').click({ timeout: 10000 })
     await page.getByText(/Continue · 1/).click()
     await button('March').waitFor({ timeout: 60000 })
     await expect(page.locator('.orders')).toBeVisible()

@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Two story campaigns, field and storage pass
+
+- Local branch `codex/both-campaigns`. Added the campaign menu, cast, chapter and ending screens, story orders and HUD in src/{entry,main,menu,stories}.tsx, stories.css, src/i18n/{stories,storyCast,skirmish}.ts and game.ts. Updated match, strategy, court and orders to isolate story results and stop ordinary raid and victory prompts. Kept the skirmish introduction.
+- Added src/data/{stories,storyMaps}.ts and src/sim/{stories,storyPlan,storyBattle,storyEncounters,storyEvents,storyRecords}.ts. The two vote windows, six earned battles, pending orders, command changes, two-bank maps, rescue, queues, deadlines and simultaneous control run at 20 Hz. Harbour, terrain, realm, settlement, march and battle share the normal order processing. Renderers for homesteads, fighters and ships respect the owner's court.
+- src/storySave.ts stores per-story version 1 records at `ravenfjord.campaign.1.byoc` and `ravenfjord.campaign.1.takeover` with small `.chapters` recovery indices. Saves keep a current tick and phase retry. Existing saga slots and profiles are separate. Tests live under tests/stor*, with the wider matrix in tools/storyRoutes.ts.
+- On a7e0fd2 plus local campaign changes, the focused suite covered 4,352 order sequences before cast variations, 48 mission variants, edge cases and eight save tests. The 404-scenario matrix passed with 4,709 deserialisations, then passed again with three seconds of delay before each dispatch and 4,860 deserialisations. See PROGRESS.md and evidence in each campaign folder. An early Chrome Pact run exposed the original carrier problem. Browser rerun, visual comparisons, cinematic pass and full regressions remain open at this checkpoint.
+- No distribution approval found for Sari GP-04, GP-07, GP-26, GP-32, GP-40, Producer GP-41, Carpenter GP-42 and GP-43, Yrsa GP-44 or Shah GP-45 and GP-46. Flagged to owner. Private takes remain outside the game. Sari IN-10 is in the existing public catalogue. Nothing published.
+
 ## 2026-12-28 · Codex · Aphrodisiac welcomes the crowd and the phoenix banks
 
 - src/data/queenIdentity.ts and src/render/queen{.ts,/performance.ts,/portrait.ts} give Aphrodisiac an upright profile, swept cheek highlights, open shoulders and a pause for applause. The optional lead per stage lets both hands open at Hearth and Legend. Existing courts keep the same leading arm.

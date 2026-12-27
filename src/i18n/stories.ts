@@ -655,6 +655,8 @@ export const storyText = {
     byoc: 'One invitation. A thousand years without a monarch. Your best friend has already packed.',
     takeover: 'Thirteen guests. Twenty-two elephants. Two inches of chair height worth going to war over.',
   },
+  regions: {island:'Supper Island',capital:'The capital',locks:'The locks',banquet:'The aviary',palace:'The water gate',rosewater:'Rosewater'},
+  objective:'Find objective',
   new: 'New campaign',
   back: 'Back',
   home: 'Main menu',
@@ -673,6 +675,17 @@ export const storyText = {
   locked: 'Locked',
   replace:
     'Replace this run from here? Later orders and checkpoints will be erased. Discovered endings stay in the archive.',
+  unfinished:'Finish the scene',
+  recover:'Restore chapter record',
+  recoverPrompt:'The battle is damaged. Restore the last intact chapter record and restart that chapter?',
+  problems:{
+    corrupt:'This campaign cannot be read. Other saves are untouched. Restore its chapter record if available.',
+    future:'A newer game wrote this campaign. Open it in that version. It has been left intact.',
+    conflict:'Another tab changed this campaign. Reload to use its latest progress. This tab has stopped saving.',
+    quota:'There is too little browser storage. Free some space before trying to save again.',
+    unavailable:'Browser storage is unavailable. Allow storage for this game to continue.',
+    invalid:'The checkpoint did not pass validation. The last good save is still available.',
+  },
   error:
     'Campaign storage unavailable, damaged or changed in another tab. Progress may be unsaved. Reload before continuing.',
   brief: 'Briefing',

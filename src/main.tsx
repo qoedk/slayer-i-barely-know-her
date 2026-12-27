@@ -1,3 +1,4 @@
+import {storyText} from './i18n/stories'
 import {StoryHud} from './stories'
 import {active as storyBook} from './storySave'
 import { Recovery } from './recovery'
@@ -118,11 +119,11 @@ function MapView() {
         {!big && (
           <button
             class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
-            title={hint('rival',rivalView.value ? war.back : war.view)}
+            title={hint('rival',storyBook?storyText.objective:rivalView.value ? war.back : war.view)}
             onClick={game.visit}
           >
             <Crest id={2} />
-            {rivalView.value ? war.home : war.town}
+            {storyBook?storyText.objective:rivalView.value ? war.home : war.town}
             {display('rival') && <kbd>{display('rival')}</kbd>}
           </button>
         )}
@@ -148,9 +149,9 @@ function MapView() {
                         : en.noSelection}
               </strong>
               <div>{instructions(d.hasUnits.value ? coast.guide : coast.look)}</div>
-              <div>{d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
+              <div>{storyBook?storyText.help:d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
             </div>
-            {d.soldiers.value.length && d.state.war.town.hall ? (
+            {!storyBook && d.soldiers.value.length && d.state.war.town.hall ? (
               <button
                 class="back"
                 onClick={(e) => {
@@ -293,7 +294,7 @@ function Hud() {
               <Supply desk={game.desk} />
               {game.desk.tree.value && !result.value && <TechnologyTree d={game.desk} />}
               <Table d={game.desk} />
-              {rivalView.value && <Report />}
+              {!storyBook && rivalView.value && <Report />}
             </>
           )}
           {studio ? <Dress d={game.desk} /> : <Court d={game.desk} dress={() => game.portrait(true)} />}
@@ -307,18 +308,18 @@ function Hud() {
               <>
                 <div class={rivalView.value ? 'standard frost' : 'standard'}>
                   <i>
-                    <Crest id={4} banner={courtFor(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction).banner} />
+                    <Crest id={4} banner={courtFor(storyBook?.battle?.activeCourt??(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)).banner} />
                   </i>
                 </div>
                 <div class={away.value && !rivalView.value ? 'location regional-title' : 'location'}>
                   <h1>
-                    {rivalView.value
+                    {storyBook?storyText.regions[game.desk.state.realm.setup.theatre!]:rivalView.value
                       ? war.town
                       : away.value
                         ? coast.title
                         : en.location}
                   </h1>
-                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                  {storyBook?<small>{game.desk.state.court.profile.name}</small>:rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
               </>
             )}

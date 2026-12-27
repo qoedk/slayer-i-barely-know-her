@@ -50,6 +50,7 @@ export type Job =
   | { type: 'build'; site: number }
   | { type: 'mend'; site: number }
 export type Worker = {
+  captive?: boolean
   sidestep?: Point
   id: number
   aboard?: number
@@ -74,6 +75,7 @@ export type Worker = {
 }
 export type Site = Point &
   import('./realm').Turret & {
+    court?: number
     facing?: number
     id: number
     kind: Plan
@@ -138,6 +140,7 @@ export function settlement() {
     captured: false,
     rallies: {} as Record<number, Point & { node?: number }>,
     // true trains at the northern throne, a number at that second Great Hall.
+    bunks: undefined as number | undefined,
     births: [] as (boolean | number)[],
     workers,
     stock: { ...rules.stock } as Stock,
@@ -176,7 +179,7 @@ export function population(s: World) {
   )
 }
 export function beds(s: Settlement & {contest?:unknown}) {
-  return Math.min(populationLimit(),courtBeds(s.sites, s.court.era, s.captured)+Number(!!s.contest))
+  return Math.min(populationLimit(),courtBeds(s.sites, s.court.era, s.captured)+Number(!!s.contest)+(s.bunks??0))
 }
 export function courtBeds(sites: Site[], era: number, captured = false) {
   return Math.min(
@@ -628,7 +631,7 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
     finishSite(s, site)
     return
   }
-  const crew = s.workers.filter((w) => !w.aboard && cmd.ids.includes(w.id))
+  const crew = s.workers.filter((w) => !w.aboard && !w.captive && cmd.ids.includes(w.id))
   if (!crew.length) return
   for (const w of crew) w.board = undefined
   let job: Job = { type: 'idle' }
