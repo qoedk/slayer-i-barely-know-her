@@ -216,7 +216,7 @@ export function trainError(s: World, site: number, kind: Troop) {
   if ((requires[kind] ?? 0) > s.court.era) return 'age'
   if (!allows(faction(s),kind)) return 'incomplete'
   if (s.realm.path.aether < mana(kind)) return 'aether'
-  if (camp.queue.length >= b.queue) return 'busy'
+  if (camp.queue.length + s.realm.recruits.filter(j=>j.camp===site).length >= b.queue) return 'busy'
   if (population(s) + weight(kind) > beds(s)) return 'limit'
   return resources.find((k) => s.stock[k] < rankCost(kind,faction(s).siegeDiscount)[k])
 }

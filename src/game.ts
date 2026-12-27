@@ -1,9 +1,10 @@
+import { onScreen } from './selection'
 import { seat } from './sim/terrain'
 import {courtFor} from './i18n/registry'
 import { courtAside, courtVoice } from './sound'
 import { medal } from './render/medal'
 import { saga } from './i18n/saga'
-import { aimOrder, aim, aimStart, lineWork, selectedWork, table } from './realm'
+import { aimOrder, aim, aimStart, lineWork, selectedWorks, tableRight, table } from './realm'
 import { voxelLayer } from './render/voxels'
 import { realms } from './render/realms'
 import { burst, effects } from './render/effects'
@@ -389,6 +390,40 @@ export function play(canvas: HTMLCanvasElement) {
   }
   canvas.oncontextmenu = (e) => e.preventDefault()
   canvas.onauxclick = (e) => e.preventDefault()
+  function selectDefences(e:MouseEvent,multiple=false,acrossMap=false) {
+    const works=state.realm.works.filter(v=>!v.rival && (v.kind==='wall'||v.kind==='gate'))
+    let section:typeof works[number]|undefined
+    let best=innerHeight/zoomHeight
+    for (const v of works) for (const h of v.arrows?[.8,1.6,2.4,3.2]:[.8,1.6,2.4]) {
+      const p=desk.project(v,h)
+      const distance=Math.hypot(p.x-e.clientX,p.y-e.clientY)
+      if (distance<best) {
+        best=distance
+        section=v
+      }
+    }
+    if (!section) return false
+    const source=section
+    const same=(v:typeof source)=>v.kind===source.kind && !!v.arrows===!!source.arrows
+    const previous=selectedWorks.value
+    desk.select([])
+    if (multiple) {
+      selectedWorks.value=[source,...works.filter(v=>v!==source && same(v) &&
+        (acrossMap || onScreen(desk.project(v,v.arrows?2.4:1.6))))]
+    } else if (e.shiftKey && table.value===5 && previous.every(same)) {
+      selectedWorks.value=previous.includes(source)?previous.filter(v=>v!==source):[...previous,source]
+    } else selectedWorks.value=[source]
+    // Show the controls away from the first click so they cannot swallow the second.
+    tableRight.value=e.clientX<440
+    table.value=selectedWorks.value.length?5:-1
+    return true
+  }
+  function clearDefences(){
+    if (table.value===5 && selectedWorks.value.length) table.value=-1
+    selectedWorks.value=[]
+    tableRight.value=false
+  }
+  let dragged=false
   canvas.onpointerup = (e) => {
     if (!drag || drag.id !== e.pointerId) return
     if (aftermath.value) return cancelDrag()
@@ -428,8 +463,13 @@ export function play(canvas: HTMLCanvasElement) {
     const { moved, pan } = drag
     drag = undefined
     canvas.style.cursor = 'grab'
+    dragged=moved
     if (moved) {
-      if (!pan) desk.releaseBox(e.shiftKey)
+      if (!pan && desk.box.value) {
+        follow=false
+        clearDefences()
+        desk.releaseBox(e.shiftKey)
+      }
       return
     }
     if (e.button === 1 || (pan && e.button === 0 && !e.ctrlKey)) return
@@ -475,13 +515,8 @@ export function play(canvas: HTMLCanvasElement) {
       speech.value = ''
       return
     }
-    const section = state.realm.works.find(v => !v.rival && (v.kind==='wall'||v.kind==='gate') &&
-      [0.8,1.6,2.4].some(h=>{const p=desk.project(v,h);return Math.hypot(p.x-e.clientX,p.y-e.clientY)<innerHeight/zoomHeight}))
-    if(section && !over && item?.type!=='soldier' && item?.type!=='worker'){
-      selectedWork.value={x:section.x,z:section.z}
-      table.value=5
-      return
-    }
+    if (!over && item?.type!=='soldier' && item?.type!=='worker' && item?.type!=='ship' && selectDefences(e)) return
+    clearDefences()
     if (over) {
       follow = false
       desk.selectQueen()
@@ -510,19 +545,24 @@ export function play(canvas: HTMLCanvasElement) {
     desk.select([])
   }
   canvas.ondblclick = (e) => {
-    if (aftermath.value || inspect.value || desk.plan.value) return
+    if (dragged || cameraBlocked() || aftermath.value || inspect.value || desk.plan.value || e.button!==0 || e.ctrlKey) return
     if (overQueen(e.clientX, e.clientY)) {
       portrait(true)
       return
     }
     const item = desk.hit(e.clientX, e.clientY)
+    if (item?.type!=='soldier' && item?.type!=='worker' && item?.type!=='ship' && selectDefences(e,true)) return
+    if (item?.type === 'hall') desk.selectSites(item.north?-1:0)
     if (item?.type === 'site') desk.selectSites(item.id)
     if (item?.type === 'worker' || item?.type === 'soldier' || item?.type === 'ship')
       desk.selectType(item, e.shiftKey)
   }
   canvas.onclick = (e) => {
-    if (e.detail !== 3 || aftermath.value || inspect.value || desk.plan.value || e.ctrlKey) return
+    if (e.detail !== 3 || dragged || cameraBlocked() || aftermath.value || inspect.value || desk.plan.value || e.ctrlKey) return
     const item = desk.hit(e.clientX, e.clientY)
+    if (item?.type!=='soldier' && item?.type!=='worker' && item?.type!=='ship' && selectDefences(e,true,true)) return
+    if (item?.type === 'hall') desk.selectSites(item.north?-1:0,true)
+    if (item?.type === 'site') desk.selectSites(item.id,true)
     if (item?.type === 'worker' || item?.type === 'soldier' || item?.type === 'ship')
       desk.selectType(item, e.shiftKey, true)
   }
@@ -568,7 +608,7 @@ export function play(canvas: HTMLCanvasElement) {
     spaceHeld = false
     cancelDrag()
   }
-  const groups = new Map<string, { army: number[]; crew: number[] }>()
+  const groups = new Map<string, { army: number[]; crew: number[]; boats:number[] }>()
   window.onkeyup = (e) => {
     keys.delete(e.key.toLowerCase())
     if (e.key === ' ' && spaceHeld) {
@@ -596,11 +636,14 @@ export function play(canvas: HTMLCanvasElement) {
     ) {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        groups.set(e.key, { army: [...desk.soldiers.value], crew: [...desk.ids.value] })
+        groups.set(e.key, { army: [...desk.soldiers.value], crew: [...desk.ids.value], boats:[...desk.fleet.value] })
       } else {
         const g = groups.get(e.key)
-        if (g?.army.length) desk.selectArmy(g.army.filter((id) => state.war.army.some((u) => u.id === id)))
-        else if (g) desk.select(g.crew.filter((id) => !state.workers[id]?.aboard))
+        if (g) desk.selectUnits(
+          g.crew.filter(id=>state.workers[id] && !state.workers[id]!.aboard),
+          g.army.filter(id=>state.war.army.some(u=>u.id===id && u.hp>0)),
+          g.boats.filter(id=>state.realm.ships.some(v=>v.id===id && v.hp>0)),
+        )
       }
       return
     }

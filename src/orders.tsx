@@ -587,6 +587,7 @@ function Training({ d }: { d: Desk }) {
     c = s.war.camp.find((a) => a.site === d.siteId.value)
   if (!c) return null
   const site = s.sites.find((v) => v.id === c.site)!
+  const producers=d.siteGroup.value.length ? d.siteGroup.value : [site.id]
   const active = s.production[c.site]?.order[0] === 'troop' ? c.queue[0] : undefined
   const progress = active ? Math.floor((100 * c.time) / (ranks[active].seconds * settings.tick)) : 0
   return (
@@ -668,6 +669,8 @@ function Training({ d }: { d: Desk }) {
           reason={
             !s.court.era
               ? t.error.age
+              : !producers.some(id=>(s.production[id]?.order.filter(job=>job==='special'||job==='troop').length??0)<battle.queue)
+                ? war.error.busy
               : population(s) + 2 > beds(s)
                 ? war.error.limit
                 : s.realm.gold < campaignRules.specialCost.gold ||
@@ -675,7 +678,7 @@ function Training({ d }: { d: Desk }) {
                   ? t.error.cost
                   : undefined
           }
-          action={() => (d.siteGroup.value.length ? d.siteGroup.value : [site.id]).forEach((id) => {
+          action={() => producers.forEach((id) => {
             if (s.sites.some((v) => v.id === id && complete(v))) d.issue({ type: 'realm', action: 'train', index: 1, crew: [id] })
           })}
         />
@@ -706,6 +709,8 @@ function Army({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
+        {!!d.ids.value.length && <small>{ui.workers} ×{d.ids.value.length}</small>}
+        {!!d.fleet.value.length && <small>{t.fleet} ×{d.fleet.value.length}</small>}
         <em>
           {agent?.hidden ? war.hidden : agent?.still ? war.hiding : units.some((u) => u.explore)
             ? war.exploring
@@ -1016,6 +1021,9 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const trained = Math.floor((100 * (line?.training ?? 0)) / (settings.tick * economy.training))
   const workerStatus = line?.order[0] === 'worker' ? ui.training + ' ' + trained + '%' : ui.queued
   const training = recruitError(s)
+  const towers = site?.kind==='tower' ? s.sites.filter(v=>v.kind==='tower' && complete(v) &&
+    (d.siteGroup.value.length ? d.siteGroup.value.includes(v.id) : v.id===site.id)) : []
+  const posted=towers.reduce((n,v)=>n+(v.garrison?.length??0),0)
   const titles = crew.map(task)
   const working = crews(s)
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
@@ -1158,7 +1166,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                 : clean.value
                     ? ui.hall
                     : saga.puns.hall}{' '}
-              · {en.numbers[hallLevel - 1]}
+              · {en.numbers[hallLevel - 1]}{d.siteGroup.value.length>1?' ×'+d.siteGroup.value.length:''}
             </strong>
             <em>
               {workers
@@ -1232,11 +1240,11 @@ export function Orders({ desk: d }: { desk: Desk }) {
               )}
               {site.kind === 'tower' && <>
                 <TowerOrders d={d} tower={site} site={site.id} />
-                <Action kind="archer" title={site.garrison?.length ? captions.release : captions.garrison}
-                  detail={(site.garrison?.length ?? 0) + '/' + campaignRules.garrison.capacity}
+                <Action kind="archer" title={posted ? captions.release : captions.garrison}
+                  detail={posted + '/' + campaignRules.garrison.capacity*towers.length}
                   tip={captions.garrisonHint + ' ' + captions.escape}
-                  muted={!site.garrison?.length}
-                  action={() => d.issue({ type: 'realm', action: 'release', index: site.id })} />
+                  muted={!posted}
+                  action={() => towers.forEach(v=>d.issue({ type: 'realm', action: 'release', index: v.id }))} />
               </>}
               {site.kind === 'library' && <Library d={d} site={site} />}
               {site.kind === 'forge' && forgeTracks.map(action => {

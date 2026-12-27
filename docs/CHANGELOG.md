@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Mixed drag selection, grouped producers and turret orders
+
+- game, selection, strategy and render/war now share mounted classification. A drag intersects bodies behind buildings, checks actual flying height and includes workers, ships and troops together. Shift extends existing groups. Numeric groups remember all three. Double-click groups finished buildings by kind, including additional and captured halls. Triple-click extends across the map. Ships and harbours retain global double-click. No changes to models or save format.
+- realm UI, orders, sim/realm and sim/battle apply group orders to available sites, including special recruitment, War Table ships, towers, wall turrets and gates. Show affordable upgrade count and combined cost. Keep permanent volley choices. Demolition and stripping remain individual. A removed barracks cannot divert a paid soldier to a different producer. Updated DESIGN, CSS and i18n/en.
+- Typecheck and lint on the implementation passed. All 28 Chrome tests passed on seed 0 against Egypt at 1280×720. tests/groups.spec.ts injects national unit kinds, roles, hulls and building types for each of the 20 courts and dispatches browser double-clicks. Separate real mouse checks cover mixed drag from a roof, recall, partial production, grouped volleys, lookout, wall ownership and screening. 20 producer cases passed including court exclusions, special cavalry, outposts and halls. Physical trackpad trials outstanding.
+- Verified Pages bd3b7d8 in clean Chrome with zero cookies, all three new scores and Library atlas HTTP 200, no errors. Restored a 1e8a294 Viking seed 981 match at tick 101, research active at tick 119. Local evidence in output/public27/review/live-*.png.
+
 ## 2026-12-27 · Codex · Personal drive saves and offline recovery
 
 - Cloud saves in menu, entry, match, profile, vault/* and i18n/vault. Choose local slots and optional wardrobe and custom names. Keep the existing browser keys and guest flow. File format Ravenfjord/1 wraps a random AES-GCM key under a password and a separately verified random recovery key. Preview and restore per slot with conflict and quota handling, optional writes to a synced file while unlocked, manual encrypted downloads on other browsers and fresh secrets on password change. Added a privacy notice and production CSP in vite.config. Updated CLOUD_SAVES and PUBLIC_READINESS. No server, identity cookie, email collection, or new hosting account.

@@ -1576,6 +1576,7 @@ dd {
   overflow: auto;
   font-size: 14px;
 }
+#hud .war-table.opposite { left: auto; right: 1.25rem }
 .war-table button,
 .setup select,
 .setup input {

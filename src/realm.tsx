@@ -19,29 +19,51 @@ import type { Desk } from './strategy'
 import { clean, rollSeed } from './match'
 import { speak } from './sound'
 import { berthAvailable, shipOrders, canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
-export function TowerOrders({ d, tower, site }: { d: Desk; tower: Point & import('./sim/realm').Turret; site?: number }) {
-  const rank = tower.lookout ?? 0
-  const p = site === undefined ? {x:tower.x,z:tower.z} : undefined
-  const stone = d.state.realm.stone
+import { complete } from './sim/settlement'
+import type { Turret, Work } from './sim/realm'
+
+type TurretTarget = Point & Turret & { id?: number }
+function at(v:Point) {
+  return {x:v.x,z:v.z}
+}
+export const selectedWorks = signal<Work[]>([])
+export const tableRight = signal(false)
+export function TowerOrders({d, tower, site, walls}: {
+  d:Desk; tower:TurretTarget; site?:number; walls?:Work[]
+}) {
+  const towers:TurretTarget[] = walls ? walls.filter(w=>w.arrows) : site!==undefined && d.siteGroup.value.length
+    ? d.siteGroup.value.flatMap(id=>d.state.sites.filter(v=>v.id===id && v.kind==='tower' && complete(v))) : [tower]
+  const stone=d.state.realm.stone
+  function ready(kind:'lookout'|'rapid'|'heavy') {
+    const cost=kind==='lookout'?c.lookout.cost:c.volleys.cost
+    return towers.filter(v=>kind==='lookout' ? (v.lookout??0)<c.lookout.ranks : !v.volley)
+      .slice(0,Math.floor(stone/cost))
+  }
+  function apply(action:'lookout'|'rapid'|'heavy') {
+    for(const v of ready(action))
+      d.issue({type:'realm',action,index:v.id??0,p:walls?at(v):undefined})
+  }
+  const upgrades=ready('lookout')
+  const count=(n:number)=>towers.length>1?' ×'+n:''
   return <div class="research">
-    <button disabled={rank >= c.lookout.ranks || stone < c.lookout.cost}
-      onClick={() => d.issue({type:'realm',action:'lookout',p,index:site ?? 0})}>
-      {ui.lookout} {rank}/{c.lookout.ranks}
-      <small>+{c.lookout.sight} {ui.sight} · {c.lookout.cost} {t.stone}</small>
+    <button disabled={!upgrades.length} onClick={()=>apply('lookout')}>
+      {ui.lookout} {tower.lookout??0}/{c.lookout.ranks}{count(upgrades.length)}
+      <small>+{c.lookout.sight} {ui.sight} · {c.lookout.cost*Math.max(1,upgrades.length)} {t.stone}</small>
     </button>
-    {(['rapid','heavy'] as const).map(action => <button key={action}
-      aria-pressed={tower.volley === action} disabled={!!tower.volley || stone < c.volleys.cost}
-      onClick={() => d.issue({type:'realm',action,p,index:site ?? 0})}>
-      {ui[action]} · {tower.volley === action ? '✓' : c.volleys.cost+' '+t.stone}
-      <small>{action === 'rapid' ? ui.rapidHint : ui.heavyHint}</small>
-    </button>)}
+    {(['rapid','heavy'] as const).map(action=>{
+      const jobs=ready(action)
+      const chosen=towers.every(v=>v.volley===action)
+      return <button key={action} aria-pressed={chosen} disabled={!jobs.length} onClick={()=>apply(action)}>
+        {ui[action]}{count(jobs.length)} · {chosen ? '✓' : c.volleys.cost*Math.max(1,jobs.length)+' '+t.stone}
+        <small>{action==='rapid'?ui.rapidHint:ui.heavyHint}</small>
+      </button>
+    })}
   </div>
 }
 export const aimOrder = signal<Directive | undefined>(undefined)
 // The first click of a wall or road. The second click finishes the line.
 export const aimStart = signal<Point | undefined>(undefined)
 export const lineWork = (a: Directive | undefined) => !!a?.kind && a.kind !== 'temple'
-export const selectedWork = signal<Point | undefined>(undefined)
 export const table = signal(-1)
 export function aim(d: Desk, a: Directive, p: Point, q: Point) {
   d.issue({ ...a, p, q })
@@ -117,10 +139,20 @@ export function Table({ d }: { d: Desk }) {
     tab = table.value,
     crew = d.ids.value,
     army = d.soldiers.value
-  const work = r.works.find((v) => !v.rival && v.x === selectedWork.value?.x && v.z === selectedWork.value?.z)
-  const issue = (action: Directive['action'], index = 0) =>
-    d.issue({ type: 'realm', action, index, crew, army, queen:d.queenSelected.value })
+  const live=selectedWorks.value.filter(v=>!v.rival && r.works.includes(v))
+  const work=live[0]
+  const works=live.filter(v=>v.kind===work?.kind && !!v.arrows===!!work?.arrows)
+  const arrowJobs=works.filter(v=>!v.arrows).slice(0,Math.floor(r.stone/c.arrowCost))
+  const issue = (action: Directive['action'], index = 0) => {
+    if (action==='train') {
+      const producers=d.panel.value==='site' && s.sites.find(v=>v.id===d.siteId.value)?.kind==='barracks'
+        ? d.siteGroup.value.length ? d.siteGroup.value : [d.siteId.value] : []
+      if (!producers.length) d.issue({type:'realm',action,index})
+      for (const id of producers) d.issue({type:'realm',action,index,crew:[id]})
+    } else d.issue({ type: 'realm', action, index, crew, army, queen:d.queenSelected.value })
+  }
   const port = d.panel.value === 'site' && s.sites.find((v) => v.id === d.siteId.value && v.fleet)
+  const ports=port ? s.sites.filter(v=>v.fleet && (d.siteGroup.value.length ? d.siteGroup.value.includes(v.id) : v.id===port.id)) : []
   const choose = (action: Directive['action'], index: number, kind?: Structure) => {
     aimStart.value = undefined
     aimOrder.value = { type: 'realm', action, index, kind, crew }
@@ -154,7 +186,7 @@ export function Table({ d }: { d: Desk }) {
         {tab < 0 ? t.open : t.close} · {idle} {t.idle}
       </button>
       {tab >= 0 && (
-        <section class="war-table royal-panel">
+        <section class={'war-table royal-panel'+(tab===5 && tableRight.value ? ' opposite' : '')}>
           <nav>
             {t.tabs.map((n, i) => (
               <button aria-pressed={tab === i} onClick={() => (table.value = i)}>
@@ -172,14 +204,14 @@ export function Table({ d }: { d: Desk }) {
               {work && (work.kind === 'wall' || work.kind === 'gate') ? (
                 <div>
                   <strong>
-                    {t.works[work.kind]} · {work.hp} ♥
+                    {t.works[work.kind]}{works.length>1?' ×'+works.length:''} · {work.hp} ♥
                   </strong>
                   {work.kind === 'gate' ? (
                     t.access.map((label, i) => (
                       <button
-                        aria-pressed={(work.access ?? 0) === i}
+                        aria-pressed={works.every(v=>(v.access??0)===i)}
                         onClick={() =>
-                          d.issue({ type: 'realm', action: 'access', index: i, p: { x: work.x, z: work.z } })
+                          works.forEach(w=>d.issue({ type:'realm',action:'access',index:i,p:at(w) }))
                         }
                       >
                         {label}
@@ -189,14 +221,14 @@ export function Table({ d }: { d: Desk }) {
                     <button
                       disabled={work.arrows || s.court.era < 3 || r.stone < c.arrowCost}
                       onClick={() =>
-                        d.issue({ type: 'realm', action: 'arrows', index: 0, p: { x: work.x, z: work.z } })
+                        arrowJobs.forEach(w=>d.issue({type:'realm',action:'arrows',index:0,p:at(w)}))
                       }
                     >
-                      {t.arrows} · {work.arrows ? '✓' : en.ages[3] + ' · ' + c.arrowCost + ' ' + t.stone}
+                      {t.arrows}{arrowJobs.length>1?' ×'+arrowJobs.length:''} · {work.arrows ? '✓' : en.ages[3] + ' · ' + c.arrowCost*Math.max(1,arrowJobs.length) + ' ' + t.stone}
                     </button>
                   )}
                   {work.arrows && <>
-                    <TowerOrders d={d} tower={work}/>
+                    <TowerOrders d={d} tower={work} walls={works}/>
                     <button onClick={() => d.issue({type:'realm',action:'strip',index:0,p:{x:work.x,z:work.z}})}>{ui.strip}</button>
                   </>}
                   <button onClick={() => d.issue({type:'realm',action:'dismantle',index:0,p:{x:work.x,z:work.z}})}>{ui.removeWall}</button>
@@ -257,9 +289,9 @@ export function Table({ d }: { d: Desk }) {
               {port ? (
                 c.ships.map((v, i) => (
                   <button
-                    disabled={!berthAvailable(s, port, i) || s.stock.timber < v.timber || s.stock.ore < v.ore}
+                    disabled={!ports.some(v=>berthAvailable(s,v,i)) || s.stock.timber < v.timber || s.stock.ore < v.ore}
                     onClick={() => {
-                      d.issue({ type: 'realm', action: 'ship', index: i, crew: [port.id] })
+                      d.issue({ type: 'realm', action: 'ship', index: i, crew: ports.map(v=>v.id) })
                       speak('ship')
                     }}
                   >

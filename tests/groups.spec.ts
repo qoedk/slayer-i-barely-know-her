@@ -1,0 +1,257 @@
+import { test, expect, type Page } from '@playwright/test'
+import { houses, allows } from '../src/data/dynasty'
+import { plans, type Plan } from '../src/data/settlement'
+import { troops } from '../src/data/battle'
+import { campaignRules } from '../src/data/saga'
+
+async function open(page: Page, slug = 'vikings') {
+  await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
+  await page.goto('./?seed=0&terrain=vikings&rival=egypt&faction=' + slug)
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.court.era = 3
+    d.state.stock = { grain: 3000, timber: 3000, ore: 3000 }
+    d.state.realm.stone = 400
+    Object.assign(d.state.workers[4]!, {
+      position: { x: 26, z: -2 },
+      job: { type: 'idle' },
+      path: [],
+      pending: [],
+    })
+    d.pan({ x: 25, z: -8 }, true)
+  })
+  await page.waitForFunction(() => Math.abs(window.__game.project({ x: 25, z: -8 }).x - innerWidth / 2) < 1)
+  await page.waitForTimeout(300)
+}
+const selectSite = async (page: Page, id: number) => {
+  const p = await page.evaluate(
+    (id) =>
+      window.__game.project(
+        window.__game.desk.state.sites.find((v) => v.id === id)!,
+        1,
+      ),
+    id,
+  )
+  await page.mouse.dblclick(p.x, p.y)
+}
+
+test('group orders train in two camps, skip a full camp and apply a tower specialty once per eligible tower', async ({
+  page,
+}) => {
+  await open(page)
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    for (const [i, kind] of (
+      ['barracks', 'barracks', 'tower', 'tower', 'tower', 'tower'] as const
+    ).entries()) {
+      s.sites.push({ kind, id: i + 1, progress: i === 5 ? 1 : 999, x: 20 + 5 * (i % 3), z: i < 3 ? -12 : -5 })
+    }
+    s.sites[3]!.volley = 'heavy'
+    s.sites[3]!.lookout = 2
+    s.nextSite = 7
+  })
+  await page.waitForFunction(() => window.__game.desk.state.war.camp.length === 2)
+  await selectSite(page, 1)
+  await expect(page.locator('.property')).toContainText('× 2')
+  await page.locator('[data-tech="train-guard"]').click()
+  await page.waitForFunction(() => window.__game.desk.state.war.camp.every((c) => c.queue.length === 1))
+  await page.evaluate(() => (window.__game.desk.state.war.camp[0]!.queue = Array(8).fill('guard')))
+  await page.locator('[data-tech="train-guard"]').click()
+  await page.waitForFunction(() => window.__game.desk.state.war.camp[1]!.queue.length === 2)
+  expect(await page.evaluate(() => window.__game.desk.state.war.camp[0]!.queue.length)).toBe(8)
+  await selectSite(page, 4)
+  expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([4, 3, 5])
+  await page.getByRole('button', { name: /Rapid volleys/ }).click()
+  await page.waitForFunction(() => window.__game.desk.state.sites[4]!.volley === 'rapid')
+  await page.getByRole('button', { name: /Lookout/ }).click()
+  await page.waitForFunction(() => window.__game.desk.state.sites[4]!.lookout === 1)
+  expect(
+    await page.evaluate(() =>
+      window.__game.desk.state.sites.slice(2).map((v) => [v.volley ?? '', v.lookout ?? 0]),
+    ),
+  ).toEqual([
+    ['rapid', 1],
+    ['heavy', 2],
+    ['rapid', 1],
+    ['', 0],
+  ])
+  expect(await page.evaluate(() => window.__game.desk.state.realm.stone)).toBe(
+    400 - 2 * (campaignRules.volleys.cost + campaignRules.lookout.cost),
+  )
+})
+
+test('wall double-click groups by type and owner, including a turret behind the War Table', async ({
+  page,
+}) => {
+  await open(page)
+  const sections = await page.evaluate(() => {
+    const s = window.__game.desk.state
+    s.realm.works.push(
+      ...[15, 20, 25, 30, 35, 140].map((x, i) => ({
+        x,
+        z: -7,
+        kind: 'wall' as const,
+        hp: 200,
+        rival: i === 4,
+        arrows: i >= 2,
+      })),
+    )
+    return s.realm.works.map((v) => window.__game.project(v, 1.6))
+  })
+  const at = async (i: number) => page.mouse.dblclick(sections[i]!.x, sections[i]!.y)
+  await at(0)
+  const panel = page.locator('.war-table')
+  await expect(panel).toContainText('×2')
+  await panel.getByRole('button', { name: /Arrow turret/ }).click()
+  await page.waitForFunction(() => window.__game.desk.state.realm.works[1]?.arrows)
+  await page.keyboard.press('Escape')
+  await at(0)
+  await expect(panel).toContainText('×4')
+  await panel.getByRole('button', { name: /Heavy bolts/ }).click()
+  await page.waitForFunction(() => window.__game.desk.state.realm.works[3]?.volley === 'heavy')
+  await panel.getByRole('button', { name: /Lookout/ }).click()
+  await page.waitForFunction(() => window.__game.desk.state.realm.works[3]?.lookout === 1)
+  expect(await page.evaluate(() => window.__game.desk.state.realm.works.map((v) => v.lookout ?? 0))).toEqual([
+    1, 1, 1, 1, 0, 0,
+  ])
+  expect(await page.evaluate(() => window.__game.desk.state.realm.stone)).toBe(
+    400 - 2 * campaignRules.arrowCost - 4 * (campaignRules.volleys.cost + campaignRules.lookout.cost),
+  )
+})
+
+test('a real drag from a building through a worker and a soldier retains both, including recall', async ({
+  page,
+}) => {
+  await open(page)
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    const worker = s.workers[4]!
+    Object.assign(worker, { position: { x: 24, z: -7 }, job: { type: 'idle' }, path: [], pending: [] })
+    s.sites.push({ kind: 'tower', id: 10, x: 20, z: -7, progress: 999 })
+    const u = structuredClone(s.war.yrsa)
+    Object.assign(u, { position: { x: 26, z: -7 }, home: { x: 26, z: -7 }, id: 2468, kind: 'guard', hp: 100 })
+    s.war.army.push(u)
+  })
+  await page.waitForFunction(() => window.__game.worker(4)!.x > innerWidth / 3)
+  const { start, end } = await page.evaluate(() => ({
+    start: window.__game.project({ x: 20, z: -7 }, 1.6),
+    end: window.__game.project({ x: 26, z: -7 }, 0.82),
+  }))
+  const drag = async () => {
+    await page.mouse.move(start.x, start.y - 10)
+    await page.mouse.down()
+    await page.mouse.move(end.x + 5, end.y + 10, { steps: 4 })
+    await page.mouse.up()
+  }
+  for (let i = 0; i < 2; i++) {
+    await drag()
+    expect(await page.evaluate(() => window.__game.stats().selected)).toContain(4)
+    expect(await page.evaluate(() => window.__game.stats().soldiers)).toEqual([2468])
+    await expect(page.locator('.desk.army')).toBeVisible()
+    await page.keyboard.press('Control+4')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('4')
+    expect(await page.evaluate(() => window.__game.stats().selected)).toContain(4)
+    expect(await page.evaluate(() => window.__game.stats().soldiers)).toEqual([2468])
+  }
+})
+
+for (const [index, court] of houses.entries())
+  test(court.slug + ' selects national units and all building types behind roofs', async ({ page }) => {
+    await open(page, court.slug)
+    const kinds = [
+      ...new Set(['scout' as const, ...troops.filter((k) => allows(court, k)), court.mount, court.champion]),
+    ]
+    const failures = await page.evaluate(
+      ({ kinds, buildings, index, mount, champion }) => {
+        const d = window.__game.desk
+        const s = d.state
+        const w = s.war
+        const errors: string[] = []
+        const canvas = document.querySelector('canvas#harbour')!
+        const dbl = (p: { x: number; y: number }) =>
+          canvas.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: p.x, clientY: p.y }))
+        const same = (what: string, ids: number[], wanted: number[]) => {
+          if (ids.length !== wanted.length || wanted.some((n) => !ids.includes(n)))
+            errors.push(what + ' ' + ids.join(','))
+        }
+        if (s.realm.setup.faction !== index) errors.push('court')
+        const pts = [
+          { x: 22, z: -9 },
+          { x: 28, z: -9 },
+          { x: 28, z: -4 },
+          { x: 155, z: -70 },
+        ]
+        const saved = s.sites
+        s.sites = pts.map((p, i) => ({ ...p, kind: 'tower', id: 30 + i, progress: 999 }))
+        const old = w.army
+        for (const { kind, role, myth } of [
+          ...kinds.map((kind) => ({ kind, role: 0, myth: false })),
+          { kind: mount, role: 2, myth: false },
+          { kind: champion, role: 0, myth: true },
+        ]) {
+          w.army = pts.map((p, i) => ({
+            ...structuredClone(w.yrsa),
+            kind,
+            position: p,
+            role: i === 2 ? 3 : role,
+            myth,
+            id: 100 + i,
+            hp: 90,
+          }))
+          const p = window.__game.project(
+            pts[0]!,
+            ['airbow', 'bomber', 'airlift'].includes(kind) ? 3.3 : 0.82,
+          )
+          d.select([])
+          dbl(p)
+          same(kind + ' double', d.soldiers.value, [100, 101])
+          d.drawBox({ x: p.x - 16, y: p.y - 5 }, { x: p.x - 4, y: p.y + 4 })
+          d.releaseBox(false)
+          same(kind + ' edge', d.soldiers.value, [100])
+          d.selectType({ type: 'soldier', id: 100 }, false, true)
+          same(kind + ' all', d.soldiers.value, [100, 101, 103])
+        }
+        w.army = old
+        for (const kind of buildings) {
+          s.sites = pts.map((p, i) => ({ ...p, kind, id: 20 + i, progress: i === 2 ? 0 : 999 }))
+          dbl(d.project(pts[0]!, 1))
+          same(
+            kind,
+            d.siteGroup.value,
+            kind === 'harbour'
+              ? [20, 21, 23]
+              : kind === 'hall'
+                ? d.siteGroup.value.filter((i) => i === 0 || i === 20 || i === 21)
+                : [20, 21],
+          )
+          if (kind === 'hall' && !d.siteGroup.value.includes(21)) errors.push('annex')
+        }
+        s.sites = saved
+        const ships = s.realm.ships
+        for (const kind of [0, 1, 2]) {
+          s.realm.ships = pts.map((p, i) => ({
+            ...p,
+            kind: i === 2 ? (kind + 1) % 3 : kind,
+            id: i + 1,
+            hp: 100,
+            crew: [],
+            army: [],
+            path: [],
+          }))
+          dbl(d.project(pts[0]!, -0.45))
+          same('hull' + kind, d.fleet.value, [1, 2, 4])
+        }
+        s.realm.ships = ships
+        const p = window.__game.worker(4)!
+        d.select([])
+        dbl(p)
+        if (!d.ids.value.includes(4)) errors.push('worker')
+        d.select([])
+        return errors
+      },
+      { kinds, buildings: Object.keys(plans) as Plan[], index, mount: court.mount, champion: court.champion },
+    )
+    expect(failures).toEqual([])
+  })

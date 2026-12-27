@@ -1,3 +1,4 @@
+import { mountedUnit } from '../selection'
 import {flyer} from './flight'
 import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
@@ -685,7 +686,7 @@ function soldier(
     if (selected && !dying) markers.rings.pose(body.position)
     const cart = kind === 'chariot' && art.units === 'chariot'
     const tusker=art.units==='procession' && kind==='berserker'
-    const mounted = (newCourt(art.units)&&kind==='chariot') || (art.units==='goldCourt' && kind==='berserker') || (art.units==='hippodrome' && kind==='archer') || (art.units==='caravan' && kind==='guard') || (art.units==='satrap' && kind==='guard') || (art.units==='couture' && kind==='berserker') || tusker || cart || u.role === 2 || u.kind === 'scout' || u.role === 3
+    const mounted = mountedUnit(art.units,kind,u.role)
     const ride = mounted
       ? markers.mounts.get(tusker ? 'elephant' : u.kind === 'scout' || u.role === 3 ? art.scout : newCourt(art.units) ? art.units : undefined)
       : undefined

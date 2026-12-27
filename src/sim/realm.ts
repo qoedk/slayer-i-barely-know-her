@@ -886,11 +886,10 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     population(s) + (i === 1 ? 2 : 1) <= beds(s) &&
     s.sites.some((a) => a.kind === 'barracks' && complete(a))
   ) {
+    const camp = s.sites.find(a=>a.kind==='barracks' && complete(a) && (!d.crew?.length || a.id===d.crew[0]))
+    if (!camp || (s.production[camp.id]?.order.filter(job=>job==='special'||job==='troop').length ?? 0)>=battle.queue) return
     const u = fighter(i === 1 ? faction(s).mount : i === 2 ? 'archer' : 'seer', w.next++, meadow.drop)
     u.role = i + 1
-    const camp =
-      s.sites.find((a) => a.kind === 'barracks' && complete(a) && (!d.crew?.length || a.id === d.crew[0])) ??
-      s.sites.find((a) => a.kind === 'barracks' && complete(a))!
     u.position = landing({ x: camp.x, z: camp.z + 2 }, s.sites).target
     u.home = { ...u.position }
     change(r, 'gold', -c.specialCost.gold, 'special')
