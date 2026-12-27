@@ -564,3 +564,18 @@ test('a late Hard court can commit its available army even below the growing cap
   expect(w.wave?.size).toBeGreaterThanOrEqual(22)
   expect(w.wave?.objective?.kind).toBe('invasion')
 })
+
+test('a siege can identify a rebuilt target only on sight of its original plot', () => {
+  const s = scenario({x:52,z:-7})
+  const party = s.war.guards
+  const at = {...field}
+  send(s,party,{kind:'siege',site:1,at})
+  s.sites.push({kind:'range',id:8,...field,progress:999})
+  expect(review(s,party)).toBe(false)
+  expect(party[0]!.operation?.objective).toMatchObject({site:1})
+  party[0]!.position = {...field}
+  expect(review(s,party)).toBe(false)
+  for(const u of party) expect(u.operation?.objective).toMatchObject({site:8})
+  s.sites[0]!.x += 5
+  expect(review(s,party)).toBe(true)
+})

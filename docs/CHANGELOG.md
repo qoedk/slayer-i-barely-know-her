@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Rebuilt siege targets
+
+- In sim/operations, match a siege target by its original position and ID. On visual contact with a replacement on that exact plot, refresh the ID for all members. The original seed 981 Hard Egypt crossing targeted site 1, replaced by range 8 while the army sailed. Added the sight boundary case in tests/operations.test.ts.
+- Full first run had 740 passes and one failure at the shore. A loaded retry exceeded the 90-second limit. A clean repeat of phase-c, operations, waterfront and in-progress Library tests passed 80/80, including the crossing in 20.2s. Stopped the earlier 33d8cf6 browser comparison after 14 passes to avoid resource contention. Full candidate browser run pending. Music deployment 3781309 confirmed on Pages.
+
 ## 2026-12-27 · Codex · Public integration baseline and Workshop fix
 
 - Fetched main at 1e8a294. Preserved the 43f2b10 checkout and scratch files. Integrated the 17-court changes on codex/public-readiness, retaining the release's aircraft and three new courts. PUBLIC_READINESS records the wider plan. Added geography and equipment modules. In data/waterfront, sim/terrain, paths, harbour, realm and match, setup.waterfront 1 selects new pier, stair and hall layouts. Older saves and recorded port IDs keep the central pier and original hall. Retained faction deposits, cargo and bridge rebuilds.

@@ -298,10 +298,17 @@ export function review(s: State, group: Fighter[], report?: Report) {
   const contact = op.contact ?? s.tick
   for (const u of group) u.operation!.contact = contact
   const elapsed = (s.tick - contact) / settings.tick
-  if (goal.kind === 'siege')
-    return goal.site === undefined
-      ? !fortifications(s).some((v) => sq(v, goal.at) === 0)
-      : !(court === undefined ? s.sites : sitesAt(s, court)).some((v) => v.id === goal.site)
+  if (goal.kind === 'siege') {
+    if (goal.site === undefined) return !fortifications(s).some(v => sq(v, goal.at) === 0)
+    const sites = court === undefined ? s.sites : sitesAt(s, court)
+    if (sites.some(v => v.id === goal.site && sq(v, goal.at) === 0)) return false
+    // A coastal target can be rebuilt during the crossing. Only refresh
+    // the ID once the party sees the very same plot, never through fog.
+    const replacement = sites.find(v => sq(v, goal.at) === 0)
+    if (!replacement) return true
+    for (const u of group) if (u.operation) u.operation.objective = { ...goal, site: replacement.id }
+    return false
+  }
   const seen = (p: Point) =>
     near(p, goal.at, battle.sight) && group.some((u) => near(p, u.position, battle.sight))
   const enemy = fieldArmy(s, court).filter((u) => seen(u.position))
