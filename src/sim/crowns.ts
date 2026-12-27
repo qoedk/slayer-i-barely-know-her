@@ -1,4 +1,6 @@
-import { battle } from '../data/battle'
+import { battle, ranks } from '../data/battle'
+import { campaign } from '../data/expansion'
+import { crosses } from './barriers'
 import { flying } from '../data/flight'
 import { settings as cfg, type Point } from '../data/harbour'
 import { snatch as rules } from '../data/modes'
@@ -296,6 +298,41 @@ export function resolveCrowns(s: State, before: Actor[] = []) {
   else if (scores.size) result(s, scores, 'score')
 }
 
+// A nearby rider can identify the section across its next stride. A wall
+// beyond sight, an allied fortification or a cleared path gives no order.
+function obstruction(s: State, team: Side, rider: Fighter) {
+  const next = rider.path[0]
+  if (!next || !s.war.difficulty || s.realm.truce > s.tick) return
+  return s.realm.works.find(
+    (w) =>
+      w.hp > 0 &&
+      (w.kind === 'wall' || w.kind === 'gate') &&
+      (w.rival ? team !== 'rival' : team !== 'player') &&
+      close(rider.position, w) &&
+      crosses(rider.position, next, w),
+  )
+}
+
+// Recheck the order on every strike. If the scout turns, boards, dies
+// or finds another way through, there is no longer a breach to make.
+export function escortTarget(s: State, u: Fighter, team: Side) {
+  const goal = u.path.at(-1)
+  if (!goal || !s.contest || !s.realm.works.length || u.kind === 'scout' || flying(u.kind)) return
+  if (sq(u.position, goal) > Math.max(campaign.wallReach, ranks[u.kind].range) ** 2) return
+  const wall = s.realm.works.find((w) => sq(w, goal) === 0)
+  if (
+    wall &&
+    contenders(s).some(
+      (p) =>
+        p.u.kind === 'scout' &&
+        field(p) &&
+        allegiance(s, p.owner) === team &&
+        obstruction(s, team, p.u) === wall,
+    )
+  )
+    return wall
+}
+
 // A scout can ride towards a public stand without a report. A theft still
 // requires sight, and a pursuit uses only the team's last observation.
 export function planCrowns(s: State) {
@@ -398,8 +435,12 @@ export function planCrowns(s: State) {
       }
     }
     const allies = people.filter((p) => !p.aboard && allegiance(s, p.owner) === team && carrying(s, p.u.id))
-    const leader = allies[0]?.at ?? rider.position
-    for (const u of soldiers.sort(nearestTo(leader)).slice(0, rules.escort)) protect(u, leader)
+    const leader = allies[0]?.u ?? rider
+    const wall = obstruction(s, team, leader)
+    for (const u of soldiers.sort(nearestTo(leader.position)).slice(0, rules.escort)) {
+      if (!wall || u.target) protect(u, leader.position)
+      else if (!u.path.length || sq(u.path.at(-1)!, wall)) u.path = route(u.position, point(wall), s.sites)
+    }
   }
 }
 

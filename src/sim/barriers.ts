@@ -12,7 +12,7 @@ type Side = 'own' | 'ally' | 'enemy' | 'independent'
 const half = region.unit / 2
 
 // Sweep the whole step. A corner, a shove or an old route cannot skip a section.
-function crosses(from: Point, to: Point, w: Work) {
+export function crosses(from: Point, to: Point, w: Work) {
   let enter = 0,
     leave = 1
   if (Math.abs(from.x - w.x) < half && Math.abs(from.z - w.z) < half) return false

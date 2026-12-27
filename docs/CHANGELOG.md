@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Give a stranded crown scout a way through a defended entrance
+
+- On Blossom Sound an enemy guard stood behind its rider at an intact section for a full two-minute reproduction. The guard now opens that one section after about 20 seconds. The scout scores 40.5 seconds after the fixture starts. Walls on either side stay at full health.
+- In src/sim/crowns.ts identify only the nearby hostile section on the next step using the existing collision check from src/sim/barriers.ts. Recheck the living rider, path, side and truce before each hit. Use ordinary ground combat in src/sim/battle.ts and src/sim/realm.ts. No new orders, prices, damage, assets or save keys. See docs/DESIGN.md.
+- All seven tests in tests/crown-walls.test.ts passed, including a reload during the cooldown, an unescorted scout, a changed order, a dead rider, a truce, Peaceful, friendly gates, an independent opponent and both team positions. Typecheck, targeted lint, the content audit and all 194 cases in seven relevant suites passed. Longer matched contests are recorded separately.
+- Run 52166284261 published 5b44e0b and the public site served that build.
+
 ## 2026-12-27 · Codex · Let builders find the free edge of a walled plot
 
 - On Blossom Sound with terrain index 6, seed 981, Japan versus Egypt and a mixed fleet opening, two workers stood outside their own wall for the rest of a scripted crown contest. Their assigned side of the house touched a wall. With 17 beds full they could never replace a lost scout.

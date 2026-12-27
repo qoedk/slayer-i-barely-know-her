@@ -1,4 +1,4 @@
-import {carrying,orderCrown,survivingHall,type CrownOrder,type Owner} from './crowns'
+import {carrying,escortTarget,orderCrown,survivingHall,type CrownOrder,type Owner} from './crowns'
 import { intelligence as intel } from '../data/modes'
 import {fresh,homeAlarm,opportunity} from './operations'
 import {flight,flying} from '../data/flight'
@@ -32,7 +32,7 @@ import {elephantLoss} from '../data/dynasty'
 import {rankCost} from '../data/battle'
 import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
-import { fortifyRival, frontier, warship, settle } from './realm'
+import { fortifyRival, frontier, warship, settle, type Work } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign, weaponBonus, elite } from '../data/expansion'
 import { rideFrontier } from './scouting'
@@ -995,6 +995,18 @@ function fly(
     nextManoeuvre(s, u)
 }
 
+function breakWall(s: World, u: Fighter, wall: Work, trace?: MatchTrace) {
+  if (u.cool) return
+  const rank = ranks[u.kind]
+  const impact = engine(u) ? Math.round(rank.damage * (u.kind === 'ram' ? dyn.ramBonus : rules.siege)) : rank.damage
+  if (trace) traceWall(trace, wall, u, impact)
+  wall.hp -= impact
+  u.cool = rank.cooldown
+  u.attack = s.tick
+  u.aim = { ...wall }
+  if (wall.hp <= 0) s.realm.works = s.realm.works.filter((a) => a !== wall)
+}
+
 function faceOff(
   s: World,
   u: Fighter,
@@ -1089,6 +1101,8 @@ function faceOff(
   if (s.contest && u.kind==='scout' && u.action!=='attack' && !u.path.length) return
   const intercept = s.contest && u.kind!=='scout' && enemies.some(v=>v.hp && close(v.position,u.position,ranks[u.kind].range))
   if (!attacker && !u.raid && u.mission === undefined && u.path.length && !intercept) {
+    const wall = s.contest && escortTarget(s, u, 'rival')
+    if (wall) return breakWall(s, u, wall, trace)
     walk(u.position, u.path, (travelSpeed(s, u, attacker) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)
     u.moving = true
     return
@@ -1183,18 +1197,7 @@ function faceOff(
       (a) => !a.rival && (a.kind === 'gate' || a.kind === 'wall') && close(a, u.position,
         goal?.kind === 'siege' && sq(goal.at,a) === 0 ? Math.max(campaign.wallReach, rank.range) : campaign.wallReach),
     )
-    if (wall) {
-      if (!u.cool) {
-        const impact = engine(u) ? Math.round(rank.damage * (u.kind === 'ram' ? dyn.ramBonus : rules.siege)) : rank.damage
-        if (trace) traceWall(trace, wall, u, impact)
-        wall.hp -= impact
-        u.cool = rank.cooldown
-        u.attack = s.tick
-        u.aim = { ...wall }
-        if (wall.hp <= 0) s.realm.works = s.realm.works.filter((a) => a !== wall)
-      }
-      return
-    }
+    if (wall) return breakWall(s, u, wall, trace)
   }
   if (u.raid && !raidTarget && !enemy && u.path.length) {
     walk(u.position, u.path, (travelSpeed(s, u, attacker) * (s.forts[0]!.rival ? campaign.speed : 1)) / cfg.tick)

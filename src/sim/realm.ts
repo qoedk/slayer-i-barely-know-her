@@ -1,5 +1,6 @@
 import {intelligence as intel,snatch} from '../data/modes'
 import {opportunity,homeAlarm} from './operations'
+import { escortTarget } from './crowns'
 import {flying} from '../data/flight'
 import { assignWatch, releaseWatch, stand } from './watch'
 import { rivalSpace } from './rival'
@@ -1603,14 +1604,14 @@ export function frontier(
         walk(u.position, u.path, travelSpeed(s, u, t.ally) / cfg.tick)
         continue
       }
-      if (u.raid) {
+      if (u.raid || s.contest) {
         const owner = side(s, id)
-        const wall = r.works.find(
+        const wall = u.raid ? r.works.find(
           (a) =>
             (a.rival ? owner !== 'rival' : owner !== 'player') &&
             (a.kind === 'gate' || a.kind === 'wall') &&
             sq(a, u.position) < campaign.wallReach ** 2,
-        )
+        ) : escortTarget(s, u, owner)
         if (wall) {
           if (!u.cool) {
             if (trace) traceWall(trace, wall, u, rank.damage)
