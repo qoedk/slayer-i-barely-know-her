@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Resume a more recent named save or autosave after an abrupt close
+
+- In src/menu.tsx, rank local saves of the same identified match by simulation progress, then by time for a tie. Preserve a newer Continue checkpoint, keep old anonymous checkpoints and ignore unrelated tabs or imports as replacements. No new storage keys or save format changes. Updated docs/RELEASE_STATUS.md.
+- Reproduced on ec63663 by closing a disposable persistent Chrome profile after a named save. The old test timed out because the Continue button still pointed to the unnamed zero-second checkpoint. A separate deterministic test also got the old label. Both new cases in tests/restart.spec.ts passed after the change on the development build and the production base path. The full path covers the opening, first tutorial step, Viking versus Egypt Medium Sound Duel seed 73, marching scout, manual save, browser exit and reopen, Continue, normal crown victory and restart. Two previous menu flows passed too. Compared title states in colour and greyscale at output/public27/review/browsers/continue-pair.png. Typecheck, targeted lint, content ledger and production build passed.
+- GitHub Pages run 52162625639 published 1aecd4c. Verified the served revision and repeated the vault lock during a delayed write on the public URL. Wider laptop and player checks remain open.
+
 ## 2026-12-27 · Codex · Keep locking available through a delayed drive update
 
 - Changed src/vault/panel.tsx so a player can use Lock vault while a linked file is waiting for another writer. Keep the submitted opt-ins fixed during that request and let a pending creation or unlock be cancelled. A committed write remains final. Updated docs/CLOUD_SAVES.md. No storage format changes, new keys, recordings or game rules.

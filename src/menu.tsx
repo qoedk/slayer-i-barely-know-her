@@ -311,9 +311,15 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   const [names, setNames] = useState(() => saves.map((row) => row.data?.name ?? ''))
   const [saved, setSaved] = useState(-1)
   const [resume] = useState(() => (s ? undefined : readSlot(resumeSlot)))
-  const latest = resume
-    ? { id: resumeSlot, data: resume }
-    : saves.filter((row) => row.data).sort((a, b) => b.data!.time - a.data!.time)[0]
+  // A browser can exit after a manual save without delivering pagehide.
+  // Keep the checkpoint's match. A later slot of that same game can carry
+  // more progress. Other tabs and imported backups have independent clocks.
+  const newer = saves
+    .filter(({ data }) => data && (!resume || (resume.gameId && data.gameId === resume.gameId &&
+      (data.state.tick > resume.state.tick ||
+       (data.state.tick === resume.state.tick && data.time > resume.time)))))
+    .sort((a, b) => (resume ? b.data!.state.tick - a.data!.state.tick : 0) || b.data!.time - a.data!.time)[0]
+  const latest = newer ?? (resume ? { id: resumeSlot, data: resume } : undefined)
   const dialog = useRef<HTMLDialogElement>(null)
   const returnTo = useRef('')
   const home = !s && page === 'root'
