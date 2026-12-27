@@ -39,6 +39,30 @@ function blocks(w: Work, side: Side) {
   )
 }
 
+// A wall along the landward edge of the quay can cover the normal
+// meadow entrance. Follow its shore side to an accessible inland gate.
+function quayGate(from: Point, goal: Point, walls: Work[], closed: Work[], obstacles: Point[]) {
+  const onQuay = (p: Point) => homeTerritory(p) && p.x < meadow.gate.x
+  const outbound = onQuay(from)
+  if (outbound === onQuay(goal)) return
+  const atEdge = (w: Work) => w.x >= meadow.gate.x && w.x <= meadow.gate.x + half
+  if (!closed.some((w) => atEdge(w) && Math.abs(w.z - meadow.gate.z) <= half)) return
+  const turn = { x: meadow.gate.x - meadow.cell, z: meadow.gate.z }
+  const pier = outbound ? from : goal
+  const land = outbound ? goal : from
+  for (const w of walls) {
+    if (w.kind !== 'gate' || !atEdge(w) || closed.includes(w) || !clear(w, obstacles)) continue
+    const gate = { x: w.x, z: w.z }
+    const corner = { x: turn.x, z: w.z }
+    if (closed.some((v) => crosses(turn, corner, v) || crosses(corner, gate, v))) continue
+    const path = outbound ? route(gate, land, obstacles) : route(land, gate, obstacles)
+    if (sq(land, gate) && (!path.length || sq(path.at(-1)!, outbound ? land : gate))) continue
+    return outbound
+      ? [...route(pier, turn, obstacles), corner, gate, ...path]
+      : [...path, corner, turn, ...route(turn, pier, obstacles)]
+  }
+}
+
 // Regional paths normally join the meadow at one fixed road. If a wall
 // closes that road, join the two grids through an accessible gate instead.
 function gateRoute(from: Point, goal: Point, walls: Work[], closed: Work[], obstacles: Point[]) {
@@ -99,7 +123,10 @@ export function guardMovement(s: State) {
       // Retain a blocked order so an enclosed worker cannot start work from afar.
       const closed = walls.filter((w) => w.hp > 0 && blocks(w, side))
       const obstacles = [...s.sites, ...closed]
-      const detour = gateRoute(from, goal, walls, closed, obstacles) ?? route(from, goal, obstacles)
+      const detour =
+        quayGate(from, goal, walls, closed, obstacles) ??
+        gateRoute(from, goal, walls, closed, obstacles) ??
+        route(from, goal, obstacles)
       if (detour.length && detour.at(-1)!.x === goal.x && detour.at(-1)!.z === goal.z) u.path = detour
       else {
         if (!u.path.length) u.path = [goal]
@@ -135,9 +162,9 @@ export function guardMovement(s: State) {
           const needsGate = !homeTerritory(from) && closed.some((w) => sq(w, region.gate) < 1)
           for (const spot of options) {
             if (!clear(spot, obstacles) || closed.some((w) => crosses(spot, source, w))) continue
-            const path = needsGate
-              ? gateRoute(from, spot, walls, closed, obstacles)
-              : route(from, spot, obstacles)
+            const path =
+              quayGate(from, spot, walls, closed, obstacles) ??
+              (needsGate ? gateRoute(from, spot, walls, closed, obstacles) : route(from, spot, obstacles))
             if (!path?.length || sq(path.at(-1)!, spot) !== 0) continue
             worker.path = path
             worker.destination = spot

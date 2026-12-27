@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Keep an open gate usable when a wall covers the quay entrance
+
+- A Mexicana walls opening on terrain 5, seed 2027, covered the normal join between the quay and building plots. Two builders stopped just short of the wall and the house stayed at zero. In src/sim/barriers.ts follow the landward edge of the quay to a real accessible gate in the line, in both directions. Keep locked gates and neighbouring sections solid. No schema or visual changes.
+- In tests/gate-workers.test.ts both quay cases failed on the previous build. The builder now waits behind the locked wall and completes the house after reload and unlocking. The queen also returns through the open gate. All 167 cases across seven suites passed, plus typecheck, targeted lint and the content audit.
+- Trial revision d8c01d6 finished all 36 matching crown games by score. The previous remaining free-for-all completed after 914.25 seconds. A separate alternate-target experiment introduced a timeout on another map and is not included. The separate obelisk route case is under review.
+- Run 52168792834 published 41b7834. The public URL served that revision.
+
 ## 2026-12-27 · Codex · Keep the first Hard chariot attack affordable
 
 - On Blossom Sound, Egypt against itself on Hard at seed 981 reached contact but paid for 31 replacement scouts and never advanced. The army required a chariot for the first strategic attack. With the new reserve the ritual completed at 271.05 seconds and the attack left at 289.05. It won at 437.6 instead of losing at 989.05. An unaffected seed and the separate held-out pair were also replayed.

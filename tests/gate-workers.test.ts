@@ -114,3 +114,67 @@ test('a Japanese crew finishing the 981 house can field another Snatcher after t
   expect(s.sites.some((v) => v.kind === 'house' && v.x === 78 && v.z === -46 && complete(v))).toBe(true)
   expect(replaced).toBe(true)
 }, 90000)
+
+function quayWall() {
+  const s = start({
+    ...standard,
+    terrain: 5,
+    seed: 2027,
+    starts: 2,
+    temper: 0,
+    faction: 3,
+    rival: 2,
+    battle: 'crown',
+  })
+  s.sites.push(
+    { kind: 'barracks', id: 1, x: 79, z: -47, progress: 200 },
+    { kind: 'house', id: 2, x: 84, z: -47, progress: 0 },
+  )
+  s.nextSite = 3
+  for (let z = -58; z <= -42; z += 2)
+    s.realm.works.push({ kind: z === -50 ? 'gate' : 'wall', x: 73, z, access: 2, hp: 260 })
+  return s
+}
+
+test('the inside wall at the 2027 quay admits a builder only through its open gate', () => {
+  let s = quayWall()
+  expect(region.gate).toMatchObject({ x: 87, z: -48 })
+  const w = s.workers[0]!
+  w.position = { x: 71.99, z: -43.5 }
+  w.job = { type: 'build', site: 2 }
+  w.destination = { x: 82, z: -45.5 }
+  w.path = [{ x: 80, z: -43.5 }, w.destination]
+  for (let i = 0; i < settings.tick * 2; i++) step(s)
+  expect(w.position.x).toBeLessThan(72)
+  expect(s.sites[1]!.progress).toBe(0)
+  s = decode(snapshot(s, 'Reopen')).state
+  s.realm.works.find((a) => a.kind === 'gate')!.access = 0
+  let passed = false
+  for (let i = 0; i < settings.tick * 30 && !complete(s.sites[1]!); i++) {
+    step(s)
+    const p = s.workers[0]!.position
+    if (Math.abs(p.x - 73) < 1) {
+      expect(Math.abs(p.z + 50)).toBeLessThan(1)
+      passed = true
+    }
+  }
+  expect(passed).toBe(true)
+  expect(complete(s.sites[1]!)).toBe(true)
+})
+test('a queen returns from the meadow to the quay through the same gate', () => {
+  const s = quayWall()
+  s.realm.works.find((a) => a.kind === 'gate')!.access = 0
+  s.position = { x: 82, z: -45.5 }
+  const target = { x: 63, z: -43.5 }
+  step(s, [{ type: 'move', target }])
+  let passed = false
+  for (let i = 0; i < settings.tick * 20 && s.path.length; i++) {
+    step(s)
+    if (Math.abs(s.position.x - 73) < 1) {
+      expect(Math.abs(s.position.z + 50)).toBeLessThan(1)
+      passed = true
+    }
+  }
+  expect(passed).toBe(true)
+  expect(sq(s.position, target)).toBeLessThan(0.1)
+})
