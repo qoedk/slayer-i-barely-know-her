@@ -296,6 +296,7 @@ export type Directive = {
   q?: Point
   kind?: Structure
   queen?: boolean
+  ticket?: number
   lane?: number
   crew?: number[]
   army?: number[]
@@ -330,22 +331,43 @@ export function boats(s: State, site: Site, rival = false) {
   const ships = rival ? s.war.town.ships : s.realm.ships
   return (site.fleet?.trips.length ?? 0) + ships.filter((v) => v.kind === fisher && v.port === site.id).length
 }
+type Fleet = NonNullable<Site['fleet']>
+export function shipOrders(fleet: Fleet) {
+  return fleet.build ? [{ hull: fleet.hull ?? fisher, ticket: fleet.ticket ?? 0 }, ...(fleet.waiting ?? [])] : []
+}
 export function berthAvailable(s: State, site: Site, kind: number, rival = false) {
-  return (
-    !!site.fleet &&
-    !site.fleet.build &&
-    complete(site) &&
-    !!mooring(site) &&
-    (kind !== fisher || boats(s, site, rival) < (site.level ?? 1))
-  )
+  const f = site.fleet
+  if (!f || !complete(site) || !c.ships[kind] || !mooring(site)) return false
+  if (rival && f.build) return false
+  const queue = shipOrders(f)
+  if (queue.length >= battle.queue) return false
+  return kind !== fisher || boats(s, site, rival) + queue.filter(job => job.hull === fisher).length < (site.level ?? 1)
+}
+function startShip(f: Fleet, job?: { hull: number; ticket: number }) {
+  f.hull = job?.hull
+  f.ticket = job?.ticket
+  f.build = job ? c.shipSeconds[job.hull]! * cfg.tick : 0
+}
+export function finishShip(s: State, site: Site) {
+  const f = site.fleet!
+  removeTask(s, site.id, 'ship')
+  startShip(f, f.waiting?.shift())
 }
 export function orderShip(s: State, site: Site, kind: number, rival = false) {
   const cost = c.ships[kind]
   if (!cost || !site.fleet || !berthAvailable(s, site, kind, rival)) return
   if (!purchase(rival ? s.war.town.stock : s.stock, cost, 'ship:' + kind)) return
-  if (!rival) enqueue(s, site.id, 'ship')
-  site.fleet.build = c.shipSeconds[kind]! * cfg.tick
-  site.fleet.hull = kind
+  const f = site.fleet
+  if (rival) {
+    f.build = c.shipSeconds[kind]! * cfg.tick
+    f.hull = kind
+    return
+  }
+  enqueue(s, site.id, 'ship')
+  const ticket = f.issued = (f.issued ?? 0) + 1
+  const job = { hull: kind, ticket }
+  if (f.build) (f.waiting ??= []).push(job)
+  else startShip(f, job)
 }
 // The first two reachable patches supply fish and driftwood. A narrow inlet can share one.
 export function coastalWaters(port: Port, level = 1) {
@@ -620,14 +642,21 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     for (const k of resources) change(s.stock, k, ranks.scout.cost[k], 'refund:scout')
   }
   if (action === 'cancelShip') {
-    const fleet = s.sites.find((a) => a.id === i)?.fleet
-    if (!fleet?.build) return
-    const cost = fleet.hull === undefined ? boat.cost : c.ships[fleet.hull]!
+    const site = s.sites.find((a) => a.id === i)
+    const fleet = site?.fleet
+    if (!site || !fleet?.build) return
+    // A delayed click must never cancel the next hull, even for identical orders.
+    const queue = shipOrders(fleet)
+    const index = d.ticket === undefined ? 0 : queue.findIndex(job => job.ticket === d.ticket)
+    if (index < 0) return
+    const cost = !index && fleet.hull === undefined ? boat.cost : c.ships[queue[index]!.hull]!
     change(s.stock, 'timber', cost.timber, 'refund:ship')
     change(s.stock, 'ore', cost.ore, 'refund:ship')
-    removeTask(s, i, 'ship')
-    fleet.build = 0
-    fleet.hull = undefined
+    if (index === 0) finishShip(s, site)
+    else {
+      removeTask(s, i, 'ship', index)
+      fleet.waiting!.splice(index - 1, 1)
+    }
   }
   if (action === 'cancelRecruit') {
     const index = r.recruits.findIndex((q) => q.unit.id === i)

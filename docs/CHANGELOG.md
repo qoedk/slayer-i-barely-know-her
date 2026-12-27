@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Independent harbour queues
+
+- Changed sim/realm, court, production and settlement, orders, realm UI, i18n/court and DESIGN. A player harbour accepts battle.queue (8) mixed hulls, reserves each fishing berth and keeps one active build. Optional fleet.waiting, fleet.ticket and fleet.issued distinguish identical jobs. War Table and local queue cancellation refund exactly once. Existing fleet.hull/build and rival decisions remain compatible.
+- Typecheck and lint passed. Three tests/shipyard.test cases cover two ports, active and waiting cancellation, reservations, payment, dismantling, legacy and reload. Two commands.spec Chrome cases passed at 1280×720 including mixed queues, group production, room upgrades and layout. The Library build d8cbf78 deployed via Actions 52134550310. Group selection and wall upgrades in progress.
+
 ## 2026-12-27 · Codex · Random opening and match headlines
 
 - Added 130 text-only headlines in src/i18n/loading.ts, including the Motherboard’s Whore-Oh-Whore taunt. src/data/loading.ts sets 40/30/30 weights and eight exclusions. src/loading.tsx records ravenfjord.loading.v1. entry, main, match and menu share launch context across loader stages. Updated menu.css, style.css and DESIGN. No save or recording changes.

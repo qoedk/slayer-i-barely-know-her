@@ -27,7 +27,7 @@ import {
 import { resources, type Plan } from '../data/settlement'
 import type { State } from './harbour'
 import { complete } from './settlement'
-import { coastalWaters, launch, fisher, berthAvailable, orderShip } from './realm'
+import { coastalWaters, finishShip, launch, fisher, berthAvailable, orderShip } from './realm'
 export { boats } from './realm'
 
 export type Gown = keyof typeof gowns
@@ -424,8 +424,7 @@ export function courtTick(s: State) {
     // A finished boat puts to sea as a real fishing boat. Older saves keep their abstract trips.
     if (fleet.build && ready(s, v.id, 'ship') && !--fleet.build) {
       if (launch(s, v, fleet.hull ?? fisher)) {
-        removeTask(s, v.id, 'ship')
-        fleet.hull = undefined
+        finishShip(s, v)
       } else fleet.build = 1 // Keep the paid hull queued until a slipway clears.
     }
     for (let i = 0; i < fleet.trips.length; i++) {

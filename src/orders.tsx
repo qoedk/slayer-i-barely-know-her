@@ -22,12 +22,12 @@ import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
 import { buildingLevel, projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
-import { berthAvailable, cargo, fisher } from './sim/realm'
+import { berthAvailable, cargo, fisher, shipOrders } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, forgeEffect, listCost } from './i18n/court'
 import { en } from './i18n/en'
 import { clock, trainingRate } from './technology'
-import { ranks, type Troop } from './data/battle'
+import { battle, ranks, type Troop } from './data/battle'
 import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
 import { coast } from './i18n/coast'
@@ -479,6 +479,7 @@ function LocalOrders({ d, id }: { d: Desk; id: number }) {
   const camp = s.war.camp.find((c) => c.site === id)
   const specials = s.realm.recruits.filter((q) => q.camp === id)
   let worker = 0,
+    ship = 0,
     troop = 0,
     special = 0
   return (
@@ -527,13 +528,13 @@ function LocalOrders({ d, id }: { d: Desk; id: number }) {
             d.issue({ type: 'realm', action: 'cancelScout', index: 0 }),
           )
         if (task === 'ship' && site?.fleet) {
-          const hull = site.fleet.hull ?? fisher
-          const spec = site.fleet.hull === undefined ? boat.cost : campaignRules.ships[hull]!
+          const { hull, ticket } = shipOrders(site.fleet)[ship++]!
+          const spec = ship === 1 && site.fleet.hull === undefined ? boat.cost : campaignRules.ships[hull]!
           return job(
             captions.ships[hull]!,
             site.fleet.build,
             listCost({ grain: 0, timber: spec.timber, ore: spec.ore }),
-            () => d.issue({ type: 'realm', action: 'cancelShip', index: id }),
+            () => d.issue({ type: 'realm', action: 'cancelShip', index: id, ticket }),
           )
         }
         if (task === 'troop' && camp) {
@@ -854,7 +855,7 @@ function Property({ d, site }: { d: Desk; site: Site }) {
             {t.refund} {listCost(salvage(site))}{' '}
             {site.fleet?.trips.length
               ? ' · ' + t.boatsLost
-              : d.state.war.camp.find((c) => c.site === site.id)?.queue.length
+              : site.fleet?.build || d.state.war.camp.find((c) => c.site === site.id)?.queue.length
                 ? ' · ' + t.refunded
                 : ''}
           </span>
@@ -954,7 +955,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         title={t.launch}
         detail={listCost(boat.cost)}
         tip={t.launch + ' · ' + boat.seconds + 's'}
-        reason={fishing.length ? undefined : blocked(d, { action: 'launch', site: site.id })}
+        reason={fishing.length ? undefined : ports.length && ports.every(v => shipOrders(v.fleet!).length >= battle.queue) ? t.error.portFull : blocked(d, { action: 'launch', site: site.id })}
         action={() => fishing.forEach((v) => d.change({ action: 'launch', site: v.id }))}
       />
       <Action
@@ -981,8 +982,8 @@ function Port({ d, site }: { d: Desk; site: Site }) {
             detail={(count > 1 ? '×' + count + ' · ' : '') + listCost({ grain: 0, timber: spec.timber, ore: spec.ore })}
             tip={captions.navy + ' · ' + campaignRules.shipSeconds[kind] + 's'}
             reason={
-              !ready.length && ports.every((v) => v.fleet?.build)
-                ? t.error.queued
+              !ready.length && ports.every((v) => shipOrders(v.fleet!).length >= battle.queue)
+                ? t.error.portFull
                 : !ready.length
                   ? ui.error.berth
                   : d.state.stock.timber < spec.timber

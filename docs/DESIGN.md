@@ -103,7 +103,7 @@ Drag across any part of a soldier to select troops, including behind buildings.
 Double-click a villager, soldier or building to select the matching type on screen.
 Triple-click any ordinary unit to select its type across the map. Boats and harbours do this on double-click. Shift-click to toggle individual harbours.
 Shift-double-click another unit type to add it. A production click sends one order to each selected
-producer, subject to availability, housing and payment. Each harbour can build one hull at a time.
+producer, subject to availability, housing and payment. Each harbour builds one hull at a time and accepts eight orders including the active one. Waiting fishing boats reserve berths. A blocked launch waits without a second charge. Cancelling an order or dismantling a harbour refunds each outstanding hull once.
 Walls and gates reveal 13 units. Wall turrets reveal 17, plus two per lookout level.
 Stand your ground (**G**) on the unit bar posts the selected troops. The War Table stance applies across
 the army. Posted soldiers engage enemies within seven units of their post and return when the area clears or their target moves beyond eight units.

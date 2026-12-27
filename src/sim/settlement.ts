@@ -81,7 +81,17 @@ export type Site = Point &
     repairPaid?: boolean
     level?: number
     garrison?: import('./battle').Fighter[]
-    fleet?: { trips: number[]; build: number; hull?: number; trade: boolean; waters?: Point[] }
+    fleet?: {
+      trips: number[]
+      build: number
+      hull?: number
+      trade: boolean
+      waters?: Point[]
+      // Keep the active hull and remaining ticks readable by older saves.
+      ticket?: number
+      issued?: number
+      waiting?: { hull: number; ticket: number }[]
+    }
   }
 export type BuildingOrder = { type: 'place'; kind: Plan; target: Point }
 export type Task =
@@ -512,6 +522,8 @@ export function demolish(s: World, id: number, destroyed = false) {
     if (destroyed) continue
     change(s.stock, k, refund[k], 'salvage')
     for (const unit of camp?.queue ?? []) change(s.stock, k, rankCost(unit,house(s.realm.setup.faction).siegeDiscount)[k], 'refund:unit')
+    if (k !== 'grain') for (const job of site.fleet?.waiting ?? [])
+      change(s.stock, k, campaignRules.ships[job.hull]![k], 'refund:ship')
     if (site.fleet?.build)
       change(
         s.stock,

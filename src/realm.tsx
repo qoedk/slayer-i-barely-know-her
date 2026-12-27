@@ -18,7 +18,7 @@ import { settings, type Point } from './data/harbour'
 import type { Desk } from './strategy'
 import { clean, rollSeed } from './match'
 import { speak } from './sound'
-import { canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
+import { berthAvailable, shipOrders, canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
 export function TowerOrders({ d, tower, site }: { d: Desk; tower: Point & import('./sim/realm').Turret; site?: number }) {
   const rank = tower.lookout ?? 0
   const p = site === undefined ? {x:tower.x,z:tower.z} : undefined
@@ -249,15 +249,15 @@ export function Table({ d }: { d: Desk }) {
           {tab === 1 && (
             <>
               <small>{t.navy}</small>
-              {port && !!port.fleet?.build && (
-                <button onClick={() => issue('cancelShip', port.id)}>
-                  {t.ships[port.fleet.hull ?? 2]} ×
+              {port && port.fleet && shipOrders(port.fleet).map(job => (
+                <button key={job.ticket} onClick={() => d.issue({type:'realm', action:'cancelShip', index:port.id, ticket:job.ticket})}>
+                  {t.ships[job.hull]} ×
                 </button>
-              )}
+              ))}
               {port ? (
                 c.ships.map((v, i) => (
                   <button
-                    disabled={!!port.fleet?.build || s.stock.timber < v.timber || s.stock.ore < v.ore}
+                    disabled={!berthAvailable(s, port, i) || s.stock.timber < v.timber || s.stock.ore < v.ore}
                     onClick={() => {
                       d.issue({ type: 'realm', action: 'ship', index: i, crew: [port.id] })
                       speak('ship')

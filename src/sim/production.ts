@@ -42,7 +42,10 @@ export function restoreProduction(s: State & { training?: number }) {
   if (s.births.length) s.production[workplace(s.births[0]!)]!.training = s.training ?? 0
   delete s.training
   if (s.war.scouting) enqueue(s, 0, 'scout')
-  for (const site of s.sites) if (site.fleet?.build) enqueue(s, site.id, 'ship')
+  for (const site of s.sites) if (site.fleet?.build) {
+    enqueue(s, site.id, 'ship')
+    for (let i = 0; i < (site.fleet.waiting?.length ?? 0); i++) enqueue(s, site.id, 'ship')
+  }
   for (const camp of s.war.camp) camp.queue.forEach(() => enqueue(s, camp.site, 'troop'))
   for (const job of s.realm.recruits) if (job.camp !== undefined) enqueue(s, job.camp, 'special')
   for (const job of s.court.projects) {

@@ -34,7 +34,8 @@ export const text = {
   empty: 'Earn powers by advancing an age.',
   error: {
     age: 'Advance an age first.',
-    full: 'Upgrade the harbour for more berths or wait for the current launch.',
+    full: 'All fishing berths are reserved. Upgrade this harbour for more.',
+    portFull: 'Harbour queue full.',
     cost: 'Gather the missing supplies first.',
     done: 'Already claimed.',
     max: 'Fully upgraded.',
