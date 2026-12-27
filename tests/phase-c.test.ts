@@ -1,3 +1,4 @@
+import { homeX, homeZ } from '../src/data/realm'
 import { player } from '../tools/competitive-player'
 import { mooring } from '../src/sim/ports'
 import { expect, test } from 'vitest'
@@ -8,7 +9,7 @@ import { direct } from '../src/sim/realm'
 import { decree, refusal, courtTick } from '../src/sim/court'
 import { decode, snapshot } from '../src/match'
 import { settings } from '../src/data/harbour'
-import { meadow, plans } from '../src/data/settlement'
+import { plans } from '../src/data/settlement'
 
 const site = (kind: Site['kind'], id = 1): Site => ({ kind, id, x: 20, z: -4, progress: 9999 })
 test('natural fields cap the last load and accept a replacement on exactly the spent plot', () => {
@@ -308,9 +309,10 @@ test('live invasion survives reload, fights ashore, or loses passengers and fund
   const ship = warshipOf(landed)!
   expect(sorted(ship.army.map((g) => g.id))).toEqual(sorted(ids))
   const beach = ship.landing!.beach
-  // Leave the beach open for the attack branch. The shore bot can otherwise
-  // kill all three landing troops before they reach their first target.
-  step(landed, [{ type: 'march', ids: landed.war.army.map((u) => u.id), target: meadow.drop }])
+  // Move the defenders inland for the open-beach branch. A large formation
+  // at the hall can still intercept all three passengers along the shore.
+  const inland = { x: homeX(), z: homeZ() - 32 }
+  step(landed, [{ type: 'march', ids: landed.war.army.map((u) => u.id), target: inland }])
   until(landed, 75, () => !ship.landing)
   expect(ship.army).toHaveLength(0)
   expect(sorted(landed.war.wave!.ids)).toEqual(sorted(ids))

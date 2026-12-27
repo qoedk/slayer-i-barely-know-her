@@ -1,3 +1,5 @@
+import { captions } from './realm'
+import { armourCosts, elite, weaponBonus, type forgeTracks } from '../data/expansion'
 import { script } from './yrsa'
 import { resources, type Stock } from '../data/settlement'
 import { ui } from './strategy'
@@ -138,10 +140,20 @@ export const text = {
     camp: '+50% training speed',
   },
 }
-export function listCost(cost: Stock) {
+export function forgeEffect(action: typeof forgeTracks[number], tier: number) {
+  const duration = tier === armourCosts.length ? ' · Lasts ' + elite.seconds / 60 + ' minutes, renewable' : ''
+  if (action === 'armour') return tier > elite.forge
+    ? 'Reinforced towers · +' + elite.towerDamage + ' damage per volley' + duration
+    : ui.armourHint
+  const hint = action === 'melee' ? ui.meleeHint : ui.archeryHint
+  return hint + ' +' + weaponBonus * 100 + '%' + (action === 'archery' && tier > elite.forge
+    ? ' · Warships +' + elite.navalDamage + ' damage per volley' : '') + duration
+}
+export function listCost(cost: Stock & { gold?: number }) {
   return resources
     .filter((k) => cost[k])
     .map((k) => cost[k] + ' ' + ui[k])
+    .concat(cost.gold ? [cost.gold + ' ' + captions.gold] : [])
     .join(' · ')
 }
 export const studyNames = { ...warText, queen: text.royal, worker: text.worker, boat: text.boat }

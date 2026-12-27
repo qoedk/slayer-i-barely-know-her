@@ -2260,7 +2260,7 @@ dd {
 
 /* The flight roster adds three Workshop commands. Keep the whole price visible. */
 .desk.site:has([data-tech="train-airbow"]) {
-  max-width: calc(100vw - 184px);
+  max-width: calc(100vw - 232px);
   > .focus-label { flex-basis: 152px; }
   > .act { padding-inline: 3px; font-size: 14px; line-height: 1.02; }
   > .act em { font-size: 12px; line-height: 1.05; }

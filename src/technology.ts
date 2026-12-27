@@ -11,7 +11,7 @@ import {
   studies,
   tech,
   upgrades,
-  weaponBonus,
+  elite,
 } from './data/expansion'
 import { minimumTraining, ranks, type Troop } from './data/battle'
 import { settings } from './data/harbour'
@@ -23,7 +23,7 @@ import { scoutError, trainError } from './sim/battle'
 import { mana } from './sim/dynasty'
 import type { State } from './sim/harbour'
 import { treeText as tx } from './i18n/tree'
-import { text as t, listCost, studyNames } from './i18n/court'
+import { text as t, forgeEffect, listCost, studyNames } from './i18n/court'
 import { ui } from './i18n/strategy'
 import { dynastyText as lore } from './i18n/dynasty'
 import { warText as war, price } from './i18n/battle'
@@ -261,17 +261,17 @@ export function technologies(s: State): Technology[] {
     const engine = action === 'engines',
       kind = engine ? 'workshop' : 'forge'
     const owned = engine ? path.siege : (c[action] ?? 0)
-    armourCosts.forEach((cost, i) => {
+    const costs = engine ? armourCosts.slice(0, elite.forge) : armourCosts
+    costs.forEach((cost, i) => {
+      const required = Math.min(i + 1, elite.forge)
       const n = i + 1
       const effect = engine
         ? tx.engine + ' · +' + (dynasty.bonus / 5) * 100 + '%'
-        : action === 'armour'
-          ? ui.armourHint
-          : (action === 'melee' ? ui.meleeHint : ui.archeryHint) + ' +' + weaponBonus * 100 + '%'
+        : forgeEffect(action, n)
       add({
         id: action + n,
         section: kind,
-        age: Math.max(req(kind), n),
+        age: Math.max(req(kind), required),
         title: (engine ? lore.engines : ui[action]) + ' ' + tier(n),
         kind,
         icon: kind,
@@ -281,14 +281,14 @@ export function technologies(s: State): Technology[] {
         done: owned >= n,
         job: owned === i ? c.projects.find((q) => q.action === action) : undefined,
         order: (site) => ({ action, site }),
-        needs: i ? [action + i, ...(engine ? [] : [levelId('forge', n)])] : [],
+        needs: i ? [action + i, ...(engine ? [] : [levelId('forge', required)])] : [],
         reason:
           owned < i
             ? tx.lockedBy + ' ' + (engine ? lore.engines : ui[action]) + ' ' + tier(i)
             : !engine &&
                 built(kind) &&
-                !s.sites.some((v) => v.kind === kind && complete(v) && (v.level ?? 1) >= n)
-              ? missing(kind) + ' ' + tier(n)
+                !s.sites.some((v) => v.kind === kind && complete(v) && (v.level ?? 1) >= required)
+              ? missing(kind) + ' ' + tier(required)
               : undefined,
       })
     })

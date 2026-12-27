@@ -1,3 +1,4 @@
+import { port } from './terrain'
 import { day, shifts, locals, type Gesture, type Resident, type Commodity } from '../data/life'
 import { settings } from '../data/harbour'
 
@@ -37,7 +38,16 @@ export function routine(index: number, tick: number) {
   const now = (tick + offset) % duration
   const leg = legs.find((l) => now < l.end)!
   const phase = (now - leg.start) / (leg.end - leg.start)
-  return { x: leg.x + leg.dx * phase, z: leg.z + leg.dz * phase, phase, leg }
+  const z = leg.z + leg.dz * phase
+  const name = locals[index]
+  const [u, , width] = port.royal
+  const shift = u + (settings.deck[0][2] - width) / 2
+  // The porter turns onto the landing from the lane. The carpenter stays beside the logs.
+  const x = leg.x + leg.dx * phase
+  const [start] = shifts.rune.from
+  const turn = shifts.rune.stops[2][1]
+  const share = name === 'tor' ? 1 : name === 'rune' ? Math.min(1, Math.max(0, (x - start) / (turn - start))) : 0
+  return { x: x + shift * share, z, phase, leg }
 }
 
 export function harbourDay() {

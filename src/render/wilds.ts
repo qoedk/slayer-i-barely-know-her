@@ -1,3 +1,4 @@
+import { wideView } from '../data/graphics'
 import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { campaign } from '../data/expansion'
@@ -59,6 +60,8 @@ export function palm() {
   return b.mesh()
 }
 function terrain(world: T.Group) {
+  const detail = new T.Group(), distant = new T.Group()
+  world.add(detail, distant)
   const base = texture()
   base.repeat.set(1, 1)
   const ground = new T.MeshStandardMaterial({ vertexColors: true, map: base })
@@ -95,7 +98,7 @@ function terrain(world: T.Group) {
     }
     for (const group of groups.values()) paintGroup(geo, mat, group, cast)
   }
-  function paintGroup(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast: boolean) {
+  function paintGroup(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast: boolean, parent = geo === stone ? detail : world) {
     const mesh = new T.InstancedMesh(geo, mat, stamps.length)
     mesh.castShadow = cast
     mesh.receiveShadow = true
@@ -107,7 +110,7 @@ function terrain(world: T.Group) {
       mesh.setMatrixAt(j, transform.matrix)
       mesh.setColorAt(j, color)
     }
-    world.add(mesh)
+    parent.add(mesh)
   }
   const dune = new T.Color(0xd2995d), crest = new T.Color(0xffdf99), riverBank = new T.Color(0x739249)
   const sand = new T.Color(japanMap?0xe2ba90:deltaMap ? 0xad7244 : 0xbf9464),
@@ -223,12 +226,21 @@ function terrain(world: T.Group) {
           }
         }
       paint(stone, plain, rocks)
+      // Only the coast and crags survive at strategic scale. Keep the full
+      // gravel batches and their original culling bounds for closer views.
+      const large = rocks.filter(([, scale]) => scale[0] >= wideView.stoneRadius)
+      if (large.length) paintGroup(stone, plain, large, true, distant)
       paint(spruceTree.geometry, spruceTree.material, trees)
       if(blossom)paint(blossom.geometry,blossom.material,pink)
       if(reeds)paint(reeds.geometry,reeds.material,canes)
       if (pads) paint(pads.geometry, pads.material, lilies, false)
       paint(tuft.geometry, tuft.material, flowers, false)
     }
+  distant.visible = false
+  return (span: number) => {
+    distant.visible = span >= (distant.visible ? wideView.leave : wideView.enter)
+    detail.visible = !distant.visible
+  }
 }
 function chest() {
   const b = new Batch()
@@ -243,7 +255,7 @@ function chest() {
   return b.mesh()
 }
 export function wilds(world: T.Group) {
-  terrain(world)
+  const stones = terrain(world)
   const japanese = japanMap || landscape?.tree==='cedar'
   const breeze = japanMap ? strait(world)
     : japanese ? driftingPetals(world, [caches[3]!, { x: 71, z: -40 }, { x: 151, z: -50 }])
@@ -309,7 +321,8 @@ export function wilds(world: T.Group) {
     world.add(refuge)
     return { fabric, soldier, draw, refuge }
   })
-  return (s: State, t: number) => {
+  return (s: State, t: number, span: number) => {
+    stones(span)
     breeze?.(t)
     for (const [i, h] of loot.entries()) h.visible = !s.taken[i] && !!s.chart[cell(caches[i]!)]
     for (const [i, f] of s.forts.entries()) {

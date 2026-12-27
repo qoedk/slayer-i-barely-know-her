@@ -1,19 +1,40 @@
 import { homeX, homeZ, homeTerritory, region } from '../data/realm'
-import { journey, nearest, port } from './terrain'
+import { journey, nearest, port, seat } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { meadow as m, sources } from '../data/settlement'
 type Rect = readonly [number, number, number, number]
 const lane: Rect = [cfg.shoreBounds[0], m.gate.x, cfg.shoreBounds[2], cfg.shoreBounds[3]]
+export function hallDoor() {
+  return seat.lift ? { x: homeX() + seat.hall.x, z: homeZ() + seat.stairs.door } : m.drop
+}
+export function stairLift(p: Point) {
+  const { stairs, lift, hall } = seat
+  if (!lift || Math.abs(p.x - homeX() - hall.x) > 1.05) return 0
+  const z = p.z - homeZ()
+  if (z >= stairs.foot || z < stairs.door - .15) return 0
+  const step = Math.ceil(stairs.count * (stairs.foot - z) / (stairs.foot - stairs.top))
+  return lift * Math.min(step, stairs.count) / stairs.count
+}
+function cargoStart() {
+  return port.royal[1] + port.royal[3] / 2 - cfg.cargoDepth
+}
 function pierAreas() {
   const docks: Rect[] = port.landings.map(([x, z, w, d], i) => {
     const usable =
       w / 2 -
       (i === 0 ? cfg.clearance[0] : x < 0 ? cfg.clearance[1] : Math.min(cfg.clearance[2], w / 2 - 0.18))
-    return [x - usable, x + usable, lane[2], i === 0 ? cfg.cargoStart : z + d / 2 - cfg.endGap]
+    const end = i === 0 ? (port.head?.[1] ?? cargoStart()) : z + d / 2 - cfg.endGap
+    return [x - usable, x + usable, lane[2], end]
   })
-  const [, pierZ, , length] = cfg.deck[0]
-  const cargo: Rect = [...cfg.cargoLane, lane[2], pierZ + length / 2 - cfg.endGap]
-  docks.push(cargo)
+  const [x, z, , d] = port.royal
+  if (port.head) {
+    const [u, v, w] = port.head
+    docks.push([u - w / 2 + 1.28, u + w / 2 - 1.1, v - .65, v + .6])
+  } else {
+    docks.push([x + cfg.cargoLane[0], x + cfg.cargoLane[1], lane[2], z + d / 2 - cfg.endGap])
+  }
+  if (seat.lift) docks.push([seat.hall.x - .68, seat.hall.x + .68, seat.stairs.door, lane[3]])
+  for (const [x, end] of seat.walks) docks.push([x - .24, x + .24, lane[2], end])
   return [lane, ...docks]
 }
 let cached: typeof port | undefined
@@ -48,21 +69,23 @@ export function quay(p: Point) {
 }
 // The jetties join on a single waterfront lane. Turn on its centre line
 // when crossing between them, so even interrupted orders cannot cut over water.
-function onPier(from: Point, to: Point) {
+function onPier(from: Point, to: Point): Point[] {
   const areas = walkable()
-  const same = areas.some(([l, r, b, t]) =>
-    [from, to].every(
-      (p) => p.x >= homeX() + l && p.x <= homeX() + r && p.z >= homeZ() + b && p.z <= homeZ() + t,
-    ),
-  )
-  if (same) return [to]
-  // The last section of the royal pier narrows between two cargo stacks.
-  if ([from, to].every((p) => Math.abs(p.x - homeX()) <= areas[1]![1]))
-    return [{ x: homeX(), z: homeZ() + cfg.cargoStart }, to]
+  const on = (p: Point, [l, r, b, t]: Rect) =>
+    p.x >= homeX() + l && p.x <= homeX() + r && p.z >= homeZ() + b && p.z <= homeZ() + t
+  if (areas.some(rect => on(from, rect) && on(to, rect))) return [to]
+
+  // The head (or narrow cargo aisle) meets the stem at one safe turning point.
+  const outer = areas[1 + port.landings.length]!
+  const stem = areas[1]!
+  const hub = { x: homeX() + port.royal[0], z: homeZ() + stem[3] }
+  const leave = port.head && on(from, outer)
+  const enter = port.head && on(to, outer)
+  if ((on(from, outer) && on(to, stem)) || (on(to, outer) && on(from, stem))) return [hub, to]
   const z = homeZ() + (lane[2] + lane[3]) / 2
   return [
-    ...(from.z > homeZ() + lane[3] ? [{ x: from.x, z }] : []),
-    ...(to.z > homeZ() + lane[3] ? [{ x: to.x, z }] : []),
+    ...(leave ? [hub, { x: hub.x, z }] : on(from, lane) ? [] : [{ x: from.x, z }]),
+    ...(enter ? [{ x: hub.x, z }, hub] : on(to, lane) ? [] : [{ x: to.x, z }]),
     to,
   ]
 }

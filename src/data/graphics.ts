@@ -55,3 +55,6 @@ export const troopPageSize = 64
 
 // Orthographic view height and nearby troop count. Separate exit thresholds prevent flicker.
 export const crowdDetail = { enter: 90, leave: 65, height: 19, close: 17, density: 0.4 }
+
+// At strategic zoom even a small patrol occupies very few pixels per fighter.
+export const wideView = { enter: 30, leave: 29, depthSamples: 8, stoneRadius: 0.16, reflectionMoving: 0.075, reflectionIdle: 0.32 }

@@ -3,7 +3,7 @@ import { architecture } from '../data/architecture'
 import { villages } from '../data/villages'
 import { homeX, homeZ } from '../data/realm'
 import type {Civilisation} from '../i18n/civilisation'
-import { deltaMap,japanMap,landscape,port } from '../sim/terrain'
+import { deltaMap,japanMap,landscape,port,seat } from '../sim/terrain'
 import { cherry } from './japan'
 import { palms } from './horizon'
 import { regalia } from './ages'
@@ -13,10 +13,12 @@ import * as T from 'three'
 import { townBuilding } from './town'
 import { skiff as craft } from './industry'
 import { longship, rowboat } from './ships'
-import { forest, land, meadow } from './land'
+import { palm } from './wilds'
+import { nativeTree } from './landscapes'
+import { bluff, forest, land, meadow, elevation, shore, spruce } from './land'
 import { ducks } from './birds'
 import { wharf } from './wharf'
-import { gradient, shadow, dice } from './craft'
+import { Batch, gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
 export function village(art:Civilisation['art']) {
@@ -47,15 +49,16 @@ export function village(art:Civilisation['art']) {
     z: number,
     yaw: number,
     scale = 1,
+    lift = 0,
   ) {
     const h = townBuilding(art, kind, seed, false)
-    h.position.set(x, 0.746, z)
+    h.position.set(x, 0.746 + lift, z)
     h.rotation.y = yaw
     h.scale.multiplyScalar(scale)
     h.updateMatrix()
     for (const p of (h.userData.smoke??[]) as T.Vector3[]) smokePoints.push(p.clone().applyMatrix4(h.matrix))
     const s = shadow(7 * scale, 6.6 * scale, 0.88)
-    s.position.set(x, 0.812, z)
+    s.position.set(x, 0.812 + lift, z)
     const root = new T.Group()
     root.position.copy(h.position)
     root.rotation.y = yaw
@@ -65,18 +68,59 @@ export function village(art:Civilisation['art']) {
     world.add(root, s)
     tiers.push(regalia(root, h, kind === 'hall' ? 1.68 : 1))
   }
-  house('hall', 2, 3.54, -5.51, -0.08)
-  // Deposits along the shore replace an entire frontage, including its shadow.
+  const { hall, lift, plots } = seat
+  if (lift) {
+    const stairs = new Batch()
+    const { stone, trim } = villages[style]
+    const { count, foot, top, door } = seat.stairs
+    const tread = (foot - top) / count
+    for (let i = 1; i <= count; i++) {
+      const y = .83 + lift * i / count
+      const z = foot - (i - .5) * tread
+      stairs.box([hall.x, y - .18, z], [2.26, .36, tread + .02], stone)
+      for (const side of [-1, 1]) {
+        const x = hall.x + side * 1.17
+        stairs.box([x, y, z], [.19, .45, tread + .01], trim)
+        if (i === 1 || i === count) stairs.box([x, y + .33, z], [.35, .58, .36], stone)
+      }
+    }
+    stairs.box([hall.x, .75 + lift, door], [4.9, .18, .58], stone)
+    world.add(stairs.mesh())
+  }
+  house('hall', 2, hall.x, hall.z, lift ? 0 : hall.x < 0 ? .19 : -.08, 1, lift)
+  // Deposits and west-facing courts displace the corresponding shopfronts.
   const occupied = (x: number) => port.deposits.some(([u]) => Math.abs(u - x) < 3)
   if (!occupied(-9)) house(front[0], 3, -9.05, -4.7 - recess * .55, turn * .65)
-  if (!occupied(-4.5)) house(front[1], 1, -3.65, -4.8 - recess, turn, 1.03)
+  if (hall.x > 0 && !occupied(-4.5)) house(front[1], 1, -3.65, -4.8 - recess, turn, 1.03)
   if (!occupied(9.5)) house(front[2], 2, 9.43, -4.8 - recess * .45, -turn, 1.05)
-  house(back[0], 2, -6.3, -8.65 - recess, -turn)
-  house(back[1], 3, -1.27, -9.48, turn)
-  house(back[2], 3, 9.44, -8.65 - recess, -turn)
-  if (style === 'timber') house('tower', 5, -11.68, -2.16, 0.22)
+  plots.forEach(([x, z, yaw], i) => {
+    const raised = bluff(x, z)
+    const scale = z > 0 ? .79 : .96
+    if (z > 0) {
+      const base = new Batch()
+      const height = raised + 1.1
+      base.box([x, .78 + raised - height / 2, z], [3, height, 3.35], villages[style].stone)
+      base.box([x, .73 + raised, z], [3.16, .15, 3.48], villages[style].deck)
+      world.add(base.mesh())
+    }
+    house(back[i]!, i ? 3 : 2, x, z, yaw, scale, raised)
+  })
+  const species = villages[style].tree
+  for (const x of [-12.7, -11.88, 11.74]) {
+    for (let z = x === -12.7 ? 1.6 : .9; z < shore(x) - .85; z += 1.75) {
+      if (plots.some(([u, v]) => Math.hypot(u - x, v - z) < 2.28)) continue
+      const seed = Math.round(z * 13 + Math.abs(x))
+      const tree = species === 'palm' ? palm() : species === 'native' ? spruce(seed)
+        : nativeTree(species === 'cherry' ? 'cedar' : species, seed)
+      tree.scale.setScalar(2.4 + (seed % 5) * .32)
+      tree.position.set(x, elevation(x, z) - .12, z)
+      world.add(tree)
+    }
+  }
   const ship = longship(art.ships)
-  ship.position.set(-4.55, 0, 4.52)
+  const [dockX, , width] = port.royal
+  const shipX = dockX + (dockX < 0 ? 1 : -1) * (width / 2 + 2.45)
+  ship.position.set(shipX, 0, port.head ? Math.min(4.52, port.head[1] - 4.05) : 4.52)
   ship.rotation.y = 1.28
   const sail = ship.getObjectByName('royal-ensign') as T.Mesh
   const boat =
@@ -97,9 +141,10 @@ export function village(art:Civilisation['art']) {
         : art.ships === 'sun barge'
           ? craft('sun barge')
           : boat.clone()
-  skiff.position.set(port.west ? port.west[0] - 2.25 : -9.5, 0, port.west ? port.west[1] + .7 : 2.1)
+  skiff.position.set(port.west ? port.west[0] - 2.25 : -9.5, 0, Math.max(seat.west[0] + 1.6, port.west ? port.west[1] + .7 : 2.1))
   skiff.rotation.y = 1.69
   const { family, swim } = ducks(art.villagers)
+  if (dockX) family.position.set(dockX < 0 ? -.7 : -1, 0, 5.25)
   world.add(ship, boat, skiff, family)
   const life = harbourLife(world, boat, family,art.villagers)
   // The sail can hide the entire western pier. Fade its canvas when Yrsa
@@ -130,9 +175,10 @@ export function village(art:Civilisation['art']) {
     queenZ -= world.position.z
     tiers.forEach((fn, i) => fn(state.court.era, t, i ? 1 : state.hallLevel))
     swim(t)
-    const projectedX = Math.cos(scene.rotation.y) * queenX + Math.sin(scene.rotation.y) * queenZ
-    const projectedY = -Math.sin(scene.rotation.y) * queenX + Math.cos(scene.rotation.y) * queenZ
-    const edge = Math.max(Math.abs(projectedX + 6.05) - 2.89, projectedY - 1.6)
+    const dx = queenX - shipX, dz = queenZ - ship.position.z
+    const projectedX = Math.cos(scene.rotation.y) * dx + Math.sin(scene.rotation.y) * dz
+    const projectedY = -Math.sin(scene.rotation.y) * dx + Math.cos(scene.rotation.y) * dz
+    const edge = Math.max(Math.abs(projectedX) - 2.89, projectedY + .43)
     canvas.opacity = T.MathUtils.smoothstep(edge, -0.08, 0.94) * 0.89 + 0.11
     canvas.depthWrite = canvas.opacity > 0.95
 

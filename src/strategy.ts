@@ -1,4 +1,5 @@
 import {flying,flight} from './data/flight'
+import { stairLift } from './sim/paths'
 import {courtFor} from './i18n/registry'
 
 import { rivalry } from './banter'
@@ -9,7 +10,7 @@ import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { targets } from './sim/rival'
-import { cell } from './sim/terrain'
+import { cell, seat } from './sim/terrain'
 import { durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
@@ -129,7 +130,7 @@ export function commandDesk(
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
     projected
-      .set(p.x, cfg.height + h, p.z)
+      .set(p.x, cfg.height + h + stairLift(p), p.z)
       .applyMatrix4(view.world.matrixWorld)
       .project(view.camera)
     return { x: ((1 + projected.x) * innerWidth) / 2, y: ((1 - projected.y) * innerHeight) / 2 }
@@ -170,7 +171,7 @@ export function commandDesk(
       (v) => state.chart[cell(v)] && near(v, v.kind === 'timber' ? 1.42 : 0.61, 1.93, 2.1),
     )
     if (node >= 0) return { type: 'source', resource: state.nodes[node]!.kind, node }
-    if (near(meadow.hall, 2.46, 3.04, 3.2)) return { type: 'hall' }
+    if (near(meadow.hall, seat.lift + 2.46, 3.04, 3.2)) return { type: 'hall' }
   }
   function shipLabel(id: number) {
     const v = state.realm.ships.find((a) => a.id === id)
@@ -882,7 +883,7 @@ export function commandDesk(
       })
     if (w.homeHP < rules.homeHP)
       next.push({
-        ...project(meadow.hall, 5.62),
+        ...project(meadow.hall, seat.lift + 5.62),
         key: 'home',
         progress: w.homeHP / rules.homeHP,
         label: ui.hall,

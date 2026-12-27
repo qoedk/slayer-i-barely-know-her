@@ -1,3 +1,5 @@
+import { seat } from '../sim/terrain'
+import { meadow } from '../data/settlement'
 import * as T from 'three'
 import { Batch, glow, type V } from './craft'
 import { durability, type Site } from '../sim/settlement'
@@ -135,14 +137,15 @@ export function volleys(world: T.Group) {
       m.visible = true
       m.geometry = (v.tier ?? 1) > 1 ? orb : arrow
       const f = (s.tick - v.tick) / 10
+      const lift = v.from.x === meadow.hall.x && v.from.z === meadow.hall.z ? seat.lift : 0
       m.position.set(
         v.from.x + (v.to.x - v.from.x) * f,
-        4.6 - f * 3 + sin(PI * f),
+        4.6 + lift - f * (3 + lift) + sin(PI * f),
         v.from.z + (v.to.z - v.from.z) * f,
       )
       m.quaternion.setFromUnitVectors(
         new T.Vector3(0, 0, 1),
-        new T.Vector3(v.to.x - v.from.x, -3 + PI * cos(PI * f), v.to.z - v.from.z).normalize(),
+        new T.Vector3(v.to.x - v.from.x, -3 - lift + PI * cos(PI * f), v.to.z - v.from.z).normalize(),
       )
       ;(m.material as T.MeshBasicMaterial).color.setHex(
         v.tier === 3 ? 0xff591e : v.tier === 2 ? 0x434357 : v.enemy ? 0xff8047 : 0xffe684,

@@ -266,6 +266,7 @@ export function newMatch() {
     s.realm.setup.terrain,
     s.realm.setup.starts,
     s.realm.setup.port,
+      s.realm.setup.waterfront === 1,
   )
   if (!s.court.profile.name) {
     const court = courtFor(s.realm.setup.faction)

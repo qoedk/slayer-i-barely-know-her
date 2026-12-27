@@ -16,13 +16,22 @@ Harbours mark reachable schools of fresh tilapia and floating driftwood. Fishing
 tilapia for Grain or driftwood for Timber. Switch routes at the harbour or right-click a patch
 with a fishing boat selected. Cargo already aboard keeps its original type.
 
-Each court has a fixed starting village. The plans in `src/data/waterfront.ts` set two to
+Each court has a fixed starting village. The plans in `src/data/geography.ts` shape both
+banks, place the great hall and its stairs, and turn houses to face their own waterfront.
+Ravenfjord sits between high banks, Pearl Lagoon wraps around a bay, and Sun Steps
+overlooks an open shore. Workers delivering to a raised hall climb the steps with their
+load, unload at the door and descend for the next trip. The queen and soldiers can use
+the same stairs. New recruits still muster on the waterfront.
+The royal pier joins a level shore path with extra walks along selected headlands.
+
+The plans in `src/data/waterfront.ts` set two to
 four walkable piers and the actual grain, timber and ore positions. Waterfront deposits
 replace buildings along the shore path. Workers can turn a spent field there into a farm.
-The royal landing stays central. Fishing crews, moorings and cargo follow the side piers.
+Each court sets the position, width and length of its royal landing. Some end in a
+walkable T or elbow. The queen starts on the main deck, and the ship, cargo and
+dock workers follow its position. Fishing crews use their own jetty.
 Yields stay the same, while hauling times depend on the layout. Building rows, crops,
-trees and pier finishes are in `src/data/villages.ts`. Saves from before these layouts
-and guided lessons retain the original three piers and eastern resources.
+trees and pier finishes are in `src/data/villages.ts`. Guided lessons retain the original three piers and eastern resources.
 The building preview shows whether
 the chosen footprint is clear. Only harbours show suggested berths.
 Fresh skirmishes roll a seed. Both courts can start in any quadrant, with at least 100 world
@@ -84,7 +93,7 @@ Towers and upgraded halls defend each side automatically.
 Damaged main halls fire even at level I and double their volleys at half health. The home hall has
 1,920 HP with a shared incoming damage limit of 96/80/64 per simulation second by level. Additional
 Great Halls have 960 base HP. Frontier outposts keep their five-second capture rule.
-After contact, Easy waits 16 seconds between recruits. Medium waits 14 seconds at Legend if it retains 300 Grain, 200 Timber and 80 Ore after payment, and 16 seconds otherwise. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
+After contact, Easy waits 16 seconds between recruits. Medium normally waits 16 seconds. At Legend it waits 14 seconds if it retains 300 Grain, 200 Timber and 80 Ore after payment, or five seconds with 1,200 Grain, 750 Timber and 350 Ore. The larger reserve raises its eventual army target from 26 to 34. It favours siege engines and archers and can spend another 35 seconds gathering 18 fighters before departure. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
 
 On Hard, threatened gatherers take short retreats. A court short of grain gatherers can sell ordinary market lots and buy Grain for the next paid worker. After a warship loss the court postpones replacement orders, avoids the last danger area and seeks an escort after repeated losses. Large armies stay together on the way to the hall and survivors return for another muster after a timed-out invasion. See the [competitive rematch](PLAYTEST-HARD-REMATCH-2026-12-16.md).
 
@@ -202,6 +211,10 @@ Use the invitation to open the first skirmish. Later campaigns can tell the same
 
 All courts keep gathering until a source runs out, regardless of stock. The top bar shows
 9999+ for grain, timber, ore and gold above 9,999. Hover for the exact spendable balance.
+
+At Legend a level III forge offers two more stages of each equipment line. Each order takes 30 seconds. Tier IV lasts for the match and costs 1,200 Grain, 600 Timber, 300 Ore and 150 Gold. Tier V costs twice as much. It lasts five minutes of simulation time and can be researched again after it expires. Cancelling an unfinished order returns all four payments.
+
+Each extra melee or archery tier adds five percentage points to the existing weapon bonus against troops. Archery also adds two damage per warship volley per extra tier. Armour IV and V each add two damage to tower volleys. Personal protection stays at 30%. Medium and Hard rivals can buy the same equipment if they retain their basic recruitment reserve.
 
 Four resources. The first three are real, the last is magic:
 
@@ -343,6 +356,7 @@ working titles.
 ### Military operations
 
 The main rival musters real troops outside her gate and keeps two guards back.
+On Medium and Hard, two visible attackers near the keep can recall watchpost parties and surveyors as well as raiders. Troops boarding ships stay with their fleet.
 Easy, Medium and Hard can maintain one, two or three surveyed outposts respectively.
 Medium and Hard commit a field army once 14 fighters are available against the player.
 They leave six minutes between successful naval landings to allow overland operations.

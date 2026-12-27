@@ -90,6 +90,7 @@ export type Setup = {
   faction?: Faction
   rival?: Faction
   terrain?: number
+  waterfront?: 0 | 1
   starts?: number
   port?: Faction
   seed: number
@@ -737,6 +738,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
       r.setup.terrain,
       r.setup.starts,
       r.setup.port,
+      r.setup.waterfront === 1,
     )
   if (action === 'ship') {
     const selected = new Set(d.crew)

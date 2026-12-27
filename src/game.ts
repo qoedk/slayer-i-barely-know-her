@@ -1,3 +1,4 @@
+import { seat } from './sim/terrain'
 import {courtFor} from './i18n/registry'
 import { courtAside, courtVoice } from './sound'
 import { medal } from './render/medal'
@@ -56,7 +57,10 @@ export function play(canvas: HTMLCanvasElement) {
   const origin = vec(homeX(), 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
   // Leave the western harvest clear of the War Table on narrow displays.
   const center = vec(...cam.start).add(origin)
-  if (state.realm.setup.port) center.x -= Math.max(0, 2 * cam.normal - innerWidth * cam.normal / innerHeight) / 2
+  // Leave room above an uphill roof and below the outermost piers.
+  center.z -= seat.lift * .76 + (seat.hall.x < 0 ? 1 + .68 * seat.lift : 0)
+  if (seat.hall.x > 0 && !seat.lift) center.z += Math.max(0, seat.east[1] - 4) * .86
+  center.x -= Math.max(0, 1.9 * cam.normal - innerWidth * cam.normal / innerHeight) / 2
   const harbour = vec(...cam.harbour).add(origin)
   const localMap = vec(...cam.map).add(origin)
   skirmishText(state.realm.setup)
@@ -280,7 +284,22 @@ export function play(canvas: HTMLCanvasElement) {
     pointer.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2)
     ray.setFromCamera(pointer, view.camera)
     const hit = ray.ray.intersectPlane(plane, vec(0, 0, 0))!
-    return hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
+    hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
+    // Pick the highest tread under the pointer before falling back to the quay.
+    const { stairs, lift, hall } = seat
+    if (lift) {
+      const along = ray.ray.direction.clone().applyAxisAngle(vec(0, 1, 0), -cam.angle)
+      for (let i = stairs.count; i > 0; i--) {
+        const rise = lift * i / stairs.count
+        const z = hit.z + along.z * rise / along.y - homeZ()
+        const tread = (stairs.foot - stairs.top) / stairs.count
+        const front = stairs.foot - (i - 1) * tread
+        if (z > front || z < (i === stairs.count ? stairs.door - .25 : front - tread)) continue
+        if (Math.abs(hit.x + along.x * rise / along.y - homeX() - hall.x) <= 1.08)
+          return hit.addScaledVector(along, rise / along.y)
+      }
+    }
+    return hit
   }
   function overQueen(x: number, y: number) {
     if (!state.war.yrsa.hp || state.aboard) return false
@@ -975,6 +994,8 @@ export function play(canvas: HTMLCanvasElement) {
     }
     requestAnimationFrame(frame)
   }
+  // Compile offscreen and initially hidden world materials before play.
+  view.prepare()
   requestAnimationFrame(frame)
   const api = {
     desk,

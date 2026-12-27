@@ -1,6 +1,7 @@
 import { newCourt } from './newCourts'
 import { harbourPet } from './critters'
-import { port } from '../sim/terrain'
+import { mooring } from '../data/waterfront'
+import { port, seat } from '../sim/terrain'
 import { workforce } from './workforce'
 import { economy } from '../data/settlement'
 import type { State } from '../sim/harbour'
@@ -55,14 +56,15 @@ function pets(group: T.Group,fabric:string) {
     raven = newCourt(fabric)?harbourPet(fabric,3):makeRaven()
   const brooch = jewels(),
     rope = guestList()
-  cat.root.position.set(...day.cat)
+  const berth = mooring(port)
+  cat.root.position.set(berth.crates, day.cat[1], berth.end - 1.32)
   cat.root.rotation.y = 0.6
-  goose.root.position.set(...day.goose)
+  goose.root.position.set(berth.x + berth.width / 2 - .78, settings.height, Math.min(4.14, berth.barrelZ - 1.56))
   goose.root.rotation.y = 0.27
-  rope.position.set(0, settings.height, 3.83)
+  rope.position.set(berth.x + berth.width / 2 - 2.1, settings.height, goose.root.position.z - .31)
   group.add(cat.root, goose.root, hen.root, raven.root, brooch, rope)
   const perch = port.deposits.some(([x]) => x === -4.5) ? vec(-1.35, 2.3, -3.08) : vec(-3.42, 4.2, -3.66),
-    loot = vec(1.53, 1.6, 5.67)
+    loot = vec(berth.barrels - .03, 1.6, berth.barrelZ - .03)
   for (const bird of [goose, hen]) {
     const shade = shadow(0.79, 0.66, 0.68)
     shade.position.y = 0.008
@@ -118,7 +120,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
   point('raven', animals.raven.root, 0.29, 0.26)
   const laundry = washingLine()
   laundry.root.position.set(-5.84, 0.77, -3.01)
-  if (!port.deposits.some(([x]) => x === -4.5)) group.add(laundry.root)
+  if (seat.hall.x > 0 && !port.deposits.some(([x]) => x === -4.5)) group.add(laundry.root)
   for (const kind of ['bread', 'fish'] as const) {
     const stand = marketStand(kind)
     const [x, z] = day.market[kind]
@@ -128,7 +130,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
     point(kind, stand, 0.82, 0.87)
   }
   const logs = timberPile()
-  logs.position.set(-1.39, settings.height, 1.69)
+  logs.position.set(mooring(port).logs, settings.height, 1.69)
   logs.scale.setScalar(0.91)
   group.add(logs)
   point('timber', logs, 0.48, 0.33)
@@ -164,7 +166,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
     const dt = t - previous
     previous = clock = t
     const blend = 1 - Math.exp(-11 * dt)
-    animals.animate(t, Math.hypot(queenX - day.goose[0], queenZ - day.goose[2]) < day.greetRange, react)
+    animals.animate(t, Math.hypot(queenX - animals.goose.root.position.x, queenZ - animals.goose.root.position.z) < day.greetRange, react)
     laundry.animate(t)
     for (const [index, person] of folks.entries()) {
       const name = locals[index]!
@@ -185,7 +187,7 @@ export function harbourLife(world: T.Group, boat: T.Group, ducks: T.Group, fabri
       // Leave the middle of the path to the queen. All offsets are decorative.
       const room = 1 - smooth(gap, 0.15, 1.43)
       const pier = z > -0.7
-      const side = name === 'magda' ? -1 : x < 0 ? -1 : 1
+      const side = name === 'magda' ? -1 : x < port.royal[0] ? -1 : 1
       const stepAside = pier ? side * room * (name === 'tor' ? 0.16 : 0.38) : 0
       const verge = pier ? 0 : room * (z < -1.5 ? -0.4 : 0.42)
       person.root.position.set(x + stepAside, 0.781 + 0.05 * smooth(z, -0.95, -0.41), z + verge)

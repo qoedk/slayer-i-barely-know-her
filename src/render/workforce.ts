@@ -1,3 +1,4 @@
+import { stairLift } from '../sim/paths'
 import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { economy, meadow } from '../data/settlement'
@@ -112,6 +113,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       if (dx || dz) root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * blend
       let action: Gesture = walking ? 'walk' : working ? 'work' : 'idle'
       if (w.cargo) action = 'carry'
+      const lift = stairLift(w.position)
       const atPier = z > homeZ() - 0.76 && x < meadow.gate.x && z < homeZ() + 8
       // Separate shoulders in a shared lane without changing the route or delivery time.
       let offsetX = 0,
@@ -125,15 +127,16 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
         if (distance >= gap) continue
         const side = other === s ? 1 : 'id' in other && w.id > other.id ? 1 : -1
         const shift = (gap - distance) * 0.46 * side
-        if (atPier) offsetX += shift
+        if (atPier || lift) offsetX += shift
         else offsetZ += shift
       }
       const foot = vec(
         x - homeX() + T.MathUtils.clamp(offsetX, -0.38, 0.38),
-        atPier ? 0.835 : 0.789,
+        lift ? .84 + lift : atPier ? 0.835 : 0.789,
         z - homeZ() + T.MathUtils.clamp(offsetZ, -0.39, 0.39),
       )
-      if (previous.has(w.id)) root.position.lerp(foot, blend)
+      // Show the load on the doorstep even when the worker turns around on the next tick.
+      if (previous.has(w.id) && !(lift && w.cargo && !walking)) root.position.lerp(foot, blend)
       else root.position.copy(foot)
       previous.set(w.id, old.set(x, 0, z))
       const impact = model.animate(

@@ -9,7 +9,7 @@ export const settings = {
   spawn: { x: 0, z: 2.4 },
   height: 0.83,
   camera: {
-    start: [8.55, 1.18, 0.4],
+    start: [7.25, 1.18, 1.15],
     harbour: [-0.62, 1.28, 1.55],
     angle: -0.46,
     distance: 36,
@@ -18,7 +18,7 @@ export const settings = {
     wide: 34,
     map: [9, 1.18, -1.15],
     mapHeight: 32,
-    normal: 21.5,
+    normal: 28,
     panEast: 252,
     panWest: -28,
     panNorth: -128,
@@ -55,7 +55,7 @@ export const settings = {
   // Walkable widths account for stacks of timber, barrels and lamps.
   clearance: [0.94, 1.04, 1.08],
   endGap: 0.65,
-  cargoStart: 4.2,
+  cargoDepth: 3.6,
   cargoLane: [-0.018, 0.55],
   pickupRadius: 1.04,
   revealTime: 1.44,

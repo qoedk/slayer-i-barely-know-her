@@ -50,7 +50,7 @@ export function aim(d: Desk, a: Directive, p: Point, q: Point) {
 }
 export function freshSetup(setup: Setup): Setup {
   return { ...setup, tutorial: undefined, faction: setup.faction ?? 0, terrain: setup.terrain ?? 0,
-    starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }
+    waterfront: 1, starts: starts.version, seed: rollSeed(), rival: setup.rival ?? otherFaction(setup.faction) }
 }
 export function SetupPanel({ x, set, start }: { x: Setup; set: (x: Setup) => void; start: () => void }) {
   const terrain = x.terrain ?? 0

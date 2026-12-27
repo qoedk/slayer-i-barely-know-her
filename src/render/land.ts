@@ -1,4 +1,4 @@
-import { port } from '../sim/terrain'
+import { port, seat } from '../sim/terrain'
 import { homeX } from '../data/realm'
 import { landscape, scattered } from '../sim/terrain'
 import { nativeTree } from './landscapes'
@@ -11,14 +11,36 @@ import { settings as cfg } from '../data/harbour'
 
 const { sin, cos, PI } = Math
 const clip = (x: number) => Math.max(0, Math.min(x, 1))
+const ease = (v: number) => {
+  const t = clip(v)
+  return t * t * (3 - 2 * t)
+}
 export function shore(x: number) {
+  const [extent, inner] = x < 0 ? seat.west : seat.east
+  // Leave the royal ship and fishing circuit clear, then flare out on
+  // either side. Feather the eastern point out before the buildable berths.
+  const u = Math.abs(x)
+  const start = x < 0 ? 6.7 : port.fish[0] - 1
+  const arm = inner * ease((u - start) / 2) + (extent - inner) * ease((u - 8.5) / 2)
+  const fade = x < 0 ? ease((16 - u) / 3) : ease((13 - u) / 1.3)
   return (
-    0.24 * sin(1.45 * x) +
-    0.12 * sin(2.2 * x) +
-    0.56 * cos(0.68 * x) +
-    Math.max(0, Math.abs(x) - 11) * 0.24 +
-    0.67 * clip((x - 11) / 3)
+    arm * fade + 0.24 * sin(1.45 * x) + 0.12 * sin(2.2 * x) + 0.42 * cos(0.68 * x) +
+    Math.max(0, Math.abs(x) - 11) * 0.24 + 0.67 * clip((x - 11) / 3)
   )
+}
+export function bluff(x: number, z: number) {
+  const bank = x < 0 ? seat.west : seat.east
+  const edge = x < 0 ? 10.95 : 10.5
+  return bank[2] * ease((Math.abs(x) - edge + 1.25) / 1.25) *
+    ease((z + 1.1) / 1.7) * ease((shore(x) - z) / 1.3)
+}
+function hill(x: number, z: number) {
+  const dx = Math.abs(x - seat.hall.x)
+  const dz = z - seat.hall.z
+  const shoulder = ease((5.15 - dx) / 1.95) * ease((dz + 5.2) / 2.4)
+  const { foot, top } = seat.stairs
+  const slope = clip((foot - z) / (foot - top))
+  return seat.lift * shoulder * slope
 }
 export function elevation(x: number, z: number) {
   const distance = z - shore(x)
@@ -26,7 +48,7 @@ export function elevation(x: number, z: number) {
   const ridge = Math.max(7 + 7.6 * clip((x - 8.5) * 0.34), 7 + 4.5 * clip((x + 14) / 4))
   const back = clip((-z - ridge) * 0.22) + clip(-x - 13) * clip(0.66 - distance)
   return (
-    cfg.height -
+    cfg.height + bluff(x, z) + hill(x, z) -
     0.06 -
     clip((distance + 0.4) * 1.5) * 1.55 +
     (0.45 * sin(x * 1.7) + 0.33 * cos(z * 4) + 0.3 * sin(6 * x - z * 4)) * 0.036 +
@@ -73,6 +95,7 @@ export function land() {
     const fork = Math.abs(x - 16.65 + 0.14 * cos(z * 1.8))
     const path = clip(
       Math.max(
+        ...seat.walks.map(([u, end]) => z >= -1.5 && z <= end ? .82 - Math.abs(x - u) : 0),
         (1.38 - Math.abs(z + 6)) * clip((x - 21) * 0.24),
         (1.4 - track) * clip((19 - x) * 0.28),
         (1 - edge) * clip((z + 11) * 0.37) * clip(-z),
@@ -148,6 +171,16 @@ export function land() {
       tint(i % 4 ? 0x716c63 : 0x939184, r(0.65, 1.12)),
       [0.16, r(0, 6), -0.15],
     )
+  }
+  // Exposed rock faces on the steep inner walls.
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? -10.65 : 10.25
+    for (let z = .15; z < shore(x); z += .58) {
+      const h = bluff(x, z)
+      if (h < .6) continue
+      b.rock([x, .55 + h * .38, z], [.68, h * .65, .81],
+        tint(0x837c70, r(.7, 1.25)), [r(-.1,.1), r(-.4,.4), -side * .19])
+    }
   }
   coastline(b)
   fishingRack(b)
@@ -248,7 +281,7 @@ export function forest(blossom=false) {
     const pink=blossom && j===1
     const proto = pink?cherry():spruce(130 + j)
     if(pink)proto.geometry.scale(.235,.235,.235)
-    const list = spots.filter(([x, z], k) => k % 4 === j && (!scattered || (x >= -15 && z >= -18)) && x < 29 && !(x >= 27 && Math.abs(z + 6) < 3.1))
+    const list = spots.filter(([x, z], k) => k % 4 === j && Math.hypot(x - seat.hall.x, z - seat.hall.z) > 3.9 && (!scattered || (x >= -15 && z >= -18)) && x < 29 && !(x >= 27 && Math.abs(z + 6) < 3.1))
     const pines = new T.InstancedMesh(proto.geometry, proto.material, list.length)
     pines.receiveShadow = true
     pines.castShadow = true

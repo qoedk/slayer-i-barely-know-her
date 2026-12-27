@@ -16,7 +16,7 @@ import { clean } from './match'
 import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
-import { forgeTracks, siegeStudies, tech, weaponBonus, armourCosts, campaign, research, rites } from './data/expansion'
+import { forgeTracks, siegeStudies, tech, elite, armourCosts, campaign, research, rites } from './data/expansion'
 import { useState } from 'preact/hooks'
 import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
@@ -24,9 +24,9 @@ import { workplace } from './sim/production'
 import { buildingLevel, projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
 import { berthAvailable, cargo, fisher } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
-import { text as t, listCost } from './i18n/court'
+import { text as t, forgeEffect, listCost } from './i18n/court'
 import { en } from './i18n/en'
-import { trainingRate } from './technology'
+import { clock, trainingRate } from './technology'
 import { ranks, type Troop } from './data/battle'
 import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
@@ -1235,13 +1235,14 @@ export function Orders({ desk: d }: { desk: Desk }) {
               {site.kind === 'forge' && forgeTracks.map(action => {
                 const tier = s.court[action] ?? 0
                 const cost = armourCosts[tier]
-                const hint = action === 'armour' ? ui.armourHint :
-                  ui[action === 'melee' ? 'meleeHint' : 'archeryHint'] + ' +' + weaponBonus * 100 + '%'
+                const until = s.court.forgeUntil?.[action]
+                const hint = forgeEffect(action, Math.min(tier + 1, armourCosts.length))
+                const required = Math.min(tier + 1, elite.forge)
                 return <Action key={action} technology={action + (tier + 1)} kind={action === 'archery' ? 'archer' : 'guard'}
-                  title={ui[action] + ' · ' + tier + '/3'}
+                  title={ui[action] + ' · ' + tier + '/' + armourCosts.length}
                   tip={hint + ' · ' + research.seconds + 's'}
-                  detail={!cost ? t.error.max : (site.level ?? 1) <= tier ? ui.forge + ' ' + (tier + 1)
-                    : s.court.era <= tier ? en.ages[tier+1] : listCost(cost)}
+                  detail={until ? clock(until - s.tick) : !cost ? t.error.max : (site.level ?? 1) < required ? ui.forge + ' ' + required
+                    : s.court.era < required ? en.ages[required] : listCost(cost)}
                   reason={blocked(d, { action, site:site.id })}
                   action={() => d.change({ action, site:site.id })} />
               })}

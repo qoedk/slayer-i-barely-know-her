@@ -31,7 +31,7 @@ import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
 import { fortifyRival, frontier, warship, settle } from './realm'
 import { campaignRules as c } from '../data/saga'
-import { campaign, weaponBonus } from '../data/expansion'
+import { campaign, weaponBonus, elite } from '../data/expansion'
 import { rideFrontier } from './scouting'
 import { posts } from '../data/realm'
 import { targets } from './rival'
@@ -473,13 +473,18 @@ function witnesses(s: State) {
   )
 }
 // Hilda's standing army may grow with the match, up to her temper's ceiling.
+function mobilising(s: World) {
+  const w = s.war
+  return w.difficulty === 2 && w.contact && w.town.era === 3 &&
+    resources.every(k => w.town.stock[k] >= b.surplus[k])
+}
 export function armyCap(s: World) {
   const d = s.war.difficulty
   if (!d || (s.lesson && s.realm.setup.tutorial === 3)) return b.guardLimit
   const minutes = s.tick / (60 * cfg.tick)
   if(d===3&&s.war.town.era>=2)
     return Math.min(warlord.campaignPush.cap,Math.floor(warlord.armyBase[d]!+warlord.campaignPush.growth*minutes))
-  return Math.min(warlord.armyMax[d]!, Math.floor(warlord.armyBase[d]! + warlord.armyGrowth[d]! * minutes))
+  return Math.min(mobilising(s) ? b.surplusArmy : warlord.armyMax[d]!, Math.floor(warlord.armyBase[d]! + warlord.armyGrowth[d]! * minutes))
 }
 // A free place to stand in Frostholm's courtyard for a recruit beyond the sentry posts.
 function quarters(s: World) {
@@ -507,7 +512,7 @@ function defend(s: World) {
   const ai = house(s.realm.setup.rival).ai
   const reserve = ai.priorities.length && !t.era ? warlord.keep : 0
   const fighters = war.guards.filter(g => g.kind !== 'scout').length
-  if (!hall || fighters >= armyCap(s) - reserve) return
+  if (!war.recruit && (!hall || fighters >= armyCap(s) - reserve)) return
   if (t.rest > 0) {
     t.rest--
     return
@@ -529,9 +534,10 @@ function defend(s: World) {
   const push=warlord.campaignPush
   const hard=war.difficulty===3&&t.era>=2
   const engines=war.guards.filter(g=>engine(g)).length
-  const support=hard&&fighters>=warlord.keep&&available('workshop')&&engines<push.engines&&
+  const reinforce = hard || mobilising(s)
+  const support=reinforce&&fighters>=warlord.keep&&available('workshop')&&engines<push.engines&&
     rivalSpace(s)>=weight('catapult')&&resources.every(k=>t.stock[k]>=ranks.catapult.cost[k])
-    ? 'catapult':hard&&available('range')&&war.guards.filter(g=>g.kind==='archer').length<fighters*push.ranged&&
+    ? 'catapult':reinforce&&available('range')&&war.guards.filter(g=>g.kind==='archer').length<fighters*push.ranged&&
       resources.every(k=>t.stock[k]>=ranks.archer.cost[k])?'archer':undefined
   // The workshop can add one escort and one siege flyer to a developed
   // rival army. Pay normal prices and leave the opening roster unchanged.
@@ -583,7 +589,7 @@ function defend(s: World) {
     war.reinforcements++
     t.training = 0
     const funded = t.era === 3 && resources.every((k) => t.stock[k] >= b.reserveStock[k])
-    const delay = funded ? b.fundedDelay[war.difficulty]! : b.defenceDelay
+    const delay = mobilising(s) ? b.surplusDelay : funded ? b.fundedDelay[war.difficulty]! : b.defenceDelay
     // Skip only the AI's deliberation delay. Every order still needs a free producer and full training.
     t.rest = hard ? 0 : cfg.tick * (war.contact ? delay : b.recruitDelay)
   }
@@ -684,7 +690,7 @@ function raids(s: World) {
   const personality =
     s.realm.setup.personality === 4 ? (s.realm.setup.seed % 3) + 1 : s.realm.setup.personality
   w.missionTime += personality === 3 ? 2 : 1
-  if (w.missionTime >= campaign.missions[w.difficulty]! * cfg.tick) {
+  if (s.tick >= (w.town.rebuildAfter ?? 0) && w.missionTime >= campaign.missions[w.difficulty]! * cfg.tick) {
     const needed = (i:number)=>region.holders-w.guards.filter(u=>u.mission===i&&u.hp).length
     const f = s.forts.findIndex((v,i)=>v.banner&&needed(i)>0)
     const index = f >= 0 ? f : s.forts.findIndex((v,i)=>!v.rival&&needed(i)>0)
@@ -704,10 +710,16 @@ function raids(s: World) {
   if (
     w.difficulty >= 2 &&
     s.tick % cfg.tick === 0 &&
-    (w.wave || w.guards.some((g) => g.raid)) &&
+    (w.wave || w.guards.some((g) => g.raid || g.mission !== undefined || g.survey)) &&
     invaders().filter((u) => !u.hidden && close(u.position, b.keep, b.visibility)).length >= dyn.aiBudget
   ) {
-    for (const g of w.guards) if (g.raid || g.post) recall(s, g)
+    for (const g of w.guards) {
+      if (g.board || !(g.raid || g.post || g.mission !== undefined || g.survey)) continue
+      g.survey = undefined
+      g.mission = undefined
+      recall(s, g)
+    }
+    w.missionTime = 0
     w.wave = undefined
     w.raidTimer = 0
   }
@@ -727,6 +739,10 @@ function raids(s: World) {
   if(chosen.court!==undefined)for(let i=ready.length-1;i>=0;i--)if(flying(ready[i]!.kind))ready.splice(i,1)
   const push=warlord.campaignPush
   const hard=w.difficulty===3&&w.town.era>=2
+  // With reserves, gather an escort before committing a late field army.
+  // Use the ordinary muster if housing or recovery prevents a larger party.
+  if (mobilising(s) && ready.length < b.surplusMuster && rivalSpace(s) > warlord.keep &&
+      w.raidTimer < (campaign.waves[w.difficulty]! + push.regroup) * cfg.tick) return
   const committed = w.difficulty >= 2 && chosen.court === undefined && ready.length >= push.min
   const objective=committed&&chosen.kind!=='siege'?invasion():chosen
   const full = warlord.waveBase[w.difficulty]! + warlord.waveGrowth[w.difficulty]! * (w.waveCount ?? 0)
@@ -1579,7 +1595,11 @@ function combat(s: World, trace?: MatchTrace) {
         ...s.realm.towns.flatMap((t, i) => (side(s, i) === 'independent' ? t.army : [])),
       ].filter((v) => v.hp > 0),
       invaders = [...rivals, ...hostileArmy].filter((v) => v.hp > 0)
-    const fire = (from: Point, level: number, hostile: boolean, tower = false, power = 1) => {
+    const towerBonus = (hostile: boolean) =>
+      Math.max(0, (hostile ? w.town : s.court).armour - elite.forge) * elite.towerDamage
+    const navalBonus = (hostile: boolean) =>
+      Math.max(0, (hostile ? w.town : s.court).archery - elite.forge) * elite.navalDamage
+    const fire = (from: Point, level: number, hostile: boolean, tower = false, power = 1, bonus = 0) => {
       if (hostile && s.court.active.frost > s.tick) return false
       const to = nearestOf(
         from,
@@ -1592,7 +1612,7 @@ function combat(s: World, trace?: MatchTrace) {
       const court = house(hostile ? s.realm.setup.rival : s.realm.setup.faction).cavalcade
       const blessed = tower && court && (hostile ? w.town.sites : s.sites).some(v =>
         v.kind === 'sanctum' && complete(v) && close(v, from, court.radius))
-      damage.set(to.id, (damage.get(to.id) ?? 0) + Math.round(campaign.arrow * level * power * (blessed ? court.bonus : 1)))
+      damage.set(to.id, (damage.get(to.id) ?? 0) + Math.round((campaign.arrow * level + (tower ? towerBonus(hostile) : bonus)) * power * (blessed ? court.bonus : 1)))
       if (tower && level >= 3) to.burning = s.tick + campaign.burnSeconds * cfg.tick
       w.shots.push({
         tier: tower ? level : 1,
@@ -1630,23 +1650,23 @@ function combat(s: World, trace?: MatchTrace) {
     const exchange = (v: import('./realm').Ship, opposing: import('./realm').Ship[], arrows: number, enemy: boolean) => {
       const target = opposing.filter(a=>sq(a,v)<=(campaign.range+arrows)**2).sort((a,b)=>sq(a,v)-sq(b,v))[0]
       if (!arrows || !target) return false
-      target.hp -= campaign.arrow*arrows
+      target.hp -= campaign.arrow * arrows + (v.kind === warship ? navalBonus(enemy) : 0)
       w.shots.push({from:{x:v.x,z:v.z},to:{x:target.x,z:target.z},tick:s.tick,enemy,tier:1})
       return true
     }
     for (const v of w.town.ships) {
-      if (v.kind===warship && !exchange(v,s.realm.ships,c.warshipArrows,true)) fire(v,c.warshipArrows,true)
+      if (v.kind===warship && !exchange(v,s.realm.ships,c.warshipArrows,true)) fire(v,c.warshipArrows,true,false,1,navalBonus(true))
       for (const u of allies) if (u.hp && close(u.position,v,ranks[u.kind].range+2)) v.hp-=ranks[u.kind].damage
     }
     for (const v of s.realm.ships) {
       const n = v.army.filter((a) => a.kind === 'archer').length + (v.kind === warship ? c.warshipArrows : 0)
-      const shot = n > 0 && (exchange(v,w.town.ships,n,false) || fire(v, n, false))
+      const shot = n > 0 && (exchange(v,w.town.ships,n,false) || fire(v, n, false, false, 1, v.kind === warship ? navalBonus(false) : 0))
       // A warship with nobody to shoot bombards the nearest hostile building on the shore.
       if (n && !shot && v.kind === warship && !s.captured && w.town.hall > 0) {
         const near = targets(w.town).find((a) => close(a, v, campaign.range + n))
         if (near) {
-          trace?.hit(-1000 - near.id, { id: v.id, kind: 'warship' }, campaign.arrow * n)
-          damage.set(-1000 - near.id, (damage.get(-1000 - near.id) ?? 0) + campaign.arrow * n)
+          trace?.hit(-1000 - near.id, { id: v.id, kind: 'warship' }, campaign.arrow * n + navalBonus(false))
+          damage.set(-1000 - near.id, (damage.get(-1000 - near.id) ?? 0) + campaign.arrow * n + navalBonus(false))
           w.shots.push({
             tier: 1,
             from: { x: v.x, z: v.z },
@@ -1661,7 +1681,7 @@ function combat(s: World, trace?: MatchTrace) {
           v.hp -= ranks[u.kind].damage
           if (shinobi(s, u, true)) u.attack = s.tick
         }
-      for (const a of targets(w.town)) if (a.kind === 'tower' && close(a, v, c.radius)) v.hp -= campaign.arrow
+      for (const a of targets(w.town)) if (a.kind === 'tower' && close(a, v, c.radius)) v.hp -= campaign.arrow + towerBonus(true)
       if (v.hp <= 0) {
         if (v.queen) {
           s.aboard = undefined
@@ -1749,7 +1769,7 @@ function combat(s: World, trace?: MatchTrace) {
     const armour = allies.includes(u) ? s.court.armour : rivals.includes(u) ? w.town.armour : 0
     if (loss && armour) {
       // Carry fractional mitigation forward so small hits also benefit from armour.
-      const saved = loss * armour + (u.armourRemainder ?? 0)
+      const saved = loss * Math.min(armour, elite.forge) + (u.armourRemainder ?? 0)
       u.armourRemainder = saved % campaign.armourDivisor
       loss -= Math.floor(saved / campaign.armourDivisor)
     }

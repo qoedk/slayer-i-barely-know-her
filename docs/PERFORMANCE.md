@@ -1,5 +1,22 @@
 # Ravenfjord performance checks
 
+## 18 December 2026 · Strategic zoom
+
+Match 1797617258289 paired build 801a1b8 with seed 558068, Fae versus Vikings on Coast. It ended on Medium. Its export lacks the orders to reproduce the 59-minute victory. The 17-court working tree is based on 43f2b10 and has new shorelines. Tested local production builds there with Atlantis and separately on an isolated copy of 801a1b8 with Fae. The isolated copy used the game code and the relevant UI atlases with audio disabled.
+
+Chrome ran High at 2393 × 1298. The synthetic patrol added 40 guards and 12 archers. Each run sampled 150 frame intervals at span 32 after warm-up, ending at tick 279. The order was changed, original, original, changed. Workload columns average all sampled frames, including intermittent reflection draws.
+
+| Court | Original FPS | Changed FPS | Original p95 ms | Changed p95 ms | Calls | Triangles |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fae | 37.2 / 37.0 | 37.3 / 41.1 | 33.4 / 33.4 | 33.4 / 33.4 | 433 → 360 | 2,676,289 → 2,018,479 |
+| Atlantis | 32.1 / 31.8 | 36.1 / 34.0 | 33.4 / 49.9 | 33.4 / 33.4 | 436 → 362 | 2,493,614 → 1,916,423 |
+
+Local evidence in `output/tuning` includes `fae.json`, `repeat.json`, `comparison.json`, `fae.jpg`, `sheet.jpg` and `grey.jpg`. The latter comparison covered home, 52 troops, wide and close views. At spans 28 and 12 draw counts and triangle counts matched. After returning from wide, the close-up mean absolute channel difference was under 0.001 on a 0–255 scale. At wide zoom, finer ground texture changes and equipment silhouettes remain distinguishable. An earlier all-distance rock batch increased triangles close up and was discarded.
+
+The shared machine was under variable load. One earlier four-scene pass recorded a drop from 35.1 to 26.4 FPS at wide zoom. Use the paired repeats as an indication of performance, with geometry counts the more consistent result. Loading includes world shader compilation and the two guard rigs. The export cannot establish the cause of the six early freezes. Measure another long session before claiming they are resolved.
+
+The standard 1280 × 720 High smoke check used the 17-court tree, Vikings on both sides, seed 0. See `output/tuning/stress-base` and `stress-final`. Cold load rose from 2.86 to 3.94 seconds, warm load from 2.68 to 3.13 seconds. The three-second harbour sample measured 59.7 → 60.0 FPS, forest march 13.8 → 20.0 and battle 44.9 → 49.3. The 300-unit march still took 66.8 ms at p95. These live scenes sampled different final ticks. Longer runs on an idle machine are needed to separate changes from timing variation.
+
 ## 17 December 2026 · Mounted troops and depth sampling
 
 Tested local production builds on the same Apple A18 Pro Mac with 8 GB RAM and Chrome 159 using ANGLE Metal. High settings stayed fixed. The renderer retains the source vertex indices, including separate normals at seams. Each regiment draws matching mounts in groups with independent transforms for the body and four legs. The final shading pass compiles the loop length for the selected quality level. It still uses 16, 8 or 4 samples. Shadow resolution, reflections, models, animation and antialiasing are unchanged.

@@ -53,7 +53,7 @@ export const ui = {
   meleeHint: 'More damage against troops from close combat weapons',
   archeryHint: 'More damage against troops from bows',
   armour: 'Armour',
-  armourHint: 'Permanent protection for the queen and army · 10% per tier',
+  armourHint: 'Queen and army take 10% less damage per tier up to III',
   catalogue: 'Upgrade all current and future buildings of each type',
   group: 'Selected',
   tier: ['Arrows', 'Cannon', 'Flaming cannon · burns for 4s'],

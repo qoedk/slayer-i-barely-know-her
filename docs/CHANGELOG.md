@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Public integration baseline and Workshop fix
+
+- Fetched main at 1e8a294. Preserved the 43f2b10 checkout and scratch files. Integrated the 17-court changes on codex/public-readiness, retaining the release's aircraft and three new courts. PUBLIC_READINESS records the wider plan. Added geography and equipment modules. In data/waterfront, sim/terrain, paths, harbour, realm and match, setup.waterfront 1 selects new pier, stair and hall layouts. Older saves and recorded port IDs keep the central pier and original hall. Retained faction deposits, cargo and bridge rebuilds.
+- Ported strategic zoom, water and preloading changes in game, data/graphics and render, Medium reserves in sim/battle and data/battle, and Legend Forge in expansion, court, rival, orders, technology and i18n. Optional forgeUntil and paid.gold preserve temporary effects and refunds. Repaired the Workshop overlap with Zoom out in style.css. See DESIGN and PERFORMANCE.
+- Published baseline passed 733 tests. Stopped the competing baseline Chrome run after 29 passes and five Workshop failures. The integrated Viking command test passed at 1280, 1366, 1440 and 1920. Targeted waterfront, Legend and flight suite passed 32 tests. Seed 981 Medium duel, Egypt rival, 101 → 601 ticks, research, loaded aircraft, Atlantis and Fae fixtures matched full saved simulation state. Evidence in output/public27 under the original checkout. Compared 20 actual harbours at spans 28, 20 and 34, including greyscale, in review/sheet*, grey* and look*. The raised stairways and distinct pier heads read clearly. Some rear houses fall in tree shadows. No changes to queen outfits.
+- Combined verification, browser matrix, long-match and physical-device trials still being checked. Rollback reference 1e8a294 predates the new layouts.
+
 ## 2026-12-27 · Codex · Three court scores
 
 - Added 144-second Sound loops in public/music and registered fae, pelagia and axiom in src/data/music.ts. Updated MUSIC and added tests/scores.test.ts. No save changes.

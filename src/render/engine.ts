@@ -99,7 +99,7 @@ export function stage(canvas: HTMLCanvasElement, art:Civilisation['art']) {
       composite.render(inspection.get(), cfg.camera.distance, 1)
       return
     }
-    updateWorld(state, t)
+    updateWorld(state, t, camera.top * 2)
     animate(t, hero.x, hero.z, state, selected)
     water.update(renderer, scene, world, camera, t, dirty)
     dirty = false
@@ -113,6 +113,10 @@ export function stage(canvas: HTMLCanvasElement, art:Civilisation['art']) {
     camera,
     aim,
     resize,
+    prepare() {
+      composite.prepare(scene)
+      composite.prepareWide()
+    },
     draw,
     life,
     get room() {

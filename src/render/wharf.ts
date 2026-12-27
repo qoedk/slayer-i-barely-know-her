@@ -1,3 +1,4 @@
+import { mooring } from '../data/waterfront'
 import { port } from '../sim/terrain'
 import { villages } from '../data/villages'
 import type { Architecture } from '../data/architecture'
@@ -123,7 +124,10 @@ export function wharf(style: Architecture) {
     frame.position.set(x, y, z + d / 2 - 0.26)
     root.add(frame)
   }
-  for (const [x, z, w, d] of port.landings) {
+  const berth = mooring(port)
+  for (const pier of port.head ? [...port.landings, port.head] : port.landings) {
+    const [x, z, w, d] = pier
+    const royal = pier === port.royal
     const n = Math.floor(d / 0.335),
       start = z - d / 2
     for (const k of [-1, 0, 1]) b.box([x + k * (w * 0.5 - 0.24), y - 0.26, z], [0.29, 0.34, d], beam)
@@ -171,7 +175,7 @@ export function wharf(style: Architecture) {
         )
       }
     }
-    const spans = x === 0 ? 4 : 3
+    const spans = royal ? 4 : 3
     for (const k of [-1, 1]) {
       const u = x + k * (w * 0.5 - 0.08)
       for (let i = 0; i <= spans; i++) {
@@ -190,7 +194,7 @@ export function wharf(style: Architecture) {
             [1, 1, 1],
             [PI / 2 + 0.033 * j, 0, 0],
           )
-        if (i > 0 && !(x === 0 && k < 0 && i === 3)) {
+        if (i > 0 && !(royal && k < 0 && i === 3)) {
           b.rope(
             [
               [u, y + 0.39, v],
@@ -201,15 +205,16 @@ export function wharf(style: Architecture) {
             rope,
           )
         }
-        if ((i === spans && (x !== port.fish[0] || style === 'timber')) || (i === 1 && k === 1 && x === 0)) lamp(u, v)
+        if ((i === spans && (x !== port.fish[0] || style === 'timber')) || (i === 1 && k === 1 && royal)) lamp(u, v)
       }
     }
   }
-  barrel(1.56, 5.7, 0.82)
-  barrel(1.6, 5.01, 0.67)
-  crate(-1.51, 6.52, 0.79)
-  crate(-0.87, 6.8, 0.46)
-  crate(-1.35, 6.48, 0.57, 0.795)
+  const { barrels, barrelZ, crates, end } = berth
+  barrel(barrels, barrelZ, .82)
+  barrel(barrels + .04, barrelZ - .69, .67)
+  crate(crates - .16, end - 1.28, .79)
+  crate(crates + .48, end - 1, .46)
+  crate(crates, end - 1.32, .57, .795)
   if (port.west) {
     const [x,z,,d] = port.west
     barrel(x - .86, Math.min(2,z), .72)
@@ -218,19 +223,20 @@ export function wharf(style: Architecture) {
   const fishX = port.fish[0]
   barrel(fishX + .92, 2.1, .76)
   barrel(fishX + .89, 1.43, .67)
-  crate(-5.45, -0.5, 0.67)
-  crate(-4.84, -0.51, 0.49)
-  barrel(-3.04, -0.54, 0.82)
-  barrel(-3.53, -0.42, 0.62)
-  barrel(4.84, -0.33, 0.79)
-  crate(5.41, -0.49, 0.62)
+  const clear = (x: number) => Math.abs(x - berth.x) > berth.width / 2 + .45
+  if (clear(-5.45)) crate(-5.45, -.5, .67)
+  if (clear(-4.84)) crate(-4.84, -.51, .49)
+  if (clear(-3.04)) barrel(-3.04, -.54, .82)
+  if (clear(-3.53)) barrel(-3.53, -.42, .62)
+  if (clear(4.84)) barrel(4.84, -.33, .79)
+  if (clear(5.41)) crate(5.41, -.49, .62)
   crate(10.27, -0.41, 0.68)
   crate(10.34, -0.45, 0.53, 0.685)
 
   // Coils of hemp at the mooring posts.
   for (const [x, z] of [
-    [-1.42, 3.68],
-    [1.38, 0.5],
+    [berth.logs - .03, 3.68],
+    [berth.x + berth.width / 2 - .72, .5],
     [fishX - .5, 2.1],
   ] as const) {
     for (let i = 0; i < 5; i++)

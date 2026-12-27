@@ -2,15 +2,16 @@ import * as T from 'three'
 import { landscape } from '../sim/terrain'
 import { homeX, homeZ } from '../data/realm'
 import { port } from '../sim/terrain'
-import type { GraphicsProfile } from '../data/graphics'
+import { wideView, type GraphicsProfile } from '../data/graphics'
 import { vec } from './craft'
 
 // Render the mirrored harbour at reduced resolution. World-space waves keep
 // moving smoothly between reflection updates, even when the camera is still.
 export function fjord() {
   const reflection = new T.WebGLRenderTarget(1, 1)
+  const mirrorCamera = new T.Matrix4()
   const time = { value: 0 }
-  const piers = port.landings.map(
+  const piers = (port.head ? [...port.landings, port.head] : port.landings).map(
     ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
   )
   const material = new T.MeshStandardMaterial({ roughness: 0.58 })
@@ -19,17 +20,18 @@ export function fjord() {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.deepTint = { value: landscape ? new T.Color(landscape.water[0]) : new T.Color(.015,.102,.15) }
     shader.uniforms.shallowTint = { value: landscape ? new T.Color(landscape.water[1]) : new T.Color(.075,.343,.315) }
+    shader.uniforms.mirrorCamera = { value: mirrorCamera }
     shader.uniforms.clock = time
     shader.uniforms.piers = { value: piers }
     shader.uniforms.mirror = { value: reflection.texture }
     shader.vertexShader =
-      'varying vec3 world;varying vec2 screen;\n' +
+      'uniform mat4 mirrorCamera;varying vec3 world;varying vec2 screen;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
    #include <project_vertex>
    world=(modelMatrix*vec4(position,1.)).xyz;
-   screen=0.5+0.5*gl_Position.xy/gl_Position.w;
+   screen=0.5+0.5*(mirrorCamera*vec4(world,1.)).xy;
    `,
       )
     shader.fragmentShader =
@@ -113,7 +115,13 @@ export function fjord() {
     dirty: boolean,
   ) {
     time.value = t
-    if (t - last < (dirty ? movingInterval : idleInterval)) return
+    // Sample the previous orthographic projection between updates so the
+    // reflection stays anchored to the shore during a pan.
+    const wide = camera.top * 2 >= wideView.enter
+    const interval = dirty ? movingInterval : idleInterval
+    const floor = wide ? (dirty ? wideView.reflectionMoving : wideView.reflectionIdle) : 0
+    if (t - last < Math.max(interval, floor)) return
+    mirrorCamera.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     last = t
     const oldClip = renderer.clippingPlanes
     const oldShadow = renderer.shadowMap.autoUpdate

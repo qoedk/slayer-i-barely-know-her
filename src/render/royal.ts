@@ -1,3 +1,4 @@
+import { stairLift } from '../sim/paths'
 import { fjordQueen, type QueenDesign } from '../data/queen'
 import type { Profile } from '../sim/court'
 import * as T from 'three'
@@ -140,13 +141,13 @@ export function royal(design: QueenDesign = fjordQueen) {
     target?: Point,
   ) {
     if (target) {
-      marker.position.set(target.x, cfg.height + 0.035, target.z)
+      marker.position.set(target.x, cfg.height + stairLift(target) + 0.035, target.z)
       marker.scale.setScalar(0.28 + 0.035 * Math.sin(t * 7))
     }
     marker.visible = selected && !!target && !showcase
     ring.visible = selected && !showcase
     if (showcase) group.position.set(0, 0, 0)
-    else group.position.set(pos.x, cfg.height, pos.z)
+    else group.position.set(pos.x, cfg.height + stairLift(pos), pos.z)
     turn.rotation.y = showcase ? yaw : yaw - cfg.camera.angle
     ring.material.opacity = 0.84 + 0.11 * Math.cos(t * 2.7)
     active.animate(t, walk, Math.sin(pulse * Math.PI), pulse)

@@ -40,7 +40,7 @@ import {
   type Stock,
 } from '../data/settlement'
 import { routine, work } from './life'
-import { inside, landing, overlaps, route, snap, walk } from './paths'
+import { hallDoor, inside, landing, overlaps, route, snap, walk } from './paths'
 
 export type Job =
   | { type: 'home' | 'idle' }
@@ -336,10 +336,8 @@ function deliver(s: Settlement, w: Worker) {
       complete(v),
   )
   const nearest = stores.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
-  const hall =
-    s.captured && dist(w.position, battle.throne) < dist(w.position, meadow.drop)
-      ? battle.throne
-      : meadow.drop
+  const door = hallDoor()
+  const hall = s.captured && dist(w.position, battle.throne) < dist(w.position, door) ? battle.throne : door
   if (nearest && dist(w.position, nearest) < dist(w.position, hall)) approach(s, w, nearest)
   else send(s, w, hall)
 }

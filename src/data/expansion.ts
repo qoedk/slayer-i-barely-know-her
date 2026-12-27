@@ -75,10 +75,14 @@ export const upgrades: Stock[] = [
   { grain: 0, timber: 30, ore: 10 },
   { grain: 0, timber: 60, ore: 25 },
 ]
-export const armourCosts: Stock[] = [
+export const elite = { forge: 3, seconds: 300, towerDamage: 2, navalDamage: 2 }
+export type ProjectCost = Stock & { gold?: number }
+export const armourCosts: ProjectCost[] = [
   { grain: 30, timber: 15, ore: 35 },
   { grain: 60, timber: 30, ore: 65 },
   { grain: 90, timber: 60, ore: 95 },
+  { grain: 1200, timber: 600, ore: 300, gold: 150 },
+  { grain: 2400, timber: 1200, ore: 600, gold: 300 },
 ]
 export const research = { seconds: 30, slots: 3 }
 export const tech: Stock = { grain: 30, timber: 20, ore: 15 }

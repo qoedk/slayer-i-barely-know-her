@@ -1,7 +1,7 @@
 import { cols, rows } from '../sim/terrain'
 import { region } from '../data/realm'
 import { settings } from '../data/harbour'
-import type { GraphicsProfile } from '../data/graphics'
+import { wideView, type GraphicsProfile } from '../data/graphics'
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
@@ -114,6 +114,16 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     }
    `,
   })
+  // Use a second compiled loop at strategic scale. Both passes read the
+  // same targets, so switching zoom never reallocates the framebuffer.
+  const distant = new T.ShaderMaterial({
+    uniforms: { ...uniforms, tapCount: { value: wideView.depthSamples } },
+    defines: { TAPS: wideView.depthSamples },
+    depthWrite: false,
+    depthTest: false,
+    vertexShader: shader.vertexShader,
+    fragmentShader: shader.fragmentShader,
+  })
   const quad = new FullScreenQuad(shader)
   let visibilityRevision = -1
   function configure(profile: GraphicsProfile) {
@@ -155,6 +165,8 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     renderer.setRenderTarget(buffer)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
+    quad.material = !portrait && camera.top * 2 >= wideView.enter &&
+      uniforms.tapCount.value > wideView.depthSamples ? distant : shader
     quad.render(renderer)
   }
   function prepare(scene: T.Scene) {
@@ -167,5 +179,11 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
       renderer.setRenderTarget(previous)
     }
   }
-  return { configure, render, prepare }
+  function prepareWide() {
+    // Match FullScreenQuad's non-indexed triangle and screen colour space.
+    const geometry = new T.BufferGeometry()
+    renderer.compile(new T.Mesh(geometry, distant), camera)
+    geometry.dispose()
+  }
+  return { configure, render, prepare, prepareWide }
 }

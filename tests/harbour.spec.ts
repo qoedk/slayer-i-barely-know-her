@@ -85,7 +85,7 @@ test('Ravenfjord and the royal wardrobe', async ({ page }) => {
   await expect.poll(async () => (await stats()).x).toBeLessThan(-7.7)
   await expect.poll(async () => (await stats()).path).toBe(0)
   await btn(en.zoomIn).click()
-  await expect.poll(async () => (await stats()).zoom).toBeLessThan(20)
+  await expect.poll(async () => (await stats()).zoom).toBeLessThan(settings.camera.normal - 1.5)
   await btn(en.centre).click()
   await btn(en.mute).click()
   await btn(en.sound).click()
@@ -236,7 +236,7 @@ test('two-axis scroll, pinch anchor, neutral map orders and Shift-click after bu
       .locator('#harbour')
       .dispatchEvent('wheel', { clientX: p.x, clientY: p.y, ctrlKey, deltaY, cancelable: true })
   await wheel(true, -30)
-  await expect.poll(async () => (await stats()).zoom).toBeLessThan(17)
+  await expect.poll(async () => (await stats()).zoom).toBeLessThan(start.zoom * .8)
   const after = await project()
   expect(Math.hypot(after.x - p.x, after.y - p.y)).toBeLessThan(2)
   expect((await stats()).pitch).toBeCloseTo(start.pitch, 3)
@@ -671,8 +671,9 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
   }
   await pick(1)
   await expect(page.locator('.library-list')).toBeVisible()
-  await page.locator('.library-list button').filter({ hasText: ui.house }).click()
   await expect(page.locator('.library-list .study-queue')).toContainText('0/3')
+  await page.locator('.library-list button').filter({ hasText: ui.house }).click()
+  await expect(page.locator('.library-list .study-queue')).toContainText('1/3')
   await page.waitForFunction(() => window.__game.desk.state.court.projects.length === 1)
   await page.evaluate(() => {
     window.__game.desk.state.court.projects[0]!.left = 1
@@ -682,12 +683,12 @@ test('guilds, visible building groups, cavalry and demolition', async ({ page })
   await page.keyboard.press('Escape')
   await expect(page.locator('.library-list')).toBeHidden()
   await pick(2)
-  await btn('Armour · 0/3').click()
+  await btn('Armour · 0/5').click()
   await expect(page.locator('.study-queue progress')).toBeVisible()
   await page.evaluate(() => {
     window.__game.desk.state.court.projects[0]!.left = 1
   })
-  await expect(btn('Armour · 1/3')).toBeVisible()
+  await expect(btn('Armour · 1/5')).toBeVisible()
   await pick(3)
   await btn(warText.mage).click()
   await expect
@@ -783,6 +784,11 @@ test('research countdown, unit cancellation, placement zoom and frozen aftermath
   await room.getByRole('button', { name: text.study + ' ' + text.boat }).click()
   await expect(room.locator('progress')).toBeVisible()
   await room.getByRole('button', { name: text.study + ' ' + text.worker }).click()
+  await expect(room.locator('.study-queue')).toContainText('3/3')
+  // House II occupies the first library slot until the upgrade finishes.
+  await page.evaluate(() => {
+    window.__game.desk.state.court.projects[0]!.left = 1
+  })
   await expect(room.locator('.study-queue')).toContainText('2/3')
   await room.getByRole('button', { name: dynastyText.branches[0]! }).click()
   await expect(room.locator('.study-queue')).toContainText('3/3')

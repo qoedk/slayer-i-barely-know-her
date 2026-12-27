@@ -1,3 +1,4 @@
+import { geography, type Geography } from '../data/geography'
 import { houses, type Faction } from '../data/dynasty'
 import { ports, type Port } from '../data/waterfront'
 import { landscapes, type Landscape } from '../data/landscapes'
@@ -40,7 +41,7 @@ export function hash(x: number, z: number) {
 // rebuilds must never accumulate rounding errors or move a settlement twice.
 export let port: Port = ports.fjord
 const homePoints: Point[] = [
-  settings.spawn, r.gate, r.home, r.meadow, meadow.gate, meadow.hall, meadow.drop,
+  settings.spawn, r.gate, r.home, r.meadow, meadow.gate,
   meadow.centre, ...economy.arrivals, ...berths, ...east, battle.homeRally,
   areas.meadow, areas.east, areas.berths,
 ]
@@ -49,7 +50,7 @@ const originals = homePoints.map(p => ({ ...p }))
 const originalCamps = c.camps.map(p => ({...p}))
 const objectives = [...posts, ...caches]
 const originalAnnexes = east.map(p => ({ ...p }))
-const originalHall = { ...meadow.hall }
+export let seat: Geography = geography.fjord
 const originalKeep = { ...battle.keep }
 
 // Draw on the navigation grid. Reserve the actual footprints before stamping
@@ -76,7 +77,7 @@ function drawStarts(value: number, count: number) {
   const harbour = draw(starts.harbourBounds, h => fits(h, starts.harbourClearance) &&
     landmarks.every(p => clearsAnnexes(h, p, starts.annexGap)))
   if (!harbour) return
-  const hall = { x: harbour.x + originalHall.x, z: harbour.z + originalHall.z }
+  const hall = { x: harbour.x + seat.hall.x, z: harbour.z + seat.hall.z }
   const keep = draw(starts.keepBounds, k =>
     sq(hall, k) >= starts.hallGap ** 2 && fits(k, starts.keepClearance))
   if (!keep) return
@@ -100,6 +101,9 @@ function positionStarts(value: number, legacy: boolean, layout?: ReturnType<type
     p.x = originals[i]!.x + x
     p.z = originals[i]!.z + z
   })
+  Object.assign(settings.spawn, { x: x + port.royal[0] })
+  Object.assign(meadow.hall, { x: x + seat.hall.x, z: z + seat.hall.z })
+  Object.assign(meadow.drop, { x: x + Math.round(seat.hall.x * 2) / 2, z: z - 1.5 })
   port.deposits.forEach(([u, v], i) => {
     const source: Point = sources[i]!
     source.x = x + u
@@ -322,8 +326,15 @@ const landRows = Array.from({ length: rows }, () => [] as number[])
 const floodOrder = new Int32Array(length)
 export let totalLand = 0
 export const clearings: Point[] = []
-export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0, portId: Faction = 0) {
-  const next = ports[houses[portId].id]
+// A saved path can end anywhere on the old pier. Keep that footprint and
+// the original hall coordinates, including when a bridge rebuilds the map.
+const classicPorts = houses.map(({ id }): Port => {
+  const { landings, deposits, fish, west } = ports[id]
+  const royal = settings.deck[0]
+  return { royal, deposits, fish, west, landings: [royal, ...landings.slice(1)] }
+})
+export function generate(value: number, bridges: Point[] = [], count = 0, legacy = false, terrain = 0, version = 0, portId: Faction = 0, waterfront = true) {
+  const next = waterfront ? ports[houses[portId].id] : classicPorts[portId]!
   if (
     port === next && layoutVersion === version && seed === value && terrainId === terrain &&
     totalLand &&
@@ -334,6 +345,7 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
   )
     return
   port = next
+  seat = waterfront ? geography[houses[portId].id] : geography.fjord
   terrainId = terrain
   landscape = landscapes[terrain]
   deltaMap = terrain === 1

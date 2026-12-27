@@ -6,7 +6,7 @@ export const en = {
   queen: 'Yrsa Major',
   personality: 'The Hostess',
   ages: ['Hearth', 'Banner', 'Crown', 'Legend'],
-  numbers: ['I', 'II', 'III', 'IV'],
+  numbers: ['I', 'II', 'III', 'IV', 'V'],
   moves: [script['SEL-04'], script['MOV-03'], script['SEL-13'], script['PWR-22']],
   outfits: ['Woven linen', 'The fur mantle', 'The amber crown', 'Sails of frost'],
   debut: [script['AGE-02'], script['AGE-08'], script['AGE-13'], script['AGE-19']],

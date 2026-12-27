@@ -206,6 +206,10 @@ export const battle = {
   recruitDelay: 4,
   defenceDelay: 16,
   // Spend a surplus on reinforcements after contact, keeping supplies for rebuilding.
+  surplus: { grain: 1200, timber: 750, ore: 350 },
+  surplusDelay: 5,
+  surplusArmy: 34,
+  surplusMuster: 18,
   fundedDelay: [16, 16, 14, 13],
   reserveStock: { grain: 300, timber: 200, ore: 80 },
   colours: { home: 0x106169, rival: 0x972d4a },

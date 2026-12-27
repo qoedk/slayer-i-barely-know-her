@@ -1,3 +1,4 @@
+import { expireEquipment, finishEquipment, type Expiry } from './equipment'
 import { change, freight } from './accounts'
 import { harbourFacing, mooring, offset } from './ports'
 import type { Ship } from './realm'
@@ -16,6 +17,7 @@ import {
 import type { State } from './harbour'
 import {
   armourCosts,
+  elite,
   forgeTracks,
   rites,
   hallUpgrades,
@@ -33,7 +35,7 @@ import { flow } from './dynasty'
 import { warlord } from '../data/battle'
 import { battle as b, harvesters } from '../data/battle'
 import { settings as cfg, type Point } from '../data/harbour'
-import { crops, plans, meadow, economy, type Resource, type Stock } from '../data/settlement'
+import { crops, plans, meadow, economy, resources, type Resource, type Stock } from '../data/settlement'
 import {
   gatherTicks,
   courtLoad,
@@ -83,6 +85,7 @@ export function rivalTown() {
     melee: 0,
     archery: 0,
     armour: 0,
+    forgeUntil: undefined as Expiry | undefined,
     skills: [] as number[],
     shrines: [] as number[],
     ready: [0, 0, 0],
@@ -311,6 +314,7 @@ function investOnLand(t: Town, s: State) {
   t.hands[t.builderIndex]!.path = path
 }
 export function grow(t: Town, s: State) {
+  expireEquipment(t, s.tick)
   if (!(s.tick % cfg.tick)) {
     for (const n of s.nodes) {
       if (t.discovered.includes(cell(n))) continue
@@ -366,7 +370,7 @@ export function grow(t: Town, s: State) {
     if (job.producer !== undefined && !t.sites.some((v) => v.id === job.producer && complete(v))) {
       /* Lost production. */
     } else if (job.branch !== undefined) t.tech.push(job.branch)
-    else if (job.track) t[job.track]++
+    else if (job.track) finishEquipment(t, job.track, s.tick)
     else if (job.study) t.studied.push(job.study)
     else if (job.hall) t.level++
     else {
@@ -416,7 +420,13 @@ export function grow(t: Town, s: State) {
     const forge = t.sites.find((v) => v.kind === 'forge' && complete(v))
     const track =
       forge &&
-      forgeTracks.filter((k) => t[k] < Math.min(forge.level ?? 1, t.era)).sort((a, b) => t[a] - t[b])[0]
+      forgeTracks.filter((k) => {
+        const cost = armourCosts[t[k]]
+        if (!cost || Math.min(t[k] + 1, elite.forge) > Math.min(forge.level ?? 1, t.era)) return false
+        if (!cost.gold) return true
+        return s.war.aggressive && s.war.difficulty >= 2 && t.gold >= cost.gold &&
+          resources.every(r => t.stock[r] - cost[r] >= b.reserveStock[r])
+      }).sort((a, b) => t[a] - t[b])[0]
     const study =
       library &&
       studies.find(
@@ -442,9 +452,10 @@ export function grow(t: Town, s: State) {
       buy(t, rite.cost, 'advance')
     )
       t.ceremony = rite.seconds * cfg.tick
-    else if (!t.project && track && buy(t, armourCosts[t[track]]!, 'forge:' + track))
+    else if (!t.project && track && buy(t, armourCosts[t[track]]!, 'forge:' + track)) {
+      change(t, 'gold', -(armourCosts[t[track]]!.gold ?? 0), 'forge:' + track)
       t.project = { left, track, producer: forge!.id }
-    else if (!t.project && t.era && study && buy(t, tech, 'research'))
+    } else if (!t.project && t.era && study && buy(t, tech, 'research'))
       t.project = { left: (rule.studySeconds ?? research.seconds) * cfg.tick, study, producer: library!.id }
     else if (!t.project && s.war.aggressive) {
       const site = t.sites.find(

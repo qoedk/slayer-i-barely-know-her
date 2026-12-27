@@ -2,7 +2,8 @@ import {flyer} from './flight'
 import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
-import { crowdDetail } from '../data/graphics'
+import { stairLift } from '../sim/paths'
+import { crowdDetail, wideView } from '../data/graphics'
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
 import { panda, imperialGear } from './china'
@@ -673,7 +674,7 @@ function soldier(
         : 0.55 + sin(t * 0.72 + u.id) * 0.21
     const swing = (s.tick - u.attack) / (b.arcTime * cfg.tick)
     const lunge = swing < 1 ? sin(PI * swing) : 0
-    body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height, p.z + 0.21 * lunge * cos(face))
+    body.position.set(p.x + 0.21 * lunge * sin(face), cfg.height + stairLift(p), p.z + 0.21 * lunge * cos(face))
     const enchanted = !dying && (rival ? s.court.active.frost : s.court.active.rally) > s.tick
     if (enchanted && !magic) {
       magic = glow(0, 1, 0, 2.4, rival ? 0xafeaff : 0xffba57)
@@ -755,6 +756,10 @@ export function battlefield(
     return Math.abs(screen.x) < 1 + radius / camera.right && Math.abs(screen.y) < 1 + radius / camera.top
   }
   const squads = new Map<string, ReturnType<typeof regiment>>()
+  // Build the first sentries while the loading crest is still up. Formation
+  // pages stay lazy until the first soldier actually enters the camera.
+  for (const rival of [false, true])
+    squads.set('guard' + Number(rival) + '/0', regiment(world, 'guard', rival, (rival ? enemy : home).art))
   const selected = new Set<number>()
   // Remember everyone drawn last frame, so a fighter who vanishes can fall.
   type Drawn = { u: Fighter; rival: boolean }
@@ -783,14 +788,14 @@ export function battlefield(
     return model
   })
   const dying: { u: Fighter; rival: boolean; start: number }[] = []
-  let crowded = false
+  let crowded = false, wide = false
   const strikes = new Map<number, number>()
   return (s: State, t: number, ids: number[]) => {
     screens.forEach((model, i) => {
       const p = (i ? s.war.enemyRuse : s.war.ruse).tower
       model.visible = !!p && (!i || s.chart[cell(p)] === 255)
       if (!p || !model.visible) return
-      model.position.set(p.x, cfg.height, p.z)
+      model.position.set(p.x, cfg.height + stairLift(p), p.z)
       model.scale.set(0.8, 0.8 * Math.min(1, ((p.until - s.tick) / cfg.tick) * 3), 0.8)
     })
     const now = spare
@@ -843,6 +848,7 @@ export function battlefield(
     yrsaCast(s.war.yrsa, s.tick)
     selected.clear()
     for (const id of ids) selected.add(id)
+    wide = camera.top * 2 >= (wide ? wideView.leave : wideView.enter)
     const threshold = crowded ? crowdDetail.leave : crowdDetail.enter
     let nearby = 0
     if (now.size >= threshold && camera.top * 2 >= (crowded ? crowdDetail.close : crowdDetail.height)) {
@@ -855,7 +861,7 @@ export function battlefield(
       if (u.kind === 'queen' || (rival && u.hidden)) return
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
-      const compact = crowded && batchable(u.kind)
+      const compact = (wide || crowded) && batchable(u.kind)
       const key = u.kind + Number(rival) + '/' + role
       let squad = squads.get(key)
       if (!squad) {
