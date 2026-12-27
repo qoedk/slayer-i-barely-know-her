@@ -188,6 +188,10 @@ Run `bun run verify` and `bun run test:e2e`. Record the exact revision and every
 
 Use a release sheet with one row per browser/device/backend, listing the scenarios actually run, visual and audio evidence, outstanding defects and reviewer. Identify the last known-good deployment and check whether it can read a save from the candidate before advertising rollback safety. Keep an original legacy fixture for re-testing. After deployment verify the served revision, open a fresh session, start each battle type and load a previous slot. Give the beta player a short issue-report template with build, court, opponent, battle type, map, match ID, game time, observed behaviour and optional export.
 
+## Optional account service
+
+See [private cloud saves](CLOUD_SAVES.md) for the opt-in passkey, confirmed recovery email, essential cookie notice and encrypted transfer proposal. Guest play remains independent of that service.
+
 ## Handoff sequence
 
 1. Integrate and tag the comparison build from section 1. Start the WebGL 1 proof and physical-device baselines on this revision.

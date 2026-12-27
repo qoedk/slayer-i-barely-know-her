@@ -4,6 +4,10 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Private save and recovery proposal
+
+- Added CLOUD_SAVES and linked it in PUBLIC_READINESS. Guest play, passkeys, optional confirmed recovery addresses, small session-cookie notice, separate encrypted vault and offline recovery kit. Reviewed WebAuthn, MDN and OWASP guidance. No new service, cookies, account or data transfer. The domain, hosting, independent review and recovery pilot are outstanding.
+
 ## 2026-12-27 · Codex · Rebuilt siege targets
 
 - In sim/operations, match a siege target by its original position and ID. On visual contact with a replacement on that exact plot, refresh the ID for all members. The original seed 981 Hard Egypt crossing targeted site 1, replaced by range 8 while the army sailed. Added the sight boundary case in tests/operations.test.ts.
