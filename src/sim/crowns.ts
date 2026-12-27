@@ -120,7 +120,10 @@ export function contenders(s: State) {
 }
 export const carrying = (s: State, id: number) =>
   s.contest?.crowns.find((c) => c.state.status === 'carried' && c.state.unit === id)
-const field = (v: Actor) => !v.aboard && !v.u.tower && !v.u.station && !flying(v.u.kind)
+// A guard at a post can recover a crown by contact. Keep posted units out of
+// the pool of riders and escorts available for a new mission.
+const onFoot = (v: Actor) => !v.aboard && !v.u.tower && !flying(v.u.kind)
+const field = (v: Actor) => onFoot(v) && !v.u.station
 const spot = (c: Crown) =>
   c.state.status === 'carried' ? c.state.last : c.state.status === 'dropped' ? c.state.at : c.stand
 function sees(s: State, people: Actor[], team: Side, p: Point) {
@@ -241,7 +244,7 @@ export function resolveCrowns(s: State, before: Actor[] = []) {
     if (st.status !== 'dropped') continue
     const team = allegiance(s, c.owner)
     if (
-      people.some((v) => field(v) && allegiance(s, v.owner) === team && close(v.at, st.at)) ||
+      people.some((v) => onFoot(v) && allegiance(s, v.owner) === team && close(v.at, st.at)) ||
       (team === 'player' &&
         ((!s.aboard && s.war.yrsa.hp && close(s.position, st.at)) ||
           s.workers.some((w) => !w.aboard && w.job.type !== 'home' && close(w.position, st.at)))) ||

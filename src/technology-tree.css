@@ -295,6 +295,17 @@ dialog.tech-tree {
   padding: 10px;
   border-radius: 5px;
 }
+/* An item keeps its status text and symbol when the active court's paper is light. */
+.tech-tree :is(.tree-ages .current, .tree-link, .tree-location button),
+.tech-tree .tree-columns button:is(:hover, [aria-pressed='true']) {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+.tech-tree .tree-columns button:is(:hover, [aria-pressed='true']) small,
+.tech-tree .tree-ages .current :is(small, svg),
+.tech-tree :is(.tree-link, .tree-location button) small {
+  color: inherit;
+}
 .tree-location button {
   display: flex;
   align-items: center;

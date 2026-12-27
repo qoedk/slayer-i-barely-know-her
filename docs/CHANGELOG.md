@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Stand Ground in every new army
+
+- Changed the new realm.stance default to campaignRules.standGround in src/sim/realm.ts. No migration. A saved stance stays selected. In src/sim/battle.ts ground and air units take up a post after movement and rally queues finish. Direct moves and returns keep priority on every front. Posted troops defend their area, then come back. Scouts can still explore and bring crowns home. The queen, workers and boats retain their independent commands.
+- Fixed overlap when recruits share a spawn, a free-for-all scout pursuing an enemy, an archer breaking a move to fire at another court, and posted guards failing to recover a dropped crown by contact in src/sim/crowns.ts. See tests/default-stance.test.ts, crowns.test.ts, sim.test.ts, phase-c.test.ts and docs/DESIGN.md. The seed 981 shore script loses its hall at 315.75 s on the new default. Retained that original naval scenario on Attack-move and added fleet defence under Stand Ground, including reload, landing, ambush, truce and replacement hull.
+- src/game.ts, theme.ts, style.css and technology-tree.css calculate contrasting label colours for each court. Pale buttons had near-white lettering, especially in the Fae, Pelagia and Axiom palettes. [Compare the War Table, wardrobe and research labels before and after in colour and greyscale](art/command-labels.jpg). Captured with tools/command-review.mjs against 926d39c.
+- bun run verify passed all 895 tests across 33 files, with typecheck, lint and build repeated after the Arctic art merge. 21 production-path passes across Chrome, Firefox and WebKit, covering tests/default-stance.spec.ts, palette.spec.ts and villager-defence.spec.ts. The tests include two-finger drift, five mixed ranks, a saved Attack-move choice and 180 label samples per engine. The public URL check, matched balance trials and physical hardware feedback follow separately.
+
 ## 2026-12-28 · Codex · Arctic ranged art
 
 - Upturned runners and a slat deck carry a pivoting ice sling. The range uses miniature training sleds on snow. Mist Spinner has a six-point focus and Snow Bow has a fur collar and ice limbs. Updated src/render/arctic.ts, src/render/war.ts and public/arctic-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

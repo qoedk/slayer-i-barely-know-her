@@ -342,6 +342,7 @@ test('a home defender can intercept a moving carrier in the field without an act
   const defender = fighter('guard', s.war.next++, where(thief.position))
   s.war.army.push(defender)
   step(s)
+  expect(defender.station).toBeDefined()
   expect(thief.hp).toBeLessThanOrEqual(0)
   expect(crown(s, 'player').state.status).toBe('home')
   expect(s.contest!.notices.map((n) => n.event)).toEqual(['stolen', 'drop', 'home'])

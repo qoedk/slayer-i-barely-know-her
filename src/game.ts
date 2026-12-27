@@ -1,3 +1,4 @@
+import { courtPalette } from './theme'
 import { secondary, secondaryInput, type ClickPoint } from './secondary'
 import { actionKey } from './bindings'
 import { controlText } from './i18n/keys'
@@ -74,7 +75,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   const rival = courtFor(state.realm.setup.rival)
   const html=document.documentElement
   html.dataset.court=court.id
-  for(const [key,value] of Object.entries(court.theme)) html.style.setProperty('--'+key,value)
+  for(const [key,value] of Object.entries(courtPalette(court.theme))) html.style.setProperty('--'+key,value)
   courtVoice(court,()=>state.court.profile.style,say,rival)
   const playlog = recorder(state, monitor.history, document.querySelector('#revision')?.textContent ?? undefined)
   window.addEventListener('pagehide', () => {

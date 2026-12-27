@@ -120,8 +120,11 @@ Double-click matching towers, plain wall sections, wall turrets or gates on scre
 Completed towers, wall turrets and their archers prioritise hostile troops. If no troop is in range, they shoot the nearest exposed enemy villager, including workers based at outposts. Friendly workers, passengers and residents on their home routine are protected. Troops holding an enemy hall only attack workers within weapon range, so a passing worker cannot pull them off the capture point.
 Right-click a visible enemy villager with troops selected to focus on that worker. The order ends when they fall or leave sight. Scouts, bombers and transports take a movement order instead.
 Walls and gates reveal 13 units. Wall turrets reveal 17, plus two per lookout level.
-Stand your ground (**G**) on the unit bar posts the selected troops. The War Table stance applies across
-the army. Posted soldiers engage enemies within seven units of their post and return when the area clears or their target moves beyond eight units.
+New games start in **Stand your ground** for the whole army. Direct moves and Shift queues take priority.
+Ground troops take up a new post at the last destination. Flyers hover and use their weapons within range.
+Scouts wait for orders or continue exploring or carrying crowns. Villagers, boats and the queen keep their own commands.
+Use **G** to post selected troops immediately. Choose another stance at the War Table to change the whole army.
+A loaded game keeps its saved stance. Posted soldiers engage enemies within seven units of their post and return when the area clears or their target moves beyond eight units.
 Right-click a finished friendly tower with archers selected to send up to four inside. Each occupant
 adds one arrow per second at tower range, using its own attack bonuses. Occupants count towards
 housing and leave the field selection. Select Leave tower to release them. Destruction caps each

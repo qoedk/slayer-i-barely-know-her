@@ -1247,8 +1247,9 @@ test('troops standing on one spot in the field ease apart', () => {
   advance(s, 1)
   expect(Math.hypot(a.position.x - b2.position.x, a.position.z - b2.position.z)).toBeGreaterThan(0.9)
 })
-test('idle troops engage an enemy in sight and bring their comrades', () => {
+test('attack-move troops engage an enemy in sight and bring their comrades', () => {
   const s = start()
+  step(s, [{ type: 'realm', action: 'stance', index: 1 }])
   const near = fighter('guard', s.war.next++, { x: 41, z: -10 }),
     back = fighter('guard', s.war.next++, { x: 36, z: -10 }),
     enemy = fighter('guard', s.war.next++, { x: 46, z: -10 })

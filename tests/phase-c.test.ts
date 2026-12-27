@@ -281,9 +281,12 @@ test('both rival halls pay before replacing casualties, one job at a time across
     expect(court.hands.filter((h) => !h.down)).toHaveLength(1)
 })
 
-test('live invasion survives reload, fights ashore, or loses passengers and funds a new hull', () => {
+test.each(['shore', 'fleet'])('live invasion against %s survives reload, fights ashore, or loses passengers and funds a new hull', (defence) => {
   const s = start({ ...standard, seed: 981, starts: 2, temper: 3, rival: 1, faction: 1, terrain: 6 })
-  const defender = player(s, 'shore')
+  // Keep the original attack-move scenario. With the new default, the same
+  // unfortified inland force loses its hall before the rival builds a harbour.
+  if (defence === 'shore') s.realm.stance = 1
+  const defender = player(s, defence)
   const warshipOf = (state: State) => state.war.town.ships.find((v) => v.kind === warship)
   while (s.war.homeHP && s.tick < 900 * settings.tick && !warshipOf(s)?.landing)
     step(s, s.tick % settings.tick === 0 ? defender.order() : [])

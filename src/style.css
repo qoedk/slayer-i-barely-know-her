@@ -1815,13 +1815,16 @@ dd {
 [data-court] :is(.crew-count,.council .advance,.royal-panel button[aria-pressed=true],
   .royal-panel button:hover:enabled,.match footer button:last-child,.rival-toggle.home) {
   background: var(--accent);
+  color: var(--accent-ink);
 }
 [data-court] :is(.setup select,.setup input,.slot input,.war-table button,.royal-panel button) {
   background-color: var(--field);
   border-color: var(--edge);
+  color: var(--field-ink);
 }
 [data-court] .war-table button[aria-pressed=true] {
   background: var(--accent);
+  color: var(--accent-ink);
 }
 [data-court] #hud:not(.studio) {
   background: linear-gradient(180deg,color-mix(in srgb,var(--shade) 58%,transparent),transparent 16%,transparent 79%,color-mix(in srgb,var(--shade) 61%,transparent));

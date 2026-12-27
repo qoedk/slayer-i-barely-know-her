@@ -246,8 +246,8 @@ export function realm(setup: Setup) {
     recruits: [] as { unit: Fighter; left: number; camp?: number }[],
     patrons: [] as number[],
     formation: 0,
-    // Attack-move by default: troops engage whatever they meet on the way.
-    stance: 1,
+    // Only new matches start posted. A restored realm retains its chosen stance.
+    stance: c.standGround as number,
     truce: 0,
     flirt: 0,
     scandal: 0,
@@ -1666,7 +1666,11 @@ export function frontier(
       )
         continue
       const rank = ranks[a.kind]
-      const pursue = (!s.contest || a.kind!=='scout') && !a.station && a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
+      // Secondary courts follow the same move and wait rules as the main rival.
+      const posted = r.stance === c.standGround && w.army.includes(a)
+      if (posted && a.moving && a.action !== 'attack') continue
+      const pursue = (!(s.contest || posted) || a.kind !== 'scout') && !a.station &&
+        a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
       const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
       if (!foe) continue
       if (pursue && sq(a.position, foe.position) > rank.range ** 2) {

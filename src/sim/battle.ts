@@ -947,7 +947,7 @@ function fly(
 ) {
   const rank = ranks[u.kind]
   const assault = u.action === 'attack'
-  const fight = assault || u.raid || !u.path.length || (ours && u.action === 'move' && s.realm.stance !== 0)
+  const fight = assault || u.raid || !u.path.length || (ours && u.action === 'move' && engages(s, u))
   const fire = (p: Point, key: number, foe?: Fighter) => {
     u.target = { x: p.x, z: p.z }
     if (u.cool) return
@@ -1062,6 +1062,11 @@ function faceOff(
     if (!u.cool) hitWorker(s, u, p, u.focus, true, damage, index)
     return
   }
+  // Wait for rally, boarding, pursuit and queued destinations to finish. A scout
+  // has no post to return to and must remain eligible to pick up a crown.
+  if (attacker && s.realm.stance === c.standGround && u.kind !== 'queen' && u.kind !== 'scout' &&
+      u.action === 'hold' && !u.path.length && !u.station && !u.tower && !u.board && !u.pending.length)
+    u.station = { ...u.position }
   if(flying(u.kind)){
     fly(s,u,enemies,attacker,damage,index,trace)
     return
@@ -1083,9 +1088,6 @@ function faceOff(
     }
   }
   if( fooled(s,u,attacker)) return
-  if (attacker && u.kind !== 'queen' && u.kind !== 'scout' && !u.tower &&
-      s.realm.stance === c.standGround && u.action === 'hold' && !u.station)
-    u.station = { ...u.position }
   if (attacker && u.station) {
     const post = u.station
     const foe = u.foe === undefined ? undefined : index.get(u.foe)
@@ -1164,7 +1166,7 @@ function faceOff(
     !queen &&
     u.path.length > 0 &&
     !(
-      s.realm.stance &&
+      s.realm.stance && engages(s, u) &&
       enemies.some(
         (v) =>
           v.hp &&
@@ -1205,7 +1207,7 @@ function faceOff(
     if (!field && !assault && (!inCourt(v.position) || (attacker && !inCourt(u.position)))) continue
 
     const reach =
-      attacker && !queen && field
+      attacker && !queen && field && !(u.kind === 'scout' && s.realm.stance === c.standGround && u.action === 'hold')
         ? Math.max(rank.range, s.realm.stance === 3 ? 8 : campaign.intercept)
         : goal?.kind === 'skirmish' ? Math.max(rank.range, operations.pursuit) : rank.range
     if (field && !close(v.position, u.position, reach)) continue
@@ -1385,7 +1387,7 @@ function retaliate(
 function engages(s: World, u: Fighter) {
   if (!u.path.length) return true
   if (u.action === 'return') return false
-  return u.action !== 'move' || s.realm.stance !== 0
+  return u.action !== 'move' || (s.realm.stance !== 0 && s.realm.stance !== c.standGround)
 }
 // Troops left to themselves engage the nearest enemy in sight and call
 // the comrades around them, as if they had been struck first.
@@ -1648,7 +1650,14 @@ function spread(s: World, group: Fighter[]) {
       if (a.sidestep || v.sidestep) continue
       const n = Math.min((b.gap - d) * 0.46, b.yieldSpeed / cfg.tick)
       const p = { x: a.position.x + n * dx, z: a.position.z + n * dz }
-      if (standable(s, a.position, p)) a.position = p
+      if (standable(s, a.position, p)) {
+        // Several recruits can start on the very same square. Let them settle
+        // into separate posts instead of stepping back onto each other forever.
+        if (a.station && !a.target && !a.foe && sq(a.position, a.station) === 0 &&
+          v.station && sq(a.station, v.station) < b.gap * b.gap)
+          a.station = { ...p }
+        a.position = p
+      }
     }
   }
 }
@@ -1855,7 +1864,7 @@ function combat(s: World, trace?: MatchTrace) {
   ) {
     for (const u of allies)
       if (u.hp > 0 && s.tick % cfg.tick === 0) u.hp = Math.min(ranks[u.kind].hp, u.hp + b.recovery)
-    spread(s, allies)
+    spread(s, allies.filter((u) => !flying(u.kind)))
     return
   }
   const group = [...allies, ...rivals, ...friends, ...hostileArmy]
