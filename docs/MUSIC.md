@@ -77,3 +77,17 @@ All 20 files decoded through the loop end with a one-second tail and a signal in
 The court loop has its own **Retry music** control in play and Options. A failed download, timeout or short decode keeps the rest of the game active. Once the source starts, pause and results share it. A muted game waits to start until sound is enabled.
 
 A production Chrome run blocked the Fae master once, then retried in place. Two requests led to one running loop even after a mute cycle. The transition test checked silent setup, a save and reload, a court change from Fae to Japan, all three result states and aftermath. Scripted result states check the music lifecycle separately from actual win conditions. Credits now identify Suno and OpenAI Sound. Human mix approval and the soundtrack rights review remain separate.
+
+## Two-cycle browser measurements · 27 December 2026
+
+[Playback measurements](SCORE_PLAYBACK.csv) cover 20 shipped stereo masters. Chrome decoded them locally at the game's 24 kHz. A separate Web Audio graph rendered each twice plus one second, using the shipped start offset, loop start and loop end. This covers both return points, with 9,198 seconds across the two complete cycles. The test stores numeric readings only. It never writes a recording or changes the system volume.
+
+The quietest one-second channel was −39.35 dBFS RMS. Every corresponding sample in the second cycle and the extra second matched the first cycle. `maxCycleError` measures that absolute sample difference and `joinStep` measures the largest single sample change at a return, both in full-scale units. A matching repeat still needs a listener to judge a musical transition. This test excludes the one-time fade, dialogue and alerts.
+
+The production transition case now also checks hall victories in Pelagia raids and Axiom strategic play, alongside the Fae crown win, Japanese defeat and draw, all aftermath screens and the save and reload. The test sets the terminal board condition to exercise those screens. The separate browser restart test plays an actual crown duel through to a win.
+
+```sh
+bun run build
+bun run test:e2e --config playwright.release.config.ts --project chrome \
+  tests/score-loops.spec.ts tests/music.spec.ts -g 'two complete loops|one court loop'
+```

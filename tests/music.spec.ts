@@ -88,7 +88,7 @@ test('music failure can be retried in place without restarting the game or doubl
 test('one court loop through play, pause, outcomes and aftermath, a new loop after reload and court change', async ({
   page,
 }) => {
-  test.setTimeout(240000)
+  test.setTimeout(420000)
   const button = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const tracks: string[] = []
   const errors: string[] = []
@@ -161,6 +161,32 @@ test('one court loop through play, pause, outcomes and aftermath, a new loop aft
     await ready()
     await check(242)
   }
-  expect(tracks).toEqual(['fae.mp3', 'fae.mp3', 'japan.mp3', 'japan.mp3'])
+  // Use ordinary setup controls on both other victory paths. Force only
+  // the terminal board condition to avoid playing two hour-long sieges.
+  for (const [battle, faction] of [
+    ['They Came to Slay', '18'],
+    ['Strike a Pose', '19'],
+  ] as const) {
+    await button('New skirmish').click()
+    await page.getByLabel('Civilisation', { exact: true }).selectOption(faction)
+    await page.getByRole('group', { name: 'Battle type' }).getByRole('radio', { name: battle }).check()
+    await button('Start new match').click()
+    await button('Confirm').click()
+    await ready()
+    await check(144)
+    await page.evaluate(() => {
+      const s = window.__game.desk.state
+      if (s.contest) throw Error('Expected hall victory')
+      s.war.town.hall = 0
+      for (const town of s.realm.towns) if (!town.ally) town.hp = 0
+    })
+    await expect(button('View aftermath')).toBeVisible()
+    await expect(page.locator('.gateway header')).toContainText(battle)
+    await check(144)
+    await button('View aftermath').click()
+    await check(144)
+    await page.keyboard.press('Escape')
+  }
+  expect(tracks).toEqual(['fae.mp3', 'fae.mp3', 'japan.mp3', 'japan.mp3', 'pelagia.mp3', 'axiom.mp3'])
   expect(errors).toEqual([])
 })

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Check two complete score loops and all three victory paths
+
+- In tests/score-loops.spec.ts use an isolated Web Audio graph to decode each of the 20 local masters and render two full periods plus a second. Committed only the measurements in docs/SCORE_PLAYBACK.csv. The production Chrome pass measured 9,198 seconds across both cycles and matched every repeated sample. No silent second was detected. No new audio, voice lines or save keys.
+- Expanded tests/music.spec.ts from Fae and Japan through Pelagia raids and Axiom strategic play, including the respective victory and aftermath screens. Both local Chrome production cases passed. Typecheck, targeted lint and the score catalogue test passed. See docs/MUSIC.md. Listening to the full mix on the target laptops and reviewing rights remain separate.
+- Run 52163725995 published 6201024. The public restart checks passed in 3.5 minutes with a named checkpoint, real Chrome exit and reopening, unmodified victory, rematch, and the separate stale checkpoint fixture.
+
 ## 2026-12-27 · Codex · Resume a more recent named save or autosave after an abrupt close
 
 - In src/menu.tsx, rank local saves of the same identified match by simulation progress, then by time for a tie. Preserve a newer Continue checkpoint, keep old anonymous checkpoints and ignore unrelated tabs or imports as replacements. No new storage keys or save format changes. Updated docs/RELEASE_STATUS.md.
