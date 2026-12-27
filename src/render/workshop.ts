@@ -58,3 +58,24 @@ export function quiver(g: Batch, caseColour: number, feather: number, compact: b
   }
   g.box([0, 0.635, 0.224], [0.083, 0.637, 0.048], caseColour, [0, 0, -0.7])
 }
+
+// A drawn shaft, with limbs canted across the view so the bow reads from above.
+export function recurve(g: Batch, timber: number, tip: number, span = 0.72, cant = 0.35) {
+  for (const s of flanks) {
+    const x = -0.31 + s * cant,
+      y = 0.81 + s * span
+    g.rod(
+      [-0.31, 0.81, 0.56],
+      [-0.31 + s * cant * 0.54, 0.81 + s * span * 0.54, 0.5],
+      0.059,
+      timber,
+      0.043,
+      5,
+    )
+    g.rod([-0.31 + s * cant * 0.54, 0.81 + s * span * 0.54, 0.5], [x, y, 0.21], 0.046, timber, 0.029, 5)
+    g.rod([x, y, 0.21], [x + s * 0.021, y + s * 0.067, 0.29], 0.035, tip, 0.02, 4)
+    g.rod([x, y, 0.21], [0.12, 0.8, 0.165], 0.012, 0xffe6bc, 0.012, 3)
+  }
+  g.rod([0.12, 0.8, 0.165], [-0.57, 0.82, 0.8], 0.021, 0xf4bc70, 0.021, 4)
+  g.rod([-0.57, 0.82, 0.8], [-0.69, 0.82, 0.91], 0.061, tip, 0, 4)
+}

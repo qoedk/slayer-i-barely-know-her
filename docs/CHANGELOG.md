@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · India ranged art
+
+- Petal cradle and trunnion tassels on the Monsoon Sling, a peacock fan and drop staff, braced targets in planted beds and a drawn recurve with quiver. High host load affected both benchmark passes. Updated src/render/india.ts, src/render/workshop.ts, src/render/war.ts and public/india-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/india-play.png) · [Greyscale neighbours](art/ranged/india-family-grey.png) · [HUD](art/ranged/india-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/india. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 17.9 → 18.8, p95 100.0 → 100.1 ms, median calls 916 → 915, triangles 2,928,652 → 2,892,076. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed china live on 43c6610 via run 52178807575 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · China ranged art
 
 - Braced rocket banks on a spoked carriage, a rain canopy with hanging drops, tiled target shelters and a repeating crossbow with magazine and quiver. Simplified small curves after a slower initial sample. After the Airfield merge the comparison images were byte-identical. Updated src/render/china.ts, src/render/war.ts and public/china-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

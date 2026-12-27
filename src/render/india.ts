@@ -1,3 +1,4 @@
+import { carriage, flanks, pivot, throwingBeam, recurve, quiver } from './workshop'
 import { Group } from 'three'
 import { Batch } from './craft'
 import type { Unit } from '../data/battle'
@@ -132,6 +133,14 @@ export function haveli(kind: string, seed: number, rival = false) {
     if (kind === 'range')
       for (const x of [-1.34, 0, 1.34]) {
         slab(x, 0, 1.3, 0.16, 1.25, 0.16, stone)
+        slab(x, 0, 1.52, 1.33, 0.16, 1.22, cream)
+        slab(x, 0.16, 1.55, 1.18, 0.06, 1.09, teal)
+        g.rod([x, 0.21, 1.34], [x, 0.44, 1.34], 0.38, rose, 0.21)
+        for (const d of flanks) {
+          g.rod([x, 0.91, 1.27], [x + d * 0.44, 0.24, 1.77], 0.065, shade)
+          g.rock([x + d * 0.37, 0.26, 1.88], [0.22, 0.11, 0.14], 0x508531)
+          g.rock([x + d * 0.37, 0.35, 1.88], [0.106, 0.094, 0.1], rose)
+        }
         for (let j = 0; j < 3; j++)
           g.rod([x, 1.32, 1.3 + j * 0.06], [x, 1.32, 1.37 + j * 0.06], 0.57 - 0.17 * j, j % 2 ? rose : honey)
       }
@@ -208,20 +217,29 @@ export function elephant(g: Batch) {
   g.ball([0, 1.42, 1.42], [0.17, 0.23, 0.089], honey)
 }
 export function processionGear(kind: Unit, rival: boolean, role: number) {
-  const g = new Batch(),
+  const g = new Batch(!role && (kind === 'archer' || kind === 'mage')),
     c = rival ? rose : teal
-  if (kind === 'catapult' || kind === 'ram') {
+  if (kind === 'catapult') {
+    const { g: base, arm } = carriage(shade, honey, c)
+    throwingBeam(arm, shade, honey)
+    arm.rock([0, 0.91, -0.92], [0.306, 0.33, 0.31], rose)
+    for (const d of flanks) {
+      base.rod([d * 0.57, 1.29, 0], [d * 0.63, 1.29, 0], 0.244, c, 0.19)
+      base.rod([d * 0.63, 1.29, 0], [d * 0.67, 1.29, 0], 0.117, honey)
+      for (let j = -1; j <= 1; j++) {
+        arm.rod([0, 0.58, -0.92], [d * 0.32, 0.94, -0.92 + j * 0.18], 0.088, c, 0.027)
+        base.rod([d * 0.57, 1.12, j * 0.09], [d * 0.59, 0.87, j * 0.115], 0.028, rose, 0.064)
+      }
+    }
+    return pivot(base, arm)
+  }
+  if (kind === 'ram') {
     g.box([0, 0.54, 0], [1, 0.35, 1.91], c)
     for (const s of [-1, 1]) {
       for (const z of [-0.61, 0.61]) g.rod([s * 0.44, 0.33, z], [s * 0.69, 0.33, z], 0.33, stone)
-      if (kind === 'ram') g.rod([s * 0.24, 0.65, 0.82], [s * 0.44, 1.21, 1.68], 0.16, cream, 0.03)
-      else g.rod([s * 0.34, 0.57, 0.45], [0, 1.5, -0.4], 0.09, honey)
+      g.rod([s * 0.24, 0.65, 0.82], [s * 0.44, 1.21, 1.68], 0.16, cream, 0.03)
     }
-    if (kind === 'ram') g.ball([0, 0.98, 0.18], [0.57, 0.48, 0.96], 0x746277)
-    else {
-      g.rod([0, 0.76, 0.77], [0, 2, -1.09], 0.124, shade)
-      g.ball([0, 1.98, -1.07], [0.39, 0.38, 0.38], rose)
-    }
+    g.ball([0, 0.98, 0.18], [0.57, 0.48, 0.96], 0x746277)
     return g.mesh()
   }
   for (let i = 0; i < 3; i++)
@@ -246,6 +264,21 @@ export function processionGear(kind: Unit, rival: boolean, role: number) {
     g.ball([0.31, 0.68, 0.44], [0.15, 0.15, 0.06], honey)
     g.rod([-0.33, 0.26, 0.23], [-0.44, 1.42, 0.21], 0.074, cream, 0.035)
     if (kind === 'warden') for (const s of [-1, 1]) g.ball([s * 0.38, 0.95, 0], [0.28, 0.21, 0.33], honey)
+  } else if (!role && kind === 'archer') {
+    recurve(g, shade, honey, 0.69, 0.45)
+    quiver(g, rose, honey, true)
+    g.rod([0, 1.27, 0], [0.28, 1.61, -0.14], 0.081, honey, 0.012)
+  } else if (!role && kind === 'mage') {
+    g.rod([-0.42, 0.08, 0.19], [-0.42, 1.47, 0.19], 0.04, honey)
+    g.rod([-0.42, 1.38, 0.19], [-0.42, 1.54, 0.19], 0.065, rose, 0.259)
+    g.rock([-0.42, 1.68, 0.19], [0.179, 0.26, 0.179], 0x4bddff)
+    for (let i = -3; i <= 3; i++) {
+      const x = Math.sin(i * 0.428),
+        y = Math.cos(i * 0.428)
+      g.rod([0, 0.69, -0.31], [x * 0.86, 0.69 + y * 0.94, -0.42], 0.046, teal, 0.145)
+      g.rock([x * 0.86, 0.69 + y * 0.94, -0.42], [0.119, 0.12, 0.064], honey)
+      g.rock([x * 0.86, 0.69 + y * 0.94, -0.36], [0.076, 0.084, 0.046], 0x2389f8)
+    }
   } else if (kind === 'archer') {
     g.rope(
       [
