@@ -163,10 +163,36 @@ export function terrace(kind: string, seed: number, rival = false) {
       for (let i = -2; i <= 2; i++) disc(i * 0.73, 0.96, 1.54, 0.39, i % 2 ? cloth : clay)
       break
     case 'range':
+      for (let i = 0; i < 3; i++)
+        slab(0, i * 0.444, -1.62, 3.8 - 0.31 * i, 0.443, 0.49, i === 1 ? cloth : lime)
+      for (const side of [-1, 1]) {
+        slab(side * 1.623, 0, 0.156, 0.32, 0.12, 3.12, jade)
+        for (let j = 0; j < 9; j++) {
+          const x = side * 1.669,
+            z = j * 0.335 - 1.11,
+            h = 0.59 + 0.177 * Math.cos(j * 2.7)
+          g.rod([x, 0.11, z], [x + 0.037, h, z], 0.05, straw, 0.029, 5)
+          g.rod([x + 0.037, h, z], [x + 0.037, h + 0.162, z], 0.06, wood, 0.05, 5)
+        }
+        slab(side * 1.632, 0, -1.37, 0.46, 1.93, 0.48, clay)
+        for (let j = 0; j < 3; j++)
+          slab(
+            side * 1.632,
+            1.76 + j * 0.124,
+            -1.37,
+            0.643 - j * 0.109,
+            0.12,
+            0.593 - j * 0.1,
+            j === 1 ? lime : cloth,
+          )
+      }
       for (const x of [-1, 0, 1]) {
         slab(x, 0, 0, 0.8, 0.08, 3.55, 0xd78f4e)
         slab(x, 0, -1.36, 0.16, 1.65, 0.17, wood)
         disc(x, 1.34, -1.27, 0.49, clay)
+        g.rod([x, 1.34, -1.08], [x + 0.125, 1.423, -0.44], 0.022, wood)
+        slab(x + 0.125, 1.391, -0.44, 0.084, 0.085, 0.134, cloth)
+        for (let j = 0; j < 5; j++) slab(x, 0.081, j * 0.413 - 0.289, 0.819, 0.029, 0.056, wood)
       }
       break
     case 'library':

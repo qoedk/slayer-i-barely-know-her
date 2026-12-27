@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Mexicana ranged art
+
+- The Basalt Sling swings a rope cradle between spotted feather rails. The Canal Mage has a split reed crest and inset focus. Reed lanes gain stepped masonry and a planted bank. The archer draws a wider bound bow beside a jade quiver. Updated src/render/jaguars.ts, src/render/mexicana.ts, src/render/war.ts and public/lake-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/mexicana-play.png) · [Greyscale neighbours](art/ranged/mexicana-family-grey.png) · [HUD](art/ranged/mexicana-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/mexicana. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 32.1 → 37.2, p95 66.7 → 50.0 ms, median calls 910 → 910, triangles 2,625,127 → 2,718,343. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed japan live on 2364e0b via run 52176556212 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · Japan ranged art
 
 - Replaced the crystal trolley with a lacquer frame, paired folding fans and pivoting blossom cup. A curled wave replaces a crest that resembled the wizard. Brightened the asymmetric yumi and fitted a quiver, lanterns and mat lanes. Added single-court options to petal-icons and the phase11 review and benchmark tools. Updated src/render/district.ts, src/render/japan.ts, src/render/regalia.ts, src/render/war.ts, src/render/workshop.ts and public/petal-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
