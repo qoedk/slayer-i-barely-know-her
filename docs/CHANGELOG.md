@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Verify the three range placement previews
+
+- On a09a3e0 all three targeted Chrome regressions passed, covering Barracks recruitment and combat, Sun Court portraits and ages, and Pelagia on foreign terrain visiting Axiom. Local evidence is in output/p11/browser.log and the three courts’ play, shot, level and ghost PNGs.
+- Fixed tools/phase11.mjs after an initial run showed insufficient ore and a fixed point produced a blocked preview. The review now funds the second range, checks the active plan and chooses a clear, visible plot away from the minimap. Reran all three matches at Coast seed 0. No gameplay, resource costs, saves or art changed in this follow-up. The [art phase plan](ART_PHASES.md) records the remaining checks.
+
 ## 2026-12-27 · Codex · Phase 1.1, four roles across three courts
 
 - [Plan, comparisons and performance](ART_PHASES.md) for the Viking, Egyptian and Higher Jelly catapult, mage, range and basic archer. See src/render/artillery.ts, pelagia.ts, war.ts, delta-guard.ts, regalia.ts, villagers.ts, ravenfjord.ts, nile.ts and newCourts.ts. Replaced four rows per atlas in public/{fjord,delta,pelagia}-atlas.png. Reused existing gameplay keys. No simulation, ownership, balance, voice or save changes.

@@ -193,10 +193,31 @@ try {
       }
       await page.evaluate(() => {
         const d = window.__game.desk
+        // A fresh start can be five ore short of a second range.
+        d.state.stock = { grain: 950, timber: 950, ore: 950 }
         d.select([4, 5])
+        d.pan({ x: 36, z: -6 }, true)
         d.choose('range')
+        if (d.plan.value !== 'range') throw Error('Range preview did not start')
       })
-      const plot = await page.evaluate(() => window.__game.project({ x: 17, z: 0 }))
+      await page.waitForTimeout(1400)
+      const plot = await page.evaluate(async () => {
+        const { placement, snapPlot } = await import('/src/sim/settlement.ts')
+        const game = window.__game
+        for (let x = 40; x >= 20; x--) {
+          for (let z = -12; z < 3; z++) {
+            const point = snapPlot({ x, z }, 'range', game.desk.state)
+            const pos = game.project(point)
+            if (pos.x > 905 || pos.x < 260 || pos.y < 292 || pos.y > 485) continue
+            if (
+              !placement(game.desk.state, point, 'range') &&
+              document.elementFromPoint(pos.x, pos.y)?.tagName === 'CANVAS'
+            )
+              return pos
+          }
+        }
+        throw Error('No visible free plot for the range')
+      })
       await page.mouse.move(plot.x, plot.y)
       await page.waitForTimeout(400)
       await page.screenshot({ path: output + '/' + faction + '-ghost.png' })
