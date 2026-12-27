@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Route around rival buildings on an existing march
+
+- A scout carrying a crown on Blossom Sound kept walking into the obelisk at (173, −66). A player guard with an order beyond the same plot also got stuck. In src/sim/harbour.ts check whether the next waypoint crosses the local rival footprint on the collision axis. Rejoin the same goal using nearby visible obstructions. Leave sliding past a corner alone. No new save keys.
+- Both cases in tests/obstructed-road.test.ts failed before the change. The carrier now scores after a reload and the guard reaches the exact nearest walkable tile. An initial broad experiment changed an unrelated opening when guards brushed a corner. After narrowing the collision check all 206 cases in ten suites passed, including that opening. Typecheck, targeted lint and the content audit passed.
+- All 36 scripted crown games on trial revision e5bb0e9 completed, plus 24 on two additional maps. Run 52169963606 published 2abf32e and the public URL served that revision.
+
 ## 2026-12-27 · Codex · Keep an open gate usable when a wall covers the quay entrance
 
 - A Mexicana walls opening on terrain 5, seed 2027, covered the normal join between the quay and building plots. Two builders stopped just short of the wall and the house stayed at zero. In src/sim/barriers.ts follow the landward edge of the quay to a real accessible gate in the line, in both directions. Keep locked gates and neighbouring sections solid. No schema or visual changes.

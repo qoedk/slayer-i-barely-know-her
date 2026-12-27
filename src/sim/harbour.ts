@@ -189,23 +189,43 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   // Nobody stands inside a building, ours or Frostholm's.
   const rival = s.captured ? [] : [...targets(s.war.town), { ...battle.keep, size: battle.keepSize }]
   if (s.sites.length || rival.length) {
-    const outside = (p: Point) => {
-      for (const v of [...s.sites, ...rival]) {
+    const buildings = [...s.sites, ...rival]
+    const outside = (p: Point, path: Point[]) => {
+      let blocked = false
+      for (const v of buildings) {
         const gap = 'size' in v ? v.size : meadow.clearance
         const x = p.x - v.x,
           z = p.z - v.z
         if (Math.abs(x) >= gap || Math.abs(z) >= gap) continue
-        if (Math.abs(x) > Math.abs(z)) p.x = v.x + (x < 0 ? -1 : 1) * gap
-        else p.z = v.z + (z < 0 ? -1 : 1) * gap
+        const axis = Math.abs(x) > Math.abs(z) ? 'x' : 'z'
+        const side = p[axis] < v[axis] ? -1 : 1
+        p[axis] = v[axis] + side * gap
+        // Ignore a shove or formation shift away from the order. The
+        // regional router already accounts for the player's own sites.
+        const along = axis === 'x' ? 'z' : 'x'
+        const next = path[0]
+        if (
+          next &&
+          (next[axis] - p[axis]) * side < 0 &&
+          Math.abs(next[along] - v[along]) < gap &&
+          rival.includes(v)
+        ) blocked = true
       }
+      // A building can go up across an existing regional order. Rejoin
+      // the same destination using only locally visible rival obstacles.
+      if (!blocked || homeTerritory(p)) return
+      const goal = path.at(-1)!
+      const visible = rival.filter((v) => sq(p, v) <= battle.sight ** 2)
+      const next = route(p, goal, [...s.sites, ...visible])
+      if (next.length && sq(next.at(-1)!, goal) === 0) path.splice(0, path.length, ...next)
     }
-    if (!s.aboard) outside(s.position)
-    for (const a of s.war.army) if(!flying(a.kind)) outside(a.position)
-    for (const a of s.war.guards) if(!flying(a.kind)) outside(a.position)
-    for (const a of s.workers) if (!a.aboard && a.job.type !== 'home') outside(a.position)
+    if (!s.aboard) outside(s.position, s.path)
+    for (const a of s.war.army) if (!flying(a.kind)) outside(a.position, a.path)
+    for (const a of s.war.guards) if (!flying(a.kind)) outside(a.position, a.path)
+    for (const a of s.workers) if (!a.aboard && a.job.type !== 'home') outside(a.position, a.path)
     for (const town of s.realm.towns) {
-      for (const a of town.army) outside(a.position)
-      for (const a of town.hands) outside(a.position)
+      for (const a of town.army) outside(a.position, a.path)
+      for (const a of town.hands) outside(a.position, a.path)
     }
   }
   scout(s)
