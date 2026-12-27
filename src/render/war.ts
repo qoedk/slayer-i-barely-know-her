@@ -2,6 +2,7 @@ import { artillery, bowKit } from './artillery'
 import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
 import {flyer} from './flight'
+import { wingMotion } from './sky-wings'
 import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
@@ -654,9 +655,11 @@ function soldier(
   let cast: ReturnType<typeof strike> | undefined
   // Effects use world coordinates, while the figure travels in its own local frame.
   const body = new T.Group()
+  let flightPose: ReturnType<typeof wingMotion>
   if(flying(kind)){
     rig.root.clear()
     const plane=flyer(owner,kind,rival,art)
+    flightPose = wingMotion(plane)
     rig.root.add(plane)
     rig.root.scale.setScalar(flight.scale)
   }
@@ -730,6 +733,7 @@ function soldier(
       if (ride) ride.horse.rotation.z = (PI / 2.4) * f * f
     } else if (ride) ride.horse.rotation.z = 0
     ride?.instances.pose(body.position)
+    flightPose?.(t + u.id * 0.13, !!u.moving, lunge)
     if(!flying(kind))rig.pose(
       dying ? 0 : t * 1.24 + u.id * 0.9,
       dying

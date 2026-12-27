@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Finish the three missing flight rosters
+
+- Added IDs 51–59 to src/data/flight.ts. New names in src/i18n/flight.ts and the Fae, Pelagia and Axiom catalogues. Restored national recruitment at Crown for the archer and transport and at Legend for the bomber. No new save keys. The new production building follows separately.
+- src/render/sky-wings.ts, flight.ts and war.ts animate wings, spore cap, seed heads, skate fins, orbit rings, moon bells, rotors, gear press and jets. The existing bow, bomb rack and transport deck keep the three roles legible. Regenerated public/air-wings.png and the creature ledger. The [comparison](AIR_WINGS.md#aircraft-comparison) from tools/air-wings.mjs and tools/air-sheet.js shows all 60 at playing scale and in reverse with team marks, plus three poses of each addition. Corrected the beetle case tilt so all spots touch. Added a rim on the dark eclipse.
+- Typecheck, touched-file lint, court and content audits passed. All 34 cases across flight, aircraft, producers, animals and original saves passed. Nine Chrome checks covered real queues, boarding and unloading on six courts plus all eligible unit types on the three additions. Repeated the six flights with the visible passenger count asserted both ways. See output/public27/review/wings/manifest for the formation and purchase views.
+- Run 52173757978 deployed 69e271c. The public URL served it and all three public wardrobe checks passed. Preserved the subsequent a09a3e0 and d477c9d art changes.
+
 ## 2026-12-27 · Codex · Verify the three range placement previews
 
 - On a09a3e0 all three targeted Chrome regressions passed, covering Barracks recruitment and combat, Sun Court portraits and ages, and Pelagia on foreign terrain visiting Axiom. Local evidence is in output/p11/browser.log and the three courts’ play, shot, level and ghost PNGs.

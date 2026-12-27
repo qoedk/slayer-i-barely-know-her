@@ -24,4 +24,7 @@ export const airTypes: Partial<Record<string, string[]>> = {
   amazons: ['Dragonfly', 'War eagle', 'Arena chariot'],
   andes: ['Condor glider', 'Flying llama', 'Reed ferry'],
   mali: ['Enchanted manuscript', 'Golden calabash', 'Sky barge'],
+  fae: ['Jewel weevil', 'Spotted mushroom', 'Dandelion seed ferry'],
+  pelagia: ['Comet skate', 'Eclipse ring', 'Twin moon jelly'],
+  axiom: ['Camera quadrotor', 'Gear press', 'Cargo crane'],
 }

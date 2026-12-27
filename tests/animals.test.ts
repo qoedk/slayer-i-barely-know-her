@@ -59,7 +59,7 @@ test('all harbour names and scouts are distinct, clean labels preserve jobs and 
         ),
         queen,
       ).toBe(false)
-  expect(roster.size).toBe(100 + 20 + 60 + 51)
+  expect(roster.size).toBe(100 + 20 + 60 + 60)
 })
 
 test('the 20 hull catalogues follow the actual order and a mixed queue keeps all three titles through completion', () => {

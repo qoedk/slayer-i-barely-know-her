@@ -23,3 +23,14 @@ Select a transport near troops and use Load nearby. Fly to clear ground and choo
 | Amazons | Dragonfly-by (Dragonfly) | Claw and Disorder (War eagle) | Prime Air (Arena chariot) |
 | Andes | Condor Believe It (Condor glider) | Llama Get Up There (Flying llama) | Reed Between the Lines (Reed ferry) |
 | Mali | Booked for Murder (Enchanted manuscript) | Oh My Gourd (Golden calabash) | Gold Class (Sky barge) |
+| The Dandy Lions | Bow Weevil (Jewel weevil) | Spore Loser (Spotted mushroom) | Dandy Liner (Dandelion seed ferry) |
+| The Higher Jellies | Arc Flash (Comet skate) | Total Eclipse (Eclipse ring) | Space Available (Twin moon jelly) |
+| The Motherboard | Point and Shoot (Camera quadrotor) | Drop Table (Gear press) | Lift Shift (Cargo crane) |
+
+## Aircraft comparison
+
+[Playing zoom](art/flights/playing.jpg) · [Reverse view in greyscale](art/flights/rear.jpg) · [Nine moving models in three poses](art/flights/motion.jpg)
+
+Read the first two sheets across, with two courts per row in the order above. Each trio shows the archer, bomber and transport. All use the in-game scale. Team paint follows the owner. Watch for the bow, three charges or passenger basket when the upper body is hidden.
+
+The pose sheet follows the last three courts. The beetle flies on hinged wings beneath two jewel cases. A mushroom cap pulses over the charges. Three swinging seed heads support a cradle. The skate flexes crescent fins, the eclipse has two crossing orbits, and two jelly bells pulse above a shared deck. On the mechanical craft, four rotors turn in opposing pairs, a piston operates inside counter-rotating gears, and the lift jets lengthen when moving. Run `node tools/air-wings.mjs` to recreate the sheets, close views and the [production icons](../public/air-wings.png).

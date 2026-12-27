@@ -22,4 +22,7 @@ export const airframes: Partial<Record<string, readonly [number, number, number,
   amazons: [29, 28, 48, 0x99242a],
   andes: [30, 31, 49, 0xd33042],
   mali: [33, 50, 32, 0x443798],
+  fae: [51, 52, 53, 0x58ab38],
+  pelagia: [54, 55, 56, 0x8541dc],
+  axiom: [57, 58, 59, 0xf98b23],
 }

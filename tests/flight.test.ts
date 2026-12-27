@@ -14,16 +14,14 @@ import { loadSize } from '../src/sim/airlift'
 import { decode, snapshot } from '../src/match'
 import { water, sq } from '../src/sim/terrain'
 
-test('all 51 Workshop units have their own names, models and era gates across rematches', () => {
+test('all 60 Workshop units have their own names, models and era gates across rematches', () => {
   const names = new Set<string>(),
     models = new Set<number>()
   for (const faction of factions) {
     const court = courts[faction]!,
       spec = airframes[court.id]
-    if (!spec) {
-      expect(wings.some((k) => allows(house(faction), k))).toBe(false)
-      continue
-    }
+    if (!spec) throw Error('Missing national flight roster for ' + court.id)
+    expect(wings.every(k=>allows(house(faction),k))).toBe(true)
     const s = start({ ...standard, faction })
     skirmishText(s.realm.setup)
     s.sites.push(
@@ -44,8 +42,8 @@ test('all 51 Workshop units have their own names, models and era gates across re
       expect(trainError(s, 1, k)).toBeUndefined()
     }
   }
-  expect(names.size).toBe(51)
-  expect(models.size).toBe(51)
+  expect(names.size).toBe(60)
+  expect(models.size).toBe(60)
 })
 test('paid Workshop queue produces all three types in order', () => {
   const s = start()

@@ -4,7 +4,7 @@ import { wings } from '../src/data/flight'
 import { courtFor } from '../src/i18n/registry'
 import { houses } from '../src/data/dynasty'
 import { airLabels } from '../src/i18n/flight'
-for (const faction of [0, 1, 2]) {
+for (const faction of [0, 1, 2, 17, 18, 19]) {
   test('national aircraft at the Workshop ' + faction, async ({ page }, info) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
@@ -62,9 +62,12 @@ for (const faction of [0, 1, 2]) {
     )
     await page.getByRole('button', { name: airLabels.load, exact: true }).click()
     await page.waitForFunction(() => window.__game.desk.state.war.army[2]?.passengers?.length === 1)
+    const manifest = page.getByRole('button', { name: airLabels.load, exact: true })
+    await expect(manifest).toContainText(airLabels.full + ' 1 / 4')
     await page.screenshot({ path: info.outputPath('formation.jpg') })
     await page.getByRole('button', { name: airLabels.unload, exact: true }).click()
     await page.waitForFunction(() => window.__game.desk.state.war.army.length === 4)
+    await expect(manifest).toContainText(airLabels.full + ' 0 / 4')
     expect(errors).toEqual([])
   })
 }

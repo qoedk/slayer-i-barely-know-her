@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Batch } from './craft'
+import { skyAirframe } from './sky-wings'
 import { longship } from './ships'
 import { model, mount } from './war'
 import type { V } from './craft'
@@ -1057,6 +1058,8 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
       fringe(0, 0.12, 1.1, A)
       bottom = -0.05
       break
+    default:
+      bottom = skyAirframe(id, root, g, team)
   }
   if ([0, 37, 41, 45, 48, 49, 32, 18, 21].includes(id)) {
     if ([0, 37, 32].includes(id))
