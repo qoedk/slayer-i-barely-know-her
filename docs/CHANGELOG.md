@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Harbour cast, hull identities and score register
+
+- Reworked the 100 pet names and two-click routines in i18n/town, horizon and civilisations. i18n/animals supplies species and jobs in clean mode and scout labels on hover and in training hints. Fixed 14 national ship arrays in save order, 0 transport, 1 warship, 2 fishing. Applied clean titles to production, fleet and War Table. Reconciled the three-court and Air Wings briefs. Updated game, strategy, main, objectives, orders, realm, style, render/life comment. No new queen audio or save keys.
+- Added CREATURES.md and generated roster, review and music sheets via tools/content-audit.ts and tools/check-loops.py. 294 roster rows, 180 terrain assignments, two shared fish species after comparison including queen aliases. 20 local masters decoded completely. Rechecked the joins on Fae, Pelagia and Axiom by ear. 20/20 Chrome mute, loop-bound and volume tests passed in the full controls run. Two full loops with dialogue still need human review.
+- Typecheck, lint, ledger check and 29 focused tests in animals, shipyard, flight, vault, scores and crowns passed. Compared complete simulation state after 500 ticks from research, air, Atlantis and Fae 1e8a294 fixtures. All four match at tick 601. Changed the Japanese wardrobe test to click the actual starting queen at the new pier. Visual check of pet labels, crown and worker selection in Chrome still pending. Pilot b34fd14 finished 12/12. Full roster rotation in progress.
+
 ## 2026-12-27 · Codex · Freeze the first three-mode comparison
 
 - Added raids, strategic and crown to realm.setup.battle, with an absent field resolving to legacy raids. Menu, realm, match, vault, i18n/modes, court, objectives, monitor, diagnosticReport and telemetry carry the label through saves, results, rematch and logs. Preserve future saves. New preference ravenfjord.saga.2.battle. bindings preserves older remaps when adding X. Updated DESIGN.

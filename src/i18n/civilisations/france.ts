@@ -186,15 +186,31 @@ export default {
     tor: ['Jules • Shipwright', 'A sturdy cog.', 'The queen wants velvet seats.'],
     pip: ['Léa • Child', 'I rang the bell!', 'Nobody tell the choir.'],
     haldis: ['Anne • Vintner', 'Try the red.', 'A very good year.'],
-    cat: ['Minou • Train bearer', 'Such exquisite velvet.', 'The queen can move when I wake up.'],
-    goose: ['Albert • Lace critic', 'Honk!', 'He’s put his head through the sample.'],
-    hen: [
-      'Colette • Brioche supplier',
-      'Six eggs before dawn!',
-      'I’d like to meet the hen who agreed to that.',
+    cat: [
+      'Minou de Train • Train bearer',
+      'I carry the royal train down the aisle.',
+      'She’s turned twice. We’re a bow now.',
     ],
-    raven: ['Noir • Hat designer', 'A feather here, a jewel there.', 'Hold still. I need that pin.'],
-    ducks: ['The Éclairs • Moat ballet', 'Point those toes, ladies.', 'All the best bits happen underwater.'],
+    goose: [
+      'Haute Gooseture • Lace critic',
+      'I’ve been asked to take in the lace.',
+      'Delicious. Is there any more?',
+    ],
+    hen: [
+      'Marie Antoinest • Brioche supplier',
+      'No bread? I can do brioche.',
+      'I’ve already laid the first ingredient.',
+    ],
+    raven: [
+      'Beret Nice • Hat designer',
+      'This hat requires exactly one black feather.',
+      'I’m running out of volunteers.',
+    ],
+    ducks: [
+      'The Swanabees • Moat ballet',
+      'Our moat ballet ends in a lift.',
+      'Keep your eyes on the drawbridge.',
+    ],
     fish: ['Trout', 'The river glitters.', 'Gone in a flash.'],
     bread: ['Brioche', 'A buttery crumb.', 'Save the heel.'],
     timber: ['Guild timber', 'Oak beams.', 'For the bell loft.'],
@@ -220,7 +236,7 @@ export default {
     colossus: 'Titan',
     scout: 'Wild Boar',
   },
-  ships: ['Trout Pout', 'Ferry Godmother', 'La Grande Dame'],
+  ships: ['Ferry Chic', 'La Grande Dame', 'Trout Pout'],
   powers: ['Royal Seam', 'The Fitting', 'Bridal Party', 'Last Rites', 'Gallop', 'Rose Window'],
   chapters: [
     'Found Velvet Vale',

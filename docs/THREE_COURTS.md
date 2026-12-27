@@ -86,23 +86,23 @@ Retain the five interaction keys. Give each court its own creatures, movement, h
 
 | Key · creature and business | Hover | First click | Second click |
 |---|---|---|---|
-| cat · fluffy bee asleep in a thimble | Buzzby • Pollen inspector | I have to sample every flower. | I’m on my third field trip. |
-| goose · ladybird counting spots under her wing | Dot • Berth clerk | Six spots available. | Oh, hang on. Those are mine. |
-| hen · tiny horned beetle pushing a pea up the gangplank | Hercules • Heavy freight | I can lift fifty times my weight. | Could you get the door? |
-| raven · dragonfly holding a letter upside down | Zip • Air mail | Special delivery. Hands only. | She’s a caterpillar. Which ones? |
+| cat · fluffy bee asleep in a thimble | Honey Comb Over • Pollen inspector | I have to sample every flower. | I’m on my third field trip. |
+| goose · ladybird counting spots under her wing | Dot Comma • Berth clerk | I’ve got six spots free at the pier. | Oh, hang on. Those are mine. |
+| hen · tiny horned beetle pushing a pea up the gangplank | Beetle Heave • Heavy freight | I can lift fifty times my weight. | Could you get the door? |
+| raven · dragonfly holding a letter upside down | Fly By Post • Air mail | Special delivery. Into her hands, please. | She’s a caterpillar. Which ones? |
 | ducks · caterpillars following a proud butterfly along a floating leaf | The Inchingtons • Walking school | Everybody hold hands. | Right. That’s taken all morning. |
 
-When a fishing boat docks, Buzzby wakes, rolls down the awning and lands in the pollen basket. A passing wishweevil carefully puts him back.
+When a fishing boat docks, Honey Comb Over wakes, rolls down the awning and lands in the pollen basket. A passing wishweevil carefully puts him back.
 
 ### The Departure Lounge · Pelagia
 
 | Key · creature and business | Hover | First click | Second click |
 |---|---|---|---|
-| cat · transparent jelly kitten with a visible fish | Mewton • Gravity tester | I pushed a cup off the pier. | It’s nearly at the moon. |
-| goose · inflatable star puff with a squeaky valve | Pippa • Emergency buoy | In an emergency, squeeze me. | This is a cuddle. Carry on. |
-| hen · six-legged moon dumpling sitting on bright beads | Lumi • Night watch | I keep the little lights warm. | One’s just called me Mum. |
-| raven · ink-black ribbon ray folding itself into arrows | Vector • Traffic control | Follow my tail. | Sorry. The other end. |
-| ducks · round jellylets orbiting a sleepy parent | The Satellites • Lost property | Has anybody lost a moon? | It’s followed us home again. |
+| cat · transparent jelly kitten with a visible fish | Isaac Mewton • Gravity tester | I pushed a cup off the pier. | It’s nearly at the moon. |
+| goose · inflatable star puff with a squeaky valve | Buoy George • Emergency buoy | In an emergency, squeeze me. | This is a cuddle. Carry on. |
+| hen · six-legged moon dumpling sitting on bright beads | Moon Over Easy • Night watch | I keep the little lights warm. | One’s just called me Mum. |
+| raven · ink-black ribbon ray folding itself into arrows | Ray of Right • Traffic control | Follow the arrow at the end of my tail. | Sorry. I sneezed. Other way. |
+| ducks · round jellylets orbiting a sleepy parent | The Moonlighters • Lost property | Has anybody lost a moon? | It’s followed us home again. |
 
 On arrival the jellylets line up as landing lights. The last one faces the wrong way until its parent gently rotates it.
 
@@ -110,10 +110,10 @@ On arrival the jellylets line up as landing lights. The last one faces the wrong
 
 | Key · creature and business | Hover | First click | Second click |
 |---|---|---|---|
-| cat · magnetic tin kitten with a tail of spoons | Clank • Scrap collector | I attract precious metals. | And apparently the entire cutlery drawer. |
-| goose · concertina brass gosling with a trumpet bill | Toot • Fog signal | One toot for fog. Two for danger. | Seventeen because I like it. |
-| hen · clockwork kiwi laying nuts into a tray | Rivet • Parts supplier | That’s the last spare nut. | Why’s my leg come off? |
-| raven · folding caliper bat measuring passing hulls | Vern • Standards officer | Your boat’s a fraction too wide. | I’ve filed a complaint. And the boat. |
+| cat · magnetic tin kitten with a tail of spoons | Magnetta Pawlarity • Scrap collector | I attract precious metals. | And apparently the entire cutlery drawer. |
+| goose · concertina brass gosling with a trumpet bill | Toot Suite • Fog signal | One toot for fog. Two for danger. | Seventeen because I like it. |
+| hen · clockwork kiwi laying nuts into a tray | Kiwi Fixit • Parts supplier | That’s the last spare nut. | Why’s my leg come off? |
+| raven · folding caliper bat measuring passing hulls | Vernier Batty • Standards officer | Your boat’s a fraction too wide. | I’ve filed a complaint. And the boat. |
 | ducks · toy tug pups magnetically coupled nose to tail | The Tow Beans • Tug service | We pull together. | Could somebody face forwards? |
 
 At departure the pups pull with tremendous effort. The boat sails off. They have been towing their own basket.
@@ -157,7 +157,7 @@ Give each trade a working silhouette. At the three yards a sawfly straddles a tw
 
 | Role | Fae | Pelagia | Axiom |
 |---|---|---|---|
-| scout | Dragon Flyby · long four-winged dragonfly | Skip Trace · skipping comet hare | Recon Ferret · periscope ferret on treads |
+| scout | Pollen Position · long four-winged dragonfly | Skip Trace · skipping comet hare | Recon Ferret · periscope ferret on treads |
 | guard | Lady in Red · spotted shield | Bell Guard · weighted fringe | Body Shop · slab arms |
 | seer | Fortune Tellerpillar · crystal ball of dew | Foreglow · scanning fan | Predictive Text · punch cards |
 | archer | Bow Peep · thorn bow | High Beam · forked lens | Nail Technician · bolt gun |
@@ -172,7 +172,7 @@ Give each trade a working silhouette. At the three yards a sawfly straddles a tw
 | ram | Head Banger · forked beetle | Momentum · pendulum bulb | Knock Knock · piston face |
 | mounted slot | Bumble Battalion · plush bee lancer | Joy Ride · crescent glider | Wheel Estate · single-wheel knight |
 | fishing | Reel Busy · curled leaf and silk dip net | Catch Light · narrow scoop hull | Trawl & Error · paddle winch |
-| transport | Ferry Godmother · broad lily pad and petal ramp | Carry On · open gondola hanging from twin lights | Cargo Cult · low tracked barge with ramp |
+| transport | Lily Pad Thai · broad lily pad and petal ramp | Carry On · open gondola hanging from twin lights | Cargo Cult · low tracked barge with ramp |
 | warship | Sting Operation · hornet prow and crossed thorns | Warning Shot · split hull with lens between | Hull Metal Jacket · armoured wedges and recoil rails |
 
 Propose the chariot slot for all three mounts and berserker for the champions. Reserve solar and colossus for other courts. Keep the Fae’s bee recruit early enough to matter, with the beetle as the later siege escort. Test a short charge that stops on contact, a storm bell that slows a tightly packed front rank, and a walking press that must plant both feet before striking a building. Spears, loose spacing and hitting a stationary target give the respective counters. Hovering boats still need water.
@@ -199,7 +199,7 @@ Worker acknowledgements to test include “Just pollen my weight”, “I’ll f
 | Rally / return / frost | Poll Call / Home Sweet Comb / First Frost | Group Glow / Re-entry / Absolute Zero | Roll Call / Factory Recall / System Freeze |
 | Six Royal Path titles in existing order | Petal Power / The Bees’ Knees / Root Access / Wing It / Lawn Order / Make a Wish | Mood Lighting / Air Apparent / Critical Mass / Personal Space / Star Power / Big Bangs | Fine Print / Bolt Action / Heavy Industry / Overdrive / Quality Control / Hostile Takeover |
 
-1. **First playable sketch.** Put Wishminster, a house, a harbour, a bee rider and Buzzby on one shore. Show joined grass, loss of a source, seed dispersal and the two click replies. Repeat the same placement with a floating bell and a walking forge. Compare against Woodland and Atlantis. Test if players can identify each court from the ground alone.
+1. **First playable sketch.** Put Wishminster, a house, a harbour, a bee rider and Honey Comb Over on one shore. Show joined grass, loss of a source, seed dispersal and the two click replies. Repeat the same placement with a floating bell and a walking forge. Compare against Woodland and Atlantis. Test if players can identify each court from the ground alone.
 2. **Before registration.** Follow the [court template](CIVILISATION_TEMPLATE.md). Suggested IDs and architecture pairs are `fae/dandelion`, `pelagia/upfall` and `axiom/presswork`. Complete profession and prop sheets, all building levels, ship rigs, resident replies, ceremonies, AI openings and recruitment cycles, champion costs, power tuning and rival packs. Confirm mounted availability and summon routing. Preserve old orders, profiles and role keys.
 3. **Simulation and art.** Derive coverage from completed plots on load and update dirty patches after changes. Keep benefit decisions in seeded 20 Hz simulation data. Batch ground details, cap animated visitors, provide a quiet static version and profile a 300-unit march. Test same-tick demolition and replacement, disputed seams, save/load, fog, ferry access and capture on all nine maps. Verify AI affordability, first raids, inland matches and recovery after losing the network.
 4. **Review.** Follow [side-by-side review](DESIGN.md#side-by-side-visual-review) with actual models in greyscale at playing zoom, all four queen looks, rear poses, rival and allied expansions, mirror matches, captured harbours, ghosts and portraits. Compare all existing courts. Record evidence before sign-off. Check reduced motion and legibility during the sneeze.

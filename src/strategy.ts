@@ -12,6 +12,7 @@ import { captions as sea } from './i18n/realm'
 import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
+import { scoutLabel } from './i18n/animals'
 import { targets } from './sim/rival'
 import { cell, seat,sq } from './sim/terrain'
 import { durability } from './sim/settlement'
@@ -216,6 +217,7 @@ export function commandDesk(
       if (fort)
         return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
+      if (u?.kind==='scout') return scoutLabel((h.type==='enemy'?rival:home).art.scout,clean.value) + ' · ' + u.hp + ' / ' + ranks.scout.hp
       return u
         ? (u === w.hilda ? war.name : h.type === 'enemy' && u.kind !== 'queen' ? rival.units[u.kind] : troopName(u)) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
         : war.keep + ' · ' + w.town.hall + ' / ' + b.hallHP

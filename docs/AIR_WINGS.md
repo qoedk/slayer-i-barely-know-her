@@ -21,5 +21,5 @@ Select a transport near troops and use Load nearby. Fly to clear ground and choo
 | Woodland | Owl Be Back (Barn owl) | Nut Job (Flying squirrel) | Acorn Express (Acorn airship) |
 | Arctic | Tern Down for What (Arctic tern) | Narwhal of Duty (Winged narwhal) | Whale, Hello There (Aurora whale) |
 | Amazons | Dragonfly-by (Dragonfly) | Claw and Disorder (War eagle) | Prime Air (Arena chariot) |
-| Andes | Condor Believe It (Condor glider) | Llama Get Up There (Flying llama) | Reed My Lips (Reed ferry) |
+| Andes | Condor Believe It (Condor glider) | Llama Get Up There (Flying llama) | Reed Between the Lines (Reed ferry) |
 | Mali | Booked for Murder (Enchanted manuscript) | Oh My Gourd (Golden calabash) | Gold Class (Sky barge) |

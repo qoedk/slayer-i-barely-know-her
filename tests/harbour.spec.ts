@@ -839,7 +839,8 @@ test('Japan fields one court on either side of every map', async ({ page }) => {
     const p = await page.evaluate(() => window.__game.locate('goose')!)
     await page.mouse.move(p.x, p.y)
     await expect(page.locator('.hover')).toContainText('Lord Loosebill')
-    const hero = await page.evaluate(() => window.__game.project({ x: 0, z: 2.4 }, 1.26))
+    // The new Japanese royal pier starts east of the classic Viking deck.
+    const hero = await page.evaluate(() => window.__game.project(window.__game.desk.state.position, 1.26))
     await page.mouse.dblclick(hero.x, hero.y)
     for (const name of en.ages) await page.getByRole('button', { name, exact: true }).first().click()
     await expect(page.locator('body')).toContainText('A fan for all seasons')

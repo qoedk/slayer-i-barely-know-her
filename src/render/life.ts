@@ -78,7 +78,7 @@ function pets(group: T.Group,fabric:string) {
     hen.root.position.set(7.43 + p * 2.35, 0.793, -1.92 + 0.19 * cos(p * 4))
     hen.root.rotation.y = (chase > 3 && chase < 8.5 ? -1 : 1) * 1.45 + 0.12 * sin(5 * t)
     hen.animate(t, react('hen') || (p > 0 && p < 1))
-    // Pickle nicks the brooch, hides it on the ridge, then sheepishly returns it.
+    // The raven nicks the brooch, hides it on the ridge, then sheepishly returns it.
     const { period, down, take, hide, return: back } = day.theft
     const u = t % period
     const distance =

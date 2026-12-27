@@ -1,3 +1,4 @@
+import {scoutLabel} from './i18n/animals'
 import {scoutInService} from './sim/battle'
 import {display,hint} from './bindings'
 import {flight} from './data/flight'
@@ -533,7 +534,7 @@ function LocalOrders({ d, id }: { d: Desk; id: number }) {
           const { hull, ticket } = shipOrders(site.fleet)[ship++]!
           const spec = ship === 1 && site.fleet.hull === undefined ? boat.cost : campaignRules.ships[hull]!
           return job(
-            captions.ships[hull]!,
+            (clean.value ? captions.kinds : captions.ships)[hull]!,
             site.fleet.build,
             listCost({ grain: 0, timber: spec.timber, ore: spec.ore }),
             () => d.issue({ type: 'realm', action: 'cancelShip', index: id, ticket }),
@@ -910,7 +911,7 @@ function Fleet({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{one ? captions.ships[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
+        <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
       </div>
       {laden && (
@@ -960,6 +961,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         kind="harbour"
         voxel="fish"
         title={t.launch}
+        nickname={clean.value ? undefined : captions.ships[fisher]}
         detail={listCost(boat.cost)}
         tip={t.launch + ' · ' + boat.seconds + 's'}
         reason={fishing.length ? undefined : ports.length && ports.every(v => shipOrders(v.fleet!).length >= battle.queue) ? t.error.portFull : blocked(d, { action: 'launch', site: site.id })}
@@ -1197,7 +1199,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
                     ? '1 / 1'
                     : price('scout')
               }
-              tip={war.troopTip.scout + ' · ' + ranks.scout.seconds + 's'}
+              tip={scoutLabel(courtFor(s.realm.setup.faction).art.scout, clean.value) + ' · ' + war.troopTip.scout + ' · ' + ranks.scout.seconds + 's'}
               reason={trainingBlock(d, 'scout')}
               action={d.scout}
             />

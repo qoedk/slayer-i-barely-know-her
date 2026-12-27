@@ -190,15 +190,31 @@ export default {
     tor: ['Clio • Boatbuilder', 'All oars accounted for.', 'All hands aboard!'],
     pip: ['Harmonia • Child', 'Watch my cartwheel!', 'Watch me!'],
     haldis: ['Talia • Trader', 'Plumes and ribbons!', 'A bargain at twice the price.'],
-    cat: ['Aella • Long jump judge', 'A new record!', 'Nine feet from a standing nap.'],
-    goose: ['Evadne • Race starter', 'On your marks. Get set.', 'I’ll honk when I’m ready.'],
-    hen: ['Ione • Discus coach', 'Lovely throw, darling.', 'Next time use the disc. That was my egg.'],
-    raven: [
-      'Xanthe • Medal presenter',
-      'Gold goes to the fastest flier!',
-      'What a lovely surprise. Me again.',
+    cat: [
+      'Pounce de Leon • Long jump judge',
+      'I measure the long jump from the line.',
+      'Do we count where the wig lands?',
     ],
-    ducks: ['The Streaks • Relay team', 'Pass the reed!', 'The anchor duck’s building a nest with it.'],
+    goose: [
+      'On Your Marx • Race starter',
+      'Wait for my signal to run.',
+      'Who said honk? Oh. I did.',
+    ],
+    hen: [
+      'Disco Discus • Discus coach',
+      'Give the discus a good spin.',
+      'That was my record. Now dance.',
+    ],
+    raven: [
+      'Medal Some • Medal presenter',
+      'I present the gold to the fastest runner.',
+      'She’ll have to slow down to get it.',
+    ],
+    ducks: [
+      'Pass the Splash • Relay team',
+      'We practised passing the baton.',
+      'It’s a very fast stick. We’re gaining on it.',
+    ],
     fish: ['Catch', 'Bass on the line!', 'There goes another bass.'],
     bread: ['Bread', 'Bread for the team.', 'Still warm.'],
     timber: ['Timber', 'Straight oak.', 'Stack it high.'],
@@ -224,7 +240,7 @@ export default {
     colossus: 'Giant',
     scout: 'Golden Lioness',
   },
-  ships: ['Bass Line', 'First Class', 'Victory Lap'],
+  ships: ['First Class', 'Victory Lap', 'Bass Line'],
   powers: ['Bronze', 'Crimson', 'Obsidian', 'Opening Games', 'Relay Race', 'Time Out'],
   chapters: [
     'Found Eagle Ring',

@@ -13,7 +13,8 @@ import { burst, effects } from './render/effects'
 import { campaignRules } from './data/saga'
 import { speak } from './sound'
 import { skirmishText } from './i18n/skirmish'
-import { aftermath, paused, result, checkpoint, checkMatch, newMatch } from './match'
+import { harbourReply, neighbourLabel } from './i18n/animals'
+import { aftermath, paused, clean, result, checkpoint, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
 import { cameraInput, edgeScroll, speeds } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
@@ -233,7 +234,7 @@ export function play(canvas: HTMLCanvasElement) {
     else {
       const visits = replies.get(n) ?? 0
       replies.set(n, visits + 1)
-      line = words[0].split(' •')[0] + '  ·  ' + words[1 + (visits % 2)]
+      line = harbourReply(court.id, n, words, clean.value, visits)
     }
     say(line)
     talkUntil = clock + day.reply
@@ -1080,7 +1081,7 @@ export function play(canvas: HTMLCanvasElement) {
         if (queen)
           name = (desk.queenSelected.value ? '' : ui.select + ' ') + royalName(profile.name)
         else if (what?.type === 'worker') name = desk.label(what)
-        else if (who) name = town[who][0]
+        else if (who) name = neighbourLabel(court.id, who, town[who][0], clean.value)
         else if (what) name = desk.label(what)
       }
       if (name && cursor) {

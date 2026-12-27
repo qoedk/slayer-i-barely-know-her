@@ -4,6 +4,9 @@ import { ranks } from './data/battle'
 import { flight } from './data/flight'
 import { settings } from './data/harbour'
 import { battleType } from './data/modes'
+import { clean } from './match'
+import { courtFor } from './i18n/registry'
+import { scoutLabel } from './i18n/animals'
 import { warText } from './i18n/battle'
 import { format as t } from './i18n/modes'
 import { ui, deficit } from './i18n/strategy'
@@ -116,7 +119,7 @@ export function Objectives({ d }: { d: Desk }) {
       </div>
       <div class="objective-actions">
         {rider ? (
-          <button onClick={d.locateScout} title={rider.aboard ? t.aboard : warText.scout}>
+          <button onClick={d.locateScout} title={rider.aboard ? t.aboard : scoutLabel(courtFor(s.realm.setup.faction).art.scout, clean.value)}>
             {t.find}
           </button>
         ) : s.war.scouting ? (

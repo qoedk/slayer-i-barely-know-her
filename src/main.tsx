@@ -413,8 +413,8 @@ function Hud() {
             <div
               class="hover"
               style={{
-                left: Math.max(120, Math.min(innerWidth - 120, hover.x)) + 'px',
-                top: Math.max(48, hover.y) + 'px',
+                left: 'clamp(min(192px, 50vw), ' + hover.x + 'px, max(50vw, 100vw - 192px))',
+                top: Math.max(90, hover.y) + 'px',
               }}
             >
               {hover.name}

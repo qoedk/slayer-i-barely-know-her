@@ -294,7 +294,7 @@ export function Table({ d }: { d: Desk }) {
               <small>{t.navy}</small>
               {port && port.fleet && shipOrders(port.fleet).map(job => (
                 <button key={job.ticket} onClick={() => d.issue({type:'realm', action:'cancelShip', index:port.id, ticket:job.ticket})}>
-                  {t.ships[job.hull]} ×
+                  {(clean.value ? t.kinds : t.ships)[job.hull]} ×
                 </button>
               ))}
               {port ? (
@@ -306,7 +306,7 @@ export function Table({ d }: { d: Desk }) {
                       speak('ship')
                     }}
                   >
-                    {t.ships[i]} · {v.timber} {ui.timber} + {v.ore} {ui.ore}
+                    {(clean.value ? t.kinds : t.ships)[i]} · {v.timber} {ui.timber} + {v.ore} {ui.ore}
                   </button>
                 ))
               ) : (
@@ -315,7 +315,7 @@ export function Table({ d }: { d: Desk }) {
               {r.ships.map((v) => (
                 <div>
                   <button onClick={() => d.pan(v, true)}>
-                    {t.ships[v.kind]} · ♥ {v.hp} · {cargo(v)}/{c.ships[v.kind]!.capacity}
+                    {(clean.value ? t.kinds : t.ships)[v.kind]} · ♥ {v.hp} · {cargo(v)}/{c.ships[v.kind]!.capacity}
                   </button>
                   <button onClick={() => issue('load', v.id)}>{t.load}</button>
                   <button onClick={() => choose('sail', v.id)}>{t.sail}</button>
