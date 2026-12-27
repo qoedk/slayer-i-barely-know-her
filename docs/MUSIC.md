@@ -1,6 +1,6 @@
 # Music for the courts
 
-Every playable court has a separate score. The first four combine three recordings each. The other thirteen use continuous suites written in three movements. Keep the centre of the mix clear for orders, warnings and queen dialogue. Aim for 90 seconds per piece, with eight seconds of overlap on all three joins. The music follows the player's court on every map and continues through the pause menu. The opening film keeps its own soundtrack.
+Every playable court has a separate score. The first four combine three recordings each. Thirteen more use continuous suites written in three movements. The three fantasy courts use continuous 144-second loops. Keep the centre of the mix clear for orders, warnings and queen dialogue. Aim for 90 seconds per piece, with eight seconds of overlap on all three joins. The music follows the player's court on every map and continues through the pause menu. The opening film keeps its own soundtrack.
 
 ## Listening guide
 
@@ -50,3 +50,18 @@ Each Suno brief requests three linked movements of about 90 seconds. These maste
 2. Balance the three edits. For Ravenfjord use the first 93, 89 and 103 seconds at 24 kHz stereo. Match RMS levels to 0.135, overlap with sine and cosine gain curves, then reduce any combined peak above 0.89. Keep a second of circular audio on each side before MP3 encoding. This lets Web Audio loop inside the file away from codec padding.
 3. Put the master in public/music, add its path and unpadded seconds in src/data/music.ts and set the court's audio.music key. Only the active score loads. Unscored courts keep their existing ambience.
 4. Audition two complete cycles in a busy match and on headphones. Check all joins, speech clarity, mute, resume, saved games, foreign terrain and rematches. Adjust the mix before adding the next court.
+
+
+## Fantasy courts and coverage · 27 December 2026
+
+Original instrumental suites generated with OpenAI Sound for this game. Each 152-second performance has an eight-second equal-power circular blend, one-second handles and a 24 kHz stereo MP3 master. Playback starts at 1s and loops at 145s.
+
+| Court and key | Master | Listening notes |
+| --- | --- | --- |
+| Wishwick · fae | music/fae.mp3 | First Pollen · plucked harp and light flute phrases |
+| Suspended Animation · pelagia | music/pelagia.mp3 | Tidal Glass · slow floating chords and ringing notes |
+| Factory Settings · axiom | music/axiom.mp3 | The Clockmaker’s Walk · pulsing mallets and muted keys |
+
+All nine terrains use the same player key for each row in this guide. The opening video owns its soundtrack. The main menu and setup have no court loop. Lessons use the lesson court. Active play, battle, pause, victory, defeat and aftermath retain the same Web Audio source. Loading or starting a rematch creates a new page and resolves the incoming player’s key. Muting suspends the context. Zero music gain keeps its clock running.
+
+See tests/scores.test.ts for the registry and file check and tests/music.spec.ts for browser selection, loop bounds, sound suspension and volume persistence on Petal Bay. Initial listening and level checks are separate from the outstanding two-cycle dialogue review on headphones and the distributor’s rights review for wider promotion. The source credits above identify the existing recordings, without asserting a licence.

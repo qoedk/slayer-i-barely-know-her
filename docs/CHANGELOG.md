@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Three court scores
+
+- Added 144-second Sound loops in public/music and registered fae, pelagia and axiom in src/data/music.ts. Updated MUSIC and added tests/scores.test.ts. No save changes.
+- On the integration checkout based on 1e8a294, Chrome passed all three new music cases with seed 9, Petal Bay and Egypt as rival. Confirmed one master per page, loop bounds, pause, mute and saved volume. Checked decoded levels and sampled the music. Two-cycle listening with dialogue on physical devices and source rights review for wider distribution remain open.
+
 ## 2026-12-18 · Codex · Royal Air Wings
 
 - [Roster and controls](AIR_WINGS.md) lists all 51 named flyers for the original 17 courts. The three newer courts keep their existing rosters. Workshop training, technology, names and hints use `airbow`, `bomber`, `airlift` in data/battle, expansion, dynasty, flight and i18n. Crown unlocks arrows and transport, Legend unlocks bombers. Site queues and housing apply. Higher difficulty rivals can recruit combat flyers. AI transport missions and extended balance testing remain open.

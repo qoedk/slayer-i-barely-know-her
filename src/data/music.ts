@@ -17,6 +17,9 @@ export const scores: Readonly<Record<string, { file: string; seconds: number } |
   morocco: { file: 'music/morocco.mp3', seconds: 229 },
   amazons: { file: 'music/amazons.mp3', seconds: 259 },
   andes: { file: 'music/andes.mp3', seconds: 229 },
+  fae: { file: 'music/fae.mp3', seconds: 144 },
+  pelagia: { file: 'music/pelagia.mp3', seconds: 144 },
+  axiom: { file: 'music/axiom.mp3', seconds: 144 },
   mali: { file: 'music/mali.mp3', seconds: 249 },
 }
 export const musicMix = { level: 0.25, defaultVolume: 0.4, smoothing: 0.025, fadeIn: 3, handle: 1, sampleRate: 24000 }
