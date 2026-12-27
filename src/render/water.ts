@@ -42,7 +42,7 @@ export function fjord() {
    uniform vec3 deepTint, shallowTint;
    float postDistance(vec2 point,vec4 pier,float spans){
      vec2 q=abs(point-pier.xy);
-     float n=clamp(round((q.y/pier.w+.5)*spans),0.,spans);
+     float n=clamp(floor((q.y/pier.w+.5)*spans+.5),0.,spans);
      return length(vec2(q.x-pier.z,q.y-(n/spans-.5)*pier.w));
    }
    float hash(vec2 p){
@@ -100,9 +100,12 @@ export function fjord() {
   let last = -1,
     idleInterval = 0.16,
     movingInterval = 0
+  function invalidate() {
+    last = -Infinity
+  }
   function configure(profile: GraphicsProfile) {
     reflection.setSize(...profile.reflection)
-    last = -1
+    invalidate()
     idleInterval = profile.reflectionIdle
     movingInterval = profile.reflectionMoving
   }
@@ -122,21 +125,28 @@ export function fjord() {
     const floor = wide ? (dirty ? wideView.reflectionMoving : wideView.reflectionIdle) : 0
     if (t - last < Math.max(interval, floor)) return
     mirrorCamera.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    last = t
     const oldClip = renderer.clippingPlanes
     const oldShadow = renderer.shadowMap.autoUpdate
     const prev = renderer.getRenderTarget()
-    water.visible = false
-    root.scale.y = -1
-    renderer.clippingPlanes = clipping
-    renderer.shadowMap.autoUpdate = false
-    renderer.setRenderTarget(reflection)
-    renderer.render(scene, camera)
-    renderer.setRenderTarget(prev)
-    renderer.shadowMap.autoUpdate = oldShadow
-    renderer.clippingPlanes = oldClip
-    water.visible = true
-    root.scale.y = 1
+    const oldScale = root.scale.y
+    const visible = water.visible
+    // A failed pass can be followed by a driver restore at the very same
+    // game tick. Never leave the real world upside down or mark a miss valid.
+    try {
+      water.visible = false
+      root.scale.y = -oldScale
+      renderer.clippingPlanes = clipping
+      renderer.shadowMap.autoUpdate = false
+      renderer.setRenderTarget(reflection)
+      renderer.render(scene, camera)
+      last = t
+    } finally {
+      root.scale.y = oldScale
+      water.visible = visible
+      renderer.clippingPlanes = oldClip
+      renderer.shadowMap.autoUpdate = oldShadow
+      renderer.setRenderTarget(prev)
+    }
   }
-  return { water, configure, update }
+  return { water, configure, update, invalidate }
 }

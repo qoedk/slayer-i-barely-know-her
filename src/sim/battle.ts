@@ -1,4 +1,4 @@
-import {carrying,survivingHall,type Owner} from './crowns'
+import {carrying,orderCrown,survivingHall,type CrownOrder,type Owner} from './crowns'
 import { intelligence as intel } from '../data/modes'
 import {fresh,homeAlarm,opportunity} from './operations'
 import {flight,flying} from '../data/flight'
@@ -118,6 +118,7 @@ export type Fighter = {
   post?: Point
 }
 export type MilitaryOrder =
+  | CrownOrder
   | { type: 'enlist'; site: number; kind: Troop }
   | { type: 'withdraw'; site: number; index?: number }
   | { type: 'march'; append?: boolean; ids: number[]; target: Point }
@@ -352,6 +353,9 @@ function explore(s: World) {
   }
 }
 export function militaryCommand(s: World, cmd: MilitaryOrder) {
+  // March and Snatch can arrive before the same tick. The later one
+  // must replace the earlier one, just like Halt and Recall.
+  if (cmd.type === 'snatch') return orderCrown(s, cmd)
   if(cmd.type==='embarkAir'||cmd.type==='landAir')return airTransfer(s,cmd.ids,cmd.type==='landAir')
   if(cmd.type==='decoy'){
     const agent=s.war.army.find(u=>cmd.ids.includes(u.id)&&shinobi(s,u))

@@ -1,3 +1,4 @@
+import { Recovery } from './recovery'
 import { render } from 'preact'
 import { activeVault } from './vault/drive'
 import { entry, loadingSetup, onMenuLaunch } from './match'
@@ -20,7 +21,7 @@ function play() {
       startGame(root, loader)
     })
     .catch((error) => {
-      render(<div class="loading">{en.error}</div>, root)
+      render(<Recovery problem="load" started={false}/>, root)
       console.error(error)
     })
 }

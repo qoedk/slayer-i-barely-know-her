@@ -1,4 +1,4 @@
-import { beginContest, contenders, orderCrown, planCrowns, resolveCrowns, type CrownOrder, type Contest } from './crowns'
+import { beginContest, contenders, planCrowns, resolveCrowns, type Contest } from './crowns'
 import { battleType } from '../data/modes'
 import {flying} from '../data/flight'
 import { haus, classroom } from '../data/haus'
@@ -22,7 +22,6 @@ import { settlementCommand, settlement, economyTick, type Command } from './sett
 export { landing } from './paths'
 
 export type Order =
-  | CrownOrder
   | LessonOrder
   | Directive
   | { type: 'court'; decree: Decree }
@@ -119,7 +118,6 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
-    if(cmd.type==='snatch'){orderCrown(s,cmd);continue}
     if (cmd.type === 'lesson') {
       lessonOrder(s, cmd.action)
       continue
@@ -162,6 +160,7 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
         s.path = route(s.position, landing(cmd.target, s.sites).target, s.sites)
       }
     } else if (
+      cmd.type === 'snatch' ||
       cmd.type === 'march' ||
       cmd.type === 'assault' ||
       cmd.type === 'recall' ||

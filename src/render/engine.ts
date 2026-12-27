@@ -1,4 +1,5 @@
 import type {Civilisation} from '../i18n/civilisation'
+import { GraphicsUnavailable } from './backend'
 import { wilds } from './wilds'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
@@ -12,8 +13,13 @@ import { vec } from './craft'
 import { graphicsProfiles, type GraphicsMode } from '../data/graphics'
 import { graphicsMode } from '../graphics'
 
-export function stage(canvas: HTMLCanvasElement, art:Civilisation['art']) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
+export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
+  const canvas = renderer.domElement
+  // Three normally just logs a shader link failure and continues with a
+  // blank pass. Let the recovery screen preserve the last playable slot.
+  renderer.debug.onShaderError = () => {
+    throw new GraphicsUnavailable('Shader link failed')
+  }
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -67,6 +73,8 @@ export function stage(canvas: HTMLCanvasElement, art:Civilisation['art']) {
     dirty = true
   }
   function resize() {
+    water.invalidate()
+    dirty = true
     renderer.setPixelRatio(
       Math.min(
         quality.pixelRatio,

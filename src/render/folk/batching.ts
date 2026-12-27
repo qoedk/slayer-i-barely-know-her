@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { compatibility } from '../backend'
 
 // Craft ornaments keep their own finish even when they share vertices like the clothing.
 export function finishFor(part: T.Mesh<T.BufferGeometry, T.Material>) {
@@ -9,6 +10,9 @@ export function finishFor(part: T.Mesh<T.BufferGeometry, T.Material>) {
 // Keep the articulated rig for animation and picking. Draw its rigid parts
 // together so a new villager doesn't add a separate pass per joint.
 export function crowd(world: T.Group, actors: T.Group[]) {
+  // WebGL 1 has no integer draw-ID texture. Draw the original articulated
+  // meshes, which the batched path would otherwise switch off by layer.
+  if (compatibility) return () => {}
   const groups: Record<ReturnType<typeof finishFor>, T.Mesh[]> = { paint: [], fabric: [], plumage: [] }
   for (const actor of actors)
     actor.traverse((node) => {

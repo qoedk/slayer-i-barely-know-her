@@ -22,4 +22,4 @@ export const scores: Readonly<Record<string, { file: string; seconds: number } |
   axiom: { file: 'music/axiom.mp3', seconds: 144 },
   mali: { file: 'music/mali.mp3', seconds: 249 },
 }
-export const musicMix = { level: 0.25, defaultVolume: 0.4, smoothing: 0.025, fadeIn: 3, handle: 1, sampleRate: 24000 }
+export const musicMix = { timeout: 60000, level: 0.25, defaultVolume: 0.4, smoothing: 0.025, fadeIn: 3, handle: 1, sampleRate: 24000 }

@@ -18,7 +18,7 @@ import { introDuration } from './data/menu'
 import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
 import { graphicsModes } from './data/graphics'
 import { graphicsMode, setGraphicsMode } from './graphics'
-import { narrate, audible, voiceVolume, setVoiceVolume, musicVolume, setMusicVolume, toggleSound } from './sound'
+import { narrate, musicError, retryMusic, audible, voiceVolume, setVoiceVolume, musicVolume, setMusicVolume, toggleSound } from './sound'
 import { Diagnostics } from './diagnosticPanel'
 import { pickerNames, playAs } from './i18n/registry'
 import { factions } from './data/dynasty'
@@ -119,6 +119,7 @@ export function Preferences({ guide = false }: { guide?: boolean }) {
           </label>
         </>
       )}
+      {musicError.value && audible.value && <button onClick={retryMusic}>{en.retryMusic}</button>}
       <div class="scroll-choice" role="group" aria-label={en.scroll}>
         <span>{en.scroll}</span>
         {(['pan', 'zoom'] as const).map((mode) => (
@@ -464,8 +465,12 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
               <section>
                 <Crest id={2} />
                 <h3>{en.title}</h3>
+                <p>{m.art}</p>
                 <p>{m.voices}</p>
+                <p>{m.scores}</p>
                 <p>{m.type}</p>
+                <p>{m.software}</p>
+                <a class="licences" href="./third-party.txt" target="_blank" rel="noopener noreferrer">{m.licences}</a>
               </section>
             )}
             {page === 'setup' && (

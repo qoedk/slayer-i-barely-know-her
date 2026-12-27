@@ -71,6 +71,25 @@ test('visible order, ordinary riding range and disembarked victory exactly once'
   expect(restored.contest).toEqual(s.contest)
   reload(restored)
 })
+test('the last movement or crown order in one tick wins even on a slow frame', () => {
+  const s = game()
+  const u = scout(s)
+  const c = crown(s, 'main')
+  s.chart[cell(c.stand)] = 255
+  const steal = { type: 'snatch' as const, id: u.id, owner: c.owner }
+  const march = { type: 'march' as const, ids: [u.id], target: where(c.stand) }
+  step(s, [march, steal])
+  expect(u.snatch).toBe('main')
+  expect(u.path.length).toBeGreaterThan(0)
+  s.chart[cell(c.stand)] = 255
+  step(s, [steal, march])
+  expect(u.snatch).toBeUndefined()
+  s.chart[cell(c.stand)] = 255
+  step(s, [steal, { type: 'halt', ids: [u.id] }])
+  expect(u.snatch).toBeUndefined()
+  expect(u.path).toHaveLength(0)
+})
+
 test('competing theft, carrier loss, allied recovery priority and no immediate re-steal', () => {
   const s = game(2)
   const ally = s.realm.towns.findIndex((t) => t.ally)

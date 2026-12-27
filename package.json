@@ -18,7 +18,8 @@
     "@fontsource/jost": "5.3.0",
     "@preact/signals": "2.11.4",
     "preact": "11.2.0",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "three-webgl1": "npm:three@0.162.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

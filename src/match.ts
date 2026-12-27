@@ -55,6 +55,7 @@ export const defaultSetup = { ...standard, temper: warlord.defaultTemper }
 let gameId = ''
 let saveName = ''
 let requestedSetup: Setup | undefined
+let requestedSlot: number | undefined
 let restored: State | undefined
 
 // A launch ticket is consumed once. Only a matching checkpoint can reopen a
@@ -103,6 +104,7 @@ export function entry() {
     if(futureSlot(ticket?.slot??resumeSlot))unsupported.value=true
     const saved = readSlot(ticket?.slot ?? resumeSlot)
     if (saved && (ticket?.slot !== undefined || saved.gameId === gameId)) {
+      requestedSlot=ticket?.slot ?? resumeSlot
       restored = saved.state
       if(ticket?.slot && ticket.slot!==resumeSlot && restored.lesson?.saved) restored.lesson.resumed=true
       saveName = saved.name
@@ -113,6 +115,14 @@ export function entry() {
   }
   history.replaceState(null, '', '?menu')
   return 'home'
+}
+
+export function retryGame(started:boolean) {
+  // A failed import consumes the first ticket before the simulation starts.
+  // Issue a new ticket for exactly that setup or saved slot, never a new roll.
+  if (started || !requestedSetup && requestedSlot===undefined) location.reload()
+  else if (requestedSlot!==undefined) enterGame({slot:requestedSlot})
+  else if (requestedSetup) enterGame({setup:requestedSetup})
 }
 
 export function loadingSetup() {

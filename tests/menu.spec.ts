@@ -72,6 +72,11 @@ test('reduced motion, skip, empty saves and credits', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Credits' }).click()
   await expect(page.getByText(/ElevenLabs/)).toBeVisible()
+  await expect(page.getByText(/Suno and OpenAI Sound/)).toBeVisible()
+  await expect(page.getByRole('link',{name:'Software and font licences'})).toHaveAttribute('href','./third-party.txt')
+  const licence=await page.request.get('./third-party.txt')
+  expect(licence.ok()).toBe(true)
+  expect(await licence.text()).toMatch(/three.js authors[\s\S]*Jost Project Authors/)
 })
 
 test('root ignores old launch data and Continue restores an unnamed early match', async ({ page }, info) => {

@@ -1,3 +1,5 @@
+import { Recovery } from './recovery'
+import { createRenderer, GraphicsUnavailable } from './render/backend'
 import {Objectives,CrownMarkers} from './objectives'
 import {cell} from './sim/terrain'
 import {display,hint,instructions} from './bindings'
@@ -10,7 +12,7 @@ import { targets } from './sim/rival'
 import { Menu, Preferences } from './menu'
 import { Table, table } from './realm'
 import { speakers, voiceWarning } from './i18n/banter'
-import { subtitle, voiceError } from './sound'
+import { musicError, retryMusic, subtitle, voiceError } from './sound'
 import { aftermath, paused, result } from './match'
 import { saga } from './i18n/saga'
 import { Court, Dress } from './court'
@@ -28,7 +30,7 @@ import { signal } from '@preact/signals'
 import { en } from './i18n/en'
 import { campaign } from './data/expansion'
 import { settings, ages } from './data/harbour'
-import { tooltip, age, guide, inspect, hidden, ready, failed, zoom, speech, play } from './game'
+import { tooltip, age, guide, inspect, hidden, ready, graphicsFault, zoom, speech, play } from './game'
 import { Crest, Icon, type SymbolName } from './icons'
 import { audible, startSound, toggleSound } from './sound'
 
@@ -261,6 +263,10 @@ function Hud() {
   const hover = tooltip.value
   return (
     <div id="hud" class={studio ? 'studio' : ''}>
+      {audible.value && musicError.value && !paused.value && !result.value && !hidden.value &&
+        <div class="score-error" role="status">{en.musicFailed}
+          <button onClick={retryMusic}>{en.retryMusic}</button>
+        </div>}
       {voiceError.value && (
         <div class="voice-error" role="alert">
           {voiceWarning.message} · {voiceError.value}
@@ -450,18 +456,21 @@ function App({ loader }: { loader: Loader }) {
   return (
     <>
       <canvas id="harbour" aria-label={en.view} />
-      {ready.value ? <Hud /> : failed.value ? <div class="loading">{en.error}</div> : loader}
+      {ready.value ? <Hud /> : !graphicsFault.value && loader}
+      {graphicsFault.value && <Recovery problem={graphicsFault.value} started={ready.value}/>}
     </>
   )
 }
 export function startGame(root: Element, loader: Loader) {
   render(<App loader={loader} />, root)
-  requestAnimationFrame(() => {
+  requestAnimationFrame(async () => {
     try {
-      game = play(document.querySelector('canvas')!)
+      const canvas=document.querySelector<HTMLCanvasElement>('#harbour')!
+      const renderer=await createRenderer(canvas)
+      game = play(canvas, renderer)
       startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
     } catch (err) {
-      failed.value = true
+      graphicsFault.value = err instanceof GraphicsUnavailable ? 'renderer' : 'load'
       console.error(err)
     }
   })

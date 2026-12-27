@@ -21,13 +21,16 @@ const clamp = T.MathUtils.clamp
 function inHarbour(x: number, z: number) {
   return x >= homeX() - 15 && x <= homeX() + 29 && z >= homeZ() - 18 && z <= homeZ() + 12
 }
-function height(x: number, z: number) {
+export function landscapeHeight(x: number, z: number) {
   if (scattered && inHarbour(x,z)) return elevation(x - homeX(), z - homeZ())
   if (!scattered && x <= 29 && z >= homeZ() - 18) return elevation(x, z - homeZ())
   const i = cell({ x, z })
   if (x < r.west || z < r.north || x > r.east || z > r.south) return -1
   const dirt = 0.76 + 0.027 * sin(x * 3 + z) + 0.018 * cos(z * 4)
-  if (atlas[i] === 'sea') return -1
+  // A half-metre strip outside the detailed pier still rounds to the last
+  // village cell. That cell is submerged at the southern edge. Treating it
+  // as generic ground leaves a bright grass line right across the bay.
+  if (atlas[i] === 'sea' || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
   if(japanMap){
     if(crane.bridges.some(p=>Math.abs(p.x-x)<5.4&&Math.abs(p.z-z)<3.05))return -1
     if(atlas[i]==='ridge'){
@@ -141,7 +144,7 @@ function terrain(world: T.Group) {
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i),
           z = pos.getZ(i),
-          y = height(x, z)
+          y = landscapeHeight(x, z)
         pos.setY(i, y)
         uv.setXY(i, x / 6, z / 6)
         const n =
@@ -185,7 +188,7 @@ function terrain(world: T.Group) {
           if (x < r.west || z < r.north || x > r.east || z > r.south) continue
           const i = cell({ x, z }),
             kind = atlas[i]
-          const y = height(x, z)
+          const y = landscapeHeight(x, z)
           if (kind === 'forest') {
             for (let j = 0; j < (landscape?.tree === 'kapok' ? 1 : 2); j++) {
               const h = landscape?.tree === 'kapok' ? rand(3.6,5.1) : rand(2.4, 5.55)

@@ -3,7 +3,7 @@
 A desktop browser real-time strategy game where every faction is led by a queen. The sister game of
 *Tower… I Barely Know Her!*
 
-[Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2
+[Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2 · [WebGL 1 compatibility and recovery](docs/GRAPHICS.md)
 
 ## Three new courts
 

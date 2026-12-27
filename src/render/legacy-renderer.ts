@@ -1,0 +1,75 @@
+import { BufferAttribute, InterleavedBuffer, Material } from 'three'
+import { WebGL1Renderer } from 'three-webgl1/src/renderers/WebGL1Renderer.js'
+import { GraphicsUnavailable } from './backend'
+
+// Check the actual colour+depth combination needed by the fog pass. Driver
+// support for a depth texture alone does not guarantee renderability.
+function depthTarget(gl: WebGLRenderingContext) {
+  const fb = gl.createFramebuffer()
+  const rgb = gl.createTexture(),
+    depth = gl.createTexture()
+  if (!fb || !rgb || !depth) throw new GraphicsUnavailable('framebuffer allocation')
+  try {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+    for (const t of [rgb, depth]) {
+      gl.bindTexture(gl.TEXTURE_2D, t)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      const format = t === rgb ? gl.RGBA : gl.DEPTH_COMPONENT
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        format,
+        16,
+        16,
+        0,
+        format,
+        t === rgb ? gl.UNSIGNED_BYTE : gl.UNSIGNED_SHORT,
+        null,
+      )
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        t === rgb ? gl.COLOR_ATTACHMENT0 : gl.DEPTH_ATTACHMENT,
+        gl.TEXTURE_2D,
+        t,
+        0,
+      )
+    }
+    if (
+      gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE ||
+      gl.getError() !== gl.NO_ERROR
+    )
+      throw new GraphicsUnavailable('depth target')
+  } finally {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.bindTexture(gl.TEXTURE_2D, null)
+    gl.deleteFramebuffer(fb)
+    gl.deleteTexture(rgb)
+    gl.deleteTexture(depth)
+  }
+}
+
+export function legacyRenderer(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  for (const id of [
+    'WEBGL_depth_texture',
+    'OES_element_index_uint',
+    'ANGLE_instanced_arrays',
+    'OES_standard_derivatives',
+  ])
+    if (!gl.getExtension(id)) throw new GraphicsUnavailable(id)
+  if (!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
+    throw new GraphicsUnavailable('fragment highp')
+  depthTarget(gl)
+  const base = Material.prototype as Material & { onBuild?: () => void }
+  // r162 calls the former empty onBuild hook before onBeforeCompile.
+  if (!base.onBuild) Object.defineProperty(base, 'onBuild', { value: () => {}, configurable: true })
+  // r162 still reads a deprecated single range before it reads updateRanges.
+  // Both revisions support the modern array, which is the only one we write.
+  const unusedRange = Object.freeze({ offset: 0, count: -1 })
+  for (const proto of [BufferAttribute.prototype, InterleavedBuffer.prototype])
+    if (!('_updateRange' in proto))
+      Object.defineProperty(proto, '_updateRange', { value: unusedRange, configurable: true })
+  return new WebGL1Renderer({ canvas, context: gl, antialias: false })
+}

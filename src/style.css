@@ -2307,3 +2307,37 @@ dd {
 .catalogue-levels small:first-of-type { color: #e4e9dc }
 /* Leave the three cancel targets clear during the opening exchange. */
 body:has(.library-list) .exchange { top: 104px }
+
+.restore-game {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(460px, 94vw);
+  margin: auto;
+  padding: 28px;
+  color: var(--ivory);
+  background: var(--ink);
+  border: 3px double var(--rim);
+  border-radius: 12px;
+  text-align: center;
+}
+.restore-game::backdrop {
+  background: #041117ca;
+}
+.restore-game h2 { font: 20px/1.35 var(--display); margin: 0 0 16px; }
+.restore-game button { margin: 6px; padding: 9px 16px; }
+.score-error {
+  position: fixed;
+  inset: auto auto 10px 12px;
+  max-width: 154px;
+  z-index: 15;
+  display: grid;
+  gap: 5px;
+  border: 1px solid #dfb46c;
+  border-radius: 8px;
+  padding: 8px;
+  color: #fff7db;
+  background: #102928f5;
+  font-size: .85rem;
+  pointer-events: auto;
+}

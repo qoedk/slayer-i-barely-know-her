@@ -9,6 +9,22 @@ const volumeKey = 'ravenfjord.voiceVolume'
 const musicKey = 'ravenfjord.musicVolume'
 export const musicVolume = signal(musicMix.defaultVolume)
 let musicGain: GainNode | undefined
+let loadingScore=false
+export const musicError = signal(false)
+
+// A failed download should leave speech and the game available. Retry just
+// the missing score, sharing the existing mixer and the player's volume.
+export function retryMusic() {
+  if (!audible.peek() || !matchScore || loadingScore || musicGain) return
+  const ctx=audio
+  if(!ctx) { startSound();return }
+  musicError.value=false
+  loadingScore=true
+  void playScore(ctx).catch(()=>{
+    musicGain=undefined
+    musicError.value=true
+  }).finally(()=>{loadingScore=false})
+}
 
 export function setMusicVolume(value: number) {
   musicVolume.value = value
@@ -75,12 +91,13 @@ export function chime(age: number) {
 let matchScore = ''
 async function playScore(ctx: AudioContext) {
   const score = scores[matchScore]
-  if (!score) return
-  const response = await fetch(new URL(score.file, document.baseURI))
+  if (!score) throw new Error('Unknown score')
+  const response = await fetch(new URL(score.file, document.baseURI), {signal:AbortSignal.timeout(musicMix.timeout)})
   if (!response.ok) throw Error(score.file)
   // Decode at the master rate to bound memory on high sample rate devices.
   const decoder = new OfflineAudioContext(2, 1, musicMix.sampleRate)
   const buffer = await decoder.decodeAudioData(await response.arrayBuffer())
+  if (buffer.duration < musicMix.handle + score.seconds) throw Error(score.file)
   const source = ctx.createBufferSource()
   source.buffer = buffer
   source.loop = true
@@ -101,10 +118,14 @@ async function playScore(ctx: AudioContext) {
 export function startSound(score = matchScore) {
   matchScore = score
   if (!audible.value || audio || typeof AudioContext === 'undefined') return
-  const ctx = new AudioContext()
+  let ctx:AudioContext
+  try { ctx = new AudioContext() } catch {
+    musicError.value=true
+    return
+  }
   audio = ctx
   surf(ctx)
-  void playScore(ctx).catch((error: unknown) => console.warn('Music unavailable', error))
+  retryMusic()
   if (ctx.state === 'running') return
   const unlock = new AbortController()
   function resume() {

@@ -398,3 +398,11 @@
 .gateway .battle-types label:has(:checked) {background:#235650;color:#fff4d2;border-color:#efc77a}
 .gateway .battle-types label:has(:focus-visible) {outline:2px solid #f7d88e;outline-offset:1px}
 .gateway .battle-types input {accent-color:#f7d88e;margin:0;width:16px;height:16px;flex-shrink:0;padding:0}
+.gateway a.licences {
+  color: #ffe4a0;
+  text-underline-offset: .18em;
+}
+.gateway a.licences:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

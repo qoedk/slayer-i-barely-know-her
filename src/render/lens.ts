@@ -1,3 +1,4 @@
+import { compatibility } from './backend'
 import { cols, rows } from '../sim/terrain'
 import { region } from '../data/realm'
 import { settings } from '../data/harbour'
@@ -10,12 +11,12 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   const size = new T.Vector2()
   const buffer = new T.WebGLRenderTarget(1, 1, {
-    type: T.HalfFloatType,
-    depthTexture: new T.DepthTexture(1, 1),
-    samples: 4,
+    type: compatibility ? T.UnsignedByteType : T.HalfFloatType,
+    depthTexture: new T.DepthTexture(1, 1, compatibility ? T.UnsignedShortType : T.UnsignedIntType),
+    samples: compatibility ? 0 : 4,
   })
-  const memory = new Uint8Array(cols * rows)
-  const chart = new T.DataTexture(memory, cols, rows, T.RedFormat)
+  const memory = new Uint8Array(cols * rows * (compatibility ? 4 : 1))
+  const chart = new T.DataTexture(memory, cols, rows, compatibility ? T.RGBAFormat : T.RedFormat)
   chart.magFilter = chart.minFilter = T.LinearFilter
   chart.needsUpdate = true
   const uniforms = {
@@ -124,10 +125,15 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     vertexShader: shader.vertexShader,
     fragmentShader: shader.fragmentShader,
   })
+  if (compatibility) {
+    // The depth slope uses dFdx/dFdy. In ESSL 1.00 the compiler also needs
+    // the extension directive, even when the driver has accepted the probe.
+    for (const pass of [shader, distant]) Object.assign(pass.extensions,{derivatives:true})
+  }
   const quad = new FullScreenQuad(shader)
   let visibilityRevision = -1
   function configure(profile: GraphicsProfile) {
-    if (buffer.samples !== profile.multisampling) {
+    if (!compatibility && buffer.samples !== profile.multisampling) {
       buffer.samples = profile.multisampling
       buffer.dispose()
     }
@@ -150,7 +156,8 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     buffer.setSize(size.x, size.y)
     if (visibility) {
       if (revision !== visibilityRevision) {
-        memory.set(visibility)
+        if (compatibility) for (let i=0;i<visibility.length;i++) memory[i*4]=visibility[i]!
+        else memory.set(visibility)
         chart.needsUpdate = true
         visibilityRevision = revision
       }

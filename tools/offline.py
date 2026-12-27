@@ -20,6 +20,7 @@ TYPES = {
     ".woff2": "font/woff2",
     ".svg": "image/svg+xml",
     ".jpg": "image/jpeg",
+    ".txt": "text/plain; charset=utf-8",
     ".png": "image/png",
     ".mp3": "audio/mpeg",
     ".mp4": "video/mp4",

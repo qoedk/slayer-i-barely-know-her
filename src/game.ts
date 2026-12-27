@@ -27,6 +27,7 @@ import type { Point } from './data/harbour'
 import { chime, harbourSound } from './sound'
 import * as T from 'three'
 import { signal, effect } from '@preact/signals'
+import { GraphicsUnavailable } from './render/backend'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
 import { settings as cfg, ages, type Age } from './data/harbour'
@@ -54,9 +55,9 @@ export const age = signal<Age>(cfg.initialAge),
   zoom = signal<number>(cam.normal),
   speech = signal(''),
   ready = signal(false),
-  failed = signal(false)
+  graphicsFault = signal<'lost' | 'renderer' | 'load' | ''>('')
 const period = 1 / cfg.tick
-export function play(canvas: HTMLCanvasElement) {
+export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   const state = newMatch()
   const origin = vec(homeX(), 0, homeZ()).applyAxisAngle(vec(0, 1, 0), cam.angle)
   // Leave the western harvest clear of the War Table on narrow displays.
@@ -76,10 +77,11 @@ export function play(canvas: HTMLCanvasElement) {
   courtVoice(court,()=>state.court.profile.style,say,rival)
   const playlog = recorder(state, monitor.history, document.querySelector('#revision')?.textContent ?? undefined)
   window.addEventListener('pagehide', () => {
+    if (!ready.peek()) return
     checkpoint(state)
     playlog.save()
   })
-  const view = stage(canvas, court.art)
+  const view = stage(renderer, court.art)
   const drawRealms = realms(view.world, court.art, rival.art)
   const hero = royal(court.queen.design)
   const drawVoxels=voxelLayer(view.world,view.camera)
@@ -341,7 +343,7 @@ export function play(canvas: HTMLCanvasElement) {
     return { over, who, item, hit, ...landing(hit, state.sites) }
   }
   const cameraBlocked = () =>
-    !aftermath.value &&
+    !!graphicsFault.value || !aftermath.value &&
     (paused.value || !!result.value || guide.value || regional.value || desk.council.value || !!desk.tree.value)
   let spaceHeld = false,
     spaceUsed = false
@@ -631,6 +633,7 @@ export function play(canvas: HTMLCanvasElement) {
   window.onresize = () => {
     view.resize()
     updateCamera = true
+    repaintStill()
   }
   window.onblur = () => {
     endPress()
@@ -652,7 +655,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (e.key === 'Shift') desk.releaseShift()
   }
   window.onkeydown = (e) => {
-    if (e.defaultPrevented || e.isComposing || desk.tree.value) return
+    if (graphicsFault.value || e.defaultPrevented || e.isComposing || desk.tree.value) return
     const raw=e.key.toLowerCase()
     const k=actionKey(raw)
     if (k!=='q') endPress()
@@ -814,16 +817,61 @@ export function play(canvas: HTMLCanvasElement) {
     cameraX: focus.x, cameraZ: focus.z, zoom: zoomHeight, portrait: inspect.peek(),
   }))
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
+    if (document.hidden && ready.peek()) {
       checkpoint(state)
       playlog.save()
+    }
+  })
+  // The drawing buffer is cleared by setSize. Repaint it once on a paused
+  // quality/viewport change without advancing the simulation or issuing input.
+  let repaintId: number | undefined
+  function repaintStill() {
+    if (!ready.peek() || graphicsFault.peek() || repaintId!==undefined ||
+        !(paused.peek() || (result.peek() && !aftermath.peek()))) return
+    repaintId=requestAnimationFrame(()=>{
+      repaintId=undefined
+      if (graphicsFault.peek() || !(paused.peek() || (result.peek() && !aftermath.peek()))) return
+      try {
+        view.aim(focus,zoomHeight,inspect.peek()?0.119:pitch)
+        view.draw(clock,inspect.peek(),hero.group.position,state,desk.ids.peek())
+      } catch(error) {
+        graphicsFault.value=renderer.getContext().isContextLost()?'lost':'renderer'
+        checkpoint(state)
+        console.error(error)
+      }
+    })
+  }
+  graphicsMode.subscribe(repaintStill)
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault()
+    graphicsFault.value='lost'
+    cancelDrag()
+    desk.releaseShift()
+    spaceHeld=false
+    keys.clear()
+    if(ready.peek()) checkpoint(state)
+    playlog.save()
+  })
+  canvas.addEventListener('webglcontextrestored',()=>{
+    try {
+      // Three reinstalls its state first. Rebuild the reflections and one
+      // complete frame even if Options or the result screen owns the pause.
+      view.resize()
+      view.prepare()
+      view.draw(clock,inspect.peek(),hero.group.position,state,desk.ids.peek())
+      updateCamera=true
+      last=performance.now()
+      graphicsFault.value=''
+    } catch (error) {
+      graphicsFault.value='renderer'
+      console.error(error)
     }
   })
   // A paused or finished match has no animation work. Reactive DOM
   // controls remain live. A single wakeup resumes with a fresh clock.
   let sleeping=false
   effect(()=>{
-    const frozen=paused.value || (!!result.value && !aftermath.value)
+    const frozen=graphicsFault.value || paused.value || (!!result.value && !aftermath.value)
     if (!frozen && sleeping) {
       sleeping=false
       last=performance.now()
@@ -831,10 +879,20 @@ export function play(canvas: HTMLCanvasElement) {
     }
   })
   const maxDelta = 0.12
-  function frame(now: number) {
+  function frame(now:number) {
+    try {
+      animateFrame(now)
+    } catch(error) {
+      sleeping=true
+      graphicsFault.value=renderer.getContext().isContextLost()?'lost':error instanceof GraphicsUnavailable?'renderer':'load'
+      if(ready.peek()) checkpoint(state)
+      console.error(error)
+    }
+  }
+  function animateFrame(now: number) {
     const dt = Math.min(maxDelta, (now - last) * 0.001)
     last = now
-    if (paused.value || (result.value && !aftermath.value)) {
+    if (graphicsFault.value || paused.value || (result.value && !aftermath.value)) {
       monitor.suspend()
       keys.clear()
       if (drag) cancelDrag()
