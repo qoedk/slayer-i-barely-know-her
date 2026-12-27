@@ -1,3 +1,5 @@
+import { Group } from 'three'
+import { pelagiaModel } from './pelagia'
 import { Batch } from './craft'
 import { both, brass, ink, linen, settlement, regimentKit, type Palette } from './atelier'
 import type { Unit } from '../data/battle'
@@ -51,7 +53,8 @@ function garden(g: Batch, k: NewCourt, kind: string, seed: number) {
   }
 }
 function site(k: NewCourt, style: string, kind: string, seed: number, rival: boolean) {
-  const base = settlement(style, kind, seed, rival, colours[k], (g, c) => {
+  const lenses = k === 'pelagia' && kind === 'range'
+  const base = lenses ? new Group().add(pelagiaModel('range', rival)) : settlement(style, kind, seed, rival, colours[k], (g, c) => {
     return (x, z, r, h) => {
       if (k === 'fae') {
         g.rod([x, 0, z], [x, 0.74 * h, z], r * 0.69, 0xb4cb62, r * 0.51, 9)
@@ -104,6 +107,7 @@ function site(k: NewCourt, style: string, kind: string, seed: number, rival: boo
       }
     }
   })
+  if (lenses) base.name = style + '-' + kind
   if (!['road', 'bridge', 'temple'].includes(kind)) {
     const bed = new Batch(true)
     garden(bed, k, kind, seed)

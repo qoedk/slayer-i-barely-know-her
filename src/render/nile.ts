@@ -140,6 +140,21 @@ export function nileCourt(kind: string) {
       for (const s of sides) g.box([s * 0.61, 0.21, 0], [0.12, 0.042, 3.53], light)
       break
     case 'range':
+      for (const s of sides) {
+        lotus(s * 1.64, -1.25, 2.16)
+        lotus(s * 1.68, 1.62, 1.61)
+        for (let i = 0; i < 6; i++)
+          g.box([s * 1.64, 2.16 - 0.101 * i, -0.82 + i * 0.45], [0.687, 0.062, 0.476],
+            i % 2 ? light : green, [0.225, 0, 0])
+        g.box([s * 1.67, 0.39, 0.06], [0.31, 0.46, 1.95], stone)
+        g.box([s * 1.67, 0.64, 0.06], [0.33, 0.064, 1.95], blue)
+      }
+      g.box([0, 2.27, -1.25], [3.87, 0.21, 0.61], blue)
+      g.box([0, 2.41, -1.25], [3.94, 0.079, 0.69], gold)
+      for (let j = -5; j <= 5; j++)
+        g.box([j * 0.29, 2.29, -0.91], [0.18, 0.113, 0.056], j % 2 ? green : gold)
+      g.rod([0, 2.36, -0.93], [0, 2.36, -0.78], 0.292, gold, 0.292, 16)
+      g.rod([0, 2.36, -0.78], [0, 2.36, -0.75], 0.204, clay, 0.204, 16)
       bricks(0, -1.22, 3.47, 0.65, 1.72)
       for (let i = -1; i <= 1; i++) {
         const x = i * 1.12,
@@ -153,6 +168,8 @@ export function nileCourt(kind: string) {
             0.535 - n * 0.108,
             16,
           )
+        g.rod([x, y, -0.63], [x - 0.16, y + 0.17, -0.09], 0.026, wood)
+        g.box([x - 0.16, y + 0.17, -0.09], [0.09, 0.086, 0.152], blue)
         g.box([x, 0.23, 0.51], [0.81, 0.06, 2.13], i ? 0xbe864a : 0xdfa658)
       }
       for (const s of sides)

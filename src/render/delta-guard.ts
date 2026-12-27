@@ -1,4 +1,5 @@
 import { TorusGeometry } from 'three'
+import { artillery, bowKit, focus } from './artillery'
 import { Batch } from './craft'
 import type { Unit } from '../data/battle'
 const azure = 0x154065,
@@ -11,6 +12,7 @@ const azure = 0x154065,
 const sides = [-1, 1]
 const { sin, cos, PI } = Math
 export function deltaGear(kind: Unit, rival: boolean, role: number, compact = false) {
+  if (kind === 'catapult') return artillery(true, rival)
   const g = new Batch(compact),
     team = rival ? 0xe74c36 : teal
   function disc(x: number, y: number, z: number, r: number, c: number) {
@@ -62,32 +64,18 @@ export function deltaGear(kind: Unit, rival: boolean, role: number, compact = fa
     g.rod([0, 1.35, 0], [0, 1.65, 0], 0.28, azure, 0.39, 4)
     g.rod([0, 1.65, 0], [0, 1.7, 0], 0.39, gold, 0.4, 4)
     disc(0, 1.63, 0.19, 0.154, team)
-  } else if (kind === 'ram' || kind === 'catapult') {
-    const ram = kind === 'ram'
+  } else if (kind === 'ram') {
     g.box([0, 0.4, 0], [1, 0.24, 1.58], wood)
     for (const s of sides) {
       for (const z of [-0.54, 0.54]) wheel(s * 0.54, 0.314, z, 0.28)
-      if (ram) {
-        g.box([s * 0.44, 0.75, 0], [0.14, 0.61, 1.64], team)
-        for (let i = 0; i < 7; i++)
-          g.rod([s * 0.52, 0.9, i * 0.24 - 0.72], [0, 1.24, i * 0.24 - 0.72], 0.13, i % 2 ? linen : gold)
-        g.box([s * 0.53, 0.71, 0], [0.04, 0.074, 1.67], gold)
-      } else {
-        g.rod([s * 0.39, 0.48, -0.59], [s * 0.31, 1.26, 0.04], 0.085, azure)
-        g.rod([s * 0.39, 0.48, 0.59], [s * 0.31, 1.26, 0.04], 0.085, gold)
-      }
+      g.box([s * 0.44, 0.75, 0], [0.14, 0.61, 1.64], team)
+      for (let i = 0; i < 7; i++)
+        g.rod([s * 0.52, 0.9, i * 0.24 - 0.72], [0, 1.24, i * 0.24 - 0.72], 0.13, i % 2 ? linen : gold)
+      g.box([s * 0.53, 0.71, 0], [0.04, 0.074, 1.67], gold)
     }
-    if (ram) {
-      g.rod([0, 0.77, -0.74], [0, 0.77, 1.3], 0.19, wood)
-      g.rock([0, 0.77, 1.27], [0.32, 0.32, 0.33], gold)
-      for (const s of sides) g.ball([s * 0.13, 0.82, 1.52], [0.048, 0.042, 0.043], ink)
-    } else {
-      g.rod([-0.52, 1.21, 0.04], [0.52, 1.21, 0.04], 0.11, gold)
-      g.rod([0, 0.52, 0.78], [0, 1.69, -0.61], 0.093, wood)
-      g.ball([0, 1.65, -0.61], [0.41, 0.14, 0.35], gold)
-      g.rock([0, 1.89, -0.61], [0.26, 0.27, 0.25], clay)
-      disc(0, 0.59, 0.79, 0.18, team)
-    }
+    g.rod([0, 0.77, -0.74], [0, 0.77, 1.3], 0.19, wood)
+    g.rock([0, 0.77, 1.27], [0.32, 0.32, 0.33], gold)
+    for (const s of sides) g.ball([s * 0.13, 0.82, 1.52], [0.048, 0.042, 0.043], ink)
   } else {
     bands(0.39, 0.253, 0.075, team)
     bands(0.46, 0.25, 0.041, gold)
@@ -150,16 +138,19 @@ export function deltaGear(kind: Unit, rival: boolean, role: number, compact = fa
       for (const s of sides) g.box([s * 0.193, 1.011, -0.049], [0.107, 0.41, 0.32], linen)
       for (let i = 0; i < 5; i++)
         g.rod([0.08, 0.46, -0.22], [0.09 + i * 0.073, 1.39, -0.31], 0.021, wood, 0.041)
-      g.rope(
-        [
-          [-0.31, 0.13, 0.14],
-          [-0.43, 0.74, 0.46],
-          [-0.31, 1.39, 0.14],
-        ],
-        0.034,
-        clay,
-      )
-      g.rod([-0.31, 0.13, 0.14], [-0.31, 1.39, 0.14], 0.009, linen)
+      if (role === 0) bowKit(g, true, compact, team)
+      else {
+        g.rope(
+          [
+            [-0.31, 0.13, 0.14],
+            [-0.43, 0.74, 0.46],
+            [-0.31, 1.39, 0.14],
+          ],
+          0.034,
+          clay,
+        )
+        g.rod([-0.31, 0.13, 0.14], [-0.31, 1.39, 0.14], 0.009, linen)
+      }
     } else if (kind === 'chariot') {
       bands(1.1, 0.24, 0.12, team)
       for (const s of sides) {
@@ -245,6 +236,7 @@ export function deltaGear(kind: Unit, rival: boolean, role: number, compact = fa
         g.add(new TorusGeometry(0.39, 0.04, 5, 24), gold, [0, 1.23, -0.15])
         for (const s of sides) g.ball([s * 0.28, 0.83, 0], [0.21, 0.19, 0.21], cloth)
       } else if (river) {
+        focus(g, true, team)
         for (const s of sides)
           for (let j = 0; j < 3; j++)
             g.rope(
@@ -256,6 +248,7 @@ export function deltaGear(kind: Unit, rival: boolean, role: number, compact = fa
               ],
               0.058,
               j % 2 ? linen : teal,
+              compact ? 5 : 8,
             )
         bands(1.11, 0.24, 0.07, gold)
       } else {

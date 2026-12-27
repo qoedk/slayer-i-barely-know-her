@@ -1,3 +1,4 @@
+import { focus } from './artillery'
 import { Batch, tint } from './craft'
 import type { Unit } from '../data/battle'
 
@@ -130,6 +131,7 @@ export function vestments(k: School, rival: boolean, japan = false) {
     g.rod([-0.45, 0.04, 0], [-0.45, 1.47, 0], 0.039, 0x60432d)
     g.rock([-0.45, 1.58, 0], [0.17, 0.19, 0.17], light)
   } else if (k === 'mage') {
+    focus(g, false, hem)
     g.rod([0, 1.16, 0], [0, 1.28, 0], 0.274, hem, 0.28, 10)
     for (let i = -3; i <= 3; i++) {
       const a = i * 0.56,

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Phase 1.1, four roles across three courts
+
+- [Plan, comparisons and performance](ART_PHASES.md) for the Viking, Egyptian and Higher Jelly catapult, mage, range and basic archer. See src/render/artillery.ts, pelagia.ts, war.ts, delta-guard.ts, regalia.ts, villagers.ts, ravenfjord.ts, nile.ts and newCourts.ts. Replaced four rows per atlas in public/{fjord,delta,pelagia}-atlas.png. Reused existing gameplay keys. No simulation, ownership, balance, voice or save changes.
+- tools/phase11.mjs produced [normal zoom](art/phase11/play.png), [adjacent roles](art/phase11/family-grey.png), [all courts](art/phase11/courts.png) and close, reverse, action and icon sheets. Widened the Egyptian wings and bow outlines after comparison. Fixed the human attack lean through the headgear. Ran local Chrome match fixtures for each court with 30 troops, selection, shooting, placement, construction and all three building levels. Typecheck, lint, court registry, production build and 12 render, formation and three-court tests passed on the 979fbd3 base. Retained the new queen work in 69e271c. The initial outdated 17-court checkout had three 30-second simulation test timeouts under load. Its edits were isolated from this release.
+- Local output/p11/stress.json compares production builds with 300 visible mixed troops. Calls held for Vikings and Egypt and fell for Pelagia. User testing, lower-end hardware, full reload animations and further court passes remain open. No Blender.
+
 ## 2026-12-27 · Codex · Sculpt a different optional beard for every court
 
 - src/render/queen/beards.ts builds one coloured mesh per bearded head. The existing profile.beard switch in src/court.tsx selects a style by the queen’s regalia. src/render/queen/face.ts and queen.ts animate the swing of loose plaits and the waves in seven tendrils. src/render/royal.ts preserves the beard’s materials during a gown change. src/render/medal.ts fits the whole beard into the circular portrait. Style names live in src/i18n/court.ts. Also removed the doubled Rosewater Court wording and a stray article from the Persian catalogue. No new save keys, lines or voice assets.

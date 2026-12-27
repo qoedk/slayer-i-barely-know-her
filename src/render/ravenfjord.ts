@@ -133,6 +133,24 @@ export function fjordSite(kind: string, rival = false) {
       for (let i = -1; i <= 1; i++) roundel(g, i * 0.82, 0.73, 1.31, 0.423, i ? team : 0xa63c26)
       break
     case 'range':
+      // Open lanes keep the targets visible behind the firing line.
+      for (let j = -7; j <= 7; j++) {
+        const h = 1.4 + (7 - Math.abs(j)) * 0.091
+        box(j * 0.229, h / 2, -1.39, 0.221, h, 0.13, j % 2 ? oak : bark)
+      }
+      for (const s of sides) {
+        post(s * 1.71, -1.35, 1.67)
+        post(s * 1.71, 0.14, 0.69)
+        box(s * 1.71, 0.48, -0.58, 0.11, 0.105, 1.6, pine)
+        for (let j = 0; j < 3; j++)
+          g.box([s * 0.87, 2.23 - j * 0.073, -1.64 + j * 0.226], [1.93, 0.091, 0.26], j % 2 ? slate : team, [0.27, 0, -s * 0.36])
+        drum(s * 1.57, 0, 1.38, 0.225, 0.52)
+        for (let j = -1; j <= 1; j++) {
+          const x = s * 1.57 + j * 0.116
+          g.rod([s * 1.57, 0.44, 1.38], [x, 1.01, 1.38], 0.024, pine)
+          box(x, 0.98, 1.38, 0.062, 0.15, 0.059, j ? team : snow)
+        }
+      }
       for (let i = -1; i <= 1; i++) {
         const x = i * 1.21,
           y = i ? 0.98 : 1.55
@@ -146,6 +164,8 @@ export function fjordSite(kind: string, rival = false) {
             0.585 - 0.113 * j,
             16,
           )
+        g.rod([x, y, -0.5], [x + 0.13, y + 0.12, -0.04], 0.025, bark)
+        box(x + 0.13, y + 0.12, -0.04, 0.08, 0.07, 0.12, snow)
         for (let j = 0; j < 3; j++) box(x, 0.05, 0.17 + j * 0.55, 0.85, 0.08, 0.42, 0xba8642)
       }
       banner(-1.68, -1.37, 2.73)

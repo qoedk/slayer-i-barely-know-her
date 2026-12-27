@@ -209,7 +209,7 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
   let offset = seed * 2.347
   function animate(
     t: number,
-    action: VillagerAction,
+    action: VillagerAction | 'aim',
     phase = 0,
     load?: Resource,
     tool = role === 'carpenter',
@@ -289,6 +289,12 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
         upper = -1.6
         lower = -1.25 - 0.27 * sin(t * 7.9 + offset)
         side = (cheer ? 0.51 : 0.32) + 0.24 * sin(t * 8.63 + offset + s)
+      } else if (action === 'aim') {
+        // Keep the head inside the fixed headgear while the weapon arm extends.
+        upper = s < 0 ? -1.14 : -0.78
+        lower = s < 0 ? -0.33 : -1.16
+        side = s < 0 ? 0.21 : 0.58
+        inward = s < 0 ? 0.09 : 0.81
       } else if (casting) {
         upper = -0.47 - 0.43 * pull + 0.055 * breath
         lower = -0.78 - 0.41 * pull + 0.084 * sin(t * 2.4 + s)
@@ -307,7 +313,7 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
     return impact
   }
   animate(0, 'idle')
-  function pose(t: number, action: VillagerAction, actorSeed: number) {
+  function pose(t: number, action: VillagerAction | 'aim', actorSeed: number) {
     offset = actorSeed * 2.347
     animate(t, action)
   }

@@ -1,3 +1,5 @@
+import { artillery, bowKit } from './artillery'
+import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
 import {flyer} from './flight'
 import {flight,flying} from '../data/flight'
@@ -177,16 +179,19 @@ function uniform(kind: Unit, rival: boolean, role: number, compact = false) {
     }
     g.ball([0, 1.121, -0.061], [0.25, 0.236, 0.26], cloth)
     g.rod([0, 1.12, -0.09], [0, 1.24, -0.51], 0.213, cloth, 0.035)
-    g.rope(
-      [
-        [-0.27, 0.1, 0.19],
-        [-0.33, 0.68, 0.44],
-        [-0.27, 1.27, 0.19],
-      ],
-      0.033,
-      gold,
-    )
-    g.rod([-0.27, 0.1, 0.19], [-0.27, 1.27, 0.19], 0.008, 0xffe6bc)
+    if (kind === 'archer' && role === 0) bowKit(g, false, compact, trim)
+    else {
+      g.rope(
+        [
+          [-0.27, 0.1, 0.19],
+          [-0.33, 0.68, 0.44],
+          [-0.27, 1.27, 0.19],
+        ],
+        0.033,
+        gold,
+      )
+      g.rod([-0.27, 0.1, 0.19], [-0.27, 1.27, 0.19], 0.008, 0xffe6bc)
+    }
     for (let j = 0; j < 4; j++)
       g.rock(
         [0.21 + 0.047 * j, 1.08 + j * 0.04, -0.22],
@@ -428,7 +433,14 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   )
   const egypt = art.units === 'chariot'
   const lake = art.units === 'jaguar'
-  const gear = newCourt(art.units) ? gearFor(art.units,kind,rival,role) : art.units==='goldCourt' ? goldCourtGear(kind,rival,role) : art.units==='sunbirds' ? sunbirdsGear(kind,rival,role) : art.units==='hippodrome' ? hippodromeGear(kind,rival,role) : art.units==='caravan' ? caravanGear(kind,rival,role) : art.units==='streltsy' ? streltsyGear(kind,rival,role) : art.units==='floe' ? floeGear(kind,rival,role) : art.units==='trail' ? trailGear(kind,rival,role) : art.units==='satrap' ? satrapGear(kind,rival,role) : art.units==='bronze' ? bronzeGear(kind,rival,role) : art.units==='tidal' ? tidalGear(kind,rival,role) : art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
+  // The floating bell replaces the humanoid rig only for the two basic ranks.
+  const bell = art.units === 'pelagia' && !role && (kind === 'mage' || kind === 'archer')
+  if (bell) rig.root.clear()
+  const gear = art.units === 'pelagia' && (kind === 'catapult' || bell)
+    ? pelagiaModel(kind, rival, compact)
+    : kind === 'catapult' && art.units === 'cavalry'
+      ? artillery(false, rival)
+      : newCourt(art.units) ? gearFor(art.units,kind,rival,role) : art.units==='goldCourt' ? goldCourtGear(kind,rival,role) : art.units==='sunbirds' ? sunbirdsGear(kind,rival,role) : art.units==='hippodrome' ? hippodromeGear(kind,rival,role) : art.units==='caravan' ? caravanGear(kind,rival,role) : art.units==='streltsy' ? streltsyGear(kind,rival,role) : art.units==='floe' ? floeGear(kind,rival,role) : art.units==='trail' ? trailGear(kind,rival,role) : art.units==='satrap' ? satrapGear(kind,rival,role) : art.units==='bronze' ? bronzeGear(kind,rival,role) : art.units==='tidal' ? tidalGear(kind,rival,role) : art.units==='couture' ? coutureGear(kind,rival,role) : art.units==='procession' ? processionGear(kind,rival,role) : art.units==='imperial' ? imperialGear(kind,rival,role) : lake
     ? jaguarGear(kind, rival, role, compact)
     : egypt
       ? deltaGear(kind, rival, role, compact)
@@ -442,15 +454,13 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   if ((egypt && kind === 'colossus') || ((newCourt(art.units)||art.units==='imperial' || art.units==='procession' || art.units==='couture' || art.units==='tidal' || art.units==='bronze' || art.units==='satrap' || art.units==='trail' || art.units==='floe' || art.units==='streltsy' || art.units==='caravan' || art.units==='hippodrome' || art.units==='sunbirds' || art.units==='goldCourt' || egypt || lake) && kind === 'ram')) rig.root.clear()
   if (kind === 'catapult') {
     rig.root.clear()
-    rig.root.add(
-      glow(
-        0,
-        egypt ? 1.88 : 1.21,
-        egypt ? -0.61 : 0,
-        0.94,
-        egypt ? 0xffba39 : art.units === 'samurai' ? 0xffbdd4 : 0x66fffc,
-      ),
-    )
+    if (art.units === 'pelagia') {
+      gear.add(glow(0, 1.33, -0.24, 0.9, 0x92eaff))
+    } else if (egypt || art.units === 'cavalry') {
+      gear.getObjectByName('throwing-arm')?.add(glow(0, 0.96, -0.934, 0.86, egypt ? 0xffba39 : 0x66fffc))
+    } else {
+      rig.root.add(glow(0, 1.21, 0, 0.94, art.units === 'samurai' ? 0xffbdd4 : 0x66fffc))
+    }
   }
   rig.root.add(gear)
   rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
@@ -636,6 +646,9 @@ function soldier(
   owner = "",
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
+  const aiming = !role && (kind === 'archer' || kind === 'mage') &&
+    (art.units === 'cavalry' || art.units === 'chariot')
+  const lever = kind === 'catapult' ? gear.getObjectByName('throwing-arm') : undefined
   const root = new T.Group()
   let magic: T.Sprite | undefined
   let cast: ReturnType<typeof strike> | undefined
@@ -724,14 +737,19 @@ function soldier(
         : u.moving || u.sidestep
           ? 'walk'
           : lunge
-            ? 'work'
+            ? aiming ? 'aim' : 'work'
             : s.war.defeatedAt >= 0 && s.tick - s.war.defeatedAt < cfg.tick * 3
               ? 'celebrate'
               : 'idle',
       seed,
     )
     if (role === 4 && art.units === 'cavalry') gear.scale.x = 1 + 0.088 * sin(t * 4.9)
+    if (lever) lever.rotation.x = swing >= 0 && swing < 1 ? 1.56 * sin(PI * Math.sqrt(swing)) : 0
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
+    if (art.units === 'pelagia' && !role && (kind === 'mage' || kind === 'archer' || kind === 'catapult')) {
+      gear.position.y += 0.07 * sin(t * 3 + u.id)
+      gear.rotation.z = 0.045 * sin(t * 2 + u.id)
+    }
     if (!cast && (s.tick - u.attack <= cfg.tick * b.arcTime || s.tick - u.struck <= cfg.tick * b.hitFlash))
       cast = strike(root, rival, kind, art.effects === 'petals' && kind === 'seer',art.effects==='jade')
     cast?.(u, s.tick)
