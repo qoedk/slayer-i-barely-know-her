@@ -131,8 +131,9 @@ export function regimentKit(
   p: Palette,
   dress: (g: Batch, c: number) => void,
   customArcher = false,
+  compactRanged = false,
 ) {
-  const g = new Batch(),
+  const g = new Batch(compactRanged && !role && (kind === 'archer' || kind === 'mage')),
     c = rival ? p[3] : p[1],
     t = p[2]
   if (kind === 'catapult' || kind === 'ram') {

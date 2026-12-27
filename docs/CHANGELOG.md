@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Persia ranged art
+
+- Brass diamond panels echo the tiled target lanes. The Frost Mirror has a reflective inset and draped gold shoulders. Added a plumed archer with a short recurve and an articulated Mosaic Slinger. Enabled compact curves on the two foot units after the first comparison. Updated src/render/persia.ts, src/render/atelier.ts, src/render/war.ts and public/persia-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/persia-play.png) · [Greyscale neighbours](art/ranged/persia-family-grey.png) · [HUD](art/ranged/persia-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/persia. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 32.5 → 39.4, p95 50.0 → 50.0 ms, median calls 910 → 910, triangles 2,740,764 → 2,797,520. Single paired sample against 28abd9c, with timing subject to load. After integrating trackpad controls, the art matched byte for byte and FPS was 34.8 → 31.0 with p95 50.0 → 66.7 ms. Timing was inconsistent across repeats. Human recognition and lower-end hardware remain open.
+- Confirmed greece live on c91f566 via run 52183856729 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · Two-finger orders and Control-click
 
 - In src/game.ts, src/secondary.ts and the field and map canvases in src/main.tsx, keep the target and modifiers from the press. Accept a standalone context menu or auxiliary click, handle lost capture and suppress duplicated events, including when a long press closes the atlas. Keep deliberate secondary drags for panning. In src/data/harbour.ts, camera.input.secondaryDrag is 14 CSS pixels and secondaryEchoMs is 550. Left-drag selection still starts at four. Updated docs/DESIGN.md. No save keys changed.
