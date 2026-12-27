@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Atlantis ranged art
+
+- A split lever lifts the pearl from a coral basket between finned runners. Replaced bare spikes with shell pools and target rings. Added a spined launcher with spare barbs and a three-prong ice focus with a frost mantle. Updated src/render/atlantis.ts, src/render/war.ts and public/atlantis-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/atlantis-play.png) · [Greyscale neighbours](art/ranged/atlantis-family-grey.png) · [HUD](art/ranged/atlantis-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/atlantis. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 28.7 → 26.7, p95 66.8 → 66.7 ms, median calls 893 → 893, triangles 3,074,775 → 3,045,495. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed france live on ca3e54b via run 52181217817 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · France ranged art
 
 - Twin spires frame a moving beam and gold shot. Chill Valet has an ermine collar and a forked ice sceptre. Longbow Lawn has edged grass lanes with arrow strikes. Bow Peep draws a longbow under a plumed cap. Updated src/render/france.ts, src/render/war.ts and public/france-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

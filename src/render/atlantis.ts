@@ -1,3 +1,4 @@
+import { pivot } from './workshop'
 import { Group } from 'three'
 import { Batch } from './craft'
 import type { Unit } from '../data/battle'
@@ -132,7 +133,20 @@ export function reef(kind: string, seed: number, rival = false) {
     shell(0, -0.77, 1.54, kind === 'library' ? 2.88 : 1.45)
     if (kind === 'store') for (let j = -1; j <= 1; j++) fan(g, j * 1.32, 0.32, 1.41, 0.84, b)
     if (kind === 'range')
-      for (let j = -1; j <= 1; j++) g.rod([j * 1.35, 0, 1.35], [j * 1.35, 1.83, 1.35], 0.37, coral, 0.01)
+      for (const x of [-1.35, 0, 1.35]) {
+        g.rod([x, 0, 1.52], [x, 0.29, 1.52], 0.57, pearl, 0.719, 10)
+        g.rod([x, 0.29, 1.52], [x, 0.33, 1.52], 0.629, deep, 0.629, 10)
+        for (const d of signs)
+          g.rod([x + d * 0.37, 0.28, 1.48], [x + d * 0.56, 1.19, 1.27], 0.16, coral, 0.01)
+        g.rod([x, 0.2, 1.35], [x, 1.83, 1.35], 0.29, coral, 0.01)
+        for (let j = 0; j < 3; j++)
+          g.rod(
+            [x, 1.05, 1.45 + j * 0.079],
+            [x, 1.05, 1.54 + j * 0.079],
+            0.446 - j * 0.14,
+            [pearl, deep, mint][j]!,
+          )
+      }
     if (kind === 'library')
       for (let j = 0; j < 14; j++)
         g.ball(
@@ -190,15 +204,36 @@ export function tidalGear(kind: Unit, rival: boolean, role: number) {
       g.ball([s * 0.25, 1.09, 0.59], [0.08, 0.1, 0.04], ink)
     }
     if (role === 4) fan(g, 0, 1.45, -0.3, 0.77, gold)
-  } else if (kind === 'ram' || kind === 'catapult') {
+  } else if (kind === 'catapult') {
+    const arm = new Batch()
+    for (const d of signs) {
+      g.rod([d * 0.44, 0.34, -0.88], [d * 0.44, 0.34, 0.92], 0.24, c, 0.18)
+      for (const z of [-0.61, 0.61]) {
+        g.rod([d * 0.39, 0.32, z], [d * 0.69, 0.32, z], 0.314, coral, 0.286)
+        g.rod([d * 0.69, 0.32, z], [d * 0.75, 0.32, z], 0.203, pearl, 0.108)
+        g.rod([d * 0.43, 0.46, z], [d * 0.38, 1.29, 0], 0.134, c, 0.097)
+      }
+      for (let i = -2; i <= 2; i++)
+        g.rod([d * 0.46, 0.46, 0], [d * 0.65, 1.56 - 0.102 * i * i, i * 0.36], 0.122, i % 2 ? c : b, 0.029, 5)
+      arm.rod([0, -0.45, 0.65], [d * 0.226, 0.58, -0.92], 0.082, gold, 0.068)
+    }
+    g.rod([-0.57, 1.29, 0], [0.57, 1.29, 0], 0.109, gold)
+    for (let i = -3; i <= 3; i++)
+      arm.rod(
+        [0, 0.53, -0.92],
+        [Math.sin(i * 0.89) * 0.4, 0.84, -0.92 + Math.cos(i * 0.89) * 0.4],
+        0.128,
+        coral,
+        0.081,
+        5,
+      )
+    arm.ball([0, 0.94, -0.92], [0.361, 0.361, 0.361], pearl)
+    return pivot(g, arm)
+  } else if (kind === 'ram') {
     g.ball([0, 0.54, 0], [0.76, 0.46, 1.08], c)
     for (const s of signs)
       for (const z of [-0.61, 0.61]) g.ball([s * 0.61, 0.31, z], [0.28, 0.31, 0.32], coral)
-    if (kind === 'ram') g.ball([0, 0.78, 1], [1.12, 0.34, 0.43], b)
-    else {
-      fan(g, 0, 0.74, -0.31, 1.17, b)
-      g.ball([0, 1.13, 0.37], [0.54, 0.54, 0.54], pearl)
-    }
+    g.ball([0, 0.78, 1], [1.12, 0.34, 0.43], b)
   } else {
     fan(g, 0, 1.12, -0.15, kind === 'warden' ? 0.7 : 0.32, b)
     g.ball([0, 0.76, 0], [0.32, 0.29, 0.26], c)
@@ -215,6 +250,35 @@ export function tidalGear(kind: Unit, rival: boolean, role: number) {
           gold,
         )
       if (kind === 'warden') fan(g, 0.39, 0.45, 0.32, 0.54, coral)
+    } else if (!role && kind === 'archer') {
+      for (const d of signs) {
+        g.rod([-0.35, 0.77, 0.49], [-0.35 + d * 0.38, 0.77 + d * 0.51, 0.32], 0.097, coral, 0.046, 5)
+        g.rod([-0.35 + d * 0.38, 0.77 + d * 0.51, 0.32], [0.11, 0.77, 0.17], 0.016, pearl, 0.016, 3)
+      }
+      for (let j = 0; j < 3; j++)
+        g.rod(
+          [0.13, 0.53, -0.24],
+          [0.31 + j * 0.141, 1.42 - j * 0.12, -0.36],
+          0.089,
+          j === 1 ? coral : pearl,
+          0,
+          5,
+        )
+      g.rod([0.11, 0.77, 0.17], [-0.76, 0.77, 0.85], 0.067, pearl, 0, 5)
+    } else if (!role && kind === 'mage') {
+      g.rod([-0.44, 0.1, 0.21], [-0.44, 1.63, 0.21], 0.054, c)
+      for (let i = -1; i <= 1; i++) {
+        g.rod(
+          [-0.44, 1.32, 0.21],
+          [-0.44 + i * 0.264, 1.97 - 0.22 * Math.abs(i), 0.21],
+          0.119,
+          i ? pearl : 0x44baff,
+          0,
+          5,
+        )
+        g.rock([i * 0.29, 0.83, -0.2], [0.214, 0.239, 0.21], 0x64cfff)
+      }
+      g.rod([0, 1.18, 0], [0, 1.87, -0.3], 0.24, b, 0, 5)
     } else if (kind === 'archer')
       g.rope(
         [
