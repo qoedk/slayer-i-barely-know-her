@@ -1,0 +1,120 @@
+import { test, expect } from 'vitest'
+import { battleType, intelligence, UnsupportedBattle } from '../src/data/modes'
+import { settings as cfg } from '../src/data/harbour'
+import { battle, warlord } from '../src/data/battle'
+import { standard } from '../src/sim/realm'
+import { start, step } from '../src/sim/harbour'
+import { fighter } from '../src/sim/battle'
+import { snapshot, decode } from '../src/match'
+import { choose, observe, homeAlarm, review, send, opportunity } from '../src/sim/operations'
+import { meadow } from '../src/data/settlement'
+
+test('legacy games, explicit raids and pinned lessons preserve the raid decisions', () => {
+  expect(battleType({})).toBe('raids')
+  expect(start({ ...standard, tutorial: 1, battle: 'crown' }).realm.setup.battle).toBe('raids')
+  expect(() => battleType({ battle: 'future' })).toThrow(UnsupportedBattle)
+  for (const mode of [0, 2]) {
+    const base = start({ ...standard, temper: 2, seed: 981, terrain: 6, mode })
+    const w = base.war
+    base.tick = cfg.tick * 120
+    w.raidTimer = cfg.tick * 160
+    w.guards = Array.from({ length: 10 }, (_, i) =>
+      fighter('guard', w.next++, { ...battle.door, x: battle.door.x + i }),
+    )
+    const save = snapshot(base, 'pre-muster')
+    const legacy = decode(save).state
+    const copy = decode(save).state
+    copy.realm.setup.battle = 'raids'
+    const future = JSON.parse(save)
+    future.state.realm.setup.battle = 'future'
+    expect(() => decode(JSON.stringify(future))).toThrow(UnsupportedBattle)
+    let pair = [legacy, copy]
+    let dispatched = false
+    for (let i = 0; i < cfg.tick * 45; i++) {
+      for (const s of pair) step(s)
+      if (pair[0]!.war.wave?.launched) dispatched = true
+      if (i === cfg.tick * 22) pair = pair.map((s) => decode(snapshot(s, 'crossing')).state)
+    }
+    expect(dispatched).toBe(true)
+    delete pair[1]!.realm.setup.battle
+    expect(JSON.stringify(pair[0])).toBe(JSON.stringify(pair[1]))
+  }
+})
+function observed() {
+  const s = start({ ...standard, battle: 'strategic', temper: 2 })
+  const w = s.war
+  const p = { x: 26, z: -11 }
+  s.sites = [
+    { kind: 'outpost', progress: 999, id: 65, ...p },
+    { kind: 'outpost', progress: 999, id: 83, x: 26, z: -2 },
+  ]
+  w.guards = Array.from({ length: 8 }, () => fighter('guard', w.next++, battle.door))
+  w.guards.push(fighter('scout', w.next++, p))
+  w.army.push(fighter('guard', w.next++, p))
+  s.tick = cfg.tick * 100
+  w.report = observe(s, w.guards, 6)
+  return s
+}
+test('strategy ranks sighted outposts and never reads hidden reinforcements, stale or absent targets', () => {
+  const s = observed(),
+    w = s.war
+  expect(w.report?.objective).toMatchObject({ kind: 'siege', site: 83 })
+  const decision = () => choose(s, 'main', 0, w.reports, w.report)
+  expect(decision()).toEqual(w.report!.objective)
+  const first = structuredClone(w.report)
+  for (let i = 0; i < 15; i++) w.army.push({ ...fighter('guard', w.next++, s.sites[1]!), hidden: true })
+  w.report = observe(s, w.guards, 6, w.report)
+  expect(w.report).toEqual(first)
+  expect(decision()).toEqual(first!.objective)
+  w.guards.pop()
+  s.tick += cfg.tick * intelligence.fresh
+  expect(decision()).toBeUndefined()
+  expect(observe(s, w.guards, 9, w.report)).toBeUndefined()
+  expect(choose(s, 'main', 0, {}, undefined)).toBeUndefined()
+})
+test('unescorted choke waits for siege, credible home alarm interrupts a staged army', () => {
+  const s = observed(),
+    w = s.war
+  s.sites = s.sites.slice(0, 1)
+  s.sites[0]!.kind = 'tower'
+  w.report = observe(s, w.guards, 6)
+  expect(w.report?.intel?.fortified).toBe(true)
+  expect(choose(s, 'main', 0, {}, w.report)).toBeUndefined()
+  w.guards[3]!.kind = 'ram'
+  expect(choose(s, 'main', 0, {}, w.report)).toMatchObject({ kind: 'siege' })
+  w.raidTimer = cfg.tick * 100
+  step(s)
+  expect(w.wave?.ids).toContain(w.guards[3]!.id)
+  expect(w.guards.filter((g) => !g.post && g.kind !== 'scout').length).toBeGreaterThanOrEqual(warlord.keep)
+  for (let i = 0; i < intelligence.homeGuard; i++) w.army.push(fighter('guard', w.next++, battle.door))
+  expect(homeAlarm(s, 'main')).toBe(true)
+  s.tick += cfg.tick - 1
+  step(s)
+  expect(w.wave).toBeUndefined()
+  expect(w.guards.some((g) => g.raid)).toBe(false)
+})
+test('fresh strategic naval report can fund an approach, lost target or heavy loss recalls surviving soldiers', () => {
+  const s = observed(),
+    w = s.war
+  const party = w.guards.slice(0, 5)
+  expect(opportunity(s, w.report, party, true)).toBe(true)
+  expect(opportunity(s, undefined, party, true)).toBe(false)
+  send(s, party, w.report!.objective)
+  expect(review(s, party.slice(0, 1))).toBe(true)
+  s.sites = []
+  for (const u of party) u.position = { ...w.report!.objective.at }
+  expect(review(s, party)).toBe(true)
+  expect(s.war.town.stock).toBeDefined()
+})
+test('hidden capital is scouted, never selected by default, two courts retain separate intelligence', () => {
+  const s = start({ ...standard, battle: 'strategic', temper: 2, mode: 2, seed: 73 })
+  const w = s.war
+  w.guards = Array.from({ length: 9 }, () => fighter('guard', w.next++, battle.door))
+  w.raidTimer = 10000
+  step(s)
+  expect(w.wave).toBeUndefined()
+  const seen = observe(s, [fighter('scout', w.next++, meadow.drop)], 5)
+  expect(seen).toBeDefined()
+  expect(choose(s, 'main', 0, {}, seen)).toBeDefined()
+  expect(choose(s, 0, 0, {})).toBeUndefined()
+})

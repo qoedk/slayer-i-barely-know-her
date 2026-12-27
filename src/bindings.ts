@@ -8,18 +8,25 @@ export const actions = Object.keys(defaultKeys) as Action[]
 export function assignable(key: string) {
   return key === 'home' || (/^\p{L}$/u.test(key) && !['w', 'a', 's', 'd'].includes(key))
 }
+// Apply saved assignments first. A newly added command starts unbound if
+// a player was already using its default for another action.
+export function readKeys(saved: Partial<Bindings>): Bindings {
+  const next = { ...defaultKeys }
+  const seen = new Set<string>()
+  for (const action of actions) {
+    if (!Object.hasOwn(saved, action)) continue
+    const key = saved[action]
+    if (typeof key !== 'string' || key !== key.toLowerCase() || (key && (!assignable(key) || seen.has(key))))
+      return { ...defaultKeys }
+    next[action] = key
+    seen.add(key)
+  }
+  for (const action of actions) if (!Object.hasOwn(saved, action) && seen.has(next[action])) next[action] = ''
+  return next
+}
 function read(): Bindings {
   try {
-    const saved = JSON.parse(localStorage.getItem(storage) ?? '{}') as Partial<Bindings>
-    const next = { ...defaultKeys }
-    const seen = new Set<string>()
-    for (const action of actions) {
-      const key = saved[action] ?? next[action]
-      if (typeof key !== 'string' || key!==key.toLowerCase() || (key && (!assignable(key) || seen.has(key)))) return { ...defaultKeys }
-      next[action] = key
-      seen.add(key)
-    }
-    return next
+    return readKeys(JSON.parse(localStorage.getItem(storage) ?? '{}'))
   } catch {
     return { ...defaultKeys }
   }

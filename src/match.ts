@@ -1,3 +1,5 @@
+import {validContest} from './sim/crowns'
+import {battleType,UnsupportedBattle,type BattleType} from './data/modes'
 import { resources } from './data/settlement'
 import { crops } from './data/settlement'
 import { applyLevel } from './sim/court'
@@ -18,10 +20,34 @@ import { generate, length } from './sim/terrain'
 
 export const aftermath = signal(false)
 export const paused = signal(false),
-  result = signal<'victory' | 'defeat' | ''>(''),
+  result = signal<'victory' | 'defeat' | 'draw' | ''>(''),
   clean = signal(false),
   storageError = signal(false)
+export const unsupported = signal(false)
 const prefix = 'ravenfjord.saga.2.'
+// The first visit is strategic. A historical ticket or unlabelled URL is always raids.
+const pref=prefix+'battle'
+export function preferredBattle():BattleType {
+  try {
+    const saved=localStorage.getItem(pref)
+    return saved===null?'strategic':battleType({battle:saved})
+  } catch (e) {
+    if (e instanceof UnsupportedBattle) unsupported.value=true
+    return 'strategic'
+  }
+}
+function accept(setup:{battle?:unknown,tutorial?:number}) {
+  try {battleType(setup);return true} catch {unsupported.value=true;return false}
+}
+export function futureSave(raw:string|null){
+  try {
+    if(raw)battleType(JSON.parse(raw).state.realm.setup)
+  } catch(e) {return e instanceof UnsupportedBattle}
+  return false
+}
+export function futureSlot(id:number){
+  try {return futureSave(localStorage.getItem(slotKey(id)))}catch{return false}
+}
 export const slotKey = (id:number) => prefix + id
 export const onLocalSave = new Set<(id:number)=>void>()
 export const resumeSlot = 4
@@ -45,16 +71,19 @@ export function entry() {
   const seed = params.get('seed') ?? ''
   const explicit = /^\d{1,6}$/.test(seed)
   const map = mapSlugs.indexOf(params.get('terrain') ?? '')
-  if (side !== undefined || explicit || map >= 0) {
+  const battle=params.get('battle')??undefined
+  if(!accept({battle}))return 'home'
+  if (side !== undefined || explicit || map >= 0 || battle!==undefined) {
     requestedSetup = {
       ...defaultSetup,
+      ...(battle===undefined?{}:{battle:battleType({battle})}),
       terrain: Math.max(0, map),
       faction: side,
       rival: factionSlug(params.get('rival')) ?? otherFaction(side),
       seed: explicit ? Number(seed) : rollSeed(),
     }
     gameId = crypto.randomUUID()
-    for (const key of ['seed', 'rival', 'terrain', 'faction']) params.delete(key)
+    for (const key of ['seed', 'rival', 'terrain', 'faction','battle']) params.delete(key)
     params.set('game', gameId)
     history.replaceState(null, '', url)
     return 'play'
@@ -67,9 +96,11 @@ export function entry() {
     sessionStorage.removeItem(key)
     const ticket = raw ? (JSON.parse(raw) as { setup?: Setup; slot?: number }) : undefined
     if (ticket?.setup) {
+      if(!accept(ticket.setup))return 'home'
       requestedSetup = ticket.setup
       return 'play'
     }
+    if(futureSlot(ticket?.slot??resumeSlot))unsupported.value=true
     const saved = readSlot(ticket?.slot ?? resumeSlot)
     if (saved && (ticket?.slot !== undefined || saved.gameId === gameId)) {
       restored = saved.state
@@ -102,7 +133,11 @@ function enterGame(ticket: { setup: Setup } | { slot: number }) {
   }
 }
 export function launch(setup?: Setup) {
-  if (setup) enterGame({ setup })
+  if (setup) {
+    if(!accept(setup))return
+    if(!setup.tutorial)try{localStorage.setItem(pref,battleType(setup))} catch {storageError.value=true}
+    enterGame({setup})
+  }
   else location.replace('?menu')
 }
 export const slots = [1, 2, 3, 0]
@@ -130,6 +165,7 @@ export function decode(raw: string) {
     state: State
   }
   const s = data.state
+  battleType(s.realm.setup)
   if (
     s.chart.length !== length ||
     s.memory.length !== length ||
@@ -226,6 +262,7 @@ export function decode(raw: string) {
   }
   s.court.melee ??= 0
   s.court.archery ??= 0
+  if(!validContest(s))throw Error()
   restoreProduction(s)
   s.realm.path ??= dynastyState()
   s.chart = Uint8Array.from(s.chart)
@@ -242,6 +279,7 @@ export function readSlot(id: number) {
 }
 export function writeSlot(s: State, id: number, name: string) {
   try {
+    if(futureSlot(id)){unsupported.value=true;return false}
     const named=id>0 && id!==resumeSlot
     const saved=named && s.lesson ? {...s,lesson:{...s.lesson,saved:true}} : s
     localStorage.setItem(slotKey(id), snapshot(saved, name, gameId))
@@ -256,7 +294,8 @@ export function writeSlot(s: State, id: number, name: string) {
   }
 }
 export function loadSlot(id: number) {
-  if (readSlot(id)) enterGame({ slot: id })
+  if(futureSlot(id))unsupported.value=true
+  else if (readSlot(id)) enterGame({ slot: id })
   else storageError.value = true
 }
 
@@ -299,7 +338,10 @@ export function toggleClean() {
   }
 }
 export function checkMatch(s: State) {
-  if (!s.war.homeHP) result.value = 'defeat'
+  if(s.contest){
+    if(s.contest.result)result.value=s.contest.result.outcome
+    else if(s.tick%(settings.tick*120)===0)writeSlot(s,0,'')
+  }else if (!s.war.homeHP) result.value = 'defeat'
   else if (!s.war.town.hall && !s.verdict && s.realm.towns.every((t) => t.ally || !t.hp))
     result.value = 'victory'
   else if (s.tick % (settings.tick * 120) === 0) writeSlot(s, 0, '')

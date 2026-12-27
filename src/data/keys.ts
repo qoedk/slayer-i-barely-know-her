@@ -11,6 +11,7 @@ export const defaultKeys = {
   army: 't',
   stand: 'g',
   explore: 'e',
+  snatch: 'x',
   home: 'home',
   court: 'c',
   map: 'm',

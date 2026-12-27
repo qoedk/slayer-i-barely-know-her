@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { actionKey, assignable, bindings, display, hint, instructions } from '../src/bindings'
+import { actionKey, assignable, bindings, display, hint, instructions, readKeys } from '../src/bindings'
 import { defaultKeys } from '../src/data/keys'
 
 test('one live key map for dispatch, tutorial, labels and non-US layouts', () => {
@@ -20,4 +20,12 @@ test('one live key map for dispatch, tutorial, labels and non-US layouts', () =>
   } finally {
     bindings.value = { ...defaultKeys }
   }
+})
+
+test('new defaults never claim an already remapped key from a previous build', () => {
+  const previous: Partial<typeof defaultKeys> = { ...defaultKeys, house: 'x', build: 'ø' }
+  delete previous.snatch
+  expect(readKeys(previous)).toEqual({ ...previous, snatch: '' })
+  expect(readKeys({})).toEqual(defaultKeys)
+  expect(readKeys({ house: 'b', build: 'b' })).toEqual(defaultKeys)
 })

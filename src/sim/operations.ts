@@ -1,3 +1,5 @@
+import {intelligence as intel} from '../data/modes'
+import {region} from '../data/realm'
 import {flying} from '../data/flight'
 import { house } from "../data/dynasty"
 import { battle, operations as tuning, ranks, warlord } from '../data/battle'
@@ -22,7 +24,7 @@ export type Objective = { court?: Court } & (
   | { kind: 'siege'; at: Point; site?: number }
   | { kind: 'invasion'; at: Point }
 )
-export type Report = { objective: Objective; tick: number }
+export type Report = { objective: Objective; tick: number; intel?:Intelligence }
 export type Operation = { objective: Objective; started: number; contact?: number; size: number }
 const point = ({ x, z }: Point) => ({ x, z })
 const near = (a: Point, b: Point, r: number) => sq(a, b) <= r * r
@@ -92,11 +94,12 @@ export function surveyCourts(
 }
 
 // Prefer a fresh sighting. Rotate between living rivals when reconnaissance is inconclusive.
-export function choose(s: State, source: Court, turn: number, reports: Reports | undefined, player?: Report) {
+export function choose(s: State, source: Court, turn: number, reports: Reports | undefined, player?: Report, ready?:Fighter[]) {
   const enemies: (Court | undefined)[] = opponents(s, source)
   if (side(s, source) === 'independent') enemies.push(undefined)
   else if (side(s, source) === 'rival') enemies.unshift(undefined)
   if (!enemies.length) return
+  if(s.realm.setup.battle==='strategic')return chooseObserved(s,source,enemies,reports,player,ready)
   const reportFor = (id?: Court) => (id === undefined ? player : reports?.[id])
   const priority = (id?: Court) => {
     const report = reportFor(id)
@@ -131,6 +134,7 @@ export function observe(
   previous?: Report,
   court?: Court,
 ): Report | undefined {
+  if(s.realm.setup.battle==='strategic')return strategicReport(s,scouts,previous,court)
   const sees = (p: Point) =>
     scouts.some((u) => u.hp > 0 && near(u.position, p, u.kind === 'scout' ? battle.scoutSight : battle.sight))
   const report = (objective: Objective) => ({
@@ -258,6 +262,12 @@ export function review(s: State, group: Fighter[], report?: Report) {
   const court = goal.court
   if (court !== undefined && !standing(s, court)) return true
   if (group.length < op.size * tuning.retreat[goal.kind]) return true
+  if(s.realm.setup.battle==='strategic'){
+    if(fresh(s,report)&&report.tick===s.tick&&near(report.objective.at,goal.at,tuning.guardRadius)&&
+      report.intel.defence>group.length+intel.tolerance+(group.some(engine)?intel.engineRelief:0))return true
+    if(!op.contact && s.tick-op.started>=intel.fresh*settings.tick&&!fresh(s,report) &&
+       !group.some(u=>near(u.position,goal.at,battle.sight)))return true
+  }
   if (court !== undefined && s.tick - op.started >= warlord.waveLife * settings.tick) {
     // Let a continuous hold finish, but never start a second attempt on borrowed time.
     const held = court === 'main' ? s.war.occupation : s.realm.towns[court]!.occupation
@@ -265,6 +275,7 @@ export function review(s: State, group: Fighter[], report?: Report) {
     return goal.kind !== 'invasion' || !held || !group.some((u) => near(u.position, goal.at, radius))
   }
   if (goal.kind === 'invasion') {
+    if(s.realm.setup.battle==='strategic') return s.tick-op.started>=warlord.waveLife*settings.tick
     // A full army committed to a rival hall need not split up for a passing scout.
     if (court !== undefined && group.length >= tuning.overwhelming) return false
     if (
@@ -328,4 +339,73 @@ export function review(s: State, group: Fighter[], report?: Report) {
     enemy.length > group.length ||
     (goal.post === undefined ? !enemy.length : s.forts[goal.post]!.rival)
   )
+}
+
+// Strategic reports are snapshots. Never look up a reported building, its
+// garrison or a worker's current position to calculate the decision score.
+export type Intelligence={value:number;defence:number;fortified:boolean}
+export function fresh(s:State,report?:Report): report is Report & {intel: Intelligence}{
+  if(!report?.intel)return false
+  const ttl=report.objective.kind==='raid'||report.objective.kind==='skirmish'?intel.moving:intel.fresh
+  return s.tick>=report.tick && s.tick-report.tick<ttl*settings.tick
+}
+function strategicReport(s:State,scouts:Fighter[],previous?:Report,court?:Court):Report|undefined {
+  const sees=(p:Point)=>scouts.some(u=>u.hp>0 && near(u.position,p,u.kind==='scout'?battle.scoutSight:battle.sight))
+  const sites=(court===undefined?s.sites:sitesAt(s,court)).filter(sees)
+  const walls=court===undefined?fortifications(s).filter(sees):[]
+  const soldiers=fieldArmy(s,court).filter(u=>u.kind!=='scout' && sees(u.position))
+  const capital=court===undefined?meadow.drop:pointOf(s,court)
+  const candidates:Report[]=[]
+  const add=(objective:Objective,value:number)=>{
+    const guards=soldiers.filter(u=>near(u.position,objective.at,tuning.guardRadius)).length
+    const towers=sites.filter(v=> (v.kind==='tower'||v.kind==='hall') && near(v,objective.at,tuning.guardRadius)).length
+    const blocked=walls.some(v=>near(v,objective.at,tuning.guardRadius))
+    const defence=guards*intel.defender+towers*intel.tower+(blocked?intel.wall:0)
+    candidates.push({objective:court===undefined?objective:{...objective,court},tick:s.tick,
+      intel:{value,defence,fortified:blocked||!!towers}})
+  }
+  if(sees(capital))add({kind:'invasion',at:point(capital)},intel.value.hall)
+  for(const v of sites) add({kind:'siege',site:v.id,at:point(v)},v.kind==='hall'||v.kind==='outpost'?intel.value.annex:
+      recruits[v.kind]?intel.value.production:v.kind==='tower'?intel.value.breach:intel.value.site)
+  for(const v of walls)add({kind:'siege',at:point(v)},intel.value.breach)
+  for(const v of workersAt(s,court))if(sees(v.position))add({kind:'raid',at:point(v.position)},intel.value.worker)
+  if (fresh(s,previous) && !sees(previous.objective.at)) candidates.push(previous)
+  const value=(r:Report)=> r.intel!.value-r.intel!.defence*intel.penalty-(s.tick-r.tick)/settings.tick/intel.age
+  return candidates.sort((a,b)=>value(b)-value(a)||b.tick-a.tick||
+    a.objective.at.x-b.objective.at.x||a.objective.at.z-b.objective.at.z)[0]
+}
+export function homeAlarm(s:State,source:Court){
+  const at=pointOf(s,source)
+  const invaders:(Court|undefined)[]=opponents(s,source)
+  if(side(s,source)!=='player')invaders.push(undefined)
+  return invaders.some(court=>fieldArmy(s,court).filter(u=>u.kind!=='scout'&&near(u.position,at,battle.sight)).length>=intel.homeGuard)
+}
+export function opportunity(s:State,report:Report|undefined,army:Fighter[],water=false) {
+  if(!fresh(s,report)) return false
+  const {defence,fortified}=report.intel
+  const siege=army.some(engine)
+  if(fortified && !siege && army.length<tuning.overwhelming)return false
+  if(army.length<Math.max(intel.minimum,1+defence-(siege?intel.engineRelief:0)))return false
+  if(water||army.every(u=>flying(u.kind)))return true
+  const start=army.find(u=>!flying(u.kind))!.position
+  const at=landing(report.objective.at,[]).target
+  if(near(start,at,region.unit))return true
+  const path=route(start,at,[])
+  return !!path.length && near(path[path.length-1]!,at,region.unit*2)
+}
+function chooseObserved(s:State,source:Court,enemies:(Court|undefined)[],reports:Reports|undefined,player:Report|undefined,ready?:Fighter[]){
+  if(homeAlarm(s,source))return
+  const base=pointOf(s,source)
+  const available=ready??(source==='main'?s.war.guards:s.realm.towns[source]!.army)
+    .filter(u=>u.hp>0&&u.kind!=='scout'&&!u.raid&&u.mission===undefined&&!u.board).slice(source==='main'?warlord.keep:campaignRules.frontier.reserve[s.war.difficulty]!)
+  let winner:Objective | undefined, top=-Infinity
+  for(const id of enemies){
+    const r=id===undefined?player:reports?.[id]
+    if(!fresh(s,r)||r.objective.court!==id)continue
+    const army=id===undefined?available:available.filter(u=>!flying(u.kind))
+    if(!opportunity(s,r,army))continue
+    const score=r.intel.value-r.intel.defence*intel.penalty-Math.sqrt(sq(base,r.objective.at))/intel.travel-(s.tick-r.tick)/settings.tick/intel.age
+    if(score>top){top=score;winner=r.objective}
+  }
+  return winner
 }

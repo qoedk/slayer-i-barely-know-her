@@ -1,3 +1,5 @@
+import {intelligence as intel,snatch} from '../data/modes'
+import {opportunity,homeAlarm} from './operations'
 import {flying} from '../data/flight'
 import { assignWatch, releaseWatch, stand } from './watch'
 import { rivalSpace } from './rival'
@@ -43,6 +45,7 @@ import { purchase, sell, buyGoods, deposit, type Deposit, closest, harvest } fro
 import {
   type Site,
   courtBeds,
+  populationLimit,
   gatherTicks,
   courtLoad,
   loadSize,
@@ -86,6 +89,7 @@ export const transport = 0,
   warship = 1,
   fisher = 2
 export type Setup = {
+  battle?:import('../data/modes').BattleType
   tutorial?: import('../data/haus').Course
   faction?: Faction
   rival?: Faction
@@ -564,6 +568,7 @@ export function workLine(s: State, kind: Structure, p: Point, q: Point) {
       !r.works.some(
         (x) => sq(x, a) < 1 && !(kind === 'gate' && x.kind === 'wall' && !x.arrows && !x.rival),
       ) &&
+      !s.contest?.crowns.some(c=>c.state.status!=='retired' && (sq(c.stand,a)<snatch.standClearance**2 || (c.state.status==='dropped'&&sq(c.state.at,a)<snatch.standClearance**2))) &&
       ![...s.sites, ...s.nodes, battle.keep].some((b) => sq(b, a) < 5) &&
       (kind === 'bridge' ? atlas[cell(a)] === 'sea' : ['grass', 'road', 'village'].includes(atlas[cell(a)]!))
     spots.push({ ...a, ok })
@@ -637,7 +642,8 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     change(s.stock, 'grain', economy.recruit, 'refund:worker')
   }
   if (action === 'cancelScout' && w.scouting) {
-    removeTask(s, 0, 'scout')
+    removeTask(s,w.scoutHall??0,'scout')
+    w.scoutHall=undefined
     w.scouting = 0
     for (const k of resources) change(s.stock, k, ranks.scout.cost[k], 'refund:scout')
   }
@@ -822,6 +828,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         u.pending = []
         u.patrol = undefined
         u.explore = undefined
+        u.snatch=undefined
         u.action = 'move'
         u.path = route(u.position, shore, s.sites)
       }
@@ -842,6 +849,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         sq(u.position, v) <= c.landing ** 2 &&
         cargo(v) + (u.myth ? 4 : weight(u.kind)) <= max
       ) {
+        u.snatch=undefined
         v.army.push(u)
         w.army.splice(w.army.indexOf(u), 1)
       }
@@ -935,7 +943,7 @@ export function landingParty(s: State, v: Ship, port?: Port) {
     t = w.town
   const mission = v.landing
   const home = port && mooring(port)
-  const canRaid = w.aggressive && s.realm.truce <= s.tick
+  const canRaid = !s.contest && w.aggressive && s.realm.truce <= s.tick
   const danger = recentLoss(s)
   if (!mission) {
     if (
@@ -970,6 +978,8 @@ export function landingParty(s: State, v: Ship, port?: Port) {
         g.mission === undefined,
     )
     if (free.length < warlord.keep + warlord.navalParty) return false
+    if (s.realm.setup.battle==='strategic' && (homeAlarm(s,'main') ||
+      !opportunity(s,w.report,selectParty(free,warlord.navalParty,objective),true)))return false
     const shore = t.explored
       .map(centre)
       .filter(
@@ -1384,7 +1394,7 @@ export function councilTick(s: State) {
     )
     let room = t.outpost
       ? rivalSpace(s)
-      : capacity -
+      : Math.min(populationLimit(), capacity + Number(!!s.contest)) -
         t.hands.filter((h) => !h.down).length -
         t.army.reduce((n, g) => n + weight(g.kind), 0) -
         (t.recruit ? weight(t.recruit) : 0) -
@@ -1401,8 +1411,9 @@ export function councilTick(s: State) {
       room--
     }
     const rider = t.army.find((g) => g.kind === 'scout')
-    if (rider) rideFrontier(s, rider, t)
-    const scout =
+    if (rider&&!s.contest) rideFrontier(s, rider, t)
+    const crownBase=!!s.contest&&(!t.outpost||(!w.town.hall&&s.realm.towns.find(v=>v.outpost&&v.hp)===t))
+    const scout = crownBase ? !rider && !t.replacement :
       !t.outpost &&
       !t.replacement &&
       !rider &&
@@ -1416,11 +1427,11 @@ export function councilTick(s: State) {
     const cost = ranks[kind].cost
     if (
       (t.trained ?? 0) <= s.tick &&
-      t.buildings &&
+      (t.buildings || (scout&&crownBase)) &&
       room >= weight(kind) &&
       !t.recruit &&
-      t.army.length - Number(!!rider) <
-        (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]! &&
+      ((scout&&crownBase)||t.army.length - Number(!!rider) <
+        (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]!) &&
       purchase(purse.stock, cost, 'train:' + kind)
     ) {
       t.trained = s.tick + ranks[kind].seconds * cfg.tick
@@ -1435,11 +1446,12 @@ function dispatch(s: State, t: Town, id: number) {
   const w = s.war,
     r = s.realm,
     level = r.setup.temper
-  const active = level > 0 && (w.aggressive || !w.town.hall) && r.truce <= s.tick
+  const active = !s.contest && level > 0 && (w.aggressive || !w.town.hall) && r.truce <= s.tick
   const reserve = f.reserve[level]!
   const available = t.army.filter((u) => u.kind !== 'scout' && !u.raid)
   const party = t.army.filter((u) => u.operation)
   const independent = side(s, id) === 'independent'
+  const strategic=r.setup.battle==='strategic'
   const mobile = available.length - reserve
   const strength = party.length || (independent ? mobile : Math.min(f.party[level]!, mobile))
   if (active) {
@@ -1448,7 +1460,7 @@ function dispatch(s: State, t: Town, id: number) {
   }
   const court = party[0]?.operation?.objective.court
   const withdraw =
-    !active ||
+    !active || (strategic&&homeAlarm(s,id)) ||
     t.rebuild > s.tick ||
     (court !== undefined && !opponents(s, id).includes(court)) ||
     review(s, party, court === undefined ? t.report : t.reports?.[court])
@@ -1460,18 +1472,18 @@ function dispatch(s: State, t: Town, id: number) {
       recall(s, u)
     }
   }
-  if (withdraw || party.length || s.tick < t.next || available.length <= reserve) return
-  const help = t.ally && w.town.hall && w.army.some((a) => a.action === 'attack')
+  if (withdraw || party.length || s.tick < (strategic && !t.hold?intel.regroup[level]!*cfg.tick:t.next) || available.length <= reserve) return
+  const help = !strategic && t.ally && w.town.hall && w.army.some((a) => a.action === 'attack')
   const goal = help
     ? (t.reports.main?.objective ?? {
         kind: 'invasion' as const,
         court: 'main' as const,
         at: { ...battle.door },
       })
-    : choose(s, id, t.hold, t.reports, t.report)
+    : choose(s, id, t.hold, t.reports, t.report, strategic?available.slice(0,strength):undefined)
   if (!goal || (t.outpost && strength < f.outpostMinimum)) return
   if (independent && goal.kind === 'invasion' && strength < f.invasionMinimum[level]!) return
-  t.next = s.tick + c.launch[level - 1]! * cfg.tick
+  t.next = s.tick + (strategic?intel.regroup[level]!:c.launch[level - 1]!) * cfg.tick
   t.hold++
   const group = selectParty(available, strength, goal)
   send(s, group, goal)
@@ -1627,7 +1639,7 @@ export function frontier(
         continue
       }
       if (!tick) continue
-      if (sq(u.position, u.home) > f.arrival ** 2) {
+      if (!s.contest && sq(u.position, u.home) > f.arrival ** 2) {
         u.path = route(u.position, landing(u.home, s.sites).target, s.sites)
         continue
       }
@@ -1654,7 +1666,7 @@ export function frontier(
       )
         continue
       const rank = ranks[a.kind]
-      const pursue = !a.station && a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
+      const pursue = (!s.contest || a.kind!=='scout') && !a.station && a.kind !== 'queen' && !a.moving && !a.path.length && !a.target
       const foe = nearestEnemy(a, t.army, pursue ? Math.max(f.reach, rank.range) : rank.range)
       if (!foe) continue
       if (pursue && sq(a.position, foe.position) > rank.range ** 2) {
@@ -1747,7 +1759,7 @@ export function frontier(
       }
     if (!t.hp && holder && beneficiary) change(beneficiary, 'gold', 50, 'capture')
     if (!t.hp && !t.ally) {
-      if (!w.town.hall && r.towns.every((v) => v.ally || !v.hp)) w.events.push('victory')
+      if (!s.contest && !w.town.hall && r.towns.every((v) => v.ally || !v.hp)) w.events.push('victory')
     }
   }
 }

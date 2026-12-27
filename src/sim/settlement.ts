@@ -1,3 +1,4 @@
+import {snatch} from '../data/modes'
 import {flying} from '../data/flight'
 import { releaseWatch } from './watch'
 import { buildingWork } from '../data/dynasty'
@@ -174,8 +175,8 @@ export function population(s: World) {
     Number((s.war.scouting ?? 0) > 0)
   )
 }
-export function beds(s: Settlement) {
-  return courtBeds(s.sites, s.court.era, s.captured)
+export function beds(s: Settlement & {contest?:unknown}) {
+  return Math.min(populationLimit(),courtBeds(s.sites, s.court.era, s.captured)+Number(!!s.contest))
 }
 export function courtBeds(sites: Site[], era: number, captured = false) {
   return Math.min(
@@ -230,6 +231,7 @@ export function snapPlot(p: Point, kind: Plan, s?: State) {
 }
 export function placement(s: World, p: Point, kind?: Plan) {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return 'outside'
+  if (s.contest?.crowns.some(c=>c.state.status!=='retired'&&(sq(c.stand,p)<snatch.standClearance**2||(c.state.status==='dropped'&&sq(c.state.at,p)<snatch.standClearance**2))))return 'outside'
   if (kind && (requires[kind] ?? 0) > s.court.era) return 'age'
   if (kind === 'obelisk') {
     if (!faction(s).monuments) return 'culture'

@@ -18,9 +18,9 @@ export function mountedUnit(art: string, kind: string, role?: number) {
   )
 }
 
-// Pick and drag share the same screen footprint. Roof depth never decides
-// membership. Flying units use the airborne body instead of the ground ring.
-export const workerBody = { h: 0.68, rx: 0.43, ry: 0.72 }
+// Workers stand shoulder to shoulder. Prefer the projected centre of the
+// torso over an overlapping head or feet. A roof never decides membership.
+export const workerBody = { h: 0.68, rx: 0, ry: 0 }
 export const shipBody = { h: -0.45, rx: 1.45, ry: 1.15 }
 const flyingBody = { h: flight.height, rx: 1.34, ry: 1.24 }
 const engine = { h: 1.05, rx: 1.23, ry: 1.18 }

@@ -1,3 +1,6 @@
+import {intelligence} from '../data/modes'
+import {meadow} from '../data/settlement'
+import {opponents,pointOf,side,type Court} from './operations'
 import {flying} from '../data/flight'
 import { change } from './accounts'
 import { campaign } from '../data/expansion'
@@ -75,6 +78,19 @@ export function rideFrontier(s: State, rider: Fighter, court: { explored: number
   court.explored = []
   for (let i = 0; i < map.length; i++) if (map[i]) court.explored.push(i)
   if (rider.path.length || rider.explore === false) return
+  // Starting districts are public. Only a fresh sighting supplies an objective.
+  if(s.realm.setup.battle==='strategic'){
+    const source:Court=s.war.guards.includes(rider)?'main':s.realm.towns.findIndex(t=>t.army.includes(rider))
+    if(source!=='main' && source<0)return
+    const points:Point[]=opponents(s,source).map(c=>pointOf(s,c))
+    if(side(s,source)!=='player')points.unshift(meadow.drop)
+    const cycle=Math.floor(s.tick/(cfg.tick*intelligence.revisit))
+    const target=points[cycle%points.length]
+    if(target&&sq(target,rider.position)>battle.scoutSight**2){
+      rider.path=route(rider.position,target,s.sites)
+      if(rider.path.length)return
+    }
+  }
   const goal = seek(rider.position, (i) => !map[i])
   rider.explore = !!goal
   rider.path = route(rider.position, goal ?? rider.home, s.sites)

@@ -1,3 +1,5 @@
+import { beginContest, contenders, orderCrown, planCrowns, resolveCrowns, type CrownOrder, type Contest } from './crowns'
+import { battleType } from '../data/modes'
 import {flying} from '../data/flight'
 import { haus, classroom } from '../data/haus'
 import { prepareClass, enrol, lessonOrder, observeLesson, type LessonOrder } from './haus'
@@ -20,6 +22,7 @@ import { settlementCommand, settlement, economyTick, type Command } from './sett
 export { landing } from './paths'
 
 export type Order =
+  | CrownOrder
   | LessonOrder
   | Directive
   | { type: 'court'; decree: Decree }
@@ -30,6 +33,8 @@ export type Order =
   | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
+  const rules=battleType(setup)
+  if (setup.battle!==undefined) setup={...setup,battle:rules}
   setup = { ...setup, starts: setup.seed ? (setup.starts ?? starts.version) : 0 }
   // The guided lessons retain their scripted targets. Older saves have no port ID.
   setup.waterfront ??= setup.port === undefined ? 1 : 0
@@ -44,7 +49,8 @@ export function start(setup: Setup = standard) {
   supplyCamps(map, village.nodes)
   if (setup.tutorial) village.stock = { ...(setup.tutorial >= 3 ? classroom.stock : haus.grant) }
   if (setup.tutorial === 3 || setup.tutorial === 4) prepareClass(setup.tutorial,village,war,map)
-  return {
+  const state={
+    contest:undefined as Contest|undefined,
     lesson: setup.tutorial ? enrol() : undefined,
     realm: map,
     ...village,
@@ -59,6 +65,8 @@ export function start(setup: Setup = standard) {
     waypoints: [] as Point[],
     age: cfg.initialAge,
   }
+  if(rules==='crown')state.contest=beginContest(state)
+  return state
 }
 export type State = ReturnType<typeof start>
 // Give a marching column room before shoulders meet. Idle units keep their jobs and
@@ -103,13 +111,15 @@ function makeRoom(s: State) {
   }
 }
 export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
-  if (!s.war.homeHP) return
+  if (s.contest?s.contest.result:!s.war.homeHP) return
+  const before=s.contest?.crowns.some(c=>c.state.status==='carried')?contenders(s):undefined
   // A cancellation placed on the last tick still reaches the shipyard before launch.
   for (const cmd of orders) if (cmd.type === 'realm' && cmd.action === 'cancelShip') direct(s, cmd)
   courtTick(s)
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
+    if(cmd.type==='snatch'){orderCrown(s,cmd);continue}
     if (cmd.type === 'lesson') {
       lessonOrder(s, cmd.action)
       continue
@@ -172,6 +182,7 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
     trace,
   )
   if (advance) walk(s.position, s.path, cfg.speed / cfg.tick)
+  if(s.contest)planCrowns(s)
   councilTick(s)
   battleTick(s, military, trace)
   makeRoom(s)
@@ -201,6 +212,7 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   scout(s)
   enforce?.()
   conceal(s)
+  if (s.contest) resolveCrowns(s,before)
   if (s.lesson) observeLesson(s)
   s.tick++
 }

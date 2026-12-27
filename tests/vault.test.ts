@@ -101,3 +101,15 @@ test('changed files and storage quota failures preserve the previous game', asyn
   ).toThrow()
   expect(storage.getItem(slotKey(2))).toBe('old copy')
 })
+
+test('a drive restore cannot replace a save made with a future ruleset', () => {
+  const s = start({ ...standard, battle: 'crown' })
+  const storage = store()
+  const save = snapshot(s, 'Contest')
+  const future = JSON.parse(save)
+  future.state.realm.setup.battle = 'future'
+  const original = JSON.stringify(future)
+  storage.setItem(slotKey(2), original)
+  expect(() => restoreEntry({ slot: 1, save }, 2, original, undefined, storage)).toThrow()
+  expect(storage.getItem(slotKey(2))).toBe(original)
+})

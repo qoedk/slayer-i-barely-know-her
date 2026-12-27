@@ -1,3 +1,5 @@
+import {format} from './i18n/modes'
+import {allegiance,carrying,crownView,contenders,type Owner} from './sim/crowns'
 import { combine, onScreen, touches, workerBody, soldierBody, shipBody } from './selection'
 import {flying,flight} from './data/flight'
 import { stairLift } from './sim/paths'
@@ -11,7 +13,7 @@ import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { targets } from './sim/rival'
-import { cell, seat } from './sim/terrain'
+import { cell, seat,sq } from './sim/terrain'
 import { durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
@@ -150,7 +152,7 @@ export function commandDesk(
     }
     const foe = [w.hilda, ...w.guards].find(
       (u) =>
-        u.hp && !u.hidden &&
+        u.hp && !u.hidden && (!state.contest||state.chart[cell(u.position)]===255) &&
         near(
           u.position,
           flying(u.kind)?flight.height:u === w.hilda ? 1.42 : 0.82,
@@ -524,7 +526,7 @@ export function commandDesk(
     const boats=state.realm.ships.filter(v=>
       v.hp>0 && touches(bounds,project(v,shipBody.h),scale,shipBody))
     const crew=state.workers.filter(v=>
-      !v.aboard && touches(bounds,people.project(v.id,view.camera),scale,workerBody))
+      !v.aboard && touches(bounds,people.project(v.id,view.camera,workerBody.h),scale,workerBody))
     selectUnits(crew.map(v=>v.id),army.map(u=>u.id),boats.map(v=>v.id),shift)
   }
   function order(cmd: Task, append = false) {
@@ -597,9 +599,39 @@ export function commandDesk(
     say('')
   }
   // Toggle the selected riders between orders and roaming the unknown.
+  function locateScout(){
+    const actor=contenders(state).find(p=>p.owner==='player'&&p.u.kind==='scout')
+    if(!actor)return
+    if(!actor.aboard)selectArmy([actor.u.id])
+    else{
+      const plane=w.army.find(v=>v.passengers?.includes(actor.u))
+      const vessel=state.realm.ships.find(v=>v.army.includes(actor.u))
+      if(plane)selectArmy([plane.id])
+      if(vessel)selectFleet([vessel.id])
+      say(format.aboard)
+    }
+    pan(actor.at)
+  }
+  function snatch(requested?:Owner){
+    const game=state.contest
+    if(!game)return
+    const scout=w.army.find(u=>u.kind==='scout'&&soldiers.value.includes(u.id))
+    if(!scout)return say(format.ride)
+    const holding=carrying(state,scout.id)
+    if(holding&&requested!==undefined&&requested!=='player')return say(format.held)
+    const closest=()=>game.crowns.filter(c=>allegiance(state,c.owner)!=='player'&&
+      (c.state.status==='home'||c.state.status==='dropped')&&crownView(state,c).live)
+      .sort((a,b)=>sq(scout.position,crownView(state,a).at)-sq(scout.position,crownView(state,b).at))[0]
+    const c=holding?game.crowns[0]:requested===undefined?closest():game.crowns.find(c=>c.owner===requested)
+    if(!c||(!holding&&(c.state.status==='carried'||!crownView(state,c).live)))return say(format.fog)
+    orders.push({type:'snatch',id:scout.id,owner:c.owner})
+    tracking.value=false
+    say(holding?format.back:format.grab)
+  }
   function explore() {
     const riders = w.army.filter((u) => u.kind === 'scout' && selectedFighters.value.has(u.id))
     if (!riders.length) return false
+    if(riders.some(u=>carrying(state,u.id))){say(format.held);return true}
     orders.push({ type: 'explore', ids: riders.map((u) => u.id) })
     say(riders.some((u) => !u.explore) ? war.exploring : '')
     return true
@@ -722,7 +754,7 @@ export function commandDesk(
   let previousWorkers = state.workers.length
   const announced = new Set(state.sites.filter(complete).map((v) => v.id))
   let lastStrike = 0,
-    events = 0,
+    events = state.tick ? w.events.length : 0,
     refresh = -1
   function status() {
     if (state.tick < refresh && (w.homeHP || refresh === Infinity)) return
@@ -774,7 +806,7 @@ export function commandDesk(
       const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
       const line = !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
-      const alert = event === 'raid' && w.wave?.objective ? text.operations[w.wave.objective.kind] : war.event[event]
+      const alert = state.contest && (event==='victory'||event==='defeat')?format.result[event]:event === 'raid' && w.wave?.objective ? text.operations[w.wave.objective.kind] : war.event[event]
       if (!talking || (event !== 'contact' && event !== 'queenBack')) say(alert + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')
         chime(event === 'victory' ? 3 : event === 'contact' ? 1 : 0)
@@ -852,7 +884,7 @@ export function commandDesk(
     const fighters = [...w.army, ...w.guards, w.hilda, w.yrsa]
     for (const [i, u] of fighters.entries()) {
       const enemy = i >= w.army.length && u !== w.yrsa
-      if(enemy && u.hidden) continue
+      if(enemy && (u.hidden || (state.contest&&state.chart[cell(u.position)]!==255))) continue
       const health = u.hp / ranks[u.kind].hp
       if (
         !u.hp ||
@@ -898,7 +930,7 @@ export function commandDesk(
     const id = producer(),
       point = id === undefined ? undefined : state.rallies[id]
     if (point) next.push({ ...project(point, 1), key: 'rally', label: '⚑ ' + saga.flag, progress: 1 })
-    if (next.length || pins.value.length) pins.value = next
+    if (state.contest || next.length || pins.value.length) pins.value = next
   }
   return {
     setting,
@@ -973,6 +1005,7 @@ export function commandDesk(
     place,
     releaseShift,
     scout,
+    snatch,locateScout,
     explore,
     upgrade,
     stand,

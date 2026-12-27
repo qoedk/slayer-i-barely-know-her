@@ -7,7 +7,7 @@ export const captions = {
   currentSeed: 'Current seed',
   seed: 'Map seed · 0 for classic',
   setup: 'New skirmish',
-  temper: 'Raid difficulty',
+  temper: 'Rival difficulty',
   personality: 'Rival style',
   styles: ['Balanced', 'The Warmonger', 'The Hoarder', 'The Opportunist', 'Seeded surprise'],
   patron: 'Principal patron',

@@ -41,7 +41,7 @@ export function restoreProduction(s: State & { training?: number }) {
   for (const birth of s.births) enqueue(s, workplace(birth), 'worker')
   if (s.births.length) s.production[workplace(s.births[0]!)]!.training = s.training ?? 0
   delete s.training
-  if (s.war.scouting) enqueue(s, 0, 'scout')
+  if (s.war.scouting) enqueue(s, s.war.scoutHall??0, 'scout')
   for (const site of s.sites) if (site.fleet?.build) {
     enqueue(s, site.id, 'ship')
     for (let i = 0; i < (site.fleet.waiting?.length ?? 0); i++) enqueue(s, site.id, 'ship')

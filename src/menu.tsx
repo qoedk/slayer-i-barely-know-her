@@ -1,3 +1,6 @@
+import {battleType} from './data/modes'
+import {format} from './i18n/modes'
+import {preferredBattle,unsupported,futureSlot} from './match'
 import {cameraSpeed} from './data/keys'
 import { BindingEditor } from './binding-editor'
 import { actions,display } from './bindings'
@@ -192,7 +195,7 @@ function Results({ s }: { s: State }) {
           >
             {t.aftermath}
           </button>
-          <p>{win ? t.winLine : t.lossLine}</p>
+          <p>{s.contest?.result ? result.value==='draw'?format.tie:format.ends[s.contest.result.reason] : win ? t.winLine : t.lossLine}</p>
           <div class="research">
             {[
               [t.kills, w.defeated],
@@ -208,7 +211,7 @@ function Results({ s }: { s: State }) {
           </div>
         </>
       )}
-      {win && s.captured ? (
+      {win && s.captured && !s.contest ? (
         <>
           <h3>{t.fate}</h3>
           {(['banish', 'tribute', 'recruit', 'escape'] as const).map((f) => (
@@ -302,7 +305,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   const [opening, setOpening] = useState(intro)
   const [page, setPage] = useState<Page>('root')
   const [ask, setAsk] = useState<{ label: string; run: () => void }>()
-  const [draft, setDraft] = useState(() => freshSetup(s?.realm.setup ?? defaultSetup))
+  const [draft, setDraft] = useState(() => freshSetup(s && !s.lesson ? s.realm.setup : {...defaultSetup,battle:preferredBattle()}))
   const [saves, setSaves] = useState(() => slots.map((id) => ({ id, data: readSlot(id) })))
   const [names, setNames] = useState(() => saves.map((row) => row.data?.name ?? ''))
   const [saved, setSaved] = useState(-1)
@@ -314,7 +317,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
   const returnTo = useRef('')
   const home = !s && page === 'root'
   const outcome = result.value
-  const title = page !== 'root' ? pages[page] : outcome ? t[outcome] : s ? t.paused : m.home
+  const title = page !== 'root' ? pages[page] : outcome && s?.contest?format.result[outcome]:outcome==='draw'?format.draw:outcome ? t[outcome] : s ? t.paused : m.home
   const confirm = (run: () => void, label = t.lose) => setAsk({ run, label })
   const back = () => {
     if (ask) setAsk(undefined)
@@ -409,7 +412,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                 {s && page === 'root' && (
                   <small>
                     {pickerNames[side]} · {en.ages[s.court.era]} · {duration(s.tick)} · {captions.currentSeed}{' '}
-                    {s.realm.setup.seed}
+                    {s.realm.setup.seed} · {format.title[battleType(s.realm.setup)]}
                   </small>
                 )}
               </header>
@@ -454,7 +457,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
               </>
             )}
             {page === 'academy' && <nav class="chapter-list">{chapters.map(ch=>{
-              const begin=()=>launch({...tutorial,tutorial:ch.id})
+              const begin=()=>launch({...tutorial,tutorial:ch.id,battle:'raids'})
               return <button key={ch.id} onClick={()=>latest?confirm(begin,m.newLesson):begin()}>{ch.title}<small>{ch.detail}</small></button>
             })}</nav>}
             {page === 'credits' && (
@@ -513,6 +516,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                     }
                   }
                   if (page === 'save' && !id) return null
+                  if(!data&&futureSlot(id))return <div class="slot" key={id}><strong>{id?t.slot+' '+id:t.auto}</strong><small>{format.unavailable}</small></div>
                   return (
                     <div class="slot" key={id}>
                       <div>
@@ -537,6 +541,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                             ? [
                                 pickerNames[data.state.realm.setup.faction ?? 0],
                                 dynastyText.maps[data.state.realm.setup.terrain ?? 0],
+                                format.title[battleType(data.state.realm.setup)],
                                 en.ages[data.state.court.era],
                                 duration(data.state.tick),
                                 new Date(data.time).toLocaleString(),
@@ -563,6 +568,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
             )}
           </>
         )}
+        {unsupported.value && <p role="alert">{format.unavailable}</p>}
         {storageError.value && <p role="alert">{t.error}</p>}
       </dialog>
     </>

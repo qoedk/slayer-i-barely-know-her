@@ -1,3 +1,4 @@
+import {format} from './i18n/modes'
 import {display,hint} from './bindings'
 import { treeText } from './i18n/tree'
 import { allows, house } from './data/dynasty'
@@ -338,9 +339,9 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   const raiding = w.guards.some((u) => u.raid && !u.operation)
   const wait = campaign.waves[w.difficulty]! * settings.tick - w.raidTimer
   const lastStand = w.homeHP > 0 && w.homeHP <= rules.homeHP * rules.lastStand
-  const warning = operation
+  const warning = s.contest ? format.defence : operation
     ? t.operations[operation.kind]
-    : raiding ? t.incoming : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
+    : raiding ? t.incoming : s.realm.setup.battle==='strategic' ? (w.wave?t.mobilising:format.scouting) : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
   const close = () => (d.council.value = false)
   return (
     <>
@@ -357,12 +358,12 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
         </div>
       )}
-      {(w.aggressive || operation || lastStand) && (
+      {!s.contest&&(w.aggressive || operation || lastStand) && (
         <div class="raid-clock">
           {lastStand ? t.lastStand : warning} · {w.homeHP}/{rules.homeHP}
         </div>
       )}
-      {d.council.value && w.homeHP > 0 && (
+      {d.council.value && (w.homeHP > 0||s.contest) && (
         <div class="court-veil" onClick={close}>
           <section
             role="dialog"
@@ -442,7 +443,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                         onClick={() => d.change({ action: 'raids', on: !!i, difficulty: i })}
                       >
                         {label}
-                        <small>{saga.desc[i]}</small>
+                        <small>{(s.contest ? format.crownLevels : s.realm.setup.battle==='strategic' ? format.strategicLevels : saga.desc)[i]}</small>
                       </button>
                     ))}
                   </div>
@@ -452,8 +453,8 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
                       checked={w.aggressive}
                       onChange={(e) => d.change({ action: 'raids', on: e.currentTarget.checked })}
                     />
-                    {t.aggressive}
-                    <small>{w.aggressive ? warning : t.passive}</small>
+                    {s.realm.setup.battle && s.realm.setup.battle!=='raids'? format.attack : t.aggressive}
+                    <small>{w.aggressive ? warning : s.realm.setup.battle && s.realm.setup.battle!=='raids' ? format.peace : t.passive}</small>
                   </label>
                 </>
               )}

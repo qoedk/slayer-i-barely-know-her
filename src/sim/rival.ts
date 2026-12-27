@@ -42,6 +42,7 @@ import {
   buildRate,
   complete,
   courtBeds,
+  populationLimit,
   weight,
   shortage,
   type Site,
@@ -148,7 +149,7 @@ export function rivalSpace(s: State) {
       sites.push({ x: a.x, z: a.z, id: -1, kind, progress: Infinity })
   }
   return (
-    courtBeds(sites, t.era) -
+    Math.min(populationLimit(), courtBeds(sites, t.era) + Number(!!s.contest)) -
     away -
     (t.hall ? t.hands.filter((h) => !h.down).length : 0) -
     troops(w.guards) -

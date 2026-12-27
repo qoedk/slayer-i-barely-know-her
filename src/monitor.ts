@@ -1,3 +1,5 @@
+import {battleType} from './data/modes'
+import {format} from './i18n/modes'
 import { signal } from '@preact/signals'
 import type { WebGLRenderer } from 'three'
 import { Recording, type Scene } from './diagnostics'
@@ -153,6 +155,7 @@ export async function download(s: State) {
   if (sample) log.flush(sample)
   saveReport(log.snapshot(), renderer, {
     seed: setup.seed,
+    battle:battleType(setup),battleName:format.title[battleType(setup)],mode:setup.mode,
     terrain: setup.terrain ?? 0,
     faction: setup.faction ?? 0,
     rival: setup.rival ?? null,

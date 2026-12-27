@@ -1,7 +1,7 @@
 import { factions } from '../data/dynasty'
 import { mapSlugs } from '../data/landscapes'
 import { gowns, rules, styles, wigs } from '../data/expansion'
-import { decode, slotKey, slots } from '../match'
+import { decode, futureSave, slotKey, slots } from '../match'
 import { profileKey } from '../profile'
 import type { Profile } from '../sim/court'
 import { maxFile } from './crypto'
@@ -125,6 +125,7 @@ export function restoreEntry(
   storage: Storage = localStorage,
 ) {
   if (!slots.includes(dest) || !slots.includes(entry.slot)) throw Error()
+  if (futureSave(previous)) throw Error()
   const data = slotData(entry.save)
   if (data.gameId !== undefined) throw Error()
   const key = slotKey(dest)

@@ -1,3 +1,5 @@
+import {Objectives,CrownMarkers} from './objectives'
+import {cell} from './sim/terrain'
 import {display,hint,instructions} from './bindings'
 import { TechnologyTree } from './technology-tree'
 import { Mother } from './haus'
@@ -172,7 +174,7 @@ function Report() {
     site = t.sites.at(-1)
   const rival = courtFor(d.state.realm.setup.rival)
   const training = w.recruit ?? defences[w.reinforcements % defences.length]!
-  const seenGuards=w.guards.filter(u=>!u.hidden)
+  const seenGuards=w.guards.filter(u=>!u.hidden&&(!d.state.contest||d.state.chart[cell(u.position)]===255))
   const activity = w.hildaReturn
     ? war.fallen + ' · ' + Math.ceil(w.hildaReturn / settings.tick) + 's'
     : seenGuards.some((u) => u.target) || w.hilda.target
@@ -254,6 +256,7 @@ function Hud() {
     )
   const current = age.value
   const studio = inspect.value
+  const mission=!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
   const high = !lowView.value
   const hover = tooltip.value
   return (
@@ -269,6 +272,10 @@ function Hud() {
           {!studio && (
             <>
               <Markers desk={game.desk} />
+              {!regional.value && !result.value && <>
+                <CrownMarkers d={game.desk} />
+
+              </>}
               {game.desk.state.realm.setup.tutorial && <Mother
                 d={game.desk}
                 inactive={paused.value || !!result.value || guide.value || game.desk.council.value || table.value >= 0 || regional.value}
@@ -413,6 +420,8 @@ function Hud() {
               {hover.name}
             </div>
           )}
+          <div class={mission?'briefings':'plain-notices'}>
+          {mission&&<Objectives d={game.desk}/>}
           {!studio && subtitle.value && (
             <div class={'exchange' + (subtitle.value.rival ? ' rival' : '')} role="status">
               <span aria-hidden="true" />
@@ -427,6 +436,7 @@ function Hud() {
               {speech.value}
             </div>
           )}
+          </div>
         </>
       )}
       <PerformanceOverlay />

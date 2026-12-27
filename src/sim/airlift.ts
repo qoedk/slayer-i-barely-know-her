@@ -51,7 +51,7 @@ export function airTransfer(s: State, ids: number[], unload: boolean) {
         !v.myth &&
         !v.board &&
         !v.tower &&
-        v.kind !== 'scout' &&
+        (s.contest || v.kind !== 'scout') &&
         v.kind !== 'queen' &&
         (!selected || ids.includes(v.id)) &&
         sq(v.position, ship.position) <= flight.radius ** 2,
@@ -60,6 +60,7 @@ export function airTransfer(s: State, ids: number[], unload: boolean) {
     for (const v of eligible) {
       if (loadSize(ship) + weight(v.kind) > flight.capacity) continue
       stop(v)
+      v.snatch = undefined
       v.hidden = false
       v.still = 0
       ;(ship.passengers ??= []).push(v)

@@ -1,3 +1,5 @@
+import {allegiance,contenders,crownView} from '../sim/crowns'
+import {format} from '../i18n/modes'
 import { homeX, homeZ } from '../data/realm'
 
 import { saga } from '../i18n/saga'
@@ -325,7 +327,7 @@ export function cartographer() {
       g.setLineDash([])
     }
     if (expanded) for (const site of s.sites) dot(site, 3.8, '#e1c077')
-    for (const u of s.war.guards) if (!u.hidden && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
+    for (const u of s.war.guards) if (!u.hidden && (!s.contest || s.chart[cell(u.position)]===255) && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
     if(s.war.ruse.tower)dot(s.war.ruse.tower,6,'#ffd3e3')
     if(s.war.enemyRuse.tower && s.chart[cell(s.war.enemyRuse.tower)]===255)dot(s.war.enemyRuse.tower,6,'#ff553a')
@@ -350,6 +352,45 @@ export function cartographer() {
     g.lineWidth = 2.5 * factor
     g.strokeStyle = '#fff0c8'
     g.stroke()
+    if(s.contest){
+      const people=contenders(s)
+      for (const c of s.contest.crowns) {
+        const status=c.state.status
+        if(status==='retired')continue
+        const {live,at}=crownView(s,c,'player',people)
+        const side=allegiance(s,c.owner)
+        const colour=side==='player'?'#78ffde':side==='rival'?'#ff8b76':'#bfb5ff'
+        g.save()
+        g.translate(px(c.stand.x),py(c.stand.z))
+        g.scale(factor,factor)
+        g.lineWidth=3
+        g.strokeStyle='#142d39'
+        g.fillStyle=colour
+        g.fillRect(-10,1,20,7)
+        g.strokeRect(-10,1,20,7)
+        g.restore()
+        g.save()
+        g.translate(px(at.x),py(at.z))
+        g.scale(factor,factor)
+        g.strokeStyle='#17282a'
+        g.fillStyle=live||status==='home'?'#ffdf77':'#ccc'
+        g.lineWidth=3
+        g.beginPath()
+        if(status==='dropped'){
+          g.moveTo(0,-14);g.lineTo(13,0);g.lineTo(0,14);g.lineTo(-13,0)
+        }else if(status==='carried'){
+          g.moveTo(-14,-11);g.lineTo(14,-11);g.lineTo(0,13)
+        }else{
+          g.moveTo(-10,1);g.lineTo(-14,-15);g.lineTo(-6,-9);g.lineTo(0,-19)
+          g.lineTo(6,-9);g.lineTo(14,-15);g.lineTo(10,1)
+        }
+        g.closePath()
+        g.fill()
+        g.stroke()
+        g.restore()
+        label(at,format.state[status]+(!live&&status!=='home'?' · '+format.last:''),colour,31)
+      }
+    }
     const ctx = canvas.getContext('2d')!
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width

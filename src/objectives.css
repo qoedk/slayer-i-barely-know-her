@@ -1,0 +1,170 @@
+#hud .briefings {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+#hud .briefings .exchange,
+#hud:not(.studio) .briefings .speech {
+  position: static;
+  transform: none;
+  width: max-content;
+  max-width: min(460px, 42vw);
+}
+#hud:has(.library-list) .objective {
+  display: none;
+}
+#hud:has(.library-list) .briefings {
+  top: 92px;
+}
+#hud .objective {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: min(470px, 43vw);
+  border: 1px solid #b99255;
+  border-radius: 10px;
+  color: #fff3d4;
+  background: linear-gradient(180deg, #153b3ef7, #081f26f2);
+  box-shadow: 0 2px 6px #00101555;
+  padding: 4px 10px;
+  pointer-events: auto;
+  font:
+    500 14px/1.26 Jost,
+    sans-serif;
+  text-align: center;
+}
+#hud .objective-title {
+  color: var(--gold);
+  font: 18px/1.3 var(--display);
+  border: none;
+  padding: 2px;
+  background: transparent;
+}
+#hud .objective-title span {
+  font: 13px Jost;
+}
+#hud .objective small {
+  flex-basis: 100%;
+  font-size: 13px;
+  max-width: 380px;
+  color: #ffedc9;
+}
+#hud .objective small:empty {
+  display: none;
+}
+#hud .objective > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#hud .objective.crowns {
+  flex-direction: column;
+  padding-bottom: 7px;
+}
+#hud .objective :is(.standings, .objective-actions) button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  min-height: 29px;
+  font:
+    500 13px/1.15 Jost,
+    sans-serif;
+  border-radius: 5px;
+  border: 1px solid #987b4d;
+  background: #0b242c;
+  color: #ffe7b6;
+}
+#hud .objective button:hover {
+  color: white;
+  background: #235450;
+}
+#hud .objective button.snatch {
+  color: #14282e;
+  background: #f6cb74;
+}
+#hud .objective button[aria-disabled='true'] {
+  opacity: 0.78;
+}
+#hud .objective .standings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+#hud .objective button svg {
+  width: 20px;
+  height: 20px;
+  color: #79e0ca;
+}
+#hud .crown-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 38px;
+  height: 38px;
+  background: none;
+  color: #68efcf;
+  border: none;
+  padding: 0;
+  filter: drop-shadow(0 2px 1px #041e2c);
+  pointer-events: none;
+}
+#hud .crown-pin.rival {
+  color: #ff8263;
+}
+#hud .crown-pin.independent {
+  color: #b4adff;
+}
+#hud .crown-pin.scout {
+  width: 25px;
+  height: 25px;
+}
+#hud .crown-pin.empty {
+  opacity: 0.8;
+}
+#hud .crown-pin.unseen {
+  opacity: 0.65;
+  filter: grayscale(1);
+}
+#hud .crown-pin.unseen:after {
+  content: '?';
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  color: white;
+  background: #0a2335;
+  border-radius: 50%;
+  font: 17px Jost;
+  width: 21px;
+}
+#hud button.crown-pin {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#hud button.crown-pin:hover {
+  filter: drop-shadow(0 0 4px gold);
+}
+#hud .crown-pin svg {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 1450px) {
+  #hud .briefings {
+    top: 77px;
+  }
+  #hud .objective {
+    font-size: 13px;
+  }
+  #hud .objective-title {
+    font-size: 16px;
+  }
+}

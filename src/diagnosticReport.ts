@@ -8,6 +8,9 @@ import { diagnosticsText as t } from './i18n/diagnostics'
 type Snapshot = ReturnType<Recording['snapshot']>
 type Settings = {
   seed: number
+  battle?:string
+  battleName?:string
+  mode?:number
   terrain: number
   faction: number
   rival: number | null

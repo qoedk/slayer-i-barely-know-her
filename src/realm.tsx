@@ -1,3 +1,5 @@
+import { battleType, battleTypes } from './data/modes'
+import { format } from './i18n/modes'
 import { starts } from './data/realm'
 import { portrait,Voxel } from './voxel-icon'
 import { en } from './i18n/en'
@@ -106,6 +108,15 @@ export function SetupPanel({ x, set, start }: { x: Setup; set: (x: Setup) => voi
         {select('temper', t.temper, menu.levels.map((level,i)=>clean.value ? level : level+' · '+saga.modes[i]))}
         {select('personality', t.personality, t.styles)}
       </div>
+      <fieldset class="battle-types" aria-describedby="battle-help">
+        <legend>{format.label}</legend>
+        {battleTypes.map(id=><label key={id}>
+          <input type="radio" name="battle" value={id} checked={battleType(x)===id}
+            onChange={()=>set({...x,battle:id})}/>
+          <span>{format.title[id]}</span>
+        </label>)}
+      </fieldset>
+      <small id="battle-help" aria-live="polite">{format.help[battleType(x)]}</small>
       <details>
         <summary>{menu.advanced}</summary>
         {select('patron', t.patron, courtFor(x.faction).copy.captionsPrincipal)}
@@ -375,7 +386,7 @@ export function Table({ d }: { d: Desk }) {
           )}
           {tab === 4 && (
             <>
-              <small>{t.rule}</small>
+              <small>{s.contest?format.help.crown:t.rule}</small>
               {r.towns.map((a, i) => (
                 <button onClick={() => d.pan(a, true)}>
                   {a.outpost ? t.outpost : t.courts[i]} · {a.ally ? t.ally : t.enemy} · {a.hp || t.fallen}

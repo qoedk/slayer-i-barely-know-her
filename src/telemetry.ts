@@ -1,3 +1,5 @@
+import {battleType} from './data/modes'
+import {format} from './i18n/modes'
 import { historyLimits as limits } from './data/diagnostics'
 import type { MatchTrace, StructureTarget } from './sim/trace'
 import type { history } from './monitor'
@@ -78,7 +80,8 @@ export type PlayLog = {
   id: number
   started: string
   updated: string
-  setup: Record<string, number>
+  setup: import('./sim/realm').Setup
+  battleName?:string
   result: string
   seconds: number
   idleSeconds: number
@@ -106,7 +109,8 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     id: Date.now(),
     started: new Date().toISOString(),
     updated: new Date().toISOString(),
-    setup: { ...s.realm.setup },
+    setup: { ...s.realm.setup, battle:battleType(s.realm.setup) },
+    battleName:format.title[battleType(s.realm.setup)],
     result: '',
     seconds: 0,
     idleSeconds: 0,

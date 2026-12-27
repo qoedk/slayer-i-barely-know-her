@@ -409,7 +409,7 @@ export function play(canvas: HTMLCanvasElement) {
     const x=e.clientX,y=e.clientY
     const near=x<cam.input.edgeSize || x>innerWidth-cam.input.edgeSize ||
       y<cam.input.verticalEdge || y>innerHeight-cam.input.verticalEdge
-    const hud=near && [...document.querySelectorAll('#hud > :is(.camera,.desk,.minimap,.tools,.court-key,.war-table,.top-left,.realm-toggle,.supplies,.raid-clock,.profile,.haus),.library-list,.command-hint')].some(el=>{
+    const hud=near && [...document.querySelectorAll('#hud > :is(.camera,.desk,.minimap,.tools,.court-key,.war-table,.top-left,.realm-toggle,.supplies,.raid-clock,.profile,.haus),.objective,.library-list,.command-hint')].some(el=>{
       const r=el.getBoundingClientRect()
       return r.width && r.height && x>=r.left && x<=r.right && y>=r.top && y<=r.bottom
     })
@@ -772,6 +772,7 @@ export function play(canvas: HTMLCanvasElement) {
     if (k === 'g' && !inspect.value && !e.repeat) desk.stand()
     if (k === 'u' && !inspect.value && !e.repeat) desk.upgrade()
     if (k === 'e' && !inspect.value && !e.repeat) desk.explore()
+    if (k==='x' && !inspect.value && !e.repeat) desk.snatch()
     if (k === 'v' && !inspect.value && !e.repeat) overview()
     if (
       !inspect.value &&

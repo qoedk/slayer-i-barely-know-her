@@ -1,3 +1,4 @@
+import {scoutInService} from './sim/battle'
 import {display,hint} from './bindings'
 import {flight} from './data/flight'
 import {loadSize,dropZone} from './sim/airlift'
@@ -732,7 +733,7 @@ function Army({ d }: { d: Desk }) {
       </>}
       {units.some((u) => u.kind !== 'scout') && (
         <Action kind="guard" voxel="wall" title={captions.stand} tip={hint('stand',captions.standHint)}
-          detail={units.every((u) => u.station || u.kind === 'scout') ? '✓ G' : 'G'}
+          detail={(units.every((u) => u.station || u.kind === 'scout') ? '✓ ' : '')+display('stand')}
           action={d.stand} />
       )}
       {d.state.war.town.hall > 0 && (
@@ -1192,7 +1193,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
               detail={
                 s.war.scouting
                   ? Math.ceil(s.war.scouting / settings.tick) + 's'
-                  : s.war.army.some((u) => u.kind === 'scout')
+                  : scoutInService(s)
                     ? '1 / 1'
                     : price('scout')
               }

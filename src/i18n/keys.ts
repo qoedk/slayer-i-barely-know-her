@@ -1,5 +1,6 @@
 export const controlText = {
   actions: {
+    snatch:'Snatch a crown or carry it home',
     house: 'Place a house',
     queen: 'Select queen · press twice to centre',
     centre: 'Find and select queen',
