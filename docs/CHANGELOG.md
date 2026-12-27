@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Keep locking available through a delayed drive update
+
+- Changed src/vault/panel.tsx so a player can use Lock vault while a linked file is waiting for another writer. Keep the submitted opt-ins fixed during that request and let a pending creation or unlock be cancelled. A committed write remains final. Updated docs/CLOUD_SAVES.md. No storage format changes, new keys, recordings or game rules.
+- In tests/vault.spec.ts held a real Web Lock in Chrome, then requested a write to an isolated browser file. The old panel had no enabled lock action. The new panel locks immediately, stays locked after release, and leaves the prior file byte-identical. Compared the before and after 1280×720 views in colour and greyscale at output/public27/review/browsers/vault-lock-pair.png. All six vault browser cases, nine vault and archived save tests, typecheck and targeted lint passed. The separate Continue regression in the same browser run reproduced a stale unnamed checkpoint and remains open for the next patch.
+- GitHub Pages run 52161474360 published the beta checklist at 0ab146e. Checked the public version. Real cross-provider sync timing and the physical device matrix still need independent tests.
+
 ## 2026-12-27 · Codex · Separate live features from outstanding beta checks
 
 - Linked docs/RELEASE_STATUS.md from README.md and docs/PUBLIC_READINESS.md. Listed playable controls and saves, test revisions, remaining engineering checks and the human and physical device checks still needed. Added an anonymous eight-session player test sheet in docs/BETA_TEST.md and linked the campaign proposals from docs/CREATURES.md after afeaae9 made the manuscripts available. No game, audio, dependency or data-key changes.

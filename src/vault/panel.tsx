@@ -192,17 +192,32 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
   const preferences = (
     <div class="vault-checks">
       <label>
-        <input type="checkbox" checked={names} onChange={(e) => setNames(e.currentTarget.checked)} />
+        <input
+          type="checkbox"
+          disabled={pending}
+          checked={names}
+          onChange={(e) => setNames(e.currentTarget.checked)}
+        />
         {t.names}
       </label>
       <label>
-        <input type="checkbox" checked={profile} onChange={(e) => setProfile(e.currentTarget.checked)} />
+        <input
+          type="checkbox"
+          disabled={pending}
+          checked={profile}
+          onChange={(e) => setProfile(e.currentTarget.checked)}
+        />
         {t.profile}
       </label>
       <small>{t.included}</small>
       {(mode === 'create' ? linked : !!active?.handle) && (
         <label>
-          <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />
+          <input
+            type="checkbox"
+            disabled={pending}
+            checked={auto}
+            onChange={(e) => setAuto(e.currentTarget.checked)}
+          />
           {t.auto}
         </label>
       )}
@@ -315,7 +330,11 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
             <>
               <label>
                 {t.pick}
-                <select value={id} onChange={(e) => selectBackup(Number(e.currentTarget.value))}>
+                <select
+                  disabled={pending}
+                  value={id}
+                  onChange={(e) => selectBackup(Number(e.currentTarget.value))}
+                >
                   {slots
                     .filter((i) => readSlot(i))
                     .map((i) => (
@@ -388,9 +407,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
             <strong>
               {active.handle?.name ?? t.opened} · {t.revision} {active.contents.revision}
             </strong>
-            <button disabled={pending} onClick={lock}>
-              {t.lock}
-            </button>
+            <button onClick={lock}>{t.lock}</button>
           </div>
           <small>{active.handle ? t.autoTip : t.manualTip}</small>
           <div class="vault-pair">
@@ -491,9 +508,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
       {message && <p role="status">{message}</p>}
       {(busy || active) && <small role="status">{busy ? t.busy : t.status[status]}</small>}
       {mode !== 'home' && (
-        <button disabled={pending} onClick={() => go('home')}>
-          {t.cancel}
-        </button>
+        <button onClick={pending ? lock : () => go('home')}>{pending && active ? t.lock : t.cancel}</button>
       )}
     </div>
   )

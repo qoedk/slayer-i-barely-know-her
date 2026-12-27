@@ -212,3 +212,57 @@ test('name, profile and update choices apply only to the selected slot', async (
   await expect(names).not.toBeChecked()
   await expect(profile).not.toBeChecked()
 })
+
+test('the player can lock immediately while a file update waits its turn', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () =>
+        (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord', { create: true }),
+    })
+  })
+  await seed(page)
+  await button(page, 'Save in synced folder').click()
+  await expect(page.getByText(/File verified/)).toBeVisible()
+  const read = () =>
+    page.evaluate(async () => {
+      const handle = await (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord')
+      return (await handle.getFile()).text()
+    })
+  const before = await read()
+  // Hold a real Web Lock, like another tab. The pending writer must
+  // recheck the session after it gets the lock.
+  await page.evaluate(
+    () =>
+      new Promise<void>((ready) => {
+        void navigator.locks.request(
+          'ravenfjord-drive',
+          () =>
+            new Promise<void>((release) => {
+              window.addEventListener('release-test-drive', () => release(), { once: true })
+              ready()
+            }),
+        )
+      }),
+  )
+  await button(page, 'Update this vault').click()
+  await button(page, 'Update this vault').click()
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await navigator.locks.query()).pending?.some((l) => l.name === 'ravenfjord-drive'),
+      ),
+    )
+    .toBe(true)
+  await page.screenshot({ path: info.outputPath('waiting.png') })
+  const lock = button(page, 'Lock vault')
+  await expect(lock).toBeEnabled({ timeout: 3000 })
+  await lock.click()
+  await expect(button(page, 'Unlock a vault')).toBeVisible()
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event('release-test-drive'))
+    await navigator.locks.request('ravenfjord-drive', () => {})
+  })
+  expect(await read()).toBe(before)
+  await expect(button(page, 'Unlock a vault')).toBeVisible()
+  await expect(page.getByText(/File verified/)).toHaveCount(0)
+})
