@@ -367,3 +367,9 @@
   .gateway.vault header { padding-top: 45px }
   .vault-panel button { font-size:14px; padding-inline:8px }
 }
+
+.gateway .bindings { display:grid; gap:5px; text-align:left }
+.gateway .bindings > div { display:grid; grid-template-columns:minmax(0,1fr) 108px 88px; align-items:center; gap:6px; border-bottom:1px solid #dcb47544; padding:4px 0 }
+.gateway .bindings button { margin:0; padding:4px; font-size:15px }
+.gateway .bindings button[aria-pressed=true] { border-color:var(--gold); background:#663d1c }
+.gateway .bindings [role=status] { position:sticky; top:-25px; padding:9px; background:#0b2228; color:#ffe39a; z-index:1 }

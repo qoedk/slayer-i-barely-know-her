@@ -249,6 +249,23 @@ for (const [index, court] of houses.entries())
         dbl(p)
         if (!d.ids.value.includes(4)) errors.push('worker')
         d.select([])
+        const press = (key: string, repeat = false) =>
+          window.dispatchEvent(new KeyboardEvent('keydown', { key, repeat }))
+        const stock = JSON.stringify(s.stock)
+        press('h')
+        if (d.plan.value !== 'house' || !d.ids.value.includes(4)) errors.push('idle fallback')
+        press('q')
+        if (!d.queenSelected.value || d.plan.value) errors.push('queen')
+        d.select([4])
+        press('b')
+        press('h')
+        press('h', true)
+        same('builders', d.ids.value, [4])
+        if (d.plan.value !== 'house' || JSON.stringify(s.stock) !== stock || s.sites.length !== saved.length)
+          errors.push('preview')
+        press('Escape')
+        press('h')
+        if (d.plan.value !== 'house') errors.push('rearm')
         return errors
       },
       { kinds, buildings: Object.keys(plans) as Plan[], index, mount: court.mount, champion: court.champion },

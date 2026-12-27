@@ -1,3 +1,4 @@
+import { cameraSpeed } from './data/keys'
 import { signal } from '@preact/signals'
 import { settings } from './data/harbour'
 
@@ -5,6 +6,28 @@ type Mode = 'pan' | 'zoom'
 type Pixel = { x: number; y: number }
 const preference = 'ravenfjord.scroll'
 const input = settings.camera.input
+const speedKey = 'ravenfjord.speeds.1'
+const initialSpeeds = { wheel: 1, pinch: 1, pan: 1, drag: 1 }
+type Speed = keyof typeof initialSpeeds
+export const speedControls = Object.keys(initialSpeeds) as Speed[]
+export const speeds = signal({ ...initialSpeeds })
+export function setSpeed(mode: Speed, value: number) {
+  if (!Number.isFinite(value) || value < cameraSpeed.min || value > cameraSpeed.max) return
+  speeds.value = { ...speeds.value, [mode]: value }
+  try {
+    localStorage.setItem(speedKey, JSON.stringify(speeds.value))
+  } catch {
+    /* session only */
+  }
+}
+try {
+  const values = JSON.parse(localStorage.getItem(speedKey) ?? '{}')
+  for (const key of speedControls)
+    if (Number.isFinite(values[key]) && values[key] >= cameraSpeed.min && values[key] <= cameraSpeed.max)
+      speeds.value[key] = values[key]
+} catch {
+  /* use defaults */
+}
 function initialMode(): Mode {
   try {
     const saved = localStorage.getItem(preference)
@@ -48,6 +71,9 @@ type Controls = {
   inspecting: () => boolean
 }
 export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
+  let lastWheel = -Infinity,
+    mode: 'pan' | 'wheel' | 'pinch' = 'pan',
+    modifiers = ''
   let pinch: { scale: number; anchor: Pixel } | undefined
   // Keep the entire scroll, including momentum, in the same mode. Accelerated
   // trackpad deltas can be as large as a wheel notch midway through a swipe.
@@ -69,17 +95,22 @@ export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
         return
       }
       // Chromium exposes a trackpad pinch as a Ctrl-wheel stream.
-      if (
-        !e.ctrlKey &&
-        !e.altKey &&
-        scrollMode.value === 'pan' &&
-        !(control.placing() && dy && !dx && !e.shiftKey)
-      ) {
+      const nextModifiers = [e.ctrlKey, e.altKey, e.shiftKey].join('/')
+      if (nextModifiers !== modifiers || e.timeStamp - lastWheel > input.gestureGapMs) {
+        mode = e.ctrlKey
+          ? 'pinch'
+          : !e.altKey && scrollMode.value === 'pan' && !(control.placing() && dy && !dx && !e.shiftKey)
+            ? 'pan'
+            : 'wheel'
+      }
+      modifiers = nextModifiers
+      lastWheel = e.timeStamp
+      if (mode === 'pan') {
         // A physical wheel normally reports lines rather than pixels. Shift
         // turns its single axis sideways, while trackpads keep both axes.
-        control.pan(e.shiftKey ? dx || dy : dx, e.shiftKey ? 0 : dy)
+        control.pan((e.shiftKey ? dx || dy : dx) * speeds.value.pan, (e.shiftKey ? 0 : dy) * speeds.value.pan)
       } else if (dy) {
-        const amount = dy * (e.ctrlKey ? input.pinch : input.wheel)
+        const amount = dy * input[mode] * speeds.value[mode]
         control.scale(Math.exp(Math.max(-input.maxStep, Math.min(input.maxStep, amount))), {
           x: e.clientX,
           y: e.clientY,
@@ -107,7 +138,7 @@ export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
           : { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 },
       }
     } else if (pinch) {
-      control.scale(pinch.scale / scale, pinch.anchor)
+      control.scale((pinch.scale / scale) ** speeds.value.pinch, pinch.anchor)
       pinch.scale = scale
     }
   }
@@ -115,5 +146,6 @@ export function cameraInput(canvas: HTMLCanvasElement, control: Controls) {
     canvas.addEventListener(name, gesture, { passive: false })
   window.addEventListener('blur', () => {
     pinch = undefined
+    lastWheel = -Infinity
   })
 }

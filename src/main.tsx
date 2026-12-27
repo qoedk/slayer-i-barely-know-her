@@ -1,3 +1,4 @@
+import {display,hint,instructions} from './bindings'
 import { TechnologyTree } from './technology-tree'
 import { Mother } from './haus'
 import { Diagnostics, PerformanceOverlay } from './diagnosticPanel'
@@ -38,15 +39,17 @@ function Tool({
   id,
   title,
   action,
+  tip,
   disabled = false,
 }: {
   id: SymbolName
   title: string
   action: () => void
+  tip?:string
   disabled?: boolean
 }) {
   return (
-    <button class="tool" aria-label={title} title={title} disabled={disabled} onClick={action}>
+    <button class="tool" aria-label={title} title={tip??title} disabled={disabled} onClick={action}>
       <Icon id={id} />
     </button>
   )
@@ -99,12 +102,12 @@ function MapView() {
         {!big && (
           <button
             class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
-            title={rivalView.value ? war.back : war.view}
+            title={hint('rival',rivalView.value ? war.back : war.view)}
             onClick={game.visit}
           >
             <Crest id={2} />
             {rivalView.value ? war.home : war.town}
-            <kbd>R</kbd>
+            {display('rival') && <kbd>{display('rival')}</kbd>}
           </button>
         )}
         <canvas
@@ -136,7 +139,7 @@ function MapView() {
                         ? name(d.state.court.profile.name)
                         : en.noSelection}
               </strong>
-              <div>{d.hasUnits.value ? coast.guide : coast.look}</div>
+              <div>{instructions(d.hasUnits.value ? coast.guide : coast.look)}</div>
               <div>{d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
             </div>
             {d.soldiers.value.length && d.state.war.town.hall ? (
@@ -307,7 +310,7 @@ function Hud() {
             <button
               class="tool pause-key"
               aria-label={saga.pause}
-              title={saga.pause}
+              title={hint('pause',saga.pause)}
               onClick={() => (paused.value = true)}
             >
               Ⅱ
@@ -375,13 +378,13 @@ function Hud() {
             </div>
           ) : (
             <div class="camera">
-              <Tool id="map" title={coast.map} action={() => game.map()} />
+              <Tool id="map" title={hint('map',coast.map)} action={() => game.map()} />
               <Tool
                 id={high ? 'harbour' : 'map'}
-                title={high ? en.closeUp : en.strategy}
+                title={hint('view',high ? en.closeUp : en.strategy)}
                 action={game.overview}
               />
-              <Tool id="centre" title={en.centre} action={() => game.centre()} />
+              <Tool id="centre" title={en.centre} tip={hint('centre',en.centre)} action={() => game.centre()} />
               <div>
                 <Tool
                   id="zoomOut"

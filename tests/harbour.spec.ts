@@ -93,9 +93,9 @@ test('Ravenfjord and the royal wardrobe', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.keyboard.press('h')
+  await page.keyboard.press('y')
   await expect(page.locator('.desk')).not.toBeVisible()
-  await page.keyboard.press('h')
+  await page.keyboard.press('y')
   await expect(btn(en.inspect)).toBeVisible()
   await expect.poll(async () => (await stats()).supplies.fish).toBeGreaterThan(0)
   // Wait for the bobber to settle before the second cast. Use a real pointer

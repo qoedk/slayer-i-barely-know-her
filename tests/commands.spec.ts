@@ -556,3 +556,70 @@ test('Royal Library shows local buildings and cancels only the named study in it
   expect(await page.evaluate(() => window.__game.desk.state.court.projects.map(j =>
     j.action === 'research' ? j.study : j.action))).toEqual(['improve','boat'])
 })
+
+test('Build stays on the chosen ground after a pan, across House and Harbour retries, Shift and direct clicks',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('ravenfjord.graphics','low'))
+  await page.goto('./?seed=0&terrain=vikings&rival=egypt&faction=vikings')
+  await page.waitForSelector('body[data-ready]',{state:'attached',timeout:60000})
+  const point={x:33,z:-12}
+  await page.evaluate(p=>{
+    const d=window.__game.desk
+    d.select([4,5])
+    d.state.stock={grain:900,timber:900,ore:900}
+    d.state.court.era=2
+    d.state.chart.fill(255)
+    d.pan(p,true)
+  },point)
+  await page.waitForFunction(p=>Math.abs(window.__game.project(p).x-innerWidth/2)<.15,point)
+  const look=()=>page.evaluate(p=>{
+    const g=window.__game
+    return {...g.project(p),zoom:g.stats().zoom,camera:g.stats().camera}
+  },point)
+  const before=await look()
+  const stable=async()=>{
+    for(const delay of [0,500]){
+      if(delay)await page.waitForTimeout(delay)
+      const now=await look()
+      expect(Math.hypot(now.x-before.x,now.y-before.y),JSON.stringify({before,now})).toBeLessThan(1)
+      expect(now.zoom).toBeCloseTo(before.zoom,4)
+    }
+  }
+  const button=(name:string)=>page.getByRole('button',{name,exact:true}).first()
+  await button(ui.build).click()
+  await stable()
+  await button(ui.harbour).click()
+  await stable()
+  await page.mouse.click(before.x,before.y)
+  expect(await page.evaluate(()=>window.__game.desk.plan.value)).toBe('harbour')
+  expect(await page.evaluate(()=>window.__game.desk.state.sites.length)).toBe(0)
+  await stable()
+  await page.keyboard.press('Escape')
+  await button(ui.house).click()
+  await stable()
+  expect(await page.evaluate(()=>window.__game.stats().selected)).toEqual([4,5])
+  await page.keyboard.down('Shift')
+  await page.mouse.click(before.x,before.y)
+  await page.waitForFunction(()=>window.__game.desk.state.sites.length===1)
+  await stable()
+  await page.keyboard.up('Shift')
+  const details=await page.evaluate(()=>{
+    const d=window.__game.desk
+    return {jobs:d.state.workers.slice(4).map(w=>w.job.type),site:d.state.sites[0],stock:d.state.stock}
+  })
+  expect(details.jobs).toEqual(['build','build'])
+  expect(details.site).toMatchObject({...point,kind:'house'})
+  await page.mouse.click(before.x,before.y)
+  await stable()
+  expect(await page.evaluate(()=>window.__game.desk.siteId.value)).toBe(details.site!.id)
+  await page.keyboard.press('h')
+  if(await page.evaluate(()=>!window.__game.desk.plan.value)){
+    await page.evaluate(()=>window.__game.desk.select([4]))
+    await page.keyboard.press('h')
+  }
+  await page.mouse.click(before.x,before.y)
+  await stable()
+  expect(await page.evaluate(()=>window.__game.desk.state.sites.length)).toBe(1)
+  expect(await page.evaluate(()=>window.__game.desk.plan.value)).toBe('house')
+  await page.keyboard.press('Escape')
+  await stable()
+})

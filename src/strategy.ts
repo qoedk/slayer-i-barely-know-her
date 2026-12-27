@@ -21,7 +21,7 @@ import { battle as b, ranks, type Troop } from './data/battle'
 import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
-import { posts, region, homeTerritory } from './data/realm'
+import { posts, region } from './data/realm'
 import { claimed } from './sim/scouting'
 import { coast } from './i18n/coast'
 import { computed, signal } from '@preact/signals'
@@ -437,10 +437,14 @@ export function commandDesk(
     return true
   }
   function openBuild() {
+    releaseShift()
+    setting.value=false
+    plan.value=undefined
+    const eligible=ids.value.filter(id=>state.workers[id] && !state.workers[id]!.aboard)
+    if (eligible.length!==ids.value.length || soldiers.value.length || fleet.value.length) select(eligible)
     if (!ensureCrew()) return say(ui.choose)
     escort.value = false
     panel.value = 'plans'
-    plan.value = undefined
     say('')
   }
   function openHall(north = false) {
@@ -543,16 +547,6 @@ export function commandDesk(
     const missing = shortage(state.stock, kind)
     if (missing) return say(deficit(missing, plans[kind].cost[missing] - state.stock[missing]))
     plan.value = kind
-    const worker = state.workers[ids.value[0]!]!
-    const visible = project(areas.meadow)
-    if (
-      homeTerritory(worker.position) &&
-      visible.x > -200 &&
-      visible.x < innerWidth + 200 &&
-      visible.y > -200 &&
-      visible.y < innerHeight + 200
-    )
-      district(kind === 'harbour' ? 'berths' : 'meadow')
     say('')
   }
   function place(p: Point, append = false) {

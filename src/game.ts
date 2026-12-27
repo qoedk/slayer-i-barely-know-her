@@ -1,3 +1,5 @@
+import { actionKey } from './bindings'
+import { controlText } from './i18n/keys'
 import { onScreen } from './selection'
 import { seat } from './sim/terrain'
 import {courtFor} from './i18n/registry'
@@ -13,7 +15,7 @@ import { speak } from './sound'
 import { skirmishText } from './i18n/skirmish'
 import { aftermath, paused, result, checkpoint, checkMatch, newMatch } from './match'
 import { name as royalName, text } from './i18n/court'
-import { cameraInput, edgeScroll } from './cameraInput'
+import { cameraInput, edgeScroll, speeds } from './cameraInput'
 import { battle as b, inVillage } from './data/battle'
 import { cartographer, chartPoint } from './render/chart'
 import { region, caches, homeX, homeZ, homeTerritory, posts } from './data/realm'
@@ -23,7 +25,7 @@ import { ui, nameOf } from './i18n/strategy'
 import type { Point } from './data/harbour'
 import { chime, harbourSound } from './sound'
 import * as T from 'three'
-import { signal } from '@preact/signals'
+import { signal, effect } from '@preact/signals'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
 import { settings as cfg, ages, type Age } from './data/harbour'
@@ -266,9 +268,31 @@ export function play(canvas: HTMLCanvasElement) {
     courtAside(court, a === currentAge ? court.moves[a] : court.debut[a])
     say(a === currentAge ? en.moves[a] : en.debut[a])
   }
+  let queenPress = -Infinity
+  function findQueen(focus=true,time=performance.now()) {
+        if (!state.war.yrsa.hp) {endPress();return say(controlText.recovering)}
+        if (state.aboard) {
+          const boat=state.realm.ships.find(v=>v.id===state.aboard)
+          if (boat) {
+            const again=desk.fleet.value.includes(boat.id) && time-queenPress<=cam.input.queenDoubleMs
+            desk.selectFleet([boat.id])
+            if (focus||again) desk.pan(boat)
+            queenPress=again||focus ? -Infinity : time
+          }
+          return say(controlText.aboard)
+        }
+        const again=desk.queenSelected.value && time-queenPress<=cam.input.queenDoubleMs
+        if (!again) desk.selectQueen()
+        if (focus||again) centre()
+        queenPress=again||focus?-Infinity:time
+        return
+  }
+  function endPress(){ queenPress=-Infinity }
+  window.addEventListener('pointerdown',endPress,true)
   let directUntil = 0
   const aspect = () => Math.max(1, (cam.input.minAspect * innerHeight) / innerWidth)
   function manualCamera() {
+    endPress()
     follow = false
     desk.tracking.value = false
     directUntil = clock + cam.input.settle
@@ -358,6 +382,7 @@ export function play(canvas: HTMLCanvasElement) {
       cursor = { x: e.clientX, y: e.clientY }
       return
     }
+    if (e.pointerId!==drag.id) return
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y
     if (dx * dx + dy * dy < cam.input.dragThreshold ** 2 && !drag.moved) return
@@ -374,14 +399,21 @@ export function play(canvas: HTMLCanvasElement) {
     }
     manualCamera()
     if(state.lesson) state.lesson.pan=true
-    target.x = clamp(drag.tx - (dx * zoomHeight) / innerHeight, cam.panWest, cam.panEast)
-    target.z = clamp(drag.tz - (dy * zoomHeight) / innerHeight / sin(pitch), cam.panNorth, cam.panSouth)
+    target.x = clamp(drag.tx - (dx * zoomHeight * speeds.value.drag) / innerHeight, cam.panWest, cam.panEast)
+    target.z = clamp(drag.tz - (dy * zoomHeight * speeds.value.drag) / innerHeight / sin(pitch), cam.panNorth, cam.panSouth)
   }
-  // Keep the edge active across passive HUD panels. Stop at buttons and outside the browser.
+  // Some read-only HUD elements let pointer events pass through to the
+  // canvas. Their visible bounds still need to stop edge scrolling.
   let edgePointer: {x:number; y:number} | undefined
   window.addEventListener('pointermove', e => {
-    edgePointer = e.buttons || (e.target instanceof Element && e.target.closest('button,input,select,#chart,[role="dialog"]'))
-      ? undefined : {x:e.clientX, y:e.clientY}
+    const x=e.clientX,y=e.clientY
+    const near=x<cam.input.edgeSize || x>innerWidth-cam.input.edgeSize ||
+      y<cam.input.verticalEdge || y>innerHeight-cam.input.verticalEdge
+    const hud=near && [...document.querySelectorAll('#hud > :is(.camera,.desk,.minimap,.tools,.court-key,.war-table,.top-left,.realm-toggle,.supplies,.raid-clock,.profile,.haus),.library-list,.command-hint')].some(el=>{
+      const r=el.getBoundingClientRect()
+      return r.width && r.height && x>=r.left && x<=r.right && y>=r.top && y<=r.bottom
+    })
+    edgePointer = !near || hud || e.buttons || e.target!==canvas || !document.hasFocus() ? undefined : {x,y}
   })
   document.documentElement.addEventListener('pointerleave', () => { edgePointer = undefined })
   canvas.onpointerleave = () => {
@@ -600,6 +632,7 @@ export function play(canvas: HTMLCanvasElement) {
     updateCamera = true
   }
   window.onblur = () => {
+    endPress()
     edgePointer = undefined
     keys.clear()
     desk.releaseShift()
@@ -618,22 +651,21 @@ export function play(canvas: HTMLCanvasElement) {
     if (e.key === 'Shift') desk.releaseShift()
   }
   window.onkeydown = (e) => {
-    if (desk.tree.value) return
-    if (e.key.toLowerCase() === 'l' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
-        !paused.value && !result.value && !guide.value && !inspect.value && !regional.value && !hidden.value &&
-        !(e.target instanceof HTMLInputElement)) {
-      keys.clear()
-      desk.tree.value = 'age-' + Math.min(state.court.era + 1, 3)
+    if (e.defaultPrevented || e.isComposing || desk.tree.value) return
+    const raw=e.key.toLowerCase()
+    const k=actionKey(raw)
+    if (k!=='q') endPress()
+    const field=e.target instanceof HTMLElement &&
+      (e.target.isContentEditable || e.target.matches('input,textarea,select'))
+    if (field) {
+      endPress()
+      if (raw==='escape' && desk.council.value && e.target instanceof Element && e.target.closest('.council'))
+        desk.council.value=false
+      if ((raw==='escape'||raw==='enter') && e.target instanceof HTMLInputElement) e.target.blur()
       return
     }
     if (monitor.shortcut(e)) return
-    if (
-      !paused.value &&
-      !result.value &&
-      !inspect.value &&
-      !(e.target instanceof HTMLInputElement) &&
-      /^[1-9]$/.test(e.key)
-    ) {
+    if (!cameraBlocked() && !result.value && !inspect.value && !e.altKey && !e.repeat && /^[1-9]$/.test(e.key)) {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
         groups.set(e.key, { army: [...desk.soldiers.value], crew: [...desk.ids.value], boats:[...desk.fleet.value] })
@@ -647,14 +679,12 @@ export function play(canvas: HTMLCanvasElement) {
       }
       return
     }
-    if (e.ctrlKey || e.altKey || e.metaKey) return
-    const k = e.key.toLowerCase()
-    if (e.target instanceof HTMLInputElement) {
-      if (k === 'escape' && desk.council.value && e.target.closest('.council')) {
-        desk.council.value = false
-        return
-      }
-      if (k === 'escape' || k === 'enter') e.target.blur()
+    if (e.ctrlKey || e.altKey || e.metaKey) {endPress();return}
+    if (k==='l' && !e.repeat && !paused.value && !result.value && !guide.value && !desk.council.value &&
+        !inspect.value && !regional.value && !hidden.value) {
+      keys.clear()
+      const library=desk.panel.value==='site' && state.sites.find(v=>v.id===desk.siteId.value)?.kind==='library'
+      desk.tree.value=library ? desk.studyNode.value : 'age-'+Math.min(state.court.era+1,3)
       return
     }
     if (result.value) {
@@ -676,10 +706,10 @@ export function play(canvas: HTMLCanvasElement) {
       return
     }
     if (paused.value) {
-      if (k === 'p' && !e.repeat) paused.value = false
+      if (k === 'p' && !e.repeat && document.querySelector('.gateway.root:not(:has(.confirm))')) paused.value = false
       return
     }
-    if (k === 'p' && !e.repeat) {
+    if (k === 'p' && !e.repeat && !guide.value && !desk.council.value) {
       paused.value = true
       keys.clear()
       return
@@ -690,7 +720,7 @@ export function play(canvas: HTMLCanvasElement) {
     }
     if (regional.value) {
       if (k === 'escape' || k === 'm') regional.value = false
-      if (k === 'home') home()
+      if (k === 'home' && !e.repeat) home()
       return
     }
     if (k === 'escape') {
@@ -711,16 +741,34 @@ export function play(canvas: HTMLCanvasElement) {
       keys.clear()
       desk.council.value = true
     }
-    if (k === 'f' && !e.repeat && state.war.yrsa.hp) {
-      desk.selectQueen()
-      centre()
+    if (!e.repeat && !inspect.value && ['b','h','q','f','j','i','n','u','t'].includes(k)) {
+      aimOrder.value=undefined
+      aimStart.value=undefined
+      clearDefences()
+      table.value=-1
+      desk.setting.value=false
+      desk.releaseShift()
+      follow=false
+      desk.tracking.value=false
+      if (k==='h'||k==='b') {
+        hidden.value=false
+        desk.openBuild()
+        if (k==='h' && desk.panel.value==='plans') desk.choose('house')
+        return
+      }
+      if (k==='i') return desk.showIdle()
+      if (k==='j'||k==='n') {
+        desk.openHall()
+        if (k==='n') desk.train()
+        return
+      }
+      if (k==='q'||k==='f') return findQueen(k==='f',e.timeStamp)
     }
     if (k === 'm' && !e.repeat) map()
     if (k === 'k' && !e.repeat) local()
-    if (k === 'home') home()
+    if (k === 'home' && !e.repeat) home()
     if (k === 'r' && !e.repeat) visit()
     if (k === 't' && !inspect.value && !e.repeat) desk.rally()
-    if (k === 'b' && !inspect.value && !e.repeat) desk.openBuild()
     if (k === 'g' && !inspect.value && !e.repeat) desk.stand()
     if (k === 'u' && !inspect.value && !e.repeat) desk.upgrade()
     if (k === 'e' && !inspect.value && !e.repeat) desk.explore()
@@ -732,7 +780,7 @@ export function play(canvas: HTMLCanvasElement) {
       keys.add(k)
       e.preventDefault()
     }
-    if (k === 'h') hidden.value = !hidden.value
+    if (k === 'y' && !e.repeat) hidden.value = !hidden.value
     if (k === ' ') {
       if (e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible')) return
       e.preventDefault()
@@ -769,6 +817,17 @@ export function play(canvas: HTMLCanvasElement) {
       playlog.save()
     }
   })
+  // A paused or finished match has no animation work. Reactive DOM
+  // controls remain live. A single wakeup resumes with a fresh clock.
+  let sleeping=false
+  effect(()=>{
+    const frozen=paused.value || (!!result.value && !aftermath.value)
+    if (!frozen && sleeping) {
+      sleeping=false
+      last=performance.now()
+      requestAnimationFrame(frame)
+    }
+  })
   const maxDelta = 0.12
   function frame(now: number) {
     const dt = Math.min(maxDelta, (now - last) * 0.001)
@@ -779,7 +838,9 @@ export function play(canvas: HTMLCanvasElement) {
       if (drag) cancelDrag()
       cursor = undefined
       edgeSince = undefined
-      requestAnimationFrame(frame)
+      sleeping=true
+      edgePointer=undefined
+      endPress()
       return
     }
     const measuring = !result.value && monitor.active()
@@ -1051,7 +1112,7 @@ export function play(canvas: HTMLCanvasElement) {
     outfit,
     portrait,
     lens,
-    centre,
+    centre:findQueen,
     overview: () => overview(),
     map,
     locate: (name: Neighbour) => view.life.project(name, view.camera),

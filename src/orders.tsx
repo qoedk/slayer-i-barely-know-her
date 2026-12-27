@@ -1,3 +1,4 @@
+import {display,hint} from './bindings'
 import {flight} from './data/flight'
 import {loadSize,dropZone} from './sim/airlift'
 import {airLabels} from './i18n/flight'
@@ -401,7 +402,7 @@ export function Supply({ desk: d }: { desk: Desk }) {
           <strong>{Math.floor(s.realm.path.aether)} <i>+{Number(flow(s).toFixed(2))}/s</i></strong>
         </span>
       </button>
-      <button onClick={d.rally} title={war.tooltip} aria-label={war.army}>
+      <button onClick={d.rally} title={hint('army',war.tooltip)} aria-label={war.army}>
         <Art kind="guard" />
         <span>
           <b>{war.army}</b>
@@ -426,7 +427,7 @@ function Building({ d, kind }: { d: Desk; kind: Plan }) {
       detail={d.state.court.era < (requires[kind] ?? 0) ? en.ages[requires[kind]!] : cost(kind)}
       reason={d.state.court.era < (requires[kind] ?? 0) ? ui.error.age :
         missing ? deficit(missing, plans[kind].cost[missing] - d.state.stock[missing]) : undefined}
-      tip={ui.benefit[kind] + ' · ' + plans[kind].seconds + 's'}
+      tip={(kind==='house'?hint('house',ui.benefit[kind]):ui.benefit[kind]) + ' · ' + plans[kind].seconds + 's'}
       action={() => d.choose(kind)}
     />
   )
@@ -687,7 +688,7 @@ function Training({ d }: { d: Desk }) {
       <Action
         kind="guard"
         title={war.rally}
-        detail="T"
+        detail={display('army')}
         action={d.rally}
         reason={!s.war.army.length ? ui.noArmy : undefined}
       />
@@ -730,7 +731,7 @@ function Army({ d }: { d: Desk }) {
         <Action kind="guard" title={airLabels.unload} tip={airLabels.unloadTip} detail={loaded&&!canDrop?airLabels.blocked:undefined} muted={!canDrop} action={()=>d.command('landAir')}/>
       </>}
       {units.some((u) => u.kind !== 'scout') && (
-        <Action kind="guard" voxel="wall" title={captions.stand} tip={captions.standHint}
+        <Action kind="guard" voxel="wall" title={captions.stand} tip={hint('stand',captions.standHint)}
           detail={units.every((u) => u.station || u.kind === 'scout') ? '✓ G' : 'G'}
           action={d.stand} />
       )}
@@ -746,7 +747,7 @@ function Army({ d }: { d: Desk }) {
         <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
       )}
       {units.some((u) => u.kind === 'scout') && (
-        <Action kind="scout" title={war.explore} tip={war.exploreTip} action={d.explore} />
+        <Action kind="scout" title={war.explore} tip={hint('explore',war.exploreTip)} action={d.explore} />
       )}
       {agent && <Action kind="tower" title={war.decoy} muted={wait>0} tip={war.decoyTip+' '+war.hiddenTip}
         detail={paper?paper.hits+' · '+Math.ceil((paper.until-d.state.tick)/settings.tick)+'s':wait?wait+'s':undefined}
@@ -1058,13 +1059,13 @@ export function Orders({ desk: d }: { desk: Desk }) {
             kind="idle"
             voxel="idle"
             title={ui.idle + '  ·  ' + idle}
-            tip={ui.selectIdle}
+            tip={hint('idle',ui.selectIdle)}
             action={d.showIdle}
             reason={!idle ? ui.empty : undefined}
           />
           <Action kind="workers" title={ui.all} action={d.all} />
-          <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
-          <Action kind="hall" title={ui.hall} action={() => d.openHall()} />
+          <Action kind="build" voxel="build" title={ui.build} tip={hint('build',ui.build)} action={d.openBuild} />
+          <Action kind="hall" title={ui.hall} tip={hint('hall',ui.hall)} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />
         </>
       )}
@@ -1084,7 +1085,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
               action={(append) => d.gather(k, undefined, append)}
             />
           ))}
-          <Action kind="build" voxel="build" title={ui.build} tip={ui.build + ' (B)'} action={d.openBuild} />
+          <Action kind="build" voxel="build" title={ui.build} tip={hint('build',ui.build)} action={d.openBuild} />
           <Action kind="stop" title={ui.stop} action={() => d.order({ type: 'stop' })} />
         </>
       )}
@@ -1181,7 +1182,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             title={ui.train}
             detail={economy.recruit + ' ' + ui.grain}
             reason={training && ui.error[training]}
-            tip={ui.train + ' · ' + economy.training + 's'}
+            tip={(d.northern.value || d.siteGroup.value.length ? ui.train : hint('recruit',ui.train)) + ' · ' + economy.training + 's'}
             action={() => d.train()}
           />
           {!d.northern.value && (

@@ -11,6 +11,12 @@ and the [roadmap](ROADMAP.md) separates unfinished work from the playable game.
 - Compare a fresh start, restart, old save, current save and a rematch after changing court. Look for leaked labels, clothing, profiles, voices, geometry and routes. Verify what the browser actually loaded.
 - Keep gameplay deterministic at 20 Hz. Use stable IDs and iteration order. Roll a new seed at setup. Keep cosmetic randomness, audio, diagnostics and wall time out of simulation decisions. Compare state at equal ticks.
 
+## Test input changes
+
+- Run tests/commands.spec.ts, tests/input.spec.ts and tests/groups.spec.ts. Use a settled camera and measure the same landmark before placement, during a retry and after the easing interval. Keep the fixture where a home crew is off screen. Headless wheel events cover modifier and delta paths. Record trackpad or mouse trials separately with their OS and browser.
+- Change bindings in Options and check the title, command hint and tutorial against the new key. Check held keys, conflicting actions, clearing, Escape, resets, focus, forms and pause. Browser keys live under `ravenfjord.keys.1` and camera speeds under `ravenfjord.speeds.1`. No match migration is involved.
+- Exercise the mixed-selection fixture and complete national matrix after changing projection, picking, flight height or crew selection. Try real pointer drags from a roof, across the centre of a group and along one unit’s edge. Check control group recall and repeated orders at partially busy buildings.
+
 ## Review every visual change
 
 Follow the [mandatory side-by-side review](DESIGN.md#side-by-side-visual-review) even for a single asset in an existing nation. Include actual game views and record the results. Compare all four queen stages together when any one changes.

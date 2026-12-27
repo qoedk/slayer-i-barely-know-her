@@ -1,3 +1,4 @@
+import {display,hint} from './bindings'
 import { treeText } from './i18n/tree'
 import { allows, house } from './data/dynasty'
 import { courtFor, queenNameOptions } from './i18n/registry'
@@ -343,12 +344,12 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   const close = () => (d.council.value = false)
   return (
     <>
-      <button class="court-key" aria-label={t.open} onClick={() => (d.council.value = true)}>
+      <button class="court-key" aria-label={hint('court',t.open)} onClick={() => (d.council.value = true)}>
         <Crest id={c.era} banner={courtFor(s.realm.setup.faction).banner} />
         <span>
           {en.ages[c.era]}
           {c.ceremony ? ' · ' + seconds(c.ceremony) : ''}
-          <small>{t.title} · C</small>
+          <small>{t.title}{display('court')?' · '+display('court'):''}</small>
         </span>
       </button>
       {w.refuge >= 0 && (

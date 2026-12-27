@@ -1,3 +1,4 @@
+import {instructions} from './bindings'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { classroom, haus, sequence, type Goal } from './data/haus'
 import { settings } from './data/harbour'
@@ -249,7 +250,7 @@ export function Mother({ d, inactive }: { d: Desk; inactive: boolean }) {
               {k === 'guards' && army.filter((u) => u.kind === 'guard').length + '/' + haus.guards}
             </h3>
             <blockquote>{line.caption}</blockquote>
-            <p>{hint()}</p>
+            <p>{instructions(hint() ?? '')}</p>
             {k === 'camera' && !done && (
               <p>
                 {[

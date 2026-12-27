@@ -38,6 +38,8 @@ export const settings = {
       edgeSize: 44,
       verticalEdge: 78,
       dragPadding: 5,
+      queenDoubleMs: 350,
+      gestureGapMs: 190,
       dragThreshold: 4,
       edgeDelay: 0.12,
     },

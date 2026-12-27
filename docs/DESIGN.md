@@ -51,7 +51,19 @@ watchposts. The Mistbound Mount (8) puts its second watchpost on an island with 
 causeways and a southern bypass. Mist is cosmetic and the tide stays fixed. These six landscapes
 keep the objectives and road junctions fixed. The seed bends long road segments and varies the
 edges of water, forest and ridges. Snow and foliage add no movement penalties to passable ground.
-Press **U** to open a Reading Room or plan one. Buildings can be dismantled for salvage. Orders accept Shift-click to queue jobs.
+Select a crew and press **B** for Build or **H** for the local house. Either can use idle workers.
+Choosing a plan leaves the camera and crew at their current positions. Only a deliberate district button
+moves the view. A blocked click keeps the preview. Hold Shift to queue and release to end the chain.
+**Q** selects the queen. Press again within 350 ms to follow her or use **F** to select and follow in
+one step. Manual camera travel releases follow. A queen aboard a ship stays there.
+**Y** hides and restores the controls. **I** finds idle villagers, **J** opens the starting hall,
+and **N** queues one villager there subject to the same grain and housing checks as the hall.
+Options → Keyboard & mouse lists all current bindings. Clear a binding before giving its key to
+another command. WASD, arrows, numeric groups, Space and Escape keep their original functions.
+Camera speeds for scroll, drag, pinch and wheel are separate. A scroll gesture retains its role through
+inertia. These preferences stay on this browser.
+
+Press **U** to open a Reading Room or plan one. **L** shows the technology tree, starting at the selected study in an open room. Buildings can be dismantled for salvage. Orders accept Shift-click to queue jobs.
 Units that are struck call nearby comrades and answer the attacker. Villagers can fall to raiders on both sides.
 Gatherers can choose another accessible edge of the same resource when a wall blocks their working spot. An army leaving or entering the meadow can use an offset gate or a gap left by a destroyed section if the usual road is blocked. Gate permissions still apply.
 

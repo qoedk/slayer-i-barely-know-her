@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Camera-neutral construction and assignable controls
+
+- Removed automatic district jumps from strategy.choose. Keep selected builders, release outstanding placement chains and leave retry previews at the chosen site. H is the local house, Y toggles controls, Q selects and repeats within 350 ms to follow, F centres, I finds idle workers, J opens the hall and N recruits. Source of truth in data/keys, bindings, binding-editor and i18n/keys. Updated game, strategy, menu, court, orders, main, Haus, i18n/en and tree, DESIGN and WORKFLOW. Options persists ravenfjord.keys.1 and ravenfjord.speeds.1 on this browser. No save keys changed.
+- cameraInput and data/harbour hold the gesture role through momentum and allow separate pinch, wheel, drag and pan speeds. Stop edge travel over the interface and after blur. Game frames stop while paused or at results and restart on resume or aftermath. No battery saving claimed.
+- Typecheck, lint and tests/bindings.test passed. Before the fix a Viking home crew building near 33,−12 on seed 0 against Egypt at zoom 28 moved a landmark 176.38 px. After, commands.spec stayed inside one pixel through retries, Shift and direct clicks. Seven focused Chrome cases passed, then 31/31 in groups, input and menu including H and Q in all 20 courts, modifiers, paid repeats, pause, recovery and stored controls. Reviewed Options at 1280×720 in output/public27/review/controls.png. Physical devices, thermal measurements and other browser engines still open. Verified f0f79be on Pages after run 52137869479.
+
 ## 2026-12-27 · Codex · Mixed drag selection, grouped producers and turret orders
 
 - game, selection, strategy and render/war now share mounted classification. A drag intersects bodies behind buildings, checks actual flying height and includes workers, ships and troops together. Shift extends existing groups. Numeric groups remember all three. Double-click groups finished buildings by kind, including additional and captured halls. Triple-click extends across the map. Ships and harbours retain global double-click. No changes to models or save format.

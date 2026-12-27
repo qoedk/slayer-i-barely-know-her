@@ -1,6 +1,7 @@
+import {display} from '../bindings'
 export const treeText = {
   title: 'Technology tree',
-  shortcut: 'Technology tree · L',
+  get shortcut() {return this.title+(display('tree')?' · '+display('tree'):'')},
   sections: 'Jump to section',
   ceremonies: 'Age ceremonies',
   upgrades: 'Building upgrades',

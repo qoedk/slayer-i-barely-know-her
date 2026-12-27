@@ -1,3 +1,8 @@
+import {cameraSpeed} from './data/keys'
+import { BindingEditor } from './binding-editor'
+import { actions,display } from './bindings'
+import { controlText } from './i18n/keys'
+import { speeds,speedControls,setSpeed } from './cameraInput'
 import { VaultPanel } from './vault/panel'
 import { activeVault, driveStatus } from './vault/drive'
 import { vaultText } from './i18n/vault'
@@ -119,6 +124,15 @@ export function Preferences({ guide = false }: { guide?: boolean }) {
           </button>
         ))}
       </div>
+      <details>
+        <summary>{controlText.camera}</summary>
+        {speedControls.map(mode=><label key={mode} class="scroll-choice">
+          <span>{controlText.speed[mode]}</span>
+          <input type="range" min={cameraSpeed.min} max={cameraSpeed.max} step={cameraSpeed.step} aria-label={controlText.speed[mode]} value={speeds.value[mode]}
+            onInput={e=>setSpeed(mode,Number(e.currentTarget.value))}/>
+          <output>{Math.round(speeds.value[mode]*100)}%</output>
+        </label>)}
+      </details>
       <label class="scroll-choice">
         <span>{en.edgeScroll}</span>
         <input type="checkbox" checked={edgeScroll.value} onChange={toggleEdgeScroll} />
@@ -134,16 +148,18 @@ export function Preferences({ guide = false }: { guide?: boolean }) {
       {!guide && (
         <details>
           <summary>{m.keys}</summary>
-          <Shortcuts />
+          <BindingEditor />
+          <Shortcuts fixed />
         </details>
       )}
       {guide && <Shortcuts />}
     </>
   )
 }
-function Shortcuts() {
+function Shortcuts({fixed=false}:{fixed?:boolean}) {
   return (
     <dl>
+      {!fixed && actions.map(action=><div key={action}><dt>{display(action)||controlText.empty}</dt><dd>{controlText.actions[action]}</dd></div>)}
       {en.controls.map(([k, a]) => (
         <div key={k}>
           <dt>{k}</dt>
