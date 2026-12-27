@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Morocco ranged art
+
+- A handled terracotta vessel sits on the throwing arm. The target platforms have inset striped mats and matching jars. Star Spinner has an eight-point staff and Atlas Archer wears trailing linen above a dark strung bow. Updated src/render/morocco.ts, src/render/war.ts and public/morocco-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/morocco-play.png) · [Greyscale neighbours](art/ranged/morocco-family-grey.png) · [HUD](art/ranged/morocco-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/morocco. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 21.0 → 20.2, p95 83.4 → 100.1 ms, median calls 900 → 900, triangles 2,691,116 → 2,769,050. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed rus live on 6be5c60 via run 52188421175 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Private save handoff and live Stand Ground checks
 
 - Added an optional --travel path to tools/check-offline.mjs and tools/vault-trip.mjs. Instructions are in docs/CLOUD_SAVES.md. Transfer only the encrypted file through isolated Chrome, Firefox and WebKit profiles. Reject unexpected requests and any cookies. The optional --live flag mixes the hosted game with the local archive. No save keys, secrets or player-facing settings change.
