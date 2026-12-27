@@ -73,6 +73,14 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
   const status = driveStatus.value
   const pending = busy || status === 'busy'
   const linked = linkedFiles()
+  function selectBackup(slot: number) {
+    // Only the chosen slot can supply existing consent for a linked file.
+    const linkedOptions = active?.links.get(slot)
+    setId(slot)
+    setAuto(!!linkedOptions)
+    setNames(linkedOptions?.names ?? false)
+    setProfile(linkedOptions?.profile ?? false)
+  }
   function go(next: Mode) {
     setIssue('')
     setMessage('')
@@ -116,7 +124,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
       // Test recovery on the finished bytes before touching the destination.
       parseArchive((await unlock(raw, proof, 'recovery')).contents)
       if (!current()) return
-      if (handle) await writeFile(handle, replace ? active!.raw : '', raw)
+      if (handle) await writeFile(handle, replace ? active!.raw : '', raw, current)
       else download(raw)
       if (!current()) return
       connect(session, contents, raw, handle)
@@ -227,7 +235,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
             <button
               disabled={empty}
               onClick={() => {
-                setId(slots.find((i) => readSlot(i))!)
+                selectBackup(slots.find((i) => readSlot(i))!)
                 go('create')
               }}
             >
@@ -307,7 +315,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
             <>
               <label>
                 {t.pick}
-                <select value={id} onChange={(e) => setId(Number(e.currentTarget.value))}>
+                <select value={id} onChange={(e) => selectBackup(Number(e.currentTarget.value))}>
                   {slots
                     .filter((i) => readSlot(i))
                     .map((i) => (
@@ -402,8 +410,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
                     <button
                       disabled={pending || status === 'changed'}
                       onClick={() => {
-                        setId(slot)
-                        setAuto(synced)
+                        selectBackup(slot)
                         go('replace')
                       }}
                     >

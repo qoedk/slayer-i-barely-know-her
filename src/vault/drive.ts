@@ -42,14 +42,27 @@ export async function permit(handle: Writer) {
   if (handle.requestPermission && (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted')
     throw Error()
 }
-export async function writeFile(handle: FileSystemFileHandle, expected: string, raw: string) {
+export async function writeFile(
+  handle: FileSystemFileHandle,
+  expected: string,
+  raw: string,
+  current: () => boolean = () => true,
+) {
   if (!raw || raw.length > maxFile) throw Error()
+  // A browser lock or a slow provider can yield while the vault locks.
+  // Leave the previous file intact until the last cancellable operation.
+  function requireCurrent() {
+    if (!current()) throw new DOMException('Vault locked', 'AbortError')
+  }
   const write = async () => {
+    requireCurrent()
     const stream = await handle.createWritable({ mode: 'exclusive' } as FileSystemCreateWritableOptions)
     try {
       if ((await readFile(await handle.getFile())) !== expected) throw new Conflict()
+      requireCurrent()
       await stream.write(raw)
       if ((await readFile(await handle.getFile())) !== expected) throw new Conflict()
+      requireCurrent()
       await stream.close()
     } catch (error) {
       await stream.abort().catch(() => {})
@@ -108,7 +121,7 @@ export function update(slot: number, options: Options) {
       const contents: Archive = { format: 1, entries, revision: a.contents.revision + 1 }
       const raw = await encrypt(a.session, JSON.stringify(contents))
       if (activeVault.peek()?.session !== session) return
-      if (a.handle) await writeFile(a.handle, a.raw, raw)
+      if (a.handle) await writeFile(a.handle, a.raw, raw, () => activeVault.peek()?.session === session)
       else download(raw)
       if (activeVault.peek()?.session !== session) return
       activeVault.value = { ...a, contents, raw }

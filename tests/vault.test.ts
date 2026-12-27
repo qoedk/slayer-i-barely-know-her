@@ -113,3 +113,32 @@ test('a drive restore cannot replace a save made with a future ruleset', () => {
   expect(() => restoreEntry({ slot: 1, save }, 2, original, undefined, storage)).toThrow()
   expect(storage.getItem(slotKey(2))).toBe(original)
 })
+
+test('locking a vault before the write commits discards the temporary file', async () => {
+  let open = true
+  let committed = false
+  let aborted = false
+  let attempts = 0
+  const handle = {
+    getFile: async () => new File(['old'], 'file.ravenfjord'),
+    createWritable: async () => {
+      attempts++
+      return {
+        write: async () => {
+          open = false
+        },
+        abort: async () => {
+          aborted = true
+        },
+        close: async () => {
+          committed = true
+        },
+      }
+    },
+  } as unknown as FileSystemFileHandle
+  await expect(writeFile(handle, 'old', 'new', () => open)).rejects.toMatchObject({ name: 'AbortError' })
+  expect(committed).toBe(false)
+  expect(aborted).toBe(true)
+  await expect(writeFile(handle, 'old', 'new', () => open)).rejects.toMatchObject({ name: 'AbortError' })
+  expect(attempts).toBe(1)
+})

@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Keep synced-drive choices separate for each save
+
+- In src/vault/panel.tsx reset the custom name, wardrobe and automatic update choices when choosing a different slot. If a link is active for this slot, use only its own choices. In src/vault/drive.ts check the session after waiting for the browser lock and again before committing the temporary file. Abort unfinished writes when the vault locks. No format, storage key, service or permission changes. Updated CLOUD_SAVES.
+- The previous production build failed the new two-slot browser regression and the interrupted writer failed its unit regression. After the fix, all five vault unit cases and four historical replay fixtures passed, along with typecheck, lint and build. Chrome passed the five browser flows covering consent, transfer, recovery, password change, tab hiding, late pickers, opted-in writes and changed-file protection. Firefox and WebKit passed the new slot check. WebKit also repeated recovery and play. The browser probes use disposable synthetic files. Actual multi-device sync timing and a separate security review remain open.
+
 ## 2026-12-27 · Codex · Make production controls usable across browsers and preserve the original saves
 
 - WebKit rendered the crown action with a zero-size hit target and sometimes kept focus on a previous control after a click. In src/objectives.css prevent the outer row from wrapping. In src/binding-editor.tsx focus the chosen action without scrolling. Reserve four vertical pixels in src/style.css for the site caption at fractional zoom. Firefox had reported a 65-pixel caption in a 63-pixel box. Added focus and action assertions in input and crown-ui browser tests. No save or preference change.
