@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Royal Library national catalogue and reliable cancellation
+
+- In court, orders, strategy, voxel-icon, style and i18n/court, show national building portraits with name and level progression, cost, seconds and requirements. Added room occupancy and three stable slots with independent tree and cancel targets. The cancelStudy decree checks room and studyKey against the exact paid job in sim/court. No stored schema change.
+- Added a split book on each national roof in render/homestead and reading-room. Run node tools/reading-rooms.mjs to generate public/reading-rooms.png and output/reading/{playing,rear,close}.png. Reviewed all 20 beside house, Forge, Workshop, outpost and original. Reduced the book on a second pass so roofs stay legible. Checked opposing colours and rear greyscale. No queen changes.
+- Typecheck, lint, tests/library.test and the five relevant commands.spec scenarios passed. A repeat with the new roof exposed a brief Japanese opening caption overlap at 1280×720. Moved captions above open Libraries and rechecked the two-room Japanese case successfully. Live comparison febf67c verified after Actions 52133402951. Human discovery and larger-text trials outstanding.
+
 ## 2026-12-27 · Codex · Private save and recovery proposal
 
 - Added CLOUD_SAVES and linked it in PUBLIC_READINESS. Guest play, passkeys, optional confirmed recovery addresses, small session-cookie notice, separate encrypted vault and offline recovery kit. Reviewed WebAuthn, MDN and OWASP guidance. No new service, cookies, account or data transfer. The domain, hosting, independent review and recovery pilot are outstanding.

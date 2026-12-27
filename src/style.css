@@ -2028,7 +2028,7 @@ dd {
   --rows: 3;
   height: auto;
   max-height: none;
-  grid-template-rows: 76px calc(var(--rows) * 72px - 6px);
+  grid-template-rows: 92px calc(var(--rows) * 72px - 6px);
   padding: 8px;
   overflow: hidden;
   white-space: normal;
@@ -2267,3 +2267,26 @@ dd {
   > .act .voxel-icon { width: 32px; height: 32px; }
   > .act[data-tech^="train-air"], > .act[data-tech="train-bomber"] { flex-basis: 206px; }
 }
+
+/* The Library uses the same court atlas as Build. Keep the three slots
+   and the level column fixed when prices, blockers or progress change. */
+.library-list .study-queue { padding: 0; background: transparent }
+.study-header, .study-slots { display: grid; align-items: center; gap: 6px }
+.study-header { grid-template-columns: minmax(0, 1fr) auto auto; margin-bottom: 5px }
+.study-header select { color: var(--ivory); background: #1f363a; padding: 5px; border: 1px solid #926d46; border-radius: 6px; font: 14px Jost }
+.study-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); font: 14px/1.1 Jost }
+.study-slots > div { position: relative; display: grid; align-content: center; height: 50px; border: 1px dashed #9c8258; border-radius: 6px; padding: 2px 6px; color: #dec69e }
+.study-slots > div:has(button) { padding-right: 36px; border-style: solid; background: #1f363a }
+.library-list .study-slots button { display: block; padding: 0; background: transparent; border: none; text-align: left; font: 600 14px/1.15 Jost }
+.study-slots .study-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }
+.library-list .study-slots .study-cancel { position: absolute; right: 3px; top: 8px; width: 30px; height: 30px; text-align: center; border: 1px solid #cb9876; font-size: 20px; border-radius: 5px }
+.library-list .study-slots .study-cancel:hover { background: #702931 }
+.library-list .study-slots progress { position: absolute; bottom: 1px; left: 3px; width: calc(100% - 6px); height: 4px; margin: 0; accent-color: #57d2be }
+.catalogue-levels button { grid-template-columns: 58px minmax(0,1fr) auto; grid-template-rows: 21px 16px 16px; column-gap: 9px; align-items: center; padding-block: 3px }
+.catalogue-levels .voxel-icon { grid-row: 1 / 4; width: 56px; height: 56px; animation: none; background-color: #102629; border-radius: 6px }
+.catalogue-levels .study-title { font: 600 17px/1 Jost; color: #fff3d1 }
+.catalogue-levels .study-level { font: 600 15px/1 Jost; color: #9ce5d2; text-align: right }
+.catalogue-levels small { grid-column: 2 / -1; font: 14px/1 Jost; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.catalogue-levels small:first-of-type { color: #e4e9dc }
+/* Leave the three cancel targets clear during the opening exchange. */
+body:has(.library-list) .exchange { top: 104px }

@@ -20,6 +20,13 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
+  if (kind === 'library') {
+    const index = courts.findIndex(c => c.art === commandArt)
+    if (index >= 0) return <span aria-hidden="true" class="voxel-icon" style={{
+      animation: 'none', backgroundImage: 'url(' + import.meta.env.BASE_URL + 'reading-rooms.png)',
+      backgroundSize: '100% ' + courts.length * 100 + '%', backgroundPosition: 'center ' + index * 100 / (courts.length - 1) + '%',
+    }} />
+  }
   if(flying(kind)){
     const owner=courts.find(c=>c.art===commandArt)
     const keys=Object.keys(airframes)

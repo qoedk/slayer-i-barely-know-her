@@ -801,7 +801,10 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   return (
     <section class="library-list royal-panel">
       <ProjectProgress d={d} building={library} />
-      <div class="catalogue-scroll">
+      <div class="catalogue-scroll" onFocusIn={e => {
+        const node = (e.target as HTMLElement).closest<HTMLElement>('[data-tech]')?.dataset.tech
+        if (node) d.studyNode.value = node
+      }}>
         <strong>{ui.catalogue}</strong>
         {kinds.map((kind) => {
           const level = buildingLevel(s, kind)
@@ -818,15 +821,18 @@ function Library({ d, site }: { d: Desk; site: Site }) {
           return (
             <div class="catalogue-levels" key={kind}>
               <button
-                data-tech={'upgrade-' + (kind === 'hall' ? 'main' : kind) + '-' + (level + 1)}
+                data-tech={'upgrade-' + (kind === 'hall' ? 'main' : kind) + '-' + Math.min(level + 1, 3)}
                 aria-disabled={!cost || !!reason}
                 data-hint={hint}
                 aria-description={hint}
                 onClick={() => cost && !reason && d.change(order)}
               >
-                {ui[kind]} · {en.numbers[level - 1]}{cost && ' → ' + en.numbers[level]}
-                <small>{!cost ? t.error.max : queued ? ui.queued : level > s.court.era
-                  ? en.ages[level] : listCost(cost) + ' · ' + seconds + 's'}</small>
+                <Voxel kind={kind} />
+                <span class="study-title">{ui[kind]}</span>
+                <span class="study-level">{t.level} {en.numbers[level - 1]}{cost && ' → ' + en.numbers[level]}</span>
+                <small>{gain}</small>
+                <small>{!cost ? t.error.max : [listCost(cost), seconds + 's', queued ? ui.queued :
+                  reason === t.error.age ? t.needsAge + en.ages[level] : reason].filter(Boolean).join(' · ')}</small>
               </button>
             </div>
           )

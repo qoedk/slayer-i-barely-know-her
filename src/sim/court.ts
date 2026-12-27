@@ -76,6 +76,7 @@ export function court() {
 }
 export type Decree =
   | Project
+  | { action: 'cancelStudy'; library: number; key: string }
   | { action: 'advance' }
   | {
       action: 'cancelSpecialist'
@@ -150,6 +151,13 @@ function forge(s: State, site?: number, tier = s.court.armour ?? 0) {
 }
 export function isStudy(job: Project): job is Extract<Project, { library: number }> {
   return job.action === 'research' || job.action === 'branch' || job.action === 'improve'
+}
+// Match a paid job, never the moving queue index. One upgrade per type
+// and one research or branch choice may be outstanding across the court.
+export function studyKey(job: Project) {
+  if (job.action === 'research') return 'study-' + job.study
+  if (job.action === 'branch') return 'branch-' + job.index
+  if (job.action === 'improve') return 'upgrade-' + (job.kind === 'hall' ? 'main' : job.kind) + '-' + job.level
 }
 export function projectSite(job: Project) {
   if (job.action === 'hall') return workplace(job.north)
@@ -293,6 +301,13 @@ export function decree(s: State, d: Decree) {
     return
   }
   switch (d.action) {
+    case 'cancelStudy': {
+      const job = c.projects.find(q => isStudy(q) && q.library === d.library && studyKey(q) === d.key)
+      if (!job) return
+      c.projects.splice(c.projects.indexOf(job), 1)
+      refundProject(s, job.paid)
+      return
+    }
     case 'cancelSpecialist': {
       const job = c.projects.find((q) => q.action === d.task && projectSite(q) === d.site)
       if (!job || !['ram', 'catapult', 'engines', 'melee', 'archery', 'armour'].includes(d.task)) return

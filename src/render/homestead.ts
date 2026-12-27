@@ -1,3 +1,4 @@
+import { readingRoof } from './reading-room'
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
 import { dandelion } from './newCourts'
@@ -391,32 +392,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     },
   }
 }
-export function homestead(world: T.Group, home: string, opponent: string) {
-  const homeStyle = architecture(home)
-  const rivalStyle = architecture(opponent)
-  const horizon = homeStyle === 'courtyard'
-  const root = new T.Group()
-  const flowers = wildflowers()
-  flowers.position.set(homeX(), 0, homeZ())
-  root.add(flowers)
-  const fenceLine = new Batch()
-  for (const [x, z, len, angle] of [
-    [13.4, 0.34, 3, 0.04],
-    [19.4, 0.74, 4, 0.18],
-    [26.5, 0.94, 1.9, -1.24],
-    [13, -14, 4, 0],
-    [22, -14, 4.4, 0.03],
-  ] as const)
-    fence(fenceLine, x, z, len, angle)
-  const rails = fenceLine.mesh()
-  rails.position.set(homeX(), ground, homeZ())
-  root.add(rails)
-  const shots = volleys(world)
-  const { tree, crop, stone } = villages[homeStyle]
-  const local = { grain: field(false, crop), timber: grove(tree), ore: mine(stone) }
-  const natural = { grain: field(false), timber: grove(), ore: mine() }
-  const nodes: T.Group[] = []
-  function settlement(style: Architecture, rival: boolean) {
+export function settlement(style: Architecture, rival: boolean, books = true) {
     const keys = [
       'outpost',
       'obelisk',
@@ -470,8 +446,35 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     }
     set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'bark' || style === 'snowhouse' || style === 'kremlin' || style === 'kasbah' || style === 'arenaFort' || style === 'terraceHouse' || style==='dandelion'||style==='upfall'||style==='presswork'||style === 'banco' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
+    if (books) readingRoof(set.library)
     return set
   }
+
+export function homestead(world: T.Group, home: string, opponent: string) {
+  const homeStyle = architecture(home)
+  const rivalStyle = architecture(opponent)
+  const horizon = homeStyle === 'courtyard'
+  const root = new T.Group()
+  const flowers = wildflowers()
+  flowers.position.set(homeX(), 0, homeZ())
+  root.add(flowers)
+  const fenceLine = new Batch()
+  for (const [x, z, len, angle] of [
+    [13.4, 0.34, 3, 0.04],
+    [19.4, 0.74, 4, 0.18],
+    [26.5, 0.94, 1.9, -1.24],
+    [13, -14, 4, 0],
+    [22, -14, 4.4, 0.03],
+  ] as const)
+    fence(fenceLine, x, z, len, angle)
+  const rails = fenceLine.mesh()
+  rails.position.set(homeX(), ground, homeZ())
+  root.add(rails)
+  const shots = volleys(world)
+  const { tree, crop, stone } = villages[homeStyle]
+  const local = { grain: field(false, crop), timber: grove(tree), ore: mine(stone) }
+  const natural = { grain: field(false), timber: grove(), ore: mine() }
+  const nodes: T.Group[] = []
   const models = settlement(homeStyle, false)
   const enemy =
     homeStyle !== rivalStyle || homeStyle === 'pagoda' || homeStyle === 'gothic' || homeStyle === 'reef' || homeStyle === 'marble' || homeStyle === 'turquoise' || homeStyle === 'bark' || homeStyle === 'snowhouse' || homeStyle === 'kremlin' || homeStyle === 'kasbah' || homeStyle === 'arenaFort' || homeStyle === 'terraceHouse' || homeStyle==='dandelion'||homeStyle==='upfall'||homeStyle==='presswork'||homeStyle === 'banco' || homeStyle === 'haveli' || homeStyle === 'terrace'

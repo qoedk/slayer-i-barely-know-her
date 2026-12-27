@@ -88,6 +88,7 @@ export function commandDesk(
       area === 'north' ? cfg.camera.wide : area === 'east' ? cfg.camera.mapHeight : undefined,
     )
   }
+  const studyNode = signal('study-worker')
   const panel = signal<Panel>('none')
   const escort = signal(false)
   const ids = signal<number[]>([])
@@ -938,6 +939,7 @@ export function commandDesk(
     state,
     ids,
     panel,
+    studyNode,
     siteId,
     siteGroup,
     selectSites,
