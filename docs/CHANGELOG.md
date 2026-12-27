@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · China ranged art
+
+- Braced rocket banks on a spoked carriage, a rain canopy with hanging drops, tiled target shelters and a repeating crossbow with magazine and quiver. Simplified small curves after a slower initial sample. After the Airfield merge the comparison images were byte-identical. Updated src/render/china.ts, src/render/war.ts and public/china-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/china-play.png) · [Greyscale neighbours](art/ranged/china-family-grey.png) · [HUD](art/ranged/china-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/china. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 33.5 → 30.9, p95 50.0 → 50.1 ms, median calls 897 → 897, triangles 2,934,717 → 3,054,401. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed mexicana live on a01ad28 via run 52177348786 with a matching HUD atlas.
+
 ## 2026-12-27 · Codex · Airfields for all twenty courts
 
 - Added `hangar` at Crown in src/data/{settlement,expansion,battle,voxels}.ts. The four Army sites now include the Airfield. Moved Forge into Magic & study after observing the fifth Army button clipped at 1280 × 720. An Airfield costs 55 Timber and 25 Ore and has a 16-second base build time. Archers and transports unlock at Crown, bombers at Legend. Each paid queue, rally point and cancellation stays local. The Royal Library applies levels to the whole building type. The Workshop keeps ground siege and research.
