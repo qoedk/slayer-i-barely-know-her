@@ -1,3 +1,4 @@
+import { carriage, pivot, recurve, quiver } from './workshop'
 import { Group } from 'three'
 import { Batch } from './craft'
 import type { Unit } from '../data/battle'
@@ -95,7 +96,20 @@ export function marble(kind: string, seed: number, rival = false) {
         )
       }
     if (kind === 'range')
-      for (let j = -1; j <= 1; j++) g.rod([j * 1.36, 0.74, 1.44], [j * 1.36, 0.74, 1.69], 0.54, clay)
+      for (const x of [-1.36, 0, 1.36]) {
+        g.box([x, 0.07, 0.24], [1.33, 0.16, 3.3], stone)
+        for (const d of signs) {
+          g.box([x + d * 0.57, 0.16, 0.63], [0.083, 0.04, 2.51], marbleWhite)
+          g.rod([x + d * 0.42, 0.15, 1], [x, 1.07, 1.41], 0.083, bronze)
+        }
+        for (let j = 0; j < 4; j++)
+          g.rod(
+            [x, 1.07, 1.4 + j * 0.071],
+            [x, 1.07, 1.48 + j * 0.071],
+            0.59 - j * 0.143,
+            [bronze, marbleWhite, c, gold][j]!,
+          )
+      }
     else
       for (const s of signs) {
         column(g, s * 1.42, 1.12, 0, 2.72, 0.24)
@@ -180,7 +194,7 @@ export function ibex(g: Batch) {
   }
 }
 export function bronzeGear(kind: Unit, rival: boolean, role: number) {
-  const g = new Batch(),
+  const g = new Batch(!role && kind === 'mage'),
     c = rival ? red : violet
   if (kind === 'berserker') {
     g.ball([0, 0.92, 0], [0.59, 0.54, 0.39], wood)
@@ -194,22 +208,31 @@ export function bronzeGear(kind: Unit, rival: boolean, role: number) {
     }
     g.rod([0, 0.57, 0], [0, 0.77, 0], 0.55, c)
     g.ball([0, 1.16, 0.55], [0.087, 0.092, 0.063], gold)
-  } else if (kind === 'ram' || kind === 'catapult') {
-    const horse = kind === 'ram'
+  } else if (kind === 'catapult') {
+    const { g: base, arm } = carriage(wood, bronze, c)
+    for (const d of signs) {
+      arm.rod([0, -0.4, 0.64], [d * 0.218, 0.91, -0.92], 0.083, bronze, 0.057)
+      arm.rod([0, 0.91, -0.92], [d * 0.13, 0.91, -0.92], 0.481, gold, 0.42, 12)
+      arm.rod([d * 0.13, 0.91, -0.92], [d * 0.17, 0.91, -0.92], 0.337, c, 0.31, 12)
+      arm.rod([d * 0.17, 0.91, -0.92], [d * 0.244, 0.91, -0.92], 0.164, bronze, 0.093)
+      base.rod([d * 0.55, 1.29, 0], [d * 0.62, 1.29, 0], 0.25, c, 0.207)
+    }
+    arm.box([0, -0.38, 0.615], [0.46, 0.24, 0.218], bronze, [0.6, 0, 0])
+    return pivot(base, arm)
+  } else if (kind === 'ram') {
     g.box([0, 0.63, 0], [1, 0.52, 1.86], wood)
     for (const s of signs)
       for (const z of [-0.69, 0.69]) g.rod([s * 0.45, 0.37, z], [s * 0.73, 0.37, z], 0.39, bronze)
-    if (horse) {
-      g.rod([0, 0.64, 0.64], [0, 1.68, 0.86], 0.31, wood)
-      g.ball([0, 1.72, 1.11], [0.32, 0.25, 0.58], bronze)
-    } else {
-      g.rod([0, 0.86, 0.61], [0, 1.59, -0.84], 0.13, bronze)
-      g.rod([-0.16, 1.62, -0.8], [0.16, 1.62, -0.8], 0.59, gold)
-    }
+
+    g.rod([0, 0.64, 0.64], [0, 1.68, 0.86], 0.31, wood)
+    g.ball([0, 1.72, 1.11], [0.32, 0.25, 0.58], bronze)
   } else if (kind === 'guard' || kind === 'warden' || kind === 'archer' || kind === 'scout') {
     g.ball([0, 1.17, 0], [0.28, 0.23, 0.26], bronze)
     g.ball([0, 1.44, -0.06], [0.093, 0.22, 0.36], c)
-    if (kind === 'archer')
+    if (!role && kind === 'archer') {
+      recurve(g, bronze, gold, 0.711, 0.39)
+      quiver(g, c, marbleWhite, true)
+    } else if (kind === 'archer')
       g.rope(
         [
           [-0.21, 0.34, 0.36],
@@ -237,7 +260,16 @@ export function bronzeGear(kind: Unit, rival: boolean, role: number) {
       g.ball([0.23 * Math.sin(j * 0.7), 1.24, 0.23 * Math.cos(j * 0.7)], [0.095, 0.11, 0.08], gold)
     g.rod([-0.38, 0.11, 0.19], [-0.38, 1.55, 0.19], 0.047, gold)
     if (k === 0) g.ball([0, 1.33, -0.27], [0.58, 0.58, 0.14], gold)
-    if (k === 1) for (const s of signs) g.rod([s * 0.15, 1.16, 0], [s * 0.42, 1.88, 0], 0.14, 0x33bbee, 0.01)
+    if (k === 1 && !role) {
+      for (const d of signs) {
+        g.rod([-0.38, 1.32, 0.19], [-0.38 + d * 0.29, 1.89, 0.19], 0.085, 0x33bbee, 0.036)
+        g.rod([d * 0.15, 1.21, 0], [d * 0.41, 1.61, -0.17], 0.127, 0x73dbff, 0)
+      }
+      g.box([-0.38, 1.79, 0.19], [0.59, 0.07, 0.09], gold)
+      for (let j = -1; j <= 1; j++)
+        g.rod([-0.38 + j * 0.079, 1.43, 0.19], [-0.38 + j * 0.119, 1.79, 0.19], 0.015, marbleWhite, 0.015, 3)
+    } else if (k === 1)
+      for (const s of signs) g.rod([s * 0.15, 1.16, 0], [s * 0.42, 1.88, 0], 0.14, 0x33bbee, 0.01)
     if (k === 2) for (const s of signs) g.ball([s * 0.46, 1.06, -0.21], [0.33, 0.53, 0.21], ink)
     if (k === 3) for (const s of signs) g.rod([s * 0.33, 0.56, 0.4], [s * 0.31, 1.18, 0.43], 0.071, bronze)
     if (k === 4) g.rod([0, 1.29, 0], [0, 1.74, 0], 0.21, 0x44a447, 0.43)
