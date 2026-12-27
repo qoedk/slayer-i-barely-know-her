@@ -5,21 +5,60 @@ import { settings, type Point } from '../data/harbour'
 import { economy } from '../data/settlement'
 import type { Fighter } from './battle'
 import type { State } from './harbour'
-import { engine, handsAt, pointOf, sitesAt, standing, type Court } from './operations'
+import { engine, handsAt, pointOf, side, sitesAt, standing, type Court, type Side } from './operations'
 import { landing, route, walk } from './paths'
 import { travelSpeed } from './march'
-import { sq } from './terrain'
+import { cell, sq } from './terrain'
 import { traceWall, type MatchTrace } from './trace'
 
 // Damage to the main rival uses the same keys as a player attack. Frontier towns
 // have one exposed building and independent workers, keyed by their stable town index.
 export const buildingKey = (town: number) => -8000 - town
-const handKey = (town: number, index: number) => -9000 - town * economy.arrivals.length - index
-export function resolveHands(s: State, damage: Map<number, number>) {
+export const handKey = (town: Court, index: number) =>
+  town === 'main' ? -6000 - index : -9000 - town * economy.arrivals.length - index
+export const isHand = (key?: number): key is number =>
+  key !== undefined && ((key <= -6000 && key > -7000) || key <= -9000)
+
+type Villager = { id: number; position: Point; owner: Side }
+// Keep the same stable damage keys for orders, raids, walls and garrison arrows.
+// A conquered settlement and a worker awaiting a replacement have no live target.
+export function exposed(s: State, source: Side) {
+  const targets: Villager[] = []
+  if (source !== 'player' && s.war.homeHP)
+    for (const v of s.workers)
+      if (!v.aboard && v.job.type !== 'home')
+        targets.push({
+          id: -5000 - v.id,
+          position: v.position,
+          owner: 'player',
+        })
+  function add(court: Court) {
+    const owner = side(s, court)
+    if (owner === source || !standing(s, court)) return
+    for (const [i, h] of handsAt(s, court).entries())
+      if (!h.down) targets.push({ id: handKey(court, i), position: h.position, owner })
+  }
+  if (!s.captured) add('main')
+  for (const i of s.realm.towns.keys()) add(i)
+  return targets
+}
+
+export function visibleHand(s: State, key?: number) {
+  if (!isHand(key)) return
+  const offset = -9000 - key
+  const town = offset < 0 ? 'main' : Math.floor(offset / economy.arrivals.length)
+  if (!standing(s, town) || (town === 'main' && s.captured) || side(s, town) === 'player') return
+  const index = town === 'main' ? -6000 - key : offset % economy.arrivals.length
+  const worker = handsAt(s, town)[index]
+  if (worker && !worker.down && s.chart[cell(worker.position)] === 255) return worker
+}
+
+export function resolveHands(s: State, damage: Map<number, number>, uncredited: Set<number>) {
   for (const [id, town] of s.realm.towns.entries())
     for (const [index, hand] of town.hands.entries()) {
-      const loss = damage.get(handKey(id, index))
-      if (!loss || hand.down) continue
+      const key = handKey(id, index)
+      const loss = damage.get(key)
+      if (!loss || hand.down || !town.hp) continue
       hand.hp = (hand.hp ?? melee.villagerHP) - loss
       if (hand.hp > 0) continue
       hand.hp = undefined
@@ -28,6 +67,10 @@ export function resolveHands(s: State, damage: Map<number, number>) {
       hand.path = []
       freight(town.outpost ? s.war.town.stock : town.stock, hand.kind, -hand.load, 'loss')
       hand.load = hand.wait = 0
+      if (!town.ally && !uncredited.has(key)) {
+        s.war.defeated++
+        s.war.events.push('hand')
+      }
     }
 }
 
@@ -108,8 +151,7 @@ export function fightCourt(
         d = gap
       }
     }
-    if (target >= 0)
-      return attack(workers[target]!.position, court === 'main' ? -6000 - target : handKey(court, target))
+    if (target >= 0) return attack(workers[target]!.position, handKey(court, target))
   }
   if (site && sq(site, u.position) <= battle.sight ** 2)
     return attack(site, court === 'main' ? -1000 - site.id : buildingKey(court), true)

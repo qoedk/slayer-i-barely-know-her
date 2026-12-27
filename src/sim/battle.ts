@@ -24,6 +24,7 @@ import {
   type Operation,
   type Report,
 } from './operations'
+import { exposed, handKey, isHand, resolveHands, visibleHand } from './courtCombat'
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
@@ -404,6 +405,8 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
     return
   }
   if (cmd.type === 'march' && !valid(cmd.target)) return
+  const worker = cmd.type === 'assault' ? visibleHand(s, cmd.focus) : undefined
+  if (cmd.type === 'assault' && isHand(cmd.focus) && !worker) return
   const chosen = new Set(cmd.ids)
   const group = war.army.filter((u) => chosen.has(u.id))
   // Two slots that snap to the same ground cell would stack their troops. Skip to the next free slot.
@@ -421,8 +424,9 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
       nextManoeuvre(s, a)
       continue
     }
-    const action = cmd.type === 'assault' ? 'attack' : cmd.type === 'recall' ? 'return' : 'move'
-    const goal = cmd.type === 'march' ? cmd.target : b.homeRally
+    const movementOnly = !!worker && (a.kind === 'airlift' || a.kind === 'bomber' || a.kind === 'scout')
+    const action = cmd.type === 'assault' && !movementOnly ? 'attack' : cmd.type === 'recall' ? 'return' : 'move'
+    const goal = cmd.type === 'march' ? cmd.target : worker?.position ?? b.homeRally
     const cols = Math.min(group.length, s.realm.formation ? c.formations[s.realm.formation]! : formationWidth(group.length))
     const gap = homeTerritory(goal) ? b.spacing : region.unit
     const place = (k: number) => ({
@@ -447,6 +451,7 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
       const foe = [war.hilda, ...war.guards].find((v) => v.id === cmd.focus && v.hp && !v.hidden)
       const flank = !homeTerritory(a.position) && a.position.z < b.gate.z
       target =
+        worker?.position ??
         building ??
         foe?.position ??
         (flank || cmd.focus === b.hallId
@@ -457,7 +462,7 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
     if (cmd.type === 'march' && s.realm.stance === 2) a.patrol = [{ ...a.position }, target]
     const append = cmd.append && (a.path.length || a.action === 'attack')
     if (!append) a.pending = []
-    a.pending.push({ action, target, file: filePosition(s, group, i, cols), focus: cmd.type === 'assault' ? cmd.focus : undefined })
+    a.pending.push({ action, target, file: filePosition(s, group, i, cols), focus: cmd.type === 'assault' && !movementOnly ? cmd.focus : undefined })
     if (!append) nextManoeuvre(s, a)
   }
 }
@@ -474,10 +479,11 @@ function nextManoeuvre(s: World, a: Fighter) {
   }
   while (a.pending.length) {
     const job = a.pending.shift()!
-    if (job.action === 'attack' && !s.war.town.hall) continue
+    if (job.action === 'attack' && (isHand(job.focus) ? !visibleHand(s, job.focus) : !s.war.town.hall)) continue
     a.action = job.action
     a.focus = job.focus
     a.file = job.file
+    if (isHand(job.focus)) break
     if(flying(a.kind)){
       a.path=[flightPoint(job.action==='attack' && job.focus===undefined?b.door:job.target)]
       break
@@ -1036,6 +1042,26 @@ function faceOff(
   if (u.cool > 0) u.cool--
   if ((u.slow ?? 0) > s.tick && s.tick % 2) return
   if (u.hp <= 0 || (!attacker && s.court.active.frost > s.tick)) return
+  if (attacker && isHand(u.focus) && u.action === 'attack') {
+    const worker = visibleHand(s, u.focus)
+    if (!worker) return nextManoeuvre(s, u)
+    const rank = ranks[u.kind]
+    if (!flying(u.kind)) {
+      const wall = s.realm.works.find(a => a.rival && close(u.position, a, campaign.wallReach))
+      if (wall) return breakWall(s, u, wall, trace)
+    }
+    const p = worker.position
+    u.target = { ...p }
+    if (!close(u.position, p, rank.range)) {
+      if (u.kind === 'airbow') {
+        walk(u.position, [p], marchSpeed(s, u, true) / cfg.tick)
+        u.moving = true
+      } else approach(s, u, true, p, rank.range * 0.9)
+      return
+    }
+    if (!u.cool) hitWorker(s, u, p, u.focus, true, damage, index)
+    return
+  }
   if(flying(u.kind)){
     fly(s,u,enemies,attacker,damage,index,trace)
     return
@@ -1305,7 +1331,7 @@ export function provoke(s: World, index: Map<number, Fighter>, victim: number, b
           v.foe = by.id
           v.alert = until
         }
-  } else if (victim <= -6000 && victim > -7000) spot = w.town.hands[-6000 - victim]?.position
+  } else if (isHand(victim)) spot = visibleHand(s, victim)?.position
   else if (victim <= -2000 && victim > -3000) {
     spot = s.sites.find((v) => v.id === -2000 - victim)
     radius = m.buildingCall
@@ -1389,6 +1415,13 @@ function nearestOf<T>(from: Point, list: T[], where: (v: T) => Point, reach: num
   }
   return best
 }
+function hitWorker(s: World, u: Fighter, p: Point, key: number, ours: boolean, damage: Map<number, number>, index: Map<number, Fighter>) {
+  u.attack = s.tick
+  u.aim = { ...p }
+  u.cool = ranks[u.kind].cooldown
+  damage.set(key, (damage.get(key) ?? 0) + strength(s, u, ours))
+  provoke(s, index, key, u, ours)
+}
 // Villagers are fair game. Raiders cut down workers in the fields, and idle
 // troops pick off enemy harvesters within reach.
 function hunt(s: World, damage: Map<number, number>, index: Map<number, Fighter>, raiders: Fighter[]) {
@@ -1399,17 +1432,14 @@ function hunt(s: World, damage: Map<number, number>, index: Map<number, Fighter>
     const rank = ranks[u.kind]
     u.target = { ...p }
     if (!close(u.position, p, rank.range)) {
-      if (!u.moving) approach(s, u, false, p, rank.range * 0.9)
+      if (!u.moving) approach(s, u, ours, p, rank.range * 0.9)
       return
     }
-    u.attack = s.tick
-    u.aim = { ...p }
-    u.cool = rank.cooldown
-    damage.set(key, (damage.get(key) ?? 0) + strength(s, u, ours))
-    provoke(s, index, key, u, ours)
+    hitWorker(s, u, p, key, ours, damage, index)
   }
   for (const u of raiders) {
-    if (flying(u.kind) || u.hp <= 0 || u.kind === 'queen' || u.target || u.cool) continue
+    if (s.court.active.frost > s.tick || ((u.slow ?? 0) > s.tick && s.tick % 2) ||
+        flying(u.kind) || u.hp <= 0 || u.kind === 'queen' || u.kind === 'scout' || u.target || u.cool) continue
     // Returning troops must actually disengage, including ranged escorts.
     if (!u.raid && u.mission === undefined && u.path.length) continue
     if (u.operation && (u.operation.objective.court !== undefined || u.operation.objective.kind !== 'raid'))
@@ -1423,19 +1453,24 @@ function hunt(s: World, damage: Map<number, number>, index: Map<number, Fighter>
     )
     if (v) strike(u, v.position, -5000 - v.id, false)
   }
-  const hands = s.captured || !w.town.hall ? [] : w.town.hands.flatMap((h, i) => (h.down ? [] : [{ h, i }]))
+  if (!w.army.length) return
+  const hands = exposed(s, 'player').filter(v => s.chart[cell(v.position)] === 255)
   if (!hands.length) return
   for (const u of w.army) {
-    if (flying(u.kind) || u.hp <= 0 || u.station || u.kind === 'scout' || u.target || u.cool || (u.action === 'move' && u.path.length))
+    if (((u.slow ?? 0) > s.tick && s.tick % 2) || flying(u.kind) || u.hp <= 0 || u.kind === 'scout' ||
+        u.target || u.cool || u.tower || (u.action !== 'attack' && u.path.length))
       continue
     const rank = ranks[u.kind]
     const v = nearestOf(
       u.position,
       hands,
-      (q) => q.h.position,
-      u.moving ? rank.range : Math.max(rank.range, m.hunt),
+      (q) => q.position,
+      // A worker walking out of a cleared hall must not lure its occupier off the point.
+      u.moving || u.station || u.action === 'attack' ||
+        s.realm.towns.some(t => t.hp && !t.ally && close(u.position, t, c.frontier.arrival))
+        ? rank.range : Math.max(rank.range, m.hunt),
     )
-    if (v) strike(u, v.h.position, -6000 - v.i, true)
+    if (v) strike(u, v.position, v.id, true)
   }
 }
 function casualties(s: World, damage: Map<number, number>, uncredited: Set<number>) {
@@ -1462,7 +1497,7 @@ function casualties(s: World, damage: Map<number, number>, uncredited: Set<numbe
     w.events.push('villager')
   }
   for (const [i, h] of w.town.hands.entries()) {
-    const loss = damage.get(-6000 - i)
+    const loss = damage.get(handKey('main', i))
     if (!loss || h.down) continue
     h.hp = (h.hp ?? m.villagerHP) - loss
     if (h.hp > 0) continue
@@ -1473,7 +1508,7 @@ function casualties(s: World, damage: Map<number, number>, uncredited: Set<numbe
     if(h.cargo)freight(w.town.stock,h.cargo,-h.amount!,'loss')
     h.cargo = undefined
     h.wait = 0
-    if (!uncredited.has(-6000 - i)) {
+    if (!uncredited.has(handKey('main', i))) {
       w.defeated++
       w.events.push('hand')
     }
@@ -1664,21 +1699,29 @@ function combat(s: World, trace?: MatchTrace) {
       Math.max(0, (hostile ? w.town : s.court).armour - elite.forge) * elite.towerDamage
     const navalBonus = (hostile: boolean) =>
       Math.max(0, (hostile ? w.town : s.court).archery - elite.forge) * elite.navalDamage
-    const fire = (from: Point, level: number, hostile: boolean, tower = false, power = 1, bonus = 0) => {
+    const visibleInvaders = invaders.filter(v => !v.hidden)
+    const visibleDefenders = defenders.filter(v => !v.hidden)
+    const workers: Partial<Record<'rival' | 'player', ReturnType<typeof exposed>>> = {}
+    function targetAt(from: Point, level: number, hostile: boolean, turret: boolean) {
+      const reach = campaign.range + level
+      const threat = nearestOf(from, hostile ? visibleDefenders : visibleInvaders, v => v.position, reach)
+      if (threat || !turret) return threat
+      const owner = hostile ? 'rival' : 'player'
+      workers[owner] ??= exposed(s, owner)
+      return nearestOf(from, workers[owner], v => v.position, reach)
+    }
+    const fire = (from: Point, level: number, hostile: boolean, source: 'tower' | 'hall' | 'plain' = 'plain', power = 1, bonus = 0) => {
       if (hostile && s.court.active.frost > s.tick) return false
-      const to = nearestOf(
-        from,
-        (hostile ? defenders : invaders).filter((v) => !v.hidden),
-        (v) => v.position,
-        campaign.range + level,
-      )
+      const tower = source !== 'plain'
+      const to = targetAt(from, level, hostile, source === 'tower')
       if (!to) return false
-      if (hostile && s.realm.setup.mode === 1 && !allies.includes(to)) uncredited.add(to.id)
+      if (hostile && s.realm.setup.mode === 1 && ('kind' in to ? !allies.includes(to) : to.owner === 'independent'))
+        uncredited.add(to.id)
       const court = house(hostile ? s.realm.setup.rival : s.realm.setup.faction).cavalcade
       const blessed = tower && court && (hostile ? w.town.sites : s.sites).some(v =>
         v.kind === 'sanctum' && complete(v) && close(v, from, court.radius))
       damage.set(to.id, (damage.get(to.id) ?? 0) + Math.round((campaign.arrow * level + (tower ? towerBonus(hostile) : bonus)) * power * (blessed ? court.bonus : 1)))
-      if (tower && level >= 3) to.burning = s.tick + campaign.burnSeconds * cfg.tick
+      if (tower && level >= 3 && 'kind' in to) to.burning = s.tick + campaign.burnSeconds * cfg.tick
       w.shots.push({
         tier: tower ? level : 1,
         from: { x: from.x, z: from.z },
@@ -1688,19 +1731,17 @@ function combat(s: World, trace?: MatchTrace) {
       })
       return true
     }
-    const defendTower = (tower: Point & import('./realm').Turret, level: number) => {
+    const defendTower = (tower: Point & import('./realm').Turret, level: number, hostile: boolean) => {
       const even = s.tick % (2 * cfg.tick) === 0
       if (tower.volley === 'heavy') {
-        if (even) fire(tower,level,false,true,c.volleys.heavy)
+        if (even) fire(tower, level, hostile, 'tower', c.volleys.heavy)
       } else if (tower.volley === 'rapid') {
-        fire(tower,level,false,true,c.volleys.rapid)
-        if (even) fire(tower,level,false,true,c.volleys.rapid)
-      } else fire(tower, level, false, true)
+        fire(tower, level, hostile, 'tower', c.volleys.rapid)
+        if (even) fire(tower, level, hostile, 'tower', c.volleys.rapid)
+      } else fire(tower, level, hostile, 'tower')
     }
-    for (const work of s.realm.works) if (work.arrows && work.kind === 'wall') {
-      if (work.rival) fire(work,1,true,true)
-      else defendTower(work,1)
-    }
+    for (const work of s.realm.works)
+      if (work.hp > 0 && work.arrows && work.kind === 'wall') defendTower(work, 1, !!work.rival)
     // An injured hall mans the battlements even at level one. Double the volley at half health.
     const defendHall = (at: Point, level: number, hostile: boolean, hp: number, max: number) => {
       const power = hp < max ? level : level - 1
@@ -1711,7 +1752,8 @@ function combat(s: World, trace?: MatchTrace) {
     if (s.captured) {
       if (s.northLevel >= 2) fire(b.keep, s.northLevel - 1, false)
     } else if (w.town.hall) defendHall(b.keep, w.town.level, true, w.town.hall, b.hallHP)
-    for (const v of targets(w.town)) if (v.kind === 'tower' && complete(v)) fire(v, v.level ?? 1, true, true)
+    if (!s.captured && w.town.hall)
+      for (const v of targets(w.town)) if (v.kind === 'tower' && complete(v)) defendTower(v, v.level ?? 1, true)
     const exchange = (v: import('./realm').Ship, opposing: import('./realm').Ship[], arrows: number, enemy: boolean) => {
       const target = opposing.filter(a=>sq(a,v)<=(campaign.range+arrows)**2).sort((a,b)=>sq(a,v)-sq(b,v))[0]
       if (!arrows || !target) return false
@@ -1720,12 +1762,12 @@ function combat(s: World, trace?: MatchTrace) {
       return true
     }
     for (const v of w.town.ships) {
-      if (v.kind===warship && !exchange(v,s.realm.ships,c.warshipArrows,true)) fire(v,c.warshipArrows,true,false,1,navalBonus(true))
+      if (v.kind===warship && !exchange(v,s.realm.ships,c.warshipArrows,true)) fire(v,c.warshipArrows,true,'plain',1,navalBonus(true))
       for (const u of allies) if (u.hp && close(u.position,v,ranks[u.kind].range+2)) v.hp-=ranks[u.kind].damage
     }
     for (const v of s.realm.ships) {
       const n = v.army.filter((a) => a.kind === 'archer').length + (v.kind === warship ? c.warshipArrows : 0)
-      const shot = n > 0 && (exchange(v,w.town.ships,n,false) || fire(v, n, false, false, 1, v.kind === warship ? navalBonus(false) : 0))
+      const shot = n > 0 && (exchange(v,w.town.ships,n,false) || fire(v, n, false, 'plain', 1, v.kind === warship ? navalBonus(false) : 0))
       // A warship with nobody to shoot bombards the nearest hostile building on the shore.
       if (n && !shot && v.kind === warship && !s.captured && w.town.hall > 0) {
         const near = targets(w.town).find((a) => close(a, v, campaign.range + n))
@@ -1783,21 +1825,26 @@ function combat(s: World, trace?: MatchTrace) {
       if (complete(v)) {
         if (v.kind === 'tower') {
           const level = v.level ?? 1
-          defendTower(v, level)
+          defendTower(v, level, false)
           for (const [i, archer] of (v.garrison ?? []).entries()) {
-            const target = nearestOf(v, invaders.filter((u) => !u.hidden), (u) => u.position, campaign.range + level)
+            const target = targetAt(v, level, false, true)
             if (!target) break
-            damage.set(target.id, (damage.get(target.id) ?? 0) + strength(s, archer, true, target))
+            damage.set(target.id, (damage.get(target.id) ?? 0) + strength(s, archer, true, 'kind' in target ? target : undefined))
             const from = { x: v.x + (i % 2 ? 1 : -1) * c.garrison.spacing,
               z: v.z + (i < 2 ? 1 : -1) * c.garrison.spacing }
             w.shots.push({ from, to: { ...target.position }, tick: s.tick, enemy: false, tier: 1 })
           }
         }
-        if (v.kind === 'hall') fire(v, v.level ?? 1, false, true)
+        if (v.kind === 'hall') fire(v, v.level ?? 1, false, 'hall')
         if (v.kind === 'outpost' && (v.level ?? 1) > 1) fire(v, v.level! - 1, false)
       }
   }
   w.shots = w.shots.filter((v) => s.tick - v.tick < cfg.tick / 2)
+  // Resolve raid, infantry and tower hits together, including the last outpost.
+  if (damage.size) {
+    resolveHands(s, damage, uncredited)
+    casualties(s, damage, uncredited)
+  }
   if (
     w.town.hall <= 0 &&
     w.refuge < 0 &&
@@ -1811,7 +1858,6 @@ function combat(s: World, trace?: MatchTrace) {
     spread(s, allies)
     return
   }
-  casualties(s, damage, uncredited)
   const group = [...allies, ...rivals, ...friends, ...hostileArmy]
   spread(s, group.filter(u=>!flying(u.kind)))
 

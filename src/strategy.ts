@@ -14,13 +14,14 @@ import { saga } from './i18n/saga'
 import { clean } from './match'
 import { scoutLabel } from './i18n/animals'
 import { targets } from './sim/rival'
+import { exposed, visibleHand } from './sim/courtCombat'
 import { cell, seat,sq } from './sim/terrain'
 import { durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
 import { persist } from './profile'
-import { battle as b, ranks, type Troop } from './data/battle'
+import { battle as b, melee, ranks, type Troop } from './data/battle'
 import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
@@ -174,6 +175,10 @@ export function commandDesk(
       }
     }
     if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
+    // A worker in front of a roof must be targetable before the building behind them.
+    const hand = exposed(state, 'player').find(v =>
+      state.chart[cell(v.position)] === 255 && near(v.position, workerBody.h, 0.54, 0.83))
+    if (hand && (!soldier || soldiers.value.length)) return { type: 'enemy', id: hand.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
     const paper=w.enemyRuse.tower
     if(paper&&state.chart[cell(paper)]===255&&near(paper,1.8,1.6,2.2))return {type:'enemy',id:shadows.towerId}
@@ -212,6 +217,8 @@ export function commandDesk(
   function label(h: Hit) {
     if (h.type === 'ship') return shipLabel(h.id)
     if (h.type === 'soldier' || h.type === 'enemy') {
+      const hand = visibleHand(state, h.id)
+      if (hand) return ui.enemyWorker + ' · ' + (hand.hp ?? melee.villagerHP) + ' / ' + melee.villagerHP
       if(h.id===shadows.towerId)return saga.rival+' '+rival.buildings.tower
       const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
       if (fort)
@@ -296,7 +303,7 @@ export function commandDesk(
     if (item?.type === 'enemy') {
       const unit = [w.hilda, ...w.guards].find((u) => u.id === item.id)
       const fort = targets(w.town).find((v) => -1000 - v.id === item.id)
-      goal = item.id===shadows.towerId ? w.enemyRuse.tower??p : unit?.position ?? fort ?? b.keep
+      goal = item.id===shadows.towerId ? w.enemyRuse.tower??p : unit?.position ?? visibleHand(state, item.id)?.position ?? fort ?? b.keep
     }
     const afloat = water(goal)
     for (const [k, v] of ships.entries()) {

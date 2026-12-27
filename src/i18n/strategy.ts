@@ -16,6 +16,7 @@ export const ui = {
   all: 'Select all',
   stop: 'Stop',
   workers: 'Villagers',
+  enemyWorker: 'Enemy villager',
   build: 'Build',
   commands: 'Village orders',
   hall: 'Great Hall',

@@ -22,7 +22,7 @@ import {
   type Reports,
   type Side,
 } from './operations'
-import { buildingKey, fightCourt, resolveHands } from './courtCombat'
+import { buildingKey, exposed, fightCourt } from './courtCombat'
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
@@ -1558,7 +1558,6 @@ export function frontier(
       if (!damage.has(key)) uncredited.add(key)
       hurt(key, amount)
     }
-  resolveHands(s, damage)
   for (const [id, t] of r.towns.entries()) {
     if (!alive(t)) continue
     const foes = opponents(s, id)
@@ -1708,13 +1707,17 @@ export function frontier(
         if (t.buildings) trace?.hit('frontier' + id, a, amount)
       }
     }
-    if (tick && t.buildings === f.buildings) {
-      const target = attackers.find((a) => a.hp && !a.hidden && sq(a.position, t) < f.watch ** 2)
+    if (tick && t.buildings === f.buildings && (t.ally || s.court.active.frost <= s.tick)) {
+      const from = { x: t.x + 5, z: t.z - 4 }
+      const owner = side(s, id)
+      const target = attackers.find((a) => a.hp && !a.hidden && sq(a.position, t) < f.watch ** 2) ??
+        exposed(s, owner).filter(v => sq(v.position, from) <= (campaign.range + 1) ** 2)
+          .sort((a, b) => sq(a.position, from) - sq(b.position, from))[0]
       if (target) {
         hurt(target.id, campaign.arrow)
         if (r.setup.mode === 1) uncredited.add(target.id)
         w.shots.push({
-          from: { x: t.x + 5, z: t.z - 4 },
+          from,
           to: { ...target.position },
           tick: s.tick,
           enemy: !t.ally,

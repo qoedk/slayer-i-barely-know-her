@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Villagers and defences on both sides
+
+- Updated src/sim/battle.ts, courtCombat.ts and realm.ts. Staffed towers, ordinary completed towers, heavy and rapid volleys, wall turrets and secondary defences prioritise troops, then target exposed enemy workers. Respect alliances, range, frost, transport, recovery and capture. Collect damage once after all shots and avoid player credit for independent kills. Garrisoned and posted troops can strike without leaving their posts. No save keys changed.
+- In src/strategy.ts and src/i18n/strategy.ts, a visible hostile worker under the cursor takes precedence over a building. Show remaining health through ui.enemyWorker. Ground troops and flying archers can focus that worker, keep the order across a save and move on when the worker dies or leaves sight. Scouts, airlifts and bombers keep their movement orders. Updated docs/DESIGN.md.
+- Added tests/villager-defence.test.ts and .spec.ts. The first verification exposed a guard chasing a worker off an occupation point on seed 981. Restricted automatic pursuit around the hall and added a five-second capture check with moving workers. All 870 tests, types, lint, registry and build passed on rerun including the historical saves. Covered all 20 courts attacking and defending, full health, both sides, outposts and allies. Verified the worker tooltip, right-click, casualty credit, selection and intact building in all nine production preview cases in Chrome, Firefox and WebKit on Viking, Egyptian and Japanese terrain. See output/public27/review/workers/production for the local match captures.
+- Confirmed the live two-finger changes on 18a8a67 in run 52183915450 with three public Chrome checks. Physical trackpad feel remains open. Next change is the requested default Stand your ground for new armies.
+
 ## 2026-12-27 · Codex · Persia ranged art
 
 - Brass diamond panels echo the tiled target lanes. The Frost Mirror has a reflective inset and draped gold shoulders. Added a plumed archer with a short recurve and an articulated Mosaic Slinger. Enabled compact curves on the two foot units after the first comparison. Updated src/render/persia.ts, src/render/atelier.ts, src/render/war.ts and public/persia-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
