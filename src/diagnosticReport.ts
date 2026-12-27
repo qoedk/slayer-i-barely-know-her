@@ -118,7 +118,7 @@ function dashboard({ summary: s, rows, events }: Snapshot) {
     '</p>'
   )
 }
-export function saveReport(data: Snapshot, renderer: WebGLRenderer, settings: Settings) {
+export function saveReport(data: Snapshot, renderer: WebGLRenderer, settings: Settings, includeHardware = false) {
   const { summary, events, errors, rows, detail } = data
   const json = (value: unknown) => strToU8(JSON.stringify(value, null, 2))
   const files = {
@@ -132,7 +132,7 @@ export function saveReport(data: Snapshot, renderer: WebGLRenderer, settings: Se
     }),
     'match-performance.json': json(data.history),
     'settings.json': json({ ...settings, profile: graphicsProfiles[settings.graphics] }),
-    'hardware.json': json(hardware(renderer)),
+    'hardware.json': json(includeHardware ? hardware(renderer) : { included: false }),
     'incidents.json': json(events),
     'errors.json': json(errors),
     'timeline.csv': strToU8(

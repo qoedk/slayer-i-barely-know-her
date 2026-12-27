@@ -7,6 +7,14 @@ Recording starts with the match. The overlay starts hidden. Open **Performance &
 * Press **P**, choose **Diagnostics**, expand **Performance & diagnostics** and choose **Download performance report**. This also works at the end of the match. Download before loading a save, restarting, or closing the page.
 * Unzip the file and open **summary.html** locally. To share the underlying data with a developer, send the ZIP yourself. The game never uploads these reports.
 
+## Report a problem
+
+In Pause or the results screen, open **Diagnostics → Report a problem**. Choose **Copy report**. If the browser blocks copying, use the device's Copy command on the selected text. The game fills in the build, random match ID, elapsed game time, courts, battle, format, difficulty, terrain and seed. Each new session gets a new ID, independent of the time and device.
+
+Use the [public issue template](https://github.com/qoedk/slayer-i-barely-know-her/issues/new?template=gameplay.md). Paste the report, add the steps and what you saw and expected. For a startup issue, fill in whatever details you have. GitHub handles posting and may require a sign-in. A tester can also give the text directly to the person running their playtest. No GitHub account is needed to play, save, copy or download.
+
+The game sends nothing automatically. Do not share personal details, game saves, vaults, private URLs, passwords or recovery keys. A diagnostic ZIP is optional. Only share material you are comfortable making public.
+
 ## Resource ledger
 
 New local play logs include an optional `economy` section. Each court has separate `stock` and `cargo` totals. A loaded boat or worker counts as cargo until delivery. Income and spending are gross amounts, so a sale and purchase in the same tick remain visible. For each resource, `difference` equals closing minus opening minus income plus spending. Any nonzero value warrants investigation. `byReason` gives signed totals for each source or use.
@@ -15,7 +23,7 @@ Rival outposts use the capital ledger. Look for `sharedWithRival` in town sample
 
 ## What is shared
 
-The ZIP includes browser and hardware information visible to the game, including GPU model when available, map seed, numeric match options, graphics settings, game build, camera and gameplay counters. These can identify a device or match. Review the files before sharing. Names, saves, URL, keystrokes, error messages, screenshots and audio are excluded. The balance play log is separate.
+The ZIP includes map seed, numeric match options, graphics settings, game build, frame statistics, camera and gameplay counters. Browser and hardware details are off by default. Selecting **Include device and browser details in the ZIP** adds browser version, platform, available hardware details and GPU model when available. With the box unchecked, `hardware.json` contains only an `included` flag set to false. These can identify a device or match. Review the files before sharing. Names, saves, URL, keystrokes, error messages, screenshots and audio are excluded. The balance play log is separate.
 
 ## Match the two exports
 

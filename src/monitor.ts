@@ -150,7 +150,7 @@ export function shortcut(e: KeyboardEvent) {
 export function message() {
   return notice ? t.marked : ''
 }
-export async function download(s: State) {
+export async function download(s: State, includeHardware = false) {
   const setup = s.realm.setup
   if (sample) log.flush(sample)
   saveReport(log.snapshot(), renderer, {
@@ -162,5 +162,5 @@ export async function download(s: State) {
     difficulty: s.war.difficulty,
     speed: setup.speed,
     graphics: graphicsMode.peek(),
-  })
+  }, includeHardware)
 }

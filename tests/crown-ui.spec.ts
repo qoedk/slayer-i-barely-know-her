@@ -62,6 +62,7 @@ test('select a Snatcher, click a stand, save in transit, return and win, inspect
   })
   await page.keyboard.press('x')
   await expect(page.getByRole('dialog')).toContainText(format.result.victory)
+  await expect(page.getByRole('dialog')).toContainText(format.ends.score.victory)
   await expect(page.locator('.gateway header')).toContainText(format.title.crown)
   await page.screenshot({ path: info.outputPath('result.png') })
   await button('View aftermath').click()

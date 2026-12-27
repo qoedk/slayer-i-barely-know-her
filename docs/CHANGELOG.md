@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Optional reports that players can inspect before sharing
+
+- Pause or results → Diagnostics → Report a problem shows build, random match ID, courts, game time, difficulty, battle, format, map and seed. Copy selects the text if clipboard access is unavailable. The public GitHub link carries no session details and opens only on request. Added .github/ISSUE_TEMPLATE/gameplay.md and updated README and DIAGNOSTICS.
+- Changed diagnosticPanel, diagnostics CSS and i18n, monitor, diagnosticReport and telemetry. New match IDs use a random number instead of a wall-clock timestamp. The separate ZIP omits hardware by default and adds hardware.json details only when checked. No upload, login or new persistent preference. The local play log retains its existing schema and key. In menu and i18n/modes, fixed the misleading loss caption after the last friendly base fell. Each crown outcome now explains the actual scoring or elimination result.
+- 19/19 unit cases, typecheck, lint, production build and content ledger passed. A first pass found a nested summary interfering with the selector, then the defeat text in a crown game. Moved the report to the first level and tested the loss condition. 4/4 final diagnostics and crown Chrome checks, plus the paired play log and ZIP browser check, passed. Checked copy denial, private name and URL exclusion, optional hardware, offline download, victory, defeat, fog, reload and result controls. Reviewed output/public27/review/draft2.png at 1280×720. The public form was not submitted.
+
 ## 2026-12-27 · Codex · Graphics compatibility, recovery and rapid crown orders
 
 - Isolated driver choice in render/backend and legacy-renderer. The WebGL 2 build uses Three r187. Only a WebGL 1 canvas loads the pinned r162 compatibility module. Updated package and Bun lock, legacy typings, lens, engine, water, wilds and character batching. Probed depth, required extensions and precision. Fixed the last grass half-cell at shifted harbours, restored world transforms on a failed reflection and refreshed paused water after restoration. Added credits, local licences and packaging, README, GRAPHICS and MUSIC.

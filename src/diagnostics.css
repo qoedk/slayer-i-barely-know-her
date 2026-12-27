@@ -13,7 +13,8 @@
   font-variant-numeric: tabular-nums;
 }
 .perf-overlay strong,
-.perf-panel summary {
+.perf-panel summary,
+.issue-draft summary {
   color: #ffdc91;
 }
 .perf-panel {
@@ -59,4 +60,36 @@
   border-radius: 6px;
   margin: 0.16rem;
   cursor: pointer;
+}
+
+.issue-draft {
+  text-align: left;
+  margin: .7rem 0;
+}
+.issue-draft summary {
+  cursor: pointer;
+}
+.issue-draft p {
+  color: #d2dfdb;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.issue-draft a {
+  color: #b6e8df;
+  text-decoration: underline;
+  align-self: center;
+  font-size: .9rem;
+}
+.issue-draft textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  box-sizing: border-box;
+  background: #102a32;
+  color: #f8eed8;
+  border: 1px solid #bca57788;
+  border-radius: .4rem;
+  font: .9rem/1.5 monospace;
+  padding: .6rem;
+  margin: .5rem 0;
 }

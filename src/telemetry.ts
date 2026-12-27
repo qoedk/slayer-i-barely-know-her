@@ -88,6 +88,10 @@ export type PlayLog = {
   samples: Sample[]
   events: Event[]
 }
+function matchNumber() {
+  const words = crypto.getRandomValues(new Uint32Array(2))
+  return (words[0]! & 0xfffff) * 0x100000000 + words[1]!
+}
 function load(): PlayLog[] {
   try {
     const raw = localStorage.getItem(key)
@@ -106,7 +110,9 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     damage: [],
     omittedEvents: 0,
     omittedDamage: 0,
-    id: Date.now(),
+    // The short text report can be shared publicly. Give each play session
+    // an independent numeric ID without encoding the player's wall clock.
+    id: matchNumber(),
     started: new Date().toISOString(),
     updated: new Date().toISOString(),
     setup: { ...s.realm.setup, battle:battleType(s.realm.setup) },

@@ -327,6 +327,9 @@ Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.
 GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
+- To report a bug, open **Pause → Diagnostics → Report a problem** and copy your match details.
+  Add the steps and what you expected in the [public issue template](https://github.com/qoedk/slayer-i-barely-know-her/issues/new?template=gameplay.md).
+  Leave out personal information, saves and credentials. Sharing a reviewed ZIP is optional.
 - Open **Pause → Diagnostics → Play log → Download play log** for up to ten local matches, subject to browser space.
   The JSON includes difficulty changes, building hits and removals, settlement growth, casualties, age
   milestones, net order-tick costs and 30-second economic samples. With **Record performance** enabled

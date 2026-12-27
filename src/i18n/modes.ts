@@ -12,8 +12,18 @@ export const format = {
   },
   draw: 'Draw',
   result: { victory: 'Your side won the crown', defeat: 'Your rivals won the crown', draw: 'Draw' },
-  ends: { score: 'A stolen crown returned to a safe home stand.', elimination: 'The last rival base fell.' },
-  tie: 'Both sides finished together.',
+  ends: {
+    score: {
+      victory: 'Your side brought a stolen crown home while its own was safe.',
+      defeat: 'A rival brought a stolen crown home while their own was safe.',
+      draw: 'Opposing sides brought crowns home together.',
+    },
+    elimination: {
+      victory: 'Your side held the last surviving base.',
+      defeat: 'Your side lost its last base.',
+      draw: 'All remaining bases fell together.',
+    },
+  },
   own: 'Your crown',
   enemy: 'Rival crown',
   other: 'Other rival crown',

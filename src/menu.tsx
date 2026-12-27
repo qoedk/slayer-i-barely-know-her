@@ -19,7 +19,7 @@ import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './camer
 import { graphicsModes } from './data/graphics'
 import { graphicsMode, setGraphicsMode } from './graphics'
 import { narrate, musicError, retryMusic, audible, voiceVolume, setVoiceVolume, musicVolume, setMusicVolume, toggleSound } from './sound'
-import { Diagnostics } from './diagnosticPanel'
+import { Diagnostics, IssueDraft } from './diagnosticPanel'
 import { pickerNames, playAs } from './i18n/registry'
 import { factions } from './data/dynasty'
 import { SetupPanel, freshSetup } from './realm'
@@ -196,7 +196,7 @@ function Results({ s }: { s: State }) {
           >
             {t.aftermath}
           </button>
-          <p>{s.contest?.result ? result.value==='draw'?format.tie:format.ends[s.contest.result.reason] : win ? t.winLine : t.lossLine}</p>
+          <p>{s.contest?.result ? format.ends[s.contest.result.reason][s.contest.result.outcome] : win ? t.winLine : t.lossLine}</p>
           <div class="research">
             {[
               [t.kills, w.defeated],
@@ -503,6 +503,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
             {page === 'options' && <Preferences />}
             {page === 'diagnostics' && s && (
               <>
+                <IssueDraft state={s} />
                 <Diagnostics state={s} />
                 <PlayLog />
               </>
