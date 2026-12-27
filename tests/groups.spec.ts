@@ -64,6 +64,8 @@ test('group orders train in two camps, skip a full camp and apply a tower specia
   expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([4, 3, 5])
   await page.getByRole('button', { name: /Rapid volleys/ }).click()
   await page.waitForFunction(() => window.__game.desk.state.sites[4]!.volley === 'rapid')
+  await expect(page.getByRole('button', {name: /Rapid volleys/})).toBeDisabled()
+  await expect(page.getByRole('button', {name: /Heavy bolts/})).toBeDisabled()
   await page.getByRole('button', { name: /Lookout/ }).click()
   await page.waitForFunction(() => window.__game.desk.state.sites[4]!.lookout === 1)
   expect(

@@ -48,6 +48,10 @@ test('local studies, forge, lookout and paid farm automation', async ({ page }) 
     .toEqual(['melee', 'archery'])
   await select(3)
   await desk.getByRole('button', { name: new RegExp(ui.lookout) }).click()
+  await expect.poll(() => page.evaluate(() => {
+    const s = window.__game.desk.state
+    return [s.sites[2]?.lookout, s.realm.stone]
+  })).toEqual([1, 185])
   await expect(desk).toContainText(ui.lookout + ' 1/2')
   await select(4)
   await desk.getByRole('button', { name: ui.automatic }).click()

@@ -33,6 +33,9 @@ export const tableRight = signal(false)
 export function TowerOrders({d, tower, site, walls}: {
   d:Desk; tower:TurretTarget; site?:number; walls?:Work[]
 }) {
+  // Upgrades mutate existing objects. Read the match revision here so that
+  // a purchase refreshes levels, prices and enabled states in the open panel.
+  void d.revision.value
   const towers:TurretTarget[] = walls ? walls.filter(w=>w.arrows) : site!==undefined && d.siteGroup.value.length
     ? d.siteGroup.value.flatMap(id=>d.state.sites.filter(v=>v.id===id && v.kind==='tower' && complete(v))) : [tower]
   const stone=d.state.realm.stone

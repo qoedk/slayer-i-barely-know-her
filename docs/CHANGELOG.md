@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Refresh tower orders and verify all three battle choices
+
+- TowerOrders in src/realm.tsx now observes the simulation revision after a purchase. Recompute the level, price and available volleys even when the tower object stays the same. Added post-purchase assertions to tests/groups.spec.ts and tests/phase-c.spec.ts. No new save keys.
+- The frozen 2477a34 Chrome run finished 181/185 in 50.6 minutes. One busy machine timeout, a drag selecting three neighbours, the shifted Japanese queen and the stale Lookout label all passed in the 13/13 focused Chrome rerun with the mode and animal changes. Checked worker IDs 4 and 5, mixed selection through a roof, one Lookout taking stone from 200 to 185, permanent volley options, wall turrets, group ship and Library orders, clean and ordinary pet names, restart, rematch, unknown future saves, crown theft, fog, reload and scoring.
+- At 1280×720 compared selected scout, stand, carrier behind a tower, carried on an aircraft and dropped crown in colour and greyscale. Stand has a base, carried has a pointed pennant and dropped has a diamond. Scout and stand clear one another. Checked the standings, cost and title, the Viking and Fae labels and the clean Pelagia and Axiom labels. Evidence under output/public27/review/crown and *-pet.png. Broader player and hardware trials, long simulations and full candidate verification remain open.
+
 ## 2026-12-27 · Codex · Harbour cast, hull identities and score register
 
 - Reworked the 100 pet names and two-click routines in i18n/town, horizon and civilisations. i18n/animals supplies species and jobs in clean mode and scout labels on hover and in training hints. Fixed 14 national ship arrays in save order, 0 transport, 1 warship, 2 fishing. Applied clean titles to production, fleet and War Table. Reconciled the three-court and Air Wings briefs. Updated game, strategy, main, objectives, orders, realm, style, render/life comment. No new queen audio or save keys.
