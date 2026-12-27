@@ -26,6 +26,7 @@ export const intelligence = {
   age: 8,
   penalty: 4,
   tolerance: 2,
+  pressWith: 0.75,
   history: 16,
 }
 

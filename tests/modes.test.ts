@@ -118,3 +118,59 @@ test('hidden capital is scouted, never selected by default, two courts retain se
   expect(choose(s, 'main', 0, {}, seen)).toBeDefined()
   expect(choose(s, 0, 0, {})).toBeUndefined()
 })
+
+test('after a confirmed breach strong Medium and Hard parties can press once on a visible site, keeping the deadline', () => {
+  const setup = () => {
+    const s = observed(),
+      w = s.war
+    const party = w.guards.slice(0, 6)
+    w.army = []
+    for (const g of party) g.position = { x: 26, z: -2 }
+    s.sites[0]!.z = -6
+    send(s, party, { kind: 'siege', site: 83, at: { x: 26, z: -2 } })
+    const then = s.tick
+    s.tick += cfg.tick * 10
+    s.sites.pop()
+    return { s, w, party, then }
+  }
+  const hard = setup()
+  hard.w.difficulty = 3
+  expect(review(hard.s, hard.party)).toBe(false)
+  expect(hard.party[0]!.operation?.pressed).toBe(true)
+  const { s, party, then } = setup()
+  expect(review(s, party)).toBe(false)
+  for (const u of party)
+    expect(u.operation).toMatchObject({
+      pressed: true,
+      started: then,
+      size: 6,
+      objective: { kind: 'siege', site: 65 },
+    })
+  const copy = decode(snapshot(s, 'Siege in progress')).state
+  const returning = copy.war.guards.filter((u) => u.raid)
+  expect(returning).toHaveLength(party.length)
+  expect(returning.every((u) => u.operation?.pressed && u.operation.started === then)).toBe(true)
+  const deadline = then + warlord.waveLife * cfg.tick
+  copy.tick = deadline - 1
+  expect(review(copy, returning)).toBe(false)
+  copy.tick = deadline
+  expect(review(copy, returning)).toBe(true)
+  s.sites[0]!.x = 27
+  s.sites[0]!.id = 66
+  expect(review(s, party)).toBe(true)
+  copy.tick = s.tick
+  copy.sites[0]!.x = 27
+  copy.sites[0]!.id = 66
+  expect(review(copy, returning)).toBe(true)
+  for (const condition of ['home', 'loss', 'distant', 'easy', 'legacy']) {
+    const { s, w, party } = setup()
+    if (condition === 'home')
+      for (let i = 0; i < intelligence.homeGuard; i++) w.army.push(fighter('guard', w.next++, battle.door))
+    if (condition === 'loss') party.splice(4)
+    if (condition === 'distant') s.sites[0]!.x = 65
+    if (condition === 'easy') w.difficulty = 1
+    if (condition === 'legacy') s.realm.setup.battle = 'raids'
+    expect(review(s, party), condition).toBe(true)
+    expect(party[0]!.operation?.pressed).toBeUndefined()
+  }
+})

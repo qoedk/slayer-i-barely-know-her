@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Give a successful strategic siege one visible follow-up
+
+- In Strike a Pose, Medium and Hard main armies that destroy the objective may use their remaining time against one other visible local siege or hall target. Keep the original deadline, losses, reserve, reachability and defence checks. No follow-up if home is threatened. Use intelligence.pressWith in src/data/modes.ts and the optional operation.pressed flag in src/sim/operations.ts. Reviewed in docs/DESIGN.md.
+- The 40-start Medium trial went from 5 wins in 39 completed games to 7 in 39. Hard went from 15 in 36 to 17 in 39. The separate five-map sample finished four more games out of 40, with one Medium win both before and after. That additional sample also included the separate Hard age experiment. Evidence favours finishing sieges. A general human difficulty gain has not been demonstrated. A larger mandatory force was separately tried and rejected.
+- tests/modes.test.ts checks the immediate review, the original deadline after reload and the one-target limit. Typecheck, targeted lint, the content audit and all 67 cases across modes, operations, old saves and phase C passed.
+- Run 52167291193 published 76171e0. The public URL served the same build. Its 36 matched crown games finished 35 times compared with 27 on the first implementation. A further free-for-all experiment remains separate.
+
 ## 2026-12-27 · Codex · Give a stranded crown scout a way through a defended entrance
 
 - On Blossom Sound an enemy guard stood behind its rider at an intact section for a full two-minute reproduction. The guard now opens that one section after about 20 seconds. The scout scores 40.5 seconds after the fixture starts. Walls on either side stay at full health.

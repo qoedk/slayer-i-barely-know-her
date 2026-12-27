@@ -417,6 +417,8 @@ an invasion below 35%. Limited operations have a 90-second travel and combat bud
 rival can recall forces on Medium and Hard when two visible soldiers approach her keep.
 See `operations` and `warlord` in `src/data/battle.ts` and the planner in `src/sim/operations.ts`.
 
+In Strike a Pose, after a confirmed breach the main Medium or Hard force can try one more visible siege or hall objective with the time it has left. It needs three quarters of its original members, no home alarm and the usual route and defence checks. The optional `operation.pressed` flag prevents a second follow-up, including across reload. The original size and deadline still apply.
+
 ## 9. The big technical risks (prototyped first)
 
 1. **Moving many units:** grid pathfinding with flow fields for a group's goal, local steering so units do not stack,

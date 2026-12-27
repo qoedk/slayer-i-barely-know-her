@@ -25,7 +25,7 @@ export type Objective = { court?: Court } & (
   | { kind: 'invasion'; at: Point }
 )
 export type Report = { objective: Objective; tick: number; intel?:Intelligence }
-export type Operation = { objective: Objective; started: number; contact?: number; size: number }
+export type Operation = { objective: Objective; started: number; contact?: number; size: number; pressed?: true }
 const point = ({ x, z }: Point) => ({ x, z })
 const near = (a: Point, b: Point, r: number) => sq(a, b) <= r * r
 export const invasion = (): Objective => ({ kind: 'invasion', at: point(meadow.drop) })
@@ -310,13 +310,14 @@ export function review(s: State, group: Fighter[], report?: Report) {
   for (const u of group) u.operation!.contact = contact
   const elapsed = (s.tick - contact) / settings.tick
   if (goal.kind === 'siege') {
-    if (goal.site === undefined) return !fortifications(s).some(v => sq(v, goal.at) === 0)
+    if (goal.site === undefined)
+      return !fortifications(s).some(v => sq(v, goal.at) === 0) && !pressAfterBreach(s, group, op)
     const sites = court === undefined ? s.sites : sitesAt(s, court)
     if (sites.some(v => v.id === goal.site && sq(v, goal.at) === 0)) return false
     // A coastal target can be rebuilt during the crossing. Only refresh
     // the ID once the party sees the very same plot, never through fog.
     const replacement = sites.find(v => sq(v, goal.at) === 0)
-    if (!replacement) return true
+    if (!replacement) return !pressAfterBreach(s, group, op)
     for (const u of group) if (u.operation) u.operation.objective = { ...goal, site: replacement.id }
     return false
   }
@@ -339,6 +340,26 @@ export function review(s: State, group: Fighter[], report?: Report) {
     enemy.length > group.length ||
     (goal.post === undefined ? !enemy.length : s.forts[goal.post]!.rival)
   )
+}
+
+// After confirming a breach, a strong party can press once to an adjacent
+// target it can see. Keep its original deadline, losses and home reserve.
+function pressAfterBreach(s: State, group: Fighter[], op: Operation) {
+  if (
+    s.realm.setup.battle !== 'strategic' || s.war.difficulty < 2 || op.pressed ||
+    group.length < op.size * intel.pressWith || !s.war.guards.includes(group[0]!) ||
+    homeAlarm(s, 'main')
+  ) return false
+  const report = strategicReport(s, group, undefined, op.objective.court)
+  if (!report || (report.objective.kind !== 'siege' && report.objective.kind !== 'invasion') ||
+    !opportunity(s, report, group)) return false
+  send(s, group, report.objective)
+  for (const u of group) {
+    u.operation!.pressed = true
+    u.operation!.started = op.started
+    u.operation!.size = op.size
+  }
+  return true
 }
 
 // Strategic reports are snapshots. Never look up a reported building, its
