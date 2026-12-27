@@ -380,8 +380,14 @@ export function planCrowns(s: State) {
         ).length
         return Math.sqrt(sq(rider.position, at)) + seen * rules.watch
       }
+      // A sentry entering and leaving sight can reverse the preferred target
+      // every second. Finish the current search while the visible or last
+      // known destination is still valid. Theft still requires live sight.
+      const goal = rider.path.at(-1)
       const c =
-        enemies.find((v) => v.owner === rider.snatch) ?? enemies.sort((a, b) => weight(a) - weight(b))[0]
+        enemies.find((v) => v.owner === rider.snatch) ??
+        (goal && enemies.find((v) => close(goal, view(v).at))) ??
+        enemies.sort((a, b) => weight(a) - weight(b))[0]
       if (c) {
         const { live, at } = view(c)
         // Do not automatically claim unseen loot just because a rider went

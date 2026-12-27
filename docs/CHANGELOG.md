@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Finish a scouting trip in three-queen contests
+
+- In sim/crowns, keep the current search while the visible or last known destination is still a valid opposing crown. This gives a rider time to arrive when a distant sentry repeatedly enters and leaves sight. A hidden crown still requires a new live sighting before theft. No new fields, sight, speed or strength changes.
+- In the Sound free-for-all at seed 981 with a passive player, two Medium scouts could turn around every second. Observed the main rider alternating between x=122 and x=128 and the match still running at 72,000 ticks. With the fix an independent court scored at 156.65 s. Added tests/crowns.test.ts cases for a retained route, a retired target and a whole unmodified match. The initial test read an expired alert at the end. Observe the alert during the match instead. 73/73 crown, Phase C, formation, route and waterfront cases passed.
+- Replayed 24 openings on the Sound at seeds 73, 981, 2027 and 0, three formats, with an idle player and an active scout. 23 resolved within four minutes and the remaining free-for-all scored at 595.25 s. Longer combined economy trials remain separate. The four original 1e8a294 save fixtures still match. Pages run 52150722777 passed and 09cf7d2 served the original research slot, new scores, Library, Cloud saves and three battle types in fresh Chrome without errors or cookies.
+
 ## 2026-12-27 · Codex · Bound the cost of searching around walls
 
 - A Hard Strike a Pose siege at seed 2027, terrain 5, Arctic versus Rus, walls script, exposed repeated reconstruction of the same meadow routes whenever an owner, ally or enemy needed a different set of closed gates. In src/sim/paths.ts cache up to four grids per current harbour, keyed by obstacle coordinates and clearance. Cache open cells and up to eight breadth-first frontiers per grid. Each result gets fresh waypoints. No simulation or save fields, unit costs or terrain rules changed.

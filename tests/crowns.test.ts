@@ -369,6 +369,36 @@ test('AI sees a theft, sends an intercept, then searches a scoring stand without
   expect(crown(s, 'main').seen.rival).toEqual(last)
 })
 
+test('a searching rival finishes the trip to a public stand without claiming a hidden crown', () => {
+  const s = game(1, 981)
+  const rider = scout(s, 'main')
+  s.tick = 220 * cfg.tick
+  const destination = crown(s, 'player')
+  const closer = crown(s, 0)
+  rider.position = { x: closer.stand.x - 12, z: closer.stand.z + 24 }
+  expect(crownView(s, destination, 'rival').live).toBe(false)
+  rider.path = route(rider.position, destination.stand, s.sites)
+  expect(rider.path.at(-1)).toEqual(destination.stand)
+  planCrowns(s)
+  expect(rider.path.at(-1)).toEqual(destination.stand)
+  expect(rider.snatch).toBeUndefined()
+  // An unavailable target frees the rider to scout elsewhere.
+  destination.state = { status: 'retired' }
+  planCrowns(s)
+  expect(rider.path.at(-1)).toEqual(closer.stand)
+})
+
+test('the Sound free-for-all resolves instead of reversing both scout routes every second', () => {
+  const s = start({ ...standard, seed: 981, mode: 1, temper: 2, terrain: 6, battle: 'crown' })
+  let stolen = false
+  for (let i = 0; i < cfg.tick * 240 && !s.contest!.result; i++) {
+    step(s)
+    stolen ||= s.contest!.notices.some(e => e.event === 'stolen')
+  }
+  expect(s.contest!.result).toMatchObject({ outcome: 'defeat', reason: 'score' })
+  expect(stolen).toBe(true)
+})
+
 test('Peaceful and a truce prevent new thefts without stranding a returning carrier', () => {
   for (const truce of [false, true]) {
     const s = game()
