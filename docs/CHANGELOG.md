@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Arctic ranged art
+
+- Upturned runners and a slat deck carry a pivoting ice sling. The range uses miniature training sleds on snow. Mist Spinner has a six-point focus and Snow Bow has a fur collar and ice limbs. Updated src/render/arctic.ts, src/render/war.ts and public/arctic-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/arctic-play.png) · [Greyscale neighbours](art/ranged/arctic-family-grey.png) · [HUD](art/ranged/arctic-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/arctic. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 36.0 → 32.1, p95 50.0 → 50.1 ms, median calls 911 → 911, triangles 4,328,884 → 3,708,484. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed woodland live on a7e0fd2 via run 52185917859 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Woodland ranged art
 
 - A layered pine cone rides a birch-railed carriage. Fruit and shrubs flank the orchard targets. Mist Weaver carries a forked branch over misty shoulders and Birch Archer has leaf fletching and a pale strung bow. Updated src/render/woodland.ts, src/render/war.ts and public/woodland-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
