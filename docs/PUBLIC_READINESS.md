@@ -188,9 +188,9 @@ Run `bun run verify` and `bun run test:e2e`. Record the exact revision and every
 
 Use a release sheet with one row per browser/device/backend, listing the scenarios actually run, visual and audio evidence, outstanding defects and reviewer. Identify the last known-good deployment and check whether it can read a save from the candidate before advertising rollback safety. Keep an original legacy fixture for re-testing. After deployment verify the served revision, open a fresh session, start each battle type and load a previous slot. Give the beta player a short issue-report template with build, court, opponent, battle type, map, match ID, game time, observed behaviour and optional export.
 
-## Optional account service
+## Optional cross-device saves
 
-See [private cloud saves](CLOUD_SAVES.md) for encrypted files in a player’s own synced folder and the separate hosted account proposal. Guest play remains independent of that service.
+Use [encrypted save files](CLOUD_SAVES.md) with a password and a separate recovery key in a player’s own synced folder. Guest play is independent of file sync.
 
 ## Handoff sequence
 

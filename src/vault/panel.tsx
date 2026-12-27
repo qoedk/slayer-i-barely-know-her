@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'preact/hooks'
+import { useState, useRef, useLayoutEffect } from 'preact/hooks'
 import { fileInput, type FileSource } from './source'
 import { vaultText as t } from '../i18n/vault'
 import { pickerNames } from '../i18n/registry'
@@ -9,6 +9,7 @@ import { recoveryKey, passwordOK, encrypt, provision, unlock } from './crypto'
 import { localEntry, parseArchive, restoreEntry, type Archive } from './saves'
 import {
   activeVault,
+  lockRevision,
   driveStatus,
   linkedFiles,
   pickNew,
@@ -33,7 +34,11 @@ function summary(data: ReturnType<typeof readSlot>) {
         .join(' · ')
     : t.empty
 }
-export function VaultPanel({ refresh, close }: { refresh: () => void; close: () => void }) {
+type Controls = { refresh: () => void; close: () => void }
+export function VaultPanel(props: Controls) {
+  return <VaultSession {...props} key={lockRevision.value} revision={lockRevision.value} />
+}
+function VaultSession({ refresh, close, revision }: Controls & { revision: number }) {
   const active = activeVault.value
   const [mode, setMode] = useState<Mode>('home')
   const [notice, setNotice] = useState(!active)
@@ -55,7 +60,8 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
   const [previous, setPrevious] = useState<{ slots: (string | null)[]; profile: string | null }>()
   const file = useRef<HTMLInputElement>(null)
   const mounted = useRef(true)
-  useEffect(
+  const current = () => mounted.current && lockRevision.peek() === revision
+  useLayoutEffect(
     () => () => {
       mounted.current = false
     },
@@ -98,6 +104,7 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
     if (proof.trim() !== recovery) return setIssue(t.badKey)
     void run(async () => {
       const handle = replace ? active?.handle : drive ? await pickNew() : undefined
+      if (!current()) return
       if (handle) await permit(handle)
       if (!replace && handle && (await handle.getFile()).size) return setIssue(t.exists)
       const contents: Archive =
@@ -108,10 +115,10 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
       const raw = await encrypt(session, JSON.stringify(contents))
       // Test recovery on the finished bytes before touching the destination.
       parseArchive((await unlock(raw, proof, 'recovery')).contents)
-      if (!mounted.current) return
+      if (!current()) return
       if (handle) await writeFile(handle, replace ? active!.raw : '', raw)
       else download(raw)
-      if (!mounted.current) return
+      if (!current()) return
       connect(session, contents, raw, handle)
       if (mode === 'create' && handle && auto) follow(id, options)
       driveStatus.value = handle ? 'saved' : 'downloaded'
@@ -125,7 +132,7 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
       const raw = await readFile(input)
       const { session, contents } = await unlock(raw, password, recover ? 'recovery' : 'password')
       const data = parseArchive(contents)
-      if (!mounted.current) return
+      if (!current()) return
       connect(session, data, raw, source.handle)
       go('home')
       if (recover) setMessage(t.fresh)
@@ -166,7 +173,9 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
     if (!active) return
     void run(async () => {
       if (active.handle) await permit(active.handle)
+      if (!current()) return
       await update(id, options)
+      if (!current()) return
       if (active.handle && driveStatus.peek() === 'saved') follow(id, auto ? options : undefined)
       go('home')
     })
@@ -371,13 +380,7 @@ export function VaultPanel({ refresh, close }: { refresh: () => void; close: () 
             <strong>
               {active.handle?.name ?? t.opened} · {t.revision} {active.contents.revision}
             </strong>
-            <button
-              disabled={pending}
-              onClick={() => {
-                lock()
-                go('home')
-              }}
-            >
+            <button disabled={pending} onClick={lock}>
               {t.lock}
             </button>
           </div>

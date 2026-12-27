@@ -3,10 +3,10 @@ export const vaultText = {
   lead: 'Keep your games in a private, encrypted file. Choose a folder your device already syncs, such as iCloud Drive or OneDrive. Open the same file on another computer to continue.',
   privacy: 'Your storage and privacy',
   notice:
-    'Ravenfjord keeps match saves and preferences in this browser. The game sets no login or tracking cookies. No email, location or new account is needed. Your drive provider handles file sync under its own privacy settings.',
+    'Ravenfjord keeps local saves and settings in this browser. The game sets no login or tracking cookies and asks for no email or location. GitHub Pages logs visitor IP addresses for security on the public site.',
   more: 'How file sync works',
   details:
-    'Only the slots you select go into the file. The game never sends it, your password or your key to our servers. Web hosts process network requests, including IP addresses. The provider can see the file name, size and timing. Use one device at a time and wait for sync before switching.',
+    'Only the slots you select go into the encrypted file. The game never sends the file, password or key to a game server. Your drive service handles sync and sees the file name, size and timing. Wait for sync before changing devices.',
   dismiss: 'Got it',
   create: 'Create a vault',
   existing: 'Unlock a vault',

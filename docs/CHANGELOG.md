@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Lock unfinished vault forms and package a private local game
+
+- The Cloud saves notice now explicitly distinguishes GitHub Pages IP logging from the game's zero cookies and the player's own synced files. VaultPanel remounts on lockRevision in vault/drive and rejects a late picker or unlock after a page transition. Clears password, confirmation and recovery fields when a hidden tab expires, even without an unlocked session. No stored secrets or new persistence keys. Updated README, i18n/vault, PUBLIC_READINESS, CLOUD_SAVES and archived the unselected hosting plan in HOSTED_ACCOUNT_PROPOSAL.
+- Added tools/offline.py and tools/check-offline.mjs. A self-contained Python 3 archive serves only packaged game files on 127.0.0.1, with no request log. The 1,405-asset local build passed the browser check with external requests blocked, film through menu, Web Crypto, Fae on crown seed 73, score, scout, checkpoint at tick 15, restore to 22, zero cookies. No user files or keys are packaged. The local browser origin has independent storage.
+- Typecheck, lint, build and four vault unit cases passed. Four Chrome vault cases passed, including automatic file conflict handling, change of password and recovery key, a second browser, expiry of an incomplete form and a file picker returning after lock. Inspected output/public27/review/privacy2.png at 1280×720. Provider sync timing still depends on the drive app. No account host or provider session was created.
+- Pages run 52146908235 passed on 6bf69df. A fresh public browser fetched the three new masters and Library art, loaded research from 1e8a294, started all three modes and selected the Snatcher. Zero cookies and no console errors. Save the original old slot for compatibility checks.
+
 ## 2026-12-27 · Codex · Refresh tower orders and verify all three battle choices
 
 - TowerOrders in src/realm.tsx now observes the simulation revision after a purchase. Recompute the level, price and available volleys even when the tower object stays the same. Added post-purchase assertions to tests/groups.spec.ts and tests/phase-c.spec.ts. No new save keys.

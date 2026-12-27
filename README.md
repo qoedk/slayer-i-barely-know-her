@@ -7,7 +7,7 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 ## Three new courts
 
-- [Ride with Polly Nation in Wishwick](https://qoedk.github.io/slayer-i-barely-know-her/?faction=fae&rival=pelagia&seed=981). Watch for dandelions around a finished house. Click Buzzby twice at the pier.
+- [Ride with Polly Nation in Wishwick](https://qoedk.github.io/slayer-i-barely-know-her/?faction=fae&rival=pelagia&seed=981). Watch for dandelions around a finished house. Click Dot Comma twice at the pier.
 - [Take Stella Plasma to Factory Settings](https://qoedk.github.io/slayer-i-barely-know-her/?faction=pelagia&rival=axiom&seed=981). The Higher Jellies travel on crescent gliders and build over violet pools.
 - [Lead Dee Frag against the Fae](https://qoedk.github.io/slayer-i-barely-know-her/?faction=axiom&rival=fae&seed=981). Watch copper tracks spread from your workshops and recruit discounted siege engines.
 
@@ -17,9 +17,23 @@ See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship nam
 
 Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press Escape to skip. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).
 
-**Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, players, raid difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
+**Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, player format, battle type, difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
 
 Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).
+
+### Choose your battle
+
+- [Strike a Pose](https://qoedk.github.io/slayer-i-barely-know-her/?battle=strategic&seed=73&faction=vikings&rival=egypt) is the default for a fresh setup. Rivals look for an opening. Take their halls to win.
+- [They Came to Slay](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=73&faction=vikings&rival=egypt) keeps the original scheduled raids and hall victory. Old links and saves use these rules.
+- [Snatch Her Weave](https://qoedk.github.io/slayer-i-barely-know-her/?battle=crown&seed=73&faction=vikings&rival=egypt) starts you with a scout. Click **Find my scout**, reveal a rival crown and click it or press **X**. Use **X** again to return. Your crown must be home to score. Bring friendly ground troops to your dropped crown to recover it. The scout costs 45 Grain to replace.
+
+Choose Duel, free-for-all or teams independently of battle type. The objective above the map expands for details.
+
+### Take a save with you
+
+Save a named game. Open **Cloud saves** from the main menu or pause screen, choose **Create a vault**, record your recovery key separately and save the encrypted file in a folder your device already syncs. On another computer choose **Unlock a vault**, restore a slot and use **Load game**. Automatic file updates are optional in compatible browsers. Your password and recovery key stay on your device. Losing both makes the file unrecoverable. See the [backup and recovery guide](docs/CLOUD_SAVES.md).
+
+The game needs no new account, email, location permission or cookies. [GitHub Pages logs visitor IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection). Your drive service handles sync.
 
 ## Learn with Mother
 
@@ -33,7 +47,7 @@ Open **Haus of Tutorials** for three independent Viking matches on the classic c
 
 ## Nine skirmish maps
 
-Choose **New skirmish** from the main menu or press **P** during a match. Pick The Fjordashians, The Nile Queens, Kimon-oh No She Didn't, Mexicunt Dynasty, The Mingin' Dynasty, The Maharajesties, The Haute Crusaders, The Atlantics Anonymous, The Olympussies, The Shah-Stoppers, The Longhousewives, The Northern Highnesses, The Tsarlets, Marrakech Me If You Can, The Amazon Primes, The Incanveniences or Timbuktoo Much. Choose your rival independently.
+Choose **New skirmish** from the main menu or press **P** during a match. Pick The Fjordashians, The Nile Queens, Kimon-oh No She Didn't, Mexicunt Dynasty, The Mingin' Dynasty, The Maharajesties, The Haute Crusaders, The Atlantics Anonymous, The Olympussies, The Shah-Stoppers, The Longhousewives, The Northern Highnesses, The Tsarlets, Marrakech Me If You Can, The Amazon Primes, The Incanveniences, Timbuktoo Much, The Dandy Lions, The Higher Jellies or The Motherboard. Choose your rival independently.
 
 [Play Sari Not Sorry against Taj Ma-Haul in the Monsoon Gardens](https://qoedk.github.io/slayer-i-barely-know-her/?faction=india&rival=india&terrain=gardens&seed=981). Farms yield 25% more grain before other bonuses. War elephants march at 72% of the usual elite infantry speed and take 25% less damage, rounded up to whole points.
 
@@ -76,7 +90,7 @@ Run `bun install` and `bun run dev`, then open the local address Vite prints in 
 ### Your match
 
 Press **P** to pause or use **Esc** after closing menus and clearing selections.
-Name up to three saves, load the two-minute autosave or restart. Saves stay in this browser.
+Name up to three saves, load the two-minute autosave or restart. Local saves stay in this browser. Use **Cloud saves** for an encrypted copy.
 After victory or defeat, choose **View aftermath** to pan and zoom around the final battlefield. Press **Esc** to return to the results.
 Tick **Clean building names** in the pause menu for plain labels.
 
@@ -87,6 +101,8 @@ Select either Great Hall, Barracks, Archery range, Siege workshop or Harbour. Ri
 Hall recruits sent to a known resource start harvesting it. A second Great Hall has its own flag. Harbours use open water for transports and longships. Fishing boats keep to their own grounds.
 
 ### Ships
+
+Each Harbour queues up to eight ships in order. Mix transports, warships and fishing boats. A queued fishing boat reserves its berth. Cancel a ticket at its own Harbour to refund the purchase. Double-click a Harbour to order across all completed Harbours. Double-click a ship to select that kind across the map.
 
 Click a ship to select it, Shift-click to add another, or drag a box over the water. Right-click the sea to sail,
 right-click the shore to put a transport's passengers ashore, or right-click an enemy to close on it. With troops or
@@ -207,7 +223,9 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
   Attack-move stance, engage any enemy within seven units and bring their neighbours. A recall, or the plain March
   stance, walks through. Struck villagers and those working beside them swing back at the raider, which also calls
   nearby troops. New troops sent to a rally flag fall in side by side rather than on one spot.
-- Click a finished building and press **U**, or use its button, to upgrade it. **U** also upgrades the selected Great Hall.
+- Double-click a completed building to select matching buildings in view. Triple-click to extend across the map. Group training uses each eligible producer. A group upgrade applies to as many eligible sites as you can afford. Wall turrets and towers each respect their permanent choice of volley. Demolition remains individual.
+- **H** arms a house at the current view. **B** opens Build, **I** finds an idle worker, **J** selects the home hall and **N** recruits. **Q** selects your queen, then centres her on a second press. **F** centres immediately.
+- Press **U** for the Reading Room and **L** for the technology tree. Use the upgrade button on the building or the matching national icon and level in the Library.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
   rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
   Existing workers and troops stay if housing falls. Build more space to resume recruitment.
@@ -259,7 +277,7 @@ Buildings and royal outfits change with each age. Upgrade either main hall to le
 | Legend | 1080 / 685 / 340 | Storehouse and archery range, 120 s | Berserkers and Whiteout to freeze rivals for nine seconds |
 
 General research is available only at a completed Reading Room (Royal Library). Each one has
-three research slots, including the active study. Build a second library to research another
+three research slots, including the active study. Cancel a specific study to recover its price. Build a second library to research another
 improvement at the same time. Each study applies across your settlement and can only be bought once.
 Age technologies share those slots. Choose one per age at no resource cost. The Armour forge
 handles armour and the Siege workshop queues siege research alongside unit training.
@@ -294,7 +312,7 @@ on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored 
   The stalls and timber pile show lifetime harbour deliveries for this session. The top bar shows available stock.
 - Double-click Yrsa, click her selected portrait or press **Space** to inspect the wardrobe. Drag to turn her. Press **1** to **4** to
   preview her outfits. These previews are independent of the economy.
-- **H** hides the interface. **?** opens the controls. Sound starts on. If your browser blocks autoplay, click or press a key to hear the game. Use the speaker button to mute it.
+- **Y** hides the interface. **?** opens the controls. Change shortcuts and camera speed in Options. Sound starts on. If your browser blocks autoplay, click or press a key to hear the game. Use the speaker button to mute it.
 
 Refreshing an active game address restores its matching checkpoint. A stale game address opens the menu. Use Restart match for a fresh start. Use **P** and **Load game** to resume a save. The queen profile persists when browser storage is available.
 

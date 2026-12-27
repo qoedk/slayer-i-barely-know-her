@@ -72,7 +72,11 @@ type Active = {
 export const activeVault = signal<Active | undefined>(undefined)
 export const driveStatus = signal<'idle' | 'busy' | 'saved' | 'changed' | 'failed' | 'downloaded'>('idle')
 let tail: Promise<void> = Promise.resolve()
+// Invalidate unfinished password and recovery forms as well as an unlocked
+// archive, including a file picker or decryption that completes after a lock.
+export const lockRevision = signal(0)
 export function lock() {
+  lockRevision.value++
   activeVault.value = undefined
   driveStatus.value = 'idle'
 }

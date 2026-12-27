@@ -42,13 +42,11 @@ test('encrypted transfer to a fresh browser, recovery, password change, safe res
     await button(device, 'Cloud saves').click()
     await device.screenshot({ path: info.outputPath('privacy.png') })
     await button(device, 'Unlock a vault').click()
-    await device
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'one.ravenfjord',
-        mimeType: 'application/octet-stream',
-        buffer: Buffer.from(raw),
-      })
+    await device.locator('input[type=file]').setInputFiles({
+      name: 'one.ravenfjord',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from(raw),
+    })
     await device.getByLabel('Vault password').fill(pass + 'wrong')
     await button(device, 'Unlock').click()
     await expect(device.getByRole('alert')).toContainText('Could not open')
@@ -127,4 +125,63 @@ test('synced folder path updates an opted-in named slot in play and refuses a ch
   await button(page, 'Confirm').click()
   await expect(page.getByText(/file changed on another device/)).toBeVisible()
   expect(await read()).toBe('newer file')
+})
+
+test('privacy notice, unfinished passwords and recovery keys are reset when a hidden tab locks', async ({
+  page,
+}) => {
+  await page.clock.install()
+  const key = await seed(page)
+  async function hidden(minutes: number) {
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await page.clock.fastForward(minutes * 60000)
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+  await hidden(1)
+  await expect(page.locator('.vault-panel code')).toHaveText(key)
+  await hidden(16)
+  await expect(page.locator('.privacy-note')).toContainText('GitHub Pages logs visitor IP addresses')
+  await expect(page.locator('.vault-panel input[type=password], .vault-panel code')).toHaveCount(0)
+  await button(page, 'Create a vault').click()
+  await expect(page.locator('.vault-panel code')).not.toHaveText(key)
+  for (const field of await page.locator('.vault-panel input[type=password]').all())
+    await expect(field).toHaveValue('')
+  await expect(page.locator('.vault-panel code')).toBeVisible()
+  expect(await page.context().cookies()).toEqual([])
+})
+
+test('a late file picker cannot write or reopen a vault after pagehide', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: () =>
+        new Promise<FileSystemFileHandle>((resolve) => {
+          Reflect.set(window, 'releaseFile', async () => {
+            const handle = await (
+              await navigator.storage.getDirectory()
+            ).getFileHandle('late.ravenfjord', { create: true })
+            resolve(handle)
+            return true
+          })
+        }),
+    })
+  })
+  await seed(page)
+  await button(page, 'Save in synced folder').click()
+  await page.waitForFunction(() => Reflect.has(window, 'releaseFile'))
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+  await expect(button(page, 'Unlock a vault')).toBeVisible()
+  await page.evaluate(() => Reflect.get(window, 'releaseFile')())
+  await page.waitForTimeout(600)
+  const size = await page.evaluate(async () => {
+    const handle = await (await navigator.storage.getDirectory()).getFileHandle('late.ravenfjord')
+    return (await handle.getFile()).size
+  })
+  expect(size).toBe(0)
+  await expect(button(page, 'Unlock a vault')).toBeVisible()
 })
