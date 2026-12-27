@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Separate live features from outstanding beta checks
+
+- Linked docs/RELEASE_STATUS.md from README.md and docs/PUBLIC_READINESS.md. Listed playable controls and saves, test revisions, remaining engineering checks and the human and physical device checks still needed. Added an anonymous eight-session player test sheet in docs/BETA_TEST.md and linked the campaign proposals from docs/CREATURES.md after afeaae9 made the manuscripts available. No game, audio, dependency or data-key changes.
+- Checked all local file links in the five documents. GitHub Pages run 52159556543 succeeded and served ec63663. All three lifecycle checks passed again on the public URL in Chrome, including the denied full-screen case and a return to a paused tab. The three-seed baseline is complete. Further controlled tuning and the final device report are still in progress.
+
 ## 2026-12-27 · Codex · Handle refused full-screen requests and check tab recovery
 
 - In src/main.tsx catch both entry and exit failures and keep the icon bound to the browser’s actual full-screen state. Use the existing timed status caption in src/game.ts with interface copy in src/i18n/en.ts. No new storage keys, audio or queen dialogue.

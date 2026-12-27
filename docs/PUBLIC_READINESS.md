@@ -1,5 +1,7 @@
 # Ravenfjord public release plan
 
+**[Open the implementation checklist and release evidence](RELEASE_STATUS.md)** for completed changes, player instructions and outstanding work. The original targets below describe the starting build.
+
 27 December 2026. Start from the published 20-court revision `1e8a294`. This is a plan for a wider public launch of the existing browser game. Targets below are proposed acceptance criteria.
 
 ## 1. Establish a build we can compare

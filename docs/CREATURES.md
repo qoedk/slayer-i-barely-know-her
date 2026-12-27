@@ -29,13 +29,13 @@ A fuzzy comparison strips an initial “the”, case, accents, punctuation and s
 | [Three courts](THREE_COURTS.md#L85) lines 85–119, 158–178 | Pet cast, featured units and proposed special actions | The five slots per court and unit titles are shipped. Extra beats in the brief, such as a wishweevil rescuing the bee, jellylet landing lights or a tug basket, remain proposals. A written beat does not imply a new rig or a second set of voice recordings. |
 | [Tutorial](../src/i18n/haus.ts#L53) | Mother and a cat on a keyboard | The cat is a joke in the recorded save lesson. The playable tutorial uses the Viking pet rows. No separate recruit or click target. |
 
-The following line references are to local planning manuscripts. They remain outside the public source tree. No campaign or related audio is shipped by this change.
+The [campaign manuscripts](../campaigns/README.md) entered the public repository in afeaae9. These entries cover the proposals in those documents. No campaign or related audio is shipped by this change.
 
-| Local manuscript | Recurring subject | Treatment |
+| Planning manuscript | Recurring subject | Treatment |
 | --- | --- | --- |
-| Bring Your Own Crown, README lines 46, 59, 78 and 85–98, BUILD lines 26 and 49–50, DECISIONS line 22 | White messenger pigeon and aviary | Proposed courier, working name **Carrie Correspondence**. Link the cake, keeper, cage and letter to one bird. The other birds are a flock. The marble horse is scenery. |
-| Neighbourhood Takeover, README lines 27–32, 46–48, 62, 88, 99, 172, 187 and 211–235, DECISIONS lines 24–28 and 80–81 | Sari’s elephant column, Shah’s peacock, a moth and horses | Proposed elephant formation linked to India. The peacock, working name **Fan Favourite**, looks at a separate roast. The moth in the trumpet and incidental horses are scenery. The seal is a signet. |
-| Garden Party, lines 20–24, 33–38, 80, 96, 125 | Elephant escort and siege column | The same Indian elephant formation. Fox Pass is a place. Keep the written cinematic blocking separate from deployed behaviour. |
+| [Bring Your Own Crown](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/README.md#L46), README lines 46, 59, 78 and 85–98, BUILD lines 26, 33, 43 and 48–50, DECISIONS lines 19 and 22 | White messenger pigeon and aviary | Proposed courier, working name **Carrie Correspondence**. Link the cake, keeper, cage and letter to one bird. The other birds are a flock. The marble horse is scenery. |
+| [Neighbourhood Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/README.md#L27), README lines 27–32, 46–48, 62, 88, 99, 172, 187 and 211–235, DECISIONS lines 24–28 and 80–81 | Sari’s elephant column, Shah’s peacock, a moth and horses | Proposed elephant formation linked to India. The peacock, working name **Fan Favourite**, looks at a separate roast. The moth in the trumpet and incidental horses are scenery. The seal is a signet. |
+| [Garden Party](GARDEN_PARTY.md#L20), lines 20–24, 33–38, 80, 96, 125 | Elephant escort and siege column | The same Indian elephant formation. Fox Pass is a place. Keep the written cinematic blocking separate from deployed behaviour. |
 
 ## Checks still requiring people
 
