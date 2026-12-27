@@ -393,7 +393,7 @@ test('the Sound free-for-all resolves instead of reversing both scout routes eve
   let stolen = false
   for (let i = 0; i < cfg.tick * 240 && !s.contest!.result; i++) {
     step(s)
-    stolen ||= s.contest!.notices.some(e => e.event === 'stolen')
+    stolen ||= s.contest!.notices.some((e) => e.event === 'stolen')
   }
   expect(s.contest!.result).toMatchObject({ outcome: 'defeat', reason: 'score' })
   expect(stolen).toBe(true)
@@ -413,5 +413,90 @@ test('Peaceful and a truce prevent new thefts without stranding a returning carr
     expect(crown(s, 'player').state.status).toBe('home')
     const home = crown(s, 'main').stand
     expect(sq(u.path.at(-1)!, home)).toBeLessThanOrEqual(snatch.radius ** 2)
+  }
+})
+
+test('a fresh free-for-all rider tries another crown after seeing a guarded stand, including after reload', () => {
+  let s = start({
+    ...standard,
+    seed: 2027,
+    mode: 1,
+    temper: 2,
+    terrain: 5,
+    faction: 3,
+    rival: 2,
+    battle: 'crown',
+  })
+  s.tick = 220 * cfg.tick
+  const rider = scout(s, 'main')
+  const target = crown(s, 'player').stand
+  const other = crown(s, 0)
+  const home = where(crown(s, 'main').stand)
+  const guards = Array.from({ length: 3 }, () => fighter('guard', s.war.next++, target))
+  s.war.army.push(...guards)
+  rider.position = home
+  planCrowns(s)
+  expect(rider.path.at(-1)).toEqual(target)
+  rider.position = { x: target.x + 5, z: target.z }
+  rider.path = [where(target)]
+  planCrowns(s)
+  // Seeing guards does not interrupt the committed trip.
+  expect(rider.snatch).toBe('player')
+  expect(rider.path.at(-1)).toEqual(target)
+  const spawn = () => {
+    const w = s.war
+    w.guards = w.guards.filter((g) => g.kind !== 'scout')
+    const replacement = fighter('scout', w.next++, home)
+    w.guards.push(replacement)
+    return replacement
+  }
+  spawn()
+  s = reload(s)
+  s.tick += cfg.tick * 8
+  planCrowns(s)
+  const fresh = scout(s, 'main')
+  expect(fresh.path.at(-1)).toEqual(other.stand)
+  expect(fresh.snatch).toBeUndefined()
+  // An old defensive sighting is not a permanent ban.
+  s.tick += cfg.tick * snatch.search
+  const retry = spawn()
+  planCrowns(s)
+  expect(retry.path.at(-1)).toEqual(target)
+})
+
+test('the remembered defence requires visible guards and never prevents the only available trip', () => {
+  const s = game(1, 981)
+  s.tick = 220 * cfg.tick
+  const rider = scout(s, 'main')
+  const target = crown(s, 'player').stand
+  const own = crown(s, 'main')
+  const guard = () => fighter('guard', s.war.next++, target)
+  const soldiers = Array.from({ length: snatch.escort + 1 }, guard)
+  s.war.army.push(...soldiers)
+  rider.path = [where(target)]
+  planCrowns(s)
+  expect(own.guarded).toBeUndefined()
+  rider.position = { x: target.x + 5, z: target.z }
+  const last = soldiers.at(-1)!
+  last.hidden = true
+  planCrowns(s)
+  expect(own.guarded).toBeUndefined()
+  last.hidden = false
+  planCrowns(s)
+  expect(own.guarded).toEqual({ owner: 'player', tick: s.tick })
+  crown(s, 0).state = { status: 'retired' }
+  rider.position = where(own.stand)
+  rider.path = []
+  rider.snatch = undefined
+  planCrowns(s)
+  expect(rider.path.at(-1)).toEqual(target)
+  for (const entry of [
+    { owner: 'main', tick: s.tick },
+    { owner: 'player', tick: s.tick + 1 },
+    { owner: 500, tick: s.tick },
+    { owner: 'player', tick: -1 },
+  ] as const) {
+    own.guarded = entry
+    expect(() => decode(snapshot(s, 'invalid report'))).toThrow()
   }
 })

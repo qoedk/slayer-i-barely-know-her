@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Remember a defended stand between scout losses
+
+- src/sim/crowns.ts can keep one optional contest.crowns[].guarded observation per court, using only the opposing owner and tick. A replacement scout may try another target for 45 seconds after seeing a defended home stand. Keep an existing rider's course and always allow a sole target. Documented in docs/DESIGN.md.
+- Tests in tests/crowns.test.ts cover the live sight requirement, expiry, continued approach, validation and single target. All 44 cases across six suites passed. In 36 paired scripted games every match still scored. Scout losses across sides fell from 420 to 215 and the longest match from 2,212.4 to 990.4 seconds. The median rose from 112.3 to 119.85 seconds. In 24 additional games all scored with losses down from 71 to 60. Human pacing and balance remain open.
+- Run 52170694132 published c40465b and the public URL served that revision.
+
 ## 2026-12-27 · Codex · Route around rival buildings on an existing march
 
 - A scout carrying a crown on Blossom Sound kept walking into the obelisk at (173, −66). A player guard with an order beyond the same plot also got stuck. In src/sim/harbour.ts check whether the next waypoint crosses the local rival footprint on the collision axis. Rejoin the same goal using nearby visible obstructions. Leave sliding past a corner alone. No new save keys.

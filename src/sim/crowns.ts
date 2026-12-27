@@ -24,6 +24,8 @@ export type Crown = {
   state: CrownState
   // Only sightings enter the fog cache. A ship does not disclose its track.
   seen: Partial<Record<Side, Point>>
+  // The last opposing stand this court actually saw heavily guarded.
+  guarded?: { owner: Owner; tick: number }
 }
 export type Result = 'victory' | 'defeat' | 'draw'
 export type Contest = {
@@ -404,9 +406,8 @@ export function planCrowns(s: State) {
         (c) =>
           allegiance(s, c.owner) !== team && c.state.status !== 'retired' && c.state.status !== 'carried',
       )
-      const weight = (c: Crown) => {
-        const at = view(c).at
-        const seen = people.filter(
+      const guards = (at: Point) =>
+        people.filter(
           (a) =>
             !a.aboard &&
             !a.u.hidden &&
@@ -415,8 +416,15 @@ export function planCrowns(s: State) {
             sq(a.at, at) <= rules.watch ** 2 &&
             sees(s, people, team, a.at),
         ).length
-        return Math.sqrt(sq(rider.position, at)) + seen * rules.watch
+      const weight = (c: Crown) => {
+        const at = view(c).at
+        return Math.sqrt(sq(rider.position, at)) + guards(at) * rules.watch
       }
+      // A replacement may try another stand for one search interval.
+      // Keep the current ride committed even if the sentries leave sight.
+      if (own.guarded && s.tick - own.guarded.tick >= cfg.tick * rules.search) delete own.guarded
+      const choices =
+        enemies.length > 1 && own.guarded ? enemies.filter((v) => v.owner !== own.guarded!.owner) : enemies
       // A sentry entering and leaving sight can reverse the preferred target
       // every second. Finish the current search while the visible or last
       // known destination is still valid. Theft still requires live sight.
@@ -424,12 +432,16 @@ export function planCrowns(s: State) {
       const c =
         enemies.find((v) => v.owner === rider.snatch) ??
         (goal && enemies.find((v) => close(goal, view(v).at))) ??
-        enemies.sort((a, b) => weight(a) - weight(b))[0]
+        choices.sort((a, b) => weight(a) - weight(b))[0]
       if (c) {
         const { live, at } = view(c)
         // Do not automatically claim unseen loot just because a rider went
         // looking in the right place. Recheck on the next decision tick.
-        if (live) rider.snatch = c.owner
+        if (live) {
+          rider.snatch = c.owner
+          if (enemies.length > 1 && c.state.status === 'home' && guards(at) > rules.escort)
+            own.guarded = { owner: c.owner, tick: s.tick }
+        }
         if (!close(rider.position, at) && (!rider.path.length || !close(rider.path.at(-1)!, at)))
           ride(s, rider, at, live ? c.owner : undefined)
       }
@@ -488,6 +500,16 @@ export function validContest(s: State) {
   return game.crowns.every((c, i) => {
     const state = c.state
     if (c.owner !== owners[i] || !valid(c.stand) || !c.seen || !Object.values(c.seen).every(valid))
+      return false
+    if (
+      c.guarded !== undefined &&
+      (!c.guarded ||
+        !owners.includes(c.guarded.owner) ||
+        allegiance(s, c.owner) === allegiance(s, c.guarded.owner) ||
+        !Number.isSafeInteger(c.guarded.tick) ||
+        c.guarded.tick < 0 ||
+        c.guarded.tick > s.tick)
+    )
       return false
     if (state.status === 'home' || state.status === 'retired') return !('unit' in state) && !('at' in state)
     if (state.status === 'dropped') return valid(state.at) && !('unit' in state)

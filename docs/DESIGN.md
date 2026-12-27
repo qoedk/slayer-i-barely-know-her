@@ -468,4 +468,6 @@ Each court may own one scout, counting transport passengers and paid replacement
 
 An AI escort can break the hostile wall or gate that blocks the next step of a nearby rider. Ground troops approach and strike at their usual range, damage and cooldown. A scout waits for the opening. The escort checks the rider and the obstruction before every strike. Friendly barriers, Peaceful play and truces do not authorise a breach.
 
+In a contest with a choice of targets a rider can report one opposing home stand with more visible defenders nearby than its escort allowance. Count opponents within 12 units except scouts, passengers and hidden troops. Keep the current approach. A fresh search can prefer another crown for 45 seconds. The optional report in `contest.crowns[].guarded` contains only the opposing owner and observation tick. It supplies no continuing sight and never disqualifies the last target.
+
 Reproduce the scripted rehearsal with `bun tools/release-trials.ts <new-directory> pilot 3600`. Use a separate directory for each revision. Raw files retain per-second orders, economies at 5, 12, 25 and 40 minutes, wave and event evidence and a final outcome. A time limit is unresolved. The scripts use ordinary orders. They do not measure live human ability.
