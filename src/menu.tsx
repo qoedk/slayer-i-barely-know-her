@@ -2,6 +2,7 @@ import { chapters,mother,tuition } from './i18n/haus'
 import { menu as m } from './i18n/menu'
 import { captions } from './i18n/realm'
 import { dynastyText } from './i18n/dynasty'
+import { drawHeadline } from './loading'
 import { introDuration } from './data/menu'
 import { edgeScroll, toggleEdgeScroll, scrollMode, setScrollMode } from './cameraInput'
 import { graphicsModes } from './data/graphics'
@@ -233,6 +234,7 @@ function Title() {
 }
 
 function Opening({ skip }: { skip: () => void }) {
+  const [headline] = useState(() => drawHeadline().line)
   const film = useRef<HTMLVideoElement>(null)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const [muted, setMuted] = useState(!audible.value)
@@ -263,6 +265,7 @@ function Opening({ skip }: { skip: () => void }) {
     <div class="opening">
       {!reduced && <video ref={film} playsInline src="./harbour.mp4" onEnded={skip} />}
       <Title />
+      <div class="opening-headline">{headline}</div>
       <button class="skip-film" aria-label={m.skip} onClick={skip}>
         <small>{m.skip} · Esc</small>
       </button>

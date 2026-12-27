@@ -432,3 +432,11 @@ See the [current roadmap and civilisation handoff](ROADMAP.md) for the agreed ph
 - **(open)** Whether solo players keep permanent stat bonuses alongside their wardrobe collection.
 - **(open)** Whether to mix individual pieces across outfit lines or start with complete sets.
 - GitHub Pages deployment is configured. See [development](../README.md#development).
+
+## Opening and match headlines
+
+The opening film (or reduced-motion still) draws one general headline. Visiting the menu, pausing and opening setup do not draw. Match launch, restart and Continue use the requested or restored setup. The entry and engine stages share one draw. Keep the error state separate and never delay play to extend a headline.
+
+Choose among general (40), player (30) and primary opponent (30) by weight, then uniformly within the chosen pool. Exclude every headline displayed on the previous eight screens across sessions and matchups before drawing. Omit unavailable or exhausted pools and redistribute proportionately. Mirror matches keep both roles. General messages carry the crown, player messages the court crest and label, and taunts the opponent's crest and explicit attribution. Ravenfjord remains the Viking settlement.
+
+Keep ten general lines and three per role for every registered court in src/i18n/loading.ts. These are unvoiced interface headlines. The browser stores only the most recent eight strings in ravenfjord.loading.v1, falling back to session storage then memory if necessary. No changes to saves, replays or simulation randomness.

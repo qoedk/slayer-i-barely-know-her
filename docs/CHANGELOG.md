@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-27 · Codex · Random opening and match headlines
+
+- Added 130 text-only headlines in src/i18n/loading.ts, including the Motherboard’s Whore-Oh-Whore taunt. src/data/loading.ts sets 40/30/30 weights and eight exclusions. src/loading.tsx records ravenfjord.loading.v1. entry, main, match and menu share launch context across loader stages. Updated menu.css, style.css and DESIGN. No save or recording changes.
+- Added tests/loading.test.ts and tests/loading.spec.ts. Checked all 20 court pairs in mirror games, 130 distinct strings, depleted pools and 200 repeat checks. Compared Chrome captures head-before, head-intro, head-general, head-home and head-rival at 1024×640. Switched the general crest from a longship to a crown. No 3D assets changed. Chrome passed the intro, menu and ten launches with one history entry per screen through engine handoff. Full release verification runs on Pages.
+
 ## 2026-12-27 · Codex · Royal Library national catalogue and reliable cancellation
 
 - In court, orders, strategy, voxel-icon, style and i18n/court, show national building portraits with name and level progression, cost, seconds and requirements. Added room occupancy and three stable slots with independent tree and cancel targets. The cancelStudy decree checks room and studyKey against the exact paid job in sim/court. No stored schema change.

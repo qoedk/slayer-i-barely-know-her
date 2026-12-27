@@ -432,23 +432,17 @@ function Hud() {
     </div>
   )
 }
-function App() {
+type Loader = import('preact').ComponentChildren
+function App({ loader }: { loader: Loader }) {
   return (
     <>
       <canvas id="harbour" aria-label={en.view} />
-      {ready.value ? (
-        <Hud />
-      ) : (
-        <div class="loading">
-          <Crest id={4} />
-          {failed.value ? en.error : en.loading}
-        </div>
-      )}
+      {ready.value ? <Hud /> : failed.value ? <div class="loading">{en.error}</div> : loader}
     </>
   )
 }
-export function startGame(root: Element) {
-  render(<App />, root)
+export function startGame(root: Element, loader: Loader) {
+  render(<App loader={loader} />, root)
   requestAnimationFrame(() => {
     try {
       game = play(document.querySelector('canvas')!)

@@ -82,6 +82,10 @@ export function entry() {
   return 'home'
 }
 
+export function loadingSetup() {
+  return restored?.realm.setup ?? requestedSetup
+}
+
 function enterGame(ticket: { setup: Setup } | { slot: number }) {
   try {
     const id = crypto.randomUUID()

@@ -82,6 +82,18 @@ button svg {
   background: radial-gradient(#203537, #0d181b);
   font: 24px var(--display);
 }
+.loading strong {
+  font: normal clamp(26px, 4vw, 64px)/1.12 var(--display);
+  text-align: center;
+  text-wrap: balance;
+  max-width: min(90vw, 24ch);
+}
+.loading small {
+  color: var(--gold);
+  font: 500 clamp(15px, 1.5vw, 21px) Jost, sans-serif;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
 .loading svg {
   color: var(--gold);
   width: 80px;

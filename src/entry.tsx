@@ -1,7 +1,7 @@
 import { render } from 'preact'
-import { entry } from './match'
+import { entry, loadingSetup } from './match'
 import { en } from './i18n/en'
-import { Crest } from './icons'
+import { matchLoader } from './loading'
 import { Menu } from './menu'
 import '@fontsource/jost/latin-500.css'
 import './style.css'
@@ -12,16 +12,11 @@ const initial = entry()
 document.title = en.title
 if (initial === 'play') {
   // Keep the 3D engine and model factories out of the film and setup route.
-  render(
-    <div class="loading">
-      <Crest id={4} />
-      {en.loading}
-    </div>,
-    root,
-  )
+  const loader = matchLoader(loadingSetup())
+  render(loader, root)
   void import('./main')
     .then(({ startGame }) => {
-      startGame(root)
+      startGame(root, loader)
     })
     .catch((error) => {
       render(<div class="loading">{en.error}</div>, root)
