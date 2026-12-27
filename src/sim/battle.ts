@@ -566,9 +566,9 @@ function defend(s: World) {
     rivalSpace(s)>=weight('catapult')&&resources.every(k=>t.stock[k]>=ranks.catapult.cost[k])
     ? 'catapult':reinforce&&available('range')&&war.guards.filter(g=>g.kind==='archer').length<fighters*push.ranged&&
       resources.every(k=>t.stock[k]>=ranks.archer.cost[k])?'archer':undefined
-  // The workshop can add one escort and one siege flyer to a developed
+  // The airfield can add one escort and one siege flyer to a developed
   // rival army. Pay normal prices and leave the opening roster unchanged.
-  const air = war.difficulty>=2 && t.era>=2 && available('workshop') && fighters>=warlord.keep
+  const air = war.difficulty >= warlord.aviationDifficulty && t.era>=2 && available('hangar') && fighters>=warlord.keep
     ? (['airbow','bomber'] as const).find(k=>allows(house(s.realm.setup.rival),k) &&
       t.era>=requires[k]! && !war.guards.some(g=>g.kind===k) &&
       rivalSpace(s)>=weight(k) && resources.every(r=>t.stock[r]>=ranks[k].cost[r]))
@@ -584,7 +584,12 @@ function defend(s: World) {
   const producer=(kind:Troop)=>t.sites.find(v=>complete(v) && (kind===court.trade?.unit?v.kind==='barracks':recruits[v.kind]?.includes(kind)))
   const kind = war.recruit ?? ((requires[desired]??0)>t.era || !allows(court,desired) ||
     !producer(desired) || t.aether<mana(desired) ? 'guard':desired)
-  const camp=producer(kind)
+  // An old save can have a paid aircraft half-built at a Workshop. Only
+  // this paid job may finish there, and it keeps its original workplace.
+  const paidFlight = war.recruit && flying(kind)
+    ? t.sites.find(v=>v.id===t.trainingSite && (v.kind==='workshop' || v.kind==='hangar') && complete(v))
+    : undefined
+  const camp=paidFlight ?? producer(kind)
   if(!camp || t.project?.site===camp.id) return
   const mounted=kind===court.trade?.unit
   if (!war.recruit) {

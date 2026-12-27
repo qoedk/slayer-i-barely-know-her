@@ -96,7 +96,7 @@ Tick **Clean building names** in the pause menu for plain labels.
 
 ### Rally points
 
-Select either Great Hall, Barracks, Archery range, Siege workshop or Harbour. Right-click a destination or press **Set rally point** and click. **Esc** cancels targeting. **Clear rally point** restores normal spawning. A flag shows the selected building’s destination. Each building remembers its own point in saves.
+Select either Great Hall, Barracks, Archery range, Siege workshop, Airfield or Harbour. Right-click a destination or press **Set rally point** and click. **Esc** cancels targeting. **Clear rally point** restores normal spawning. A flag shows the selected building’s destination. Each building remembers its own point in saves.
 
 Hall recruits sent to a known resource start harvesting it. A second Great Hall has its own flag. Harbours use open water for transports and longships. Fishing boats keep to their own grounds.
 
@@ -247,6 +247,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 | Great Hall | 80 Grain, 140 Timber and 40 Ore | A second home at Legend with deliveries, villager training, six beds and arrows |
 | Archery range | 35 Timber and 5 Ore | Trains Archers from Banner |
 | Siege workshop | 50 Timber and 20 Ore | Trains Rune catapults from Crown. Triple damage to buildings |
+| [Airfield](docs/AIR_WINGS.md) | 55 Timber and 25 Ore | Under Build → Army. Flying archers and transports at Crown, bombers at Legend |
 
 Double-click a building to select matching buildings in view. Set shared rally points or train across selected camps. Group upgrades apply to matching levels within budget. Demolition affects the one building you clicked.
 
@@ -280,7 +281,7 @@ General research is available only at a completed Reading Room (Royal Library). 
 three research slots, including the active study. Cancel a specific study to recover its price. Build a second library to research another
 improvement at the same time. Each study applies across your settlement and can only be bought once.
 Age technologies share those slots. Choose one per age at no resource cost. The Armour forge
-handles armour and the Siege workshop queues siege research alongside unit training.
+under Magic & study handles armour and the Siege workshop queues siege research alongside ground units. The Airfield trains flying units.
 The upgrade catalogue sends orders to the buildings you choose, leaving research slots free.
 
 Select a building to upgrade it directly, even when the Reading Room is full. Training and

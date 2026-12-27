@@ -108,6 +108,10 @@ function site(k: NewCourt, style: string, kind: string, seed: number, rival: boo
     }
   })
   if (lenses) base.name = style + '-' + kind
+  gardenPlot(base, k, kind, seed)
+  return base
+}
+export function gardenPlot(base: Group, k: NewCourt, kind: string, seed: number) {
   if (!['road', 'bridge', 'temple'].includes(kind)) {
     const bed = new Batch(true)
     garden(bed, k, kind, seed)
@@ -115,7 +119,6 @@ function site(k: NewCourt, style: string, kind: string, seed: number, rival: boo
     ground.name = 'court-ground'
     base.add(ground)
   }
-  return base
 }
 export const dandelion = (kind: string, seed: number, rival = false) =>
   site('fae', 'dandelion', kind, seed, rival)

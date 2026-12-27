@@ -11,7 +11,7 @@ import { shinobi } from './sim/shinobi'
 import {allows, dynasty, house} from './data/dynasty'
 import {courtFor} from './i18n/registry'
 import { portrait, Voxel } from './voxel-icon'
-import type { Sequence } from './data/voxels'
+import type { CommandIcon } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
@@ -298,7 +298,7 @@ function Art({ kind }: { kind: Art }) {
 type ActionProps = {
   technology?: string
   picture?: string
-  voxel?: Sequence
+  voxel?: CommandIcon
   kind: Art
   title: string
   nickname?: string

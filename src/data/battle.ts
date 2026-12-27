@@ -297,7 +297,9 @@ export const warlord = {
   outpostLimit: [0, 1, 2, 3],
   expansionInterval: [0, 0, 210, 150],
   surveyRadius: [0, 75, 96, 120],
-  industry: ['library', 'forge', 'workshop', 'sanctum', 'range', 'yard', 'mine', 'store', 'obelisk'],
+  // The position in this list is the stable site ID offset in saved towns.
+  industry: ['library', 'forge', 'workshop', 'sanctum', 'range', 'yard', 'mine', 'store', 'obelisk', 'hangar'],
+  aviationDifficulty: 2,
   industryLimit: [0, 3, 6, 9],
   // Recruits widen with her age: archers from the first, berserkers from the second.
   roster: [

@@ -1,6 +1,6 @@
 # Royal Air Wings
 
-Train at a completed Workshop from Crown. Siege bombers need Legend. Flyers travel directly over water, walls and ridges. Archers and towers can shoot them down. Keep ground troops for occupation.
+Choose **Build → Army → Airfield** at Crown. Each court has its own name and model. Pay 55 Timber and 25 Ore for the site, then train archers and transports there. Siege bombers need Legend. Flyers travel directly over water, walls and ridges. Archers and towers can shoot them down. Keep ground troops for occupation.
 
 Select a transport near troops and use Load nearby. Fly to clear ground and choose Unload. A lost transport takes its passengers with it.
 
@@ -34,3 +34,19 @@ Select a transport near troops and use Load nearby. Fly to clear ground and choo
 Read the first two sheets across, with two courts per row in the order above. Each trio shows the archer, bomber and transport. All use the in-game scale. Team paint follows the owner. Watch for the bow, three charges or passenger basket when the upper body is hidden.
 
 The pose sheet follows the last three courts. The beetle flies on hinged wings beneath two jewel cases. A mushroom cap pulses over the charges. Three swinging seed heads support a cradle. The skate flexes crescent fins, the eclipse has two crossing orbits, and two jelly bells pulse above a shared deck. On the mechanical craft, four rotors turn in opposing pairs, a piston operates inside counter-rotating gears, and the lift jets lengthen when moving. Run `node tools/air-wings.mjs` to recreate the sheets, close views and the [production icons](../public/air-wings.png).
+
+## Find your Airfield
+
+[Playing scale](art/airfields/playing.jpg) · [Rear view in greyscale](art/airfields/rear.jpg) · [All twenty names and buildings](art/airfields/gallery.jpg) · [Button icons](../public/airfields.png)
+
+Follow the row for your court in the [gallery](art/airfields/gallery.jpg), starting at the top left. The two comparison sheets show an archery range, Workshop, part-built Airfield, regular Airfield, upgraded Airfield, third tier at Legend and rival Airfield. The shared signs are a striped windsock, two chevrons and a launch deck. Level II adds landing lights. Level III adds gold fins. Axiom’s rotor spins when the building is complete. A teal windsock belongs to you and a red one to the rival.
+
+Select an Airfield twice in quick succession to select the matching sites in view. Choose a flyer to place one order at each eligible site, subject to housing and the resources you have left. A busy Airfield keeps its own queue. Give the group a rally point the same way as other training buildings. At the Royal Library, a single Airfield level applies to all of them, including future builds.
+
+The Workshop keeps rams, catapults and siege research. Aircraft paid for there in an older save still finish there and can be cancelled for a refund. Keep a separate copy of the old save if you need to open it on a build from before Airfields existed. The Forge is under **Build → Magic & study**, leaving four choices in Army at laptop widths.
+
+Run `node tools/airfields.mjs` to recreate the atlas and all review sheets, including enlarged views in `output/airfields/close.jpg`. The shots use the in-game construction, age and team models. Greyscale and colour views share a 28-unit camera height at 720 pixels.
+
+### Carrying paid Workshop orders forward
+
+Run `bun tools/save-probes.ts write ../flight-fixtures --flight` with this script in a checkout of `2364e0b`, then `bun tools/save-probes.ts read ../flight-fixtures --flight` with the Airfield game. Use a new directory each time. The 60 generated saves span each court and all three victory rules. Each contains a Workshop with an archer almost ready and a transport paid behind it, two Libraries with four jobs and a Harbour with two ships on order. The crown saves include an occupied carrier. Compare the entire restored match and the next 100 ticks, including production, with the original build.

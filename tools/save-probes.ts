@@ -1,11 +1,15 @@
 // bun tools/save-probes.ts write <new folder>, then run this same script
 // with "read" against a proposed rollback checkout and the same folder.
+// Pass --flight to write and read to carry a paid air wing from its old producer.
 // Only generated matches. No browser storage, user saves or vault secrets.
 import { strict as assert } from 'node:assert'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { factions } from '../src/data/dynasty'
-import { berths } from '../src/data/expansion'
+import type { Plan } from '../src/data/settlement'
+import { ranks } from '../src/data/battle'
+import { settings } from '../src/data/harbour'
+import { berths, recruits } from '../src/data/expansion'
 import { battleTypes } from '../src/data/modes'
 import { snapshot, decode } from '../src/match'
 import { decree } from '../src/sim/court'
@@ -14,6 +18,7 @@ import { start, step, type State } from '../src/sim/harbour'
 import { orderShip, shipOrders, standard } from '../src/sim/realm'
 import { generate } from '../src/sim/terrain'
 
+const flights = process.argv.includes('--flight')
 const task = process.argv[2],
   folder = process.argv[3]
 if ((task !== 'write' && task !== 'read') || !folder) throw Error('Use read or write and a test directory')
@@ -31,9 +36,14 @@ function restored(raw: string) {
     [0, 1],
   )
   if (p.battle === 'crown') assert.equal(s.contest?.crowns[1]?.state.status, 'carried')
+  if (flights) assert.deepEqual(s.war.camp.find((c) => c.site === 4)?.queue, ['airbow', 'airlift'])
   const before = capture(s)
   for (let i = 0; i < 100; i++) step(s)
   assert.equal(s.tick, before.tick + 100)
+  if (flights) {
+    assert(s.war.army.some((a) => a.kind === 'airbow'))
+    assert.deepEqual(s.war.camp.find((c) => c.site === 4)?.queue, ['airlift'])
+  }
   return [before, capture(s)]
 }
 let checked = 0
@@ -66,7 +76,20 @@ for (const faction of factions)
         decree(s, { action: 'research', library: 1, study })
       decree(s, { action: 'research', library: 2, study: 'guard' })
       for (const kind of [0, 1] as const) orderShip(s, s.sites[2]!, kind)
-      step(s)
+      if (flights) {
+        const producer = (Object.keys(recruits) as Plan[]).find((k) => recruits[k]?.includes('airbow'))
+        if (!producer) throw Error('Missing aircraft producer')
+        s.sites.push(
+          { kind: producer, id: s.nextSite++, x: 33, z: -12, progress: 999 },
+          { kind: 'house', id: s.nextSite++, x: 39, z: -12, progress: 999 },
+        )
+        step(s, [
+          { type: 'enlist', kind: 'airbow', site: 4 },
+          { type: 'enlist', kind: 'airlift', site: 4 },
+        ])
+        const camp = s.war.camp.find((c) => c.site === 4)!
+        camp.time = settings.tick * ranks.airbow.seconds - 10
+      } else step(s)
       if (s.contest) {
         const u = s.war.army.find((a) => a.kind === 'scout')!
         const crown = s.contest.crowns[1]!

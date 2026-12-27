@@ -3,7 +3,7 @@ import {courts} from './i18n/registry'
 import { architecture, missingArchitecture } from './data/architecture'
 import { commandArt } from './i18n/skirmish'
 import { lakePortraits, portraits, deltaPortraits, fjordPortraits } from './data/portraits'
-import { sequences, frames, type Sequence } from './data/voxels'
+import { sequences, frames, type CommandIcon } from './data/voxels'
 
 function sprite(file: string, row: number, rows: number) {
   return (
@@ -20,10 +20,10 @@ function sprite(file: string, row: number, rows: number) {
 }
 
 export function portrait(kind: string) {
-  if (kind === 'library') {
+  if (kind === 'library' || kind === 'hangar') {
     const index = courts.findIndex(c => c.art === commandArt)
     if (index >= 0) return <span aria-hidden="true" class="voxel-icon" style={{
-      animation: 'none', backgroundImage: 'url(' + import.meta.env.BASE_URL + 'reading-rooms.png)',
+      animation: 'none', backgroundImage: 'url(' + import.meta.env.BASE_URL + (kind === 'hangar' ? 'airfields.png)' : 'reading-rooms.png)'),
       backgroundSize: '100% ' + courts.length * 100 + '%', backgroundPosition: 'center ' + index * 100 / (courts.length - 1) + '%',
     }} />
   }
@@ -119,6 +119,7 @@ export function portrait(kind: string) {
   return row < 0 ? null : sprite('petal-atlas.png', row, portraits.length)
 }
 
-export function Voxel({ kind }: { kind: Sequence }) {
+export function Voxel({ kind }: { kind: CommandIcon }) {
+  if (kind === 'hangar') return portrait(kind)
   return portrait(kind) ?? sprite('voxel-atlas.png', sequences.indexOf(kind), sequences.length)
 }

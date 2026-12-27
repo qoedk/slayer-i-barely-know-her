@@ -202,6 +202,8 @@ function applyCourt(c: Civilisation) {
   ui.crew = c.copy.uiCrew
   ui.benefit.sanctum = c.copy.uiBenefitSanctum
   ui.benefit.workshop = c.copy.uiBenefitWorkshop
+  ui.benefit.hangar = 'Airfield · Train ' + c.units.airbow + ' and ' + c.units.airlift +
+    ' at Crown. ' + c.units.bomber + ' joins at Legend.'
   warText.error.incomplete = c.copy.warTextErrorIncomplete
   warText.error.aether = c.copy.warTextErrorAether
   warText.event.routed = c.copy.warTextEventRouted

@@ -5,7 +5,7 @@ import { courtFor } from '../src/i18n/registry'
 import { houses } from '../src/data/dynasty'
 import { airLabels } from '../src/i18n/flight'
 for (const faction of [0, 1, 2, 17, 18, 19]) {
-  test('national aircraft at the Workshop ' + faction, async ({ page }, info) => {
+  test('national aircraft at the airfield ' + faction, async ({ page }, info) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
@@ -17,7 +17,7 @@ for (const faction of [0, 1, 2, 17, 18, 19]) {
       s.court.era = 3
       s.stock = { grain: 950, ore: 950, timber: 950 }
       s.sites.push(
-        { kind: 'workshop', id: 1, x: 17, z: -9, progress: 9999 },
+        { kind: 'hangar', id: 1, x: 17, z: -9, progress: 9999 },
         { kind: 'house', id: 2, x: 23, z: -9, progress: 9999 },
       )
       s.nextSite = 3
@@ -38,7 +38,7 @@ for (const faction of [0, 1, 2, 17, 18, 19]) {
           .map((n) => n.getAttribute('aria-label')),
       )
     expect(overflow).toEqual([])
-    await page.screenshot({ path: info.outputPath('workshop.jpg') })
+    await page.screenshot({ path: info.outputPath('airfield.jpg') })
     for (let i = 1; i <= 3; i++) {
       await page.evaluate(() => {
         window.__game.desk.state.war.camp[0]!.time = 10000

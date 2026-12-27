@@ -1,3 +1,4 @@
+import { wings } from './flight'
 import {campaignRules} from './saga'
 import { plots, troops, type Troop } from './battle'
 import type { Age, Point } from './harbour'
@@ -28,13 +29,15 @@ export const industry: Partial<Record<Plan, Resource>> = { farm: 'grain', mine: 
 export const recruits: Partial<Record<Plan, Troop[]>> = {
   barracks: ['guard', 'seer', 'berserker', 'warden'],
   range: ['archer'],
-  workshop: ['catapult', 'ram','airbow','bomber','airlift'],
+  workshop: ['catapult', 'ram'],
+  hangar: [...wings],
   sanctum: ['mage', 'wizard', 'witch', 'warlock', 'solar'],
 }
 export const requires: Partial<Record<Plan | Troop, Age>> = {
   range: 1,
   hall: 3,
   workshop: 2,
+  hangar: 2,
   forge: 1,
   sanctum: 1,
   mage: 1,

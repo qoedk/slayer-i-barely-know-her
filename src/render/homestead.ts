@@ -1,3 +1,4 @@
+import { airfield, runwayLights } from './airfields'
 import { readingRoof } from './reading-room'
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
@@ -245,7 +246,7 @@ function mine(stone = 0x53616b) {
   root.add(b.mesh())
   return root
 }
-function scaffold() {
+export function scaffold() {
   const b = new Batch()
   b.box([0, 0, 0], [3.35, 0.17, 3.28], 0x8e6940)
   for (const s of sides) {
@@ -275,7 +276,7 @@ function plotRing() {
   base.add(lines)
   return base
 }
-function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
+export function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   const base = new T.Group()
   const shade = shadow(5.5, 5.6, 0.8)
   shade.position.y = 0.045
@@ -288,6 +289,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
   const beams = frame.clone()
   const building = model.clone()
   const garden=building.getObjectByName('court-ground')
+  const runway = runwayLights(building)
   let planted:number|undefined
   base.add(building, shade, beams)
   const flags = sides.map((s) => {
@@ -326,6 +328,7 @@ function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Group) {
     base.position.set(site.x, ground, site.z)
     base.rotation.y = (site.facing ?? 0) * PI / 2
     const finished = complete(site)
+    runway?.(finished ? site.level ?? 1 : 0, t)
     if(garden){
       garden.visible=finished
       if(!finished)planted=t
@@ -447,7 +450,7 @@ export function settlement(style: Architecture, rival: boolean, books = true) {
     set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'bark' || style === 'snowhouse' || style === 'kremlin' || style === 'kasbah' || style === 'arenaFort' || style === 'terraceHouse' || style==='dandelion'||style==='upfall'||style==='presswork'||style === 'banco' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
     if (books) readingRoof(set.library)
-    return set
+    return { ...set, hangar: airfield(style, rival) }
   }
 
 export function homestead(world: T.Group, home: string, opponent: string) {
@@ -482,11 +485,12 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       : homeStyle === 'timber'
         ? {
             ...models,
+            hangar: airfield(rivalStyle, true),
             barracks: fjordSite('barracks', true),
             outpost: fjordSite('outpost', true),
             hall: fjordSite('hall', true),
           }
-        : models
+        : { ...models, hangar: airfield(rivalStyle, true) }
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
     tile = plotRing()

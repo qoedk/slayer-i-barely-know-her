@@ -22,13 +22,14 @@ export const plans = {
   store: { cost: { grain: 0, timber: 45, ore: 10 }, seconds: 12 },
   // A second Great Hall: a drop-off for every load, villager training and arrows, far from home.
   hall: { cost: { grain: 80, timber: 140, ore: 40 }, seconds: 30 },
+  hangar: { cost: { grain: 0, timber: 55, ore: 25 }, seconds: 16 },
 } as const
 export type Plan = keyof typeof plans
 export const groups: Plan[][] = [
   ['house','store','outpost','hall'],
   ['farm','yard','mine','harbour'],
-  ['barracks','range','workshop','forge'],
-  ['library','sanctum','obelisk'],
+  ['barracks','range','workshop','hangar'],
+  ['library','sanctum','obelisk','forge'],
   ['tower'],
 ]
 export const blueprints = Object.keys(plans) as Plan[]

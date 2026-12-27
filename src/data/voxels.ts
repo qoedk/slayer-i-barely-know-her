@@ -1,6 +1,8 @@
 import { blueprints } from './settlement'
 export const sequences = [
-  ...blueprints,
+  // The airfield has its own national portrait atlas. The generic sheet is
+  // indexed by this fixed list and must not shift wall, gate or tool rows.
+  ...blueprints.filter(k => k !== 'hangar'),
   'wall',
   'gate',
   'road',
@@ -26,4 +28,5 @@ export const sequences = [
   'sinking',
 ] as const
 export type Sequence = (typeof sequences)[number]
+export type CommandIcon = Sequence | 'hangar'
 export const frames = 6

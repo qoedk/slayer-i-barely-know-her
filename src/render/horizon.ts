@@ -1,3 +1,4 @@
+import { airfield } from './airfields'
 import { nileCourt } from './nile'
 import * as T from 'three'
 import { Batch, dice, glow, type V } from './craft'
@@ -31,7 +32,8 @@ export function monument() {
   root.add(cap)
   return root
 }
-export function courtyard(kind: string, seed: number) {
+export function courtyard(kind: string, seed: number, rival = false) {
+  if (kind === 'hangar') return airfield('courtyard', rival)
   if (kind === 'obelisk') return monument()
   if (kind !== 'hall' && kind !== 'house' && kind !== 'annex') return nileCourt(kind)
   const root = new T.Group(),

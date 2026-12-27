@@ -262,6 +262,7 @@ export const horizon: Civilisation = {
     forge: 'Bronze works',
     sanctum: 'Solar court',
     workshop: 'Siege yard',
+    hangar: 'Solar airfield',
     obelisk: 'Obelisk',
     tower: 'Watchtower',
   },
@@ -281,6 +282,7 @@ export const horizon: Civilisation = {
     mine: 'Ore in the baskets. Sand everywhere else.',
     tower: 'The view is magnificent. The stairs are an outrage.',
     workshop: 'The wheelwrights have measured the gate. Someone tell the Colossus to turn sideways.',
+    hangar: 'The sun disc points the way. Wings ready!',
     outpost: 'The new court is ready for local recruits.',
   },
   puns: {
@@ -298,6 +300,7 @@ export const horizon: Civilisation = {
     forge: 'Bronze Ambition',
     sanctum: 'Solar Flair',
     workshop: 'The Big Sphinx Tank',
+    hangar: 'Sun first class',
     obelisk: 'Tall Order',
     tower: 'Shade Provider',
   },

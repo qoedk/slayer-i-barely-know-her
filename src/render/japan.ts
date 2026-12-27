@@ -1,3 +1,4 @@
+import { airfield } from './airfields'
 import { carriage, flanks, pivot, quiver, throwingBeam } from './workshop'
 import { district } from './district'
 import { Group } from 'three'
@@ -12,7 +13,8 @@ const ink = 0x23233c,
   gold = 0xffc15e
 
 // Each roof course narrows towards the ridge. Lift the outer tiles at the corners.
-export function keep(kind: string, seed: number) {
+export function keep(kind: string, seed: number, rival = false) {
+  if (kind === 'hangar') return airfield('keep', rival)
   if (kind !== 'hall') return district(kind, seed)
   const root = new Group(),
     g = new Batch()

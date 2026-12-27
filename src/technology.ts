@@ -16,7 +16,7 @@ import {
 import { minimumTraining, ranks, type Troop } from './data/battle'
 import { settings } from './data/harbour'
 import { economy, groups, plans, resources, type Plan } from './data/settlement'
-import type { Sequence } from './data/voxels'
+import type { CommandIcon } from './data/voxels'
 import { buildingLevel, projectSite, projectTask, refusal, type Project } from './sim/court'
 import { recruitError, complete, type Site } from './sim/settlement'
 import { scoutError, trainError } from './sim/battle'
@@ -48,7 +48,7 @@ type Entry = {
   section: Section
   age: number
   title: string
-  icon: Sequence
+  icon: CommandIcon
   portrait?: string
   effect: string
   cost: string

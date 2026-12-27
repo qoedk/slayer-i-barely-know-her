@@ -95,6 +95,7 @@ export const saga = {
     forge: 'Hard Wear',
     sanctum: 'Hex Appeal',
     workshop: 'Big Swinging Bricks',
+    hangar: 'Norse Air',
     tower: 'The Shade Tower',
   },
 }

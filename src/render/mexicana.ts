@@ -1,3 +1,4 @@
+import { airfield } from './airfields'
 import { Group } from 'three'
 import { Batch } from './craft'
 
@@ -9,6 +10,7 @@ const lime = 0xffdeb0,
   wood = 0x783522
 
 export function terrace(kind: string, seed: number, rival = false) {
+  if (kind === 'hangar') return airfield('terrace', rival)
   const g = new Batch(),
     root = new Group(),
     cloth = rival ? 0xbb2448 : 0x087d82

@@ -14,7 +14,7 @@ import { loadSize } from '../src/sim/airlift'
 import { decode, snapshot } from '../src/match'
 import { water, sq } from '../src/sim/terrain'
 
-test('all 60 Workshop units have their own names, models and era gates across rematches', () => {
+test('all 60 airfield units have their own names, models and era gates across rematches', () => {
   const names = new Set<string>(),
     models = new Set<number>()
   for (const faction of factions) {
@@ -25,7 +25,7 @@ test('all 60 Workshop units have their own names, models and era gates across re
     const s = start({ ...standard, faction })
     skirmishText(s.realm.setup)
     s.sites.push(
-      { kind: 'workshop', id: 1, x: 17, z: -10, progress: 9999 },
+      { kind: 'hangar', id: 1, x: 17, z: -10, progress: 9999 },
       { kind: 'house', id: 2, x: 23, z: -9, progress: 9999 },
     )
     registerCamps(s)
@@ -45,12 +45,12 @@ test('all 60 Workshop units have their own names, models and era gates across re
   expect(names.size).toBe(60)
   expect(models.size).toBe(60)
 })
-test('paid Workshop queue produces all three types in order', () => {
+test('paid airfield queue produces all three types in order', () => {
   const s = start()
   s.court.era = 3
   s.stock = { grain: 500, timber: 500, ore: 500 }
   s.sites.push(
-    { kind: 'workshop', id: 1, x: 17, z: -10, progress: 9999 },
+    { kind: 'hangar', id: 1, x: 17, z: -10, progress: 9999 },
     { kind: 'house', id: 2, x: 23, z: -9, progress: 9999 },
   )
   step(

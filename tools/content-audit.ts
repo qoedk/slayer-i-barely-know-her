@@ -154,7 +154,7 @@ for (const [i, c] of courts.entries()) {
         model,
         c.units[kind],
         model,
-        'Workshop and field flight ' + air[j],
+        'Airfield and field flight ' + air[j],
         c.id === 'fjord' ? ref('src/i18n/battle.ts', kind + ':') : source(kind + ':'),
       )
     }

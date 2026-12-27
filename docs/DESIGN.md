@@ -75,7 +75,7 @@ General studies and age technologies require a completed Reading Room. Each one 
 one. Multiple Reading Rooms work in parallel. The Reading Room also queues building upgrades. Each level costs one payment per type and
 applies to all existing and future buildings of that type, including halls. A second room cannot
 duplicate the order. Production continues during research. Older saves inherit the highest paid
-level of each type. The forge handles armour and the workshop handles siege research.
+level of each type. The forge handles armour and the workshop handles siege research. The Airfield trains the national air wing. Forge appears under Magic & study, keeping the four Army training sites together.
 Construction runs separately. Studies, armour and building
 upgrades take 30 seconds, except Great Hall upgrades, which take 60 and 90 seconds. Age ceremonies
 run separately for 60, 90 and 120 seconds. All durations use simulation time. Training takes at least five
@@ -255,7 +255,7 @@ Each age costs resources and some time at the Palace, and unlocks new buildings,
 
 ## 6. Units
 
-[Royal Air Wings](AIR_WINGS.md) lists the 51 national Workshop flyers, age gates, counters and boarding rules.
+[Royal Air Wings](AIR_WINGS.md) lists the 60 national Airfield flyers, age gates, counters and boarding rules.
 
 ### Steel (every faction, in its own dress)
 

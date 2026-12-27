@@ -295,6 +295,9 @@ function investAtSea(t: Town, s: State) {
 function investOnLand(t: Town, s: State) {
   if (!t.era || s.tick % (cfg.tick * campaignRules.portReview)) return
   const types = warlord.industry.slice(0, warlord.industryLimit[s.war.difficulty])
+  if (s.war.difficulty >= warlord.aviationDifficulty) {
+    types.splice(types.indexOf('workshop') + 1, 0, 'hangar')
+  }
   const kind = types.find((k) => !t.sites.some((v) => v.kind === k) && t.era >= (requires[k] ?? 1) && !shortage(t.stock, k))
   if (!kind) return
   const occupied = [...s.nodes, ...s.sites, ...targets(t), ...s.realm.works, ...warlord.estates, b.gate]
@@ -311,7 +314,7 @@ function investOnLand(t: Town, s: State) {
   const goal = nearest({ x: p.x, z: p.z + 2 })
   const path = route(t.hands[t.builderIndex]!.position, goal, s.sites)
   if (!path.length || sq(path.at(-1)!, goal) > 1 || !buy(t, plans[kind].cost, 'build:' + kind)) return
-  t.sites.push({ ...p, id: campaignRules.portId + 1 + types.indexOf(kind), kind, progress: 0 })
+  t.sites.push({ ...p, id: campaignRules.portId + 1 + warlord.industry.indexOf(kind), kind, progress: 0 })
   t.hands[t.builderIndex]!.path = path
 }
 export function grow(t: Town, s: State) {
