@@ -24,7 +24,7 @@ import {
   type Operation,
   type Report,
 } from './operations'
-import { exposed, handKey, isHand, resolveHands, visibleHand } from './courtCombat'
+import { exposed, handKey, isHand, isFighterFocus, resolveHands, visibleHand, visibleOpponent, visibleOpponents } from './courtCombat'
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask } from './production'
 import { deploy, fooled, screens, ruse, shinobi } from './shinobi'
@@ -406,7 +406,8 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
   }
   if (cmd.type === 'march' && !valid(cmd.target)) return
   const worker = cmd.type === 'assault' ? visibleHand(s, cmd.focus) : undefined
-  if (cmd.type === 'assault' && isHand(cmd.focus) && !worker) return
+  const foe = cmd.type === 'assault' ? visibleOpponent(s, cmd.focus) : undefined
+  if (cmd.type === 'assault' && ((isHand(cmd.focus) && !worker) || (isFighterFocus(cmd.focus) && !foe))) return
   const chosen = new Set(cmd.ids)
   const group = war.army.filter((u) => chosen.has(u.id))
   // Two slots that snap to the same ground cell would stack their troops. Skip to the next free slot.
@@ -424,9 +425,12 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
       nextManoeuvre(s, a)
       continue
     }
-    const movementOnly = !!worker && (a.kind === 'airlift' || a.kind === 'bomber' || a.kind === 'scout')
+    const movementOnly =
+      (!!(worker || foe) && (a.kind === 'airlift' || a.kind === 'bomber')) ||
+      (!!worker && a.kind === 'scout') ||
+      (!!foe && flying(foe.kind) && ranks[a.kind].range <= 2)
     const action = cmd.type === 'assault' && !movementOnly ? 'attack' : cmd.type === 'recall' ? 'return' : 'move'
-    const goal = cmd.type === 'march' ? cmd.target : worker?.position ?? b.homeRally
+    const goal = cmd.type === 'march' ? cmd.target : worker?.position ?? foe?.position ?? b.homeRally
     const cols = Math.min(group.length, s.realm.formation ? c.formations[s.realm.formation]! : formationWidth(group.length))
     const gap = homeTerritory(goal) ? b.spacing : region.unit
     const place = (k: number) => ({
@@ -448,7 +452,6 @@ export function militaryCommand(s: World, cmd: MilitaryOrder) {
     } else if (cmd.type === 'assault') {
       // A focused attack approaches the actual target. An army already on a flank stays there.
       const building = targets(war.town).find((v) => -1000 - v.id === cmd.focus)
-      const foe = [war.hilda, ...war.guards].find((v) => v.id === cmd.focus && v.hp && !v.hidden)
       const flank = !homeTerritory(a.position) && a.position.z < b.gate.z
       target =
         worker?.position ??
@@ -479,11 +482,17 @@ function nextManoeuvre(s: World, a: Fighter) {
   }
   while (a.pending.length) {
     const job = a.pending.shift()!
-    if (job.action === 'attack' && (isHand(job.focus) ? !visibleHand(s, job.focus) : !s.war.town.hall)) continue
+    if (job.action === 'attack') {
+      if (isHand(job.focus)) {
+        if (!visibleHand(s, job.focus)) continue
+      } else if (isFighterFocus(job.focus)) {
+        if (!visibleOpponent(s, job.focus)) continue
+      } else if (!s.war.town.hall) continue
+    }
     a.action = job.action
     a.focus = job.focus
     a.file = job.file
-    if (isHand(job.focus)) break
+    if (isHand(job.focus) || isFighterFocus(job.focus)) break
     if(flying(a.kind)){
       a.path=[flightPoint(job.action==='attack' && job.focus===undefined?b.door:job.target)]
       break
@@ -1042,15 +1051,23 @@ function faceOff(
   if (u.cool > 0) u.cool--
   if ((u.slow ?? 0) > s.tick && s.tick % 2) return
   if (u.hp <= 0 || (!attacker && s.court.active.frost > s.tick)) return
-  if (attacker && isHand(u.focus) && u.action === 'attack') {
-    const worker = visibleHand(s, u.focus)
-    if (!worker) return nextManoeuvre(s, u)
+  // A named opponent is a moving objective. A stale ID must never fall
+  // through to the generic siege of the main hall, including on a queued job.
+  if (attacker && u.action === 'attack' && (isHand(u.focus) || isFighterFocus(u.focus))) {
+    const opponent = visibleOpponent(s, u.focus)
+    const p = opponent?.position ?? visibleHand(s, u.focus)?.position
+    if (!p) {
+      u.foe = undefined
+      u.alert = undefined
+      u.detour = undefined
+      u.detourGoal = undefined
+      return nextManoeuvre(s, u)
+    }
     const rank = ranks[u.kind]
     if (!flying(u.kind)) {
       const wall = s.realm.works.find(a => a.rival && close(u.position, a, campaign.wallReach))
       if (wall) return breakWall(s, u, wall, trace)
     }
-    const p = worker.position
     u.target = { ...p }
     if (!close(u.position, p, rank.range)) {
       if (u.kind === 'airbow') {
@@ -1059,7 +1076,19 @@ function faceOff(
       } else approach(s, u, true, p, rank.range * 0.9)
       return
     }
-    if (!u.cool) hitWorker(s, u, p, u.focus, true, damage, index)
+    if (u.cool) return
+    if (!opponent) return hitWorker(s, u, p, u.focus, true, damage, index)
+    u.attack = s.tick
+    u.aim = { ...p }
+    u.cool = rank.cooldown
+    const amount = strength(s, u, true, opponent)
+    const chaining = u.kind === 'wizard' || u.kind === 'mage'
+    hitFighter(s, u, opponent, chaining ? visibleOpponents(s) : enemies, amount, damage)
+    provoke(s, index, opponent.id, u, true)
+    if (!w.contact) {
+      w.contact = true
+      w.events.push('contact')
+    }
     return
   }
   // Wait for rally, boarding, pursuit and queued destinations to finish. A scout
@@ -1287,20 +1316,34 @@ function faceOff(
         ? rules.homeId
         : enemy!.id
   const amount = strength(s, u, attacker, enemy, !!siege || !!raidTarget)
-  if (enemy && !siege) spellHit(s, u, enemy)
-  if ((u.kind === 'wizard' || u.kind === 'mage') && enemy && !siege) {
-    const chain = enemies.find(
-      (v) => v.hp && v !== enemy && close(v.position, enemy!.position, campaign.arcRadius),
-    )
-    if (chain) damage.set(chain.id, (damage.get(chain.id) ?? 0) + Math.round(amount * campaign.arcPower))
+  if (enemy && !siege) hitFighter(s, u, enemy, enemies, amount, damage)
+  else {
+    if (raidTarget || siege || hitHome) trace?.hit(id, u, Math.round(amount))
+    damage.set(id, (damage.get(id) ?? 0) + Math.round(amount))
   }
-  if (raidTarget || siege || hitHome) trace?.hit(id, u, Math.round(amount))
-  damage.set(id, (damage.get(id) ?? 0) + Math.round(amount))
   provoke(s, index, id, u, attacker)
   if (!w.contact) {
     w.contact = true
     w.events.push('contact')
   }
+}
+
+function hitFighter(
+  s: World,
+  u: Fighter,
+  enemy: Fighter,
+  enemies: Fighter[],
+  amount: number,
+  damage: Map<number, number>,
+) {
+  spellHit(s, u, enemy)
+  if (u.kind === 'wizard' || u.kind === 'mage') {
+    const chain = enemies.find(
+      (v) => v.hp && v !== enemy && close(v.position, enemy.position, campaign.arcRadius),
+    )
+    if (chain) damage.set(chain.id, (damage.get(chain.id) ?? 0) + Math.round(amount * campaign.arcPower))
+  }
+  damage.set(enemy.id, (damage.get(enemy.id) ?? 0) + Math.round(amount))
 }
 
 // Anyone struck, and every comrade within calling distance, turns on the
@@ -2033,7 +2076,8 @@ function combat(s: World, trace?: MatchTrace) {
       w.hildaReturn = 0
       w.town.training = 0
       w.hilda.hp = 0
-      for (const u of w.army) if (u.action === 'attack') nextManoeuvre(s, u)
+      for (const u of w.army)
+        if (u.action === 'attack' && !visibleOpponent(s, u.focus) && !visibleHand(s, u.focus)) nextManoeuvre(s, u)
     }
   }
 }

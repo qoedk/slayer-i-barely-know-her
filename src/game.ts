@@ -356,11 +356,11 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const h = innerHeight / zoomHeight
     return Math.abs(head.x - x) < h * (currentAge === 3 ? 1.34 : 0.74) && Math.abs(head.y - y) < h * 1.3
   }
-  function location(event: ClickPoint) {
+  function location(event: ClickPoint, right: boolean) {
     const hit = ground(event.clientX, event.clientY)
     const over = overQueen(event.clientX, event.clientY)
     const who = view.life.pick(event.clientX, event.clientY, view.camera)
-    const item = desk.hit(event.clientX, event.clientY)
+    const item = desk.hit(event.clientX, event.clientY, right)
     return { over, who, item, hit, ...landing(hit, state.sites) }
   }
   const cameraBlocked = () =>
@@ -578,7 +578,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       outfit(currentAge)
       return
     }
-    const { over, who, item, hit, miss } = location(e)
+    const { over, who, item, hit, miss } = location(e, right)
     cursor = { x: e.clientX, y: e.clientY }
     if (right && desk.setting.value) {
       desk.setting.value = false

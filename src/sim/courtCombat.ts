@@ -19,6 +19,35 @@ export const handKey = (town: Court, index: number) =>
 export const isHand = (key?: number): key is number =>
   key !== undefined && ((key <= -6000 && key > -7000) || key <= -9000)
 
+// Troops have globally unique positive IDs. The main rival queen has her
+// own fixed ID. Zero, buildings, workers and decoys use separate keys.
+export const isFighterFocus = (id?: number): id is number =>
+  id !== undefined && (id > 0 || id === battle.queenId)
+
+function inView(s: State, opponent?: Fighter) {
+  return opponent && opponent.hp > 0 && !opponent.hidden && s.chart[cell(opponent.position)] === 255
+}
+
+export function visibleOpponents(s: State) {
+  const opposing = [s.war.hilda, ...s.war.guards]
+  for (const town of s.realm.towns)
+    if (!town.ally && town.hp > 0) opposing.push(...town.army)
+  return opposing.filter((u) => inView(s, u))
+}
+
+export function visibleOpponent(s: State, key?: number) {
+  if (!isFighterFocus(key)) return
+  // Look up just the ordered unit. A whole formation can share one target.
+  let opponent = key === battle.queenId ? s.war.hilda : s.war.guards.find((u) => u.id === key)
+  if (!opponent)
+    for (const town of s.realm.towns) {
+      if (town.ally || town.hp <= 0) continue
+      opponent = town.army.find((u) => u.id === key)
+      if (opponent) break
+    }
+  if (inView(s, opponent)) return opponent
+}
+
 type Villager = { id: number; position: Point; owner: Side }
 // Keep the same stable damage keys for orders, raids, walls and garrison arrows.
 // A conquered settlement and a worker awaiting a replacement have no live target.

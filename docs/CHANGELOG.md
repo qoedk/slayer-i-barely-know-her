@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Target a moving enemy with a secondary click
+
+- Reproduced the broken order in all three game formats. A raid was handled as a march to the last position and soldiers of a secondary town had no hit target. In src/game.ts and src/strategy.ts the primary click still selects our own fighter when the two overlap, while the secondary click chooses a visible enemy. A deliberate attack takes priority over Stand Ground. A march still returns to guard duty.
+- In src/sim/courtCombat.ts, battle.ts and realm.ts use the existing fighter and queen keys for active and queued focus. Recheck sight, concealment, life and allegiance, preserving the next order even if the target boards, vanishes or dies. A nearby skirmish cannot take the hit. Keep spell chaining, melee limits and non-attacking aircraft. No schema or binding changes. See docs/DESIGN.md.
+- Tests in tests/pursuit.test.ts cover every court's eligible ranks, raiders, other towns, a queen, vision, followers, flyers, chained spells and a save in pursuit. tests/pursuit.spec.ts exercises right-click, Control-click and both clicks on overlapping troops. All 12 focused Chrome cases passed with the trackpad, Stand Ground and exposed worker tests. All nine production-preview orders passed in Chrome, Firefox and WebKit. Build e0641a9 passed both public Autumn checks. Still to check a physical Mac trackpad.
+
 ## 2026-12-28 · Codex · Autumn Attitude and the bounding white stag
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Autumn has a broad jaw, a gap between the front teeth and wide attentive eyes. Her feet stay planted as she checks the path and waves with her wrist.

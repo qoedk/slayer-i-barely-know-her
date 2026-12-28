@@ -14,7 +14,7 @@ import { saga } from './i18n/saga'
 import { clean } from './match'
 import { scoutLabel } from './i18n/animals'
 import { targets } from './sim/rival'
-import { exposed, visibleHand } from './sim/courtCombat'
+import { exposed, visibleHand, visibleOpponent, visibleOpponents } from './sim/courtCombat'
 import { cell, seat,sq } from './sim/terrain'
 import { durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
@@ -146,22 +146,23 @@ export function commandDesk(
       .project(view.camera)
     return { x: ((1 + projected.x) * innerWidth) / 2, y: ((1 - projected.y) * innerHeight) / 2 }
   }
-  function hit(x: number, y: number): Hit | undefined {
+  function hit(x: number, y: number, right = false): Hit | undefined {
     const px = innerHeight / (2 * view.camera.top)
     function near(p: Point, h: number, r: number, ry = r) {
       const a = project(p, h)
       return ((x - a.x) / (r * px)) ** 2 + ((y - a.y) / (ry * px)) ** 2 <= 1
     }
-    const foe = [w.hilda, ...w.guards].find(
-      (u) =>
-        u.hp && !u.hidden && (!state.contest||state.chart[cell(u.position)]===255) &&
-        near(
-          u.position,
-          flying(u.kind)?flight.height:u === w.hilda ? 1.42 : 0.82,
-          u === w.hilda ? 0.86 : 0.54,
-          u === w.hilda ? 1.38 : 0.83,
-        ),
-    )
+    let foe: typeof w.hilda | undefined
+    let enemyDistance = Infinity
+    for (const u of visibleOpponents(state)) {
+      const { h, rx, ry } = u === w.hilda ? { h: 1.42, rx: 0.86, ry: 1.38 } : soldierBody(u, rival.art.units)
+      const p = project(u.position, h)
+      const d = ((p.x - x) / (rx * px)) ** 2 + ((p.y - y) / (ry * px)) ** 2
+      if (d <= 1 && d < enemyDistance) {
+        foe = u
+        enemyDistance = d
+      }
+    }
     let soldier:typeof w.army[number] | undefined
     let best=Infinity
     for (const unit of w.army) {
@@ -174,11 +175,14 @@ export function commandDesk(
         soldier=unit
       }
     }
-    if (foe && (!soldier || soldiers.value.length)) return { type: 'enemy', id: foe.id }
+    // Select our own fighter through a melee with a normal click. A secondary
+    // click on the same spot targets the enemy in front of the formation.
+    const attacking = right && soldiers.value.length > 0
+    if (foe && (!soldier || attacking)) return { type: 'enemy', id: foe.id }
     // A worker in front of a roof must be targetable before the building behind them.
     const hand = exposed(state, 'player').find(v =>
       state.chart[cell(v.position)] === 255 && near(v.position, workerBody.h, 0.54, 0.83))
-    if (hand && (!soldier || soldiers.value.length)) return { type: 'enemy', id: hand.id }
+    if (hand && (!soldier || attacking)) return { type: 'enemy', id: hand.id }
     if (soldier) return { type: 'soldier', id: soldier.id }
     const paper=w.enemyRuse.tower
     if(paper&&state.chart[cell(paper)]===255&&near(paper,1.8,1.6,2.2))return {type:'enemy',id:shadows.towerId}
@@ -223,7 +227,7 @@ export function commandDesk(
       const fort = targets(w.town).find((v) => -1000 - v.id === h.id)
       if (fort)
         return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
-      const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
+      const u = h.type === 'enemy' ? visibleOpponent(state, h.id) : w.army.find((a) => a.id === h.id)
       if (u?.kind==='scout') return scoutLabel((h.type==='enemy'?rival:home).art.scout,clean.value) + ' · ' + u.hp + ' / ' + ranks.scout.hp
       return u
         ? (u === w.hilda ? war.name : h.type === 'enemy' && u.kind !== 'queen' ? rival.units[u.kind] : troopName(u)) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
@@ -301,7 +305,7 @@ export function commandDesk(
     if (!ships.length) return
     let goal = p
     if (item?.type === 'enemy') {
-      const unit = [w.hilda, ...w.guards].find((u) => u.id === item.id)
+      const unit = visibleOpponent(state, item.id)
       const fort = targets(w.town).find((v) => -1000 - v.id === item.id)
       goal = item.id===shadows.towerId ? w.enemyRuse.tower??p : unit?.position ?? visibleHand(state, item.id)?.position ?? fort ?? b.keep
     }
@@ -692,9 +696,7 @@ export function commandDesk(
     }
     if (target.type === 'enemy') {
       if (right && soldiers.value.length) {
-        const raid = w.guards.find((u) => u.id === target.id && u.raid)
         if(target.id===shadows.towerId&&w.enemyRuse.tower)march(w.enemyRuse.tower,shift)
-        else if (raid) march(raid.position, shift)
         else command('assault', target.id, shift)
       } else if (!right) say(label(target) + '  ·  ' + war.tip)
       else return false

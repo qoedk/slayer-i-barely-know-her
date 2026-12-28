@@ -22,7 +22,7 @@ import {
   type Reports,
   type Side,
 } from './operations'
-import { buildingKey, exposed, fightCourt } from './courtCombat'
+import { buildingKey, exposed, fightCourt, isFighterFocus, isHand } from './courtCombat'
 import { traceWall, type MatchTrace } from './trace'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { water, mooring, offset, type Port } from './ports'
@@ -1667,6 +1667,9 @@ export function frontier(
         continue
       const rank = ranks[a.kind]
       // Secondary courts follow the same move and wait rules as the main rival.
+      // A focused strike already tracks its chosen opponent in faceOff.
+      // An incidental skirmish at a second town must not spend that strike.
+      if (a.action === 'attack' && (isFighterFocus(a.focus) || isHand(a.focus)) && w.army.includes(a)) continue
       const posted = r.stance === c.standGround && w.army.includes(a)
       if (posted && a.moving && a.action !== 'attack') continue
       const pursue = (!(s.contest || posted) || a.kind !== 'scout') && !a.station &&
