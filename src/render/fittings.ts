@@ -237,6 +237,60 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'pagoda',
+    army: 'imperial',
+    fleet: 'junk',
+    cloth: 0xb82c21,
+    edge: 0xfac046,
+    frame: 0x502322,
+    light: 0xfff1cc,
+    crest(g, x, y, z, r, c) {
+      g.rod([x, y, z], [x, y, z + r * 0.38], r * 0.95, c, r * 0.95, 8)
+      g.box([x, y, z + r * 0.39], [r * 0.76, r * 0.76, r * 0.16], 0x742316)
+      g.rod([x, y - r * 0.6, z], [x, y - r * 1.78, z], r * 0.134, 0xe74123, r * 0.36)
+    },
+    special(g, k, c) {
+      if (k === 'workshop') {
+        g.rod([0, 2.1, -0.7], [0, 2.94, -0.7], 0.102, 0x572921)
+        for (let i = 0; i < 6; i++)
+          g.box(
+            [0.54 * Math.sin((i * Math.PI) / 3), 2.87, -0.7 + 0.54 * Math.cos((i * Math.PI) / 3)],
+            [0.36, 0.18, 1.08],
+            i % 2 ? c : 0xffc444,
+            [0, (i * Math.PI) / 3, 0],
+          )
+      }
+      if (k === 'yard')
+        for (let j = -1; j < 2; j++)
+          g.rod([-1.38, 2.31, j * 0.39 - 0.7], [1.38, 2.31, j * 0.39 - 0.7], 0.198, 0xbe7938)
+      if (k === 'sanctum') g.rod([0, 3, -0.7], [0, 5.08, -0.7], 0.63, 0xffcb43, 0.048)
+      if (k === 'barracks')
+        for (const d of sides) {
+          g.rod([d * 1.12, 1.94, -0.7], [d * 1.12, 3.54, -0.7], 0.065, 0x552314)
+          g.box([d * 1.5, 3.16, -0.7], [0.78, 0.628, 0.073], c)
+        }
+
+      for (const d of sides) {
+        if (k === 'warden' || k === 'guard')
+          for (let j = 0; j < 3; j++)
+            g.box([d * 0.34, 0.97 - j * 0.102, 0.036], [0.26, 0.084, 0.44], j === 1 ? 0xf9ba44 : c, [
+              0,
+              0,
+              -d * 0.33,
+            ])
+        if (k === 'ram' || k === 'warship')
+          g.rod([d * 0.295, 0.87, 0.79], [d * 0.563, 1.52, 1.168], 0.122, 0xffcb43, 0.012)
+        if (k === 'hall' || k === 'outpost' || k === 'library') {
+          const x = d * 1.17
+          g.rod([x, 0, 1.2], [x, 2.1, 1.2], 0.081, 0x732313)
+          g.box([x, 1.52, 1.2], [0.396, 0.832, 0.082], c)
+          g.box([x, 1.224, 1.2], [0.427, 0.111, 0.101], 0xfbc344)
+          g.rock([x, 2.11, 1.2], [0.134, 0.233, 0.134], 0xffca53)
+        }
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {

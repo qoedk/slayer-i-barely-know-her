@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · China unit and building review
+
+- Separated similar pavilion roofs with a workshop rotor, timber bundles, a gold spire and barracks flags after the first comparison. Added tasselled coins, overlapping shoulder plates, kite spars and swept dragon whiskers. Updated src/render/fittings.ts, src/render/flight.ts and public/china-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/china.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 14.4 → 14.3, p95 166.7 → 133.3 ms, median calls 868 → 865, triangles 2,804,541 → 2,897,239. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed mexicana live on b7b107a via run 52260757650 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Mexicana unit and building review
 
 - Stepped fire bowls flank the terraces. Fan crests, alternating canoe and ram feathers, long hummingbird tails and serpent frills carry the turquoise and ochre palette. Repeated the stress test after an outlier of 1403 baseline calls. FPS varied too much to infer a speedup. Updated src/render/fittings.ts, src/render/flight.ts and public/lake-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
