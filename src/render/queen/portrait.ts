@@ -196,6 +196,22 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
   const mark = (x: number, y: number, r: number, colour: number) =>
     g.ball([x, y, p.front(x, y) + 0.046], [r, r, r * 0.79], colour, 8)
   const ink = blend(makeup.contour, 0x3c2025, 0.67)
+  if (id.detail === 'sunburst') {
+    // Leaf gold radiates from each outer corner and follows the cheekbone.
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        const x = s * (6.12 + 0.63 * k)
+        const y = -1.32 + 0.42 * k
+        const dx = s * (0.36 + 0.12 * k)
+        const dy = 0.93 - 0.14 * k
+        g.line(
+          [[x, y, p.front(x, y)], [x + dx, y - dy, p.front(x + dx, y - dy)]],
+          [0.24, 0.035], k === 1 ? glint : gold,
+        )
+      }
+      mark(s * 5.85, -2.37, 0.18, glint)
+    }
+  }
   if (id.detail === 'freckles') {
     const dots = [
       [3.72, -0.92, 0.17],

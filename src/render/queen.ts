@@ -82,10 +82,15 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: 
   g.ball(at(4.25, 3.49, 1.37), [0.59, 0.59, 0.59], skin, 8)
 }
 
+function gesturingArm(regalia: QueenDesign['regalia'], age: Era, side: number) {
+  const lead = identities[regalia]?.lead?.[age] ?? (age === 2 ? -1 : 1)
+  return lead === 0 || lead === side
+}
+
 function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia']) {
   const g = new Sculpt()
   const horizon = regalia === 'horizon'
-  const hip = age === 2 ? s > 0 : s < 0
+  const hip = !gesturingArm(regalia, age, s)
   const shape=identities[regalia]
   const [flare,reach,lift,tilt,volume]=shape?.gesture ?? [0,0,0,0,1]
   const shoulder: P = [s * 13 * (shape?.figure[0]??1), 74, 0]
@@ -335,7 +340,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     hem.position.y = 62 + lift + 0.35 * flourish
     train?.(time,walk,flourish,reveal)
     for (const { s, arm, palm, lock, boot } of sides) {
-      const gesturing = age === 2 ? s < 0 : s > 0
+      const gesturing = gesturingArm(regalia, age, s)
       arm.rotation.x = 0.047 * Math.sin(time * 2 * attention + s) + s * step * 0.15 * turn - (gesturing ? 0.32 : 0.11) * flourish * turn
       arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish * attention)
       if (perform && gesturing) {

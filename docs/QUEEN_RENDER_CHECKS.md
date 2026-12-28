@@ -32,3 +32,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Joan of Arse | WebGL 1 | 2.62 | 28 | 18.0 | 608 | 19.5 | 251 / 16 → 251 / 16 |
 | Aqua Net Worth | WebGL 2 | 1.61 | 60 | 18.0 | 508 | 22.5 | 214 / 70 → 214 / 70 |
 | Aqua Net Worth | WebGL 1 | 1.62 | 60 | 18.2 | 674 | 20.5 | 283 / 16 → 283 / 16 |
+| Aphrodisiac | WebGL 2 | 1.59 | 50 | 18.1 | 474 | 20.6 | 198 / 62 → 198 / 62 |
+| Aphrodisiac | WebGL 1 | 1.53 | 50 | 17.8 | 642 | 21.2 | 269 / 16 → 269 / 16 |

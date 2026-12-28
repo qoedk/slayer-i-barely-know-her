@@ -138,4 +138,25 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.39 * Math.sin(flow), -s * (0.2 + 0.56 * flourish), s * (0.55 * Math.cos(flow) - 0.16))
     },
   },
+  greece: {
+    // Sweep outwards to welcome her admirers. Pause at full extension for applause.
+    pose(upper, head, time, step, flourish) {
+      const beat = time * 1.24
+      const lift = 1 - (0.5 + 0.5 * Math.cos(beat)) ** 2
+      upper.rotation.x -= 0.083 * lift
+      upper.rotation.y += 0.23 * Math.sin(beat) + 0.13 * step
+      head.rotation.x += 0.063 - 0.19 * lift - 0.13 * flourish
+      head.rotation.y += 0.34 * Math.sin(beat - 0.43)
+      head.rotation.z += 0.07 * Math.cos(beat + 0.61)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const gather = (0.5 + 0.5 * Math.cos(time * 1.24 - s * 0.38)) ** 2
+      arm.rotation.z += s * (0.57 - 0.44 * gather + 0.04 * step + 0.16 * flourish)
+      arm.rotation.y = s * (0.32 - 0.54 * gather)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const beat = 1.24 * time - s * 0.38
+      hand.rotation.set(0.21 * Math.sin(beat), -s * (0.34 + 0.48 * flourish), s * (0.09 - 0.4 * Math.cos(beat)))
+    },
+  },
 }

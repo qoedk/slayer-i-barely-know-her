@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (court.id === 'atlantis') expect(suits.size).toBe(4)
+    if (court.id === 'atlantis' || court.id === 'greece') expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -293,4 +293,28 @@ test('Aqua keeps her cheek fins without her wig and the kraken curls all eight t
     expect(low && high).toBe(true)
     for (const curve of curves) expect(curve.size).toBeGreaterThan(35)
   }
+})
+
+test('Aphrodisiac receives applause with both hands while the phoenix flares and dives', () => {
+  const design = courts.find((c) => c.id === 'greece')!.queen.design
+  const rig = makeQueen(3, design)
+  const wrists = rig.root.getObjectsByProperty('name', 'royal-wrist')
+  const bird = rig.root.getObjectByName('solar-phoenix')!
+  const wings = bird.getObjectsByProperty('name', 'phoenix-wing')
+  const tail = bird.getObjectByName('phoenix-train')!.children[0] as Mesh
+  expect(wrists).toHaveLength(2)
+  expect(wings).toHaveLength(2)
+  const samples = [bird, tail, ...wings, ...wrists].map(() => new Set<number>())
+  let above = false, below = false
+  for (let n = 0; n < 100; n++) {
+    rig.animate((n * 7) / 100, 0.84, 0.22)
+    const { x, y, z } = bird.position
+    if (z > 51 && y < 44) below = true
+    if (z < -90 && y > 129 && bird.scale.x < 0.14) above = true
+    if (Math.abs(z) < 30) expect(Math.abs(x)).toBeGreaterThan(95)
+    const angles = [bird.rotation.z, tail.morphTargetInfluences![0]!, ...wings.map((j) => j.rotation.z), ...wrists.map((j) => j.rotation.z)]
+    angles.forEach((v, j) => samples[j]!.add(Math.round(v * 100)))
+  }
+  expect(above && below).toBe(true)
+  for (const sample of samples) expect(sample.size).toBeGreaterThan(30)
 })

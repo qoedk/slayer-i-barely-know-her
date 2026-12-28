@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Aphrodisiac welcomes the crowd and the phoenix banks
+
+- src/data/queenIdentity.ts and src/render/queen{.ts,/performance.ts,/portrait.ts} give Aphrodisiac an upright profile, swept cheek highlights, open shoulders and a pause for applause. The optional lead per stage lets both hands open at Hearth and Legend. Existing courts keep the same leading arm.
+- [Four ages](art/queens/greece.jpg) alongside the Horizon wings, French helmet and Fjord bird. Raised the laurel above the brows, set a clasp into the shoulder and separated all four cuts. A turning seal fills the otherwise empty rear of the sunburst. Checked front, rear, profile, uncoloured, medal, beard and in play for both sides. Reframed Crown and Legend in src/data/wardrobe.ts so the dive and ember burst stay on screen.
+- In src/render/queen/greece.ts the [phoenix](art/queens/greece-legend.jpg) banks into the dive wing first, flexes its train and returns from embers. Ignoring its own trail, the old path passed within 0.045 game units of the costume in 28 turns, 29 walks and 22 reveals of 120 each. The wider turn clears all 360 samples.
+- Passed 20 Legend checks, 23 rig and beard checks including the new wrists, wings, tail and bank test in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests covering both rendering modes, thrones, wardrobe, selection, return, prior save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No gameplay, wardrobe key, dialogue or recording changes. Joan passed both public tests at 70c919e. The winged lion is next.
+
 ## 2026-12-28 · Codex · Aqua Net Worth and a swimming pocket kraken
 
 - In src/data/queenIdentity.ts and src/render/queen{.ts,/portrait.ts,/performance.ts}, Aqua’s broad cheek planes carry luminous gill marks and two independently moving fins, even in a plain head style. Her hands drift ahead of the floating gait. Kept the approved beard, wardrobe and all recorded lines and IDs.

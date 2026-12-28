@@ -2,6 +2,7 @@ import type { QueenDesign } from './queen'
 
 // Measurements in the sculpt's own coordinates. These records describe individuals,
 // independent of the faction's units, terrain, team colour and selectable cosmetics.
+type Arm = -1 | 0 | 1
 export interface Identity {
   outline: [width: number, chinHeight: number, jaw: number, projection: number, roundness: number]
   cheek: [centre: number, height: number, lift: number]
@@ -19,6 +20,7 @@ export interface Identity {
     | 'noseStud'
     | 'fins'
     | 'petals'
+    | 'sunburst'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -29,6 +31,8 @@ export interface Identity {
     depth: number,
     neck: number,
   ]
+  // Which arm leads at each ceremony. Zero lets both hands leave the waist.
+  lead?: [Arm, Arm, Arm, Arm]
   gesture: [elbow: number, reach: number, wrist: number, palm: number, arm: number]
   walk: [stance: number, step: number, bounce: number, turn: number, lean: number, focus: number]
 }
@@ -137,5 +141,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [0.89, 0.87, 0.92, 1.13, 0.88, 1.06, 2.25],
     gesture: [-1.28, 5.75, -1.14, -0.63, 0.88],
     walk: [0.69, 0.65, 0.55, 1.38, 0.023, 0.82],
+  },
+  // Aphrodisiac turns every entrance into an ovation. She opens wide, then waits for applause.
+  greece: {
+    outline: [9.87, 10.94, 1.04, 1.52, 0.93],
+    cheek: [5.81, -1.91, 1.04],
+    eye: [4.28, 1.03, 0.97, 0.41, 0.06, 0.07],
+    brow: [0.14, 0.85, 1.17, -0.23],
+    nose: [1.16, 1.4, 1.99, 0.92, 0.04],
+    smile: [4.07, -3.93, 0.86, 0.11, 1.16, 0.31],
+    detail: 'sunburst',
+    lead: [0, -1, 1, 0],
+    figure: [1.21, 1.02, 0.97, 0.95, 0.87, 0.99, 1.38],
+    gesture: [3.62, 5.63, 2.25, 0.33, 1.01],
+    walk: [1.21, 1.07, 0.83, 1.18, -0.076, 0.92],
   },
 }
