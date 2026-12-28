@@ -155,6 +155,45 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'keep',
+    army: 'samurai',
+    fleet: 'coaster',
+    cloth: 0x28376d,
+    edge: 0xf7bd4d,
+    frame: 0x68292e,
+    light: 0xffe2c6,
+    crest(g, x, y, z, r, c) {
+      for (let j = 0; j < 5; j++) {
+        const a = j * Math.PI * 0.4
+        g.rock(
+          [x + r * 0.61 * Math.sin(a), y + r * 0.61 * Math.cos(a), z],
+          [r * 0.44, r * 0.69, r * 0.24],
+          j === 0 ? c : 0xffa7b2,
+          [0, 0, -a],
+        )
+      }
+      g.rod([x, y, z], [x, y, z + r * 0.39], r * 0.29, c)
+    },
+    special(g, k, c) {
+      for (const d of sides) {
+        if (k === 'guard' || k === 'warden' || k === 'ram')
+          g.rod([0, 1.27, 0.138], [d * 0.436, 1.66, 0.08], 0.083, 0xffcb58, 0.009)
+        if (k === 'berserker' && d === 1) {
+          g.rod([0.29, 0.4, -0.31], [0.29, 1.98, -0.31], 0.038, 0x54211a)
+          g.box([0.49, 1.59, -0.31], [0.4, 0.74, 0.042], c)
+          g.rock([0.49, 1.68, -0.277], [0.143, 0.156, 0.06], 0xffc767)
+        }
+        if (k === 'warship') g.rod([d * 2.35, 0.64, 0], [d * 2.64, 1.294, 0], 0.144, c, 0.057)
+        if (k === 'hall' || k === 'forge' || k === 'house') {
+          const x = d * (k === 'hall' ? 2.17 : 1.168)
+          g.rod([x, 0.25, 1.07], [x, 1.46, 1.07], 0.063, 0x652321)
+          g.rod([x, 0.77, 1.07], [x, 1.32, 1.07], 0.178, 0xff7153, 0.182)
+          for (const y of [0.76, 1.32]) g.rod([x, y, 1.07], [x, y + 0.065, 1.07], 0.18, c)
+        }
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {

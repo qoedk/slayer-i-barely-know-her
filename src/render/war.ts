@@ -1,4 +1,4 @@
-import { equip } from './fittings'
+import { equip, furnish } from './fittings'
 import { artillery, bowKit } from './artillery'
 import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
@@ -798,7 +798,7 @@ export function battlefield(
     spare.set(u.id, old && old.u === u && old.rival === rival ? old : { u, rival })
   }
   const screens = [false, true].map((rival) => {
-    const model = keep('tower', 2)
+    const model = furnish(keep('tower', 2),'keep','tower',rival)
     if (!rival) {
       model.traverse((o) => {
         if (o instanceof T.Mesh) {

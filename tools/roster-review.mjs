@@ -40,7 +40,8 @@ try {
         rows.lakePortraits
       const locked = ['range', 'archer', 'catapult', 'mage']
       const keys = [
-        ...portraits,
+        ...portraits.filter((k) => court !== 'japan' || !['hippo', 'fjord'].includes(k)),
+        ...['patrol', 'valkyrie', 'herbalist'].filter((k) => !portraits.includes(k)),
         'hangar',
         'airbow',
         'bomber',
@@ -182,7 +183,7 @@ try {
       }
       renderer.setSize(64, 64)
       for (const [row, key] of portraits.entries()) {
-        if (locked.includes(key)) continue
+        if (locked.includes(key) || !keys.includes(key)) continue
         pen.clearRect(0, row * 64, 384, 64)
         const o = fresh(key)
         for (let j = 0; j < frames; j++) {

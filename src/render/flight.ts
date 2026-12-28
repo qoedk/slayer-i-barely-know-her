@@ -115,6 +115,13 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
  if(id===56)L([0,0,0],[d*1.27,.427,.373],.074,G,.128)
 }
   }
+  if(owner==='japan'){
+  for(const d of F){
+ if(id===5)L([0,.53,1.02],[d*.48,.18,1.21],.046,G,.118)
+ if(id===36)for(let j=0;j<8;j++){const a=j*p/4;L([.88*s(a),.3+.88*c(a),d*.69],[.92*s(a+.36),.3+.92*c(a+.36),0],.048,W)}
+ if(id===4)Q([d*.21,.24,-1.03],[.24,.095,.91],K,[.33,-d*.29,0])
+}
+  }
   switch (id) {
     case 34: {
       for(const d of F){
