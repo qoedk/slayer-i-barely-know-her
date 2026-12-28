@@ -44,6 +44,21 @@ export function vicuna(g: Batch) {
   g.ball([0, 0.91, -0.76], [0.13, 0.14, 0.21], linen)
 }
 export function sunbirdsGear(kind: Unit, rival: boolean, role: number) {
+  if (kind === 'seer' && role === 1) {
+    // A broad wool hood and side tassels leave the gold disc to the Sun Reader.
+    const g = new Batch(true)
+    const cloth = rival ? p[3] : p[1]
+    g.rod([0, 0.11, 0], [0, 0.99, 0], 0.38, linen, 0.236)
+    g.rod([0, 1.24, 0], [0, 1.63, 0], 0.37, cloth, 0.106)
+    g.ball([0, 1.67, 0], [0.119, 0.123, 0.122], linen)
+    for (const d of both) {
+      g.rod([d * 0.283, 1.29, 0], [d * 0.398, 0.88, 0], 0.039, brass, 0.101)
+      g.box([d * 0.22, 0.942, 0], [0.45, 0.19, 0.48], cloth, [0, 0, -d * 0.42])
+    }
+    g.rod([-0.417, 0.28, 0.213], [-0.417, 1.33, 0.213], 0.052, timber)
+    g.rock([-0.417, 1.427, 0.213], [0.18, 0.21, 0.138], 0x7dba4a)
+    return g.mesh()
+  }
   if (kind === 'catapult') {
     const team = rival ? p[3] : p[1],
       { g, arm } = carriage(timber, ink, team)

@@ -56,6 +56,8 @@ try {
         'turret',
         'porter',
         'baker',
+        'weaver',
+        'carpenter',
       ]
       async function factory(path) {
         const { model, mount } = await import(path + '/war.ts')
@@ -75,7 +77,7 @@ try {
               2,
               rival,
             )
-          if (['workers', 'porter', 'baker'].includes(key)) {
+          if (['workers', 'porter', 'baker', 'weaver', 'carpenter'].includes(key)) {
             const actor = makeVillager(
               key === 'workers' ? 'fisher' : key,
               1,
@@ -84,7 +86,7 @@ try {
               false,
               style,
             )
-            if (action) actor.pose(0.32, 'work', 1)
+            if (action) actor.pose(0.32, key === 'carpenter' || key === 'workers' ? 'work' : 'carry', 1)
             return actor.root
           }
           if (['airbow', 'bomber', 'airlift'].includes(key)) return flyer(owner, key, rival, art)
@@ -308,6 +310,9 @@ try {
           sheets.grey = a.toDataURL()
         }
       }
+      // Release the sheet renderer before opening the match on this page.
+      renderer.dispose()
+      renderer.forceContextLoss()
       return { sheets, counts, atlas, menuRows }
     },
     { court, menus: process.argv.includes('--menus') },
@@ -319,6 +324,10 @@ try {
   await writeFile(output + '/menuRows.json', JSON.stringify(menuRows))
   for (const file of Object.keys(menuRows))
     await writeFile('public/' + file + '.png', Buffer.from(sheets[file].split(',')[1], 'base64'))
+  await page.addInitScript(() => {
+    localStorage.setItem('ravenfjord.graphics', 'low')
+    localStorage.setItem('ravenfjord.sound', 'off')
+  })
   if (process.argv.includes('--match'))
     for (const faction of court ? [court] : ['vikings', 'egypt', 'pelagia']) {
       const rival = faction === 'vikings' ? 'egypt' : 'vikings'

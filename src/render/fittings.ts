@@ -791,6 +791,116 @@ const kits: Craft[] = [
           g.rock([d * 0.391, 1.294, -0.212], [0.19, 0.485, 0.127], 0xc2e8fc, [0.186, 0, -d * 0.886])
     },
   },
+  {
+    land: 'terraceHouse',
+    army: 'sunbirds',
+    fleet: 'reedRaft',
+    sidePiers: true,
+    staffGuard: true,
+    cloth: 0xc83522,
+    edge: 0xffcb32,
+    frame: 0x643620,
+    light: 0xffe9bb,
+    crest(g, x, y, z, r, c) {
+      for (let j = -2; j <= 2; j++) {
+        const h = 2.16 - Math.abs(j) * 0.576
+        g.box([x + j * r * 0.418, y, z], [r * 0.435, h * r, 0.334 * r], j % 2 ? 0x148b92 : c)
+      }
+      g.box([x, y, z + 0.204 * r], [r * 0.781, r * 0.781, r * 0.135], 0xffca34, [0, 0, Math.PI / 4])
+    },
+    special(g, k, c) {
+      if (k === 'outpost') {
+        for (const d of sides) {
+          g.rod([d * 0.57, 2.4, -0.54], [d * 0.57, 3.994, -0.54], 0.064, 0x68401c)
+          g.box([d * 0.852, 3.579, -0.54], [0.627, 0.618, 0.061], c)
+          g.box([d * 0.852, 3.416, -0.54], [0.659, 0.11, 0.067], 0xe9c277)
+        }
+      }
+      if (k === 'sanctum') {
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4
+          g.rod([0, 3.52, 0], [0.894 * Math.cos(a), 3.523, 0.894 * Math.sin(a)], 0.133, 0xffc235, 0.024)
+        }
+        g.rod([0, 3.391, 0], [0, 3.801, 0], 0.343, 0xfcac28, 0.213)
+      }
+
+      const cord = 0xffebb2,
+        wood = 0x5e341f,
+        stone = 0x827d77,
+        turquoise = 0x0e8a8a
+      if (k === 'hall') {
+        // Paired feathered rafters project past the stepped ridge.
+        for (const d of sides) {
+          g.rod([0, 4.471, -0.55], [d * 2.365, 5.28, -0.55], 0.182, wood, 0.087)
+          for (let j = 0; j < 5; j++)
+            g.box(
+              [d * (0.542 + j * 0.387), 4.817 + j * 0.142, -0.55],
+              [0.34, 0.154, 1.598 - j * 0.16],
+              j % 2 ? c : 0xffb521,
+              [0.144, d * 0.249, d * 0.335],
+            )
+        }
+        g.rock([0, 4.781, -0.192], [0.458, 0.383, 0.633], cord)
+        g.rod([0, 4.735, 0.234], [0, 4.511, 0.965], 0.174, wood, 0.017)
+      }
+      if (k === 'outpost' || k === 'house') {
+        const post = k === 'outpost',
+          x = post ? 1.698 : 1.04,
+          z = post ? 1.367 : 1.184,
+          h = post ? 2.36 : 1.315
+        for (const d of sides) g.rod([d * x, 0, z], [d * x, h + 0.138, z], 0.081, wood)
+        for (const d of sides) g.rod([d * x, h, z], [0, h - 0.308, z], 0.049, cord)
+        for (let j = -3; j <= 3; j++) {
+          const y = h - 0.308 + Math.abs(j) * 0.075
+          g.rod(
+            [j * x * 0.248, y, z],
+            [j * x * 0.248, y - (post ? 0.63 : 0.374), z],
+            x * 0.148,
+            j % 2 ? c : post ? 0xffbe24 : turquoise,
+            0.017,
+            4,
+          )
+        }
+      }
+      if (k === 'tower') {
+        g.rod([0, 4.986, 0], [0, 5.59, 0], 0.094, wood)
+        g.rod([-0.746, 5.725, 0], [0.744, 5.435, 0], 0.361, 0xffcb32, 0.098)
+        g.rod([-0.77, 5.726, 0], [-0.74, 5.711, 0], 0.276, wood)
+      }
+      if (k === 'ram') {
+        for (const d of sides) {
+          g.rod([d * 0.498, 0.69, -0.74], [d * 0.498, 1.47, 0.05], 0.09, wood)
+          g.rod([d * 0.498, 1.47, 0.05], [d * 0.498, 0.69, 0.79], 0.09, wood)
+        }
+        for (const z of [-0.557, 0.324]) g.rod([0, 0.824, z], [0, 0.824, z + 0.109], 0.304, cord)
+        g.rod([-0.597, 1.47, 0.05], [0.597, 1.47, 0.05], 0.123, wood)
+        g.rod([0, 1.47, 0.05], [0, 1.063, 0.05], 0.086, cord)
+        for (let i = 0; i < 3; i++)
+          g.box(
+            [0, 0.825, 1.364 + i * 0.179],
+            [0.844 - i * 0.191, 0.786 - i * 0.17, 0.215],
+            i === 1 ? turquoise : stone,
+          )
+      }
+      if (k === 'guard' || k === 'warden') {
+        g.rock([-0.426, 1.492, 0.248], [0.182, 0.271, 0.126], stone, [0, 0, 0.4])
+        g.box([-0.429, 1.311, 0.242], [0.11, 0.116, 0.122], cord)
+        for (const d of sides)
+          g.box([d * 0.243, 0.8, -0.25], [0.504, 0.135, 0.134], turquoise, [0, 0, d * 0.28])
+      }
+      if (k === 'warship')
+        for (const d of sides)
+          for (let j = 0; j < 3; j++)
+            g.rod(
+              [d * (2.14 + j * 0.272), 0.688 + j * 0.232, -0.534],
+              [d * (2.14 + j * 0.272), 0.688 + j * 0.232, 0.534],
+              0.072,
+              j === 1 ? c : cord,
+            )
+      if (k === 'witch')
+        for (const d of sides) g.rod([d * 0.3, 0.952, -0.25], [d * 0.427, 1.84, -0.437], 0.048, wood, 0.081)
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -1081,7 +1191,11 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
         b([d * 0.338, 0.31, -0.224], [0.223, 0.367, 0.398], f)
         b([d * 0.338, 0.379, -0.224], [0.244, 0.086, 0.416], e)
       }
-      if (role === 3) {
+      if (role === 3 && army === 'sunbirds') {
+        // The mounted slinger keeps stones in a belt pouch.
+        rod([0.318, 0.41, 0.17], [0.318, 0.74, 0.17], 0.158, f, 0.206)
+        for (const d of sides) g.rock([0.318 + d * 0.087, 0.782, 0.17], [0.09, 0.1, 0.112], 0xb9a893)
+      } else if (role === 3) {
         for (let j = -1; j <= 1; j++) rod([0.28, 0.79, -0.26], [0.493 + j * 0.088, 1.426, -0.387], 0.026, l)
         rod([0.245, 0.49, -0.231], [0.378, 1.127, -0.331], 0.123, c)
       } else if (role === 2) {
