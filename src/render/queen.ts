@@ -28,7 +28,7 @@ import { bodice, braid, skirt } from './queen/gown'
 import { coronet, fur, fleet } from './queen/regalia'
 import { Sculpt, cream, glint, gold, jewel, teal, type Era, type P } from './queen/sculpt'
 
-function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number, tilt=0) {
+function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number, tilt=0, paired=false) {
   const pointing = age === 1
   // Local hand frame. The same fingers can rest on the waist or turn palm up.
   function at(i: number, j: number, k: number): P {
@@ -51,7 +51,7 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: 
   for (let i = 0; i < 4; i++) {
     const j = i - 1.5
     const l = pointing && i === 3 ? 9.47 : 7.96 - 0.38 * Math.abs(j) - 0.27 * i
-    const curl = pointing && i !== 3
+    const curl = pointing && i !== 3 && !(paired && i === 2)
     const tip = at(curl ? 4.3 : l, j * 1.41, curl ? 2.54 : hip ? 0.91 : 1.55)
     g.line(
       [
@@ -164,7 +164,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
     )
   }
   const fingers = !hip && performances[regalia]?.wrist ? new Sculpt() : g
-  hand(fingers, s, age, hip, wrist, skin, tilt)
+  hand(fingers, s, age, hip, wrist, skin, tilt, regalia === 'china')
   const arm = g.addTo(upper, shoulder)
   if (fingers === g) return { arm }
   // Wrist coordinates in the sculpt are absolute. Keep the palm seated in its cuff.

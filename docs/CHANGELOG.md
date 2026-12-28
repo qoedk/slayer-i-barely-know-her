@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Jade Expectations, a raised brow and an open coil
+
+- Sculpted an elongated jaw, offset brow clasp and a small sideways smile for Jade. A brief nod and a two-finger gesture close each audience. See src/data/queenIdentity.ts, src/render/queen.ts and queen/{face,performance}.ts. The four camera settings in src/data/wardrobe.ts leave space for the hairpin and the moving dragon. No new speech, wardrobe fields or simulation changes.
+- In the [comparison with all earlier stages](art/queens/china.jpg) the short wrist turn, tapered sleeves and wider hem distinguish her from Yumi’s held invitation and from the straighter Egyptian silhouette. Checked the medal, beard and profile in colour and in grey, also alongside the peacock court.
+- In src/render/queen/dragon.ts, the whole 96-section body now takes a wider turn around the sleeves and comes down in front of the hem. Before the adjustment the dragon was within 0.045 game units of her new costume on 33/120 turns, 24 walks and 35 reveals. After adjustment there were no contacts at those samples. [Full circuit and rear views](art/queens/china-legend.jpg).
+- Passed 20 Legend checks, 14 rig and beard checks including full-coil clearance in tests/royals.test.ts, typecheck, lint and build. Four Chrome checks across both renderers covered both thrones, wardrobe, selection, return, prior save and rematch. [Measurements](QUEEN_RENDER_CHECKS.md). Yumi at cac667f passed both public tests. Sari and the lotus elephant are next.
+
 ## 2026-12-28 · Codex · Reina Check and the three monarchs
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Reina has a full-hipped stance, sculpted laughter lines, a wide smile and a two-beat turn that carries through to her wrist. The new Crown and Legend cameras live in src/data/wardrobe.ts. No change to saves, game rules or dialogue.

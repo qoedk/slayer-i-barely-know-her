@@ -24,3 +24,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Yumi First | WebGL 1 | 2.66 | 25 | 18.4 | 891 | 20.7 | 251 / 17 → 251 / 17 |
 | Reina Check | WebGL 2 | 2.15 | 30 | 18.2 | 436 | 18.7 | 177 / 62 → 177 / 62 |
 | Reina Check | WebGL 1 | 2.13 | 30 | 17.8 | 602 | 19.8 | 246 / 16 → 246 / 16 |
+| Jade Expectations | WebGL 2 | 2.12 | 21 | 17.9 | 421 | 18.7 | 175 / 61 → 175 / 61 |
+| Jade Expectations | WebGL 1 | 2.10 | 21 | 18.3 | 587 | 18.5 | 245 / 16 → 245 / 16 |

@@ -216,6 +216,18 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup'], shape?: I
       return [newX,newY,z+Math.max(-1.6,Math.min(1.6,offset))]
     }
     g.fit(fit(false))
+    if (shape.detail === 'browRing' && s > 0) {
+      // The clasp rides with the arch when she raises an eyebrow.
+      const [x, y, z] = browAt(5.83, 5.02)
+      brow.line(
+        Array.from({ length: 10 }, (_, i): P => {
+          const a = i * tau / 9
+          return [x + 0.17 * Math.sin(a), y + 0.75 * Math.sin(a), z + 0.72 * Math.cos(a)]
+        }),
+        0.16, gold, 8, 18,
+      )
+      brow.ball([x, y - 0.59, z + 0.52], [0.26, 0.28, 0.3], glint, 9)
+    }
     brow.fit(fit(true))
   }
   return { lid: g.addTo(parent, [s * 4, 1.41+(shape?.eye[4]??0), 8]), arch: brow.addTo(parent, [s * 4, 4, 8]) }

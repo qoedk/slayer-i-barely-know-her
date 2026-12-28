@@ -140,11 +140,15 @@ export function dragon(parent: Group) {
       const v = j / sections,
         a = phase + v * span
       const wave = Math.sin(a * 3 - t * 1.25)
-      const radius = 50 + wave * 3 + flourish * 4 + walk * 2
+      // Allow room for the open sleeves at the sides. The tail follows the
+      // same path as the head, sweeping behind the crown and below the hands.
+      const front = Math.cos(a),
+        behind = Math.min(0, front)
+      const radius = 71 + 9 * (1 - front * front) + wave * 3 + flourish * 4 + walk * 2
       centres[j]!.set(
         radius * Math.sin(a),
-        67 - 30 * Math.cos(a) + 7 * wave + flourish * 6 - 7 * v,
-        radius * Math.cos(a) - 3,
+        64 - 34 * front + 16 * behind * behind + 5 * wave + flourish * 3 - 7 * v,
+        radius * front - 3,
       )
     }
     for (let j = 0; j <= sections; j++) {

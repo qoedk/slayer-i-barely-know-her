@@ -86,4 +86,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [3.31, 4.24, 2.38, 0.56, 1.21],
     walk: [1.12, 1.03, 1.46, 1.38, 0.06, 1.23],
   },
+  // Jade takes the measure of a petition at a glance and dismisses it with two fingers.
+  china: {
+    outline: [9.46, 10.96, 0.97, 1.66, 0.86],
+    cheek: [6.02, -0.64, 1.35],
+    eye: [4.57, 0.96, 1.23, 0.42, 0.71, -0.34],
+    brow: [0.49, -0.47, 0.94, 1.04],
+    nose: [1.22, 0.57, 1.49, 1.33, -0.24],
+    smile: [3.57, -3.59, 0.48, 0.41, 0.83, 0.14],
+    detail: 'browRing',
+    figure: [1.08, 0.96, 0.93, 0.95, 1.1, 0.95, 1.47],
+    gesture: [0.85, -1.47, -2.62, 0.42, 0.9],
+    walk: [0.74, 1.23, 0.52, 0.76, -0.044, 0.83],
+  },
 }

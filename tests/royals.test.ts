@@ -164,3 +164,29 @@ test('Reina keeps the beat and three two-sided monarchs clear her mantle', () =>
   expect(beats.size).toBeGreaterThan(20)
   expect(new Set(wings.map((w) => w.rotation.y)).size).toBe(3)
 })
+
+test('Jade turns her wrist as the entire dragon threads past both sleeves', () => {
+  const shape = courts.find((c) => c.id === 'china')!.queen.design
+  const rig = makeQueen(3, shape)
+  const coil = rig.root.getObjectByName('dragon-coil') as Mesh
+  const points = coil.geometry.getAttribute('position')
+  const head = rig.root.getObjectByName('dragon-head')!
+  const wrist = rig.root.getObjectByName('royal-wrist')!
+  let nearest = Infinity, highest = -Infinity, lowest = Infinity
+  const flicks = new Set<number>()
+  for (let i = 0; i < 128; i++) {
+    rig.animate((6.4 * i) / 128, i % 2, 0.6)
+    const { z, y } = head.position
+    if (z > 25) expect(y).toBeLessThan(62)
+    highest = Math.max(highest, y)
+    lowest = Math.min(lowest, y)
+    flicks.add(Math.round(wrist.rotation.y * 100))
+    for (let j = 0; j < points.count; j++) {
+      nearest = Math.min(nearest, Math.hypot(points.getX(j), points.getZ(j)))
+    }
+  }
+  expect(highest).toBeGreaterThan(108)
+  expect(lowest).toBeLessThan(40)
+  expect(nearest).toBeGreaterThan(56)
+  expect(flicks.size).toBeGreaterThan(15)
+})

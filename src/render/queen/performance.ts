@@ -62,4 +62,21 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.13 * beat, s * (-0.13 + 0.33 * flourish), s * (0.21 * beat + 0.43 * flourish))
     },
   },
+  china: {
+    // Give each petitioner one look, one nod, and the turn of a dismissive wrist.
+    pose(upper, head, time, step, flourish) {
+      const nod = Math.max(0, Math.sin(time * 1.53)) ** 6
+      upper.rotation.y += 0.17 * Math.sin(time * 0.96) + 0.16 * flourish
+      head.rotation.x += 0.14 * nod
+      head.rotation.y -= 0.11 * Math.sin(time * 0.96 - 0.4) + 0.02 * step
+    },
+    gesture(arm, s, time, _step, flourish) {
+      arm.rotation.y = -s * (0.13 * Math.sin(time * 1.53) + 0.19 * flourish)
+      arm.rotation.z += s * (0.12 + 0.14 * flourish)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const flick = Math.max(0, Math.sin(time * 1.53 - 0.62)) ** 4
+      hand.rotation.set(0.08 - 0.24 * flick, -s * 0.26 * flick, s * (0.22 * flick - 0.43 * flourish))
+    },
+  },
 }
