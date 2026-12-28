@@ -30,6 +30,8 @@ Failure text and the build code are visible immediately. The optional details ma
 
 In Chrome the first 27 graphics checks passed, including a complete WebGL 1 Crown duel. The first dedicated keyboard run passed eight of nine checks across the three engines. The WebKit return described above then passed on each engine. All 38 targeted Firefox and WebKit checks passed before the short-link integration. With the new short addresses from 600970c, Chrome passed all 35 console link and graphics tests. Firefox and WebKit each passed the 15 selected recovery and short-link tests. These runs used the production bundles on the Mac. The simulated driver responses do not establish console support.
 
+[461ac6f](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52286414175) reached Pages. The public scripts, including the optional WebGL 1 renderer, and both stylesheets matched the local release. All 15 live Chrome cases passed. They included the three short addresses through reload, graphics disabled and reinstated, automatic and manual recovery, both default GPU retries, interrupted download and water, fog and scene shader failures with blank logs.
+
 ### Xbox portraits and compact shaders
 
 The next two console photos showed active contexts and no compiler messages. The first draw to fail on both graphics APIs was `Portrait / XboxScene`. The two separate cube tests had worked. These are observations on one Xbox running Edge 150.
@@ -117,6 +119,18 @@ The [colour and greyscale comparison](art/library-refresh.jpg) uses the Japanese
 The two new tests passed on all four browser profiles against the corrected production preview. All 24 Library scenarios then passed in one run across the four profiles. The expanded 25-case Firefox run with the larger font minimum covered all 20 courts. All 25 also passed using the standard Chrome profile, which enlarges the supply and study text and resets it during the same match.
 
 The [bd8a7d8 deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52239033699) passed all 25 public checks with the 18-pixel minimum in Firefox. Chrome passed six additional public checks, including the two new cases, normal text, enlarged text, restoring the original layout, the two keyboard sizes and a named refund.
+
+### First opening of Build and the Airfield
+
+On public build af56617, Chrome started three new games with no cached game images. At first inspection two Airfields and two Libraries were still waiting for the national picture. Their remaining waits were 243–349 and 303–320 ms respectively. The aircraft sheet was late in one game by 251 ms. All three PNG files eventually loaded.
+
+The game now starts the two building sheets at low priority when the controls appear and the browser has idle time. It allows up to 1.5 seconds for idle time before requesting the files. A browser without idle callbacks can start after the first playable frame. The aircraft sheet waits for Crown. Data Saver leaves each download to the menu that needs it. Preparation adds no new image files or third-party requests. The two building files total about 388 KiB on a first visit, with a further 364 KiB for aircraft. A player opening a menu while a download is in progress can still see the label before the artwork.
+
+[Compare the actual buttons](art/national-icons.jpg). Chrome on the Viking coast at 1280 × 720, seed 9. Each court used a fresh browser profile with 400 ms added to each local atlas response. The early building view used tick 34 at Crown and the recruitment view used tick 37 at Legend. The comparison covers the Vikings, Dandy Lions, Higher Jellies and Motherboard. All 20 button pictures were still pending at the first inspection on 461ac6f. All 20 were ready with the change, with one request per sheet per game. Every label, button and icon rectangle matched its earlier position. Each row keeps the full buttons at their original sizes. The last row compares the loaded images. The greyscale review used the same crops.
+
+Changing and resetting the minimum text size during a match produced two warnings about layout changes during the resize callback. The HUD now finishes the resize and applies any necessary change to its large-text layout on the next frame. The layout check also listens for window errors without an associated exception, which the normal page error check missed.
+
+The original Chrome check caught both warnings with the new error listener. The revised production build passed all 39 cases. Each engine passed 11 tests. Firefox also passed six with its minimum text size at 18 pixels. The three engines prepared the building pictures before the Build menu, waited until Crown for the aircraft and delayed all three sheets when Data Saver was requested. Each engine also built, grouped, upgraded and reloaded a pair of Airfields for the Vikings, Higher Jellies and Motherboard. Keyboard orders, refunds, an active job finishing during cancellation and the layout at both 1280 and 1024 pixels passed.
 
 ## Airfields and encrypted saves
 

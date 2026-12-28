@@ -66,4 +66,5 @@ export const settings = {
   revealTime: 1.44,
   speechTime: 2.55,
   compactLabelHeight: 16,
+  portraitIdleMs: 1500,
 } as const

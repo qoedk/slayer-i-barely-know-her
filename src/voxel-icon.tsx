@@ -1,9 +1,41 @@
+import { settings } from './data/harbour'
 import {wings,flying,airframes} from './data/flight'
 import {courts} from './i18n/registry'
 import { architecture, missingArchitecture } from './data/architecture'
 import { commandArt } from './i18n/skirmish'
 import { lakePortraits, portraits, deltaPortraits, fjordPortraits } from './data/portraits'
 import { sequences, frames, type CommandIcon } from './data/voxels'
+
+const sheets = { library: 'reading-rooms.png', hangar: 'airfields.png', aircraft: 'air-wings.png' }
+const prepared = new Map<string, HTMLImageElement>()
+
+// These three atlases cover every court. Wait for the first playable frame
+// and leave aircraft until they can be trained. CSS can still load any sheet
+// directly if a player opens the menu before the browser offers idle time.
+export function preparePortraits(aircraft: boolean) {
+  const net = navigator as Navigator & { connection?: { saveData?: boolean } }
+  if (net.connection?.saveData) return
+  const files = [sheets.library, sheets.hangar]
+  if (aircraft) files.push(sheets.aircraft)
+  function prepare() {
+    if (document.hidden) return
+    for (const file of files) {
+      if (prepared.has(file)) continue
+      const image = new Image()
+      prepared.set(file, image)
+      image.fetchPriority = 'low'
+      image.decoding = 'async'
+      image.onerror = () => prepared.delete(file)
+      image.src = import.meta.env.BASE_URL + file
+      // Decode off the first menu paint. CSS remains the fallback if memory
+      // pressure ends the decode or the image is evicted before it is used.
+      void image.decode?.().catch(() => undefined)
+    }
+  }
+  if (typeof requestIdleCallback !== 'function') return prepare()
+  const id = requestIdleCallback(prepare, { timeout: settings.portraitIdleMs })
+  return () => cancelIdleCallback(id)
+}
 
 function sprite(file: string, row: number, rows: number) {
   return (
@@ -23,7 +55,7 @@ export function portrait(kind: string) {
   if (kind === 'library' || kind === 'hangar') {
     const index = courts.findIndex(c => c.art === commandArt)
     if (index >= 0) return <span aria-hidden="true" class="voxel-icon" style={{
-      animation: 'none', backgroundImage: 'url(' + import.meta.env.BASE_URL + (kind === 'hangar' ? 'airfields.png)' : 'reading-rooms.png)'),
+      animation: 'none', backgroundImage: 'url(' + import.meta.env.BASE_URL + sheets[kind] + ')',
       backgroundSize: '100% ' + courts.length * 100 + '%', backgroundPosition: 'center ' + index * 100 / (courts.length - 1) + '%',
     }} />
   }
@@ -32,7 +64,7 @@ export function portrait(kind: string) {
     const keys=Object.keys(airframes)
     const row=owner?keys.indexOf(owner.id):-1
     if(row<0)return null
-    return <span aria-hidden="true" class="voxel-icon" style={{animation:'none',backgroundImage:'url('+import.meta.env.BASE_URL+'air-wings.png)',backgroundSize:'300% '+keys.length*100+'%',backgroundPosition:(wings.indexOf(kind)*50)+'% '+(row*100/(keys.length-1))+'%'}}/>
+    return <span aria-hidden="true" class="voxel-icon" style={{animation:'none',backgroundImage:'url('+import.meta.env.BASE_URL+sheets.aircraft+')',backgroundSize:'300% '+keys.length*100+'%',backgroundPosition:(wings.indexOf(kind)*50)+'% '+(row*100/(keys.length-1))+'%'}}/>
   }
   const style = architecture(commandArt.architecture)
   if (style === 'timber') {

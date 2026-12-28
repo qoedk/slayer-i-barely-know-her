@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Prepare the national icons and finish resizing before changing the Library layout
+
+- In src/voxel-icon.tsx and orders.tsx, start the two existing building images during quiet time after the first playable frame and the aircraft sheet at Crown. Use one low priority request per sheet and keep normal menu loading if the player opens it earlier. Leave the downloads to the menus when the browser requests Data Saver. Added settings.portraitIdleMs to src/data/harbour.ts. No new artwork, settings, save keys or simulation changes.
+- The resource label changed its own width while delivering a resize notification. Apply later text-size changes on the next animation frame. Cancel the pending check on unmount. Added the window error check to tests/commands.spec.ts, plus request timing and Data Saver checks in tests/airfields.spec.ts.
+- [Eight matched menus](art/national-icons.jpg) used seed 9 at 1280 × 720 with 400 ms added per sheet. At first view on 461ac6f the two building and three aircraft pictures were late in all four courts. All 20 were ready with this change. Positions, costs and names stayed put and the unlabelled greyscale silhouettes and fully loaded views retained the original designs. Updated RELEASE_STATUS and [the test record](RELEASE_REHEARSAL.md#first-opening-of-build-and-the-airfield), including the 15 public graphics tests on 461ac6f.
+- All 39 targeted production cases passed in Chrome, Firefox, Firefox with an 18 px minimum and WebKit, including the six request and Data Saver checks. Integrated d98a97c before release. Local typecheck, lint, court content and build passed with the existing bundle warning. System suspensions interrupted two local runs of 997 tests, including two uncommitted measurement checks. Three timeouts in the first run, eight different timeouts in the second. All eleven passed together in 8.17 seconds on the merged build with the same limits. The Pages workflow runs the full project check before publishing.
+- Open checks include the live national images, whole laptop trials, a repeat of the complete browser suite, real trackpads, Xbox Edge and human play and listening sessions.
+
 ## 2026-12-28 · Codex · Xbox Edge failed at the queen portrait
 
 - The console reached `Portrait / XboxScene` on both APIs. Both stages and the link failed with empty logs. The contexts were active, with `0x0000` on WebGL 2 and `0x0501` on WebGL 1. This identifies the first failing draw. The driver gave no cause. In src/render/medal.ts and paintMedal.ts Xbox now projects the player and rival rigs into a 192 × 192 CPU image with a depth buffer. Other settings keep their normal portraits.

@@ -2,6 +2,57 @@ import { test, expect } from '@playwright/test'
 import { courtFor } from '../src/i18n/registry'
 import { houses } from '../src/data/dynasty'
 
+test('national icons load before opening Build and aircraft wait for Crown', async ({ page }) => {
+  const fetched: string[] = []
+  page.on('requestfinished', (request) => {
+    const file = new URL(request.url()).pathname.split('/').pop()!
+    if (['reading-rooms.png', 'airfields.png', 'air-wings.png'].includes(file)) fetched.push(file)
+  })
+  await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
+  await page.goto('./?seed=9&terrain=vikings&rival=egypt&faction=axiom')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  await expect.poll(() => [...fetched].sort()).toEqual(['airfields.png', 'reading-rooms.png'])
+  await expect(page.locator('.blueprints')).toHaveCount(0)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.court.era = 2
+    d.select([4])
+  })
+  await expect.poll(() => [...fetched].sort()).toEqual(['air-wings.png', 'airfields.png', 'reading-rooms.png'])
+  await page.keyboard.press('b')
+  await expect(page.locator('[data-tech="build-hangar"] .voxel-icon')).toBeVisible()
+  await expect(page.locator('[data-tech="build-library"] .voxel-icon')).toBeVisible()
+})
+
+test('Data Saver leaves national icons to the menus that display them', async ({ page }) => {
+  const sheets: string[] = []
+  page.on('request', (request) => {
+    const file = new URL(request.url()).pathname.split('/').pop()!
+    if (['reading-rooms.png', 'airfields.png', 'air-wings.png'].includes(file)) sheets.push(file)
+  })
+  await page.addInitScript(() => {
+    localStorage.setItem('ravenfjord.graphics', 'low')
+    Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } })
+  })
+  await page.goto('./?seed=9&terrain=vikings&rival=egypt&faction=fae')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  const start = await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.court.era = 2
+    d.select([4])
+    return window.__game.stats().frameCount
+  })
+  await page.waitForFunction((n) => window.__game.stats().frameCount > n + 10, start)
+  await page.evaluate(() => new Promise<void>((done) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => done(), { timeout: 2000 })
+    else done()
+  }))
+  expect(sheets).toEqual([])
+  await page.keyboard.press('b')
+  await expect(page.locator('[data-tech="build-hangar"] .voxel-icon')).toBeVisible()
+  await expect.poll(() => [...new Set(sheets)].sort()).toEqual(['airfields.png', 'reading-rooms.png'])
+})
+
 for (const faction of [0, 18, 19]) {
   test(
     'build, double-click, upgrade and restore two ' + houses[faction]!.slug + ' airfields',

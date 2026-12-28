@@ -629,6 +629,14 @@ for (const faction of largerTextCourts) test('Library large text keeps prices, j
   })
   // The production Firefox profile applies its native minimum to all text.
   // Also exercise a mid-game change and reset in the ordinary browser suite.
+  await page.evaluate(() => {
+    const warnings: string[] = []
+    // A window error without an Error object can escape pageerror listeners.
+    window.addEventListener('error', (event) => {
+      if (/ResizeObserver/i.test(event.message)) warnings.push(event.message)
+    })
+    Reflect.set(window, 'layoutWarnings', warnings)
+  })
   const sheet = info.project.name === 'firefox-large' ? null : await page.addStyleTag({ content:
     '.supplies :is(b,i,sup), .desk.site :is(button,select,em,small,span) {font-size:18px!important}',
   })
@@ -688,6 +696,7 @@ for (const faction of largerTextCourts) test('Library large text keeps prices, j
     await expect(page.locator('#hud')).not.toHaveAttribute('data-large-type', '')
     await check(page)
   }
+  expect(await page.evaluate(() => Reflect.get(window, 'layoutWarnings'))).toEqual([])
 })
 
 test('Build stays on the chosen ground after a pan, across House and Harbour retries, Shift and direct clicks',async({page})=>{

@@ -11,7 +11,7 @@ import { useCommandHints } from './command-hints'
 import { shinobi } from './sim/shinobi'
 import {allows, dynasty, house} from './data/dynasty'
 import {courtFor} from './i18n/registry'
-import { portrait, Voxel } from './voxel-icon'
+import { portrait, preparePortraits, Voxel } from './voxel-icon'
 import type { CommandIcon } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
@@ -21,7 +21,7 @@ import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
 import { forgeTracks, siegeStudies, tech, elite, armourCosts, campaign, research, rites } from './data/expansion'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
@@ -366,11 +366,21 @@ export function Supply({ desk: d }: { desk: Desk }) {
     const label = bar.current!.querySelector('b')!
     const hud = label.closest('#hud')!
     const size = () => hud.toggleAttribute('data-large-type', label.offsetHeight > settings.compactLabelHeight)
-    const observer = new ResizeObserver(size)
+    let pending: number | undefined
+    // Changing the HUD also changes the measured label's width. Apply
+    // later font changes after resize delivery so the browser can finish it.
+    const observer = new ResizeObserver(() => {
+      if (pending !== undefined) return
+      pending = requestAnimationFrame(() => {
+        pending = undefined
+        size()
+      })
+    })
     observer.observe(label)
     size()
     return () => {
       observer.disconnect()
+      if (pending !== undefined) cancelAnimationFrame(pending)
       hud.removeAttribute('data-large-type')
     }
   }, [])
@@ -1085,6 +1095,8 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const posted=towers.reduce((n,v)=>n+(v.garrison?.length??0),0)
   const titles = crew.map(task)
   const working = crews(s)
+  const aircraft = s.court.era >= (requires.hangar ?? 0)
+  useEffect(() => preparePortraits(aircraft), [aircraft])
   const current = d.escort.value ? coast.march : titles.every((t) => t === titles[0]) ? titles[0] : ui.pick
   return (
     <div ref={desk} class={'desk ' + which} aria-label={ui.commands}>
