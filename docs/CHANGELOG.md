@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Atlantis unit and building review
+
+- Coral branches, shell spirals, manta feelers and pearl edging. Separated shell roofs with a trident and a pearl cluster on review. Timing varied from 39.7 to 24.7 FPS in the first final-build comparison, so repeated baseline first. Updated src/render/fittings.ts, src/render/flight.ts and public/atlantis-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/atlantis.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 31.2 → 30.5, p95 66.6 → 50.1 ms, median calls 864 → 865, triangles 3,237,543 → 3,304,069. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Rechecked the combined build after integrating upstream, including HUD comparison and a new 300-unit sample of 36.5 → 29.5 FPS.
+- Confirmed france live on be38708 via run 52271163760 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Safe graphics and startup recovery
 
 - Added Safe to ravenfjord.graphics in src/data/graphics.ts, graphics.ts, i18n/en.ts and the shared options row. Updated game.ts, render/engine, lens, water and legacy-renderer for a 720p pixel budget, 30 FPS target, simpler colour and water passes, and a packed depth fallback for fog. Compared [Low and Safe at playing zoom](art/safe-graphics.jpg) on Viking seed 73. Buildings, landing and fog remain readable without reflections or dynamic shadows. No models or simulation changes.

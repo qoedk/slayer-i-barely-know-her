@@ -152,6 +152,13 @@ for(const d of F){
 }
 
   }
+  if(owner==='atlantis'){
+  for(const d of F){
+ if(id===16)L([d*.183,.12,.622],[d*.415,.28,1.54],.116,I,.032)
+ if(id===17)for(let i=-2;i<=2;i++)B([d*.91*c(i*.45),1.136,.91*s(i*.45)],[.142,.14,.14],W)
+ if(id===42)B([d*.61,.23,-.572],[.283,.283,.283],W)
+}
+  }
   switch (id) {
     case 34: {
       for(const d of F){

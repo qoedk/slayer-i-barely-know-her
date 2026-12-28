@@ -356,6 +356,53 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'reef',
+    army: 'tidal',
+    fleet: 'nautilus',
+    cloth: 0x007d9b,
+    edge: 0x8affed,
+    frame: 0x164767,
+    light: 0xffeedc,
+    crest(g, x, y, z, r, c) {
+      for (let j = 0; j < 7; j++) {
+        const a = j * 0.86
+        g.ball(
+          [x + Math.sin(a) * r * j * 0.16, y + Math.cos(a) * r * j * 0.16, z],
+          [r * 0.44, r * 0.41, r * 0.261],
+          j % 2 ? c : 0xff987e,
+        )
+      }
+    },
+    special(g, k, c) {
+      if (k === 'barracks') {
+        g.rod([0, 1.3, -0.77], [0, 3.55, -0.77], 0.098, 0xe2922c)
+        for (let i = -1; i <= 1; i++) {
+          g.rod([0, 3, -0.77], [i * 0.58, 3.38, -0.77], 0.108, 0xe2922c)
+          g.rod([i * 0.58, 3.38, -0.77], [i * 0.58, 4.21 - Math.abs(i) * 0.27, -0.77], 0.17, 0xffcb37, 0.013)
+        }
+      }
+      if (k === 'store')
+        for (let i = -1; i <= 1; i++)
+          g.ball([i * 0.51, 2.77 - Math.abs(i) * 0.31, -0.77], [0.418, 0.428, 0.418], i ? 0xffabac : 0xfff0d7)
+
+      for (const d of sides) {
+        if (k === 'hall' || k === 'harbour' || k === 'sanctum') {
+          const x = d * 1.52
+          for (let i = -1; i <= 1; i++) {
+            const h = 1.98 - 0.48 * Math.abs(i)
+            g.rod([x, 0.11, 1.34], [x + i * 0.45, h, 1.34], 0.163, 0xfa7663, 0.105, 6)
+            g.ball([x + i * 0.45, h, 1.34], [0.17, 0.23, 0.17], 0x87fff3)
+          }
+        }
+        if (k === 'ram' || k === 'warship')
+          for (let j = -1; j < 2; j++)
+            g.rock([d * 0.681, 0.928, j * 0.46], [0.16, 0.47, 0.29], j ? c : 0x8af8ef, [-0.56, 0, -d * 0.61])
+        if (k === 'warden' || k === 'witch')
+          g.rod([d * 0.228, 1.1, -0.19], [d * 0.63, 1.64, -0.42], 0.166, 0x68fff1, 0.016, 5)
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
