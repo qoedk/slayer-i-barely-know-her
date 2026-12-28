@@ -1,3 +1,5 @@
+import { flowersOn } from './gardens'
+import { frontierPlot, inSight } from './garden-plan'
 import { masonry, rigBoat } from './fittings'
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
@@ -616,14 +618,19 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
     for (const [i, t] of s.realm.towns.entries()) {
       if (!t.hp) continue
       const art = t.ally ? home : rival
-      show('hall' + i + '/' + art.architecture + '/' + t.ally, () => townBuilding(art, 'hall', i + 11, !t.ally), t.x, t.z)
-      for (let j = 0; j < t.buildings; j++)
-        show(
+      const hall = show('hall' + i + '/' + art.architecture + '/' + t.ally, () => townBuilding(art, 'hall', i + 11, !t.ally), t.x, t.z)
+      flowersOn(hall, s.tick, t.garden?.[0] ?? (t.outpost ? undefined : 0), 1, t.ally || inSight(s, t))
+      for (let j = 0; j < t.buildings; j++) {
+        const { x, z } = frontierPlot(t, j)
+        const plot = show(
           'hut' + i + '/' + j + '/' + art.architecture + '/' + t.ally,
           () => townBuilding(art, campaignRules.frontier.plots[j]!, j + 24, !t.ally),
-          t.x + (j % 2 ? 5 : -5),
-          t.z + (j < 2 ? 4 : -4),
-        ).scale.setScalar(0.78)
+          x,
+          z,
+        )
+        plot.scale.setScalar(0.78)
+        flowersOn(plot, s.tick, t.garden?.[j + 1], 1, t.ally || inSight(s, { x, z }))
+      }
       for (const [j, h] of t.hands.entries()) {
         if (h.down) continue
         const id = (2 * i + Number(t.ally)) * economy.arrivals.length + j

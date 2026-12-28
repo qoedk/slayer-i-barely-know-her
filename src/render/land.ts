@@ -1,5 +1,5 @@
 import { port, seat } from '../sim/terrain'
-import { homeX } from '../data/realm'
+import { homeX, homeZ } from '../data/realm'
 import { landscape, scattered } from '../sim/terrain'
 import { nativeTree } from './landscapes'
 import { cherry } from './japan'
@@ -75,7 +75,7 @@ export function texture() {
   t.colorSpace = T.NoColorSpace
   return t
 }
-export function land() {
+export function land(planted = false) {
   const root = new T.Group()
   const r = dice(cfg.seed)
   const width = scattered ? 44 : 60
@@ -84,6 +84,7 @@ export function land() {
   g.translate(29 - width / 2, 0, -3)
   const pos = g.getAttribute('position')
   const hues = new Float32Array(pos.count * 3)
+  const paths = planted ? new Uint8Array(pos.count) : undefined
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       z = pos.getZ(i),
@@ -106,6 +107,7 @@ export function land() {
         0.13 * sin(x * 3) +
         r(-0.18, 0.13),
     )
+    if (paths) paths[i] = Math.round(path * 255)
     const east = clip((x - 10) * 0.25)
 
     new T.Color(landscape?.turf[0] ?? 0x687533)
@@ -120,6 +122,7 @@ export function land() {
   g.computeVertexNormals()
   const ground = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, map: texture() }))
   ground.receiveShadow = true
+  if (paths) ground.userData.soil = { paths, port: { x: homeX(), z: homeZ() } }
   root.add(ground)
   const b = new Batch()
   for (let i = 0; i < 1300; i++) {

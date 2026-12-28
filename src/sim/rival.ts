@@ -1,3 +1,4 @@
+import { plantedCourt } from '../data/gardens'
 import { expireEquipment, finishEquipment, type Expiry } from './equipment'
 import { change, freight } from './accounts'
 import { harbourFacing, mooring, offset } from './ports'
@@ -476,7 +477,10 @@ export function grow(t: Town, s: State) {
     if (builder.path.length) walk(builder.position, builder.path, economy.speed / cfg.tick)
     else {
       site.progress += buildRate(s, site, builder.position, true)
-      if (complete(site) && site.kind === 'farm' && !t.farmGrain) t.farmGrain = crops.yield
+      if (complete(site)) {
+        if (plantedCourt(house(s.realm.setup.rival).id)) site.rooted = s.tick
+        if (site.kind === 'farm' && !t.farmGrain) t.farmGrain = crops.yield
+      }
     }
     return
   }

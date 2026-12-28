@@ -1,3 +1,5 @@
+import { bedsFor, decorate } from './gardens'
+import { grow, inSight } from './garden-plan'
 import { furnish } from './fittings'
 import { airfield, runwayLights } from './airfields'
 import { readingRoof } from './reading-room'
@@ -290,8 +292,8 @@ export function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Gro
   const beams = frame.clone()
   const building = model.clone()
   const garden=building.getObjectByName('court-ground')
+  if (garden) garden.visible = false
   const runway = runwayLights(building)
-  let planted:number|undefined
   base.add(building, shade, beams)
   const flags = sides.map((s) => {
     const banner = flag.clone()
@@ -316,7 +318,7 @@ export function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Gro
   })
   const evolve = regalia(base, building),
     damage = scars(base)
-  function update(site: Site, t: number, age: number) {
+  function update(site: Site, t: number, age: number, tick: number, seen = true) {
     evolve(complete(site) ? age : 0, t, site.level)
     damage(site, t)
     if (site.kind === 'obelisk') {
@@ -330,13 +332,9 @@ export function newSite(model: T.Group, frame: T.Mesh, flag: T.Mesh, ship: T.Gro
     base.rotation.y = (site.facing ?? 0) * PI / 2
     const finished = complete(site)
     runway?.(finished ? site.level ?? 1 : 0, t)
-    if(garden){
-      garden.visible=finished
-      if(!finished)planted=t
-      else {
-        const extent=(1+.09*((site.level??1)-1))*(planted===undefined?1:Math.min(1,.17+Math.max(0,t-planted)/3))
-        garden.scale.set(extent,Math.min(1,extent*2),extent)
-      }
+    if (garden && seen) {
+      garden.visible = finished
+      if (finished) decorate(garden, grow(tick, site.rooted), site.level ?? 1)
     }
     beams.visible = !finished
     flags.forEach((f, i) => (f.visible = (site.level ?? 1) > i + 1))
@@ -457,6 +455,7 @@ export function settlement(style: Architecture, rival: boolean, books = true) {
 export function homestead(world: T.Group, home: string, opponent: string) {
   const homeStyle = architecture(home)
   const rivalStyle = architecture(opponent)
+  const gardens = bedsFor(world, homeStyle, rivalStyle)
   const horizon = homeStyle === 'courtyard'
   const root = new T.Group()
   const flowers = wildflowers()
@@ -547,6 +546,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     p?: Point,
     groupIds: number[] = [],
   ) {
+    gardens?.(state)
     shots(state)
     const chosen = state.sites.find((q) => q.x === selection?.x && q.z === selection.z)
     const centre = plan ? p : chosen
@@ -604,7 +604,18 @@ export function homestead(world: T.Group, home: string, opponent: string) {
     }
     const lots = [...state.sites, ...state.war.town.sites.map((s) => ({ ...s, id: -s.id }))]
     for (const [id, instance] of builds) {
-      if (lots.some((v) => v.id === id)) continue
+      if (lots.some((v) => v.id === id)) {
+        // A rival can fund a replacement at the same address during collapse.
+        // Leave the new building an upright model and a fresh planting clock.
+        const effect = falling.get(id)
+        if (effect) {
+          effect.group.removeFromParent()
+          falling.delete(id)
+          instance.dispose()
+          builds.delete(id)
+        }
+        continue
+      }
       if (!falling.has(id)) {
         const group = new T.Group()
         group.position.copy(instance.base.position)
@@ -633,7 +644,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       instance.edge.children[0]!.visible = selected || !!plan
       instance.edge.material.opacity = selected ? 0.28 : 0.06
       instance.edge.material.color.setHex(selected ? 0xffcd6b : 0x916d49)
-      instance.update(site, t, site.id < 0 ? state.war.town.era : state.court.era)
+      instance.update(site, t, site.id < 0 ? state.war.town.era : state.court.era, state.tick, site.id >= 0 || inSight(state, site))
     }
   }
   return draw

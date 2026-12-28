@@ -1,3 +1,4 @@
+import { plantedCourt } from '../data/gardens'
 import {intelligence as intel,snatch} from '../data/modes'
 import {opportunity,homeAlarm} from './operations'
 import { escortTarget } from './crowns'
@@ -152,6 +153,7 @@ export function settle(s: State) {
     if (s.tick < t.founding.due) return
     const town = township(spot, false, s.realm.setup.temper || d)
     town.outpost = true
+    if (plantedCourt(house(s.realm.setup.rival).id)) town.garden = [s.tick]
     town.stock = { grain: 0, timber: 0, ore: 0 }
     town.aether = 0
     town.stone = town.gold = 0
@@ -196,6 +198,8 @@ function township(p: Point, ally: boolean, temper: number) {
     ally,
     // Founded by Hilda during the match rather than present from the start.
     outpost: false,
+    // Tick of the hall, then each completed annex. Older saves have no dates.
+    garden: undefined as number[] | undefined,
     favour: 0,
     aether: dyna.start as number,
     report: undefined as Report | undefined,
@@ -1411,6 +1415,13 @@ export function councilTick(s: State) {
         else if (sq(h.position, work) > 2) h.path = pathFor(h.position, work)
         else if (!--job.left) {
           t.buildings++
+          if (plantedCourt(house(t.ally ? s.realm.setup.faction : s.realm.setup.rival).id)) {
+            if (!t.garden) {
+              t.garden = Array<number>(t.buildings).fill(-1)
+              if (!t.outpost) t.garden[0] = 0
+            }
+            t.garden[t.buildings] = s.tick
+          }
           t.building = undefined
         }
         continue
@@ -1836,6 +1847,7 @@ export function frontier(
       if (t.damage >= f.structureHP) {
         t.damage = 0
         t.buildings--
+        if (t.garden) t.garden.length = t.buildings + 1
         if (!t.ally && (playerDamage || !uncredited.has(buildingKey(id)))) w.razed++
       }
       continue

@@ -1,3 +1,5 @@
+import { inSight } from './garden-plan'
+import { flowersOn } from './gardens'
 import type {Civilisation} from '../i18n/civilisation'
 import type { QueenDesign } from '../data/queen'
 import { regalia, scars } from './ages'
@@ -94,6 +96,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
       standing = !!v
       existed ||= standing
       model.visible = !!v
+      if (v) flowersOn(model, s.tick, v.rooted ?? 0, v.level, inSight(s, p))
       shade.visible=group.visible = existed && (!!v || !s.sites.some((q) => Math.abs(p.x - q.x) < 3 && Math.abs(p.z - q.z) < 3))
       tier(s.war.town.era, t, v?.level)
       damage(v, t)
@@ -215,6 +218,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
       root.add(queen.root)
     }
     const won = !town.hall
+    flowersOn(hall, s.tick, 0, town.level, inSight(s, b.keep))
     if(s.captured&&home&&!successor){
       successor=townBuilding(home.art,'hall',72,false)
       successor.position.copy(hall.position)
@@ -224,6 +228,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     if(successor){
       hall.visible=!s.captured
       successor.visible=s.captured
+      flowersOn(successor, s.tick, s.war.defeatedAt, s.northLevel)
       successorCrown?.(s.court.era,t,s.northLevel)
     }
     crown(won ? s.court.era : town.era, t, won ? s.northLevel : town.level)

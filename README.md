@@ -19,6 +19,8 @@ Press **Space** in a match, or double-click your queen. Press **1–4** to previ
 
 Watch a villager carry timber or swing a hammer. The Fae worker floats on lacewings. A jelly’s bell pulses as it moves. Motherboard’s builders and porters travel on tracks. [See the three workforces side by side](docs/FANTASY_WORKERS.md).
 
+Build two neighbouring houses as the Dandy Lions, Higher Jellies or Motherboard. A new garden starts under each finished building and fills out over 20 game seconds. Keep the centres within six world units on the same row to see the patches meet. Roads still show through. [Compare the three landscapes](docs/GROUND_COVER.md).
+
 See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship names, harbour jokes and workshop ideas.
 
 ## Start and pause

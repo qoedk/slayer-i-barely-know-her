@@ -62,7 +62,7 @@ export function palm() {
   }
   return b.mesh()
 }
-function terrain(world: T.Group) {
+function terrain(world: T.Group, planted: boolean) {
   const detail = new T.Group(), distant = new T.Group()
   world.add(detail, distant)
   const base = texture()
@@ -140,6 +140,7 @@ function terrain(world: T.Group) {
       const pos = shape.getAttribute('position'),
         uv = shape.getAttribute('uv')
       const colours = new Float32Array(pos.count * 3)
+      const paths = planted ? new Uint8Array(pos.count) : undefined
       const colour = new T.Color()
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i),
@@ -153,14 +154,15 @@ function terrain(world: T.Group) {
           sin(x * 1.72 - z) * 0.12 +
           cos(z * 0.3) * 0.17 +
           rand(-0.05, 0.05)
-        const path = road(x, z)
+        const path = clamp((1.66 - road(x, z)) * 0.86 + sin(x + z) * 0.1, 0, 1)
+        if (paths) paths[i] = Math.round(path * 255)
         colour
           .copy(deltaMap ? dune : pine)
           .lerp(deltaMap ? crest : grassColour, n)
         if(japanMap)colour.lerp(bank,clamp((crane.bank-channelDistance(x,z))/crane.bank,0,1))
         if (deltaMap) colour.lerp(riverBank, clamp((delta.width + delta.bank - riverDistance(x, z)) / delta.bank, 0, 1))
         colour
-          .lerp(sand, clamp((1.66 - path) * 0.86 + sin(x + z) * 0.1, 0, 1))
+          .lerp(sand, path)
           .lerp(stoneColour, clamp(Math.abs(y - 0.77) - 0.07, 0, 1))
           .lerp(snow,landscape ? clamp(y-landscape.snow,0,1) : japanMap?clamp((y-6.1)*.92,0,1):0)
           .multiplyScalar(1.58)
@@ -181,6 +183,7 @@ function terrain(world: T.Group) {
       shape.computeVertexNormals()
       const mesh = new T.Mesh(shape, ground)
       mesh.receiveShadow = true
+      if (paths) mesh.userData.soil = { paths }
       world.add(mesh)
       for (let x = ox; x < ox + 24; x += 2)
         for (let z = oz; z < oz + 24; z += 2) {
@@ -257,8 +260,8 @@ function chest() {
   b.box([0, 1.68, 0], [0.24, 0.24, 0.24], 0xffda73, [0, 0, 0.79])
   return b.mesh()
 }
-export function wilds(world: T.Group) {
-  const stones = terrain(world)
+export function wilds(world: T.Group, planted = false) {
+  const stones = terrain(world, planted)
   const japanese = japanMap || landscape?.tree==='cedar'
   const breeze = japanMap ? strait(world)
     : japanese ? driftingPetals(world, [caches[3]!, { x: 71, z: -40 }, { x: 151, z: -50 }])

@@ -26,7 +26,7 @@ The original workshop brief follows this section. This table describes the first
 
 The chariot rank carries the Bumble Battalion, Joy Ride and Wheel Estate. Court-specific mounts share the existing movement rules. The champion uses the berserker rank. The five pet keys and their two-click routines are preserved. Spell names, six path titles and three personality labels use the shared progression system.
 
-Ground art belongs to the building model, grows out on completion and spreads further with upgrades. Destroying the building clears its patch. Captured main halls use the victor’s architecture. Overlapping gardens share space visually. There is no territory simulation, path change, network buff, live border propagation, animated destruction of the soil or fog-of-war extension. Wall and gate crests identify the court. Roads, walls and gates do not generate ground. Warships retain the shared hull with local sails. The sneeze, wishweevil summon, pet delivery vignettes and bespoke champion attacks remain workshop ideas.
+[Living ground](GROUND_COVER.md) starts small when a building finishes. Over 20 game seconds the surface spreads to 150% of the plot width and joins nearby gardens. The flowers and fittings grow with upgrades inside that boundary. Surviving gardens keep their share of a demolished patch. A captured northern hall grows the victor’s garden. The effect leaves movement, combat, income and visibility unchanged. Wall and gate crests identify the court. Roads, walls and gates do not generate ground. Warships retain the shared hull with local sails. The sneeze, wishweevil summon, pet delivery vignettes and bespoke champion attacks remain workshop ideas.
 
 ### Model review
 
@@ -45,6 +45,8 @@ Start the camera at **Port of Pollen**. A round bumblebee lands heavily enough t
 Pan out. The original ground is still visible between buildings. Put a second house near the first and watch the two gardens knit together. Later, the entire road to the harbour runs through a meadow. Across the river, drops of light are falling **up**. Someone else got the invitation.
 
 ## A court grows under every building
+
+The [released ground design](GROUND_COVER.md) covers the underlying soil and the fittings on a finished plot. The extra effects and gameplay bonuses in the workshop proposal below remain ideas for testing.
 
 Every finished structure changes the ground around its footprint, from a lone mine to an enemy outpost. Terrain shows where a settlement has taken root. Each court gets one proposed home advantage below. Prototype the landscape first, then test each advantage separately.
 

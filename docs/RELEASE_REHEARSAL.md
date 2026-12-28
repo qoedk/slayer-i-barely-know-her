@@ -136,6 +136,12 @@ After [89b0776 reached GitHub Pages](https://github.com/qoedk/slayer-i-barely-kn
 
 In 20 more public Chrome games at 1280 × 720, one per court, the two building sheets were ready at first inspection of Build and the aircraft sheet was ready at first inspection of the Airfield in every game. Of those 60 observations, 59 decoded within the same rounded millisecond and one took 5 ms. The network requests had started earlier. These are measurements of the delay on opening the menu. Download time depends on the connection. Each test visited all four wardrobe stages, toggled the beard, chose the court's own blueprint at Crown and queued its three aircraft at Legend. All 60 aircraft entered play in the selected order. These test games supplied resources, advanced the ages and shortened training times.
 
+## Spreading ground cover
+
+[Matched views and decisions](GROUND_COVER.md) use the old release 832ffca, the 35% alternative and the selected 50% spread at the same camera and ticks. The preview left the ground unchanged. Two completed houses formed a continuous strip on clear ground, and demolition restored the original surface. A rapid replacement no longer inherited the old house’s collapse.
+
+The focused terrain, court and original-save tests passed 20 checks including a saved game halfway through growth and a previously observed plot outside sight when the player captured the capital. The production preview passed the three growing and clearing cases in each of Chrome WebGL 2, Chrome WebGL 1, Firefox and WebKit. Firefox and WebKit also passed all six checks for worker selection at an outpost that changed owners twice.
+
 ## Worker bodies and capture
 
 [Compare the three workforces](FANTASY_WORKERS.md) against the shared outfits in 11cb415 and the Pelagia update in f87beea. The first mirror comparison gave friendly and rival sprites identical wings and machines identical bodywork. They now follow the rose colour on the opposing jelly bells. The outpost also shows the correct trade models and hammer on each team. A vertex check caught the hammer inside the face on the upward stroke. The new arc keeps the point of contact and clears the housing.
@@ -143,6 +149,8 @@ In 20 more public Chrome games at 1280 × 720, one per court, the two building s
 On a combined preview, 22 focused model checks passed. The moving portraits matched all 18 frames. The pointer replay exercised all 20 courts at 1024, 1280 and 1440 pixels wide and at camera spans 14, 28 and 34. All 1,620 checks passed, including reverse and edge drags, empty space and workers close to a roof. The final jelly greeting changed during integration. The 144 comparison frames for carrying and working remained byte-identical.
 
 With f87beea integrated, local verification passed 1,031 checks including four in the power harness. On the combined production build, Chrome WebGL 2, Chrome WebGL 1, Firefox and WebKit each passed the three court cases. They selected one worker, then all six behind an outpost, changed the owner twice and checked the visible group. These are isolated visual fixtures. The simulation tests separately cover founding a settlement, occupation and restoring a saved match.
+
+[Pages run 52348307898](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52348307898) published 832ffca. The served entry files and all three worker portrait sheets matched the build. All nine public worker checks passed in Chrome, Firefox and WebKit.
 
 ## Disband units
 

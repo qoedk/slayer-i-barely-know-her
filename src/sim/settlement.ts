@@ -1,3 +1,4 @@
+import { plantedCourt } from '../data/gardens'
 import {snatch} from '../data/modes'
 import {flying} from '../data/flight'
 import { releaseWatch } from './watch'
@@ -78,6 +79,8 @@ export type Site = Point &
     id: number
     kind: Plan
     progress: number
+    // Visual age of a fantasy garden. A completed legacy plot is mature.
+    rooted?: number
     loss?: number
     repairPaid?: boolean
     level?: number
@@ -805,6 +808,7 @@ function updateWorker(s: World, w: Worker) {
   if (site && !complete(site)) {
     site.progress += buildRate(s, site, w.position, false)
     if (!complete(site)) return
+    if (plantedCourt(house(s.realm.setup.faction).id)) site.rooted = s.tick
     if (site.kind === 'farm') {
       const plot = (s.plots[plotKey(site)] ??= { amount: crops.yield })
       if (!plot.amount) plot.amount = crops.yield

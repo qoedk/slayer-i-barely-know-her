@@ -85,7 +85,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     checkpoint(state)
     playlog.save()
   })
-  const view = stage(renderer, court.art)
+  const view = stage(renderer, court.art, rival.art)
   const drawRealms = realms(view.world, court.art, rival.art)
   const hero = royal(court.queen.design)
   const drawVoxels=voxelLayer(view.world,view.camera)

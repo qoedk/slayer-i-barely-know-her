@@ -22,7 +22,7 @@ import { wharf } from './wharf'
 import { Batch, gradient, shadow, dice } from './craft'
 import { settings as cfg } from '../data/harbour'
 
-export function village(art:Civilisation['art']) {
+export function village(art:Civilisation['art'], planted = false) {
   const scene = new T.Group()
   scene.rotation.y = cfg.camera.angle
   const world = new T.Group()
@@ -30,7 +30,7 @@ export function village(art:Civilisation['art']) {
   world.position.set(homeX(), 0, homeZ())
   const style = architecture(art.architecture)
   const { front, back, recess, turn } = villages[style]
-  const bank = land()
+  const bank = land(planted)
   if (deltaMap)
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
@@ -66,6 +66,8 @@ export function village(art:Civilisation['art']) {
     h.position.set(0, 0, 0)
     h.rotation.y = 0
     root.add(h)
+    if (h.getObjectByName('court-ground'))
+      root.userData.coastPlot = { x: x + homeX(), z: z + homeZ(), kind, factor: scale }
     world.add(root, s)
     tiers.push(regalia(root, h, kind === 'hall' ? 1.68 : 1))
   }
