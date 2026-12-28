@@ -332,7 +332,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Jade Riad.',
     textDefend: 'Defend Royal kasbah',
-    textRaven: 'Salma',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Blue quay to launch a boat.',
     captionsStorm: 'Cold Glass · Legend · 50 Favour',

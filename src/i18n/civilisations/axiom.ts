@@ -44,7 +44,7 @@ export default {
     textEffectFrost: 'Freeze rivals for 9 seconds.',
     textEffectReturn: 'Return to Factory Settings',
     textDefend: 'Defend Seat of Power',
-    textRaven: 'Vern',
+    textRaven: 'Gunmetal',
     textBenefitOutpost: 'More beds and defence',
     captionsPort: 'Select Port Authority Issues to launch a boat.',
     captionsStorm: 'System Freeze · Legend · 50 Favour',

@@ -55,7 +55,7 @@ export const {
     g.ball([0, 9.42, 10.48], [2.41 + a, 2.46 + a, 1.58], gold, 8)
     if (a) g.ball([0, 9.42, 11.94], [2.76, 2.89, 1.42], 0x049589, 5)
   },
-  (g, a) => {
+  (g, a, dye) => {
     // A continuous wrap, with the point of the fold falling lower on the back.
     const wrap = (t: number, v: number): P => {
       const c = Math.cos(t)
@@ -69,7 +69,7 @@ export const {
     g.surface(90, 24, (u, v) => wrap(tau * u, v),
       (u, v) => v < 0.09 || v > 0.91 ? (a ? gold : cream) :
         v < 0.41 && a ? weft(Math.floor(v * 18) - 2) :
-        Math.cos(18 * tau * u) * Math.sin(2 * tau * v) < -0.46 ? cream : andesColours[a], true)
+        Math.cos(18 * tau * u) * Math.sin(2 * tau * v) < -0.46 ? cream : (dye ?? andesColours[a]), true)
     for (let i = 0; i < 18 + a * 6; i++) {
       const t = (i * tau) / (18 + a * 6)
       const [x, y, z] = wrap(t, 0)
@@ -79,9 +79,9 @@ export const {
     g.ball([0, 67, 17.76], [3.91, 4.32, 2.47], gold, 7)
     if (a) g.ball([0, 67, 19.87], [2.84, 2.96, 1.27], 0x068d92, 6)
   },
-  (u, v, a) =>
+  (u, v, a, dye) =>
     v < 0.16 || Math.abs(v - 0.54) < 0.08
-      ? Math.floor(u * 32) % 2 ? gold : 0xe63429
+      ? Math.floor(u * 32) % 2 ? gold : dye === undefined ? 0xe63429 : cream
       : Math.cos(tau * u * 18) * Math.sin(v * tau * 5) > 0.68 ? cream : andesColours[a],
 )
 export function andesLegend(parent: Group) {

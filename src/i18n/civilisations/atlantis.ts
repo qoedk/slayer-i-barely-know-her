@@ -93,6 +93,7 @@ export default {
       'Pearl Necklace',
       'Atlantis Morissette',
       'Miss Understood',
+      'Marina Trench',
     ],
     outfits: ['Shell starter', 'Scale model', 'Pearl of the deep', 'Jellyfish jackpot'],
     personas: { host: 'The Landlady', seer: 'The Tide Reader', warrior: 'The Breaker' },

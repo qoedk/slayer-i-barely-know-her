@@ -331,7 +331,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Rosewater Court.',
     textDefend: 'Defend Hanging Gardens of Babble On',
-    textRaven: 'Pari',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Pearl quay to launch a boat.',
     captionsStorm: 'Looking Glass · Legend · 50 Favour',

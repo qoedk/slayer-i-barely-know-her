@@ -109,9 +109,9 @@ export function cheekFins(head: Group) {
     }
   }
 }
-export function atlantisRobe(g: Sculpt, age: Era, skin: number) {
+export function atlantisRobe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
-  g.ball([0, 68, 0], [18, 14, 14], atlantisColours[age])
+  g.ball([0, 68, 0], [18, 14, 14], (dye ?? atlantisColours[age]))
   for (const s of sides)
     for (let j = -3; j <= 3; j++)
       g.line(
@@ -170,7 +170,7 @@ export function atlantisRobe(g: Sculpt, age: Era, skin: number) {
   for (let j = -6; j <= 6; j++)
     g.ball([j * 2.64, 61 + 0.16 * j * j, 14 - j * j * 0.14], [1.75, 1.66, 1.8], pearl)
 }
-export function atlantisSilk(age: Era) {
+export function atlantisSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     84,
@@ -193,7 +193,7 @@ export function atlantisSilk(age: Era) {
     (u, v) =>
       age === 0
         ? Math.floor(u * 17) % 2
-          ? 0x477324
+          ? (dye ?? 0x477324)
           : 0x1d6855
         : age === 3
           ? v < 0.09
@@ -202,9 +202,9 @@ export function atlantisSilk(age: Era) {
               ? pearl
               : Math.floor(u * 16) % 2
                 ? sea
-                : 0xa145d0
+                : (dye ?? 0xa145d0)
           : Math.floor(v * 11 + Math.cos(u * tau * 14) * 0.37) % 3
-            ? atlantisColours[age]
+            ? (dye ?? atlantisColours[age])
             : sea,
     true,
   )
@@ -213,7 +213,7 @@ export function atlantisSilk(age: Era) {
       for (let j = 0; j < 7; j++) {
         const a = ((i + j * 0.5) * tau) / 12,
           r = 20 - j * 0.55
-        g.ball([r * Math.sin(a), 10 + j * 7, r * Math.cos(a) * 0.87], [4, 4, 4], (i + j) % 3 ? sea : foam)
+        g.ball([r * Math.sin(a), 10 + j * 7, r * Math.cos(a) * 0.87], [4, 4, 4], (i + j) % 3 ? (dye ?? sea) : foam)
       }
   if (age === 2)
     for (const s of sides)

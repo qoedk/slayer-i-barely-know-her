@@ -95,6 +95,7 @@ export default {
       'Silk Appeal',
       'Ruby Stamp',
       'Lady Lacquer',
+      'Empress Pending',
     ],
     outfits: ['The jade pin', 'Vermilion sleeves', 'Phoenix rising', 'Dragon procession'],
     personas: { host: 'The Chancellor', seer: 'The Kite Reader', warrior: 'The Fire Marshal' },

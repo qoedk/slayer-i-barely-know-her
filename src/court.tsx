@@ -2,7 +2,9 @@ import {format} from './i18n/modes'
 import {display,hint} from './bindings'
 import { treeText } from './i18n/tree'
 import { allows, house } from './data/dynasty'
+import { finishes, trims } from './data/wardrobe'
 import { courtFor, queenNameOptions } from './i18n/registry'
+import type { Civilisation } from './i18n/civilisation'
 import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
@@ -198,14 +200,23 @@ export function Studies({ d, library }: Props & { library: number }) {
     </>
   )
 }
-export function Dress({ d }: Props) {
+const swatch = (rgb: number) => ({ backgroundColor: '#' + rgb.toString(16).padStart(6, '0') })
+
+export function Dress({ d, court }: Props & { court: Civilisation }) {
+  const { queen } = court
   void d.revision.value
   const p = d.state.court.profile
-  const regalia = courtFor(d.state.realm.setup.faction).queen.design.regalia
+  const { regalia } = queen.design
+  const trimPalette = trims[regalia === 'axiom' || regalia === 'pelagia' ? regalia : 'hair']
+  const trimNames = {
+    copper: regalia === 'pelagia' ? t.coral : t.copper,
+    silver: regalia === 'pelagia' ? t.ice : regalia === 'axiom' ? t.ivory : t.silver,
+    raven: court.copy.textRaven,
+  }
   const beard = t.beards[regalia]
   const trim = regalia === 'axiom' ? t.metalwork : regalia === 'pelagia' ? t.filaments : t.hair
   const finish = regalia === 'axiom' ? t.enamel : regalia === 'pelagia' ? t.lights : t.look
-  const [draft, setDraft] = useState(name(p.name))
+  const [draft, setDraft] = useState(p.name || queen.name)
   const rename = (n: string) => {
     setDraft(n)
     d.change({ action: 'look', patch: { name: n.trim() } })
@@ -218,16 +229,16 @@ export function Dress({ d }: Props) {
           aria-label={t.name}
           maxLength={rules.nameLength}
           value={draft}
-          placeholder={en.queen}
+          placeholder={queen.name}
           onInput={(e) => rename(e.currentTarget.value)}
-          onBlur={() => setDraft(name(draft.trim()))}
+          onBlur={() => setDraft(draft.trim() || queen.name)}
         />
         <button
           title={t.roll}
           aria-label={t.roll}
           onClick={() => {
-            const pool = queenNameOptions(t.names, draft)
-            rename(pool[Math.floor(Math.random() * pool.length)]!)
+            const pool = queenNameOptions(queen, draft)
+            if (pool.length) rename(pool[Math.floor(Math.random() * pool.length)]!)
           }}
         >
           ⚄
@@ -257,7 +268,7 @@ export function Dress({ d }: Props) {
             aria-pressed={p.style === style}
             onClick={() => d.change({ action: 'look', patch: { style } })}
           >
-            {t.persona[style]}
+            {queen.personas[style]}
           </button>
         ))}
       </div>
@@ -266,8 +277,8 @@ export function Dress({ d }: Props) {
       <div class="tailor-row">
         {wigs.map((wig) => (
           <button aria-pressed={p.wig === wig} onClick={() => d.change({ action: 'look', patch: { wig } })}>
-            <i class={wig} />
-            {t[wig]}
+            <i class={wig} style={swatch(trimPalette[wig])} />
+            {trimNames[wig]}
           </button>
         ))}
       </div>
@@ -277,7 +288,7 @@ export function Dress({ d }: Props) {
           ✦ {p.renown} {t.wallet}
         </span>
       </h3>
-      <div class="tailor-row">
+      <div class="tailor-row finishes">
         {(Object.keys(gowns) as Gown[]).map((gown) => (
           <button
             aria-pressed={p.gown === gown}
@@ -285,12 +296,13 @@ export function Dress({ d }: Props) {
             disabled={!!refusal(d.state, { action: 'outfit', gown })}
             onClick={() => d.change({ action: 'outfit', gown })}
           >
-            <i class={gown} />
-            {t[gown]}
-            <small>{p.owned.includes(gown) ? t.wear : '✦ ' + gowns[gown]}</small>
+            <i class={gown} style={swatch(finishes[regalia][gown])} />
+            {queen.gowns[gown]}
+            <small>{p.gown === gown ? t.wearing : p.owned.includes(gown) ? t.wear : t.unlockCost + ' ✦ ' + gowns[gown]}</small>
           </button>
         ))}
       </div>
+      {p.owned.length < Object.keys(gowns).length && <small>{t.earned}</small>}
       <small>{d.saved.value ? t.local : t.unsaved}</small>
     </aside>
   )

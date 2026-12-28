@@ -3,16 +3,16 @@ import { flex, type P } from './sculpt'
 import { identities } from '../../data/queenIdentity'
 
 // Short sleeves and wrapped wrists keep the sprinting arms clear of the plume.
-export function racer(upper: Group, s: number, age: Era, skin: number) {
+export function racer(upper: Group, s: number, age: Era, skin: number, dye?: number) {
   const shape = identities.amazons!
   const [flare, reach, lift, , volume] = shape.gesture
   const shoulder: P = [s * 13 * shape.figure[0], 74, 0]
   const elbow: P = [s * (24 + flare), 61.6, 3.2]
   const wrist: P = [s * (22.6 + reach), 68 + lift + age, 17.4]
   const g = new Sculpt()
-  g.ball(shoulder, [6.8, 6.7, 7.3], amazonsColours[age])
+  g.ball(shoulder, [6.8, 6.7, 7.3], dye ?? amazonsColours[age])
   g.line([shoulder, [s * 22, 68, 0.9], elbow], [5.1 * volume, 4.93 * volume, 3.68 * volume], skin, 14)
-  g.line([shoulder, [s * 20.86, 70, 0.45], [s * 22, 67, 1.26]], [6.46, 7.21, 6.63], amazonsColours[age], 14)
+  g.line([shoulder, [s * 20.86, 70, 0.45], [s * 22, 67, 1.26]], [6.46, 7.21, 6.63], dye ?? amazonsColours[age], 14)
   g.line([[s * 21.3, 68.2, 0.9], [s * 22, 67, 1.31]], 6.85, gold, 14)
   g.ball(elbow, [4.51, 4.46, 4.41], skin)
   g.line([elbow, [s * 25.55, 64.7, 10.1], wrist], [4.45, 4.86, 3.16], skin, 14)
@@ -117,8 +117,12 @@ export const {
       )
     }
   },
-  (u, v, a) =>
-    v < 0.09 ? gold : Math.sin(u * 14 * tau) > 0.25 ? (a > 1 ? 0xb86521 : 0x511f22) : amazonsColours[a],
+  (u, v, a, dye) => {
+    if (v < 0.09) return gold
+    const stripe = Math.sin(u * 14 * tau)
+    if (dye !== undefined) return stripe > 0.72 ? (a > 1 ? gold : cream) : dye
+    return stripe > 0.25 ? (a > 1 ? 0xb86521 : 0x511f22) : amazonsColours[a]
+  },
 )
 export function amazonsLegend(parent: Group) {
   const arrows = new Sculpt()

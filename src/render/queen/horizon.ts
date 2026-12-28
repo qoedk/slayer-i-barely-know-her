@@ -47,7 +47,7 @@ export function bobCut(head: T.Group, wig: 'copper' | 'silver' | 'raven') {
 const lapis = 0x143e6b,
   turquoise = 0x16a8ad,
   coral = 0xdd532b
-export function crown(head: T.Group, upper: T.Group, age: Era) {
+export function crown(head: T.Group, upper: T.Group, age: Era, dye?: number) {
   const g = new Sculpt(),
     neck = new Sculpt()
   const height = [3, 7, 17, 13][age]!
@@ -60,13 +60,13 @@ export function crown(head: T.Group, upper: T.Group, age: Era) {
     80,
     16,
     (u, v) => rim(u, v),
-    (u, v) => (v < 0.16 || v > 0.89 ? gold : age === 0 ? cream : age === 1 ? turquoise : lapis),
+    (u, v) => (v < 0.16 || v > 0.89 ? gold : (dye ?? (age === 0 ? cream : age === 1 ? turquoise : lapis))),
     true,
   )
   g.ball(
     [0, 7 + height, -4],
     [age === 2 ? 16.4 : 14, 1.3, age === 2 ? 14.8 : 12.4],
-    age === 0 ? 0x241624 : lapis,
+    dye ?? (age === 0 ? 0x241624 : lapis),
   )
   jewel(g, rim(0, 0.35, 1), 2.3)
   if (age > 0)
@@ -90,7 +90,7 @@ export function crown(head: T.Group, upper: T.Group, age: Era) {
         ]
       }),
       1.06,
-      [gold, turquoise, glint, lapis, coral][n % 5]!,
+      [gold, dye ?? turquoise, glint, dye ?? lapis, coral][n % 5]!,
     )
   }
   for (const s of [-1, 1]) {
@@ -124,7 +124,7 @@ export function crown(head: T.Group, upper: T.Group, age: Era) {
             [s * (32 - j * 1.3), y + 9 - j, -5],
           ],
           [3.3, 4, 0.37],
-          j % 2 ? lapis : gold,
+          j % 2 ? (dye ?? lapis) : gold,
         )
       }
       jewel(neck, [s * 20, 76, 6], 3)
@@ -237,7 +237,7 @@ export function coronation(upper: T.Group) {
     }
   }
 }
-export function deltaSilk(age: Era) {
+export function deltaSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   const point = (u: number, v: number, pad = 0): P => {
     const a = u * tau,
@@ -260,11 +260,11 @@ export function deltaSilk(age: Era) {
     (u, v) => {
       const a = tau * u
       if (v < 0.04 || v > 0.95) return gold
-      if (age === 1) return v < 0.11 ? turquoise : cream
-      if (age === 2) return Math.cos(a * 18) > 0.69 ? gold : v < 0.18 ? lapis : 0x1b929b
+      if (age === 1) return v < 0.11 ? turquoise : (dye ?? cream)
+      if (age === 2) return Math.cos(a * 18) > 0.69 ? gold : v < 0.18 ? lapis : (dye ?? 0x1b929b)
       const inlay = v + 0.025 * Math.cos(14 * a)
       if (inlay < 0.29) return [gold, lapis, turquoise, glint, lapis][Math.floor(inlay * 32) % 5]!
-      return Math.cos(a * 14 + Math.cos(v * 10) * 1.3) > 0.61 ? gold : lapis
+      return Math.cos(a * 14 + Math.cos(v * 10) * 1.3) > 0.61 ? gold : (dye ?? lapis)
     },
     true,
   )

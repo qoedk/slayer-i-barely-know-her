@@ -332,7 +332,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Ribbon Bay.',
     textDefend: 'Defend Snow hall',
-    textRaven: 'Ivalu',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Skin boat dock to launch a boat.',
     captionsStorm: 'Whiteout · Legend · 50 Favour',

@@ -1,4 +1,5 @@
 import { Group, MeshStandardMaterial, TorusGeometry } from 'three'
+import { trims } from '../../data/wardrobe'
 import type { QueenDesign } from '../../data/queen'
 import { Batch, type V } from '../craft'
 import { courtBeard } from './beards'
@@ -47,13 +48,13 @@ function gear(parent: Group, name: string, at: V, radius: number, teeth: number,
 
 // A field-service terminal. The processor, cooling fins and powered traces
 // are readable from the back. The front panel displays a crown in pixels.
-function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number) {
+function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number, dye?: number) {
   const panel = part(parent, 'motherboard', [0, 71, 0])
   const pcb = new Batch()
-  pcb.box([0, 0, 0], [53, 47, 15], iron, [0, 0, 0], 3.11)
-  pcb.box([0, 0, -7.91], [50, 44, 1.8], jade, [0, 0, 0], 2.1)
+  pcb.box([0, 0, 0], [53, 47, 15], dye ?? iron, [0, 0, 0], 3.11)
+  pcb.box([0, 0, -7.91], [50, 44, 1.8], dye ?? jade, [0, 0, 0], 2.1)
   pcb.box([0, 0, 7.87], [51.23, 45, 1.8], bronze, [0, 0, 0], 1.78)
-  pcb.box([0, 0, 8.86], [48.61, 43.26, 1.3], jade, [0, 0, 0], 2.11)
+  pcb.box([0, 0, 8.86], [48.61, 43.26, 1.3], dye ?? jade, [0, 0, 0], 2.11)
   for (const s of sides) {
     pcb.box([s * 24.36, 0, 0], [4.52, 33.25, 16.9], metal, [0, 0, 0], 0.93)
     for (const d of sides) {
@@ -77,7 +78,7 @@ function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number) 
       pcb.box([s * 25.11, y, -9.19], [6.43, 1.49, 1.52], brass)
     }
   }
-  pcb.box([0, 3.61, 10.77], [44.11, 27.68, 6.63], shadow, [0, 0, 0], 2.46)
+  pcb.box([0, 3.61, 10.77], [44.11, 27.68, 6.63], dye ?? shadow, [0, 0, 0], 2.46)
   pcb.box([0, 3.61, 13.65], [40.91, 24.42, 2.77], brass, [0, 0, 0], 1.37)
   pcb.box([0, 3.61, 15.18], [38, 21.75, 1.61], coal, [0, 0, 0], 1.31)
   pcb.box([0, 0, -10.38], [24.14, 23.48, 3.6], shadow, [0, 0, 0], 1.49)
@@ -189,12 +190,12 @@ function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number) 
   return { animate, head: panel, expression }
 }
 
-function carriage(parent: Group, age: Era, metal: number) {
+function carriage(parent: Group, age: Era, metal: number, dye?: number) {
   const base = part(parent, 'hover-cradle')
   const g = new Batch()
   const r = 22 + age * 3.28
   g.rod([0, 15, 0], [0, 21, 0], r - 3.7, shadow, r, 12)
-  g.rod([0, 20.52, 0], [0, 31, 0], r, metal, r, 12)
+  g.rod([0, 20.52, 0], [0, 31, 0], r, dye ?? metal, r, 12)
   g.rod([0, 23, 0], [0, 25.82, 0], r + 0.52, orange, r + 0.52, 12)
   g.rod([0, 30.87, 0], [0, 33.62, 0], r + 1.31, iron, r + 1.33, 12)
   g.rod([0, 33.61, 0], [0, 36.12, 0], r, brass, r - 3.3, 12)
@@ -216,7 +217,7 @@ function carriage(parent: Group, age: Era, metal: number) {
     const t = tau * i / count, x = (r - 3.54) * sin(t), z = (r - 3.54) * cos(t)
     g.rod([x, 12.43, z], [x, 28.63, z], 6.56, iron, 8.11, 8)
     g.rod([x, 17.12, z], [x, 24.62, z], 7.71, bronze, 8.74)
-    g.rod([x, 10.16, z], [x, 15.07, z], 7.99, enamel, 6.73)
+    g.rod([x, 10.16, z], [x, 15.07, z], 7.99, dye ?? enamel, 6.73)
     g.rod([x, 9.11, z], [x, 11.29, z], 7.12, shadow)
     glow.rod([x, -2.13, z], [x, 0.14, z], 5.71, lamp, 5.84)
     glow.rod([x, -8.67, z], [x, -1.84, z], 0.42, lamp, 3.78)
@@ -403,15 +404,15 @@ function fullAssembly(parent: Group) {
   }
 }
 
-export function dee(age: Era, design: QueenDesign) {
+export function dee(age: Era, design: QueenDesign, dye?: number) {
   const root = new Group()
   root.name = 'axiom'
   const unit = part(root, 'powered-chassis')
   unit.scale.setScalar(0.0245)
-  const metal = design.wig === 'silver' ? enamel : design.wig === 'copper' ? 0xcd6533 : 0x403853
+  const metal = trims.axiom[design.wig]
   const upper = part(unit, 'chassis-pivot')
-  const display = mainboard(upper, age, design, metal)
-  const drive = carriage(upper, age, metal)
+  const display = mainboard(upper, age, design, metal, dye)
+  const drive = carriage(upper, age, metal, dye)
   const fly = age === 3 ? fullAssembly(upper) : undefined
   function animate(time: number, walk: number, flourish: number, reveal = 1) {
     unit.position.y = 0.113 + 0.053 * sin(2.54 * time) + 0.11 * flourish

@@ -357,8 +357,10 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     chime(a)
     orders.push({ type: 'age', age: a })
     reveal = clock
-    courtAside(court, a === currentAge ? court.moves[a] : court.debut[a])
-    say(a === currentAge ? en.moves[a] : en.debut[a])
+    const actor = courtFor(commanding)
+    const line = a === currentAge ? actor.moves[a]! : actor.debut[a]!
+    courtAside(actor, line)
+    say(actor.manuscript[line]!)
   }
   let queenPress = -Infinity
   function findQueen(focus=true,time=performance.now()) {
@@ -1229,7 +1231,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     rivalView.value = inVillage(board)
     away.value = !homeTerritory(board)
     target.copy(board.applyAxisAngle(upAxis, cam.angle))
-    const studio = display && wardrobeView(court.queen.design.regalia, currentAge, innerWidth, innerHeight)
+    const studio = display && wardrobeView(courtFor(commanding).queen.design.regalia, currentAge, innerWidth, innerHeight)
     const goal = studio ? vec(studio.x, studio.y, 0) : target
     const height = studio ? studio.height : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch

@@ -66,16 +66,16 @@ export function coils(head: Group, age: Era, wig: QueenDesign['wig']) {
   g.addTo(head)
 }
 
-export function mantle(g: Sculpt, age: Era, skin: number) {
+export function mantle(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
   g.surface(
     64,
     18,
     (u, v) => [(15 + 4 * v) * Math.sin(tau * u), 55 + 23 * v, (13 + 3 * v) * Math.cos(tau * u)],
-    (u, v) => (v < 0.22 ? jade : v > 0.83 ? gold : cotton[age]),
+    (u, v) => (v < 0.22 ? jade : v > 0.83 ? gold : (dye ?? cotton[age])),
     true,
   )
-  g.ball([0, 76, 0], [19, 5, 16], cotton[age])
+  g.ball([0, 76, 0], [19, 5, 16], (dye ?? cotton[age]))
   for (const side of [-1, 1])
     for (let row = 0; row < 3; row++)
       g.ball([side * (8 + row * 2), 74 - row * 2, 14 - row], [1.9, 1.9, 1.6], gold, 8)
@@ -94,7 +94,7 @@ export function mantle(g: Sculpt, age: Era, skin: number) {
         r * 0.59 * Math.cos(a) - v * 14,
       ]
     }
-    g.surface(80, 10, edge, (u, v) => (v > 0.84 ? gold : Math.floor(u * 32) % 2 ? cotton[age] : jade), false)
+    g.surface(80, 10, edge, (u, v) => (v > 0.84 ? gold : Math.floor(u * 32) % 2 ? (dye ?? cotton[age]) : jade), false)
     for (let i = 0; i <= 40; i++) {
       const p = edge(i / 40, 1)
       g.line(
@@ -107,7 +107,7 @@ export function mantle(g: Sculpt, age: Era, skin: number) {
   }
 }
 
-export function wrap(age: Era) {
+export function wrap(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     144,
@@ -126,10 +126,11 @@ export function wrap(age: Era) {
       const stripe = v + 0.046 * Math.abs(Math.sin(8 * tau * u))
       if (stripe < 0.11 || v > 0.9) return gold
       if (stripe < 0.21) return jade
+      if (dye !== undefined && Math.abs(stripe - 0.33) < 0.055) return Math.floor(u * 24) % 2 ? cream : ink
       if (age === 2 && Math.abs(stripe - 0.49) < 0.05) return gold
       if (age === 1 && Math.abs(stripe - 0.66) < 0.06) return orange
-      if (age === 3) return Math.floor(u * 22) % 2 ? ink : orange
-      return Math.floor(u * 24) % 4 ? cotton[age] : age === 2 ? ink : red
+      if (age === 3) return Math.floor(u * 22) % 2 ? (dye ?? ink) : orange
+      return Math.floor(u * 24) % 4 ? (dye ?? cotton[age]) : age === 2 ? ink : red
     },
     true,
   )

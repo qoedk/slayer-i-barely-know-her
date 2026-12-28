@@ -1,4 +1,5 @@
 import { Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three'
+import { trims } from '../../data/wardrobe'
 import type { QueenDesign } from '../../data/queen'
 import { courtBeard } from './beards'
 import { Sculpt, tau, glint, gold, type P, type Era } from './sculpt'
@@ -114,12 +115,12 @@ function jellyArms(parent: Group, age: Era, staged: boolean) {
   return { animate, limbs }
 }
 
-function mantle(parent: Group, age: Era) {
+function mantle(parent: Group, age: Era, dye?: number) {
   const radius = [21, 24, 27, 31][age]!
   const jelly = new Sculpt(),
     lining = new Sculpt()
-  const indigo = new Color(royal),
-    blue = new Color(pulse),
+  const indigo = new Color(dye ?? royal),
+    blue = dye === undefined ? new Color(pulse) : indigo.clone().lerp(new Color(ice), 0.38),
     mix = new Color()
   // A translucent scalloped bell with radial canals and an inner bioluminescent rim.
   const dome = (u: number, v: number): P => {
@@ -145,7 +146,7 @@ function mantle(parent: Group, age: Era) {
   mesh.renderOrder = 1
   const rim: P[] = []
   for (let i = 0; i <= 96; i++) rim.push(dome(i / 96, 0))
-  lining.line(rim, 1.24, pulse, 8, 104)
+  lining.line(rim, 1.24, dye ?? pulse, 8, 104)
   for (let i = 0; i < 12; i++) {
     const u = (i + 0.5) / 12
     const line: P[] = [],
@@ -154,7 +155,7 @@ function mantle(parent: Group, age: Era) {
       line.push(dome(u, j / 10))
       width.push(0.39 + 0.46 * cos(j * 0.69) ** 2)
     }
-    lining.line(line, width, i % 3 ? 0x81d0fc : ice, 6, 19)
+    lining.line(line, width, i % 3 ? (dye ?? 0x81d0fc) : ice, 6, 19)
     lining.ball(line[0]!, [1.65, 1.88, 1.65], i % 3 ? ice : coral, 9)
     for (const k of [0.31, 0.66]) lining.ball(dome(u + 0.035, k), [0.65, 0.8, 0.65], ice, 7)
   }
@@ -242,7 +243,7 @@ function luminescence(parent: Group, design: QueenDesign, age: Era) {
     g.ball([x, y - 8, z], [2.33, 3, 2.33], age % 2 ? coral : violet)
   }
   // Hair colour in the wardrobe changes the luminous inner filaments.
-  const filament = design.wig === 'raven' ? 0x3945a3 : design.wig === 'silver' ? ice : coral
+  const filament = trims.pelagia[design.wig]
   for (let i = 0; i < 7; i++) {
     const a = (tau * i) / 7,
       r = 10
@@ -481,7 +482,7 @@ function comet(parent: Group) {
   }
 }
 
-export function plasma(age: Era, design: QueenDesign, staged = false) {
+export function plasma(age: Era, design: QueenDesign, staged = false, dye?: number) {
   const root = new Group(),
     colony = new Group(),
     body = new Group(),
@@ -493,7 +494,7 @@ export function plasma(age: Era, design: QueenDesign, staged = false) {
   colony.scale.setScalar(0.0245)
   const trail = jellyArms(body, age, staged)
   const look = luminescence(body, design, age)
-  mantle(bell, age)
+  mantle(bell, age, dye)
   const diadem = stellarCrown(bell, age)
   const visitor = age === 3 ? comet(colony) : undefined
   function animate(t: number, walk: number, flourish: number, reveal = 1) {

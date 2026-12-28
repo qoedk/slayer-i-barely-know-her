@@ -330,7 +330,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Maple Bend.',
     textDefend: 'Defend Council Longhouse',
-    textRaven: 'Ember',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Canoe landing to launch a boat.',
     captionsStorm: 'Early Frost · Legend · 50 Favour',

@@ -89,9 +89,9 @@ function veil(upper: Group, head: Group) {
   }
 }
 
-export function indiaRobe(g: Sculpt, age: Era, skin: number) {
+export function indiaRobe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
-  g.ball([0, 68, 0], [18, 14, 14], indiaColours[age])
+  g.ball([0, 68, 0], [18, 14, 14], (dye ?? indiaColours[age]))
   g.surface(
     24,
     16,
@@ -120,7 +120,7 @@ export function indiaRobe(g: Sculpt, age: Era, skin: number) {
       }
   }
 }
-export function indiaSilk(age: Era) {
+export function indiaSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     104,
@@ -136,8 +136,8 @@ export function indiaSilk(age: Era) {
         : v < 0.2
           ? Math.sin(u * tau * 18) > 0.57
             ? gold
-            : pink
-          : indiaColours[age],
+            : dye === undefined ? pink : teal
+          : (dye ?? indiaColours[age]),
   )
   for (let i = 0; i < 18; i++) {
     const a = (tau * i) / 18

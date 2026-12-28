@@ -87,9 +87,9 @@ export function pins(head: Group, age: Era, wig: QueenDesign['wig']) {
   g.addTo(head).name = 'hairpins'
 }
 
-export function robe(g: Sculpt, age: Era, skin: number) {
+export function robe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 11, 7], skin)
-  g.ball([0, 69, 0], [18, 13, 15], brocade[age])
+  g.ball([0, 69, 0], [18, 13, 15], (dye ?? brocade[age]))
   for (const s of [1, -1]) {
     g.line(
       [
@@ -114,7 +114,7 @@ export function robe(g: Sculpt, age: Era, skin: number) {
         75 - 42 * v + 6 * u * v,
         1 + 7 * u + 3 * Math.sin(u * tau),
       ]
-      g.surface(36, 12, sleeve, (u, v) => (v > 0.91 ? gold : u > 0.82 ? cream : plum))
+      g.surface(36, 12, sleeve, (u, v) => (v > 0.91 ? gold : u > 0.82 ? cream : (dye ?? plum)))
       bloom(g, s * 28, 49, 11, 2.83)
     }
   }
@@ -157,7 +157,7 @@ export function robe(g: Sculpt, age: Era, skin: number) {
         bloom(g, x * 0.87, 10 + i * 5, -29, 2.15)
       }
     }
-    g.surface(128, 8, fold, (u, v) => (v > 0.88 ? gold : Math.floor(u * 16) % 2 ? plum : indigo))
+    g.surface(128, 8, fold, (u, v) => (v > 0.88 ? gold : Math.floor(u * 16) % 2 ? plum : (dye ?? indigo)))
     for (let i = 0; i <= 16; i++) g.line([fold(i / 16, 0), fold(i / 16, 1)], 0.59, glint)
     for (const i of [1, 2, 3, 4, 12, 13, 14, 15]) {
       const [x, y] = fold(i / 16, 0.81)
@@ -165,7 +165,7 @@ export function robe(g: Sculpt, age: Era, skin: number) {
     }
   }
 }
-export function silk(age: Era) {
+export function silk(age: Era, dye?: number) {
   const g = new Sculpt()
   const point = (u: number, v: number): P => {
     const a = tau * u,
@@ -178,9 +178,10 @@ export function silk(age: Era) {
     point,
     (u, v) => {
       const wave = v + 0.026 * Math.cos(tau * u * 12)
+      if (dye !== undefined && Math.abs(wave - 0.21) < 0.045) return cream
       if (age >= 2 && wave < 0.3) return Math.floor(wave * 30) % 3 === 0 ? gold : age === 2 ? indigo : plum
       if (age === 3 && Math.cos(tau * 16 * u + v * 4) > 0.78) return gold
-      return v < 0.05 ? plum : v < 0.09 ? gold : u < 0.032 ? cream : brocade[age]
+      return v < 0.05 ? plum : v < 0.09 ? gold : u < 0.032 ? cream : (dye ?? brocade[age])
     },
     true,
   )

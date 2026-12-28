@@ -51,9 +51,9 @@ export function curls(head: Group, age: Era, wig: QueenDesign['wig']) {
       }
   g.addTo(head)
 }
-export function greeceRobe(g: Sculpt, age: Era, skin: number) {
+export function greeceRobe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
-  g.ball([0, 69, 0], [18, 14, 14], age === 3 ? white : cream)
+  g.ball([0, 69, 0], [18, 14, 14], dye ?? (age === 3 ? white : cream))
   for (let j = 0; j < 5; j++)
     g.line(
       [
@@ -63,7 +63,7 @@ export function greeceRobe(g: Sculpt, age: Era, skin: number) {
         [12, 56 + j * 2.2, 12],
       ],
       [2.5, 2.61, 2.83, 1.5],
-      j === 0 || j === 4 ? gold : age === 1 ? grape : white,
+      j === 0 || j === 4 ? gold : (dye ?? (age === 1 ? grape : white)),
     )
   g.ball([-13, 77, 12], [4.4, 4.35, 2.14], gold)
   g.ball([-13, 77, 13.89], [2.98, 3.03, 1.2], glint)
@@ -89,7 +89,7 @@ export function greeceRobe(g: Sculpt, age: Era, skin: number) {
         )
     }
 }
-export function greeceSilk(age: Era) {
+export function greeceSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     104,
@@ -109,7 +109,7 @@ export function greeceSilk(age: Era) {
           : age === 1 && Math.sin(tau * u + v * 3) > 0.1
             ? grape
             : Math.floor(u * 40) % 2
-              ? white
+              ? (dye ?? white)
               : cream,
     true,
   )
@@ -123,7 +123,7 @@ export function greeceSilk(age: Era) {
           56 - 48 * v,
           -6 - 23 * u + 4 * Math.sin(13 * v + 9 * u),
         ],
-        (u) => (u < 0.1 || u > 0.9 ? gold : grape),
+        (u) => (u < 0.1 || u > 0.9 ? gold : (dye ?? grape)),
       )
   return g
 }

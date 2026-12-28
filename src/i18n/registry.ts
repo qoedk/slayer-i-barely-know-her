@@ -39,32 +39,11 @@ export const pickerNames = courts.map((c) => c.picker)
 export const rivalNames = courts.map((c) => c.label + ' · ' + c.rival.name)
 export const playAs = courts.map((c) => 'Play as ' + c.label)
 
-// Guest names can be rolled before their courts are playable. They never change the voice or outfit.
-const guests = [
-  // The Mingin' Dynasty
-  'Empress Pending',
-  'Ming Dynasty',
-  'Jade Expectations',
-  'Sue Preme',
-  'Anita Throne',
-  'Miss Fortune Cookie',
-  // The Maharajesties
-  'Anita Maharaja',
-  'Sari Not Sorry',
-  'Delhi Lama',
-  'Taj Ma-Haul',
-  'Ruby Rupees',
-  'Rani Supreme',
-  'Monsoon Season',
-  // The Olympussies, The Atlantics Anonymous and The Haute Crusaders
-  'Aphro Die Tee',
-  'Marina Trench',
-  'Marie Antoi-Not-Today',
-]
-export function queenNameOptions(local: readonly string[], current: string) {
-  const names = new Set([...local, ...courts.flatMap((c) => [c.queen.name,...c.queen.rolls]), ...guests])
-  names.delete(current.trim())
-  return [...names]
+// Always use the player's court, even on another court's map or in a mirror match.
+export function queenNameOptions(queen: Civilisation['queen'], current: string) {
+  const names = new Set([queen.name, ...queen.rolls])
+  const skip = (current.trim() || queen.name).toLowerCase()
+  return [...names].filter((n) => n.toLowerCase() !== skip)
 }
 
 // Also usable on unpublished drafts. Return all gaps in one pass for authors.

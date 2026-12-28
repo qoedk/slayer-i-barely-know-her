@@ -1,5 +1,39 @@
 import { settings, type Age } from './harbour'
 import type { QueenDesign } from './queen'
+import type { Gown } from '../sim/court'
+
+// The saved IDs are shared across courts. The starter swatch represents the
+// original four hand-painted outfits. The two earned colours dye their cloth.
+export const finishes = {
+  fjord:    { fjord: 0x386370, wine: 0xb01e59, aurora: 0x8963e3 },
+  horizon:  { fjord: 0x143e6b, wine: 0xe32d69, aurora: 0x853cc4 },
+  japan:    { fjord: 0x30366e, wine: 0x64134f, aurora: 0xb49bfa },
+  mexicana: { fjord: 0x0c846c, wine: 0xf10a63, aurora: 0x9744d4 },
+  china:    { fjord: 0x159c87, wine: 0xff5324, aurora: 0x310f40 },
+  india:    { fjord: 0x037879, wine: 0xff8dad, aurora: 0xffce04 },
+  france:   { fjord: 0x215eab, wine: 0xa21446, aurora: 0xe4f6ff },
+  atlantis: { fjord: 0x15867e, wine: 0xfc4570, aurora: 0x9db6ff },
+  greece:   { fjord: 0xfff3d9, wine: 0xf38b17, aurora: 0x0076bf },
+  persia:   { fjord: 0x0b9eaa, wine: 0xf477a2, aurora: 0x009951 },
+  woodland: { fjord: 0xb5441e, wine: 0xaf1961, aurora: 0x136448 },
+  arctic:   { fjord: 0xe8faff, wine: 0x141056, aurora: 0x13ba74 },
+  rus:      { fjord: 0xca0e31, wine: 0x6d2279, aurora: 0x1770e2 },
+  morocco:  { fjord: 0x078456, wine: 0x062b68, aurora: 0xffad00 },
+  amazons:  { fjord: 0xb86521, wine: 0xf00534, aurora: 0x241e39 },
+  andes:    { fjord: 0xb13523, wine: 0x461483, aurora: 0x05c6be },
+  mali:     { fjord: 0x38246b, wine: 0xe88306, aurora: 0xad216d },
+  fae:      { fjord: 0x83ba40, wine: 0x412056, aurora: 0xf345a2 },
+  pelagia:  { fjord: 0x7463eb, wine: 0xff236b, aurora: 0x9cff20 },
+  axiom:    { fjord: 0x195857, wine: 0xe52e4c, aurora: 0x4654ec },
+  plain:    { fjord: 0xf0d4ae, wine: 0xb01e59, aurora: 0x8963e3 },
+} satisfies Record<QueenDesign['regalia'], Record<Gown, number>>
+
+// The three saved hair choices drive different materials on Dee and Stella.
+export const trims = {
+  hair: { copper: 0xb55832, silver: 0xd7e4f1, raven: 0x141222 },
+  axiom: { copper: 0xcd6533, silver: 0xeee7d9, raven: 0x403853 },
+  pelagia: { copper: 0xff62ac, silver: 0xe6ffff, raven: 0x3945a3 },
+} satisfies Record<'hair' | 'axiom' | 'pelagia', Record<QueenDesign['wig'], number>>
 
 // Vertical centre and height in world units. Test a complete orbit and a full
 // turn so the caption and age buttons stay clear of the largest ornaments.

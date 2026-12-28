@@ -2,7 +2,7 @@
 
 **All 20 queens have a four-stage character study and a Legend motion study.** Follow the ticks for side-by-side views from the game. The [approved beards](art/queens/beards.jpg) are optional and use the same profile setting as before.
 
-[See all 20 faces](art/queens/gallery.jpg) · [Compare all 80 stages](art/queens/ages.jpg) · [Check the two renderers](QUEEN_RENDER_CHECKS.md)
+[Compare three finishes for every age](WARDROBE.md) · [See all 20 faces](art/queens/gallery.jpg) · [Compare all 80 stages](art/queens/ages.jpg) · [Check the two renderers](QUEEN_RENDER_CHECKS.md)
 
 Press **Space** in a match or double-click your queen. Drag to turn. Press **1, 2, 3 or 4** for a preview, then **Escape** to return to the battle. Previewing a later stage leaves the actual age unchanged.
 

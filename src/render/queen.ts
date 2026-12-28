@@ -1,3 +1,5 @@
+import { finishes } from '../data/wardrobe'
+import type { Gown } from '../sim/court'
 import { plasma } from './queen/plasma'
 import { gardener, meadow, meadowLegend, polly } from './queen/meadow'
 import { dee } from './queen/motherboard'
@@ -88,8 +90,8 @@ function gesturingArm(regalia: QueenDesign['regalia'], age: Era, side: number) {
   return lead === 0 || lead === side
 }
 
-function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia']): { arm: Group; palm?: Group; wrist: P } {
-  if (regalia === 'amazons') return racer(upper, s, age, skin)
+function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia'], dye?: number): { arm: Group; palm?: Group; wrist: P } {
+  if (regalia === 'amazons') return racer(upper, s, age, skin, dye)
   const g = new Sculpt()
   const horizon = regalia === 'horizon'
   const hip = !gesturingArm(regalia, age, s)
@@ -99,7 +101,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
   const elbow: P = hip ? [s * (24+flare), 64, 1.2] : [s * (23+flare), 66+.36*lift, 8]
   const wrist: P = hip ? [s * 18.6 * (shape?.figure[1]??1), 61, 13*(shape?.figure[5]??1)] :
     age === 3 ? [s * (33+reach), 81+lift, 12] : [s * (26+reach), 71+lift, 17]
-  const cloth = regalia === 'fae' ? meadow[age] : regalia === 'mali' ? maliColours[age] :
+  const cloth = dye ?? (regalia === 'fae' ? meadow[age] : regalia === 'mali' ? maliColours[age] :
     regalia === 'andes' ? andesColours[age] :
     regalia === 'morocco' ? moroccoColours[age] :
     regalia === 'rus' ? rusColours[age] :
@@ -119,7 +121,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
           ? gold
           : age === 0
             ? cream
-            : teal
+            : teal)
   g.line([shoulder, [s * (20+flare), 70, 2], elbow], [5.28*volume, 5.51*volume, 4.26*volume], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31*volume, 4.2*volume, 4.23*volume], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
@@ -196,10 +198,11 @@ export type QueenRig = {
   }
 }
 
-export function makeQueen(age: Era, design: QueenDesign = blankQueen, staged = false): QueenRig {
+export function makeQueen(age: Era, design: QueenDesign & { gown?: Gown } = blankQueen, staged = false): QueenRig {
   const { complexion, beard, wig, regalia } = design
-  if (regalia === 'pelagia') return plasma(age, design, staged)
-  if (regalia === 'axiom') return dee(age, design)
+  const dye = design.gown && design.gown !== 'fjord' ? finishes[regalia][design.gown] : undefined
+  if (regalia === 'pelagia') return plasma(age, design, staged, dye)
+  if (regalia === 'axiom') return dee(age, design, dye)
   const shape=identities[regalia]
   const perform = performances[regalia]
   const fit=shape&&tailor(shape)
@@ -240,29 +243,29 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen, staged = f
       : horizon && age === 3
         ? coronation(upper)
         : undefined
-  if (horizon) crown(head, upper, age)
+  if (horizon) crown(head, upper, age, dye)
   if (fjord && age) coronet(age).addTo(head, [0, 0, 0], 0.32)
   const body = new Sculpt()
   if (regalia === 'plain') {
     body.ball([0, 79, 1], [7, 10, 7], complexion)
     body.ball([0, 70, 0], [17, 12, 13], cream)
-  } else if(regalia==='china') chinaRobe(body,age,complexion)
-  else if(regalia==='india') indiaRobe(body,age,complexion)
-  else if(regalia==='france') franceRobe(body,age,complexion)
-  else if(regalia==='atlantis') atlantisRobe(body,age,complexion)
-  else if(regalia==='greece') greeceRobe(body,age,complexion)
-  else if(regalia==='persia') persiaRobe(body,age,complexion)
-  else if(regalia==='woodland') woodlandRobe(body,age,complexion)
-  else if(regalia==='arctic') arcticRobe(body,age,complexion)
-  else if(regalia==='rus') rusRobe(body,age,complexion)
-  else if(regalia==='morocco') moroccoRobe(body,age,complexion)
-  else if(regalia==='amazons') amazonsRobe(body,age,complexion)
-  else if(regalia==='andes') andesRobe(body,age,complexion)
-  else if (regalia === 'fae') polly.robe(body, age, complexion)
-  else if(regalia==='mali') maliRobe(body,age,complexion)
-  else if (regalia === 'mexicana') mantle(body, age, complexion)
-  else if (regalia === 'japan') robe(body, age, complexion)
-  else bodice(body, age, complexion)
+  } else if(regalia==='china') chinaRobe(body,age,complexion,dye)
+  else if(regalia==='india') indiaRobe(body,age,complexion,dye)
+  else if(regalia==='france') franceRobe(body,age,complexion,dye)
+  else if(regalia==='atlantis') atlantisRobe(body,age,complexion,dye)
+  else if(regalia==='greece') greeceRobe(body,age,complexion,dye)
+  else if(regalia==='persia') persiaRobe(body,age,complexion,dye)
+  else if(regalia==='woodland') woodlandRobe(body,age,complexion,dye)
+  else if(regalia==='arctic') arcticRobe(body,age,complexion,dye)
+  else if(regalia==='rus') rusRobe(body,age,complexion,dye)
+  else if(regalia==='morocco') moroccoRobe(body,age,complexion,dye)
+  else if(regalia==='amazons') amazonsRobe(body,age,complexion,dye)
+  else if(regalia==='andes') andesRobe(body,age,complexion,dye)
+  else if (regalia === 'fae') polly.robe(body, age, complexion, dye)
+  else if(regalia==='mali') maliRobe(body,age,complexion,dye)
+  else if (regalia === 'mexicana') mantle(body, age, complexion, dye)
+  else if (regalia === 'japan') robe(body, age, complexion, dye)
+  else bodice(body, age, complexion, dye)
   if (age && fjord) fur(body, age)
   if(fjord){
     for(const s of [-1,1]){
@@ -281,28 +284,28 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen, staged = f
   }
   if(fit) body.fit(fit)
   body.addTo(upper).name = 'royal-bodice'
-  const gown = regalia === 'fae' ? polly.skirt(age) : regalia === 'mali' ? maliSilk(age) :
-    regalia === 'andes' ? andesSilk(age) :
-    regalia === 'amazons' ? amazonsSilk(age) :
-    regalia === 'morocco' ? moroccoSilk(age) :
-    regalia === 'rus' ? rusSilk(age) :
-    regalia === 'arctic' ? arcticSilk(age) :
-    regalia === 'woodland' ? woodlandSilk(age) :
-    regalia === 'persia' ? persiaSilk(age) :
-    regalia === 'greece' ? greeceSilk(age) :
-    regalia === 'atlantis' ? atlantisSilk(age) :
-    regalia === 'france' ? franceSilk(age) :
-    regalia === 'india' ? indiaSilk(age) :
-    regalia === 'china' ? chinaSilk(age) :
+  const gown = regalia === 'fae' ? polly.skirt(age, dye) : regalia === 'mali' ? maliSilk(age, dye) :
+    regalia === 'andes' ? andesSilk(age, dye) :
+    regalia === 'amazons' ? amazonsSilk(age, dye) :
+    regalia === 'morocco' ? moroccoSilk(age, dye) :
+    regalia === 'rus' ? rusSilk(age, dye) :
+    regalia === 'arctic' ? arcticSilk(age, dye) :
+    regalia === 'woodland' ? woodlandSilk(age, dye) :
+    regalia === 'persia' ? persiaSilk(age, dye) :
+    regalia === 'greece' ? greeceSilk(age, dye) :
+    regalia === 'atlantis' ? atlantisSilk(age, dye) :
+    regalia === 'france' ? franceSilk(age, dye) :
+    regalia === 'india' ? indiaSilk(age, dye) :
+    regalia === 'china' ? chinaSilk(age, dye) :
     regalia === 'mexicana'
-      ? wrap(age)
+      ? wrap(age, dye)
       : regalia === 'plain'
         ? new Sculpt()
         : regalia === 'japan'
-          ? silk(age)
+          ? silk(age, dye)
           : horizon && age
-            ? deltaSilk(age)
-            : skirt(age, horizon)
+            ? deltaSilk(age, dye)
+            : skirt(age, horizon, dye)
   if (regalia === 'plain')
     gown.surface(
       48,
@@ -326,7 +329,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen, staged = f
     if(shape)foot.fit((x,y,z)=>[x+s*11*(stance-1),y,z*stride])
     return {
       s,
-      ...sleeve(upper, s, regalia === 'plain' ? 0 : age, complexion, regalia),
+      ...sleeve(upper, s, regalia === 'plain' ? 0 : age, complexion, regalia, dye),
       lock: design.head !== 'braids' ? undefined : braid(s, age).addTo(upper, [s * 9, 82, 6]),
       boot: foot.addTo(model, [s * 11 * stance, 5, 0]),
     }

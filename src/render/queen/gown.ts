@@ -14,10 +14,10 @@ import {
   type P,
 } from './sculpt'
 
-export function skirt(age: Era, horizon = false) {
+export function skirt(age: Era, horizon = false, finish?: number) {
   const g = new Sculpt()
   if (horizon) {
-    const linen = shade(0xffe6bb)
+    const linen = shade(finish ?? 0xffe6bb)
     const fold = (a: number, v: number, extra = 0): P => {
       const flute = Math.cos(36 * a) * (0.25 + 0.7 * (1 - v))
       const r = 16 + 5 * (1 - v) ** 4 + 2 * Math.sin(v * Math.PI) + flute + extra
@@ -43,7 +43,7 @@ export function skirt(age: Era, horizon = false) {
     for (let i = 0; i < age + 2; i++) jewel(g, sash(0.5, 0.85 - i * 0.16), 1.6)
     return g
   }
-  const tone = shade(age === 0 ? 0x374247 : teal),
+  const tone = shade(finish ?? (age === 0 ? 0x374247 : teal)),
     linen = shade(cream)
   const point = (a: number, v: number, pad = 0): P => {
     const f = 1 - v
@@ -137,7 +137,9 @@ export function skirt(age: Era, horizon = false) {
               1.8 * u * u * (1 - v)
             return point(a, b, pad + lift)
           }
-          const outer = shade(j % 2 ? (age === 3 ? cream : 0x35565c) : age === 3 ? 0x3e5b61 : 0xffdeb1)
+          const outer = shade(j % 2
+            ? (age === 3 ? cream : (finish ?? 0x35565c))
+            : (age === 3 ? (finish ?? 0x3e5b61) : 0xffdeb1))
           g.surface(
             16,
             30,
@@ -199,7 +201,7 @@ export function skirt(age: Era, horizon = false) {
           const z = -9 - 14 * v + 10 * Math.sin(tau * v + u * 1.5) + pad
           return [x, y, z]
         }
-        g.surface(9, 30, (u, v) => flick(u, v), 0x46656b, false, s < 0)
+        g.surface(9, 30, (u, v) => flick(u, v), finish ?? 0x46656b, false, s < 0)
         g.line(
           Array.from({ length: 18 }, (_, k) => flick(1, k / 17)),
           0.62,
@@ -242,7 +244,7 @@ export function skirt(age: Era, horizon = false) {
       const r = 16 + f * (short ? 8 : age === 2 ? 17 : 43) + fold + pad
       return [Math.sin(a) * w, y, -Math.cos(a) * r]
     }
-    const dye = shade(age === 1 ? 0x264952 : 0x33515c)
+    const dye = shade(finish ?? (age === 1 ? 0x264952 : 0x33515c))
     g.surface(
       48,
       22,
@@ -289,7 +291,7 @@ export function skirt(age: Era, horizon = false) {
   return g
 }
 
-export function bodice(g: Sculpt, age: Era, skin: number) {
+export function bodice(g: Sculpt, age: Era, skin: number, finish?: number) {
   g.ball([0, 79, 1], [7.42, 12, 7.44], skin, 17)
   g.ball([0, 75.2, 0], [16.36, 6.17, 10.43], age ? skin : cream, 24)
   const low = age === 0
@@ -306,7 +308,7 @@ export function bodice(g: Sculpt, age: Era, skin: number) {
     const edge = 76.81 - (age > 1 ? 10 : 4.7) * Math.max(z, 0) ** 5
     return [x * (15.6 + bust + extra), 62 + v * (edge - 62), z * (depth + extra)]
   }
-  g.surface(64, 18, (u, v) => neck(u * tau, v), age === 0 ? 0x354146 : teal, true)
+  g.surface(64, 18, (u, v) => neck(u * tau, v), finish ?? (age === 0 ? 0x354146 : teal), true)
   g.surface(
     64,
     9,

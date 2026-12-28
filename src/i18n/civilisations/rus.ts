@@ -333,7 +333,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Ruby Square.',
     textDefend: 'Defend Winter palace',
-    textRaven: 'Yuri',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Ice pier to launch a boat.',
     captionsStorm: 'Deep Winter · Legend · 50 Favour',

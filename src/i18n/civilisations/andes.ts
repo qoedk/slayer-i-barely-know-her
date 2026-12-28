@@ -332,7 +332,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Sun Steps.',
     textDefend: 'Defend Machu Picchu Better Werk',
-    textRaven: 'Rimay',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Reed landing to launch a boat.',
     captionsStorm: 'Cloud Cover · Legend · 50 Favour',

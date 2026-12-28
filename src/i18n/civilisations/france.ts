@@ -92,6 +92,7 @@ export default {
       'Dame Judi Wench',
       'Miss Taken for Royalty',
       'Anne Boleyn Over',
+      'Marie Antoi-Not-Today',
     ],
     outfits: ['Bonnets before breakfast', 'Chain mail order', 'Velvet reign', 'Stained glass ceiling'],
     personas: { host: 'The Couturière', seer: 'The Oracle of Orléans', warrior: 'The Iron Corset' },

@@ -333,7 +333,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Gold Bend.',
     textDefend: 'Defend Royal treasury',
-    textRaven: 'Mariam',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed River port to launch a boat.',
     captionsStorm: 'Asset Freeze · Legend · 50 Favour',

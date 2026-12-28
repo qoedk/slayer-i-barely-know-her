@@ -66,9 +66,9 @@ export function bonnet(head: Group, age: Era, wig: QueenDesign['wig']) {
   }
   g.addTo(head)
 }
-export function franceRobe(g: Sculpt, age: Era, skin: number) {
+export function franceRobe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
-  g.ball([0, 68, 0], [18, 15, 14], franceColours[age])
+  g.ball([0, 68, 0], [18, 15, 14], (dye ?? franceColours[age]))
   for (const s of sides) {
     g.line(
       [
@@ -81,7 +81,7 @@ export function franceRobe(g: Sculpt, age: Era, skin: number) {
     )
     if (age)
       for (let j = 0; j < 3; j++)
-        g.ball([s * (16 + j * 3), 76 - j * 2, 0], [6, 5, 10], j === 1 ? navy : franceColours[age])
+        g.ball([s * (16 + j * 3), 76 - j * 2, 0], [6, 5, 10], j === 1 ? navy : (dye ?? franceColours[age]))
     if (age >= 2)
       g.line(
         [
@@ -95,7 +95,7 @@ export function franceRobe(g: Sculpt, age: Era, skin: number) {
   }
   for (let i = 0; i < 7; i++) g.ball([0, 59 + i * 2, 14], [1, 1, 1], glint)
 }
-export function franceSilk(age: Era) {
+export function franceSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     96,
@@ -113,21 +113,21 @@ export function franceSilk(age: Era) {
         : !age
           ? Math.cos(u * tau) > 0.7
             ? cream
-            : 0x753831
+            : (dye ?? 0x753831)
           : age === 1
             ? Math.cos(u * tau) > 0.66
-              ? blue
+              ? (dye ?? blue)
               : Math.floor(v * 30) % 2
                 ? steel
-                : navy
+                : (dye ?? navy)
             : age === 2
               ? Math.cos(u * tau) > 0.71
                 ? gold
-                : blue
+                : (dye ?? blue)
               : Math.floor(u * 32) % 4 === 0
                 ? gold
                 : Math.floor(u * 16) % 2
-                  ? navy
+                  ? (dye ?? navy)
                   : wine,
     true,
   )

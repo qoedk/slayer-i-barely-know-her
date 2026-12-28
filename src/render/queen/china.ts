@@ -53,9 +53,9 @@ export function phoenix(head: Group, age: Era, wig: QueenDesign['wig']) {
   }
   g.addTo(head)
 }
-export function chinaRobe(g: Sculpt, age: Era, skin: number) {
+export function chinaRobe(g: Sculpt, age: Era, skin: number, dye?: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
-  g.ball([0, 68, 0], [18, 14, 14], chinaColours[age])
+  g.ball([0, 68, 0], [18, 14, 14], (dye ?? chinaColours[age]))
   for (const s of [-1, 1]) {
     g.line(
       [
@@ -71,7 +71,7 @@ export function chinaRobe(g: Sculpt, age: Era, skin: number) {
         24,
         16,
         (u, v) => [s * (16 + 14 * u + 9 * v), 73 - 46 * v + 6 * u, -3 + 5 * Math.sin(u * 3.14) - 11 * v],
-        (u, v) => (v > 0.91 || u > 0.95 ? gold : chinaColours[age]),
+        (u, v) => (v > 0.91 || u > 0.95 ? gold : (dye ?? chinaColours[age])),
         false,
       )
     if (age >= 2)
@@ -87,7 +87,7 @@ export function chinaRobe(g: Sculpt, age: Era, skin: number) {
         )
   }
 }
-export function chinaSilk(age: Era) {
+export function chinaSilk(age: Era, dye?: number) {
   const g = new Sculpt()
   g.surface(
     80,
@@ -98,11 +98,11 @@ export function chinaSilk(age: Era) {
       return [Math.sin(a) * r, 3 + 60 * v, Math.cos(a) * r * 0.89 - age * (1 - v) * 4]
     },
     (u, v) =>
-      v > 0.89 || v < 0.04 || Math.abs(u - 0.5) < 0.013
+      v > 0.89 || v < 0.04 || Math.abs(u - 0.5) < 0.013 || (dye !== undefined && Math.abs(v - 0.29) < 0.03)
         ? gold
         : Math.cos(u * tau * 12 + v * 5) > 0.84 && v < 0.29
           ? 0xf27a26
-          : chinaColours[age],
+          : (dye ?? chinaColours[age]),
   )
   return g
 }

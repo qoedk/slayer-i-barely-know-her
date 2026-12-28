@@ -18,8 +18,8 @@ export function tailoring(
   dyes: Dyes,
   cut: Cut,
   milliner: (g: Sculpt, age: Era, hair: number) => void,
-  collar: (g: Sculpt, age: Era) => void,
-  pattern: (u: number, v: number, age: Era) => number,
+  collar: (g: Sculpt, age: Era, dye?: number) => void,
+  pattern: (u: number, v: number, age: Era, dye?: number) => number,
 ) {
   function wig(head: Group, age: Era, shade: QueenDesign['wig']) {
     const g = new Sculpt(),
@@ -30,12 +30,12 @@ export function tailoring(
     milliner(g, age, hair)
     g.addTo(head)
   }
-  function robe(g: Sculpt, age: Era, skin: number) {
+  function robe(g: Sculpt, age: Era, skin: number, dye?: number) {
     g.ball([0, 79, 1], [7, 10, 7], skin)
-    g.ball([0, 68, 0], [18, 15, 14], dyes[age])
-    collar(g, age)
+    g.ball([0, 68, 0], [18, 15, 14], dye ?? dyes[age])
+    collar(g, age, dye)
   }
-  function skirt(age: Era) {
+  function skirt(age: Era, dye?: number) {
     const g = new Sculpt(),
       hem = age === 3 ? (cut.hem ?? 3) : 3
     g.surface(
@@ -50,7 +50,11 @@ export function tailoring(
             (age > 1 ? cut.tier * (1 - ((v * 3) % 1)) : 0)
         return [r * Math.sin(a), hem + (59 - hem) * v, 0.83 * r * Math.cos(a) - (1 - v) * age * 2]
       },
-      (u, v) => (v > 0.925 || v < 0.043 ? (age ? gold : cream) : pattern(u, v, age)),
+      (u, v) => {
+        if (v > 0.925 || v < 0.043) return age ? gold : cream
+        const ink = pattern(u, v, age, dye)
+        return dye !== undefined && ink === dyes[age] ? dye : ink
+      },
       true,
     )
     return g

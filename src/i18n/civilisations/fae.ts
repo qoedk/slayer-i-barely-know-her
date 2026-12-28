@@ -44,7 +44,7 @@ export default {
     textEffectFrost: 'Freeze rivals for 9 seconds.',
     textEffectReturn: 'Return to Wishwick',
     textDefend: 'Defend Wishminster',
-    textRaven: 'Zip',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and defence',
     captionsPort: 'Select Port of Pollen to launch a boat.',
     captionsStorm: 'First Frost · Legend · 50 Favour',

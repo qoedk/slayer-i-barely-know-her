@@ -79,8 +79,10 @@ export function commandDesk(
       say(text.effect[d.power])
     }
     if (d.action === 'look' && d.patch.style) {
-      courtAside(home, home.voicePreview[d.patch.style])
-      say(text.voice[d.patch.style])
+      const actor = courtFor(campaignBook?.battle?.activeCourt ?? state.realm.setup.faction)
+      const line = actor.voicePreview[d.patch.style]
+      courtAside(actor, line)
+      say(actor.manuscript[line]!)
     }
   }
   function demolish() {

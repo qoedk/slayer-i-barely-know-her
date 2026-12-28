@@ -251,7 +251,7 @@ function Sovereign() {
 }
 function RoyalName() {
   void game.desk.revision.value
-  return <>{name(game.desk.state.court.profile.name)}</>
+  return <>{game.desk.state.court.profile.name || courtFor(fieldCourt.value ?? game.desk.state.realm.setup.faction).queen.name}</>
 }
 function Hud() {
   if (aftermath.value)
@@ -264,6 +264,7 @@ function Hud() {
     )
   const current = age.value
   const studio = inspect.value
+  const wardrobe = courtFor(fieldCourt.value ?? game.desk.state.realm.setup.faction)
   const mission=!storyBook&&!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
   const high = !lowView.value
   const hover = tooltip.value
@@ -298,7 +299,7 @@ function Hud() {
               {!storyBook && rivalView.value && <Report />}
             </>
           )}
-          {studio ? <Dress d={game.desk} /> : <Court d={game.desk} dress={() => game.portrait(true)} />}
+          {studio ? <Dress key={wardrobe.id} d={game.desk} court={wardrobe} /> : <Court d={game.desk} dress={() => game.portrait(true)} />}
           <div class="top-left">
             {studio ? (
               <button class="back" onClick={() => game.portrait(false)}>
@@ -370,15 +371,15 @@ function Hud() {
           )}
           {studio ? (
             <nav class="ages" aria-label={en.agesLabel}>
-              <small>{text.preview} · {en.outfits[current]}</small>
+              <small>{text.preview} · {wardrobe.queen.outfits[current]}</small>
               {ages.map((i) => (
                 <button
                   key={i}
-                  title={en.numbers[i] + ' · ' + en.outfits[i]}
+                  title={en.numbers[i] + ' · ' + wardrobe.queen.outfits[i]}
                   aria-pressed={i === current}
                   onClick={() => game.outfit(i)}
                 >
-                  <Crest id={i} banner={courtFor(game.desk.state.realm.setup.faction).banner} />
+                  <Crest id={i} banner={wardrobe.banner} />
                   <span>{en.ages[i]}</span>
                 </button>
               ))}

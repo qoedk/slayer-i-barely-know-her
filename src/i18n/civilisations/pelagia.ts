@@ -44,7 +44,7 @@ export default {
     textEffectFrost: 'Freeze rivals for 9 seconds.',
     textEffectReturn: 'Return to Suspended Animation',
     textDefend: 'Defend High Society',
-    textRaven: 'Vector',
+    textRaven: 'Indigo',
     textBenefitOutpost: 'More beds and defence',
     captionsPort: 'Select Departure Lounge to launch a boat.',
     captionsStorm: 'Absolute Zero · Legend · 50 Favour',

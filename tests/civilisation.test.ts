@@ -872,15 +872,31 @@ test('Reina and Lola retain all their lines and route every manuscript ID', () =
   }
 })
 
-test('wardrobe rolls include all guest and default names once, skipping the current name', () => {
-  for (const f of factions) {
-    const local = courtFor(f).queen.rolls
-    const names = queenNameOptions(local, '')
-    expect(names).toEqual(expect.arrayContaining([...local, ...factions.flatMap((id) => [courtFor(id).queen.name, ...courtFor(id).queen.rolls])]))
-    expect(names).toEqual(expect.arrayContaining(['Jade Expectations', 'Sari Not Sorry', 'Aphro Die Tee', 'Marina Trench', 'Marie Antoi-Not-Today']))
-    expect(new Set(names).size).toBe(names.length)
-    expect(names.every((n) => n.length <= rules.nameLength)).toBe(true)
-    expect(queenNameOptions(local, ' Jade Expectations ')).not.toContain('Jade Expectations')
+test('wardrobe rolls only the active court, skipping the displayed name and keeping every local option', () => {
+  const seen = new Set<string>()
+  for (const { queen } of courts) {
+    const pool = queenNameOptions(queen, 'Custom name')
+    expect(pool).toEqual([...new Set([queen.name, ...queen.rolls])])
+    expect(pool.length).toBeGreaterThan(1)
+    expect(queenNameOptions(queen, '')).toEqual(pool.filter((name) => name !== queen.name))
+    for (const name of pool) {
+      expect(name.length).toBeLessThanOrEqual(rules.nameLength)
+      expect(seen.has(name.toLowerCase()), name).toBe(false)
+      seen.add(name.toLowerCase())
+      expect(queenNameOptions(queen, ' ' + name.toUpperCase() + ' ')).toEqual(pool.filter((n) => n !== name))
+    }
+  }
+})
+
+test('the five former guest names belong to their own courts', () => {
+  for (const [id, name] of Object.entries({
+    china: 'Empress Pending',
+    india: 'Taj Ma-Haul',
+    greece: 'Aphro Die Tee',
+    atlantis: 'Marina Trench',
+    france: 'Marie Antoi-Not-Today',
+  })) {
+    expect(courts.filter((c) => queenNameOptions(c.queen, '').includes(name)).map((c) => c.id)).toEqual([id])
   }
 })
 

@@ -21,6 +21,8 @@ For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages
 
 Compare the new figure with the [existing cast](QUEEN_PROGRESSION.md) before registering a court. Fit the optional national beard to its attachment and check its medal with the player’s saved colours. Verify the rival independently. Give the Legend companion its own articulated motion and a path clear of the queen while turning, walking and revealing. Measure all four wardrobe frames with `tools/wardrobe-bounds.ts` at the supported panel widths. Use a fitting creature or machine anatomy when the character calls for it.
 
+Add the queen’s own names to `queen.rolls`. A roll also includes her default name once. Other courts’ names stay out of this list. Register the three swatches for her regalia in `src/data/wardrobe.ts`. Preserve the original material for the starter line. Apply both earned colours to garment surfaces on every age, including the rear view. Test a fresh profile and a returning owner on foreign terrain. Compare the real wardrobe, portraits, standing and moving figures with `node tools/wardrobe-review.mjs output/wardrobe`.
+
 ## Authoring checklist
 
 | Area | Fill in the draft | Check in play |

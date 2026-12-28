@@ -332,7 +332,7 @@ export default {
     textEffectFrost: 'Hold all rivals still for 9 seconds.',
     textEffectReturn: 'Return your queen to Eagle Ring.',
     textDefend: 'Defend Bronze arena',
-    textRaven: 'Xanthe',
+    textRaven: 'Jet',
     textBenefitOutpost: 'More beds and palace defence',
     captionsPort: 'Select a completed Relay dock to launch a boat.',
     captionsStorm: 'Time Out · Legend · 50 Favour',

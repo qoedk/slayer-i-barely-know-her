@@ -95,6 +95,7 @@ export default {
       'Silk Route',
       'Jasmine Tea',
       'Golda Lotus',
+      'Taj Ma-Haul',
     ],
     outfits: ['Jasmine dawn', 'Rose silk veil', 'Peacock parade', 'Eyes on the throne'],
     personas: { host: 'The Garden Host', seer: 'The Rain Reader', warrior: 'The Grand Marshal' },

@@ -108,8 +108,10 @@ export function royal(design: QueenDesign = fjordQueen) {
     }
     if (active) turn.remove(active.root)
     age = a
-    active = models.get(a) ?? makeQueen(a, { ...design, beard: profile.beard, wig: profile.wig })
-    if (!models.has(a))
+    active = models.get(a) ?? makeQueen(a, { ...design, beard: profile.beard, wig: profile.wig, gown: profile.gown })
+    // Only the original copper plaits use a legacy vertex tint. Earned
+    // colours now belong to the fabric, enamel or lights at construction.
+    if (!models.has(a) && fjord && profile.wig !== 'copper')
       active.root.traverse((o) => {
         if (!(o instanceof T.Mesh) || o.name === 'court-beard') return
         const colour = o.geometry.getAttribute('color')
@@ -117,10 +119,7 @@ export function royal(design: QueenDesign = fjordQueen) {
           const r = colour.getX(i),
             g = colour.getY(i),
             b = colour.getZ(i)
-          if (b > r * 1.27 && g > r * 1.12) {
-            if (profile.gown === 'wine') colour.setXYZ(i, b * 2.7, r * 0.68, g * 1.3)
-            if (profile.gown === 'aurora') colour.setXYZ(i, g * 2.15, b * 1.14, b * 4.4)
-          } else if (fjord && r > g * 4 && g > b * 2.9 && r < 0.6) {
+          if (r > g * 4 && g > b * 2.9 && r < 0.6) {
             if (profile.wig === 'silver') colour.setXYZ(i, 0.28 + r, 0.32 + r, 0.39 + r)
             if (profile.wig === 'raven') colour.setXYZ(i, r * 0.05, r * 0.045, r * 0.12)
           }

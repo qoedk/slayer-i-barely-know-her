@@ -78,11 +78,16 @@ export const polly = tailoring(
     g.ball([0, 69, 18.37 + 1.41 * a], [4.54, 4.44, 2.16], spruce)
     g.ball([0, 69, 20.12 + 1.41 * a], [3.53, 3.58, 1.34], honey, 9)
   },
-  (u, v, a) => {
-    if (a === 1) return cos(6 * PI * v - 0.27) < -0.16 ? bark : honey
+  (u, v, a, dye) => {
+    if (a === 1) {
+      const band = cos(6 * PI * v - 0.27) < -0.16
+      if (dye !== undefined) return band ? silk : dye
+      return band ? bark : honey
+    }
     const ray = cos(7 * tau * u + 2.49 * v)
     const shades = blends[a]!
     const fade = Math.max(0, Math.min(1, (Math.abs(ray) - 0.31) * 2.41))
+    if (dye !== undefined) return pigment.set(dye).lerp(shades[ray < 0 ? 0 : 2]!, fade * 0.66).getHex()
     return pigment.copy(shades[1]!).lerp(shades[ray < 0 ? 0 : 2]!, fade).getHex()
   },
 )
