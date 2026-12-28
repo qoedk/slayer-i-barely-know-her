@@ -18,7 +18,7 @@
 - ✓ Add separate campaign saves, checkpoints, retries, replay and ending history.
 - ✓ Run initial Chrome playthroughs to all six endings and replay each with its other tactic.
 - ✓ Stage the chosen ally’s betrayal, the signature, pigeon, missed dance and their payoffs.
-- ✓ Add captions, reduced motion, scene controls and the approved Sari recording.
+- ✓ Add captions, reduced motion, scene controls and all 12 approved voice cues.
 - ✓ Complete the second gameplay and visual pass on Takeover 1–11.
 - ✓ Check Crown 2 and 3 with all 380 ordered cast pairs and both orders per pair.
 - ✓ Pass 225 campaign tests, type checking and lint after the post-house changes.
@@ -41,14 +41,16 @@
 - ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
 - ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
 
-### Recording approval needed
+### Approved recordings
 
-- ○ **Sari** · GP-04, GP-07, GP-26, GP-32, GP-40
-- ○ **Producer** · GP-41
-- ○ **Carpenter** · GP-42, GP-43
-- ○ **Yrsa** · GP-44
-- ○ **Shah** · GP-45, GP-46
+- ✓ **Sari** · GP-04, GP-07, GP-26, GP-32, GP-40 and IN-10
+- ✓ **Producer** · GP-41
+- ✓ **Carpenter** · GP-42, GP-43
+- ✓ **Yrsa** · GP-44
+- ✓ **Shah** · GP-45, GP-46
 
-The 11 private references have no verified release approval. Captions are in place. Sari IN-10 is approved and tested. Publishing and deployment stay with you.
+- ✓ Verify all 12 recordings against the manuscript and play them in Chrome. All 14 dialogue checks passed.
+
+All 12 lines have approval. The trailer sources stay private. Publishing and deployment stay with you.
 
 [Bring Your Own Crown](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Neighbourhood Takeover](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual review](REVIEW.md) · [Saves](SAVES.md)

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Approved Takeover performances
+
+- The owner approved all remaining lines in the implementation chat. This clears the earlier recording hold. Listened to and verified Sari GP-04, GP-07, GP-26, GP-32 and GP-40, Producer GP-41, Carpenter GP-42 and GP-43, Yrsa GP-44 and Shah GP-45 and GP-46. Eleven levelled, dialogue-only game exports in public/takeover. Sari IN-10 unchanged. Private trailer sources and production metadata stayed outside Git. No synthesis, upload or deployment.
+- Updated src/i18n/storyVoices, tests/storyScript.test and tools/{civilisation,storyJourney.spec}, added tests/storyVoices.spec, the [take sheet](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/evidence/takes.csv), gameplay stills, campaign index, checklist and [playback evidence](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md#28-december--approved-dialogue). No save or preference changes.
+- Built from e9a9187 plus these and ongoing prison changes. All 20 courts, 12 dialogue assets, type checking, focused lint, five script tests and 14 targeted Chrome playback checks passed. Tested both elimination results, all owners, both palace conditions, pause, mute, delay, failure and interruption. Crown 6 and 7 tuning, final live journeys and full regression still underway.
+
 ## 2026-12-28 · Codex · The postmistress and the ledger
 
 - Crown chapter 3 from 37afcdb. The player steers a marine warship and tows the royal party past the rival’s archers, or escorts two engines and breaches the post yard. The postmistress, the book and the upper bridge appear in a live survey at tick zero. Two distinct escorts must get home together. The fire, losing one escort, their possible replacements and retry from the landing are independent of the later decision.

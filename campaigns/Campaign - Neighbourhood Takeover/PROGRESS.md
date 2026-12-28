@@ -1,5 +1,14 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 28 December · approved dialogue
+
+The owner approved all outstanding performances in the implementation chat. This supersedes the earlier holds below. Listened to every line and checked the exact text, speaker and final syllables against the [Garden Party manuscript](../../docs/DIALOGUE_BIBLE.md#the-garden-party--trailer-dialogue) and Sari’s IN-10. No new synthesis or paid requests. The private trailers, source MP3s and production metadata stay outside Git. Only the eleven approved, levelled game exports are in `public/takeover`. IN-10 stays in `public/sari`. No publication or deployment.
+
+- **Sound.** The original spoken cues ranged from −18.7 to −10.6 LUFS, with a true peak just over full scale on GP-46. Preserved pace and pauses, smoothed the cut edges, added 110 ms of tail room, levelled each line, limited peaks at four times the sample rate and encoded clean mono MP3s at 44.1 kHz. The new game files measure −15.4 to −14.6 LUFS with true peaks at or below −2.3 dBTP. See the [12 decoded files and measurements](evidence/takes.csv).
+- **Chrome playback.** All 14 targeted checks passed on the production build at e9a9187 with this audio change. Ran `tests/storyVoices.spec.ts` and the IN-10 tests in `tests/storyCuts.spec.ts`. Checked each native media element’s end event and duration against the caption and current scene. Checked the muted, paused, interrupted, delayed and failed loads at the palace. Captions persist on failure. No runtime requests for the trailer sources.
+- **Triggers.** Sari GP-07 at the tiny chair, [GP-04 on the correction](evidence/GP-04.jpg) and [GP-40 only on her elimination](evidence/GP-40.jpg). [Producer GP-41](evidence/GP-41.jpg), [Carpenter GP-42](evidence/GP-42.jpg) and [GP-43 on a separate cut](evidence/GP-43.jpg). Sari GP-26 on the road and Shah GP-45 at the report. [Yrsa GP-44](evidence/GP-44.jpg) only on the solo river reveal, silent for Autumn and Both. Sari GP-32 before [Shah GP-46](evidence/GP-46.jpg). Sari IN-10 once after palace loss on AAA and AAB.
+- **Coverage.** `bun tools/civilisation.ts check` now checks every campaign manuscript line and matching nonempty file during build. The five script tests passed, including distinct audio data, every recorded speaker, both first eliminations and all owners. Type checking and the focused lint run passed. No storage changes.
+
 ## 28 December 2026 · first integration
 
 - Tested 4,096 orders per owner. The 896 Judges, 1,920 Crowd and 1,280 Street histories each split equally between Shah and Sari going out. Command rotates by the honours, owner and pageant vote. The complete playthrough, joint command transfer, interventions, river sequence, material ownership and directed scenes are still being built and checked.

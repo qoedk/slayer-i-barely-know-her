@@ -6,7 +6,7 @@ import { storyName } from '../src/i18n/storyCast'
 import { storyVoices, performanceFor, type Manuscript } from '../src/i18n/storyVoices'
 import { direction } from '../src/render/storyDirection'
 import { factions } from '../src/data/dynasty'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
 const prefix = (orders: string, takeover = false, owner: Run['owner'] = 'Both'): Run => ({
   story: takeover ? 'takeover' : 'byoc',
@@ -17,17 +17,20 @@ const prefix = (orders: string, takeover = false, owner: Run['owner'] = 'Both'):
   rival: 2,
   seed: 55,
 })
-test('the inventory uses verbatim quotations and never offers trailer assets', () => {
+test('campaign dialogue has a distinct approved gameplay file for each manuscript line', () => {
+  const clips = new Set<string>()
   const bible = readFileSync('docs/DIALOGUE_BIBLE.md', 'utf8')
   for (const cue of Object.keys(storyVoices) as Manuscript[]) {
     const voice = performanceFor(cue)
     const row = bible.split('\n').find((l) => l.includes(cue) && l.includes(voice.text))
     expect(row, cue + ' / ' + voice.text).toBeTruthy()
-    if (cue === 'IN-10') {
-      expect(voice.folder).toBe('sari')
-      expect(existsSync('public/' + voice.folder + '/' + cue + '.mp3')).toBe(true)
-    } else expect(voice.folder).toBeUndefined()
+    if (cue !== 'IN-10') expect(row).toContain('| ' + voice.speaker + ' |')
+    expect(voice.folder).toBe(cue === 'IN-10' ? 'sari' : 'takeover')
+    const file = readFileSync('public/' + voice.folder + '/' + cue + '.mp3')
+    expect(file.length).toBeGreaterThan(0)
+    clips.add(file.toString('base64'))
   }
+  expect(clips.size).toBe(Object.keys(storyVoices).length)
 })
 test('every line has a camera, and every scripted business cue is reachable', () => {
   const shots = new Set<string>()

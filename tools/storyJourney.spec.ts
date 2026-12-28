@@ -229,7 +229,11 @@ async function runThrough(
     expect(await saved()).toEqual(done)
     if (tactic === 'A') await page.context().storageState({ path: join(profiles, title + '.json') })
     expect(errors).toEqual([])
-    expect(requests.filter((path) => /GP-|output\//.test(path))).toEqual([])
+    expect(requests.filter((path) => /output\//.test(path))).toEqual([])
+    for (const path of requests.filter((p) => /GP-/.test(p))) {
+      expect(story).toBe('takeover')
+      expect(path).toMatch(/\/takeover\/GP-(04|07|26|32|4[0-6])\.mp3$/)
+    }
     log({ done, errors, requests })
   } catch (e) {
     await snap('fault').catch(() => undefined)
