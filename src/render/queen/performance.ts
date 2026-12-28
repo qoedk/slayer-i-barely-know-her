@@ -99,4 +99,23 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.23 * offer, -s * (0.33 + 0.31 * flourish), s * (0.51 * offer - 0.21))
     },
   },
+  france: {
+    // Joan takes the curtain call. Her bow starts at the waist, the glance comes last.
+    pose(upper, head, time, step, flourish) {
+      const bow = Math.max(0, Math.cos(1.37 * time - 2.45)) ** 6
+      upper.rotation.x += 0.21 * bow + 0.21 * flourish
+      upper.rotation.y += 0.29 * Math.sin(time * 1.37) - 0.16 * step
+      head.rotation.x += 0.26 * Math.max(0, Math.cos(1.37 * time - 2.72)) ** 6 - 0.06
+      head.rotation.z -= 0.13 * bow + 0.13 * flourish
+      head.rotation.y += 0.23 * Math.cos(time * 1.37 - 0.65)
+    },
+    gesture(arm, s, time, step, flourish) {
+      arm.rotation.z += s * (0.32 - 0.2 * Math.cos(time * 1.37 - 2.45) + 0.07 * step)
+      arm.rotation.y = -s * (0.26 + 0.35 * Math.sin(1.37 * time) + 0.17 * flourish)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const turn = 1.37 * time - 2.45
+      hand.rotation.set(0.27 * Math.sin(turn), s * (0.36 * Math.cos(turn) - 0.24), -s * (0.28 + 0.36 * flourish))
+    },
+  },
 }

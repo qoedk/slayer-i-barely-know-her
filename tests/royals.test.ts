@@ -235,3 +235,30 @@ test('the Banner veil follows Sari at the bun, keeping the whole lower panel beh
   expect(back).toBeLessThan(-15)
   expect(swing.size).toBeGreaterThan(16)
 })
+
+test('Joan bows and her pegasus banks, beats its wings and gallops outside the velvet', () => {
+  const shape = courts.find((c) => c.id === 'france')!.queen.design
+  const rig = makeQueen(3, shape)
+  const horse = rig.root.getObjectByName('celestial-pegasus')!
+  const head = rig.root.getObjectByName('royal-head')!
+  const wings = horse.getObjectsByProperty('name', 'pegasus-wing')
+  const hooves = horse.getObjectsByProperty('name', 'pegasus-hoof')
+  expect(wings).toHaveLength(2)
+  expect(hooves).toHaveLength(4)
+  const nods: number[] = []
+  const motions = [horse, ...wings, ...hooves].map(() => new Set<number>())
+  let high = false, low = false
+  for (let k = 0; k < 100; k++) {
+    rig.animate((7 * k) / 100, 0.63, 0.14)
+    nods.push(head.rotation.x)
+    const { x, y, z } = horse.position
+    if (z < -91 && y > 114) high = true
+    if (z > 51 && y < 49) low = true
+    if (z < 0) expect(Math.hypot(x, z)).toBeGreaterThan(94)
+    const angles = [horse.rotation.z, ...wings.map((j) => j.rotation.z), ...hooves.map((j) => j.rotation.x)]
+    angles.forEach((v, j) => motions[j]!.add(Math.round(v * 100)))
+  }
+  expect(high && low).toBe(true)
+  expect(Math.max(...nods) - Math.min(...nods)).toBeGreaterThan(0.19)
+  for (const motion of motions) expect(motion.size).toBeGreaterThan(24)
+})

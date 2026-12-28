@@ -112,4 +112,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [2.12, 2.77, -0.44, -0.38, 1.09],
     walk: [1.11, 0.91, 1.19, 1.06, 0.021, 1.32],
   },
+  // Joan carries her chin high until the last instant of an extravagantly deep bow.
+  france: {
+    outline: [9.51, 11.67, 1.12, 1.67, 0.88],
+    cheek: [5.75, -1.14, 0.86],
+    eye: [4.19, 0.88, 1.14, -0.56, 0.54, -0.54],
+    brow: [-0.26, 0.57, 0.97, 1.64],
+    nose: [1.05, 1.1, 1.16, 0.89, -0.21],
+    smile: [4.03, -3.67, 1.36, 0.62, 0.97, 0.45],
+    detail: 'cleft',
+    figure: [1.13, 1.11, 0.79, 1.06, 1.18, 0.99, 1.14],
+    gesture: [0.5, 4.27, 2.05, 0.17, 0.98],
+    walk: [0.91, 1.38, 1.13, 0.97, -0.091, 0.63],
+  },
 }

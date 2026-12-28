@@ -1,6 +1,6 @@
 import type { Group } from 'three'
 import type { QueenDesign } from '../../data/queen'
-import { Sculpt, cream, gold, glint, tau, type Era } from './sculpt'
+import { Sculpt, cream, gold, glint, tau, type Era, type P } from './sculpt'
 const navy = 0x102863,
   blue = 0x163faf,
   wine = 0xa91142,
@@ -10,16 +10,32 @@ const sides = [-1, 1]
 export function bonnet(head: Group, age: Era, wig: QueenDesign['wig']) {
   const g = new Sculpt(),
     hair = { raven: 0x241527, copper: 0x963c1e, silver: 0xd9d8e6 }[wig]
-  g.ball([0, 5, -4], [13, 10, 12], hair)
+  g.ball([0, 5, -5.2], [12.4, 10, 11.6], hair)
   for (const s of sides)
     for (let i = 0; i < 5 + age; i++)
-      g.ball([s * (10 + i * 0.74), 6 - i * 3, -1 - i * 0.61], [4.4, 4, 5], hair)
+      g.ball(
+        [s * (9.4 + i * 0.8), 5 - i * 3, -2 - i * 0.54],
+        [i ? 4.4 : 3.72, 4, 4.74], hair,
+      )
   if (!age) {
     g.ball([0, 7, -5], [15, 11, 14], cream)
     for (let i = -6; i <= 6; i++) g.ball([i * 2.35, 12 - i * i * 0.28, 6], [3, 3, 3], cream)
   }
   if (age === 1) {
-    g.ball([0, 6, -3], [14, 11, 13], steel)
+    // A cutaway at the brow reveals the full arch when Joan takes her bow.
+    const helmet = (u: number, v: number): P => {
+      const a = u * tau,
+        front = Math.cos(a),
+        fall = v * (1.78 - 0.53 * front),
+        radius = Math.sin(fall)
+      return [14.45 * radius * Math.sin(a), 6 + 11.74 * Math.cos(fall), 13.8 * radius * front - 3.4]
+    }
+    g.surface(48, 16, helmet, (_, v) => v > 0.91 ? navy : steel, true)
+    g.line(Array.from({ length: 41 }, (_, i) => helmet(i / 40, 1)), 0.69, gold, 8, 64)
+    for (let i = 0; i < 16; i++)
+      g.ball(helmet(i / 16, 0.9), [0.52, 0.52, 0.52], glint, 8)
+    g.line([[0, 10, 9.5], [0, 16, 4], [0, 18, -3], [0, 16, -11]], 0.82, gold)
+    g.ball([0, 11.3, 9.3], [1.32, 1.65, 0.87], wine)
     g.line(
       [
         [0, 15, 0],
@@ -159,6 +175,11 @@ export function franceLegend(parent: Group) {
     cream,
   )
   g.ball([0, 10, 16], [3.7, 3.8, 5], cream)
+  g.ball([0, 8.9, 19.8], [2.85, 2.26, 2.12], steel)
+  g.ball([0, 3.5, -3], [6.9, 3.15, 6.8], navy)
+  g.ball([0, 4.3, -3], [6.4, 3.36, 6.6], wine)
+  g.line([[0, 2, -10], [0, 0, -18], [0, -6.5, -25]], [2, 4.5, 0.62], navy)
+  g.line([[0, 14.6, 12], [0, 11, 4], [0, 5, 0]], [2.9, 3.6, 1], blue)
   g.line(
     [
       [0, 1, -9],
@@ -178,7 +199,9 @@ export function franceLegend(parent: Group) {
     gold,
   )
   for (const s of sides) {
-    g.ball([s * 3, 11, 16], [0.9, 1, 1], navy)
+    g.ball([s * 3.28, 11, 16], [0.9, 1, 1], navy)
+    g.ball([s * 1.36, 9.4, 21.49], [0.42, 0.45, 0.31], navy)
+    g.line([[s * 3, 12, 14], [s * 3.6, 8, 14.8], [s * 4.2, 4.2, 6]], 0.52, wine)
     g.line(
       [
         [s * 2, 13, 13],
@@ -200,9 +223,11 @@ export function franceLegend(parent: Group) {
           [s * (22 - i * 2), 9, -4 - i * 2],
         ],
         [1.8, 2, 0.16],
-        i % 3 ? cream : gold,
+        i === 0 || i === 6 ? navy : i === 1 ? blue : i % 3 ? cream : gold,
       )
-    return { s, j: w.addTo(horse) }
+    const pinion = w.addTo(horse, [s * 3, 2, 0])
+    pinion.name = 'pegasus-wing'
+    return { s, j: pinion }
   })
   const legs = sides.flatMap((s) =>
     sides.map((d) => {
@@ -216,8 +241,9 @@ export function franceLegend(parent: Group) {
         [2, 1.15, 0.85],
         cream,
       )
-      l.ball([0, -10, 5 * d], [1.44, 1.47, 1.6], gold)
+      l.ball([0, -10, 5 * d], [1.62, 1.54, 1.68], navy)
       const j = l.addTo(horse)
+      j.name = 'pegasus-hoof'
       j.position.set(s * 3, -2, d * 7)
       return { s, d, j }
     }),
@@ -226,12 +252,19 @@ export function franceLegend(parent: Group) {
     const a = 1.44 - (t * tau) / 7
     for (const { s, j } of wings)
       j.rotation.y = s * ((1 - reveal) * 1.21 + 0.08 * Math.sin(t * 2) + walk * 0.11)
+    const front = Math.cos(a)
+    const radius = 96 + (front > 0 ? -23 : 12) * front * front
     horse.position.set(
-      65 * Math.sin(a),
-      78 - 43 * Math.cos(a) + 5 * Math.sin(t * 4) + flourish * 6,
-      62 * Math.cos(a),
+      radius * Math.sin(a),
+      68 - 34 * front + 26 * Math.min(0, front) ** 2 + 5 * Math.sin(t * 4) + flourish * 4,
+      radius * front,
     )
-    horse.rotation.set(0.24 * Math.sin(t * 3) - 0.22, -Math.PI / 2 + a, 0, 'YXZ')
+    horse.rotation.set(
+      0.16 * Math.sin(t * 3) - 0.16 + 0.24 * Math.sin(a),
+      -Math.PI / 2 + a,
+      0.24 * Math.cos(a - 0.25),
+      'YXZ',
+    )
     horse.scale.setScalar(reveal)
     for (const { s, j } of pinions) j.rotation.z = s * 0.74 * Math.sin(t * 7)
     for (const { s, d, j } of legs) j.rotation.x = 0.52 * Math.sin(t * 7 + s + d)

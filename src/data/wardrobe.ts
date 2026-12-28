@@ -12,6 +12,7 @@ const adjustments: Partial<Record<QueenDesign['regalia'], Fitting>> = {
   mexicana: { 2: [1.15, 4.05], 3: [1.61, 6.05] },
   china: { 0: [1.22, 4.1], 1: [1.23, 4.14], 2: [1.33, 4.45], 3: [1.58, 5.32] },
   india: { 2: [1.19, 4.14], 3: [1.8, 6.14] },
+  france: { 1: [1.2, 4.08], 2: [1.2, 4.22], 3: [1.61, 6.01] },
 }
 const regular: Frame = [1.13, settings.camera.inspection]
 const legend: Frame = [1.44, settings.camera.legend * 1.11]

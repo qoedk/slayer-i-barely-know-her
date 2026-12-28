@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Joan of Arse, a curtain call and a banking pegasus
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Joan has a cleft chin, high arch and an amused side glance. Her raised chin dips at the end of a bow from the waist. The fitted shoulder and wide velvet hem give her a different outline from the other wing and fan courts. The Banner, Crown and Legend cameras live in src/data/wardrobe.ts.
+- The [four ages and close comparison](art/queens/france.jpg) revealed that the earlier helmet covered both brows. Cut back the shell, rolled the gold edge and tucked in two protruding curls. Compared with the Egyptian wings and peacock and fan models, checked rear, medal, beard and both thrones against light and dark scenery.
+- In src/render/queen/france.ts the [pegasus](art/queens/france-legend.jpg) banks and flies outside the windows. The old path approached within 0.045 game units of the outfit in 19/120 turns, 16 walks and 15 reveals. The new one clears all 360 samples. The pale wings disappeared against sand. Dark edges, a bridle, saddle, blue mane and hooves restore contrast and the wingbeats start at the shoulder.
+- Passed 20 Legend checks, 19 rig and beard checks including the four hooves, both wings, bank and bow in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests covering both rendering modes, thrones, wardrobe, selection, return, prior save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No key, dialogue or rule changes. Jade at 84c1a30 passed both public checks. Aqua and her kraken follow.
+
 ## 2026-12-28 · Codex · Sari Not Sorry, garden veil and the lotus elephant
 
 - Sculpted an off-centre grin with high cheeks, an inlaid nose flower and fuller hips. A shift of weight leads her invitation through the shoulder and wrist. See src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts. Preserved wardrobe flags, dialogue and simulation.

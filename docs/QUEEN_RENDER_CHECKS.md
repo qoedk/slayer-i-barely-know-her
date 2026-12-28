@@ -28,3 +28,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Jade Expectations | WebGL 1 | 2.10 | 21 | 18.3 | 587 | 18.5 | 245 / 16 → 245 / 16 |
 | Sari Not Sorry | WebGL 2 | 2.22 | 44 | 18.0 | 455 | 19.2 | 186 / 61 → 186 / 61 |
 | Sari Not Sorry | WebGL 1 | 2.12 | 44 | 18.2 | 621 | 21.4 | 255 / 15 → 255 / 15 |
+| Joan of Arse | WebGL 2 | 2.35 | 28 | 18.0 | 442 | 21.2 | 182 / 62 → 182 / 62 |
+| Joan of Arse | WebGL 1 | 2.62 | 28 | 18.0 | 608 | 19.5 | 251 / 16 → 251 / 16 |

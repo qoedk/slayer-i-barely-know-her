@@ -28,12 +28,17 @@ export function planes(id: Identity) {
     const turn = y - mouthHeight - curl - Math.sign(x) * tilt
     return 0.37 * falloff(abs(x) - smileWidth - 0.86 + 0.29 * turn ** 2, 0.55) * falloff(turn, 1.25)
   }
+  const cleft = (x: number, y: number) =>
+    id.detail === 'cleft'
+      ? 0.77 * falloff(x, 0.82) * falloff(y + height * 0.72, 1.55)
+      : 0
   const relief = (x: number, y: number) =>
     full * cheek(x, y) +
     chin * falloff(x, 4.2) * falloff(y + 7.5, 2.32) +
     1.07 * falloff(x, 4.1) * falloff(y - id.smile[1], 1.78) -
     0.39 * falloff(abs(x) - space, 2.48) * falloff(y - 1.6 - level, 1.43) +
-    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37) - dimple(x, y) - crease(x, y)
+    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37) -
+    dimple(x, y) - crease(x, y) - cleft(x, y)
   function front(x: number, y: number) {
     const t = x / max(0.01, span(y))
     return base(y) * sqrt(max(0.006, 1 - t * t)) + relief(x, y)
