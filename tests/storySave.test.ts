@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { factionSlug } from '../src/data/dynasty'
+import { district } from '../src/data/storyMaps'
 import { fixed, fromRoute, play, march } from './storyPlay'
 import { checkpoint, writeSlot, decode, snapshot } from '../src/match'
 import { start, step } from '../src/sim/harbour'
@@ -503,3 +504,58 @@ test('the exact crossing resumes in flight but losing the head retries from the 
   expect(active!.battle!.pending).toBeUndefined()
   expect(active!.battle!.phase).toBe(0)
 })
+
+for (const orders of ['AAA', 'AAB']) {
+  test(orders + ' · the hopefuls level the hall, then retry from the unspent founding grant', () => {
+    const { s, b, r } = begin({ ...fromRoute('AAAAAAABBBB', 0), orders })
+    resume(r, b)
+    expect(saveStory(s, snapshot)).toBe(true)
+    let laid = 0
+    while (b.mode === 'play' && s.tick < 2300) {
+      const orders = b.elapsed === 30 ? march(s, r, b) : []
+      if (b.foundation!.raid.length) {
+        laid ||= s.tick
+        if ((s.tick - laid) % 60 === 0)
+          orders.push({ type: 'march', ids: s.war.army.map((u) => u.id), target: district.assembly })
+      }
+      step(s, orders)
+      storyTick(s, snapshot)
+    }
+    expect(laid).toBeGreaterThan(0)
+    expect(b.lost).toBe('foundation')
+    expect(s.sites.some((v) => v.kind === 'hall')).toBe(false)
+    expect(book('takeover')?.run.orders).toBe(r.orders)
+    const retry = enterStory('takeover', decode)!.state!
+    openStory(retry)
+    const battle = active!.battle!
+    expect(retry.tick).toBeLessThan(laid)
+    expect(battle.phase).toBe(1)
+    expect(battle.elapsed).toBe(0)
+    expect(battle.foundation!.delivered).toBeUndefined()
+    expect(battle.works).toBeUndefined()
+    while (battle.mode === 'play' && retry.tick < 2500) {
+      step(retry, battle.elapsed === 30 ? march(retry, r, battle) : [])
+      storyTick(retry, snapshot)
+    }
+    expect(battle.mode).toBe('order')
+    expect(order(r, battle, 'takeover4', 'B')).toBe(true)
+    expect(saveStory(retry, snapshot)).toBe(true)
+    while (battle.mode === 'play' && retry.tick < 3500) {
+      step(retry)
+      storyTick(retry, snapshot)
+    }
+    expect(battle.lost).toBe('roof')
+    expect(book('takeover')?.battle?.pending).toBe('B')
+    expect(book('takeover')?.battle?.phase).toBe(2)
+    const last = enterStory('takeover', decode)!.state!
+    openStory(last)
+    expect(last.sites.some((v) => v.kind === 'hall')).toBe(true)
+    const rebuild = active!.battle!
+    while (rebuild.mode === 'play' && last.tick < 3500) {
+      step(last, rebuild.elapsed === 30 ? march(last, r, rebuild) : [])
+      storyTick(last, snapshot)
+    }
+    expect(rebuild.mode).toBe('won')
+    expect(book('takeover')?.run.orders).toBe(orders + 'B')
+  })
+}

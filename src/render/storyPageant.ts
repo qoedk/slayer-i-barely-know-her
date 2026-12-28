@@ -28,13 +28,11 @@ import {
   tally,
   turn,
 } from './storyBusiness'
-import { drum, goblet, proposal, salute } from './storyToast'
+import { drum, goblet, hoist, proposal, salute } from './storyToast'
+import { pageantGuests } from '../data/storyGuests'
 import { storyName } from '../i18n/storyCast'
 import type { Character } from '../i18n/storyCast'
 
-function guests(d: Company) {
-  return d.guests(12, [d.cast.sari, d.cast.shah, d.cast.yrsa, d.cast.autumn])
-}
 function gallery(d: Company, action: 'arrive' | 'toast' | 'turn' = 'arrive') {
   detail(
     d,
@@ -47,7 +45,7 @@ function gallery(d: Company, action: 'arrive' | 'toast' | 'turn' = 'arrive') {
     },
     0,
   )
-  for (const [i, id] of guests(d).entries()) {
+  for (const [i, id] of pageantGuests.entries()) {
     const back = Math.floor(i / 6),
       x = ((i % 6) - 2.5) * 1.868 + (back ? -0.344 : 0.344),
       z = back ? -2.387 : 0.326
@@ -445,7 +443,7 @@ export const pageantShots = {
   },
   welcomeShah(d) {
     d.set('garden', 10.118, 0, 1.648)
-    for (const [i, id] of guests(d).slice(0, 3).entries())
+    for (const [i, id] of pageantGuests.slice(0, 3).entries())
       d.queen(id, -4.322 + 1.386 * i, -1.993, 0.613, 'smile', 1, 0.717)
     d.queen('shah', -0.721, 0, 0.417, 'show')
     d.prop('bower', -1.715, -1.731, 0.749)
@@ -462,7 +460,7 @@ export const pageantShots = {
     d.set('garden', 12.437, 0, 2.414, 0, 0.098)
     d.animal(true, 0, 0, 0.19, 1.56)
     const sari = d.queen('sari', 0, 0.216, 0.32, 'bow', 2, 0.849, 2.167)
-    for (const [i, id] of guests(d).entries()) {
+    for (const [i, id] of pageantGuests.entries()) {
       const side = i < 6 ? -1 : 1
       d.queen(
         id,
@@ -693,7 +691,7 @@ export const pageantShots = {
     d.set('garden', 10.611)
     d.move(d.folk('baker', -1.341, 0.015, -turn, 'carry'), [-4.494, 0, 0.051], 0, 2.613)
     d.move(d.prop('cloche', -1.963, 0.208, 0.859, 0, 1.037), [-5.116, 1.047, 0.243], 0, 2.613)
-    for (const [i, id] of guests(d).slice(0, 4).entries()) {
+    for (const [i, id] of pageantGuests.slice(0, 4).entries()) {
       const x = 0.1 + i * 2.276
       d.move(d.queen(id, x, 0, -1.174, 'march', 1, 0.98).root, [x - 3, 0, 0.127], 0, 2.67)
       d.move(d.prop('little', x - 0.563, 0.671, 1.011, 0.169, 0.579), [x - 3.563, 0.579, 0.787], 0, 2.67)
@@ -874,13 +872,16 @@ export const pageantShots = {
   },
   woodCart(d) {
     field(d)
-    d.move(d.prop('cart', -4.665, 1.432, 0.948, 1.192), [-0.091, 0, 1.863], 0, 2.896)
+    d.move(d.prop('dray', -5.665, 1.732, 0.91, -0.077), [-1.593, 0, 2.053], 0, 2.896)
+    d.move(d.folk('baker', -3.307, 1.864, 1.486, 'walk', 1.214), [0.76, 0, 2.19], 0, 2.896)
   },
   haul(d) {
-    d.set('lane', 11.191)
+    d.set('lane', 13.976, 0, 1.639, 0, 0.307, -0.232)
     for (const i of sides) {
-      d.move(d.animal(true, -2.14, i * 1.143, 1.233, 1.407, true), [2.592, 0, i * 1.136 + 0.737], 0, 3.456)
-      d.move(d.prop('cart', -4.853, i * 1.141, 1.052, 1.223), [-0.253, 0, i * 1.148 + 0.777], 0, 3.456)
+      const x = -0.757 - i * 0.924,
+        z = i * 1.433
+      d.move(d.animal(true, x, z, 1.459, 1.336, true), [x + 3.683, 0, z + 0.49], 0, 3.456)
+      d.move(d.prop('dray', x - 3.309, z - 0.366, 0.938, -0.106), [x + 0.374, 0, z + 0.123], 0, 3.456)
     }
   },
   frontRow(d) {
@@ -903,7 +904,10 @@ export const pageantShots = {
   yard(d) {
     d.set('river', 10.308, 0, 1.061, 0, 0.346)
     pier(d, 3.485)
-    d.town('hostess', 3.24, -1.7, 0.344).position.y = 0.258
+    const patron = d.run.owner === 'Yrsa' ? 'yrsa' : 'autumn'
+    d.town(patron, 3.24, -1.7, 0.344).position.y = 0.258
+    d.queen(patron, 3.73, 0.543, -0.633, 'point', 2, 0.781, 0.262)
+    if (d.run.owner === 'Both') d.ship('yrsa', -3.772, -1.682, 0.269, 0.504)
     d.folk('carpenter', 1.78, 0.297, -0.531, 'work', 1.554, 0.256)
     for (let i = 0; i < 4; i++) {
       const beam = d.prop('beam', 1.593, i * 0.46, 0.464, 1.386, 0.761)
@@ -915,45 +919,113 @@ export const pageantShots = {
     d.set('garden', 12.889, 0, 2.178)
     for (const [i, role] of (['shah', 'sari'] as const).entries()) {
       const x = i ? 3.13 : -3.13
-      d.town(role, x, -2.466, 0.511)
+      d.town('sari', x, -2.987, 0.511)
       d.prop('stairs', x, 0.092, 0.777)
-      d.queen(role, x, -0.171, -Math.sign(x) * 0.66, 'smile', 2, 0.811, 1.297 + (i ? 0 : 0.19))
-    }
-    d.move(d.prop('dais', -3.151, 2.871, 0.387), [-3.14, 0, 0.931], 0, 1.927)
-  },
-  liftStand(d) {
-    d.set('garden', 13.177, 0, 2.415)
-    for (const i of sides) d.animal(true, i * 2.514, -0.338, -i * 1.183, 1.657)
-    const stand = d.prop('grandstand', 0, 0, 1.174)
-    d.move(stand, [0, 1.378, 0], 0.339, 2.233)
-    d.move(d.queen('shah', 0, 0.214, 0.121, 'flinch', 2, 0.724, 0.884).root, [0, 2.268, 0.214], 0.339, 2.233)
-  },
-  brick(d) {
-    d.set('lane', 11.26, 0, 1.975)
-    for (const i of sides) {
-      d.prop('dais', 2.692 * i, -0.133)
-      d.queen(i === 1 ? 'sari' : 'shah', 2.692 * i, -0.408, -i * 0.762, 'squint', 2, 1, 0.762)
-      d.move(
-        d.folk('carpenter', i * 1.121, 0.496, i * 0.93, 'carry'),
-        [i * 1.719, 0.791, 0.312],
-        0.311,
-        2.659,
-      )
-      d.move(
-        detail(
+      const queen = d.queen(role, x, -0.993, -Math.sign(x) * 0.66, i ? 'inspect' : 'smile', 2, 0.811, 1.538)
+      if (!i) {
+        const step = detail(
           d,
-          'brick',
-          (g) => g.box([0, 0, 0], [0.511, 0.218, 0.221], p.ruby),
-          1.348 * i,
-          0.811,
+          'extraStep',
+          (g) => {
+            g.box([0, 0.16, 0], [2.033, 0.321, 0.872], p.chalk)
+            g.box([0, 0.329, 0], [1.367, 0.034, 0.881], p.ruby)
+            for (const d of sides) g.box([d * 0.762, 0.329, 0], [0.099, 0.039, 0.894], p.gold)
+          },
+          x,
+          -0.927,
           1,
-          0.184,
-          1.154,
-        ),
-        [i * 2.167, 1.827, 0.558],
-        0.215,
-        2.791,
+          0,
+          1.512,
+        )
+        d.during((t) => {
+          const rise = ease(t, 0.696, 1.769)
+          step.scale.y = rise
+          queen.root.position.y = 1.538 + rise * 0.335
+        })
+      } else d.during((t) => (queen.pose.head.rotation.x -= ease(t, 1.42, 2.319) * 0.21))
+    }
+  },
+  liftStand: hoist,
+  brick(d) {
+    d.set('lane', 12.52, 0, 2.249, 0, 0.154)
+    d.sun.color.set(0xffbf89)
+    d.rim.color.set(0xff875b)
+    d.fly.color.set(0xe4c3e6)
+    for (const i of sides) {
+      const x = 3.262 * i
+      const first = i < 0 === (d.cast.hostess === d.cast.shah)
+      d.town(i > 0 || d.cast.hostess === d.cast.shah ? 'sari' : 'shah', x, -3.423, 0.548)
+      detail(
+        d,
+        'parapet',
+        (g) => {
+          for (let n = 0; n < 4; n++) {
+            g.box([0, 0.246 + n * 0.398, -0.461], [3.316, 0.39, 1.976], n === 3 ? p.gold : p.bread)
+            for (let j = 0; j < 4; j++)
+              g.box(
+                [(j - 1.5) * 0.768, 0.244 + n * 0.398, 0.534],
+                [0.743, 0.354, 0.112],
+                n === 3 ? p.gold : p.chalk,
+              )
+          }
+          g.box([0, 1.634, -0.434], [3.658, 0.168, 2.321], p.light)
+          for (let j = 0; j < 8; j++) {
+            g.rod([(j - 3.5) * 0.456, 1.713, 0.607], [(j - 3.5) * 0.456, 2.113, 0.607], 0.057, p.bronze)
+            g.ball([(j - 3.5) * 0.456, 1.929, 0.607], [0.09, 0.127, 0.09], p.gold)
+          }
+          g.box([0, 2.155, 0.607], [3.601, 0.095, 0.151], p.gold)
+        },
+        x,
       )
+      const queen = d.queen(i === 1 ? 'sari' : 'shah', x, -0.183, -i * 0.498, 'squint', 2, 0.853, 1.714)
+      const base = 1.927 * i
+      detail(
+        d,
+        'ladder',
+        (g) => {
+          for (const corner of sides)
+            g.rod([corner * 0.338, 0, 1.551], [corner * 0.338, 2.337, 0.57], 0.066, p.teak)
+          for (let j = 1; j <= 7; j++)
+            g.rod(
+              [-0.343, j * 0.278, 1.551 - j * 0.1167],
+              [0.343, j * 0.278, 1.551 - j * 0.1167],
+              0.054,
+              p.oak,
+            )
+        },
+        base,
+      )
+      const man = d.folk('carpenter', base, 2.016, i * 1.665, 'carry', 1.081)
+      const builder = d.performer(man)
+      const brick = detail(
+        d,
+        'brick',
+        (g) => {
+          g.box([0, 0, 0], [0.577, 0.236, 0.263], p.ruby)
+          g.box([0, 0.112, 0], [0.556, 0.051, 0.242], p.rose)
+          for (const j of sides) g.box([j * 0.136, 0.141, 0], [0.133, 0.008, 0.118], p.bark)
+        },
+        base,
+      )
+      d.during((t) => {
+        const turn = ease(t, first ? 0.191 : 0.918, first ? 0.799 : 1.591)
+        queen.root.rotation.y = -i * (0.154 + turn * 0.982)
+        queen.pose.upper.rotation.z += i * turn * 0.123
+        queen.pose.head.rotation.y += i * 0.229 * ease(t, 2.592, 3.376)
+        const start = 1.505 + (first ? 0 : 0.323)
+        const ascent = ease(t, start, start + 2.068)
+        const rung = ascent * 5
+        const rise = (Math.floor(rung) + ease(rung % 1, 0.098, 0.946)) * 0.278
+        builder.animate(2.645 * ascent, 'carry', 0, undefined, false)
+        builder.cargo.visible = false
+        man.position.set(base, 0.065 + rise, 1.969 - rise * 0.42)
+        man.rotation.y = i * (1.565 + 0.814 * ease(t, start - 0.408, start))
+        const hand = i < 0 ? builder.leftHand : builder.rightHand
+        hand.getWorldPosition(brick.position)
+        brick.position.y += 0.12
+        brick.position.z += 0.434
+        brick.rotation.y = -0.235 * i
+      })
     }
   },
   pearls(d) {

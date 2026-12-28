@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Grace in defeat, and the nine uninvited siege crews
+
+- Follow-up to a757717 on codex/both-campaigns. Chapter 4 now secures a kitchen cart or working elephant haul before founding an actual fourth-age hall. Receive supplies on arrival. Repel the nine hopefuls through the existing operations AI, fund the public stand or neighbour’s yard, meet the roof deadline and repel cavalry. Accept hand-placed construction and protect depleted-stock retries. Updated data/{stories,storyMaps,storyGuests,storyScenery}, sim/story{Battle,Events,Encounters,Foundation,Records}, storyOrders and the story text. New optional foundation fields in the unreleased campaign world, same two campaign keys and unchanged ordinary matches.
+- Updated render/story{Field,Landmarks,Pageant,Procession,Toast}, i18n/{civilisation,skirmish,storyRoster}, orders and strategy. Court-specific tooltips and construction messages now match the engine, landowner and vessel on mixed fields. Reviewed tools/storyLook, storyScreen and eleven storyFields views at 1024 × 640. Fixed the bridge lot, wrong court equipment label, mismatched palace, hidden Shah and the builders’ grips. See campaigns/REVIEW.md and the Takeover PROGRESS and evidence folders.
+- 576/576 chapter simulations and 6,696 checkpoint reads in tools/storyFoundation. Added storyFoundation and storySave tests for subsequent placement, shortage and retry cases. All 189 campaign tests, typecheck and lint passed. The wider regression, remaining mission and scene reviews and final earned playthroughs remain open. No new audio. Previous GP approval gaps stand.
+
 ## 2026-12-28 · Codex · Invitations, the rear guard and twenty-two cups
 
 - Follow-up to 4aee6dd on codex/both-campaigns. Updated data/{stories,storyMaps,storyScenery}, sim/story{Battle,Encounters,Events,Plan,Records} and new storyReception, storyOrders, storySave and i18n/story{Field,Script} and stories. Same campaign keys. New fields for the train and two processions. The rear detail protects actual passengers of the procession. Leaving them open loses the crossing. One mounted rider now has to deliver the invitations or key and hold the right entrance. The other welcome is named in the HUD.

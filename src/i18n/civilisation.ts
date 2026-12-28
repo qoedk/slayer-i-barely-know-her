@@ -107,3 +107,6 @@ export function blankCivilisation() {
   }
 }
 export type Civilisation = ReturnType<typeof blankCivilisation>
+export const healerName = (c: Civilisation) =>
+  c.id === 'mexicana' ? 'Garden healer' : c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
+export const patrolName = (c: Civilisation) => c.units.scout + ' patrol'

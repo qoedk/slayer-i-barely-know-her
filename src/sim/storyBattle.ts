@@ -1,6 +1,7 @@
 import { campaignRules } from '../data/saga'
 import { flying } from '../data/flight'
 import { factionSlug } from '../data/dynasty'
+import { panel } from '../data/storyGuests'
 import {
   field,
   interview,
@@ -243,10 +244,7 @@ function ceasefire(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
 function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter[]) {
   const mark = stage.targets[0]!
   if (stage.pick) {
-    const judges =
-      mark === 'ballroom' || mark === 'chute'
-        ? [factionSlug('egypt'), factionSlug('japan'), factionSlug('france')]
-        : []
+    const judges = mark === 'ballroom' || mark === 'chute' ? panel : []
     for (const [i, u] of ready.slice(0, stage.pick).entries())
       b.cargo.push({
         source: mark,

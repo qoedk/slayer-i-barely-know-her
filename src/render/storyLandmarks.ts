@@ -204,6 +204,35 @@ function cart(g: Batch) {
   g.box([0, 0.57, 0], [2.457, 0.216, 1.339], oak)
   for (let i = -1; i <= 1; i++) ornament(g, 'lunch', [i * 0.677, 0.797, 0], 0.968)
 }
+// A low timber dray. Large split ends, two lashings and a tall red yoke
+// distinguish the load from the kitchen baskets and the silver tipper.
+function dray(g: Batch) {
+  for (const d of both) {
+    wheel(g, -0.824, 0.427, d * 0.767, 0.397)
+    wheel(g, 0.824, 0.427, d * 0.767, 0.397)
+    g.box([0.284, 0.453, d * 0.583], [3.277, 0.219, 0.153], teak)
+    g.box([1.779, 0.647, d * 0.583], [1.525, 0.123, 0.138], bronze, [0, 0, 0.216])
+    for (const j of both) {
+      g.box([j * 0.751, 0.931, d * 0.654], [0.137, 0.954, 0.147], ruby)
+      g.box([j * 0.751, 1.332, d * 0.654], [0.158, 0.094, 0.155], gold)
+    }
+    g.box([d * 0.752, 0.543, 0], [0.26, 0.172, 1.379], oak)
+  }
+  g.box([2.366, 0.871, 0], [0.164, 0.14, 1.749], ruby)
+  for (let n = 0; n < 3; n++)
+    for (let i = 0; i < 3 - n; i++) {
+      const z = (i - 1 + 0.5 * n) * 0.419,
+        y = 0.821 + n * 0.363
+      const a = 1.613 + n * 0.097 + i * 0.029
+      g.rod([-a, y, z], [a, y, z], 0.212, (i + n) % 2 ? teak : bark, 0.207, 10)
+      for (const d of both) {
+        g.rod([a * d, y, z], [(a + 0.031) * d, y, z], 0.182, bread, 0.181, 10)
+        g.rod([(a + 0.031) * d, y, z], [(a + 0.052) * d, y, z], 0.087, oak)
+      }
+    }
+  for (const d of both)
+    for (const j of both) g.rod([j * 0.746, 1.072, d * 0.666], [j * 0.746, 1.857, 0], 0.065, light)
+}
 // A two-wheeled tipper with a flared lip, twin shafts and rough ore. The
 // flat, four-wheeled market cart has to read differently from the same bank.
 function tipper(g: Batch) {
@@ -584,6 +613,7 @@ export const sets = {
   grandstand: stand,
   bells: (g: Batch) => stand(g, true),
   cart,
+  dray,
   tipper,
   silverStage,
   ruins: (g: Batch) => boxOffice(g),

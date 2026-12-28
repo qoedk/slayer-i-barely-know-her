@@ -8,7 +8,7 @@ import { courtFor } from './registry'
 import { en } from './en'
 import { town } from './town'
 
-import type { Civilisation } from './civilisation'
+import { healerName, patrolName, type Civilisation } from './civilisation'
 
 import type { Setup } from '../sim/realm'
 import { warText } from './battle'
@@ -189,9 +189,9 @@ function applyCourt(c: Civilisation) {
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'
-  captions.recruits[0] = c.id === 'mexicana' ? 'Garden healer' : c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
+  captions.recruits[0] = healerName(c)
   captions.recruits[1] = c.mount
-  captions.recruits[2] = c.units.scout + ' patrol'
+  captions.recruits[2] = patrolName(c)
   warText.event.scout = c.units.scout + ' ready for the trail.'
   captions.summon = c.summon
   Object.assign(en, {

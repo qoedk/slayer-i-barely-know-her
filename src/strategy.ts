@@ -14,6 +14,7 @@ import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { scoutLabel } from './i18n/animals'
+import { soldierLabel, worksComment, worksLabel } from './i18n/storyRoster'
 import { targets } from './sim/rival'
 import { exposed, visibleHand } from './sim/courtCombat'
 import { cell, seat,sq } from './sim/terrain'
@@ -225,6 +226,8 @@ export function commandDesk(
       if (fort)
         return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = [w.hilda, ...w.guards, ...w.army].find((a) => a.id === h.id)
+      const ownerName = u && soldierLabel(state, u, clean.value)
+      if (u && ownerName) return ownerName + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
       if (u?.kind==='scout') return scoutLabel((h.type==='enemy'?rival:home).art.scout,clean.value) + ' · ' + u.hp + ' / ' + ranks.scout.hp
       return u
         ? (u === w.hilda ? war.name : h.type === 'enemy' && u.kind !== 'queen' ? rival.units[u.kind] : troopName(u)) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
@@ -244,7 +247,7 @@ export function commandDesk(
     if (h.type === 'site') {
       const site = state.sites.find((v) => v.id === h.id)!
       return (
-        (clean.value ? ui[site.kind] : saga.puns[site.kind]) +
+        worksLabel(state, site, clean.value) +
         '  ·  ' +
         (complete(site) ? ui.benefit[site.kind] : ui.resume)
       )
@@ -829,7 +832,7 @@ export function commandDesk(
         announced.add(site.id)
         if (w.defeatedAt >= 0 && state.tick - w.defeatedAt < 4) continue
         chime(1)
-        say(ui[site.kind] + ' ' + ui.finished + '  ·  ' + ui.comments[site.kind])
+        say(worksLabel(state, site) + ' ' + ui.finished + '  ·  ' + worksComment(state, site))
       }
     }
     if (state.workers.length > previousWorkers) {
@@ -873,7 +876,7 @@ export function commandDesk(
         ...project(site, 3.82),
         key: 's' + site.id,
         progress,
-        label: active ? ui[site.kind] : queued ? ui.queued : ui.paused,
+        label: active ? worksLabel(state, site) : queued ? ui.queued : ui.paused,
       })
     }
     for (const [i, p] of posts.entries()) {

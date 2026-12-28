@@ -1222,7 +1222,7 @@ export function battleBrief(r: Run) {
         ? 'Land with Yrsa. Hand over to Autumn at the orchard gate. Guard both carriers to the table.'
         : 'Guard both carriers all the way to the table.'),
     takeover4:
-      'Secure timber. Hold the site while your workers build a rival hall. Save timber for a second commission.',
+      'Take the timber over the bridge. Hold the site while the builders raise your Great Hall and repel the nine hopefuls. Finish a second roof before the cavalry arrives.',
     takeover5:
       'Break the blockade at the lotus pools. Send the mounted company to the second flag. Then march on the bank and sail between Aqua and the garden.',
     takeover6:

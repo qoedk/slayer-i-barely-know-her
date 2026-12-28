@@ -250,9 +250,9 @@ export const locations = {
   service: [43, -40],
   timber: [37, -36],
   haul: [43, -12],
-  settle: [37, -24],
-  stand: [43, -32],
-  build: [33, -12],
+  settle: [63, -24],
+  stand: [57, -16],
+  build: [73, -20],
   drum: [43, -36],
   fountain: [43, -16],
   shallows: [51, -12],
@@ -327,6 +327,12 @@ export const properties = {
   mine: { kind: 'mine', x: 39, z: -44 },
   outpost: { kind: 'outpost', x: 67, z: -4 },
 } as const
+export const fieldLots = {
+  settle: { x: 69, z: -28 },
+  stand: { x: 63, z: -14 },
+  build: { x: 77, z: -24 },
+  hearth: { x: 69, z: -22 },
+} as const
 
 // Harvest sites are allocated on the regional atlas. Keep the edges of a
 // field or mine outside the largest possible objective on the local survey.
@@ -334,6 +340,7 @@ export const surveyLots: readonly Point[] = [
   ...Object.values(locations).map(([x, z]) => ({ x, z })),
   ...battery,
   ...Object.values(properties),
+  ...Object.values(fieldLots),
   district.assembly,
   district.street.junction,
 ]

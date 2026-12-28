@@ -41,6 +41,7 @@ import { route } from './paths'
 import { settlementCommand } from './settlement'
 import { voyage } from './terrain'
 import { boarding } from './storyBarge'
+import { buyField, haul, commission, founding, signalCart } from './storyFoundation'
 import { admit, column, guests, keepMoving, turnIn } from './storyReception'
 import { broadside, dock, lotusPools, protection, signal } from './storyNaval'
 import { mineRoad, portAction, quartermasters } from './storySilver'
@@ -130,6 +131,9 @@ export function setPiece(s: State, r: Run, b: Battle) {
     case 'takeover3':
       b.deadline = s.tick + op.spoil
       if (water) sail(s, b, district.mouth, yrsa, cue.raft, district.berth)
+      break
+    case 'takeover4':
+      buyField(s, b, r)
       break
     case 'takeover5':
       lotusPools(s, b, player)
@@ -350,16 +354,16 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'service':
       warn(b, mark, mark === 'service' ? 'rose' : 'jewels')
       break
+    case 'timber':
     case 'haul':
       garrison(s, b, mark, op.guards)
       break
     case 'settle':
-      warn(b, mark, 'rose')
+      grant(b, mark, player)
       break
     case 'stand':
     case 'build':
-      garrison(s, b, mark, op.guards)
-      warn(b, mark, 'jewels')
+      commission(b, r, mark)
       break
     case 'drum':
     case 'fountain':
@@ -662,6 +666,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
 }
 function parade(s: State, b: Battle, stage: Phase) {
   if (b.scenario === 'takeover1') return admit(s, b)
+  if (b.foundation) signalCart(s, b)
   const mark = stage.targets[0]!
   for (const p of b.parade) {
     if (['barge', 'rival', 'thief', 'cavalry'].includes(p.role)) continue
@@ -719,6 +724,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
   const defended = resistance(s, r, b, stage)
   const docked = traffic(s, r, b, stage, here)
   const gathered = parade(s, b, stage)
+  if (b.foundation && !founding(s, b, mark)) return false
   if (b.interview && !testimony(s, b)) return false
   if (b.deadline !== undefined && s.tick > b.deadline) {
     b.lost =
@@ -782,12 +788,6 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
     ).length
     if (b.progress !== op.witnesses) return false
   }
-  if (
-    b.scenario === 'takeover4' &&
-    b.heldSites.includes('settle') &&
-    !s.sites.some((v) => v.id === b.works?.settle)
-  )
-    b.lost = 'fallen'
   return clear && defended && docked && gathered
 }
 export function secure(s: State, r: Run, b: Battle, stage: Phase) {
@@ -884,13 +884,8 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       turnIn(s, b)
       break
     case 'haul':
-      b.parade.push(procession(s, 'elephants', at(mark), at('settle')))
-      break
     case 'timber':
-      replenish(s, b, mark)
-      break
-    case 'settle':
-      if (b.heldSites.includes('haul')) replenish(s, b, 'haul')
+      haul(s, b, r)
       break
     case 'drum':
     case 'fountain':

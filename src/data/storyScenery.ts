@@ -71,7 +71,7 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   orchardGate: 'grove',
   kitchen: 'oven',
   service: 'gate',
-  timber: 'cart',
+  timber: 'dray',
   haul: 'bell',
   stand: 'grandstand',
   build: 'saw',

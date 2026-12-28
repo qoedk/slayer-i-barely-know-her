@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
-import { choreography as cue, reception } from '../data/stories'
-import { factions } from '../data/dynasty'
+import { choreography as cue } from '../data/stories'
+import { pageantGuests } from '../data/storyGuests'
 import { locationOf } from '../data/storyMaps'
 import { markers } from '../data/storyScenery'
 import { type Procession } from '../sim/storyEvents'
@@ -157,6 +157,9 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
     acts.push((t) => {
       shah.animate(t, 0, 0.369)
     })
+  } else if (style === 'firewood') {
+    folk('baker', -0.619, 0)
+    folk('porter', 0.619, 0)
   } else if (style === 'keybearer') folk('porter', 0, 0, 'keys')
   else if (style === 'elephants') {
     if (!r.orders.length || r.orders.length === 11) {
@@ -182,18 +185,14 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
 
 export function processions(group: T.Group, s: State, r: Run, b: Battle) {
   const actors = new Map<Procession, ReturnType<typeof processionActor>>()
-  const cast = dramatis(r)
   const party =
     b.scenario === 'takeover1'
-      ? factions
-          .filter((id) => ![cast.shah, cast.sari, cast.yrsa, cast.autumn].includes(id))
-          .slice(0, reception.queens)
-          .map((id) => {
-            const q = makeQueen(1, courtFor(id).queen.design)
-            q.root.scale.setScalar(0.759)
-            group.add(q.root)
-            return q
-          })
+      ? pageantGuests.map((id) => {
+          const q = makeQueen(1, courtFor(id).queen.design)
+          q.root.scale.setScalar(0.759)
+          group.add(q.root)
+          return q
+        })
       : []
   const size =
     b.scenario === 'takeover1'
@@ -207,6 +206,8 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
             : 0
   const beasts = size ? train(size) : undefined
   if (beasts) group.add(beasts.group)
+  const load = b.foundation && landmark('dray', true)
+  if (load) group.add(load)
   function line(at: Point, yaw: number, trail: Point[], t: number, walk: boolean) {
     if (!beasts) return
     beasts.group.visible = true
@@ -220,6 +221,7 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
   }
   return (t: number) => {
     if (beasts) beasts.group.visible = false
+    if (load) load.visible = false
     for (const [p, actor] of actors) actor.root.visible = b.parade.includes(p)
     for (const [i, p] of b.parade.entries()) {
       if (p.role === 'guests') {
@@ -246,6 +248,10 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       const next = p.path[0],
         last = p.trail?.at(-1)
       const { root, acts } = actor
+      if (b.foundation && p.arrived) {
+        root.visible = false
+        continue
+      }
       const walking =
         !p.arrived &&
         !p.waiting &&
@@ -272,6 +278,22 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       root.rotation.y = side && p.arrived ? 0 : yaw
       for (const action of acts) action(t, walking)
       if (p.role === 'elephants') line(root.position, root.rotation.y, p.trail ?? [], t, walking)
+      if (load) {
+        const [q, a] = behind(
+          p.at,
+          yaw,
+          p.trail ?? [],
+          p.role === 'elephants' ? markers.trainStep + 2.854 : 2.144,
+          0,
+        )
+        const x = Math.sin(a) * 0.827,
+          z = Math.cos(a) * 0.827
+        const fore = crossingHeight(q.x + x, q.z + z),
+          aft = crossingHeight(q.x - x, q.z - z)
+        load.position.set(q.x, cfg.height + (fore + aft) / 2, q.z)
+        load.rotation.set(0, a - Math.PI / 2, Math.atan2(fore - aft, 1.654), 'YXZ')
+        load.visible = true
+      }
     }
     if (beasts && b.train) {
       beasts.group.visible = true

@@ -131,6 +131,18 @@ export const instruments = {
   kiosk: 'Box office ruins',
   retake: 'Take back the wharf',
   buildingMine: 'Building the mine',
+  rafters: 'Roof due',
+  rivalHall: 'Great Hall',
+  kitchen: 'Kitchen',
+  meals: 'grain',
+  beams: 'timber',
+  hopefuls: 'Hopefuls',
+  repelled: 'Raid repelled',
+  riders: 'Riders',
+  roof: 'Grandstand',
+  crew: 'Builders',
+  hire: 'Train a builder at the hall',
+  saving: 'Gather for the second roof',
   mineOpen: 'Pit open',
   together: 'Riding together',
   junction: 'Waiting at the junction',
@@ -163,6 +175,12 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
   },
   byoc2: { quay: 'Quay · protect the dispatch boat' },
   byoc6: { quay: 'Quay · extract both companies' },
+  takeover4: {
+    timber: 'Free the kitchen cart',
+    haul: 'Secure the timber train',
+    settle: 'Escort the timber. Defend the hall',
+    build: 'Raise the building yard',
+  },
   Courts: { first: 'Exposed harbour mast', second: 'Garden mast' },
   takeover9: { outpost: 'Found the outpost' },
   Street: { outpost: 'Outpost', crossing: 'Bridge', wharf: 'Wharf', arch: 'Lower the beam together' },
@@ -194,6 +212,9 @@ export const recoveryText: Record<Failure, string> = {
   barge: 'The coffin went through the last lock. Close it in time or signal a boarding party.',
   routed: 'Your escort fell. Protect the last company or train more troops.',
   fallen: 'Your hall fell. Keep a company at home while you advance.',
+  foundation:
+    'The hopefuls levelled the rival hall. Bring the escort across with the timber and defend the builders.',
+  roof: 'The cavalry took the site. Send your company straight to the commission and defend the roof.',
   witness: 'The escort lost the witness. Keep the route clear and the party together.',
   evidence:
     'The footmen made off with the evidence. Send someone back to the dropped bag before they can take it.',
@@ -207,6 +228,8 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'takeover4' && lost === 'column')
+    return 'The timber never arrived. Follow the convoy over the bridge and clear the picket on the far bank.'
   if (id === 'takeover7' && lost === 'witness')
     return 'The footmen took the carpenter. Rally at his saw to replace a fallen escort.'
   if (id === 'takeover6' && lost === 'landing')
@@ -257,6 +280,7 @@ export const loads: Partial<Record<Mark, string>> = {
 }
 export const retinue: Record<Procession['role'], string> = {
   guests: 'Twelve queens',
+  firewood: 'Kitchen cart',
   elephants: 'Elephants',
   carpet: 'Carpet',
   west: 'West stand',

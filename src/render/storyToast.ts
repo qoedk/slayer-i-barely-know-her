@@ -20,7 +20,7 @@ export function goblet(d: Company, size: number) {
 // salute the same geometry ends at the forehead. Three articulated sections
 // curl under a level glass. The two front knees fold and the hind feet stay
 // planted while the centre of mass moves back.
-function kneelingElephant() {
+function kneelingElephant(lifting = false) {
   const root = new T.Group()
   const hide = 0x837784,
     ankle = 0x75657b
@@ -44,11 +44,14 @@ function kneelingElephant() {
     parent = bone
     return bone
   })
-  const chalice = new Batch()
-  cup(chalice)
-  const glass = chalice.mesh()
-  glass.position.set(0, 0.065, lengths[2]!)
-  trunk[2]!.add(glass)
+  let glass: T.Object3D | undefined
+  if (!lifting) {
+    const chalice = new Batch()
+    cup(chalice)
+    glass = chalice.mesh()
+    glass.position.set(0, 0.065, lengths[2]!)
+    trunk[2]!.add(glass)
+  }
   const legs: { front: boolean; knee: T.Mesh; foot: T.Mesh }[] = []
   for (const front of [true, false])
     for (const side of sides) {
@@ -70,6 +73,22 @@ function kneelingElephant() {
       legs.push({ front, knee, foot })
     }
   function perform(t: number) {
+    if (lifting) {
+      // Solve for a fixed tip on the lifting pole. The first two bones
+      // form the upper reach. The last curls round the pole on the way up.
+      const length = lengths[0]! + lengths[1]!,
+        end = lengths[2]!
+      const a = (lift.x - lift.handle) / lift.size - joints.position.z
+      const b = joints.position.y - (liftHeight(t) + lift.pole) / lift.size
+      const h = Math.hypot(a, b),
+        angle = Math.atan2(b, a)
+      const reach = angle + Math.acos((h * h + length * length - end * end) / (2 * h * length))
+      const curl = angle - Math.acos((h * h + end * end - length * length) / (2 * h * end))
+      trunk[0]!.rotation.x = reach
+      trunk[1]!.rotation.x = 0
+      trunk[2]!.rotation.x = curl - reach
+      return
+    }
     const bend = ease(t, 0.238, 1.154)
     const salute = ease(t, 0.781, 2.118)
     const slope = 0.121 * bend
@@ -87,15 +106,65 @@ function kneelingElephant() {
     trunk[0]!.rotation.x = a
     trunk[1]!.rotation.x = b - a
     trunk[2]!.rotation.x = c - b
-    glass.rotation.x = -c - slope
+    glass!.rotation.x = -c - slope
   }
   poses.set(root, perform)
   return root
 }
 const poses = new WeakMap<T.Object3D, (t: number) => void>()
 export function salute(d: Company, x: number, z: number, size = 0.96, turn = 0) {
-  const model = d.place(d.single('toast', kneelingElephant), x, z, size, turn)
+  const model = d.place(
+    d.single('toast', () => kneelingElephant()),
+    x,
+    z,
+    size,
+    turn,
+  )
   d.during(poses.get(model)!)
+}
+const lift = { x: 4.064, handle: 1.591, size: 1.182, pole: 0.308, z: 1.534 }
+function liftHeight(t: number) {
+  return (
+    1.448 * ease(t, 0.417, 2.403) + 0.085 * Math.sin(11 * t) * (ease(t, 2.012, 2.409) - ease(t, 2.412, 3.094))
+  )
+}
+export function hoist(d: Company) {
+  d.set('garden', 13.177, 0, 2.519, 0, 0.087)
+  for (const i of sides) {
+    const animal = d.place(
+      d.single('hoist', () => kneelingElephant(true)),
+      i * lift.x,
+      lift.z,
+      lift.size,
+      (-i * Math.PI) / 2,
+    )
+    d.during(poses.get(animal)!)
+  }
+  const stand = d.prop('grandstand', 0, -0.244, 1.121)
+  const pole = detail(
+    d,
+    'carryingPole',
+    (g) => {
+      g.rod([-1.952, lift.pole, lift.z], [1.952, lift.pole, lift.z], 0.112, p.teak)
+      for (const i of sides) {
+        g.rod([i * 1.231, lift.pole, lift.z], [i * 1.231, lift.pole, -0.944], 0.108, p.teak)
+        for (const x of [1.357, 1.815])
+          g.rod([i * x, lift.pole, lift.z], [i * (x + 0.086), lift.pole, lift.z], 0.148, p.gold)
+      }
+    },
+    0,
+  )
+  const shah = d.queen('shah', 0, 0.721, -0.473, 'flinch', 2, 0.731, 0.851)
+  const sari = d.queen('sari', -4.219, lift.z, 0.955, 'point', 2, 0.721, 1.657)
+  d.during((t) => {
+    const y = liftHeight(t)
+    d.look(13.177, 0, 2.519 + 0.211 * y, 0, 0.087)
+    stand.position.y = pole.position.y = y
+    shah.root.position.y = 0.851 + y
+    shah.root.rotation.y = -0.473 + 0.718 * ease(t, 0.79, 1.65) - 0.994 * ease(t, 2.092, 2.916)
+    shah.pose.upper.rotation.z += 0.167 * Math.sin(t * 7.5) * (ease(t, 0.42, 0.74) - ease(t, 2.376, 3.202))
+    sari.pose.head.rotation.x -= 0.217 * ease(t, 0.725, 2.305)
+  })
 }
 
 export function drum(d: Company, x: number, z: number, propose = false) {

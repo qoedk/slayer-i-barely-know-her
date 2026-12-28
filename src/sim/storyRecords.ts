@@ -1,4 +1,5 @@
 import { houses, factionSlug } from '../data/dynasty'
+import { hopefuls, panel } from '../data/storyGuests'
 import { ranks } from '../data/battle'
 import { campaignRules } from '../data/saga'
 import {
@@ -11,6 +12,7 @@ import {
   silver,
   interview,
   reception,
+  foundation as fair,
   choreography as cue,
 } from '../data/stories'
 import { locations, properties, type Mark } from '../data/storyMaps'
@@ -159,7 +161,6 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     if (stage.deliver) manifest.length = 0
     for (let i = 0; i < (stage.pick ?? 0); i++) manifest.push({ source: stage.targets[0]!, rank: i })
   }
-  const guests = [factionSlug('egypt'), factionSlug('japan'), factionSlug('france')]
   if (
     !Array.isArray(b.cargo) ||
     b.cargo.length !== manifest.length ||
@@ -168,7 +169,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
       const { source, rank } = manifest[i]!
       return (
         c.source !== source ||
-        c.guest !== (source === 'ballroom' || source === 'chute' ? guests[rank] : undefined)
+        c.guest !== (source === 'ballroom' || source === 'chute' ? panel[rank] : undefined)
       )
     })
   )
@@ -394,6 +395,63 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
           (i > 0 && b.train![i - 1]!.distance - row.distance < reception.interval - 1e-6) ||
           (b.phase > 1 && row.distance < lineEnd(i) - 1e-6),
       )
+    )
+      return false
+  }
+  const f = b.foundation
+  if ((b.scenario === 'takeover4') !== !!f) return false
+  if (f) {
+    const lane = r.orders[2] === 'A'
+    const player = resolve(r).player
+    const roof = b.pending === 'A' ? 'stand' : 'build'
+    const client = roof === 'stand' ? player : landowner(r, roof)
+    const given = !!b.pending && (b.wave || b.phase > 2)
+    const hall = s.sites.find((v) => v.id === b.works?.settle)
+    const oven = s.sites.find((v) => v.id === b.works?.kitchen)
+    const property = s.sites.find((v) => v.id === b.works?.[roof])
+    const cargo = b.parade[0]
+    if (
+      s.court.era < fair.era ||
+      f.source !== (lane ? 'timber' : 'haul') ||
+      b.parade.length !== Number(!!b.phase) ||
+      (cargo && cargo.role !== (lane ? 'firewood' : 'elephants')) ||
+      !!cargo?.arrived !== !!f.delivered ||
+      (f.delivered !== undefined &&
+        (!within(f.delivered, s.tick) || !f.delivered || sq(cargo!.at, fair.unload) > 1e-6)) ||
+      b.assists.includes(f.source) !== !!f.delivered ||
+      (b.phase && b.control?.[f.source] !== player) ||
+      (b.phase > 1 && (!hall || !complete(hall) || !f.repelled)) ||
+      !!hall !== (b.works?.settle !== undefined) ||
+      (hall &&
+        (!f.delivered || hall.kind !== 'hall' || hall.court !== player || b.control?.settle !== player)) ||
+      (b.works?.kitchen !== undefined && (!lane || !f.delivered)) ||
+      (oven && (oven.court !== player || oven.kind !== 'store' || !complete(oven))) ||
+      !within(f.meals, lane && f.delivered ? Math.floor((s.tick - f.delivered) / fair.interval) : 0) ||
+      (given ? b.control?.[roof] !== client : b.works?.stand !== undefined || b.works?.build !== undefined) ||
+      b.works?.[roof === 'stand' ? 'build' : 'stand'] !== undefined ||
+      (property && (property.court !== client || property.kind !== (roof === 'stand' ? 'house' : 'yard'))) ||
+      (b.phase === 3 && !f.safe) ||
+      !ids(f.raid) ||
+      !ids(f.riders) ||
+      !ids([...f.raid, ...f.riders]) ||
+      f.raid.length !== (hall ? hopefuls.length : 0) ||
+      f.riders.length !== (property && complete(property) ? fair.riders : 0) ||
+      (f.repelled !== undefined &&
+        (!f.raid.length || !within(f.repelled, s.tick) || f.repelled <= f.delivered!)) ||
+      (f.safe !== undefined && (!f.riders.length || !within(f.safe, s.tick) || f.safe <= f.repelled!)) ||
+      (b.phase === 2 && b.elapsed >= fair.roof && !f.riders.length) ||
+      [...f.raid, ...f.riders].some((id, i) => {
+        const u = s.war.guards.find((g) => g.id === id)
+        const target = i < hopefuls.length ? hall : property
+        const goal = u?.operation?.objective
+        return (
+          id >= s.war.next ||
+          s.war.army.some((g) => g.id === id) ||
+          (u &&
+            (u.court !== (hopefuls[i] ?? factionSlug('amazons')) ||
+              (u.raid && (goal?.kind !== 'siege' || goal.site !== target?.id))))
+        )
+      })
     )
       return false
   }

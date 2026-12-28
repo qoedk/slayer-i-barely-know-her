@@ -63,12 +63,33 @@ export const reception = {
 export type { Mark } from './storyMaps'
 export const fleet = { shot: 32, boarding: 10, passengers: 6, formation: 4 }
 export const plots = {
-  settle: 'outpost',
+  settle: 'hall',
   barracks: 'barracks',
   stand: 'house',
   build: 'yard',
   outpost: 'outpost',
   mine: 'mine',
+} as const
+export const foundation = {
+  era: 3,
+  purse: { grain: 64, timber: 24, ore: 57 },
+  cart: { grain: 90, timber: 180, ore: 50 },
+  herd: { grain: 90, timber: 254, ore: 50 },
+  meal: 14,
+  interval: 80,
+  roof: 430,
+  lotRadius: 9,
+  clearance: 5,
+  frontage: 2,
+  riders: 5,
+  escort: 2,
+  raiders: [
+    { x: 73, z: -30 },
+    { x: 67, z: -14 },
+    { x: 59, z: -36 },
+  ],
+  approach: { x: 81, z: -12 },
+  unload: { x: 59, z: -24 },
 } as const
 export const offsets = [-4, 4, -6, 6, -8, 8, 0] as const
 

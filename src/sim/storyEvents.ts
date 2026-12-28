@@ -1,5 +1,5 @@
-import { choreography as cue, fleet, plots, offsets, staging, type Mark } from '../data/stories'
-import { district, locationOf, properties } from '../data/storyMaps'
+import { choreography as cue, fleet, plots, offsets, staging, foundation, type Mark } from '../data/stories'
+import { district, locationOf, properties, fieldLots } from '../data/storyMaps'
 import { settings as cfg, type Point } from '../data/harbour'
 import { campaignRules } from '../data/saga'
 import { plans, type Plan } from '../data/settlement'
@@ -16,10 +16,13 @@ import type { Blockade } from './storyNaval'
 import type { Convoy } from './storySilver'
 import type { Interview } from './storyWitness'
 import type { Rank } from './storyReception'
+import type { Foundation } from './storyFoundation'
 
 export type Failure =
   | 'welcome'
   | 'rear'
+  | 'foundation'
+  | 'roof'
   | 'ship'
   | 'workers'
   | 'thief'
@@ -39,6 +42,7 @@ export type Failure =
 export type Parcel = { id?: number; at: Point; source: Mark; serial: number; guest?: number }
 export const processionRoles = [
   'guests',
+  'firewood',
   'elephants',
   'carpet',
   'west',
@@ -71,6 +75,7 @@ export type Procession = {
 export type Events = {
   lead?: number
   train?: Rank[]
+  foundation?: Foundation
   handoff?: Point
   partner?: Point
   deadline?: number
@@ -328,12 +333,35 @@ export function replenish(s: State, b: Battle, m: Mark) {
   s.stock.grain += staging.freeBuild.grain
   s.stock.ore += staging.freeBuild.ore
 }
+export function localWork(s: State, key: 'settle' | 'stand' | 'build') {
+  const centre = locationOf(key)
+  return s.sites.find(
+    (v) =>
+      v.kind === plots[key] &&
+      v.x > district.river + district.bankClearance &&
+      closeTo(v, centre, foundation.lotRadius),
+  )
+}
 export function found(s: State, b: Battle, key: Mark, p: Point) {
   if (!(key in plots)) return true
+  if (key === 'settle' && !b.foundation?.delivered) return false
   if (key === 'barracks' && b.saved?.length !== fleet.passengers) return false
   const kind: Plan = plots[key as keyof typeof plots]
   const works = (b.works ??= {})
+  // The ordinary build palette remains live. Credit a hand-placed building
+  // on this estate, without requisitioning the player's distant settlement.
+  if (b.foundation && works[key] === undefined && (key === 'settle' || key === 'stand' || key === 'build')) {
+    const placed = localWork(s, key)
+    if (placed) {
+      works[key] = placed.id
+      placed.court = b.control?.[key]
+      b.engineer = undefined
+    }
+  }
   const site = s.sites.find((a) => a.id === works[key] && a.kind === kind)
+  // A razed foundation fails the defence. Do not silently place a second
+  // hall on the tick between demolition and the mission's loss check.
+  if (key === 'settle' && works.settle !== undefined && !site) return false
   if (site && complete(site)) return true
   if (s.tick % staging.builderCheck) return false
   const ids = s.workers.filter((w) => !w.aboard && w.hp !== 0).map((w) => w.id)
@@ -351,12 +379,18 @@ export function found(s: State, b: Battle, key: Mark, p: Point) {
   }
   for (const x of offsets)
     for (const z of offsets) {
-      const deed = key === 'mine' || key === 'outpost' ? properties[key] : undefined
+      const deed =
+        key === 'mine' || key === 'outpost'
+          ? properties[key]
+          : key === 'settle' || key === 'stand' || key === 'build'
+            ? fieldLots[key]
+            : undefined
       const target = snapPlot(
         deed && x === offsets[0] && z === offsets[0] ? deed : { x: p.x + x, z: p.z + z },
         kind,
         s,
       )
+      if (b.foundation && target.x <= district.river + district.bankClearance) continue
       if (placement(s, target, kind) || sq(target, p) < cue.guardRadius ** 2 || !s.chart[cell(target)])
         continue
       const id = s.nextSite
@@ -364,7 +398,8 @@ export function found(s: State, b: Battle, key: Mark, p: Point) {
       if (s.nextSite !== id) {
         works[key] = id
         b.engineer = undefined
-        if (b.shift) s.sites.find((v) => v.id === id)!.court = factionSlug('woodland')
+        if (b.shift || b.foundation)
+          s.sites.find((v) => v.id === id)!.court = b.shift ? factionSlug('woodland') : b.control?.[key]
       }
       return false
     }

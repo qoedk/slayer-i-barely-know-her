@@ -37,6 +37,7 @@ import { clock, trainingRate } from './technology'
 import { battle, ranks, type Troop } from './data/battle'
 import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
+import { soldierLabel, vesselLabel, worksLabel } from './i18n/storyRoster'
 import { coast } from './i18n/coast'
 import { economy, resources, blueprints, groups, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
@@ -601,7 +602,7 @@ function Training({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>
-          {ui[site.kind]} · {ui.population} {population(s)}/{beds(s)}
+          {worksLabel(s, site)} · {ui.population} {population(s)}/{beds(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
           {active
@@ -715,7 +716,7 @@ function Army({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
+        <strong>{units.length === 1 ? soldierLabel(d.state, units[0]!, clean.value) ?? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
         {!!d.ids.value.length && <small>{ui.workers} ×{d.ids.value.length}</small>}
         {!!d.fleet.value.length && <small>{t.fleet} ×{d.fleet.value.length}</small>}
         <em>
@@ -775,7 +776,7 @@ function Upcoming({ d }: { d: Desk }) {
         if (j.type === 'gather') return ui[j.resource]
         if (j.type === 'build') {
           const site = s.sites.find((v) => v.id === j.site)
-          return site ? ui[site.kind] : ui.build
+          return site ? worksLabel(s, site) : ui.build
         }
         return ui.waypoint
       }),
@@ -920,7 +921,7 @@ function Fleet({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
+        <strong>{one ? vesselLabel(d.state, one, clean.value) : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
         {mission && !beach && <em>{passengerOrders[mission]}</em>}
       </div>
@@ -963,7 +964,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{clean.value ? ui.harbour : saga.puns.harbour}</strong>
+        <strong>{worksLabel(d.state, site, clean.value)}</strong>
         <em>
           {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
         </em>
@@ -1232,7 +1233,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           {!site.fleet && <div class="focus-label">
-            <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
+            <strong>{worksLabel(s, site, clean.value)}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
           </div>}
           {complete(site) ? (

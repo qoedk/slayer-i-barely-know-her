@@ -13,12 +13,14 @@ import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { cell } from './sim/terrain'
 import { lockWindow } from './sim/storyBarge'
-import { complete } from './sim/settlement'
+import { complete, durability } from './sim/settlement'
+import { plans } from './data/settlement'
 import { settings as cfg, type Point } from './data/harbour'
 import { atSea, beachhead, locationOf } from './data/storyMaps'
 import {
   type Mark,
   plots,
+  foundation as fair,
   field,
   fleet,
   operations as op,
@@ -67,6 +69,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const pit = convoy && mark === 'wharf' && b.phase >= 2
   const plot = pit ? 'mine' : mark
   const site = s.sites.find((q) => q.id === b.works?.[plot])
+  const f = b.foundation
+  const oven = f && s.sites.find((q) => q.id === b.works?.kitchen)
+  const raid =
+    f && s.war.guards.filter((g) => g.hp && g.raid && (b.pending ? f.riders : f.raid).includes(g.id))
+  const raising = f && site && !complete(site)
   const file = s.war.army.find((u) => u.hp && b.delegation?.ids.includes(u.id))
   const pursuers = b.pursuers ? s.war.guards.filter((u) => u.hp && b.pursuers!.includes(u.id)) : []
   const prize = b.cargo.find((c) => c.source === 'fan' || c.source === 'escort')
@@ -89,7 +96,9 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const hits = water && (b.pending ? water.damage : water.garden)
   const party = water && s.war.army.filter((u) => u.hp && water.guard.includes(u.id))
   const launch = water && s.realm.ships.find((v) => v.id === water.raft)
-  const press = b.parade.filter((p) => p.role !== 'cavalry' && p.role !== 'thief' && p.role !== 'rival')
+  const press = b.parade.filter(
+    (p) => !(f && p.arrived) && p.role !== 'cavalry' && p.role !== 'thief' && p.role !== 'rival',
+  )
   const conceded = b.pending === 'A' ? 'jewels' : 'rose'
   const head = b.train && s.war.army.find((u) => u.id === b.lead && u.hp)
   const stopped = b.train?.find((row) => row.danger)
@@ -183,7 +192,49 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {prize?.id !== undefined &&
         b.bearerGuard?.includes(prize.id) &&
         link(prize.at, prize.source === 'fan' ? h.officialFan : h.royalFan)}
-      {work && (!pit || site || b.engineer) && (
+      {f && (
+        <>
+          {!f.delivered && (
+            <span>
+              +{f.source === 'timber' ? fair.cart.timber : fair.herd.timber} {h.beams}
+            </span>
+          )}
+          {site &&
+            link(
+              site,
+              (b.pending
+                ? b.pending === 'A'
+                  ? h.roof
+                  : storyName(landowner(r, 'build'), r.story)
+                : h.rivalHall) +
+                ' · ' +
+                (raising
+                  ? Math.floor((site.progress * 100) / (plans[site.kind].seconds * cfg.tick)) + '%'
+                  : Math.ceil(durability(site) - (site.loss ?? 0)) + '/' + durability(site)),
+              !!site.loss && !!raid?.length,
+            )}
+          {!b.pending && f.delivered && !s.workers.some((w) => !w.aboard) ? (
+            <span class="warning">{h.hire}</span>
+          ) : !b.pending && b.engineer && site && complete(site) ? (
+            <span class="warning">{h.saving}</span>
+          ) : raid?.[0] ? (
+            link(raid[0].position, (b.pending ? h.riders : h.hopefuls) + ' · ' + raid.length, true)
+          ) : b.pending && !f.riders.length ? (
+            <span class="warning">
+              {h.rafters} · {seconds(fair.roof - b.elapsed)}
+            </span>
+          ) : (
+            f.repelled && <span>{h.repelled}</span>
+          )}
+          {!b.pending && oven && link(oven, h.kitchen + ' · +' + f.meals * fair.meal + ' ' + h.meals)}
+          {f.delivered && !site && work && !b.engineer && (
+            <span>
+              {h.crew} · {s.workers.filter((w) => !w.aboard).length}
+            </span>
+          )}
+        </>
+      )}
+      {work && (!f || b.engineer) && (!pit || site || b.engineer) && (
         <span>{b.engineer ? h.provisions : pit ? h.buildingMine : events.building}</span>
       )}
       {team && b.cargo.length > 0 && (
@@ -411,15 +462,18 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     if (interrupted) return marchCue()
   }, [interrupted])
   const until = limit(phase, id) - b.elapsed
+  const building = b.foundation && b.pending && !b.foundation.riders.length
   const remaining = Math.min(
     until,
+    building ? fair.roof - b.elapsed : Infinity,
     id === 'byoc4' ? lockWindow(s, b) : b.deadline === undefined ? Infinity : b.deadline - s.tick,
   )
   const mark = phase.targets[0]!
   const missing = b.cargo.find((c) => c.id === undefined)
   const beacon = missing && d.project(missing.at, 0.675)
-  const timer =
-    id === 'byoc4'
+  const timer = building
+    ? h.rafters
+    : id === 'byoc4'
       ? b.block === undefined
         ? h.floodgate
         : h.lift

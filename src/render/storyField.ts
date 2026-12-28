@@ -3,6 +3,7 @@ import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
+import { plans } from '../data/settlement'
 import { maps, field, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
@@ -188,7 +189,9 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       for (const stage of plan(r, choice).stages) for (const m of stage.targets) site(m)
     }
     for (const m of districts[maps[b.scenario]]) {
-      if ((b.train || b.scenario === 'takeover1') && ['fountain', 'kitchen'].includes(m)) continue
+      if (b.foundation && (m === 'gate' || m === 'carpet')) continue
+      if ((b.foundation || b.train || b.scenario === 'takeover1') && ['fountain', 'kitchen'].includes(m))
+        continue
       if (
         (b.convoy || b.scenario === 'takeover7') &&
         ['jewels', 'bells', 'fountain', 'kitchen', 'rose'].includes(m)
@@ -198,6 +201,37 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.foundation) {
+    const stand = parts.get('stand')!
+    const stove = object('oven', at('settle'), y, 0.793)
+    const cook = figure('baker', at('settle'), 'work')
+    const crowd = (['baker', 'porter', 'weaver'] as const).map((role, i) => {
+      const p = stand.position
+      const person = figure(role, { x: p.x + (i - 1) * 0.898, z: p.z + 0.094 }, 'celebrate')
+      person.position.y += 1.136
+      person.scale.setScalar(0.784)
+      return person
+    })
+    const supplier = parts.get(b.foundation.source)!
+    const pile = object('dray', at('haul'), y, 1.068)
+    pile.position.z -= 2.717
+    actors.push(() => {
+      supplier.visible = b.phase === 0
+      pile.visible = b.phase === 0 && b.foundation!.source === 'haul'
+      const store = s.sites.find((v) => v.id === b.works?.kitchen)
+      stove.visible = cook.visible = !!store
+      if (store) {
+        stove.position.set(store.x - 2.283, y, store.z + 1.835)
+        cook.position.set(stove.position.x + 0.717, y, stove.position.z + 1.586)
+        cook.rotation.y = -2.584
+      }
+      const house = s.sites.find((v) => v.id === b.works?.stand)
+      stand.visible = !!house
+      stand.scale.y = house ? Math.min(1, house.progress / (cfg.tick * plans.house.seconds)) : 0
+      for (const spectator of crowd) spectator.visible = stand.scale.y === 1
+      parts.get('build')!.visible = b.pending === 'B'
+    })
+  }
   if (b.scenario === 'takeover1') {
     for (const i of [-1, 1]) {
       const source = at('invitations')
@@ -326,9 +360,13 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     })
   }
   if (r.story === 'takeover') {
-    object('table', b.train || b.scenario === 'takeover1' ? { x: 31, z: -23 } : { x: 40, z: -19 })
-    const owner =
-      b.scenario === 'takeover11'
+    object(
+      'table',
+      b.foundation || b.train || b.scenario === 'takeover1' ? { x: 31, z: -23 } : { x: 40, z: -19 },
+    )
+    const owner = b.foundation
+      ? cast.contender
+      : b.scenario === 'takeover11'
         ? cast.sari
         : b.scenario === 'Judges' || b.scenario === 'Street' || b.scenario === 'Crowd'
           ? cast.shah

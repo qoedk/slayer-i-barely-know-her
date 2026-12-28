@@ -31,3 +31,7 @@ The small chapter record keeps the last successful prefix, cast and archive. It 
 ### Checks
 
 See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
+
+### The rival settlement
+
+Chapter 4 keeps the earned supply route, the single delivery tick, kitchen receipts, works and their court IDs, the nine hopefuls, the mounted attack and the two withdrawals. Destruction of the Great Hall before the first hold restores the break before the convoy crosses. The unspent resources and the convoy come from that same world. After the order the checkpoint has the completed hall, a funded commission and the committed owner. The delivery cannot pay twice. A deleted kitchen stops contributing food. A hand-built replacement cannot silently undo the loss of the hall.
