@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Egypt unit and building review
+
+- Winged discs and flared papyrus capitals distinguish the Sun Court. Added a crest to the ram, gilded chariot rails, colossus shoulder pieces and feather and shell reinforcement for the air wing. The four approved roles retained matching geometry counts. Updated src/render/fittings.ts, src/render/flight.ts and public/delta-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/egypt.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 26.9 → 24.7, p95 66.8 → 83.3 ms, median calls 870 → 871, triangles 3,060,740 → 3,123,108. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed vikings live on 602b190 via run 52253329843 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Vikings unit and building review
 
 - Viking horn fittings, anvil and fired kiln, striped porch roofs, axes, rider kits, weather gear, net lines and reinforced aircraft. Raised the mine and yard signs and added the carved workshop ridge after the first zoom review. Shared fittings attach by owner and bake into rigid batches where supported. The roster tool uses an original src copy at output/next/before and COURT=vikings. Updated src/render/fittings.ts, src/render/flight.ts, src/render/angling.ts, src/render/folk/costume.ts, src/render/frostholm.ts, src/render/homestead.ts, src/render/life.ts, src/render/realms.ts, src/render/town.ts, src/render/village.ts, src/render/villagers.ts, src/render/war.ts, src/render/workforce.ts, tools/roster-review.mjs and public/fjord-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

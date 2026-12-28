@@ -101,6 +101,13 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
     B([x, y + r * 1.49, z], [0.084, 0.11, 0.084], G)
   }
   let bottom = -0.39
+  if(owner==='horizon'){
+  for(const d of F){
+ if(id===35)L([0,.31,.14],[d*1.41,.648,-.29],.094,G,.048)
+ if(id===2)for(let j=0;j<3;j++)Q([d*.54,.226,-.69+j*.36],[.26,.126,.184],j===1?J:G,[0,0,-d*.56])
+ if(id===3)L([d*.269,.012,.317],[d*.65,.604,.302],.111,A,.027)
+}
+  }
   switch (id) {
     case 34: {
       for(const d of F){

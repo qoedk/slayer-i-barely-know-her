@@ -11,6 +11,7 @@ type Craft = {
   edge: number
   frame: number
   light: number
+  special?: (g: Batch, kind: string, c: number) => void
   crest: (g: Batch, x: number, y: number, z: number, r: number, c: number) => void
 }
 const sides = [-1, 1]
@@ -36,6 +37,45 @@ const kits: Craft[] = [
         )
       }
       g.rock([x, y, z], [r * 0.34, r * 0.42, r * 0.31], 0xe9aa4c)
+    },
+  },
+  {
+    land: 'courtyard',
+    army: 'chariot',
+    fleet: 'sun barge',
+    cloth: 0x00768b,
+    edge: 0xffb62f,
+    frame: 0xa65b2b,
+    light: 0xfff1cd,
+    crest(g, x, y, z, r, c) {
+      g.rod([x, y, z], [x, y, z + 0.082], r * 0.677, 0xe78329, r * 0.677, 8)
+      for (const d of sides)
+        for (let i = 0; i < 3; i++)
+          g.rod(
+            [x, y, z],
+            [x + d * r * (1.36 - i * 0.227), y + r * (0.613 - i * 0.42), z],
+            r * 0.138,
+            i === 1 ? 0xffbe41 : c,
+            r * 0.086,
+          )
+    },
+    special(g, k, c) {
+      for (const d of sides) {
+        if (k === 'colossus') {
+          g.rod([d * 0.289, 0.856, 0], [d * 0.619, 1.4, -0.131], 0.115, 0x018a92, 0.188)
+          g.rock([d * 0.615, 1.434, -0.131], [0.197, 0.29, 0.198], 0xffbe41)
+        }
+        if (k === 'chariot')
+          g.rod([d * 0.45, 0.268, 0.279], [d * 0.483, 0.821, 0.054], 0.075, 0xffd362, 0.018)
+        if (k === 'house' || k === 'library' || k === 'sanctum') {
+          const x = d * 1.482
+          g.rod([x, 0.253, 1.285], [x, 1.693, 1.285], 0.148, 0xffdda4)
+          g.rod([x, 1.633, 1.285], [x, 1.94, 1.285], 0.14, c, 0.326)
+          g.rod([x, 1.945, 1.285], [x, 2.046, 1.285], 0.332, 0xffb62f)
+        }
+        if (k === 'ram') g.rod([0, 1.217, 0.42], [d * 0.444, 1.532, 0.216], 0.126, c, 0.016)
+        if (k === 'warship') g.rod([d * 2.323, 0.813, 0], [d * 2.726, 1.671, 0], 0.082, 0xffce42, 0.131)
+      }
     },
   },
 ]
@@ -244,6 +284,7 @@ export function furnish(root: Group, style: string, kind: string, rival: boolean
       }
       break
   }
+  kit.special?.(g, kind, c)
   bake(root, g)
   return root
 }
@@ -277,6 +318,8 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
       if (army === 'cavalry') for (const z of [-0.913, 0.893]) crest(g, 0, 1.447, z, 0.296, e)
 
       for (const d of sides) {
+        if (army !== 'cavalry')
+          for (const z of [-0.54, 0.54]) rod([d * 0.32, 0.456, z], [d * 0.724, 0.853, z], 0.081, f)
         for (let j = -1; j <= 1; j++) {
           rod([d * 0.72, 0.815, j * 0.574], [d * 0.79, 0.815, j * 0.574], 0.245, c)
           rod([d * 0.79, 0.815, j * 0.574], [d * 0.83, 0.815, j * 0.574], 0.108, e, 0.057)
@@ -366,6 +409,7 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
       }
       break
   }
+  kit.special?.(g, kind, c)
   bake(root, g)
 }
 export function masonry(mesh: Mesh, style: string, kind: string, h = 0) {
@@ -424,6 +468,7 @@ export function rigBoat(root: Group, style: string, kind: number) {
       g.box([d * 0.278, 0.868, -0.245], [0.246, 0.046, 0.069], e)
     }
   }
+  kit.special?.(g, kind === 1 ? 'warship' : kind === 2 ? 'fish' : 'ferry', c)
   bake(root, g)
   return root
 }
