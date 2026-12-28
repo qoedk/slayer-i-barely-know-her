@@ -5,6 +5,7 @@ import { markers } from '../data/storyScenery'
 import { type Procession } from '../sim/storyEvents'
 import { type Run } from '../sim/stories'
 import { type State } from '../sim/harbour'
+import { crossingHeight } from '../sim/terrain'
 import { type Battle } from '../sim/storyBattle'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
@@ -40,7 +41,7 @@ function train(count: number) {
   group.add(transform)
   transform.add(ankle)
   function pose(at: Point, yaw: number, n: number, t: number, walking: boolean, size: number) {
-    transform.position.set(at.x, cfg.height, at.z)
+    transform.position.set(at.x, cfg.height + crossingHeight(at.x, at.z), at.z)
     transform.rotation.y = yaw
     transform.scale.setScalar(size)
     transform.updateMatrix()
@@ -229,7 +230,9 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       const h =
         p.role === 'barge' || p.role === 'rival'
           ? 0.161 + 0.073 * Math.sin(1.48 * t)
-          : cfg.height + (p.role === 'carpet' ? 1.04 + 0.087 * Math.sin(1.63 * t) : 0)
+          : cfg.height +
+            crossingHeight(p.at.x, p.at.z) +
+            (p.role === 'carpet' ? 1.04 + 0.087 * Math.sin(1.63 * t) : 0)
       const side =
         b.scenario === 'Street' && (p.waiting || b.alignedAt) ? (p.role === 'carpet' ? -0.954 : 0.954) : 0
       root.visible = !(p.role === 'cavalry' && b.guards)

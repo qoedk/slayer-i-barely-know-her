@@ -1,4 +1,4 @@
-import { atPools, district as storyLand, groves, inChannel, onDeck, surveyLots, type Theatre } from '../data/storyMaps'
+import { atPools, district as storyLand, deckHeight, groves, inChannel, onDeck, surveyLots, type Theatre } from '../data/storyMaps'
 import { geography, type Geography } from '../data/geography'
 import { houses, type Faction } from '../data/dynasty'
 import { ports, type Port } from '../data/waterfront'
@@ -172,6 +172,8 @@ export let landscape: Landscape | undefined
 let terrainId = 0
 let theatre: Theatre | undefined
 export const storyCrossing = (x: number,z: number) => !!theatre && onDeck(x,z,theatre)
+export const crossingHeight = (x:number,z:number) =>
+  !theatre ? 0 : atPools(theatre) ? -fordDepth(x,z) : deckHeight(x,z)
 // At the lotus pools the foot routes are fords. Keep the terrain below the
 // water, with a gradual step down from either bank for the feet and rings.
 export function fordDepth(x: number, z: number) {
@@ -365,7 +367,7 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
   theatre=board
   // Keep the neutral speed bonus and its banner off the firing line.
   // Restore the authored address before the next start or layout draw.
-  Object.assign(posts[0],atPools(board)?storyLand.gardenPost:firstPost)
+  Object.assign(posts[0],board?storyLand.gardenPost:firstPost)
   port = next
   seat = waterfront ? geography[houses[portId].id] : geography.fjord
   terrainId = terrain

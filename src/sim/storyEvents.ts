@@ -13,6 +13,8 @@ import type { Run } from './stories'
 import { fighter, type Fighter } from './battle'
 import type { Battle } from './storyBattle'
 import type { Blockade } from './storyNaval'
+import type { Convoy } from './storySilver'
+import type { Interview } from './storyWitness'
 
 export type Failure =
   | 'ship'
@@ -22,6 +24,7 @@ export type Failure =
   | 'routed'
   | 'fallen'
   | 'witness'
+  | 'evidence'
   | 'food'
   | 'time'
   | 'column'
@@ -72,6 +75,8 @@ export type Events = {
   navy?: number
   landed?: number[]
   pools?: Blockade
+  convoy?: Convoy
+  interview?: Interview
   late?: number
   caution?: Mark
   entry?: Mark

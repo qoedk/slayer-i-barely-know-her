@@ -30,7 +30,7 @@ export function landscapeHeight(x: number, z: number) {
   // A half-metre strip outside the detailed pier still rounds to the last
   // village cell. That cell is submerged at the southern edge. Treating it
   // as generic ground leaves a bright grass line right across the bay.
-  if (atlas[i] === 'sea' || fordDepth(x, z) > 0 || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
+  if (atlas[i] === 'sea' || (atlas[i] === 'road' && storyCrossing(centre(i).x,centre(i).z)) || fordDepth(x, z) > 0 || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
   if(japanMap){
     if(crane.bridges.some(p=>Math.abs(p.x-x)<5.4&&Math.abs(p.z-z)<3.05))return -1
     if(atlas[i]==='ridge'){

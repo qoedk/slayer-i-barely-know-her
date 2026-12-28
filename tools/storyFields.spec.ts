@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test'
 import { fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
+import { splitEscort } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
 import { plan } from '../src/sim/storyPlan'
 import { readRecord } from '../src/sim/storyRecords'
@@ -27,6 +28,7 @@ const views: View[] = [
   ['hedge', 'AAAAAAABBBB', 3, 'B', 'orchardGate', 13, undefined, 'Autumn'],
   ['pursuit', 'BAAAABB', 1, 'A', 'orchard', 47, 'Clear shot'],
   ['rescue', 'AAAAABB', 1, 'A', 'bridge', 90, 'Sail hit'],
+  ['overpass', 'AAAAABB', 1, 'A', 'bridge', 99],
   ['riders', 'AAAAABB', 4, 'A', 'lock', 140, 'Boarding party'],
   ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
   ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
@@ -37,6 +39,7 @@ const views: View[] = [
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
   ['rose', 'AAAAAAABBBB', 1, 'A', 'rose', 41],
   ['elephant', 'AAAAAAABBBB', 2, 'A', 'jewels', 73, 'Elephants'],
+  ['cross', 'AAAAAAABBBB', 2, 'A', 'elephant', 90],
   ['rivalHall', 'AAAAAAABBBB', 4, 'B', 'settle', 97],
   ['shallows', 'AAAAAAABBBB', 5, 'A', 'shallows', 112],
   ['flank', 'AABAAAAABBB', 5, 'B', 'flank', 118],
@@ -48,10 +51,24 @@ const views: View[] = [
   ['tether', 'ABAAAAAAAAA', 5, 'A', 'tether', 95],
   ['tow', 'AAAAAAABBBB', 5, 'A', 'tow', 85, 'Three judges'],
   ['landing', 'AABBAAAABBB', 5, 'B', 'beach', 140],
+  ['ore', 'AAAAAAABBBB', 6, 'A', 'lane', 91, 'Ore carts'],
+  ['curtain', 'BBBBBBBBBBB', 6, 'B', 'wings', 119],
+  ['ruins', 'AAAAAAABBBB', 6, 'A', 'wharf', 74, 'Box office', 'Yrsa'],
+  ['barge', 'AAAAAAABBBB', 6, 'A', 'freight', 119],
+  ['skiff', 'AAAAAAABBBB', 6, 'A', 'freight', 84, 'Hull'],
+  ['copse', 'AAAAAAABBBB', 6, 'A', 'copse', 33],
   ['wharf', 'AAAAAAABBBB', 6, 'A', 'mine', 78],
+  ['roadblock', 'BBBBBBBBBBB', 6, 'B', 'mine', 176, undefined, 'Autumn'],
+  ['retake', 'BBBBBBBBBBB', 6, 'B', 'wharf', 121, 'Take back', 'Autumn'],
+  ['guide', 'AABAAAABBBB', 7, 'B', 'witness', 86],
+  ['fetch', 'AABAAAABBBB', 7, 'B', 'bag', 38],
   ['bag', 'AAAAAAABBBB', 7, 'A', 'silver', 90, 'Carpenter'],
+  ['interview', 'AAAAAAABBBB', 7, 'A', 'silver', 105],
+  ['picket', 'BBBBBBBBBBB', 7, 'B', 'docks', 98],
+  ['workersGuard', 'AABAABBBBBB', 7, 'B', 'docks', 73, 'Dockworkers', 'Autumn'],
   ['air', 'AAAAAAABBBB', 8, 'A', 'carpet', 36],
   ['ferry', 'AAAAAAABBBB', 9, 'B', 'ferry', 31],
+  ['return', 'AAAAAAABBBB', 9, 'B', 'crossing', 128],
   ['ready', 'AAAAAAABBBB', 10, 'B', 'ready', 32, 'Jade'],
   ['command', 'AAAAAAABBBB', 10, 'B', 'siegeCrew', 99],
   ['royal', 'AAAAAAABBBB', 11, 'A', 'throne', 146],
@@ -152,3 +169,71 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     )
     expect(errors).toEqual([])
   })
+
+// Both checkpoints start after actual fighting. The relief order, loss,
+// retry, renewed escort, reveal and order all go through the public HUD.
+for (const charge of ['bag', 'witness'] as const) {
+  test('escort relief ' + charge, async ({ page }, info) => {
+    test.setTimeout(110000)
+    const key = 'ravenfjord.campaign.1.takeover'
+    const { r, s, b, checkpoint } = splitEscort(charge, charge === 'witness' ? 255 : 2)
+    s.realm.setup.speed = 0
+    const record = JSON.stringify({
+      version: 1,
+      run: r,
+      revision: 'escort',
+      history: [],
+      battle: b,
+      world: snapshot(s, ''),
+      retry: { battle: checkpoint.b, world: snapshot(checkpoint.s, '') },
+    })
+    readRecord(record, 'takeover')
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.setViewportSize({ width: 1024, height: 640 })
+    if (charge === 'witness') await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(
+      ({ key, record }) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, record)
+      },
+      { key, record },
+    )
+    await page.goto('./?story=takeover')
+    const { hud, button, pace, dialog, control, choose } = commander(page)
+    const shot = async (tag: string) =>
+      page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
+    const danger = hud.getByRole('button', { name: /Seized in/ })
+    await danger.click({ timeout: 42000 })
+    const trace = hud.getByRole('button', { name: 'Recover · ' + (charge === 'bag' ? 'Bag' : 'Carpenter') })
+    await expect(trace).toBeVisible()
+    await page.waitForTimeout(770)
+    await expect(page.locator('.story-drop')).toHaveText(await trace.innerText())
+    await shot('dropped')
+    if (charge === 'witness') {
+      const retry = button('Retry checkpoint')
+      await retry.waitFor({ timeout: 27000 })
+      await expect(dialog).toContainText('took the carpenter')
+      await shot('lost')
+      await retry.click()
+      await expect(hud).toHaveAttribute('data-phase', '2', { timeout: 35000 })
+      await expect(hud).toContainText('Carpenter + Bag')
+    } else {
+      await trace.click()
+      await pace()
+      await expect(trace).toHaveCount(0, { timeout: 35000 })
+      await expect(hud).toContainText('Carpenter + Bag')
+    }
+    await expect(page.locator('.story-drop')).toHaveCount(0)
+    await shot('restored')
+    await control()
+    await expect(dialog.locator('[data-part="reveal"]')).toBeVisible()
+    await button('Skip scene').click()
+    await choose(1)
+    await expect(dialog.locator('[data-part="won"]')).toBeVisible()
+    const saved = readRecord(await page.evaluate((key) => localStorage.getItem(key)!, key), 'takeover')
+    expect(saved.run.orders).toBe(r.orders + 'B')
+    expect(saved.battle?.interview?.arrived).toHaveLength(2)
+    console.log(charge, s.tick, saved.run.orders, saved.battle?.interview?.arrived)
+    expect(errors).toEqual([])
+  })
+}

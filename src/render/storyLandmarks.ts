@@ -1,5 +1,6 @@
 import { Batch, type V } from './craft'
 import { dies, enamel, loop, type Prop } from './storyProps'
+import { bridgeRise, district } from '../data/storyMaps'
 
 const {
   gold,
@@ -50,6 +51,54 @@ function bridge(g: Batch) {
       g.rock([x, 0.774, 2.788 * i], [0.153, 0.22, 0.153], light)
     }
     g.box([0, 0.075, i * 2.058], [7.733, 0.024, 0.102], bread)
+  }
+}
+function highBridge(g: Batch) {
+  const { span, ramp, halfPaving } = district
+  const foot = span + ramp
+  // Keep the entire channel clear under the crown of the bridge. The
+  // abutments sit on land and the rail follows the slope of each approach.
+  const ends = [-foot, -span, span, foot]
+  for (let n = 0; n < 3; n++) {
+    const a = ends[n]!,
+      b = ends[n + 1]!
+    const from = bridgeRise(a),
+      to = bridgeRise(b)
+    const angle = Math.atan2(to - from, b - a)
+    const length = Math.hypot(b - a, to - from)
+    const count = Math.ceil(length / 0.61)
+    for (let i = 0; i < count; i++) {
+      const x = a + ((b - a) * (i + 0.5)) / count
+      g.box(
+        [x, bridgeRise(x) - 0.073, 0],
+        [length / count - 0.012, 0.158, halfPaving * 2],
+        (i + n) % 3 ? oak : teak,
+        [0, 0, angle],
+      )
+    }
+    for (const dir of both) {
+      for (const h of [-0.136, 0.426]) {
+        const z = dir * (halfPaving - 0.114)
+        g.rod([a, from + h, z], [b, to + h, z], h < 0 ? 0.129 : 0.069, h < 0 ? bark : gold)
+      }
+      for (let j = 0; j < 3; j++) {
+        const x = a + (j * (b - a)) / 3,
+          z = dir * (halfPaving - 0.114)
+        const y = bridgeRise(x)
+        g.rod([x, y - 0.196, z], [x, y + 0.554, z], 0.092, teak)
+        g.rock([x, y + 0.623, z], [0.12, 0.165, 0.12], light)
+      }
+    }
+  }
+  for (const d of both) {
+    for (const z of [-2.667, 2.667]) {
+      for (let n = 0; n < 3; n++) {
+        const x = d * (span + 0.485 + n * 0.863),
+          top = bridgeRise(x)
+        g.box([x, top / 2 - 0.387, z], [0.884, top + 0.64, 0.425], n % 2 ? teak : bark)
+      }
+      g.rod([d * (foot - 0.232), 0, z], [d * (span + 0.304), district.rise - 0.514, z], 0.147, bronze)
+    }
   }
 }
 function arch(g: Batch, flower: boolean) {
@@ -154,6 +203,93 @@ function cart(g: Batch) {
   }
   g.box([0, 0.57, 0], [2.457, 0.216, 1.339], oak)
   for (let i = -1; i <= 1; i++) ornament(g, 'lunch', [i * 0.677, 0.797, 0], 0.968)
+}
+// A two-wheeled tipper with a flared lip, twin shafts and rough ore. The
+// flat, four-wheeled market cart has to read differently from the same bank.
+function tipper(g: Batch) {
+  for (const d of both) {
+    wheel(g, -0.237, 0.69, d * 0.813, 0.621)
+    g.box([1.414, 0.717, d * 0.495], [2.334, 0.115, 0.132], teak, [0, 0, 0.076])
+    g.box([-0.093, 1.116, d * 0.575], [2.215, 0.858, 0.143], iron, [d * 0.305, 0, 0])
+    g.box([-0.098, 1.49, d * 0.712], [2.399, 0.137, 0.136], gold)
+    g.box([d * 0.979 - 0.085, 1.101, 0], [0.144, 0.861, 1.202], iron, [0, 0, -0.313 * d])
+  }
+  g.box([-0.134, 0.752, 0], [2.063, 0.276, 1.25], teak)
+  for (let n = 0; n < 6; n++) {
+    const x = ((n % 3) - 1) * 0.613
+    g.rock([x - 0.093, 1.516, n < 3 ? -0.266 : 0.254], [0.483, 0.439, 0.411], n % 2 ? ice : pearl, [
+      0.347,
+      n,
+      0.191,
+    ])
+  }
+  g.rock([-0.26, 1.831, 0.083], [0.527, 0.466, 0.461], chalk, [0.107, 0.697, 0.261])
+}
+function silverStage(g: Batch) {
+  for (let n = 0; n < 3; n++)
+    g.rod(
+      [0, n * 0.224, 0],
+      [0, n * 0.224 + 0.227, 0],
+      2.08 - 0.159 * n,
+      n === 1 ? blue : ice,
+      2.08 - 0.159 * n,
+      12,
+    )
+  g.rod([0, 0.655, 0], [0, 0.739, 0], 1.731, pearl, 1.731, 12)
+  for (let i = -3; i <= 3; i++) {
+    const a = 0.443 * i,
+      x = 1.998 * Math.sin(a),
+      z = -1.944 * Math.cos(a)
+    const h = 3.246 - 0.403 * Math.abs(i)
+    g.rod([x, 0.241, z], [x, h, z], 0.139, blue, 0.109)
+    g.rock([x, h, z], [0.453, 0.769, 0.217], i % 2 ? ice : pearl, [0, -a, -0.123 * i])
+    g.rock([x, h, z + 0.145], [0.223, 0.456, 0.163], i % 2 ? blue : jade, [0, -a, -0.123 * i])
+  }
+  for (const d of both) {
+    const x = d * 1.521
+    g.rod([x, 0.685, 0.171], [x, 1.624, 0.171], 0.052, blue)
+    g.rod([x, 1.653, 0.221], [x, 1.735, 0.639], 0.144, bronze, 0.354)
+    g.rod([x, 1.724, 0.631], [x, 1.738, 0.65], 0.266, grape)
+  }
+}
+function boxOffice(g: Batch, guarded = false) {
+  // The bent striped awning and ticket hatch survive the rebuild.
+  g.box([0, 0.308, 0], [3.364, 0.61, 1.994], oak)
+  g.box([0, 0.648, 0.795], [3.624, 0.137, 0.784], gold)
+  for (let i = -3; i <= 3; i++) {
+    g.box(
+      [i * 0.457 + 0.171, 0.968 + 0.096 * i, 0.617],
+      [0.494, 0.14, 1.763],
+      i % 2 ? chalk : ruby,
+      [0.513, 0, 0.224],
+    )
+  }
+  if (!guarded) {
+    g.rod([-1.392, 0.297, -0.417], [-1.972, 1.879, -0.215], 0.087, teak)
+    g.box([0.24, 0.561, -0.753], [3.639, 0.222, 0.329], spruce, [0, -0.387, -0.282])
+    for (let i = 0; i < 7; i++)
+      g.box(
+        [i * 0.387 - 1.189, 0.089, 1.724 + Math.sin(4 * i) * 0.305],
+        [0.319, 0.058, 0.174],
+        i % 2 ? light : pearl,
+        [0, i * 1.827, 0],
+      )
+    return
+  }
+  for (const d of both)
+    for (const side of both)
+      g.rod([d * 1.158, 0, side * 0.719 - 0.522], [d * 1.158, 2.64, side * 0.719 - 0.522], 0.152, teak)
+  g.box([0, 2.412, -0.497], [2.916, 0.318, 1.882], blue)
+  for (const d of both) {
+    g.box([0, 2.976, d * 0.893 - 0.495], [2.862, 0.231, 0.149], bronze)
+    for (const i of [-1, 0, 1]) {
+      g.rod([i * 1.183, 2.558, d * 0.894 - 0.498], [i * 1.183, 3.319, d * 0.894 - 0.498], 0.082, spruce)
+      g.rock([i * 1.183, 3.368, d * 0.894 - 0.498], [0.142, 0.346, 0.136], ice)
+    }
+  }
+  g.rod([-0.854, 2.504, -0.85], [-0.854, 4.676, -0.85], 0.049, teak)
+  g.box([-0.085, 4.206, -0.846], [1.551, 0.753, 0.062], ruby)
+  g.rock([-0.084, 4.183, -0.816], [0.246, 0.301, 0.073], gold)
 }
 function fountain(g: Batch, wine = false) {
   const water = wine ? rose : mint
@@ -430,6 +566,7 @@ function champagne(g: Batch) {
 }
 export const sets = {
   bridge,
+  highBridge,
   shoal,
   culvert,
   dryPool,
@@ -445,6 +582,10 @@ export const sets = {
   grandstand: stand,
   bells: (g: Batch) => stand(g, true),
   cart,
+  tipper,
+  silverStage,
+  ruins: (g: Batch) => boxOffice(g),
+  watchpost: (g: Batch) => boxOffice(g, true),
   fountain,
   wine: (g: Batch) => fountain(g, true),
   cage,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { factionSlug } from '../src/data/dynasty'
 import { fixed, fromRoute, play, march } from './storyPlay'
 import { checkpoint, writeSlot, decode, snapshot } from '../src/match'
 import { start, step } from '../src/sim/harbour'
@@ -10,6 +11,7 @@ import {
   book,
   closeChapter,
   enterStory,
+  fieldCourt,
   launchStory,
   openStory,
   problem,
@@ -257,6 +259,65 @@ test('a saved tow resumes on the cable, a failed tow returns to the broadside wi
   }
   expect(again.mode).toBe('won')
   expect(book('takeover')!.run.orders).toBe('AAAAA')
+})
+test('the mine road reloads on Autumn, keeps Yrsa’s landing and awards the deeds once', () => {
+  const { s, b, r } = begin(fromRoute('AAAAAAABBBB', 5))
+  const autumn = factionSlug('woodland')!,
+    yrsa = factionSlug('vikings')!
+  resume(r, b)
+  expect(fieldCourt.value).toBe(yrsa)
+  while (b.phase < 2 && b.mode === 'play' && s.tick < 1700) {
+    step(s, b.elapsed ? [] : march(s, r, b))
+    storyTick(s, snapshot)
+  }
+  expect(b.phase).toBe(2)
+  expect(fieldCourt.value).toBe(autumn)
+  expect(b.control?.wharf).toBe(yrsa)
+  expect(active!.retry!.battle.phase).toBe(2)
+  const accident = enterStory('takeover', decode)!.state!
+  openStory(accident)
+  expect(active!.battle!.convoy).toEqual(b.convoy)
+  expect(booksAtPort()).toEqual([autumn, b.crewIds, yrsa, s.tick])
+  function booksAtPort() {
+    const saved = book('takeover')!
+    return [
+      saved.battle?.activeCourt,
+      saved.battle?.landed,
+      saved.battle?.control?.wharf,
+      decode(saved.world!).state.tick,
+    ]
+  }
+  accident.war.homeHP = 0
+  step(accident)
+  storyTick(accident, snapshot)
+  expect(active!.battle!.lost).toBe('fallen')
+  expect(booksAtPort()).toEqual([autumn, b.crewIds, yrsa, s.tick])
+  const restored = enterStory('takeover', decode)!.state!
+  openStory(restored)
+  const next = active!.battle!
+  expect([fieldCourt.value, restored.stock.ore]).toEqual([autumn, s.stock.ore])
+  while (next.mode === 'play' && restored.tick < 2800) {
+    step(restored, next.elapsed === 30 ? march(restored, r, next) : [])
+    storyTick(restored, snapshot)
+  }
+  expect(next.mode).toBe('order')
+  expect(next.control).toMatchObject({ wharf: yrsa, mine: autumn })
+  expect(order(r, next, 'takeover6', 'B')).toBe(true)
+  expect(saveStory(restored, snapshot)).toBe(true)
+  expect(saveStory(restored, snapshot)).toBe(true)
+  const saved = book('takeover')!
+  expect(saved.run.orders).toBe('AAAAAB')
+  expect(saved.battle!.works).toEqual(next.works)
+  const wrong = { ...next.works, mine: next.works!.wharf }
+  expect(validCheckpoint(r, { ...next, works: wrong }, saved.world!, saved.run)).toBe(false)
+  expect(validCheckpoint(r, { ...next, works: undefined }, saved.world!, saved.run)).toBe(false)
+  expect(launchStory(r)).toBe(true)
+  const restart = enterStory('takeover', decode)!
+  expect(restart.state).toBeUndefined()
+  openStory(start(restart.setup))
+  expect(active!.run.orders).toBe('AAAAA')
+  expect(active!.battle!.convoy!.seized).toBe(false)
+  expect(fieldCourt.value).toBe(yrsa)
 })
 test('the blockade rejects damaged fleets, duplicate passengers, bogus shot targets and a detached tow', () => {
   const r = fromRoute('BBBBAAAABBB', 4)

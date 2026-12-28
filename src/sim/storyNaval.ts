@@ -2,7 +2,7 @@ import { settings as cfg, type Point } from '../data/harbour'
 import { factionSlug } from '../data/dynasty'
 import { campaignRules } from '../data/saga'
 import { choreography as cue, field, operations as op, pools } from '../data/stories'
-import { district, locationOf as at, type Mark } from '../data/storyMaps'
+import { beachhead, district, locationOf as at, type Mark } from '../data/storyMaps'
 import type { Order, State } from './harbour'
 import type { Battle } from './storyBattle'
 import { closeTo, crew, hull, ranksAt, sail } from './storyEvents'
@@ -90,16 +90,15 @@ export function dock(s: State, b: Battle, m: Mark) {
 }
 export function seaOrder(b: Battle, mark: Mark): Order[] {
   if (b.flagship === undefined) return []
-  const beach = mark === 'beach' && !b.landed
-  return [
-    { type: 'realm', index: b.flagship, action: beach ? 'beach' : 'sail', p: at(beach ? 'seats' : mark) },
-  ]
+  const beach = !b.landed ? beachhead(mark) : undefined
+  return [{ type: 'realm', index: b.flagship, action: beach ? 'beach' : 'sail', p: at(beach ?? mark) }]
 }
 export function duty(b: Battle | undefined, id: number) {
   if (!b) return
   if (b.pools?.raft === id && !b.pools.rescued) return 'stranded'
   if (b.flagship !== id) return
   if (b.pools && !b.landed) return b.pending === 'B' ? 'beach' : 'rescue'
+  if (b.convoy && !b.landed) return b.phase ? 'freight' : 'wait'
   if (
     b.scenario === 'byoc1' ||
     b.scenario === 'Pact' ||
@@ -116,12 +115,24 @@ export function reserved(s: State, b: Battle, cmd: Order) {
     return ['board', 'load', 'land', 'sail', 'beach'].includes(cmd.action)
   if (cmd.action === 'board' || cmd.action === 'load') return true
   if (cmd.action !== 'land' && cmd.action !== 'beach') return false
-  if (task !== 'beach' || !cmd.p || !closeTo(cmd.p, at('seats'), field.radius)) return true
+  if (task !== 'beach' && task !== 'freight') return true
+  const post = at(beachhead(task)!)
+  if (!cmd.p || !closeTo(cmd.p, post, field.radius)) return true
   // Aim anywhere in the landing circle. The ordinary beach operation needs
   // a fixed place to put the passengers, even on a click near the rocks.
-  cmd.p = at('seats')
+  cmd.p = post
   const ship = crew(s, b)
-  return cmd.action === 'land' && (!ship || !atAnchor(ship, 'beach'))
+  return cmd.action === 'land' && (!ship || !atAnchor(ship, task))
+}
+export function beachParty(s: State, b: Battle, ship: Ship, target: Mark) {
+  if (b.landed || ship.army.length) return
+  const men = b.crewIds!.filter((id) =>
+    s.war.army.some((u) => u.hp && u.id === id && closeTo(u.position, at(target), field.arrival)),
+  )
+  // A landing and a lethal volley can occur on the very same world tick.
+  // Never leave an empty transport with an impossible disembark objective.
+  if (men.length) b.landed = men
+  else b.lost = 'landing'
 }
 function tow(b: Battle, ship: Ship) {
   const sea = b.pools!
@@ -200,15 +211,7 @@ export function protection(s: State, b: Battle, mark: Mark, here: Fighter[][]) {
       sea.rescued = sea.stranded.every((id) => s.war.army.some((u) => u.hp && u.id === id))
     }
   }
-  if (mark === 'seats' && !b.landed && !v.army.length) {
-    const men = b.crewIds!.filter((id) =>
-      s.war.army.some((u) => u.hp && u.id === id && closeTo(u.position, at('seats'), field.arrival)),
-    )
-    // A landing and a lethal volley can occur on the very same world tick.
-    // Never leave an empty transport with an impossible disembark objective.
-    if (men.length) b.landed = men
-    else b.lost = 'landing'
-  }
+  if (mark === 'seats') beachParty(s, b, v, 'seats')
   const ready =
     mark === 'chain' ? sea.rescued : mark === 'seats' ? !!b.landed : mark !== 'haven' || !!tow(b, v)
   const safe = ready && b.flags.every(Boolean)

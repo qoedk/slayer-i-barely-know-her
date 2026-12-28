@@ -56,6 +56,9 @@ try {
       ['barrel', 'cart', 'drawers', 'stairs', 'oven', 'children'],
       ['bridge', 'culvert', 'dryPool', 'boom', 'pavilion', 'champagne'],
       ['shoal', 'bridge', 'culvert', 'barrier', 'grandstand', 'barrel'],
+      ['cart', 'tipper', 'dais', 'silverStage', 'grandstand', 'pavilion'],
+      ['grandstand', 'ruins', 'watchpost', 'tower', 'mast', 'stairs'],
+      ['bridge', 'highBridge', 'culvert', 'shoal', 'stairs', 'barrier'],
     ]
     function rows(list) {
       return list.map((row) =>

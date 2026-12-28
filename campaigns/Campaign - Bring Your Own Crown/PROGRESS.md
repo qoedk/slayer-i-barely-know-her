@@ -48,3 +48,7 @@ Pilots on the same base. Played all three saved victories again in Chrome throug
 Rechecked the moving funeral barge with its new deck attachment. Compare [riders at the lock](evidence/lock.jpg) and [the captain's signal](evidence/signal.jpg). The coffin follows the heading and roll. The posted route, height of the lock and real number on board stay legible in action. Before boarding the last two the shore party can still get into difficulty.
 
 The [new save checks](../SAVES.md) reject damaged manifests, duplicate or invalid IDs and mismatched patrol data. The archive test fills the book with different castings and then appends more. It keeps the oldest Pact B discovery even after 306 Crown A results. Negative checks include duplicate troop numbers, a forged passenger, a false court in joint command and the wrong mode. See tests/storySave.test.ts for the individual fixtures.
+
+## 28 December · headroom at the bridge
+
+[The mounted guard and the rescue boat](evidence/overpass.jpg) now travel on two different levels. The deck clears the rigging, and the soldiers, markers, selection and pointer use the slope of each approach. Tested the contested bridge with both routes open in the 1024 × 640 reduced-motion field suite. The [shared review](../REVIEW.md) compares the lower crossing, the new deck and the original lotus fords. The skirmish post at the foot of the bridge has moved off the line in story maps. Retest the final timing and route matrices on the finished build.

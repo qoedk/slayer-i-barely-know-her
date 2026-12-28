@@ -1,15 +1,34 @@
 import { houses, factionSlug } from '../data/dynasty'
 import { ranks } from '../data/battle'
 import { campaignRules } from '../data/saga'
-import { type Story, recordLimits as size, field, fleet, operations as op, pools } from '../data/stories'
-import { locations, type Mark } from '../data/storyMaps'
-import { type Run, valid, resolve, decisionIds, chapterKey, jointCommand, setupFor } from './stories'
+import {
+  type Story,
+  recordLimits as size,
+  field,
+  fleet,
+  operations as op,
+  pools,
+  silver,
+  interview,
+} from '../data/stories'
+import { locations, properties, type Mark } from '../data/storyMaps'
+import {
+  type Run,
+  valid,
+  resolve,
+  decisionIds,
+  chapterKey,
+  jointCommand,
+  landowner,
+  setupFor,
+} from './stories'
 import { processionRoles } from './storyEvents'
 import { plan, beforeOrder, limit } from './storyPlan'
 import type { State } from './harbour'
 import type { Battle } from './storyBattle'
 import type { Point } from '../data/harbour'
 import { length as cells, sq } from './terrain'
+import { complete } from './settlement'
 
 export type Checkpoint = { battle: Battle; world: string }
 export type RecordBook = {
@@ -330,6 +349,95 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     const ship = s.realm.ships.find((v) => v.id === b.flagship)
     if (!ship || !b.roll.every((id) => ship.crew.includes(id) && s.workers[id]!.aboard === ship.id))
       return false
+  }
+  const team = b.interview
+  if ((b.scenario === 'takeover7') !== !!team) return false
+  if (team) {
+    const atPost = r.orders[5] === 'B' && (b.phase === 3 || (b.phase === 2 && b.wave))
+    if (
+      !ids(team.watch) ||
+      team.watch.length !== (atPost ? interview.posts.length * op.patrol : 0) ||
+      atPost !== b.assists.includes('docks') ||
+      team.watch.some((id) => {
+        const u = s.war.army.find((g) => g.id === id)
+        return (u && u.court !== landowner(r, 'wharf')) || s.war.guards.some((g) => g.id === id)
+      }) ||
+      (b.phase === 3
+        ? !team.arrived ||
+          !ids(team.arrived) ||
+          team.arrived.length !== 2 ||
+          !team.arrived.every((id) => s.war.army.some((u) => u.hp && u.id === id))
+        : team.arrived !== undefined)
+    )
+      return false
+    for (const key of ['witness', 'bag'] as const) {
+      if (!within(team[key], Math.min(b.elapsed, interview.seizure - 1))) return false
+      const item = b.cargo.find((c) => c.source === key)
+      if (team[key] && (!item || item.id !== undefined)) return false
+      if (
+        item?.id !== undefined &&
+        !s.war.army.some((u) => u.hp && u.id === item.id && sq(u.position, item.at) === 0)
+      )
+        return false
+    }
+  }
+  const convoy = b.convoy
+  if ((b.scenario === 'takeover6') !== !!convoy) return false
+  if (convoy) {
+    const bay = b.control?.wharf,
+      mine = b.control?.mine,
+      opposition = factionSlug('china')
+    if (
+      bay === undefined ||
+      mine === undefined ||
+      (bay !== landowner(r, 'wharf') && bay !== opposition) ||
+      (mine !== landowner(r, 'mine') && mine !== opposition) ||
+      [convoy.seized, convoy.retaken, convoy.released, convoy.uncovered].some(
+        (v) => typeof v !== 'boolean',
+      ) ||
+      (b.phase >= 2 && !convoy.seized) ||
+      (convoy.retaken && !convoy.seized) ||
+      (convoy.uncovered && (!convoy.released || r.orders[4] !== 'B')) ||
+      (convoy.turned !== undefined &&
+        (!ids(convoy.turned) || convoy.turned.length !== silver.trap || !b.assists.includes('copse'))) ||
+      !Array.isArray(convoy.carts) ||
+      convoy.carts.length !== silver.bays.length ||
+      convoy.carts.some(
+        (c, i) =>
+          !point(c.at) ||
+          !path(c.path) ||
+          sq(c.path.at(-1) ?? c.at, silver.bays[i]!) !== 0 ||
+          (b.phase > 0 && (!convoy.released || c.path.length > 0)),
+      )
+    )
+      return false
+    if (r.owner === 'Autumn') {
+      if (b.flagship !== undefined || b.landed || b.crewIds) return false
+    } else {
+      const boat = s.realm.ships.find((v) => v.id === b.flagship)
+      if (
+        b.flagship === undefined ||
+        b.crewIds?.length !== silver.party ||
+        (b.phase <= 1 && (!boat?.hp || boat.court !== landowner(r, 'wharf'))) ||
+        (!b.landed && (b.phase > 1 || !b.crewIds.every((id) => boat?.army.some((u) => u.id === id)))) ||
+        (b.landed && (!b.phase || !b.landed.length || !b.landed.every((id) => b.crewIds!.includes(id))))
+      )
+        return false
+    }
+    if (b.phase === stages.length) {
+      for (const mark of ['wharf', 'mine'] as const) {
+        const owner = landowner(r, mark)
+        const lot = s.sites.find((v) => v.id === b.works?.[mark])
+        if (
+          !lot ||
+          lot.kind !== properties[mark].kind ||
+          !complete(lot) ||
+          (lot.court ?? a.faction) !== owner ||
+          b.control?.[mark] !== owner
+        )
+          return false
+      }
+    }
   }
   const sea = b.pools
   if ((b.scenario === 'takeover5') !== !!sea) return false

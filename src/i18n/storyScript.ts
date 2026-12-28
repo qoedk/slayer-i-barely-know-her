@@ -399,6 +399,10 @@ export function introduction(r: Run): Beat[] {
     case 'takeover6':
       return [
         cut(
+          'bullseye',
+          'The talent round opens with mounted archery. For safety, the judges move their champagne.',
+        ),
+        cut(
           'almond',
           'Jade Expectations has a siege engine that can put a sugared almond into a champagne cup at two hundred paces.',
         ),
@@ -621,6 +625,12 @@ export function revelation(r: Run): Beat[] {
       ]
     case 'takeover7':
       return [
+        cut(
+          'presentWitness',
+          resolve(r).hostess === 'Sari'
+            ? 'Sari presents the carpenter. And, for the benefit of the back row, the evidence against herself.'
+            : 'Sari gives the panel a faultless account of the chair. Then the carpenter waves.',
+        ),
         line('interview', 'GP-41'),
         line('anInch', 'GP-42'),
         line('twice', 'GP-43'),
@@ -1212,8 +1222,13 @@ export function battleBrief(r: Run) {
     takeover5:
       'Break the blockade at the lotus pools. Send the mounted company to the second flag. Then march on the bank and sail between Aqua and the garden.',
     takeover6:
-      'Take the wharf and mine. Hold both through the guard’s return. ' +
-      (joint ? 'Yrsa lands first. Autumn takes the road.' : 'Keep the builders safe.'),
+      'Guard both carts, then seize the wharf. ' +
+      (joint
+        ? 'Land Yrsa’s party. Switch to Autumn and cut the mine road.'
+        : r.owner === 'Autumn'
+          ? 'Take the Trail Guards through the copse.'
+          : 'Land behind the carts. Watch for mounted guards at the mine.') +
+      ' Hold both sites until the builders finish and the guard retreats.',
     takeover7: 'Escort the carpenter and guard his bag. Both must reach the interview.',
     takeover8:
       'Scout the ridge, flank the checkpoint, then fly over the wall. Open the service gate from the garden side.',

@@ -3,6 +3,8 @@ import { flying } from '../data/flight'
 import { factionSlug } from '../data/dynasty'
 import {
   field,
+  interview,
+  silver,
   staging,
   choreography,
   operations as op,
@@ -47,8 +49,12 @@ export function prepare(s: State, r: Run): Battle {
     : id === 'takeover2'
       ? locationOf('front')
       : id === 'takeover6'
-        ? locationOf('kitchen')
-        : district.assembly
+        ? r.owner === 'Autumn'
+          ? locationOf('witness')
+          : silver.rally
+        : id === 'takeover7'
+          ? interview.rally
+          : district.assembly
   const b: Battle = {
     scenario: id,
     key: chapterKey(r),
@@ -72,7 +78,7 @@ export function prepare(s: State, r: Run): Battle {
   const n = id === 'takeover1' ? staging.single : staging.force
   for (let i = 0; i < n; i++) {
     const onLand = joint && i >= n / 2
-    const base = onLand ? locationOf('orchardGate') : p
+    const base = onLand ? locationOf(id === 'takeover6' ? 'witness' : 'orchardGate') : p
     const at = {
       x: base.x + ((i % staging.row) - 1) * op.aisle,
       z: base.z - (1 + Math.floor((i % Math.max(1, n / 2)) / staging.row)) * op.aisle,
@@ -150,7 +156,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const stage = plan(r, b.pending).stages[b.phase],
     mark = stage?.targets[index]
   if (!stage || !mark) return []
-  if (b.pools && atSea(mark)) return seaOrder(b, mark)
+  if (atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
   if (mark === 'carpet' && b.navy && !onlyCargo) {
@@ -159,10 +165,16 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   }
   const escort = new Set(b.cargo.map((c) => c.id))
   const units = s.war.army.filter((u) => controlled(b, u))
+  const watch = b.interview?.watch
+  const patrol = watch?.length && units.some((u) => !watch.includes(u.id))
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
   const detachment = units.filter((u, i) => {
     if (onlyCargo) return dropped || escort.has(u.id)
+    // Keep the volunteer screen in place while the main escort is alive.
+    // A direct order or a recovery signal can always call them over.
+    if (patrol && watch!.includes(u.id) && !escort.has(u.id)) return false
     if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
+    if (b.convoy && stage.targets[1] === 'freight') return true
     if (b.pools) {
       if (b.phase) return true
       if (riding) return b.pools.riders.includes(u.id) === (index === 1)
@@ -239,7 +251,10 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
         guest: judges[i],
       })
   }
-  if (stage.deliver) b.cargo = []
+  if (stage.deliver) {
+    if (b.interview) b.interview.arrived = b.cargo.map((c) => c.id!)
+    b.cargo = []
+  }
   for (const key of stage.targets) if (!b.heldSites.includes(key)) b.heldSites.push(key)
   secure(s, r, b, stage)
   b.phase++
@@ -287,7 +302,7 @@ export function advance(s: State, r: Run, b: Battle) {
   b.flags = targets.map((_, i) =>
     Boolean((here[i]!.length && !b.contested![i]) || (stage.parallel && b.flags[i])),
   )
-  if (b.pools && b.phase) {
+  if (stage.targets[1] && atSea(stage.targets[1])) {
     const ship = crew(s, b)
     b.contested[1] = false
     b.flags[1] = !!ship && atAnchor(ship, stage.targets[1]!)

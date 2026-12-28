@@ -3,12 +3,12 @@ import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
-import { maps, field, operations as op, choreography as cue } from '../data/stories'
+import { maps, field, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
 import { crew } from '../sim/storyEvents'
-import { fordDepth } from '../sim/terrain'
+import { crossingHeight } from '../sim/terrain'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import { Batch, glow } from './craft'
@@ -67,11 +67,35 @@ function rosette() {
       z = Math.cos(a)
     pennants.rock([x * field.radius, 0.189, z * field.radius], [0.306, 0.159, 0.477], light, [0, a, 0])
   }
-  root.add(pennants.mesh())
+  const studs = pennants.mesh()
+  root.add(studs)
+  const shape = studs.geometry.getAttribute('position').clone()
+  let lastX = Infinity,
+    lastZ = Infinity,
+    lastScale = 0
   return {
     root,
     draw(p: Point, clear: boolean, busy: boolean, fraction: number) {
-      root.position.set(p.x, y - fordDepth(p.x, p.z), p.z)
+      const size = root.scale.x
+      root.position.set(p.x, size === 1 ? y : 0.201, p.z)
+      // Draw the capture ring on each plank. The centre of a high
+      // crossing is well above both banks. Fleet rings stay on the water.
+      if (p.x !== lastX || p.z !== lastZ || lastScale !== size) {
+        lastX = p.x
+        lastZ = p.z
+        lastScale = size
+        const height = (x: number, z: number) => (size === 1 ? crossingHeight(p.x + x, p.z + z) : 0)
+        for (const node of [rim, fill]) {
+          const a = node.geometry.getAttribute('position')
+          for (let i = 0; i < a.count; i++) a.setZ(i, height(a.getX(i), -a.getY(i)))
+          a.needsUpdate = true
+          node.geometry.computeBoundingSphere()
+        }
+        const a = studs.geometry.getAttribute('position')
+        for (let i = 0; i < a.count; i++) a.setY(i, shape.getY(i) + height(a.getX(i), a.getZ(i)))
+        a.needsUpdate = true
+        studs.geometry.computeBoundingSphere()
+      }
       rim.material.color.set(clear ? mint : busy ? ruby : gold)
       fill.material.color.set(clear ? mint : light)
       fill.geometry.setDrawRange(0, 6 * Math.floor(64 * fraction))
@@ -157,16 +181,73 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     seen.add(address)
   }
   for (const z of district.crossings)
-    object(b.pools ? 'shoal' : 'bridge', { x: district.river, z }, b.pools ? 0 : y)
+    object(b.pools ? 'shoal' : 'highBridge', { x: district.river, z }, b.pools ? 0 : y)
   function furnish() {
     // Both routes are visible from the outset. Only one receives orders.
     for (const choice of ['A', 'B'] as const) {
       for (const stage of plan(r, choice).stages) for (const m of stage.targets) site(m)
     }
-    for (const m of districts[maps[b.scenario]]) site(m)
+    for (const m of districts[maps[b.scenario]]) {
+      if (
+        (b.convoy || b.scenario === 'takeover7') &&
+        ['jewels', 'bells', 'fountain', 'kitchen', 'rose'].includes(m)
+      )
+        continue
+      site(m)
+    }
   }
   furnish()
   if (b.pools) actors.push(lotusBattle(group, s, r, b))
+  if (b.convoy || b.scenario === 'takeover7') {
+    const watch = b.scenario === 'takeover7' && r.orders[5] === 'B'
+    object(watch ? 'watchpost' : 'ruins', silver.kiosk, y, 0.904)
+    if (watch) {
+      figure('fisher', { x: silver.kiosk.x + 0.256, z: silver.kiosk.z - 0.44 }, 'wave').position.y = y + 2.291
+      for (const i of [-1, 1]) object('barrel', { x: silver.kiosk.x + 2.291 * i, z: silver.kiosk.z - 0.591 })
+    }
+    if (r.orders[4] === 'B') {
+      const screen = object('grandstand', silver.curtain, y, 1.052, Math.PI / 2)
+      for (const i of [-1, 0, 1]) {
+        const visitor = figure(
+          i ? 'fisher' : 'child',
+          { x: screen.position.x - 0.258, z: screen.position.z + i * 0.971 },
+          'wave',
+        )
+        visitor.rotation.y = 1.169
+        visitor.position.y = y + 1.092
+      }
+    }
+  }
+  if (b.convoy) {
+    const convoy = b.convoy
+    // Both ore carts follow their own stored route. The porter and shafts
+    // turn with the bend. The escort can stop them by leaving the post.
+    for (const [i, cart] of convoy.carts.entries()) {
+      const wagon = object('tipper', cart.at, y, 0.842)
+      const porter = makeVillager('porter', i + 68, false, courtFor(cast.neighbour).art.villagers, true)
+      place(porter.root, cart.at, y, 1.071)
+      actors.push((t) => {
+        const next = cart.path[0]
+        const angle = next ? Math.atan2(next.x - cart.at.x, next.z - cart.at.z) : i ? 0.673 : 1.168
+        wagon.position.set(cart.at.x, y, cart.at.z)
+        wagon.rotation.y = angle - Math.PI / 2
+        porter.root.position.set(cart.at.x + 1.721 * Math.sin(angle), y, cart.at.z + 1.721 * Math.cos(angle))
+        porter.root.rotation.y = angle
+        porter.animate(t, !next ? 'celebrate' : b.flags[0] ? 'walk' : 'idle')
+      })
+    }
+    if (r.owner !== 'Yrsa') {
+      for (const i of [-1, 1]) {
+        const p = at('copse')
+        p.x += i * 2.965
+        p.z += i * 1.019
+        const trap = object('barrier', p, y, 0.72, 0.242 * i)
+        actors.push(() => {
+          trap.visible = b.assists.includes('copse')
+        })
+      }
+    }
+  }
   if (b.scenario === 'takeover3') {
     for (let i = 0; i < op.dishes; i++) {
       const dish = object('cloche', at('orchardGate'), y, b.flagship ? 0.916 : 1.21)
@@ -209,7 +290,11 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const leader = s.war.army.find((u) => u.hp && b.delegation?.ids.includes(u.id))
       pennant.visible = !!leader
       if (!leader) return
-      pennant.position.set(leader.position.x - 0.375, y + 0.787, leader.position.z)
+      pennant.position.set(
+        leader.position.x - 0.375,
+        y + crossingHeight(leader.position.x, leader.position.z) + 0.787,
+        leader.position.z,
+      )
       pennant.rotation.y = b.delegation?.returning ? Math.PI : 0
     })
   }
@@ -361,11 +446,19 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       })
     }
   }
-  if (b.scenario === 'takeover7') {
-    const carpenter = figure('carpenter', at('witness'), 'work')
-    actors.push(() => {
+  if (b.interview) {
+    const man = makeVillager('carpenter', 32, false, 'wool', true)
+    const carpenter = place(man.root, at('witness'), y, 1.235, -0.364)
+    actors.push((t) => {
       const escorted = b.cargo.find((c) => c.source === 'witness')
-      if (escorted) carpenter.position.set(escorted.at.x + 0.823, y, escorted.at.z + 0.42)
+      const guide = s.war.army.find((u) => u.id === escorted?.id)
+      if (escorted) {
+        const p = escorted.at
+        carpenter.position.set(p.x + 0.873, y + crossingHeight(p.x, p.z), p.z + 0.549)
+        const ahead = guide?.path[0]
+        carpenter.rotation.y = ahead ? Math.atan2(ahead.x - p.x, ahead.z - p.z) : -0.327
+      }
+      man.animate(t, guide?.moving ? 'walk' : escorted && !guide ? 'wave' : escorted ? 'idle' : 'work')
     })
   }
   if (b.scenario === 'takeover11' || b.scenario === 'Crowd') {
@@ -413,11 +506,15 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     if (warning.visible) {
       const start = at(b.caution!),
         end = at(b.warning!)
-      warning.position.set(start.x, y, start.z)
+      warning.position.set(start.x, y + crossingHeight(start.x, start.z), start.z)
       lane.position.set(start.x, y + 0.33, start.z)
       lane.rotation.y = Math.atan2(end.x - start.x, end.z - start.z)
       const d = Math.hypot(end.x - start.x, end.z - start.z)
-      for (const [i, dot] of lane.children.entries()) dot.position.z = (d * ((i + 0.5 + t * 0.387) % 5)) / 5
+      for (const [i, dot] of lane.children.entries()) {
+        const f = ((i + 0.5 + t * 0.387) % 5) / 5
+        dot.position.z = d * f
+        dot.position.y = crossingHeight(start.x + (end.x - start.x) * f, start.z + (end.z - start.z) * f)
+      }
     }
     for (const [m, node] of parts) {
       const kind = furniture[m]!
@@ -433,7 +530,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const p = at(mark)
       p.x += 1.969
       p.z -= 1.991
-      owners.set(mark, { owner: court, mesh: place(emblem(court), p) })
+      owners.set(mark, { owner: court, mesh: place(emblem(court), p, y + crossingHeight(p.x, p.z)) })
     }
     for (const item of carry.values()) item.visible = false
     for (const item of nimbus.values()) item.visible = false
@@ -442,7 +539,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       if (!kind) continue
       const key = kind + c.serial
       if (!carry.has(key)) {
-        carry.set(key, object(kind, c.at, y, kind === 'standard' ? 0.935 : 1.176))
+        carry.set(key, object(kind, c.at, y, b.interview ? 1.533 : kind === 'standard' ? 0.935 : 1.176))
         nimbus.set(key, place(glow(0, 0, 0, 2.38, light), c.at))
       }
       const prop = carry.get(key)!,
@@ -450,7 +547,10 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       prop.visible = halo.visible = true
       prop.position.set(
         c.at.x,
-        y + (c.id === undefined ? 0.341 : markers.hang) + 0.094 * Math.sin(t * 3 + c.serial),
+        y +
+          crossingHeight(c.at.x, c.at.z) +
+          (c.id === undefined ? 0.341 : b.interview ? markers.escortHang : markers.hang) +
+          0.094 * Math.sin(t * 3 + c.serial),
         c.at.z,
       )
       prop.rotation.y = 0.371 * Math.sin(t * 1.72)

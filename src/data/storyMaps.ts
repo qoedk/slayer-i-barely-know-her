@@ -16,8 +16,13 @@ export const district = {
   head: -48,
   crossings: [-12, -36],
   culvert: -24,
-  gardenPost: { x: 79, z: -16 },
+  gardenPost: { x: 89, z: -54 },
   halfDeck: 2,
+  // The tallest campaign mast reaches 3.34 at the crest of a wave.
+  rise: 2.92,
+  span: 2.65,
+  ramp: 3.35,
+  halfPaving: 2.91,
   fordDepth: 0.695,
   farmClearance: 4.5,
   bankClearance: 6,
@@ -80,6 +85,33 @@ export const district = {
       [133, -54],
     ],
   ] as const,
+}
+// One profile for the bridge planks, troops, escorted cargo and pointer.
+export function bridgeRise(localX: number) {
+  const ramp = Math.max(0, Math.abs(localX) - district.span)
+  return district.rise * Math.max(0, 1 - ramp / district.ramp)
+}
+export function deckHeight(x: number, z: number) {
+  if (Math.abs(x - district.river) > district.span + district.ramp) return 0
+  for (const row of district.crossings)
+    if (Math.abs(z - row) <= district.halfPaving) return bridgeRise(x - district.river)
+  return 0
+}
+// Intersect the two sloping approaches as well as the high deck. The ray
+// is already in local map coordinates and starts at the ordinary ground hit.
+export function pickBridge(origin: Point, along: Point & { y: number }) {
+  let best = 0
+  for (const side of [-1, 0, 1]) {
+    const slope = (side * district.rise) / district.ramp
+    const intercept = district.rise + Math.abs(slope) * district.span - slope * (origin.x - district.river)
+    const denom = along.y + slope * along.x
+    if (Math.abs(denom) < 1e-7) continue
+    const distance = intercept / denom
+    if (distance >= best) continue
+    const rise = deckHeight(origin.x + distance * along.x, origin.z + distance * along.z)
+    if (rise > 0 && Math.abs(along.y * distance - rise) < 1e-5) best = distance
+  }
+  return best
 }
 export const groves: Record<
   Exclude<Theatre, 'culvert'>,
@@ -232,14 +264,17 @@ export const locations = {
   tow: [49, -16],
   seats: [43, -6],
   beach: [47, -6],
-  lane: [35, -12],
+  lane: [35, -16],
+  wings: [43, -18],
+  freight: [47, -6],
+  copse: [35, -30],
   stage: [37, -26],
   wharf: [43, -6],
   mine: [35, -40],
   witness: [35, -20],
   bag: [43, -24],
   silver: [43, -40],
-  docks: [37, -10],
+  docks: [37, -8],
   ridge: [35, -42],
   checkpoint: [55, -36],
   carpet: [73, -28],
@@ -280,7 +315,8 @@ export const locations = {
 } as const
 export type Mark = keyof typeof locations
 export const locationOf = (m: Mark): Point => ({ x: locations[m][0], z: locations[m][1] })
-export const atSea = (m: Mark) => m === 'screen' || m === 'tether' || m === 'tow' || m === 'beach'
+export const beachhead = (m: Mark) => (m === 'beach' ? 'seats' : m === 'freight' ? 'wharf' : undefined)
+export const atSea = (m: Mark) => m === 'screen' || m === 'tether' || m === 'tow' || !!beachhead(m)
 
 // These are the cadastral lots, offset from the control points so a company
 // can stand in front of the building after it has gone up.

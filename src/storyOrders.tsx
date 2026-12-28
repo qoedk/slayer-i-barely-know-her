@@ -6,7 +6,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import type { Desk } from './strategy'
 import type { Run } from './sim/stories'
-import { resolve } from './sim/stories'
+import { landowner, resolve } from './sim/stories'
 import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
 import { guns } from './sim/storyNaval'
@@ -14,8 +14,17 @@ import { cell } from './sim/terrain'
 import { lockWindow } from './sim/storyBarge'
 import { complete } from './sim/settlement'
 import { settings as cfg, type Point } from './data/harbour'
-import { atSea, locationOf } from './data/storyMaps'
-import { type Mark, plots, field, fleet, operations as op, choreography as cue } from './data/stories'
+import { atSea, beachhead, locationOf } from './data/storyMaps'
+import {
+  type Mark,
+  plots,
+  field,
+  fleet,
+  operations as op,
+  choreography as cue,
+  silver,
+  interview,
+} from './data/stories'
 import { campaignRules } from './data/saga'
 import { instruments as h, loads, retinue, captionFor } from './i18n/storyField'
 import { storyName } from './i18n/storyCast'
@@ -51,11 +60,16 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     ship = crew(s, b),
     id = b.scenario
   const alive = s.war.guards.filter((g) => g.hp && b.reserve?.includes(g.id) && !b.distracted?.includes(g.id))
-  const built = b.works?.[mark]
+  const convoy = b.convoy
+  const team = b.interview
+  const workers = team && s.war.army.filter((u) => u.hp && team.watch.includes(u.id))
+  const pit = convoy && mark === 'wharf' && b.phase >= 2
+  const plot = pit ? 'mine' : mark
+  const site = s.sites.find((q) => q.id === b.works?.[plot])
   const file = s.war.army.find((u) => u.hp && b.delegation?.ids.includes(u.id))
   const pursuers = b.pursuers ? s.war.guards.filter((u) => u.hp && b.pursuers!.includes(u.id)) : []
   const prize = b.cargo.find((c) => c.source === 'fan' || c.source === 'escort')
-  const work = mark in plots && !s.sites.some((q) => q.id === built && complete(q))
+  const work = plot in plots && (!site || !complete(site))
   const manifest = b.cargo
     .map((c) => loads[c.source])
     .filter((v, i, a) => v && a.indexOf(v) === i)
@@ -147,7 +161,66 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {prize?.id !== undefined &&
         b.bearerGuard?.includes(prize.id) &&
         link(prize.at, prize.source === 'fan' ? h.officialFan : h.royalFan)}
-      {work && <span>{b.engineer ? h.provisions : events.building}</span>}
+      {work && (!pit || site || b.engineer) && (
+        <span>{b.engineer ? h.provisions : pit ? h.buildingMine : events.building}</span>
+      )}
+      {team && b.cargo.length > 0 && (
+        <>
+          {b.phase === 1 &&
+            (b.cargo[0]?.id === undefined || !closeTo(b.cargo[0].at, locationOf('bag'), field.arrival)) &&
+            link(b.cargo[0]!.at, h.fetchBag)}
+          {b.phase === 2 && (
+            <span>
+              {h.proof} ·{' '}
+              {
+                b.cargo.filter((c) => c.id !== undefined && closeTo(c.at, locationOf(mark), field.arrival))
+                  .length
+              }
+              /2
+            </span>
+          )}
+          {workers?.[0] && link(workers[0].position, h.dockers + ' · ' + workers.length)}
+          {(['witness', 'bag'] as const).map(
+            (key) =>
+              team[key] > 0 &&
+              link(
+                b.cargo.find((c) => c.source === key)!.at,
+                loads[key] + ' · ' + h.seizure + ' ' + seconds(interview.seizure - team[key]),
+                true,
+              ),
+          )}
+        </>
+      )}
+      {convoy && (
+        <>
+          {!b.phase &&
+            link(
+              convoy.carts.find((c) => c.path.length)?.at ?? silver.bays[0],
+              h.wagons +
+                ' · ' +
+                convoy.carts.filter((c) => !c.path.length).length +
+                '/' +
+                convoy.carts.length,
+            )}
+          {!b.phase && (
+            <span class={convoy.uncovered ? 'warning' : ''}>
+              {convoy.uncovered ? h.coverLost : mark === 'wings' ? h.curtain : h.road}
+            </span>
+          )}
+          {b.phase <= 1 && link(silver.kiosk, h.kiosk)}
+          {ship &&
+            b.phase === 1 &&
+            link(
+              b.landed ? locationOf('wharf') : ship,
+              (b.landed ? h.landedParty : h.marines) + ' · ' + (b.landed?.length ?? ship.army.length),
+            )}
+          {mark === 'copse' && <span>{h.supports}</span>}
+          {convoy.seized &&
+            b.control?.wharf !== landowner(r, 'wharf') &&
+            link(locationOf('wharf'), h.retake, true)}
+          {pit && !work && <span>{h.mineOpen}</span>}
+        </>
+      )}
       {id === 'byoc4' && (
         <>
           {link(
@@ -191,7 +264,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {mark === 'arch' && <span>{b.held ? h.beam : b.alignedAt ? h.together : h.queue}</span>}
       {b.distracted && (
         <span>
-          {h.diverted} · {b.distracted.length}
+          {convoy ? h.cutOff : h.diverted} · {b.distracted.length}
         </span>
       )}
       {mark === 'wharf' &&
@@ -208,7 +281,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         (!b.sent || alive.length > 0) &&
         link(
           locationOf(b.caution),
-          h.break +
+          (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +
             (b.sent ? ' · ' + alive.length : ''),
@@ -317,6 +390,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     id === 'byoc4' ? lockWindow(s, b) : b.deadline === undefined ? Infinity : b.deadline - s.tick,
   )
   const mark = phase.targets[0]!
+  const missing = b.cargo.find((c) => c.id === undefined)
+  const beacon = missing && d.project(missing.at, 0.675)
   const timer =
     id === 'byoc4'
       ? b.block === undefined
@@ -430,7 +505,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     title={afloat ? h.sailHint : h.ground}
                     onClick={() => march(i)}
                   >
-                    {m === 'beach' && !b.landed ? h.unload : afloat ? h.sail : t.march}
+                    {beachhead(m) && !b.landed ? h.unload : afloat ? h.sail : t.march}
                   </button>
                 </div>
               )
@@ -459,6 +534,23 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
           </b>
         )
       })}
+      {beacon &&
+        missing &&
+        beacon.x > 33 &&
+        beacon.x < innerWidth - 33 &&
+        beacon.y > 105 &&
+        beacon.y < innerHeight - 55 && (
+          <span class="story-drop" role="status" style={{ left: beacon.x, top: beacon.y }}>
+            <strong
+              style={{
+                transform:
+                  'translateX(' + (Math.max(98, Math.min(innerWidth - 98, beacon.x)) - beacon.x) + 'px)',
+              }}
+            >
+              {t.dropped} · {loads[missing.source]}
+            </strong>
+          </span>
+        )}
     </>,
     document.body,
   )

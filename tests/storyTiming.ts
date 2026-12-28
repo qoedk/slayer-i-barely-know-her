@@ -13,6 +13,7 @@ export function peace(
   siege: number,
   restore = true,
   regroup = false,
+  siegeParty = Infinity,
 ) {
   const r = { ...fixed, story: 'takeover' as const, seed: 79468, hero: 0, friend: 1, rival: 2, orders }
   let s = start(setupFor(r)),
@@ -30,7 +31,19 @@ export function peace(
     } else {
       if (ready < 0) ready = s.tick
       if (b.elapsed === horses) commands.push(...dispatch(s, r, b, 0))
-      if (b.elapsed === siege) commands.push(...dispatch(s, r, b, 1))
+      if (b.elapsed === siege) {
+        // A small manual selection can lose the unsupported first assault.
+        // The second order calls every survivor once cavalry is silenced.
+        let left = siegeParty
+        for (const cmd of dispatch(s, r, b, 1)) {
+          if (cmd.type === 'march') {
+            cmd.ids = cmd.ids.slice(0, left)
+            left -= cmd.ids.length
+            if (!cmd.ids.length) continue
+          }
+          commands.push(cmd)
+        }
+      }
       if (regroup && !reinforced && b.elapsed >= 300 && b.flags.some(Boolean)) {
         commands.push(...dispatch(s, r, b, b.flags[0] ? 1 : 0))
         reinforced = true

@@ -204,6 +204,41 @@ export const pools = {
   crossing: 40,
   rescue: 1000,
 } as const
+// The ore carts leave from the outer lane or the wings of the second
+// stage. Both lines stop just short of the berth, keeping the pier open.
+export const silver = {
+  rally: { x: 33, z: -2 },
+  outside: [
+    { x: 35, z: -22 },
+    { x: 31, z: -22 },
+  ],
+  behind: [
+    { x: 43, z: -24 },
+    { x: 45, z: -28 },
+  ],
+  bays: [
+    { x: 41, z: -10 },
+    { x: 37, z: -12 },
+  ],
+  speed: 3.75,
+  concealedSpeed: 3.15,
+  ore: 30,
+  party: 3,
+  trap: 2,
+  kiosk: { x: 35, z: -10 },
+  platform: { x: 43, z: -42 },
+  curtain: { x: 40, z: -19 },
+} as const
+export const interview = {
+  rally: { x: 41, z: 0 },
+  // Two files of dockworkers guard the walk from the crowd to the kiosk.
+  posts: [
+    { x: 41, z: -17 },
+    { x: 37, z: -11 },
+  ],
+  notice: 60,
+  seizure: 300,
+} as const
 export const recordLimits = {
   // Leave room for both adventures alongside the existing local match slots.
   characters: 1_600_000,

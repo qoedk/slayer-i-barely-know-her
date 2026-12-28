@@ -28,6 +28,11 @@ export const instruments = {
   close: 'Fold orders',
   seek: 'Find',
   guards: 'Guards here',
+  footmen: 'Footmen after the bag',
+  dockers: 'Dockworkers on guard',
+  fetchBag: 'Bring the carpenter to his bag',
+  seizure: 'Seized in',
+  proof: 'At the interview',
   left: 'Retake the ground',
   split: 'Send one section to each marker',
   mouth: 'Mouth of the river',
@@ -109,6 +114,17 @@ export const instruments = {
   intercept: 'Intercept the keys',
   otherLane: 'Second attack',
   diverted: 'Drawn away by the brass',
+  cutOff: 'Riders turned at the copse',
+  wagons: 'Ore carts',
+  coverLost: 'Jade spotted the carts',
+  curtain: 'Stay behind the curtain',
+  road: 'Outer lane clear',
+  landedParty: 'Marines ashore',
+  supports: 'Trail Guards in the copse',
+  kiosk: 'Box office ruins',
+  retake: 'Take back the wharf',
+  buildingMine: 'Building the mine',
+  mineOpen: 'Pit open',
   together: 'Riding together',
   junction: 'Waiting at the junction',
   marines: 'Yrsa’s landing party',
@@ -127,6 +143,8 @@ export const passengerOrders = {
   rescue: 'Keep the rescue party aboard',
   escort: 'The captain has the helm',
   beach: 'Land at the grandstand',
+  wait: 'Hold the landing party until the carts pass',
+  freight: 'Land at the wharf',
 }
 export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>> = {
   byoc2: { quay: 'Quay · protect the dispatch boat' },
@@ -134,7 +152,20 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
   Courts: { first: 'Exposed harbour mast', second: 'Garden mast' },
   takeover9: { outpost: 'Found the outpost' },
   Street: { outpost: 'Outpost', crossing: 'Bridge', wharf: 'Wharf', arch: 'Lower the beam together' },
-  takeover6: { wharf: 'Seize wharf', mine: 'Work the silver mine' },
+  takeover6: {
+    lane: 'Run the ore carts',
+    wings: 'Conceal the crossing',
+    wharf: 'Seize wharf',
+    freight: 'Land behind the carts',
+    copse: 'Cut the mine road',
+    mine: 'Work the silver mine',
+  },
+  takeover7: {
+    witness: 'Escort the carpenter',
+    bag: 'Collect his bag',
+    silver: 'Silver stage',
+    docks: 'Dockworkers’ passage',
+  },
   takeover10: { ready: 'Line up · starts 30 seconds' },
   takeover11: { throne: 'Occupy the hall' },
 }
@@ -147,6 +178,8 @@ export const recoveryText: Record<Failure, string> = {
   routed: 'Your escort fell. Protect the last company or train more troops.',
   fallen: 'Your hall fell. Keep a company at home while you advance.',
   witness: 'The escort lost the witness. Keep the route clear and the party together.',
+  evidence:
+    'The footmen made off with the evidence. Send someone back to the dropped bag before they can take it.',
   food: 'Lunch spoiled. Protect the covered dishes all the way to the table.',
   time: 'Time ran out. Send a section to each marker and look for dropped cargo.',
   column: 'The column was cut off. Clear the route and keep soldiers beside it.',
@@ -157,6 +190,10 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'takeover7' && lost === 'witness')
+    return 'The footmen took the carpenter. Rally at his saw to replace a fallen escort.'
+  if (id === 'takeover6' && lost === 'landing')
+    return 'The landing party was cut off. Clear the wharf before beaching the boat behind the carts.'
   if (id === 'takeover5') {
     if (lost === 'crew') return 'The stranded crew went down. Hold the bank until the last sailor is ashore.'
     if (lost === 'landing' || (lost === 'stand' && pending === 'B'))

@@ -142,7 +142,7 @@ export function commandDesk(
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
     projected
-      .set(p.x, cfg.height + h + stairLift(p), p.z)
+      .set(p.x, cfg.height + h + ('crew' in p ? 0 : stairLift(p)), p.z)
       .applyMatrix4(view.world.matrixWorld)
       .project(view.camera)
     return { x: ((1 + projected.x) * innerWidth) / 2, y: ((1 - projected.y) * innerHeight) / 2 }

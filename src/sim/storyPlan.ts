@@ -117,7 +117,9 @@ export function plan(r: Run, pending?: Choice) {
       else choose({ ...hold('seats', 'beach'), limit: pools.rescue })
       break
     case 'takeover6':
-      add(visit(was(5) ? 'lane' : 'stage'), visit('wharf'), hold('wharf', 'mine'))
+      add(visit(was(5) ? 'lane' : 'wings'), water ? visit('wharf', 'freight') : visit('wharf'))
+      if (r.owner !== 'Yrsa') add(visit('copse'))
+      add(hold('wharf', 'mine'))
       break
     case 'takeover7':
       add(pick('witness'), pick('bag'), deliver(was(6) ? 'silver' : 'docks'))

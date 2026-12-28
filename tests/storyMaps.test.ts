@@ -2,7 +2,17 @@ import { expect, test } from 'vitest'
 import { mapSlugs } from '../src/data/landscapes'
 import { battle } from '../src/data/battle'
 import { factions } from '../src/data/dynasty'
-import { atSea, district, surveyLots, locationOf, type Mark, type Theatre } from '../src/data/storyMaps'
+import {
+  atSea,
+  district,
+  surveyLots,
+  locationOf,
+  deckHeight,
+  pickBridge,
+  type Mark,
+  type Theatre,
+} from '../src/data/storyMaps'
+import { stairLift } from '../src/sim/paths'
 import { staging } from '../src/data/stories'
 import { posts, region } from '../src/data/realm'
 import {
@@ -22,6 +32,28 @@ import { fromRoute, reference } from './storyPlay'
 import { setupFor } from '../src/sim/stories'
 
 const boards = Object.keys(staging.terrain) as Theatre[]
+test('a pointer on each ramp, the flat deck and the shore stays with the selection ring', () => {
+  generate(9, [], 0, false, 7, 0, 0, true, 'rosewater')
+  const ray = { x: -0.312, y: -0.784, z: -0.503 }
+  for (const z of district.crossings) {
+    for (let n = -30; n <= 30; n++) {
+      const x = district.river + n / 4
+      const point = { x, z },
+        lift = deckHeight(x, z)
+      const start = { x: x - (ray.x * lift) / ray.y, z: z - (ray.z * lift) / ray.y }
+      const d = pickBridge(start, ray)
+      expect(start.x + ray.x * d).toBeCloseTo(x, 7)
+      expect(start.z + ray.z * d).toBeCloseTo(z, 7)
+      expect(stairLift(point)).toBeCloseTo(lift, 7)
+      if (Math.abs(x - district.river) <= district.halfWidth) expect(lift).toBe(district.rise)
+    }
+  }
+  const p = { x: district.river, z: district.crossings[0]! }
+  generate(9, [], 0, false, 7, 0, 0, true, 'lotus')
+  expect(stairLift(p)).toBe(-district.fordDepth)
+  generate(9, [], 0, false, 7, 0, 0, true)
+  expect(stairLift(p)).toBe(0)
+})
 function ground() {
   return JSON.stringify([atlas, totalLand, battle.keep, region.gate, posts, roads, clearings])
 }
@@ -37,7 +69,7 @@ test('all terrain and placement generations return unchanged after both campaign
       for (const theatre of [boards[(terrain + starts) % boards.length]!, 'rosewater'] as const) {
         generate(seed, [], 0, false, staging.terrain[theatre], 0, 0, true, theatre)
         expect(battle.keep).toEqual(district.keep)
-        if (theatre === 'lotus' || theatre === 'culvert') expect(posts[0]).toEqual(district.gardenPost)
+        expect(posts[0]).toEqual(district.gardenPost)
         expect(water({ x: 49, z: -12 })).toBe(true)
         expect(atlas[cell({ x: 49, z: -12 })]).toBe('road')
       }

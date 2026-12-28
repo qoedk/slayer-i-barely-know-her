@@ -19,7 +19,7 @@ import { clean } from './match'
 import { active as storyBook } from './storySave'
 import { duty } from './sim/storyNaval'
 import { passengerOrders } from './i18n/storyField'
-import { locationOf } from './data/storyMaps'
+import { beachhead, locationOf } from './data/storyMaps'
 import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
@@ -902,7 +902,9 @@ function Fleet({ d }: { d: Desk }) {
   if (!ships.length) return null
   const task = (v: (typeof ships)[number]) => duty(storyBook?.battle, v.id)
   const mobile = ships.filter((v) => task(v) !== 'stranded' && task(v) !== 'escort')
-  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue')
+  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue' && task(v) !== 'wait')
+  const crossing = laden && task(laden)
+  const beach = crossing === 'beach' || crossing === 'freight' ? crossing : undefined
   const mission = one && task(one)
   const state = (v: (typeof ships)[number]) =>
     v.kind === fisher
@@ -920,18 +922,18 @@ function Fleet({ d }: { d: Desk }) {
       <div class="focus-label">
         <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
-        {mission && mission !== 'beach' && <em>{passengerOrders[mission]}</em>}
+        {mission && !beach && <em>{passengerOrders[mission]}</em>}
       </div>
       {laden && (
         <Action
           kind="harbour"
-          title={task(laden) === 'beach' ? passengerOrders.beach : captions.landHere}
+          title={beach ? passengerOrders[beach] : captions.landHere}
           tip={captions.steer}
           action={() => {
             aimStart.value = undefined
-            if (task(laden) === 'beach') {
+            if (beach) {
               aimOrder.value = undefined
-              d.issue({ type: 'realm', action: 'beach', index: laden.id, p: locationOf('seats') })
+              d.issue({ type: 'realm', action: 'beach', index: laden.id, p: locationOf(beachhead(beach)!) })
               return
             }
             aimOrder.value = { type: 'realm', action: 'beach', index: laden.id }

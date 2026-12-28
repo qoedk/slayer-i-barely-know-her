@@ -7,6 +7,7 @@ import {
   type Story,
   type Ending,
   type Scenario,
+  type Mark,
 } from '../data/stories'
 import { factionSlug, factions, type Faction } from '../data/dynasty'
 export type Run = {
@@ -37,6 +38,12 @@ export function valid(r: Run) {
     new Set([r.hero, r.friend, r.rival]).size === 3 &&
     ['Both', 'Yrsa', 'Autumn'].includes(r.owner)
   )
+}
+export function landowner(r: Run, site: Mark) {
+  const river =
+    r.owner === 'Yrsa' ||
+    (r.owner === 'Both' && (site === 'wharf' || site === 'crossing' || site === 'ferry'))
+  return factionSlug(river ? 'vikings' : 'woodland')!
 }
 export function resolve(r: Run) {
   if (!valid(r)) throw Error()
@@ -124,7 +131,8 @@ export function jointCommand(id: Scenario, owner: Run['owner'], phase: number) {
   const shift =
     id === 'Street' ? (phase > 0 && phase < 4) || phase >= 5 : phase >= (id === 'takeover9' ? 1 : 2)
   const simultaneous =
-    ((id === 'takeover6' || id === 'takeover9') && phase === 2) ||
+    (id === 'takeover6' && phase === 3) ||
+    (id === 'takeover9' && phase === 2) ||
     (id === 'Street' && (phase === 3 || phase === 6))
   return { activeCourt: factionSlug(shift ? 'woodland' : 'vikings')!, shift, simultaneous }
 }

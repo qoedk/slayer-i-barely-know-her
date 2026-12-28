@@ -3,6 +3,7 @@ import { storyField } from './render/storyField'
 import { courtPalette } from './theme'
 import {storyName} from './i18n/storyCast'
 import {choreography} from './data/stories'
+import {atPools,pickBridge} from './data/storyMaps'
 import {active as campaignBook} from './storySave'
 import {filterCommands,plan as chapterPlan,point as waypoint} from './sim/storyBattle'
 import { secondary, secondaryInput, type ClickPoint } from './secondary'
@@ -380,6 +381,11 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     ray.setFromCamera(pointer, view.camera)
     const hit = ray.ray.intersectPlane(plane, vec(0, 0, 0))!
     hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
+    if(state.realm.setup.theatre && !atPools(state.realm.setup.theatre) && !desk.fleet.value.length){
+      const along=ray.ray.direction.clone().applyAxisAngle(vec(0,1,0),-cam.angle)
+      const deck=pickBridge(hit,along)
+      if(deck)return hit.addScaledVector(along,deck)
+    }
     // Pick the highest tread under the pointer before falling back to the quay.
     const { stairs, lift, hall } = seat
     if (lift) {

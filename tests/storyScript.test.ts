@@ -105,7 +105,10 @@ test('the sleeve and first humiliation never borrow an actor from another run', 
   }
 })
 test('the two cuts of wood precede the thirteen bundles and the bow follows the raised beam', () => {
+  expect(revelation(prefix('AABAAA', true))[0]?.text).toContain('evidence against herself')
+  expect(revelation(prefix('AAAAAB', true))[0]?.text).toContain('account of the chair')
   expect(revelation(prefix('AABAAA', true)).map((b) => b.cue ?? b.shot)).toEqual([
+    'presentWitness',
     'GP-41',
     'GP-42',
     'GP-43',
