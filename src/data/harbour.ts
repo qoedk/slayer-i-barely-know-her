@@ -38,6 +38,7 @@ export const settings = {
       edgeSize: 44,
       verticalEdge: 78,
       dragPadding: 5,
+      workerBody: { h: 0.68, rx: 0.4, ry: 0.7 },
       queenDoubleMs: 350,
       gestureGapMs: 190,
       dragThreshold: 4,

@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Villagers at the edge of a selection box
+
+- Shared the existing click dimensions in src/data/harbour.ts under settings.camera.input.workerBody. Updated render/workforce.ts, selection.ts and strategy.ts to test each drawn torso at the current zoom. A drag from a building catches an isolated shoulder. In an overlapping group a centre inside the box takes priority over an outside shoulder. Soldiers, ships, saved games, orders and bindings keep their existing behaviour.
+- Updated tests/groups.spec.ts to wait for the real drawing on both axes and exercise the tower, edge, gap and crowd. Added tests/worker-selection.test.ts and included the Firefox project with larger text in playwright.release.config.ts. Updated README, BETA_TEST, RELEASE_STATUS and the [browser record](RELEASE_REHEARSAL.md#villagers-beside-a-roof). In the [comparison at three spans](art/villager-selection.jpg) the tower, villager and guard stay in place. The ring moves to the intended villager. Reviewed without labels and in greyscale too.
+- Compared 45 original views against 180 revised views. The 1,620 revised checks passed after counting the last partial pixel at 1024 × 576. All 18 focused production checks passed. Local verification passed 981 tests on 02a455a plus this patch, including two uncommitted power meter tests for a separate batch. Rechecked types, lint and production build over b41f109 and repeated the 45 comparison views.
+- On the combined b41f109 build, 66 of 67 Chrome commands, input and group checks passed in one run. During heavy concurrent work the Fae test looked for Cancel after the boat had already launched. The failure record shows one of one boats at the dock and the 20 timber spent. An unchanged single rerun passed in 7.7 seconds. Both Rus checks for commands and national selection also passed after integrating the model and atlas update in 231a654.
+- Added the five later requests to [the roadmap](ROADMAP.md#later-play-and-art-reviews--28-december-2026). They are outside this batch. The real Xbox Edge retest, laptop runs and the wider beta checks remain open.
+
 ## 2026-12-28 · Codex · Rus unit and building review
 
 - Banded turrets and gold-tipped standards separate the outpost from the house. Added coat braiding, gold siege rails, firebird plumes and gilded sleigh uprights. With fluctuating machine load the final build initially measured 18.0 to 15.4 FPS. Repeated baseline first. Updated src/render/fittings.ts, src/render/flight.ts and public/rus-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

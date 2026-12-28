@@ -24,6 +24,17 @@ async function open(page: Page, slug = 'vikings') {
   await page.waitForFunction(() => Math.abs(window.__game.project({ x: 25, z: -8 }).x - innerWidth / 2) < 1)
   await page.waitForTimeout(300)
 }
+// The workforce interpolates each model towards its assigned position. The
+// previous and new spots can both pass a broad check on the X coordinate.
+async function waitForVillager(page: Page) {
+  await page.waitForFunction(() => {
+    const g = window.__game
+    const drawn = g.worker(4)
+    const target = g.project(g.desk.state.workers[4]!.position, 0.68)
+    return drawn && Math.hypot(drawn.x - target.x, drawn.y - target.y) < 2
+  })
+}
+
 const selectSite = async (page: Page, id: number) => {
   const p = await page.evaluate(
     (id) =>
@@ -135,7 +146,7 @@ test('a real drag from a building through a worker and a soldier retains both, i
     Object.assign(u, { position: { x: 26, z: -7 }, home: { x: 26, z: -7 }, id: 2468, kind: 'guard', hp: 100 })
     s.war.army.push(u)
   })
-  await page.waitForFunction(() => window.__game.worker(4)!.x > innerWidth / 3)
+  await waitForVillager(page)
   const { start, end } = await page.evaluate(() => ({
     start: window.__game.project({ x: 20, z: -7 }, 1.6),
     end: window.__game.project({ x: 26, z: -7 }, 0.82),
@@ -177,7 +188,7 @@ test('Shift-drag from a roof adds units when either finger lifts first', async (
       previous: g.project({ x: 34, z: -7 }, 0.82),
     }
   })
-  await page.waitForFunction(() => window.__game.worker(4)!.x > innerWidth / 3)
+  await waitForVillager(page)
   const troops = () => page.evaluate(() => [...window.__game.stats().soldiers].sort((a, b) => a - b))
   for (const shift of ['held', 'late', 'none', 'early'] as const) {
     await page.mouse.click(previous.x, previous.y)
@@ -193,6 +204,48 @@ test('Shift-drag from a roof adds units when either finger lifts first', async (
     expect(await page.evaluate(() => window.__game.stats().selected)).toContain(4)
     expect(await troops(), shift).toEqual(shift === 'none' ? [2468] : [2468, 2469])
   }
+})
+
+test('a box from a tower can graze a villager without taking the next worker', async ({ page }) => {
+  await open(page)
+  const roof = await page.evaluate(() => {
+    const g = window.__game
+    const s = g.desk.state
+    Object.assign(s.workers[4]!, { position: { x: 24, z: -7 } })
+    s.sites.push({ kind: 'tower', id: 10, x: 20, z: -7, progress: 999 })
+    return g.project({ x: 20, z: -7 }, 1.6)
+  })
+  await waitForVillager(page)
+  const worker = await page.evaluate(() => window.__game.worker(4)!)
+  for (const [gap, expected] of [[7, [4]], [20, []]] as const) {
+    await page.mouse.move(roof.x, roof.y)
+    await page.mouse.down()
+    await page.mouse.move(worker.x - gap, worker.y + 12, { steps: 4 })
+    await page.mouse.up()
+    expect(await page.evaluate(() => window.__game.stats().selected)).toEqual(expected)
+  }
+  // Next to another worker, a box around the centre takes priority.
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    Object.assign(s.workers[5]!, { position: { x: 24, z: -5.9 }, job: { type: 'idle' }, path: [] })
+  })
+  await page.waitForFunction(() => {
+    const g = window.__game
+    const other = g.worker(5)!
+    const target = g.project(g.desk.state.workers[5]!.position, 0.68)
+    return Math.hypot(other.x - target.x, other.y - target.y) < 2
+  })
+  const other = await page.evaluate(() => window.__game.worker(5)!)
+  await page.mouse.move(worker.x - 6, worker.y - 5)
+  await page.mouse.down()
+  await page.mouse.move(worker.x + 6, other.y + 3, { steps: 4 })
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.__game.stats().selected)).toEqual([4])
+  await page.mouse.move(other.x - 6, other.y + 6)
+  await page.mouse.down()
+  await page.mouse.move(worker.x + 6, worker.y - 5, { steps: 4 })
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.__game.stats().selected)).toEqual([4, 5])
 })
 
 test('mixed selection lists each group separately on army, worker and boat controls', async ({ page }) => {

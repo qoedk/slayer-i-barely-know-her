@@ -1,6 +1,6 @@
 import {format} from './i18n/modes'
 import {allegiance,carrying,crownView,contenders,type Owner} from './sim/crowns'
-import { combine, onScreen, touches, workerBody, soldierBody, shipBody } from './selection'
+import { combine, onScreen, touches, workerBody, workersInBox, soldierBody, shipBody } from './selection'
 import {flying,flight} from './data/flight'
 import { stairLift } from './sim/paths'
 import {courtFor} from './i18n/registry'
@@ -538,9 +538,11 @@ export function commandDesk(
     })
     const boats=state.realm.ships.filter(v=>
       v.hp>0 && touches(bounds,project(v,shipBody.h),scale,shipBody))
-    const crew=state.workers.filter(v=>
-      !v.aboard && touches(bounds,people.project(v.id,view.camera,workerBody.h),scale,workerBody))
-    selectUnits(crew.map(v=>v.id),army.map(u=>u.id),boats.map(v=>v.id),shift)
+    const workers = state.workers.flatMap((v) => {
+      const centre = !v.aboard && people.project(v.id, view.camera, workerBody.h)
+      return centre ? [{ id: v.id, ...centre }] : []
+    })
+    selectUnits(workersInBox(bounds, workers, scale), army.map(u=>u.id), boats.map(v=>v.id), shift)
   }
   function order(cmd: Task, append = false) {
     if (!ids.value.length) return

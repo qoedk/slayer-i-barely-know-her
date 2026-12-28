@@ -1,4 +1,5 @@
 import { stairLift } from '../sim/paths'
+import { settings } from '../data/harbour'
 import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { economy, meadow } from '../data/settlement'
@@ -9,6 +10,8 @@ import { makeVillager, type VillagerRole } from './villagers'
 import { crowd } from './folk/batching'
 import { shadow, vec } from './craft'
 import { burst, fallFx } from './effects'
+
+const { workerBody } = settings.camera.input
 
 function ring() {
   const m = new T.Mesh(
@@ -162,7 +165,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
     }
     for (const fn of draw) fn()
   }
-  function project(id: number, camera: T.Camera, h = 0.68) {
+  function project(id: number, camera: T.Camera, h: number = workerBody.h) {
     const obj = models[id]?.root
     if (!obj) return
     obj.getWorldPosition(point)
@@ -177,7 +180,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
     for (let i = 0; i < models.length; i++) {
       if (!models[i]?.root.visible) continue
       const p = project(i, camera)!
-      const d = ((p.x - x) / Math.max(14, unit * 0.4)) ** 2 + ((p.y - y) / Math.max(18, unit * 0.7)) ** 2
+      const d = ((p.x - x) / Math.max(14, unit * workerBody.rx)) ** 2 + ((p.y - y) / Math.max(18, unit * workerBody.ry)) ** 2
       if (d < best) {
         best = d
         selected = i
