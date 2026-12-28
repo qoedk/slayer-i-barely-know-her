@@ -125,4 +125,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [0.5, 4.27, 2.05, 0.17, 0.98],
     walk: [0.91, 1.38, 1.13, 0.97, -0.091, 0.63],
   },
+  // Aqua moves with the tide. Her pearl-tipped cheek fins flare just before she looks up.
+  atlantis: {
+    outline: [10.92, 10.76, 0.72, 1.42, 1.14],
+    cheek: [6.79, -0.43, 1.66],
+    eye: [4.92, 1.06, 1.52, 0.06, 0.49, 0.05],
+    brow: [0.84, 0.82, 0.72, 0.49],
+    nose: [0.95, -0.33, 0.39, 0.8, -0.11],
+    smile: [4.18, -3.26, 0.77, -0.37, 1.53, 0],
+    detail: 'fins',
+    figure: [0.89, 0.87, 0.92, 1.13, 0.88, 1.06, 2.25],
+    gesture: [-1.28, 5.75, -1.14, -0.63, 0.88],
+    walk: [0.69, 0.65, 0.55, 1.38, 0.023, 0.82],
+  },
 }

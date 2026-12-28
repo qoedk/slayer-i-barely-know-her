@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Aqua Net Worth and a swimming pocket kraken
+
+- In src/data/queenIdentity.ts and src/render/queen{.ts,/portrait.ts,/performance.ts}, Aqua’s broad cheek planes carry luminous gill marks and two independently moving fins, even in a plain head style. Her hands drift ahead of the floating gait. Kept the approved beard, wardrobe and all recorded lines and IDs.
+- The [four stages](art/queens/atlantis.jpg) revealed curls on the brows and a repeated bodice. Parted the hair, refitted the kelp collar, and gave the pearl, ray and coral outfits their own necklines. Compared with Joan, Sari and the Horizon court at playing scale, in profile, from behind and without colour. Checked the medal, wardrobe framing in src/data/wardrobe.ts and opponents against both backgrounds.
+- In src/render/queen/{atlantis,sculpt}.ts, the [kraken](art/queens/atlantis-legend.jpg) pulses and curls eight continuous arms in sequence. The first path came within 0.045 game units of the outfit in 32 of 120 turns, 32 walks and 23 reveals. The revised path clears all 360 samples, measuring the creature separately from its bubble trail.
+- Passed 20 Legend checks, 21 rig and beard checks including the eight animated tips in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests with both graphics modes, thrones, wardrobe, selection, return, older save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No gameplay or save changes. Sari passed both public tests at 22d86a0. Next comes the phoenix.
+
 ## 2026-12-28 · Codex · Joan of Arse, a curtain call and a banking pegasus
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Joan has a cleft chin, high arch and an amused side glance. Her raised chin dips at the end of a bow from the waist. The fitted shoulder and wide velvet hem give her a different outline from the other wing and fan courts. The Banner, Crown and Legend cameras live in src/data/wardrobe.ts.

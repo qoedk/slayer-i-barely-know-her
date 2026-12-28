@@ -30,3 +30,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Sari Not Sorry | WebGL 1 | 2.12 | 44 | 18.2 | 621 | 21.4 | 255 / 15 → 255 / 15 |
 | Joan of Arse | WebGL 2 | 2.35 | 28 | 18.0 | 442 | 21.2 | 182 / 62 → 182 / 62 |
 | Joan of Arse | WebGL 1 | 2.62 | 28 | 18.0 | 608 | 19.5 | 251 / 16 → 251 / 16 |
+| Aqua Net Worth | WebGL 2 | 1.61 | 60 | 18.0 | 508 | 22.5 | 214 / 70 → 214 / 70 |
+| Aqua Net Worth | WebGL 1 | 1.62 | 60 | 18.2 | 674 | 20.5 | 283 / 16 → 283 / 16 |

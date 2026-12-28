@@ -1,7 +1,7 @@
 import { newCourt } from './newCourts'
 import { sky, skyColours, skyOrbit } from './queen/sky'
 import { bonnet, franceRobe, franceSilk, franceColours, franceLegend } from './queen/france'
-import { fins, atlantisRobe, atlantisSilk, atlantisColours, atlantisLegend } from './queen/atlantis'
+import { cheekFins, fins, atlantisRobe, atlantisSilk, atlantisColours, atlantisLegend } from './queen/atlantis'
 import { curls, greeceRobe, greeceSilk, greeceColours, greeceLegend } from './queen/greece'
 import { veil, persiaRobe, persiaSilk, persiaColours, persiaLegend } from './queen/persia'
 import { autumn, woodlandRobe, woodlandSilk, woodlandColours, woodlandLegend } from './queen/woodland'
@@ -193,7 +193,8 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if(design.head==='phoenix') phoenix(head,age,wig)
   const veilMotion = design.head === 'jasmine' ? jasmine(upper, head, age, wig) : undefined
   if(design.head==='bonnet') bonnet(head,age,wig)
-  if(design.head==='fins') fins(head,age,wig)
+  if (design.head === 'fins') fins(head, age, wig)
+  const tide = regalia === 'atlantis' ? cheekFins(head) : undefined
   if(design.head==='curls') curls(head,age,wig)
   if(design.head==='veil') veil(head,age,wig)
   if(design.head==='autumn') autumn(head,age,wig)
@@ -322,6 +323,10 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     )
     perform?.pose(upper, head, time, step, flourish)
     veilMotion?.(time, step)
+    if (tide) {
+      model.position.y = 0.098 + 0.059 * Math.sin(time * 1.63) + 0.019 * walk
+      tide(time, walk, flourish)
+    }
     orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
     emote(time, flourish, step)
@@ -339,7 +344,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       }
       if (lock) lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
       if (lock) lock.rotation.x = 0.037 * breath + 0.079 * step
-      boot.visible = !(age === 3 && (regalia === 'persia'||regalia === 'atlantis'))
+      boot.visible = regalia !== 'atlantis' && !(age === 3 && regalia === 'persia')
       boot.position.z = s * step * 8 * stride
       boot.position.y = 5 + walk * Math.max(0, s * Math.cos(beat)) * 3 * spring
     }

@@ -118,4 +118,24 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.27 * Math.sin(turn), s * (0.36 * Math.cos(turn) - 0.24), -s * (0.28 + 0.36 * flourish))
     },
   },
+  atlantis: {
+    // The upper body follows a slowing swell. A hand turns into the current.
+    pose(upper, head, time, step, flourish) {
+      const current = time * 1.63
+      upper.rotation.y += 0.21 * Math.sin(current) + 0.19 * flourish
+      upper.rotation.z += 0.044 * Math.sin(current - 0.79)
+      head.rotation.z -= 0.11 * Math.sin(current - 0.31)
+      head.rotation.x -= 0.08 * Math.cos(current) - 0.03 * step
+    },
+    gesture(arm, s, time, step, flourish) {
+      const reach = 1.63 * time + 0.34 * step
+      arm.rotation.y = -s * (0.25 + 0.39 * Math.sin(reach))
+      arm.rotation.z += s * (0.29 * Math.sin(reach - 0.97) + 0.29 * flourish)
+      arm.rotation.x -= 0.19 * Math.cos(reach)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const flow = time * 1.63 - 1.19
+      hand.rotation.set(0.39 * Math.sin(flow), -s * (0.2 + 0.56 * flourish), s * (0.55 * Math.cos(flow) - 0.16))
+    },
+  },
 }

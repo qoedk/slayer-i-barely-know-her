@@ -82,6 +82,19 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     tip = blend(skin, makeup.blush, 0.31)
   const highlight = blend(skin, 0xffefd4, 0.49)
   for (const s of [-1, 1]) {
+    if (id.detail === 'fins') {
+      // The gill marks sit on the cheek, in front of the hinged fins.
+      for (let k = 0; k < 4; k++) {
+        const fx = s * (7.2 + 0.55 * k),
+          fy = -0.75 - 0.43 * k
+        g.line(
+          [[fx, fy, p.front(fx, fy)], [fx - s, fy - 0.84, p.front(fx - s, fy - 0.84)]],
+          [0.23, 0.045],
+          k % 2 ? 0x5dede7 : 0xf9ffc9,
+        )
+      }
+      continue
+    }
     const ear = p.span(-0.52) - 0.49
     const lobe = ear + 0.79
     g.ball([s * ear, -0.47, 1.15], [1.68, 2.63, 1.27], skin, 16, -s * 0.2)

@@ -220,3 +220,21 @@ export function jewel(g: Sculpt, [x, y, z]: P, r: number) {
   )
   g.ball([x - r * 0.24, y + r * 0.36, z + r * 1.025], [r * 0.14, r * 0.2, r * 0.05], 0xfffae0, 7, -0.5)
 }
+
+// Bake a bend once on the continuous surface. Both rendering paths can
+// then animate the tip without splitting the mesh or reallocating it.
+export function flex(joint: Group, bend: (x: number, y: number, z: number) => P) {
+  const mesh = joint.children[0] as Mesh
+  const geo = mesh.geometry
+  const p = geo.getAttribute('position')
+  const rest = p.clone()
+  for (let i = 0; i < p.count; i++) {
+    rest.setXYZ(i, ...bend(p.getX(i), p.getY(i), p.getZ(i)))
+  }
+  geo.morphTargetsRelative = true
+  geo.morphAttributes.position = [rest]
+  mesh.updateMorphTargets()
+  return (amount: number) => {
+    mesh.morphTargetInfluences![0] = amount
+  }
+}

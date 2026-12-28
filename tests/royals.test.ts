@@ -59,7 +59,8 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    expect(suits.size).toBeGreaterThan(1)
+    if (court.id === 'atlantis') expect(suits.size).toBe(4)
+    else expect(suits.size).toBeGreaterThan(1)
   })
 }
 
@@ -261,4 +262,35 @@ test('Joan bows and her pegasus banks, beats its wings and gallops outside the v
   expect(high && low).toBe(true)
   expect(Math.max(...nods) - Math.min(...nods)).toBeGreaterThan(0.19)
   for (const motion of motions) expect(motion.size).toBeGreaterThan(24)
+})
+
+test('Aqua keeps her cheek fins without her wig and the kraken curls all eight tips', () => {
+  const shape = courts.find((c) => c.id === 'atlantis')!.queen.design
+  for (const stage of [0, 1, 2, 3] as const) {
+    const rig = makeQueen(stage, { ...shape, head: 'plain' })
+    const fins = rig.root.getObjectsByProperty('name', 'tidal-fin')
+    expect(fins).toHaveLength(2)
+    const former = fins.map((f) => f.rotation.y)
+    rig.animate(1.33, 1, 0)
+    for (const [i, fin] of fins.entries()) expect(fin.rotation.y).not.toBe(former[i])
+    const arms = rig.root.getObjectsByProperty('name', 'tentacle')
+    expect(arms).toHaveLength(stage === 3 ? 8 : 0)
+    if (stage !== 3) continue
+    const kraken = rig.root.getObjectByName('pocket-kraken')!
+    const curves = arms.map(() => new Set<number>())
+    let high = false, low = false
+    for (let k = 0; k < 100; k++) {
+      rig.animate(7 * k / 100, 0.6, 0.19)
+      const { x, y, z } = kraken.position
+      expect(Math.hypot(x, z)).toBeGreaterThan(78)
+      if (z > 51 && y < 49) low = true
+      if (z < -85 && y > 115) high = true
+      for (const [i, arm] of arms.entries()) {
+        const mesh = arm.children[0] as Mesh
+        curves[i]!.add(Math.round(mesh.morphTargetInfluences![0]! * 100))
+      }
+    }
+    expect(low && high).toBe(true)
+    for (const curve of curves) expect(curve.size).toBeGreaterThan(35)
+  }
 })

@@ -21,7 +21,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | China · Jade Expectations | Long smooth turns, arched brow, economical hand gestures | Trace the dragon from head to tail through a complete coil and reveal | [✓](art/queens/china.jpg) | [✓](art/queens/china-legend.jpg) |
 | India · Sari Not Sorry | Asymmetric smile, mobile eyebrows, rhythmic weight shifts | Lotus elephant passes in front of and behind the peacock display | [✓](art/queens/india.jpg) | [✓](art/queens/india-legend.jpg) |
 | France · Joan of Arse | High chin, amused glance, theatrical bows | Wingbeats of the celestial pegasus clear the skirt | [✓](art/queens/france.jpg) | [✓](art/queens/france-legend.jpg) |
-| Atlantis · Aqua Net Worth | Fin-shaped profile, smooth floating gait | Pocket kraken swims with articulated arms clear of the costume | Open | Open |
+| Atlantis · Aqua Net Worth | Fin-shaped profile, smooth floating gait | Pocket kraken swims with articulated arms clear of the costume | [✓](art/queens/atlantis.jpg) | [✓](art/queens/atlantis-legend.jpg) |
 | Greece · Aphrodisiac | Classical profile, open shoulders, stage gestures | Solar phoenix banks and flares above the clouds | Open | Open |
 | Persia · Persianality Disorder | Playful side glance, relaxed sweeping turns | Winged lion strides clear of the flying carpet | Open | Open |
 | Woodland · Autumn Attitude | Alert expression, grounded gait, quick changes of focus | White stag bounds with readable legs and antlers | Open | Open |
