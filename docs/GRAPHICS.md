@@ -4,7 +4,18 @@
 
 Choose **Options → Graphics → Xbox** for simpler shaders. Xbox keeps the Safe pixel budget and frame target. It replaces physically based lighting with vertex lighting, uses still water and shades explored territory from the same depth and visibility map. Starting in Xbox mode also skips crowd batching and shader precompilation. Turn it on before a match to get all these changes.
 
-Try [Xbox with WebGL 2 preferred](https://qoedk.github.io/slayer-i-barely-know-her/?xbox&seed=73) and [Xbox with WebGL 1 forced](https://qoedk.github.io/slayer-i-barely-know-her/?xbox&webgl1&seed=73). Save a match in a named slot first. Each link starts a new match and replaces Continue once it renders. A brief reload with the first link can indicate a retry.
+Type one of these addresses in Xbox Edge. Save any current game in a named slot first. A fresh launch replaces Continue once the match renders.
+
+```text
+https://qoedk.github.io/slayer-i-barely-know-her/?x
+https://qoedk.github.io/slayer-i-barely-know-her/?w1
+```
+
+Both start Xbox graphics on seed 73. `?x` tries WebGL 2 first. Add one character to make `?x1`, or type `?w1`, to force WebGL 1. Append S and one to six digits to choose another seed, for example `?xS981` or `?w1S981`. The short codes ignore case. `?S981` on its own uses your normal graphics settings. The original long addresses still work.
+
+The short address stays in the bar. Reloading the tab uses its matching checkpoint. A fresh visit to that address starts the test again. Use a named save to keep a particular match. If WebGL 2 fails at startup and the game reloads with `?w1`, it has switched to WebGL 1.
+
+If Edge reports `GL_RENDERER = Disabled` and `getContext returned null`, the game could not get a graphics context. Close the other WebGL tabs, fully quit Edge and reopen it. Try `?x` in a fresh tab. Xbox mode lets the browser choose the graphics processor and tries default context attributes if the first request fails. It cannot turn WebGL on if the browser keeps it disabled.
 
 The Xbox Edge 150 test of 7fa10cb reported failed shader links with empty logs on both APIs. The new screen includes the drawing pass and shader name or material type, the vertex and fragment compile results, link failure, context status and GL error. Photograph both entries if present. A zero GL error can accompany a failed shader link.
 

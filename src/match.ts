@@ -1,3 +1,4 @@
+import { launchQuery } from './launchQuery'
 import {validContest} from './sim/crowns'
 import {battleType,UnsupportedBattle,type BattleType} from './data/modes'
 import { resources } from './data/settlement'
@@ -63,7 +64,13 @@ let restored: State | undefined
 // game address. In particular, stored setup data never changes the root URL.
 export function entry() {
   const url = new URL(location.href)
-  const params = url.searchParams
+  const { params, short } = launchQuery(url.search)
+  // Keep the address editable on a controller. Reload still requires the
+  // exact matching checkpoint, just like the normal ?game= address.
+  if (short && !params.has('game') && history.state?.short === short && typeof history.state.gameId === 'string') {
+    params.delete('seed')
+    params.set('game', history.state.gameId)
+  }
   try {
     clean.value = localStorage.getItem(prefix + 'clean') === 'yes'
   } catch {
@@ -85,13 +92,18 @@ export function entry() {
       seed: explicit ? Number(seed) : rollSeed(),
     }
     gameId = crypto.randomUUID()
-    for (const key of ['seed', 'rival', 'terrain', 'faction','battle']) params.delete(key)
-    params.set('game', gameId)
-    history.replaceState(null, '', url)
+    if (short) history.replaceState({ short, gameId }, '', '?' + short)
+    else {
+      for (const key of ['seed', 'rival', 'terrain', 'faction','battle']) params.delete(key)
+      params.set('game', gameId)
+      url.search = params.toString()
+      history.replaceState(null, '', url)
+    }
     return 'play'
   }
   gameId = params.get('game') ?? ''
   if (!gameId) return params.has('menu') ? 'home' : 'intro'
+  if (short) history.replaceState({ short, gameId }, '', '?' + short)
   try {
     const key = prefix + 'launch.' + gameId
     const raw = sessionStorage.getItem(key)
@@ -127,7 +139,9 @@ export function retryLegacy(fallback: string) {
     const id = crypto.randomUUID()
     const ticket = { setup: requestedSetup, slot: requestedSlot, fallback }
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    location.replace('?game=' + id + '&xbox')
+    const { short } = launchQuery(location.search)
+    const retry = short ? 'w1' + short.replace(/^(x1?|w1)/, '') : 'xbox'
+    location.replace('?game=' + id + '&' + retry)
     return true
   } catch {
     storageError.value = true
@@ -139,8 +153,11 @@ export function retryGame(started:boolean) {
   // A failed import consumes the first ticket before the simulation starts.
   // Issue a new ticket for exactly that setup or saved slot, never a new roll.
   if (started || !requestedSetup && requestedSlot===undefined) location.reload()
-  else if (requestedSlot!==undefined) enterGame({slot:requestedSlot})
-  else if (requestedSetup) enterGame({setup:requestedSetup})
+  else {
+    const { short } = launchQuery(location.search)
+    if (requestedSlot !== undefined) enterGame({ slot: requestedSlot }, short)
+    else if (requestedSetup) enterGame({ setup: requestedSetup }, short)
+  }
 }
 
 export function loadingSetup() {
@@ -151,12 +168,13 @@ let launchHere: ((url:string)=>boolean) | undefined
 export function onMenuLaunch(handler:(url:string)=>boolean) {
   launchHere = handler
 }
-function enterGame(ticket: { setup: Setup } | { slot: number }) {
+function enterGame(ticket: { setup: Setup } | { slot: number }, retryCode = '') {
   try {
     const id = crypto.randomUUID()
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    const flags = new URLSearchParams(location.search)
-    const url = '?game=' + id + ['xbox', 'webgl1', 'safe'].filter(k => flags.has(k)).map(k => '&' + k).join('')
+    const { params: flags } = launchQuery(location.search)
+    const options = retryCode || ['xbox', 'webgl1', 'safe'].filter(k => flags.has(k)).join('&')
+    const url = '?game=' + id + (options ? '&' + options : '')
     if (!launchHere?.(url)) location.replace(url)
   } catch {
     storageError.value = true

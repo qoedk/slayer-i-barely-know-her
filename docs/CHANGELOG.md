@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Short Xbox addresses and context creation
+
+- Added `?x`, `?w1` and `?x1` to src/launchQuery.ts, graphics.ts, match.ts and data/graphics.ts. The graphicsTestSeed default is 73. Append S and up to six digits to change it. `?S73` alone uses normal preferences. Compact addresses keep the matching gameId in the tab history through reload and retry. Existing long addresses, named slots, save schema and graphics preference keys are unchanged. See README and [typing examples](GRAPHICS.md).
+- Both new console photos showed getContext returning null and GL_RENDERER disabled, before shaders ran. In render/backend.ts Xbox uses the default power preference and retries rejected requests once with browser defaults. Updated i18n/en.ts. [Compared the previous and current error screens](art/console-recovery.jpg) by replaying the photo's driver report at 1280 × 720. The reason is visible once with the restart suggestion and both buttons.
+- Typecheck, lint, production build, 16 parser cases in tests/launch-query.test.ts and 15 targeted Chrome checks in tests/console-links.spec.ts and tests/graphics-recovery.spec.ts passed. Covered matching and stale reloads, custom seed, WebGL 1 retry, default attributes, duplicate errors, manual retry and previous launch paths. Retest Xbox Edge after restarting the browser. The browser can still decline both context requests.
+
 ## 2026-12-28 · Codex · Villagers at the edge of a selection box
 
 - Shared the existing click dimensions in src/data/harbour.ts under settings.camera.input.workerBody. Updated render/workforce.ts, selection.ts and strategy.ts to test each drawn torso at the current zoom. A drag from a building catches an isolated shoulder. In an overlapping group a centre inside the box takes priority over an outside shoulder. Soldiers, ships, saved games, orders and bindings keep their existing behaviour.

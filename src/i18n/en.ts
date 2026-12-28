@@ -80,6 +80,7 @@ export const en = {
     ['Esc', 'Return'],
   ],
   error: 'The harbour could not start its graphics.',
+  graphicsDisabled: 'The browser reports that graphics are disabled. Close other graphics tabs, quit the browser and reopen it.',
   lost: 'Graphics paused. The game will resume when the browser restores the picture.',
   loadFailed: 'The game could not load a required file. Check your connection and try again.',
   retry: 'Try again',

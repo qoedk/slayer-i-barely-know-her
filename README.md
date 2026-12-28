@@ -23,6 +23,8 @@ See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship nam
 
 Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press Escape to skip. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).
 
+For [Xbox graphics tests](docs/GRAPHICS.md), type `?x` after the homepage path for WebGL 2 with fallback, or `?w1` to force WebGL 1. Both start seed 73. Append a seed like `?xS42` for another map roll. Save the current match in a named slot first.
+
 **Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, player format, battle type, difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
 
 Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).

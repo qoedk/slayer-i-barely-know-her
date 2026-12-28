@@ -1,3 +1,4 @@
+export const graphicsTestSeed = 73
 export const graphicsModes = ['high', 'medium', 'low', 'safe', 'xbox'] as const
 export type GraphicsMode = (typeof graphicsModes)[number]
 
