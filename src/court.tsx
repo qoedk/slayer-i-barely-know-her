@@ -359,12 +359,12 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           <small>{t.title}{display('court')?' · '+display('court'):''}</small>
         </span>
       </button>
-      {w.refuge >= 0 && (
+      {!s.realm.setup.theatre && w.refuge >= 0 && (
         <div class="raid-clock">
           {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
         </div>
       )}
-      {!s.contest&&(w.aggressive || operation || lastStand) && (
+      {!s.realm.setup.theatre&&!s.contest&&(w.aggressive || operation || lastStand) && (
         <div class="raid-clock">
           {lastStand ? t.lastStand : warning} · {w.homeHP}/{rules.homeHP}
         </div>

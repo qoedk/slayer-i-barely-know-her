@@ -18,6 +18,10 @@ import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
 import { clean } from './match'
+import { active as storyBook } from './storySave'
+import { duty } from './sim/storyNaval'
+import { passengerOrders, instruments as fieldHints } from './i18n/storyField'
+import { beachhead, locationOf } from './data/storyMaps'
 import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
@@ -35,6 +39,7 @@ import { clock, trainingRate } from './technology'
 import { battle, ranks, type Troop } from './data/battle'
 import { trainError, scoutError } from './sim/battle'
 import { warText as war, price, troopName } from './i18n/battle'
+import { soldierLabel, vesselLabel, worksLabel } from './i18n/storyRoster'
 import { coast } from './i18n/coast'
 import { economy, resources, blueprints, groups, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
@@ -628,7 +633,7 @@ function Training({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>
-          {ui[site.kind]} · {ui.population} {population(s)}/{beds(s)}
+          {worksLabel(s, site)} · {ui.population} {population(s)}/{beds(s)}
         </strong>
         <em title={c.queue.map((k) => war[k]).join(' · ')}>
           {active
@@ -806,7 +811,9 @@ function OtherGroups({ d }: { d: Desk }) {
 function Army({ d }: { d: Desk }) {
   void d.revision.value
   const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
-  const lifts=units.filter(u=>u.kind==='airlift')
+  const charter=storyBook?.battle
+  const chartered=charter?.navy
+  const lifts=units.filter(u=>u.kind==='airlift' && u.id!==chartered)
   const loaded=lifts.reduce((n,u)=>n+loadSize(u),0)
   const canDrop=lifts.some(u=>loadSize(u)&&dropZone(d.state,u))
   const action = units[0]?.action
@@ -817,7 +824,13 @@ function Army({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
+        <strong>{units.length === 1 ? soldierLabel(d.state, units[0]!, clean.value) ?? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
+        {chartered && units.some(u=>u.id===chartered) && (
+          <small>
+            <br />
+            {charter?.landed ? fieldHints.inside : d.state.aboard===chartered ? fieldHints.onCarpet : fieldHints.prepareFlight}
+          </small>
+        )}
         <OtherGroups d={d} />
         <em>
           {agent?.hidden ? war.hidden : agent?.still ? war.hiding : units.some((u) => u.explore)
@@ -842,7 +855,7 @@ function Army({ d }: { d: Desk }) {
           detail={(units.every((u) => u.station || u.kind === 'scout') ? '✓ ' : '')+display('stand')}
           action={d.stand} />
       )}
-      {d.state.war.town.hall > 0 && (
+      {!d.state.realm.setup.theatre && d.state.war.town.hall > 0 && (
         <Action
           kind="attack"
           title={war.attack}
@@ -850,7 +863,7 @@ function Army({ d }: { d: Desk }) {
           action={(append) => d.command('assault', undefined, append)}
         />
       )}
-      {d.state.war.aggressive && (
+      {!d.state.realm.setup.theatre && d.state.war.aggressive && (
         <Action kind="guard" title={t.defend} action={(append) => d.march(meadow.drop, append)} />
       )}
       {units.some((u) => u.kind === 'scout') && (
@@ -876,7 +889,7 @@ function Upcoming({ d }: { d: Desk }) {
         if (j.type === 'gather') return ui[j.resource]
         if (j.type === 'build') {
           const site = s.sites.find((v) => v.id === j.site)
-          return site ? ui[site.kind] : ui.build
+          return site ? worksLabel(s, site) : ui.build
         }
         return ui.waypoint
       }),
@@ -1027,7 +1040,12 @@ function Fleet({ d }: { d: Desk }) {
   const ships = d.state.realm.ships.filter((v) => d.fleet.value.includes(v.id))
   const one = ships.length === 1 ? ships[0] : undefined
   if (!ships.length) return null
-  const laden = ships.find((v) => v.kind !== fisher && cargo(v) > 0)
+  const task = (v: (typeof ships)[number]) => duty(storyBook?.battle, v.id)
+  const mobile = ships.filter((v) => task(v) !== 'stranded' && task(v) !== 'escort')
+  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue' && task(v) !== 'wait' && task(v) !== 'ferry' && task(v) !== 'passage' && task(v) !== 'towline')
+  const crossing = laden && task(laden)
+  const beach = crossing === 'beach' || crossing === 'freight' ? crossing : undefined
+  const mission = one && task(one)
   const state = (v: (typeof ships)[number]) =>
     v.kind === fisher
       ? (v.catch ?? 0) > 0
@@ -1042,30 +1060,36 @@ function Fleet({ d }: { d: Desk }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
+        <strong>{one ? vesselLabel(d.state, one, clean.value) : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <OtherGroups d={d} />
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
+        {mission && !beach && <em>{passengerOrders[mission]}</em>}
       </div>
       {laden && (
         <Action
           kind="harbour"
-          title={captions.landHere}
+          title={beach ? passengerOrders[beach] : captions.landHere}
           tip={captions.steer}
           action={() => {
             aimStart.value = undefined
+            if (beach) {
+              aimOrder.value = undefined
+              d.issue({ type: 'realm', action: 'beach', index: laden.id, p: locationOf(beachhead(beach)!) })
+              return
+            }
             aimOrder.value = { type: 'realm', action: 'beach', index: laden.id }
           }}
         />
       )}
-      <Action
+      {mobile.length > 0 && <Action
         kind="stop"
         title={captions.anchor}
         tip={ships.every((v) => v.kind === fisher) ? captions.fishTip : captions.steer}
         action={() => {
-          for (const v of ships)
+          for (const v of mobile)
             d.issue({ type: 'realm', action: 'sail', index: v.id, p: { x: v.x, z: v.z } })
         }}
-      />
+      />}
     </>
   )
 }
@@ -1097,7 +1121,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
   return (
     <>
       <div class="focus-label">
-        <strong>{clean.value ? ui.harbour : saga.puns.harbour}</strong>
+        <strong>{worksLabel(d.state, site, clean.value)}</strong>
         <em>
           {t.fleet} · {total}/{slots}
         </em>
@@ -1189,7 +1213,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
     <div ref={desk} class={'desk ' + which} aria-label={ui.commands}>
       {!d.council.value && building !== undefined && (which === 'hall' || (which === 'site' && site?.kind !== 'library')) &&
         <LocalOrders key={'jobs-' + building} d={d} id={building} />}
-      {(which === 'crew' || which === 'army' || which === 'fleet') && <Disband d={d} />}
+      {!storyBook && (which === 'crew' || which === 'army' || which === 'fleet') && <Disband d={d} />}
       {which === 'army' && <Army d={d} />}
       {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}
@@ -1373,7 +1397,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
       {which === 'site' && site && (!recruits[site.kind] || !complete(site)) && (
         <>
           {!site.fleet && <div class="focus-label">
-            <strong>{clean.value ? ui[site.kind] : saga.puns[site.kind]}</strong>
+            <strong>{worksLabel(s, site, clean.value)}</strong>
             <em>{complete(site) ? ui.benefit[site.kind] : progress + '%  ·  ' + ui.building}</em>
           </div>}
           {complete(site) ? (

@@ -15,6 +15,9 @@ export function disbandPlan(s: State, selected: UnitSelection) {
   const army = new Set(selected.army)
   const boats = new Set(selected.boats)
   const boarding = new Set<number>()
+  // Chapter objectives keep references to carriers, rescue parties and
+  // chartered vessels between phases, including when a party changes hands.
+  const scripted = !!s.realm.setup.theatre
   let protectedCount = 0
   let goods = 0
   if (s.war.yrsa.board !== undefined) boarding.add(s.war.yrsa.board)
@@ -22,7 +25,7 @@ export function disbandPlan(s: State, selected: UnitSelection) {
     if (w.aboard === -1) continue
     if (w.board !== undefined) boarding.add(w.board)
     if (!crew.has(w.id)) continue
-    if (w.aboard !== undefined || w.board !== undefined) {
+    if (scripted || w.captive || w.aboard !== undefined || w.board !== undefined) {
       protectedCount++
       continue
     }
@@ -34,7 +37,7 @@ export function disbandPlan(s: State, selected: UnitSelection) {
     if (u.hp <= 0) continue
     if (u.board !== undefined) boarding.add(u.board)
     if (!army.has(u.id)) continue
-    if (u.kind === 'queen' || u.board !== undefined || u.passengers?.length || carrying(s, u.id)) {
+    if (scripted || u.kind === 'queen' || u.board !== undefined || u.passengers?.length || carrying(s, u.id)) {
       protectedCount++
       continue
     }
@@ -42,7 +45,7 @@ export function disbandPlan(s: State, selected: UnitSelection) {
   }
   for (const v of s.realm.ships) {
     if (v.hp <= 0 || !boats.has(v.id)) continue
-    if (cargo(v) || s.aboard === v.id || boarding.has(v.id)) {
+    if (scripted || cargo(v) || s.aboard === v.id || boarding.has(v.id)) {
       protectedCount++
       continue
     }

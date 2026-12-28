@@ -32,7 +32,7 @@ export function racer(upper: Group, s: number, age: Era, skin: number) {
   const palm = fist.addTo(arm)
   palm.name = 'royal-wrist'
   palm.position.set(wrist[0] - shoulder[0], wrist[1] - shoulder[1], wrist[2] - shoulder[2])
-  return { arm, palm }
+  return { arm, palm, wrist }
 }
 
 export const amazonsColours = [0x863317, 0xb11028, 0x91232e, 0x542139] as const

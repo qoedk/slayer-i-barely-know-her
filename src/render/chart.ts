@@ -8,6 +8,7 @@ import { warText } from '../i18n/battle'
 import { crane } from '../data/crane'
 import { landscape,japanMap,roads,deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
 import type { State } from '../sim/harbour'
+import { visibleOpponent } from '../sim/scouting'
 import type { Point } from '../data/harbour'
 import { region as r, posts, caches } from '../data/realm'
 import { coast } from '../i18n/coast'
@@ -142,7 +143,7 @@ export function cartographer() {
   let last = -1,
     previous: HTMLCanvasElement | undefined,
     big = false
-  return (canvas: HTMLCanvasElement, s: State, corners: Point[], expanded: boolean, group: number[]) => {
+  return (canvas: HTMLCanvasElement, s: State, corners: Point[], expanded: boolean, group: number[], goals?: {p:Point;held:boolean;contested:boolean;name:string}[]) => {
     if (previous === canvas && big === expanded && s.tick - last < 2) return
     previous = canvas
     big = expanded
@@ -327,7 +328,7 @@ export function cartographer() {
       g.setLineDash([])
     }
     if (expanded) for (const site of s.sites) dot(site, 3.8, '#e1c077')
-    for (const u of s.war.guards) if (!u.hidden && (!s.contest || s.chart[cell(u.position)]===255) && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
+    for (const u of s.war.guards) if (visibleOpponent(s, u) && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
     if(s.war.ruse.tower)dot(s.war.ruse.tower,6,'#ffd3e3')
     if(s.war.enemyRuse.tower && s.chart[cell(s.war.enemyRuse.tower)]===255)dot(s.war.enemyRuse.tower,6,'#ff553a')
@@ -389,6 +390,32 @@ export function cartographer() {
         g.stroke()
         g.restore()
         label(at,format.state[status]+(!live&&status!=='home'?' · '+format.last:''),colour,31)
+      }
+    }
+    if (goals?.length) {
+      for (const [i,goal] of goals.entries()) {
+        const {p,held,contested,name}=goal
+        const hue=held?'#84f7c9':contested?'#ffac80':'#ffe49e'
+        g.save()
+        g.translate(px(p.x),py(p.z))
+        g.scale(factor,factor)
+        g.beginPath()
+        g.moveTo(0,-12)
+        g.lineTo(11,0)
+        g.lineTo(0,12)
+        g.lineTo(-11,0)
+        g.closePath()
+        g.fillStyle=hue
+        g.fill()
+        g.strokeStyle='#25132f'
+        g.lineWidth=2.2
+        g.stroke()
+        g.textAlign='center'
+        g.font='bold 14px sans-serif'
+        g.fillStyle='#25132f'
+        g.fillText(String(i+1),0,5)
+        g.restore()
+        if(expanded)label(p,name,hue,i%2?34:-25)
       }
     }
     const ctx = canvas.getContext('2d')!

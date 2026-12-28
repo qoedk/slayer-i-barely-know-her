@@ -200,7 +200,7 @@ export function blackbuck(g: Batch) {
       )
   }
 }
-export function elephant(g: Batch) {
+export function elephant(g: Batch, fixedTrunk = true) {
   const hide = 0x837784
   g.ball([0, 0.88, 0], [0.66, 0.61, 1.06], hide)
   g.ball([0, 1.07, 1], [0.55, 0.56, 0.58], hide)
@@ -212,8 +212,10 @@ export function elephant(g: Batch) {
     g.box([s * 0.64, 0.98, -0.04], [0.08, 0.7, 1.34], teal)
     for (let j = 0; j < 4; j++) g.ball([s * 0.69, 0.62, j * 0.33 - 0.5], [0.07, 0.116, 0.067], honey)
   }
-  g.rod([0, 1.11, 1.35], [0, 0.35, 1.63], 0.21, hide, 0.14)
-  g.rod([0, 0.35, 1.63], [0, 0.54, 1.95], 0.14, hide, 0.098)
+  if (fixedTrunk) {
+    g.rod([0, 1.11, 1.35], [0, 0.35, 1.63], 0.21, hide, 0.14)
+    g.rod([0, 0.35, 1.63], [0, 0.54, 1.95], 0.14, hide, 0.098)
+  }
   g.ball([0, 1.42, 1.42], [0.17, 0.23, 0.089], honey)
 }
 export function processionGear(kind: Unit, rival: boolean, role: number) {

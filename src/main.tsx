@@ -1,3 +1,7 @@
+import {storyText} from './i18n/stories'
+import {StoryHud} from './stories'
+import {storyName} from './i18n/storyCast'
+import {active as storyBook, fieldCourt} from './storySave'
 import { Recovery } from './recovery'
 import { createRenderer, graphicsFailure, GraphicsUnavailable } from './render/backend'
 import {Objectives,CrownMarkers} from './objectives'
@@ -116,11 +120,11 @@ function MapView() {
         {!big && (
           <button
             class={'rival-toggle' + (rivalView.value || d.state.captured ? ' home' : '')}
-            title={hint('rival',rivalView.value ? war.back : war.view)}
+            title={hint('rival',storyBook?storyText.objective:rivalView.value ? war.back : war.view)}
             onClick={game.visit}
           >
             <Crest id={2} />
-            {rivalView.value ? war.home : war.town}
+            {storyBook?storyText.objective:rivalView.value ? war.home : war.town}
             {display('rival') && <kbd>{display('rival')}</kbd>}
           </button>
         )}
@@ -146,9 +150,9 @@ function MapView() {
                         : en.noSelection}
               </strong>
               <div>{instructions(d.hasUnits.value ? coast.guide : coast.look)}</div>
-              <div>{d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
+              <div>{storyBook?storyText.help:d.soldiers.value.length ? (d.state.captured ? war.secured : war.hint) : coast.hint}</div>
             </div>
-            {d.soldiers.value.length && d.state.war.town.hall ? (
+            {!storyBook && d.soldiers.value.length && d.state.war.town.hall ? (
               <button
                 class="back"
                 onClick={(e) => {
@@ -260,11 +264,11 @@ function Hud() {
     )
   const current = age.value
   const studio = inspect.value
-  const mission=!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
+  const mission=!storyBook&&!studio&&!regional.value&&!result.value&&!game.desk.state.lesson
   const high = !lowView.value
   const hover = tooltip.value
   return (
-    <div id="hud" class={studio ? 'studio' : ''}>
+    <div id="hud" class={studio ? 'studio' : storyBook ? 'campaign-field' : ''}>
       {audible.value && musicError.value && !paused.value && !result.value && !hidden.value &&
         <div class="score-error" role="status">{en.musicFailed}
           <button onClick={retryMusic}>{en.retryMusic}</button>
@@ -291,7 +295,7 @@ function Hud() {
               <Supply desk={game.desk} />
               {game.desk.tree.value && !result.value && <TechnologyTree d={game.desk} />}
               <Table d={game.desk} />
-              {rivalView.value && <Report />}
+              {!storyBook && rivalView.value && <Report />}
             </>
           )}
           {studio ? <Dress d={game.desk} /> : <Court d={game.desk} dress={() => game.portrait(true)} />}
@@ -305,18 +309,18 @@ function Hud() {
               <>
                 <div class={rivalView.value ? 'standard frost' : 'standard'}>
                   <i>
-                    <Crest id={4} banner={courtFor(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction).banner} />
+                    <Crest id={4} banner={courtFor(fieldCourt.value??(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)).banner} />
                   </i>
                 </div>
                 <div class={away.value && !rivalView.value ? 'location regional-title' : 'location'}>
                   <h1>
-                    {rivalView.value
+                    {storyBook?storyText.regions[game.desk.state.realm.setup.theatre!]:rivalView.value
                       ? war.town
                       : away.value
                         ? coast.title
                         : en.location}
                   </h1>
-                  {rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                  {storyBook?<small>{storyName(fieldCourt.value??game.desk.state.realm.setup.faction!,storyBook.run.story)}</small>:rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
               </>
             )}
@@ -424,7 +428,7 @@ function Hud() {
               {hover.name}
             </div>
           )}
-          <div class={mission?'briefings':'plain-notices'}>
+          <div class={storyBook?'campaign-notices':mission?'briefings':'plain-notices'}>
           {mission&&<Objectives d={game.desk}/>}
           {!studio && subtitle.value && (
             <div class={'exchange' + (subtitle.value.rival ? ' rival' : '')} role="status">
@@ -445,7 +449,7 @@ function Hud() {
       )}
       <PerformanceOverlay />
       {guide.value && <Help />}
-      {(paused.value || result.value) && <Menu s={game.desk.state} />}
+      {storyBook?<StoryHud d={game.desk} visible={!studio&&!regional.value&&!hidden.value&&!guide.value&&!game.desk.council.value&&!game.desk.tree.value&&table.value<0}/>: (paused.value || result.value) && <Menu s={game.desk.state} />}
     </div>
   )
 }

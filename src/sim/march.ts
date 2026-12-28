@@ -10,7 +10,7 @@ import { atlas, cell, openLine, water } from './terrain'
 // Frontier allies use the player's court. Opposing outposts use the rival's.
 export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
   const { faction, rival } = s.realm.setup
-  const court = house(friendly ? faction : rival)
+  const court = house(u.court ?? (friendly ? faction : rival))
   const factor = court.forestSpeed
   const returning =
     u.action === 'return' ||
@@ -112,7 +112,7 @@ export function sailingLanes(from: Point, route: Point[], offset = 0) {
 
 // Apply this once in the unit's own speed, including pursuit and formation pace.
 function riding(s: State, u: Fighter, friendly: boolean) {
-  const owner = friendly ? s.realm.setup.faction : s.realm.setup.rival
+  const owner = u.court ?? (friendly ? s.realm.setup.faction : s.realm.setup.rival)
   return (u.role === 2 && !house(owner).elephant) || u.role === 3 ? tuning.mounted : 1
 }
 

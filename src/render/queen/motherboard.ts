@@ -163,7 +163,7 @@ function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number) 
     }
   }
   fit(comb, panel)
-  return (time: number, walk: number, flourish: number) => {
+  function animate(time: number, walk: number, flourish: number) {
     // A small search, a fast acquisition, then a firm stop.
     const seek = Math.tanh(3.2 * sin(1.27 * time))
     panel.rotation.y = 0.31 * seek - 0.17 * flourish
@@ -175,10 +175,18 @@ function mainboard(parent: Group, age: Era, design: QueenDesign, metal: number) 
     scan.position.y = 3.64 + 9.34 * sin(3.1 * time)
     sockets.rotation.x = 0.081 * sin(2.9 * time) - 0.12 * walk
     for (const { s, slide } of shutters) {
+      slide.position.y = 3.65
       slide.position.x = s * (21.34 - 4.38 * Math.max(0, cos(time * 3.81)) ** 6)
       slide.rotation.y = s * (0.32 - 0.24 * cos(time * 3.81))
     }
   }
+  function expression(blink: number, left: number, right: number) {
+    for (const { s, slide } of shutters) {
+      slide.position.x *= 1 - 0.79 * blink
+      slide.position.y += (s < 0 ? left : right) * 2.8
+    }
+  }
+  return { animate, head: panel, expression }
 }
 
 function carriage(parent: Group, age: Era, metal: number) {
@@ -280,9 +288,10 @@ function carriage(parent: Group, age: Era, metal: number) {
       fit(jaw, hinge)
       return { hinge, d }
     })
-    return { s, axis, piston, grabs }
+    const wrist: V = [0, 0, 0]
+    return { s, arm: axis, piston, grabs, wrist }
   })
-  return (time: number, walk: number, flourish: number) => {
+  function animate(time: number, walk: number, flourish: number) {
     const power = sin(8.13 * time)
     plumes.scale.y = 0.77 + 0.14 * power + 0.18 * walk + 0.16 * flourish
     fuel.emissiveIntensity = 0.31 + 0.18 * power + 0.31 * walk
@@ -291,14 +300,21 @@ function carriage(parent: Group, age: Era, metal: number) {
       rail.rotation.z = -s * (0.054 + 0.036 * sin(time * 2.54) + 0.22 * flourish)
       rail.rotation.x = -0.079 + 0.045 * cos(time * 2.54 + s)
     }
-    for (const { s, axis, piston, grabs } of tools) {
+    for (const { s, arm: axis, piston, grabs, wrist } of tools) {
       const sweep = sin(time * 2.76 + 0.49 * s)
+      axis.rotation.x = 0
       axis.rotation.y = -s * (0.51 + 0.31 * sweep)
       axis.rotation.z = s * (0.16 + 0.22 * cos(time * 2.76 + 0.49 * s) + 0.33 * flourish)
       piston.rotation.x = -0.27 - 0.27 * sweep
+      // Include the moving slide when passing a prop between the clamp and torch.
+      const tip = s < 0 ? 22.79 : 24.51
+      wrist[0] = axis.position.x + piston.position.x + (s < 0 ? -13.41 : 10.11)
+      wrist[1] = axis.position.y + piston.position.y - tip * sin(piston.rotation.x)
+      wrist[2] = axis.position.z + tip * cos(piston.rotation.x)
       for (const { hinge, d } of grabs) hinge.rotation.x = -d * (0.02 + 0.24 * sin(time * 4.77))
     }
   }
+  return { animate, tools }
 }
 
 function fullAssembly(parent: Group) {
@@ -393,16 +409,21 @@ export function dee(age: Era, design: QueenDesign) {
   const unit = part(root, 'powered-chassis')
   unit.scale.setScalar(0.0245)
   const metal = design.wig === 'silver' ? enamel : design.wig === 'copper' ? 0xcd6533 : 0x403853
-  const display = mainboard(unit, age, design, metal)
-  const drive = carriage(unit, age, metal)
-  const fly = age === 3 ? fullAssembly(unit) : undefined
+  const upper = part(unit, 'chassis-pivot')
+  const display = mainboard(upper, age, design, metal)
+  const drive = carriage(upper, age, metal)
+  const fly = age === 3 ? fullAssembly(upper) : undefined
   function animate(time: number, walk: number, flourish: number, reveal = 1) {
     unit.position.y = 0.113 + 0.053 * sin(2.54 * time) + 0.11 * flourish
     unit.rotation.set(0.077 * walk + 0.021 * cos(2.54 * time), 0.037 * sin(time), 0.02 * sin(3.81 * time))
-    display(time, walk, flourish)
-    drive(time, walk, flourish)
+    upper.position.set(0, 0, 0)
+    upper.rotation.set(0, 0, 0)
+    display.animate(time, walk, flourish)
+    drive.animate(time, walk, flourish)
     fly?.(time, walk, flourish, reveal)
   }
   animate(0, 0, 0)
-  return { root, animate }
+  return { root, animate, pose: {
+    model: unit, upper, head: display.head, expression: display.expression, sides: drive.tools,
+  } }
 }

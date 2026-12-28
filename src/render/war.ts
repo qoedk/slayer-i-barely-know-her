@@ -5,13 +5,16 @@ import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
 import {flyer} from './flight'
 import { wingMotion } from './sky-wings'
+import {evening} from '../data/stories'
 import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
 import { stairLift } from '../sim/paths'
 import { crowdDetail, wideView } from '../data/graphics'
+import {courtFor} from '../i18n/registry'
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
+import { visibleOpponent } from '../sim/scouting'
 import { panda, imperialGear } from './china'
 import { boar, coutureGear } from './france'
 import { walrus, tidalGear } from './atlantis'
@@ -723,6 +726,7 @@ function soldier(
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     if (cart) rig.root.position.set(-0.65 * sin(face), 0, -0.65 * cos(face))
+    if (kind==='airlift' && s.realm.setup.theatre) rig.root.scale.setScalar(s.aboard===u.id ? evening.canopy : flight.scale)
     rig.root.position.y = flying(kind)?flight.height+.14*sin(t*2.7+u.id)-(kind==='bomber'?.42*lunge:0):tusker ? 1.53 : cart
       ? 0.63
       : mounted
@@ -892,14 +896,15 @@ export function battlefield(
     }
     crowded = nearby >= threshold
     function draw(u: Fighter, rival: boolean, falling = 0) {
-      if (u.kind === 'queen' || (rival && (u.hidden||(s.contest&&s.chart[cell(u.position)]!==255)))) return
+      if (u.kind === 'queen' || (rival && !visibleOpponent(s, u))) return
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
       const compact = (wide || crowded) && batchable(u.kind)
-      const key = u.kind + Number(rival) + '/' + role
+      const owner=u.court===undefined?(rival?enemy:home):courtFor(u.court)
+      const key = u.kind + Number(rival) + '/' + role+'/'+owner.id
       let squad = squads.get(key)
       if (!squad) {
-        squad = regiment(world, u.kind, rival, (rival ? enemy : home).art, role, compact,(rival?enemy:home).id)
+        squad = regiment(world, u.kind, rival, owner.art, role, compact,owner.id)
         squads.set(key, squad)
       }
       squad.draw(u, s, t, !falling && selected.has(u.id), falling, compact)

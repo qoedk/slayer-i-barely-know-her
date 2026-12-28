@@ -27,11 +27,15 @@ function orbit(g: Sculpt, rx: number, rz: number, y: number, c: number, r: numbe
 
 // A wave travels down all the streamers. Two precomputed directions keep the
 // lights on the same curves and leave their attachment points stationary.
-function jellyArms(parent: Group, age: Era) {
-  const g = new Sculpt()
+function jellyArms(parent: Group, age: Era, staged: boolean) {
+  const skirt = new Sculpt()
+  const limbs: { arm: Group; s: number; wrist: P }[] = []
   const n = 8 + 2 * age
   for (let i = 0; i < n; i++) {
     const a = (tau * (i + 0.5)) / n
+    // Cut two front streamers from the same sculpture only for hand-to-hand
+    // scenes. Ordinary matches retain their single morphing mesh.
+    const g = staged && (i === 1 || i === n - 2) ? new Sculpt() : skirt
     const billow = i % 2 === 0,
       flank = Math.abs(sin(a))
     const length = 44 + 6 * sin(3 * a) + 6 * flank + (billow ? 3 : -6)
@@ -53,7 +57,15 @@ function jellyArms(parent: Group, age: Era) {
       if (j === 15) g.ball(p, [1.16, 1.62, 1.16], billow ? pulse : coral, 8)
     }
     g.line(path, radii, (u, v) => (u < 0.21 ? pulse : v > 0.83 ? 0xaaaaff : ink), 9, 37)
+    if (g !== skirt) {
+      const arm = g.addTo(parent, path[0]!)
+      const s = sin(a) < 0 ? -1 : 1
+      arm.name = 'pelagia-grip'
+      limbs.push({ arm, s, wrist: path.at(-1)! })
+    }
   }
+  limbs.sort((a, b) => a.s - b.s)
+  const g = skirt
   // Split, pleated feeding arms form a skirt without a human body underneath.
   for (let i = 0; i < 6; i++) {
     const a = (tau * i) / 6
@@ -86,7 +98,7 @@ function jellyArms(parent: Group, age: Era) {
     return new Float32BufferAttribute(values, 3)
   })
   mesh.updateMorphTargets()
-  return (t: number, walk: number, flourish: number) => {
+  function animate(t: number, walk: number, flourish: number) {
     const a = t * 3.1,
       gain = 0.84 + 0.58 * walk + 0.51 * flourish
     mesh.morphTargetInfluences![0] = gain * cos(a)
@@ -94,9 +106,12 @@ function jellyArms(parent: Group, age: Era) {
     // Pivot around the attachment under the bell. Rotating around the
     // floor would displace the roots when she accelerates.
     const tip = 0.025 * sin(t * 2.6) + 0.27 * walk
+    for (const { arm, s } of limbs)
+      arm.rotation.set(-0.74 - 0.11 * sin(a + s) - 0.31 * flourish, 0, s * (0.32 + 0.1 * cos(a)))
     mesh.rotation.x = tip
     mesh.position.set(0, 62 * (1 - cos(tip)), -62 * sin(tip))
   }
+  return { animate, limbs }
 }
 
 function mantle(parent: Group, age: Era) {
@@ -250,7 +265,8 @@ function luminescence(parent: Group, design: QueenDesign, age: Era) {
   jaw.position.set(0, -2.29, 7.77)
   jaw.scale.set(1.35, 1.29, 1.23)
   const beard = design.beard ? courtBeard(jaw, design) : undefined
-  return (t: number, walk: number, flourish: number) => {
+  function animate(t: number, walk: number, flourish: number) {
+    head.rotation.x = head.rotation.z = 0
     head.rotation.y = 0.065 * sin(1.2 * t) + 0.21 * flourish
     const glance = 1 - 0.93 * max(0, 1 - Math.abs((t % 4.17) - 2.27) / 0.16)
     const flash = 0.16 + 0.39 * (1 + sin(3.47 * t)) + 0.78 * flourish
@@ -258,9 +274,19 @@ function luminescence(parent: Group, design: QueenDesign, age: Era) {
       cheek.scale.set(1, 0.69 + flash * 0.46, 1 + 0.27 * flash)
       glow.emissiveIntensity = flash
     }
-    for (const eye of eyes) eye.scale.y = glance * (1 + 0.074 * flourish)
+    for (const eye of eyes) {
+      eye.position.y = -0.33
+      eye.scale.y = glance * (1 + 0.074 * flourish)
+    }
     beard?.(t, flourish, walk * sin(t * 3))
   }
+  function expression(blink: number, left: number, right: number) {
+    for (const eye of eyes) {
+      eye.scale.y *= 1 - 0.93 * blink
+      eye.position.y += eye.position.x < 0 ? left : right
+    }
+  }
+  return { head, animate, expression }
 }
 
 function stellarCrown(parent: Group, age: Era) {
@@ -455,7 +481,7 @@ function comet(parent: Group) {
   }
 }
 
-export function plasma(age: Era, design: QueenDesign) {
+export function plasma(age: Era, design: QueenDesign, staged = false) {
   const root = new Group(),
     colony = new Group(),
     body = new Group(),
@@ -465,7 +491,7 @@ export function plasma(age: Era, design: QueenDesign) {
   body.add(bell)
   root.name = 'pelagia'
   colony.scale.setScalar(0.0245)
-  const trail = jellyArms(body, age)
+  const trail = jellyArms(body, age, staged)
   const look = luminescence(body, design, age)
   mantle(bell, age)
   const diadem = stellarCrown(bell, age)
@@ -474,6 +500,7 @@ export function plasma(age: Era, design: QueenDesign) {
     const beat = 2.58 * t,
       jet = sin(beat),
       swell = (1 + 0.38 * walk) * 0.044 * jet
+    body.position.z = 0
     body.position.y = 8.61 + 2.3 * cos(beat) + 6.25 * flourish
     body.rotation.set(
       -0.053 + 0.091 * walk + 0.035 * cos(beat),
@@ -482,11 +509,13 @@ export function plasma(age: Era, design: QueenDesign) {
     )
     bell.scale.set(1 + swell, 1 - swell * 0.63, 1 + swell)
     bell.position.y = swell * 51
-    look(t, walk, flourish)
-    trail(t, walk, flourish)
+    look.animate(t, walk, flourish)
+    trail.animate(t, walk, flourish)
     diadem?.(t, flourish)
     visitor?.(t, walk, flourish, reveal)
   }
   animate(0, 0, 0)
-  return { root, animate }
+  return { root, animate, pose: {
+    model: colony, upper: body, head: look.head, expression: look.expression, sides: trail.limbs,
+  } }
 }

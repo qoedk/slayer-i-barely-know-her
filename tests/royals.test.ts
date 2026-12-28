@@ -649,3 +649,29 @@ test('the Full Assembly turns opposing gears and the bat folds its spars on each
   expect(root.getObjectByName('drive-gear')!.rotation.z).toBeGreaterThan(0)
   expect(root.getObjectByName('idler-gear')!.rotation.z).toBeLessThan(0)
 })
+
+test('stage gestures follow both real limbs and reset on the next frame for every court and age', () => {
+  for (const court of courts) {
+    for (const age of [0, 1, 2, 3] as const) {
+      const { root, pose, animate } = makeQueen(age, court.queen.design, true)
+      expect(pose.sides.map((v) => v.s)).toEqual([-1, 1])
+      const grip = () => pose.sides.map(({ arm, wrist }) =>
+        arm.localToWorld(new Vector3(...wrist).sub(arm.position)))
+      animate(0.47, 0, 0)
+      const before = grip()
+      expect(before[0]!.distanceTo(before[1]!)).toBeGreaterThan(0.2)
+      const face = pose.head.rotation.clone()
+      pose.head.rotation.x += 0.4
+      pose.head.rotation.z -= 0.25
+      pose.expression(1, 0.7, -0.5)
+      animate(1.6, 1, 1)
+      for (const [i, p] of grip().entries()) expect(p.distanceTo(before[i]!)).toBeGreaterThan(0.001)
+      animate(0.47, 0, 0)
+      expect(pose.head.rotation.equals(face)).toBe(true)
+      for (const [i, p] of grip().entries()) expect(p.distanceTo(before[i]!)).toBeLessThan(1e-6)
+      root.traverse((object) => {
+        if (object instanceof Mesh) object.geometry.dispose()
+      })
+    }
+  }
+})

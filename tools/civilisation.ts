@@ -1,6 +1,7 @@
 // Run from the project root with Bun. Drafts are deliberately outside the runtime registry.
 import { mkdirSync, writeFileSync, statSync, existsSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { storyVoices } from '../src/i18n/storyVoices'
 import { exchanges } from '../src/i18n/banter'
 import { blankHouse, houses, type House } from '../src/data/dynasty'
 import { blankCivilisation, type Civilisation } from '../src/i18n/civilisation'
@@ -33,6 +34,11 @@ const [, , command, id] = process.argv
 if (command === 'check' && !id) {
   validateRegistry()
   const missing = [...courts.flatMap(assets), ...missingClips('banter', Object.keys(exchanges))]
+  for (const [cue, line] of Object.entries(storyVoices)) {
+    if (!library.some((r) => r.startsWith('| ' + cue + ' |') && r.includes('`' + line.text + '`')))
+      missing.push('library.' + cue)
+    missing.push(...missingClips(line.folder, [cue]))
+  }
   if (missing.length) throw Error('Missing ElevenLabs recordings or manuscript entries: ' + missing.join(', '))
   console.log(
     'Registered courts checked',

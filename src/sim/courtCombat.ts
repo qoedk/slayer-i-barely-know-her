@@ -55,7 +55,7 @@ export function exposed(s: State, source: Side) {
   const targets: Villager[] = []
   if (source !== 'player' && s.war.homeHP)
     for (const v of s.workers)
-      if (!v.aboard && v.job.type !== 'home')
+      if (!v.captive && !v.aboard && v.job.type !== 'home')
         targets.push({
           id: -5000 - v.id,
           position: v.position,

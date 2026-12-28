@@ -1,0 +1,356 @@
+// Seeded render checks, distinct from the uninterrupted journeys. Each
+// checkpoint comes from a normal march through the preceding objectives.
+import { test, expect } from '@playwright/test'
+import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
+import { commander } from '../tests/storyBrowser'
+import { splitEscort } from '../tests/storyEscort'
+import { snapshot } from '../src/match'
+import { evening } from '../src/data/stories'
+import { step, type Order } from '../src/sim/harbour'
+import { advance, filterCommands } from '../src/sim/storyBattle'
+import { plan } from '../src/sim/storyPlan'
+import { readRecord } from '../src/sim/storyRecords'
+import type { Choice, Mark } from '../src/data/stories'
+import type { Run } from '../src/sim/stories'
+
+type View = [
+  name: string,
+  route: string,
+  chapter: number,
+  tactic: Choice,
+  goal: Mark,
+  elapsed: number,
+  trace?: string,
+  owner?: Run['owner'],
+]
+const views: View[] = [
+  ['raiders', 'BAAAABB', 2, 'A', 'east', 45, 'Next volley'],
+  ['signals', 'AAAAABB', 2, 'B', 'west', 81],
+  ['salvo', 'AAAAABB', 2, 'B', 'west', 211, 'Hull'],
+  ['meeting', 'AAAAABB', 2, 'A', 'quay', 50, 'Escort your queen'],
+  ['mooring', 'AAAAABB', 2, 'B', 'berth', 75],
+  ['relief', 'BAAAABB', 2, 'A', 'hillFort', 102, 'River gate'],
+  ['gunner', 'AAAAABB', 2, 'B', 'riverGate', 121],
+  ['sketches', 'BAAAABB', 2, 'A', 'offing', 15, 'Dispatch boats'],
+  ['guest', 'AAAAABB', 2, 'B', 'offing', 92, 'Hull'],
+  ['towing', 'AAAAABB', 3, 'A', 'towline', 101, 'Royal barge'],
+  ['landingBow', 'BAAAABB', 3, 'B', 'bowmen', 40, 'Marine tug'],
+  ['picketBow', 'BAAAABB', 3, 'B', 'bowmen', 119],
+  ['house', 'AAAAABB', 3, 'B', 'post', 20, 'Postmistress'],
+  ['cubby', 'AAAAABB', 3, 'A', 'post', 38, 'Ledger'],
+  ['book', 'AAAAABB', 3, 'B', 'book', 37, 'Postmistress'],
+  ['wet', 'AAAAABB', 3, 'B', 'safe', 62, 'Ledger'],
+  ['together', 'ABAAABB', 3, 'B', 'safe', 199, 'Postmistress'],
+  ['yard', 'ABAAABB', 3, 'A', 'siege', 38, 'Engines'],
+  ['engine', 'ABAAABB', 3, 'B', 'yardGate', 112, 'Gate'],
+  ['gateHit', 'ABAAABB', 3, 'A', 'yardGate', 200, 'Gate'],
+  ['dock', 'AAAAAAABBBB', 3, 'A', 'boat', 1, 'Hull'],
+  ['handoff', 'AAAAAAABBBB', 3, 'A', 'orchardGate', 78, 'Lunch'],
+  ['terrace', 'AABAAAAABBB', 3, 'B', 'service', 36, 'Lunch'],
+  ['stove', 'AAAAAAABBBB', 3, 'A', 'kitchen', 92, undefined, 'Yrsa'],
+  ['hedge', 'AAAAAAABBBB', 3, 'B', 'orchardGate', 13, undefined, 'Autumn'],
+  ['pursuit', 'BAAAABB', 1, 'A', 'orchard', 47, 'Clear shot'],
+  ['rescue', 'AAAAABB', 1, 'A', 'bridge', 90, 'Sail hit'],
+  ['overpass', 'AAAAABB', 1, 'A', 'bridge', 99],
+  ['riders', 'AAAAABB', 4, 'A', 'lock', 140, 'Boarding party'],
+  ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
+  ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
+  ['cordon', 'AABAABB', 6, 'B', 'admirals', 57],
+  ['firstTable', 'AAAAABB', 6, 'A', 'tables', 86, 'Covering fire'],
+  ['ring', 'BAAABAB', 6, 'A', 'seal', 71, 'Show the signet'],
+  ['musicbox', 'AAAAABB', 6, 'A', 'orchestra', 70, 'Captain'],
+  ['sideGate', 'BAAAABB', 6, 'B', 'gallery', 85, 'Gallery doors'],
+  ['galleryOpen', 'BAAABAB', 6, 'A', 'gallery', 191],
+  ['admiralty', 'AAAAABB', 6, 'A', 'admirals', 38, 'Admirals'],
+  ['saddle', 'AAAAABB', 6, 'B', 'cavalry', 63, 'Riders'],
+  ['cutter', 'AAAAABB', 6, 'A', 'turnGuns', 58, 'Blockade'],
+  ['discharge', 'AAAAABB', 6, 'A', 'turnGuns', 72],
+  ['handle', 'BAAAABB', 6, 'B', 'stableCourt', 84],
+  ['lifted', 'AAAAABB', 6, 'B', 'admirals', 36, 'Riders'],
+  ['release', 'AAAAABB', 6, 'B', 'quay', 152, 'Admirals'],
+  ['rearguard', 'BAAABAB', 6, 'A', 'quay', 130],
+  ['workers', 'AAAAABB', 7, 'B', 'barracks', 68],
+  ['coffin', 'BAAAABB', 8, 'A', 'coffin', 47, 'Hull'],
+  ['masts', 'AAAAABB', 8, 'A', 'third', 40],
+  ['families', 'AABAABB', 8, 'B', 'landing', 55],
+  ['rose', 'AAAAAAABBBB', 1, 'A', 'rose', 41],
+  ['papers', 'AAAAAAABBBB', 1, 'A', 'invitations', 4],
+  ['guests', 'AAAAAAABBBB', 1, 'A', 'rose', 126, 'Twelve queens'],
+  ['receive', 'AAAAAAABBBB', 1, 'A', 'rose', 344, 'Twelve queens'],
+  ['turning', 'BAAAAAABBBB', 1, 'B', 'jewels', 220, 'Elephants'],
+  ['sari', 'BAAAAAABBBB', 1, 'B', 'jewels', 361, 'Elephants'],
+  ['diamonds', 'AAAAAAABBBB', 2, 'A', 'jewels', 205],
+  ['retinue', 'AAAAAAABBBB', 2, 'A', 'jewels', 145, 'Elephants'],
+  ['brass', 'BAAAAAABBBB', 2, 'B', 'band', 108, 'Band'],
+  ['pavilion', 'BAAAAAABBBB', 2, 'A', 'bells', 102],
+  ['toast', 'BAAAAAABBBB', 2, 'B', 'wine', 61],
+  ['elephant', 'AAAAAAABBBB', 2, 'A', 'jewels', 73, 'Elephants'],
+  ['cross', 'AAAAAAABBBB', 2, 'A', 'elephant', 90],
+  ['load', 'AAAAAAABBBB', 4, 'A', 'timber', 1],
+  ['wood', 'AAAAAAABBBB', 4, 'B', 'settle', 78, 'Kitchen cart'],
+  ['haul', 'AABAAAAABBB', 4, 'A', 'settle', 56, 'Elephants'],
+  ['rivalHall', 'AAAAAAABBBB', 4, 'B', 'settle', 283, 'Great Hall'],
+  ['kitchen', 'AAAAAAABBBB', 4, 'B', 'settle', 356, 'Kitchen'],
+  ['hopefuls', 'AABAAAAABBB', 4, 'A', 'settle', 253, 'Hopefuls'],
+  ['shahRoof', 'AAAAAAABBBB', 4, 'A', 'stand', 205],
+  ['sariRoof', 'AABAAAAABBB', 4, 'A', 'stand', 276],
+  ['jointYard', 'AAAAAAABBBB', 4, 'B', 'build', 172],
+  ['yrsaYard', 'AABAAAAABBB', 4, 'B', 'build', 189, undefined, 'Yrsa'],
+  ['autumnYard', 'AABAAAAABBB', 4, 'B', 'build', 78, undefined, 'Autumn'],
+  ['shallows', 'AAAAAAABBBB', 5, 'A', 'shallows', 112],
+  ['flank', 'AABAAAAABBB', 5, 'B', 'flank', 118],
+  ['chain', 'AAAAAAABBBB', 5, 'A', 'chain', 17, 'Crew'],
+  ['sail', 'AAAAAAABBBB', 5, 'A', 'screen', 145],
+  ['barrier', 'AAABAAAABBB', 5, 'B', 'screen', 92],
+  ['timber', 'BBBBBBBBBBB', 5, 'B', 'screen', 155],
+  ['cut', 'BBBBBBBBBBB', 5, 'A', 'barrier', 76, 'Passage'],
+  ['tether', 'ABAAAAAAAAA', 5, 'A', 'tether', 95],
+  ['tow', 'AAAAAAABBBB', 5, 'A', 'tow', 85, 'Three judges'],
+  ['landing', 'AABBAAAABBB', 5, 'B', 'beach', 140],
+  ['ore', 'AAAAAAABBBB', 6, 'A', 'lane', 91, 'Ore carts'],
+  ['curtain', 'BBBBBBBBBBB', 6, 'B', 'wings', 119],
+  ['ruins', 'AAAAAAABBBB', 6, 'A', 'wharf', 74, 'Box office', 'Yrsa'],
+  ['barge', 'AAAAAAABBBB', 6, 'A', 'freight', 119],
+  ['skiff', 'AAAAAAABBBB', 6, 'A', 'freight', 84, 'Hull'],
+  ['copse', 'AAAAAAABBBB', 6, 'A', 'copse', 33],
+  ['wharf', 'AAAAAAABBBB', 6, 'A', 'mine', 78],
+  ['roadblock', 'BBBBBBBBBBB', 6, 'B', 'mine', 176, undefined, 'Autumn'],
+  ['retake', 'BBBBBBBBBBB', 6, 'B', 'wharf', 121, 'Take back', 'Autumn'],
+  ['guide', 'AABAAAABBBB', 7, 'B', 'witness', 86],
+  ['fetch', 'AABAAAABBBB', 7, 'B', 'bag', 38],
+  ['bag', 'AAAAAAABBBB', 7, 'A', 'silver', 90, 'Carpenter'],
+  ['interview', 'AAAAAAABBBB', 7, 'A', 'silver', 105],
+  ['picket', 'BBBBBBBBBBB', 7, 'B', 'docks', 98],
+  ['workersGuard', 'AABAABBBBBB', 7, 'B', 'docks', 73, 'Dockworkers', 'Autumn'],
+  ['couriers', 'AAAAAAABBBB', 8, 'A', 'checkpoint', 135],
+  ['picketLine', 'AABAAAABBBB', 8, 'B', 'switchback', 162],
+  ['admission', 'AAAAAAABBBB', 8, 'A', 'ridge', 45, 'Sari’s train'],
+  ['air', 'AAAAAAABBBB', 8, 'A', 'carpet', 45, 'Shah is aboard'],
+  ['goAround', 'AABAAAABBBB', 8, 'B', 'carpet', 8, 'Select Fly again'],
+  ['banking', 'AABAAAABBBB', 8, 'B', 'carpet', 58, 'Shah is aboard'],
+  ['garden', 'AABAAAABBBB', 8, 'B', 'carpet', 64],
+  ['service', 'AAAAAAABBBB', 8, 'A', 'gate', 88],
+  ['opened', 'BBBBBBBBBBB', 11, 'B', 'perimeter', 38],
+  ['loadStair', 'AAAAAAAAAAA', 11, 'A', 'supply', 240],
+  ['awning', 'AABAAAABBBB', 11, 'B', 'cover', 126, undefined, 'Yrsa'],
+  ['roseRush', 'AAAAAAAAAAA', 11, 'A', 'perimeter', 32, 'Rose arch'],
+  ['gemRush', 'BBBBBBBBBBB', 11, 'B', 'perimeter', 32, 'Elephant lane'],
+  ['locks', 'BAAAAAAAAAA', 11, 'B', 'perimeter', 93, 'Sari has the keys'],
+  ['takeHall', 'BBBBBBBBBBB', 11, 'B', 'throne', 118],
+  ['lastBeat', 'BAAAAAAAAAA', 11, 'B', 'throne', 270],
+  ['ferry', 'AAAAAAABBBB', 9, 'B', 'ferry', 31],
+  ['mirror', 'AABAAAABBBB', 9, 'B', 'upriver', 44, 'Three armies', 'Yrsa'],
+  ['feint', 'AAAAAAABBBB', 9, 'A', 'upriver', 54, 'Yrsa’s ferry', 'Yrsa'],
+  ['lookout', 'AABAAAABBBB', 9, 'B', 'ferry', 219, undefined, 'Yrsa'],
+  ['waitForAutumn', 'AABAAAABBBB', 9, 'B', 'ferry', 125, 'Waiting for Autumn'],
+  ['toll', 'AAAAAAABBBB', 9, 'B', 'toll', 137],
+  ['ashore', 'AABAAAABBBB', 9, 'B', 'outpost', 83, 'Landing party'],
+  ['privet', 'AAAAAAABBBB', 9, 'A', 'hedge', 83, undefined, 'Autumn'],
+  ['farGap', 'AABAAAABBBB', 9, 'B', 'gap', 76, undefined, 'Autumn'],
+  ['watchmen', 'AAAAAAABBBB', 9, 'A', 'crossing', 42, 'Send archers'],
+  ['charge', 'AABAAAABBBB', 9, 'B', 'crossing', 159, 'Counterattack'],
+  ['return', 'AAAAAAABBBB', 9, 'B', 'crossing', 128],
+  ['ready', 'AAAAAAABBBB', 10, 'B', 'ready', 32, 'Jade'],
+  ['command', 'AAAAAAABBBB', 10, 'B', 'siegeCrew', 99],
+  ['royal', 'AAAAAAABBBB', 11, 'A', 'throne', 146],
+  ['drawers', 'AAAAAAABBBB', 12, 'B', 'chute', 42],
+  ['turn', 'AABAAAABBBB', 12, 'A', 'ballroom', 103],
+  ['children', 'AAAAAAAABBB', 12, 'B', 'square', 68],
+  ['owners', 'AAABAAAABBB', 12, 'A', 'outpost', 106],
+  ['parade', 'AAABAAAABBB', 12, 'B', 'arch', 111, 'Elephants'],
+]
+const narrow = process.env.SMALL === '1'
+for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] of views)
+  test('live field ' + name, async ({ page }, info) => {
+    test.setTimeout(90000)
+    const r = { ...fromRoute(route, chapter - 1), owner }
+    const key = 'ravenfjord.campaign.1.' + r.story
+    let record = '',
+      atTick = -1
+    play(r, tactic, false, name === 'salvo' ? 240 : 30, (s, b) => {
+      if (
+        record ||
+        b.mode !== 'play' ||
+        b.elapsed < elapsed ||
+        !plan(r, b.pending).stages[b.phase]?.targets.includes(goal)
+      )
+        return
+      if (name === 'air' || name === 'banking' || name === 'garden') {
+        // A live halt prevents the camera or slow screenshot from
+        // outlasting the 16-tick window between unloading and capture.
+        const cp = atCheckpoint(s, b, r)
+        s = cp.s
+        b = cp.b
+        const ids = [b.navy!]
+        const cmd: Order[] = [{ type: 'halt', ids }]
+        filterCommands(s, b, cmd)
+        step(s, cmd)
+        advance(s, r, b)
+        expect(s.aboard).toBe(b.navy)
+      }
+      if (name === 'goAround') {
+        const cp = atCheckpoint(s, b, r)
+        s = cp.s
+        b = cp.b
+        const target = { x: evening.wall, z: evening.gate }
+        const cmd: Order[] = [{ type: 'march', ids: [b.navy!], target }]
+        filterCommands(s, b, cmd)
+        for (let i = 0; i < 80; i++) {
+          step(s, i ? [] : cmd)
+          advance(s, r, b)
+        }
+        expect(s.position).toEqual(target)
+        expect(s.aboard).toBe(b.navy)
+      }
+      atTick = s.tick
+      const prior = s.realm.setup.speed
+      s.realm.setup.speed = 0
+      record = JSON.stringify({
+        version: 1,
+        run: r,
+        revision: 'view',
+        history: [],
+        battle: b,
+        world: snapshot(s, ''),
+      })
+      s.realm.setup.speed = prior
+    })
+    expect(atTick, name).toBeGreaterThan(0)
+    const initial = readRecord(record, r.story)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.setViewportSize({
+      width: Number(process.env.VIEW_WIDTH) || (narrow ? 1024 : 1280),
+      height: Number(process.env.VIEW_HEIGHT) || (narrow ? 640 : 720),
+    })
+    if (narrow) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(({ key, record }) => localStorage.setItem(key, record), { key, record })
+    await page.goto('./?story=' + r.story)
+    const { hud } = commander(page)
+    await expect(hud).toHaveAttribute('data-phase', String(initial.battle!.phase), { timeout: 42000 })
+    const target = hud.locator('[data-post="' + goal + '"]')
+    const seek = trace
+      ? hud.locator('.story-trace button').filter({ hasText: trace }).first()
+      : target.locator('.story-seek')
+    await seek.click({ timeout: 12000 })
+    await page.mouse.move(222, 332)
+    const shot = async (tag: string) => {
+      await page.waitForTimeout(740)
+      await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
+    }
+    await shot('survey')
+    if (name === 'watchmen') {
+      await expect(hud.getByText('Regroup the wharf guard')).toBeVisible({ timeout: 26000 })
+      await shot('relief')
+    }
+    const bounds = await hud.boundingBox()
+    expect(bounds!.y + bounds!.height).toBeLessThan(page.viewportSize()!.height / 2 - 24)
+    const stocks = await page.locator('#hud .supplies').boundingBox()
+    const pause = await page.locator('#hud .pause-key').boundingBox()
+    const court = await page.locator('#hud .court-key').boundingBox()
+    expect(stocks!.y + stocks!.height).toBeLessThan(bounds!.y)
+    expect(stocks!.x + stocks!.width + 4).toBeLessThan(pause!.x)
+    expect(bounds!.x + bounds!.width + 4).toBeLessThan(court!.x)
+    const blocked = await hud.locator('button:not(:disabled)').evaluateAll((buttons) =>
+      buttons.flatMap((b) => {
+        const r = b.getBoundingClientRect()
+        const mid = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return r.width < 2 ||
+          r.height < 2 ||
+          r.left < 0 ||
+          r.top < 0 ||
+          r.right > innerWidth ||
+          r.bottom > innerHeight ||
+          !b.contains(mid)
+          ? [b.textContent?.trim()]
+          : []
+      }),
+    )
+    expect(blocked).toEqual([])
+    await target.locator('.story-march').click({ timeout: 12000 })
+    await shot('march')
+    if (name === 'goAround') {
+      await expect(hud).toHaveAttribute('data-phase', '3', { timeout: 24000 })
+      await expect(hud).toContainText('Hold inside with Shah and her guard')
+      await shot('landed')
+    }
+    console.log(
+      name,
+      initial.battle?.scenario,
+      atTick,
+      r.orders,
+      tactic,
+      goal,
+      owner,
+      await hud.allTextContents(),
+    )
+    expect(errors).toEqual([])
+  })
+
+// Both checkpoints start after actual fighting. The relief order, loss,
+// retry, renewed escort, reveal and order all go through the public HUD.
+for (const charge of ['bag', 'witness'] as const) {
+  test('escort relief ' + charge, async ({ page }, info) => {
+    test.setTimeout(110000)
+    const key = 'ravenfjord.campaign.1.takeover'
+    const { r, s, b, checkpoint } = splitEscort(charge, charge === 'witness' ? 255 : 2)
+    s.realm.setup.speed = 0
+    const record = JSON.stringify({
+      version: 1,
+      run: r,
+      revision: 'escort',
+      history: [],
+      battle: b,
+      world: snapshot(s, ''),
+      retry: { battle: checkpoint.b, world: snapshot(checkpoint.s, '') },
+    })
+    readRecord(record, 'takeover')
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.setViewportSize({ width: 1024, height: 640 })
+    if (charge === 'witness') await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(
+      ({ key, record }) => {
+        if (!localStorage.getItem(key)) localStorage.setItem(key, record)
+      },
+      { key, record },
+    )
+    await page.goto('./?story=takeover')
+    const { hud, button, pace, dialog, control, choose } = commander(page)
+    const shot = async (tag: string) =>
+      page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
+    const danger = hud.getByRole('button', { name: /Seized in/ })
+    await danger.click({ timeout: 42000 })
+    const trace = hud.getByRole('button', { name: 'Recover · ' + (charge === 'bag' ? 'Bag' : 'Carpenter') })
+    await expect(trace).toBeVisible()
+    await page.waitForTimeout(770)
+    await expect(page.locator('.story-drop')).toHaveText(await trace.innerText())
+    await shot('dropped')
+    if (charge === 'witness') {
+      const retry = button('Retry checkpoint')
+      await retry.waitFor({ timeout: 27000 })
+      await expect(dialog).toContainText('took the carpenter')
+      await shot('lost')
+      await retry.click()
+      await expect(hud).toHaveAttribute('data-phase', '2', { timeout: 35000 })
+      await expect(hud).toContainText('Carpenter + Bag')
+    } else {
+      await trace.click()
+      await pace()
+      await expect(trace).toHaveCount(0, { timeout: 35000 })
+      await expect(hud).toContainText('Carpenter + Bag')
+    }
+    await expect(page.locator('.story-drop')).toHaveCount(0)
+    await shot('restored')
+    await control()
+    await expect(dialog.locator('[data-part="reveal"]')).toBeVisible()
+    await button('Skip scene').click()
+    await choose(1)
+    await expect(dialog.locator('[data-part="won"]')).toBeVisible()
+    const saved = readRecord(await page.evaluate((key) => localStorage.getItem(key)!, key), 'takeover')
+    expect(saved.run.orders).toBe(r.orders + 'B')
+    expect(saved.battle?.interview?.arrived).toHaveLength(2)
+    console.log(charge, s.tick, saved.run.orders, saved.battle?.interview?.arrived)
+    expect(errors).toEqual([])
+  })
+}

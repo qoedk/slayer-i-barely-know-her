@@ -11,6 +11,7 @@ import { posts } from '../data/realm'
 import { crowd } from './folk/batching'
 import * as T from 'three'
 import { Batch, glow } from './craft'
+import {courtFor} from '../i18n/registry'
 import type { Civilisation } from '../i18n/civilisation'
 import { economy } from '../data/settlement'
 import { campaignRules } from '../data/saga'
@@ -19,6 +20,7 @@ import { longship } from './ships'
 import { skiff } from './industry'
 import type { State } from '../sim/harbour'
 import { workLine, type Structure } from '../sim/realm'
+import { registerHull } from './storyDeck'
 import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
@@ -357,13 +359,13 @@ export function rampart(
   }
   return masonry(g.mesh(),ownerStyle(japan,egypt,lake,style),gate?'gate':'wall',h)
 }
-export function makeHull(style: Civilisation['art']['ships'], kind: number) {
-  return rigBoat(hullModel(style, kind),style,kind)
+export function makeHull(style: Civilisation['art']['ships'], kind: number, moored = false) {
+  return rigBoat(hullModel(style, kind, moored), style, kind)
 }
-function hullModel(style: Civilisation['art']['ships'], kind: number) {
+function hullModel(style: Civilisation['art']['ships'], kind: number, moored: boolean) {
   const trim = Object.entries(parapets).find(([, v]) => v.ship === style)
   if (trim) {
-    const hull = kind === 1 ? longship(style) : skiff(kind === 2 ? style + 'Fish' : style)
+    const hull = kind === 1 ? longship(style,moored) : skiff(kind === 2 ? style + 'Fish' : style)
     const g = new Batch()
     crest(g, trim[0], 0, trim[1].colour)
     const cap = g.mesh()
@@ -373,7 +375,7 @@ function hullModel(style: Civilisation['art']['ships'], kind: number) {
     hull.add(cap)
     return hull
   }
-  if (kind === 1) return longship(style)
+  if (kind === 1) return longship(style,moored)
   if (kind !== 2) return skiff(style)
   switch (style) {
     case 'canoe': return skiff('trap')
@@ -545,7 +547,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       shipKeys.set(v.id, key)
       const ship = show(
         key,
-        () => shipModel(hostile ? rival : home, v.kind),
+        () => shipModel(v.court===undefined?(hostile ? rival : home):courtFor(v.court).art, v.kind),
         v.x,
         v.z,
         0.18 + (working ? 0.1 : 0.07) * Math.sin(time * (working ? 3.4 : 2) + v.id),
@@ -555,6 +557,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       if (v.path[0] && (v.path[0].x !== v.x || v.path[0].z !== v.z))
         heading.set(v.id, Math.atan2(v.path[0].z - v.z, v.x - v.path[0].x))
       ship.rotation.y = heading.get(v.id) ?? 0
+      if (s.realm.setup.theatre) registerHull(v, ship)
       if (chosen.includes(v.id)) {
         const ring = show('ring' + v.id, () => new T.Mesh(ringShape, ringPaint), v.x, v.z, 0.24)
         ring.renderOrder = 4
@@ -595,7 +598,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         if (gate) {
           section.rotation.y = mask & 10 ? Math.PI / 2 : 0
           const near = (a: { position: Point }) => Math.hypot(a.position.x - v.x, a.position.z - v.z) < 2.6
-          const open = v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
+          const open = v.service ? !v.rival && v.access !== 2 : v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
             v.access !== 2 &&
             ((s.war.yrsa.hp && near(s)) ||
               s.workers.some((w) => !w.aboard && near(w)) ||

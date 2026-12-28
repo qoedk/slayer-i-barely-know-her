@@ -1,0 +1,13 @@
+chapter,speaker,cue,asset,seconds,hz,channels,integratedLUFS,truePeakDBTP,chrome
+2,Sari Not Sorry,GP-04,public/takeover/GP-04.mp3,4.110000,44100,1,-15.0,-2.3,ended
+1,Sari Not Sorry,GP-07,public/takeover/GP-07.mp3,4.110000,44100,1,-14.6,-2.5,ended
+8,Sari Not Sorry,GP-26,public/takeover/GP-26.mp3,2.910000,44100,1,-14.9,-3.0,ended
+11,Sari Not Sorry,GP-32,public/takeover/GP-32.mp3,2.430454,44100,1,-14.7,-4.4,ended
+3,Sari Not Sorry,GP-40,public/takeover/GP-40.mp3,2.110000,44100,1,-14.7,-3.8,ended
+7,Producer,GP-41,public/takeover/GP-41.mp3,2.030000,44100,1,-14.9,-2.3,ended
+7,Carpenter,GP-42,public/takeover/GP-42.mp3,2.670000,44100,1,-14.9,-2.3,ended
+7,Carpenter,GP-43,public/takeover/GP-43.mp3,1.150454,44100,1,-14.8,-2.3,ended
+9,Yrsa Major,GP-44,public/takeover/GP-44.mp3,4.110000,44100,1,-15.4,-2.3,ended
+8,Shah Nuff,GP-45,public/takeover/GP-45.mp3,2.990000,44100,1,-14.8,-4.3,ended
+11,Shah Nuff,GP-46,public/takeover/GP-46.mp3,7.870000,44100,1,-14.6,-3.8,ended
+11,Sari Not Sorry,IN-10,public/sari/IN-10.mp3,2.720000,44100,1,-14.0,-0.7,ended

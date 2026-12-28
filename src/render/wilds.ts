@@ -10,7 +10,7 @@ import {crane} from '../data/crane'
 import {bamboo,driftingPetals,strait} from './crane'
 import {keep,cherry} from './japan'
 import { lotus, localKeep, seaMist, sentryStone } from './landscapes'
-import { scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
+import { fordDepth, storyCrossing, centre, scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -31,7 +31,7 @@ export function landscapeHeight(x: number, z: number) {
   // A half-metre strip outside the detailed pier still rounds to the last
   // village cell. That cell is submerged at the southern edge. Treating it
   // as generic ground leaves a bright grass line right across the bay.
-  if (atlas[i] === 'sea' || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
+  if (atlas[i] === 'sea' || (atlas[i] === 'road' && storyCrossing(centre(i).x,centre(i).z)) || fordDepth(x, z) > 0 || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
   if(japanMap){
     if(crane.bridges.some(p=>Math.abs(p.x-x)<5.4&&Math.abs(p.z-z)<3.05))return -1
     if(atlas[i]==='ridge'){
@@ -215,6 +215,8 @@ function terrain(world: T.Group, planted: boolean) {
             lilies.push([[x,.09,z],[1,1,1],hash(i,86)*6,new T.Color(0xffffff)])
           }
           if (kind === 'sea'||(japanMap && y<0)) continue
+          // Leave the two paved decks free of the normal river-bank rubble.
+          if (kind === 'road' && storyCrossing(centre(i).x, centre(i).z)) continue
           const crag = kind === 'ridge'
           const coast = [1, -1, cols, -cols].some((d) => atlas[i + d] === 'sea')
           for (let j = 0; j < (crag ? (landscape ? 2 : 4) : coast ? 9 : 5); j++) {

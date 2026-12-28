@@ -1,4 +1,13 @@
+import { fieldBeat } from './storyPercussion'
+import { royalLift } from './sim/storyCarpet'
+import { captionFor, instruments as fieldHints } from './i18n/storyField'
+import { storyField } from './render/storyField'
 import { courtPalette } from './theme'
+import {storyName} from './i18n/storyCast'
+import {choreography} from './data/stories'
+import {atPools,pickBridge} from './data/storyMaps'
+import {active as campaignBook} from './storySave'
+import {filterCommands,plan as chapterPlan,point as waypoint} from './sim/storyBattle'
 import { secondary, secondaryInput, type ClickPoint } from './secondary'
 import { actionKey } from './bindings'
 import { controlText } from './i18n/keys'
@@ -85,9 +94,18 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     checkpoint(state)
     playlog.save()
   })
+  if(campaignBook)document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden||!ready.peek())return
+    paused.value=true
+    checkpoint(state)
+  })
   const view = stage(renderer, court.art, rival.art)
+  const drawStory = campaignBook?.battle ? storyField(view.world,state,campaignBook.run,campaignBook.battle) : undefined
   const drawRealms = realms(view.world, court.art, rival.art)
-  const hero = royal(court.queen.design)
+  let commanding=campaignBook?.battle?.activeCourt??state.realm.setup.faction
+  let hero = royal(courtFor(commanding).queen.design)
+  const cast=new Map([[commanding,hero]])
+  if(campaignBook)courtVoice(courtFor(commanding),()=>state.court.profile.style,say,rival)
   const drawVoxels=voxelLayer(view.world,view.camera)
   const drawEffects = effects(view.world)
   view.world.add(hero.group, hero.marker)
@@ -142,6 +160,49 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     lowView.value = false
     zoom.value = cam.normal
   }
+  if(campaignBook)desk.pan(campaignBook.battle?.handoff??state.position,true,choreography.mapZoom)
+  // Show the actual claimed plots in the projector. The paused loop has
+  // already drawn the troops. Only the viewpoint and pennants change.
+  if(campaignBook?.battle?.river || campaignBook?.battle?.postHouse)desk.survey={
+    source:canvas,
+    plot:key=>state.sites.find(v=>v.id===campaignBook?.battle?.works?.[key]),
+    paint(p,height,time,closing){
+      const at=vec(p.x,1.18,p.z).applyAxisAngle(vec(0,1,0),cam.angle)
+      view.aim(at,height,cam.pitch)
+      drawStory?.(clock,closing?time:undefined)
+      view.draw(clock,false,hero.group.position,state,[])
+    },
+    restore(){
+      if(graphicsFault.peek())return
+      view.aim(focus,zoomHeight,pitch)
+      drawStory?.(clock)
+      view.draw(clock,false,hero.group.position,state,desk.ids.peek())
+    },
+  }
+  function changeCommand(){
+    const b=campaignBook?.battle
+    if(!b||b.activeCourt===undefined||commanding===b.activeCourt)return
+    commanding=b.activeCourt
+    const actor=courtFor(commanding)
+    hero.group.removeFromParent()
+    hero.marker.removeFromParent()
+    hero=cast.get(commanding)??royal(actor.queen.design)
+    cast.set(commanding,hero)
+    view.world.add(hero.group,hero.marker)
+    Object.assign(state.court.profile,{name:storyName(commanding,'takeover'),beard:actor.queen.design.beard,wig:actor.queen.design.wig})
+    courtVoice(actor,()=>state.court.profile.style,say,rival)
+    Object.assign(old,state.position)
+    lastLook=''
+    desk.selectArmy(state.war.army.filter(u=>u.court===commanding).map(u=>u.id))
+    desk.pan(state.position,true,choreography.mapZoom)
+  }
+  function storyMarkers(){
+    if(!campaignBook?.battle)return
+    const {battle:b,run}=campaignBook
+    return chapterPlan(run,b.pending).stages[b.phase]?.targets.map((m,i)=>({
+      p:waypoint(b,m),held:!!b.flags[i],contested:!!b.contested?.[i],name:captionFor(b.scenario,m)
+    }))
+  }
   const paintMap = cartographer()
   function map() {
     if (inspect.value) portrait(false)
@@ -158,6 +219,12 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   }
   function visit() {
     if (inspect.value) portrait(false)
+    if(campaignBook?.battle){
+      const current=campaignBook.battle
+      const mark=chapterPlan(campaignBook.run,current.pending).stages[current.phase]?.targets[0]
+      if(mark)desk.pan(waypoint(current,mark),true,choreography.mapZoom)
+      return
+    }
     if (rivalView.value) {
       home()
       return
@@ -297,6 +364,13 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   function findQueen(focus=true,time=performance.now()) {
         if (!state.war.yrsa.hp) {endPress();return say(controlText.recovering)}
         if (state.aboard) {
+          const travel=campaignBook?.battle
+          const air=travel?.navy===state.aboard && royalLift(state,travel)
+          if (air) {
+            desk.selectArmy([air.id])
+            desk.pan(air.position)
+            return say(fieldHints.onCarpet)
+          }
           const boat=state.realm.ships.find(v=>v.id===state.aboard)
           if (boat) {
             const again=desk.fleet.value.includes(boat.id) && time-queenPress<=cam.input.queenDoubleMs
@@ -335,6 +409,11 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     ray.setFromCamera(pointer, view.camera)
     const hit = ray.ray.intersectPlane(plane, vec(0, 0, 0))!
     hit.applyAxisAngle(vec(0, 1, 0), -cam.angle)
+    if(state.realm.setup.theatre && !atPools(state.realm.setup.theatre) && !desk.fleet.value.length){
+      const along=ray.ray.direction.clone().applyAxisAngle(vec(0,1,0),-cam.angle)
+      const deck=pickBridge(hit,along)
+      if(deck)return hit.addScaledVector(along,deck)
+    }
     // Pick the highest tread under the pointer before falling back to the quay.
     const { stairs, lift, hall } = seat
     if (lift) {
@@ -478,7 +557,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   canvas.oncontextmenu = secondaryEvent
   canvas.onauxclick = secondaryEvent
   function selectDefences(e:ClickPoint,multiple=false,acrossMap=false) {
-    const works=state.realm.works.filter(v=>!v.rival && (v.kind==='wall'||v.kind==='gate'))
+    const works=state.realm.works.filter(v=>!v.rival && !v.service && (v.kind==='wall'||v.kind==='gate'))
     let section:typeof works[number]|undefined
     let best=innerHeight/zoomHeight
     for (const v of works) for (const h of v.arrows?[.8,1.6,2.4,3.2]:[.8,1.6,2.4]) {
@@ -983,16 +1062,27 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const started = measuring ? performance.now() : 0
     const initialTick = state.tick
     const playing = !result.value
-    if (!result.value) accum += dt * campaignRules.speed[state.realm.setup.speed]!
+    // The loader needs a rendered frame before it mounts the HUD. A restored
+    // scene or decision must reach that frame without advancing its world.
+    if (!result.value && (!campaignBook || (ready.peek() && campaignBook.battle?.mode === 'play')))
+      accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)
+      if(campaignBook?.battle)filterCommands(state,campaignBook.battle,orders)
       const before = orders.length ? playlog.balances() : undefined
       step(state, orders, playlog.trace)
       accum -= period
       checkMatch(state)
+      if(campaignBook)changeCommand()
+      const scene=campaignBook?.battle
+      const beat=scene && fieldBeat(scene,state.tick)
+      if(beat)harbourSound(beat)
+      const shot=campaignBook?.battle?.pools?.last
+      if(shot?.tick===state.tick)harbourSound(shot.hit==='timber'?'knock':'clash')
       playlog.observe(result.value, orders, before)
       orders.length = 0
+      if(paused.peek()){accum=0;break}
       if (result.value) {
         accum = 0
         Object.assign(old, state.position)
@@ -1013,6 +1103,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const simulationMs = measuring ? performance.now() - started : 0
     while (seen < state.notices.length) {
       const n = state.notices[seen++]!
+      // The regional watch posts still pay tribute. Their tutorial would
+      // give a competing capture order in the middle of a story objective.
+      if (campaignBook && n.type === 'found') continue
       const chest = caches[n.index]!
       if (n.type === 'cache') say(coast.cache + '  ·  +' + chest.amount + ' ' + ui[chest.kind])
       else if (n.type === 'lost') say(saga.lost + ' ' + coast.names[n.index])
@@ -1040,14 +1133,14 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const look = profile.gown + profile.wig + profile.beard
     if (lastEra !== state.court.era) {
       lastEra = state.court.era
-      const line = !desk.banter('age') && speak('age', state.court.era - 1)
+      const line = !campaignBook && !desk.banter('age') && speak('age', state.court.era - 1)
       say(en.ages[lastEra] + ' · ' + text.chapters[lastEra] + (line ? '\n' + line : ''))
       chime(lastEra)
     }
     if (wanted !== currentAge || lastLook !== look) {
       currentAge = age.value = wanted
       const model = hero.outfit(currentAge, profile)
-      html.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge,court.theme.deep) + ')')
+      html.style.setProperty('--medal', 'url(' + medal(view.renderer,model,currentAge,courtFor(commanding).theme.deep) + ')')
       lastLook = look
       reveal = clock
     }
@@ -1069,18 +1162,21 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       else view.world.add(hero.group)
       updateCamera = true
     }
+    const aboard = campaignBook?.battle
+    const passenger = !display && state.aboard && aboard?.navy === state.aboard ? royalLift(state, aboard) : undefined
     hero.draw(
       pos,
       clock,
-      display ? 0 : walk,
+      display || passenger ? 0 : walk,
       Math.min(
         clamp((clock - reveal) / cfg.revealTime, 0, 1),
         display ? 1 : (state.tick - state.war.yrsa.attack) / (cfg.tick * 0.73),
       ),
       display ? turn : heading,
       Number(display),
-      desk.queenSelected.value,
+      !passenger && desk.queenSelected.value,
       state.path.at(-1),
+      passenger,
     )
     let edgeX = 0,
       edgeZ = 0
@@ -1153,11 +1249,11 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       reveal = clock
       burst('flash', pos.x, 1, pos.z, 8)
       burst('sparks', pos.x, 2, pos.z, 36, 1.4)
-      speak('return')
+      if(!campaignBook)speak('return')
     }
     returning = !!state.war.yrsaReturn
     if (returning || state.aboard) hero.marker.visible = false
-    hero.group.visible = display || (!state.aboard && !!state.war.yrsa.hp)
+    hero.group.visible = display || ((!state.aboard || !!passenger) && !!state.war.yrsa.hp)
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
     const line = aimOrder.value
@@ -1176,6 +1272,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     drawEffects(clock)
     if (!display)drawVoxels(state,clock)
     const drawStart = measuring ? performance.now() : 0
+    if (!display) drawStory?.(clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     const drawMs = measuring ? performance.now() - drawStart : 0
     if (!display && !hidden.value && !aftermath.value) {
@@ -1192,6 +1289,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
             [ground(0, 0), ground(innerWidth, 0), ground(innerWidth, innerHeight), ground(0, innerHeight)],
             regional.value,
             desk.ids.value,
+            storyMarkers(),
           )
         lastMap = state.tick
         lastMapExpanded = regional.value

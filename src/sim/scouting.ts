@@ -16,6 +16,11 @@ import { seek, cols, rows, length, cell, sq, centre, journey, nearest } from './
 import { walk, route } from './paths'
 
 type Notice = { type: 'found' | 'captured' | 'retreat' | 'cache' | 'lost'; index: number }
+// A scripted target can stay marked in the mist. Its garrison still needs
+// a scout. Use the same rule for its model, life bar, hit test and map dot.
+export function visibleOpponent(s: State, u: Fighter) {
+  return !u.hidden && ((!s.contest && !s.realm.setup.theatre) || s.chart[cell(u.position)] === 255)
+}
 export function expedition() {
   const chart = new Uint8Array(length)
   for (let i = 0; i < length; i++) {

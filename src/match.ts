@@ -1,5 +1,7 @@
 import { launchQuery } from './launchQuery'
 import { upgradeSites } from './sim/advancement'
+import {storyName} from './i18n/storyCast'
+import { active, address, enterStory, openStory, saveStory, storyTick } from './storySave'
 import {validContest} from './sim/crowns'
 import { battleType, difficultySlugs, UnsupportedBattle, type BattleType } from './data/modes'
 import { resources } from './data/settlement'
@@ -78,6 +80,15 @@ export function entry() {
   } catch {
     storageError.value = true
   }
+  const story=params.get('story')
+  if(story==='byoc'||story==='takeover'){
+    const session=enterStory(story,decode)
+    if(!session){history.replaceState(null,'','?campaigns');return 'home'}
+    requestedSetup=session.setup
+    restored=session.state
+    gameId=crypto.randomUUID()
+    return 'play'
+  }
   const side = factionSlug(params.get('faction'))
   const seed = params.get('seed') ?? ''
   const explicit = /^\d{1,6}$/.test(seed)
@@ -143,6 +154,11 @@ export function retryLegacy(fallback: string) {
   if (previousGraphicsError || (!requestedSetup && requestedSlot === undefined)) return false
   try {
     const id = crypto.randomUUID()
+    // A skirmish ticket cannot restore a chapter's cast, order and checkpoint.
+    if (active) {
+      location.replace(address(active.run.story) + '&xbox&webgl1')
+      return true
+    }
     const ticket = { setup: requestedSetup, slot: requestedSlot, fallback }
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
     const { short } = launchQuery(location.search)
@@ -158,7 +174,7 @@ export function retryLegacy(fallback: string) {
 export function retryGame(started:boolean) {
   // A failed import consumes the first ticket before the simulation starts.
   // Issue a new ticket for exactly that setup or saved slot, never a new roll.
-  if (started || !requestedSetup && requestedSlot===undefined) location.reload()
+  if (active || started || !requestedSetup && requestedSlot===undefined) location.reload()
   else {
     const { short } = launchQuery(location.search)
     if (requestedSlot !== undefined) enterGame({ slot: requestedSlot }, short)
@@ -363,6 +379,7 @@ export function readSlot(id: number) {
   }
 }
 export function writeSlot(s: State, id: number, name: string) {
+  if(s.realm.setup.theatre)return false
   try {
     if(futureSlot(id)){unsupported.value=true;return false}
     const named=id>0 && id!==resumeSlot
@@ -385,6 +402,7 @@ export function loadSlot(id: number) {
 }
 
 export function checkpoint(s: State) {
+  if(s.realm.setup.theatre)return active&&saveStory(s,snapshot)
   if (!result.value && !s.resolved) writeSlot(s, resumeSlot, saveName)
 }
 
@@ -401,7 +419,8 @@ export function newMatch() {
     s.realm.setup.terrain,
     s.realm.setup.starts,
     s.realm.setup.port,
-      s.realm.setup.waterfront === 1,
+    s.realm.setup.waterfront === 1,
+    s.realm.setup.theatre,
   )
   if (!s.court.profile.name) {
     const court = courtFor(s.realm.setup.faction)
@@ -410,8 +429,14 @@ export function newMatch() {
     s.court.profile.wig = court.queen.design.wig
   }
   const style = s.court.profile.style
-  restore(s.court.profile, s.realm.setup.faction)
+  if(active){
+    openStory(s)
+    const id=active.battle?.activeCourt??s.realm.setup.faction!
+    const {design}=courtFor(id).queen
+    Object.assign(s.court.profile,{name:storyName(id,active.run.story),beard:design.beard,wig:design.wig})
+  }else restore(s.court.profile, s.realm.setup.faction)
   if (s.tick) s.court.profile.style = style
+  if(active&&!active.world)saveStory(s,snapshot)
   return s
 }
 export function toggleClean() {
@@ -423,6 +448,9 @@ export function toggleClean() {
   }
 }
 export function checkMatch(s: State) {
+  if(s.realm.setup.theatre){if(storyTick(s,snapshot))paused.value=true
+    return
+  }
   if(s.contest){
     if(s.contest.result)result.value=s.contest.result.outcome
     else if(s.tick%(settings.tick*120)===0)writeSlot(s,0,'')

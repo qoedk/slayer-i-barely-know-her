@@ -62,8 +62,9 @@ import {
 export type Structure = keyof typeof c.building
 export type Turret = { lookout?: number; volley?: 'rapid' | 'heavy' }
 export type Work = Point &
-  Turret & { rival?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
+  Turret & { rival?: boolean; service?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
 export type Ship = Point & {
+  court?:number
   id: number
   kind: number
   hp: number
@@ -94,6 +95,7 @@ export const transport = 0,
   warship = 1,
   fisher = 2
 export type Setup = {
+  theatre?: import('../data/storyMaps').Theatre
   battle?:import('../data/modes').BattleType
   tutorial?: import('../data/haus').Course
   faction?: Faction
@@ -843,7 +845,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     if (job.unit.myth) change(r, 'favour', c.summonCost.favour, 'refund:special')
   }
   pathOrder(s, action, i)
-  const work = p && r.works.find((a) => !a.rival && sq(a, p) === 0)
+  const work = p && r.works.find((a) => !a.rival && !a.service && sq(a, p) === 0)
   if (action === 'dismantle' && work && (work.kind === 'wall' || work.kind === 'gate')) {
     trace?.dismantle({ ...work, id: work.x + ',' + work.z })
     r.works = r.works.filter((a) => a !== work)
@@ -941,6 +943,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
       r.setup.starts,
       r.setup.port,
       r.setup.waterfront === 1,
+      r.setup.theatre,
     )
   if (action === 'ship') {
     const selected = new Set(d.crew)
@@ -1001,7 +1004,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         u.path = route(u.position, shore, s.sites)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.aboard) {
+      if (d.crew?.includes(u.id) && !u.captive && !u.aboard) {
         u.board = v.id
         u.pending = []
         u.job = { type: 'walk', target: shore }
@@ -1022,7 +1025,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         w.army.splice(w.army.indexOf(u), 1)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
+      if (d.crew?.includes(u.id) && !u.captive && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
         u.aboard = v.id
         u.job = { type: 'idle' }
         u.pending = []

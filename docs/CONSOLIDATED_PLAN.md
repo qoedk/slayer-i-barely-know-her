@@ -1,8 +1,8 @@
 # Ravenfjord · consolidated plan · 28 December 2026
 
-**Start on existing local main. Keep the public beta available while testing.** The shortest route to a candidate is to bring in the laptop and reporting work, verify the rival changes, then test capital defence and warnings. Keep campaign integration separate until its save and browser checks pass. This is a recommended sequence. Nothing in this review authorises a release or deletion.
+**Use existing local main for all work.** The owner authorised consolidation, rival AI and capital defence. Read [the integration record](INTEGRATION.md) before returning to an older checkout. Leave the live beta, previous offline builds and working copies in place.
 
-## What the recent chats left
+## What the recent chats left before integration
 
 Snapshot before this document. Commit counts are relative to local main at `61071ac`. The branch names below refer to the primary repository unless stated otherwise.
 
@@ -18,14 +18,14 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 ### 1 · Preserve and reconcile
 
-- [ ] Check the original root notes, both local START_HERE files under `output/rival-balance` and `output/public27`, then `git worktree list`, `git status -sb` and current refs. The active main checkout lives under `output/rival-balance/main`. Never treat the whole output tree as build waste. Keep private reports, local launchers, personal notes and credentials outside Git. Use one low-priority job at a time.
-- [ ] Preserve the temporary court edits and review the inventory below before cleanup. Refresh each preview with `git merge-tree --write-tree main codex/public-readiness` or the campaign branch. These previews compare each branch separately. Recheck after either side changes.
-- [ ] Integrate readiness first when resumed. The preview conflicted only at the top of `docs/CHANGELOG.md`. Keep both histories. Check both rival activity and single-attempt sections survived in [diagnostics](DIAGNOSTICS.md). Confirm no runtime or asset delta against pre-merge main. Check the pairing and performance tools against revised costs, restore defaults and timelines.
+- [x] Reviewed the original notes, both local handovers and refs. Work on existing main under `output/rival-balance/main`. Keep private reports, local launchers, personal notes and credentials outside Git. Run one low-priority job at a time.
+- [x] Preserved outstanding files, both comparison repositories, all trial branches and seven stashes. Retained the original worktrees. See [the decisions by source](INTEGRATION.md#what-was-preserved-separately).
+- [x] Integrated readiness first. Kept both histories and both diagnostics sections. No runtime or asset differences in that merge. Validated 809 rows in 17 tables and checked that a mismatched report was rejected. Fresh performance measurements remain in step 5.
 
 ### 2 · Establish the rival baseline before tuning
 
 - [ ] The recorded single-worker verification passed type checks, lint, 1,124 tests, 20 registrations and a build. Browser and full recording checks remain. Follow [the exact restart steps](RIVAL_BALANCE.md#next-checks-after-the-pause). Check direct difficulty links, named saves, older stockpiles, reload, disband, workers, gardens, harbour routes, builder recovery and actual JSON and ZIP downloads paired by match ID.
-- [ ] Run the full fortified switch with and without recording. Match summaries, elapsed decision ticks and retained events plus omissions. Keep match log v2 and optional rivalActivity v1 compatible. Preserve existing costs for paid queues and old harvest clocks.
+- [x] Before tuning, the merged game reproduced the earlier fortified switch. Plain and recorded summaries matched at 52,506 ticks. All decision ticks, 1,865 events, 88 samples, no omissions, ledger totals and difficulty changes reconciled. Preserve match log v2 and optional rivalActivity v1, paid queues and old harvest clocks.
 - [ ] **Mistbound Mount, seed 141162.** Axiom against Mali, strategic, fresh Medium and Hard, then Easy to Hard at 27:04.6. Record when pressure changes the player's plan, new sites, return after a barracks loss, scout losses, Grain, waits, age versus Hall affordability and late surplus. Compare defended homes and tower lines. Scripted wins of 12/14 Medium and 14/14 Hard and 40/40 recoveries do not predict human difficulty.
 
 ### 3 · Give every main Hall a defensible response window
@@ -34,12 +34,12 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [ ] Compare exposed, tower-covered and siege attacks. Measure warning, contact, first hit, half health, last reinforcement opportunity and defeat or interrupted capture. Check the final raid ramp and whether the alert stays visible and locatable amid construction and research, with sound on and muted.
 - [ ] Test stronger protection on every side, one variable at a time. Player damage caps, the rival's 12-second occupation and independent or allied capital rules need separate tests. Raising displayed rival HP alone cannot delay occupation. Keep five-second frontier holds and secondary Hall HP distinct. No target duration agreed. Cover all courts, tiers I–III, team and free-for-all, owners after capture, interrupted and competing holds, volleys, older saves, mid-attack reload and crown victory. Compare response time and stalled matches before adopting a change.
 
-### 4 · Finish the campaigns on their existing branch
+### 4 · Finish campaign qualification on integrated main
 
-- [ ] Fix duplicate `opened` fixtures at lines 63 and 133 in `tools/storyFields.spec.ts`. Preserve both cases. Run `bun run test:e2e --config story.playwright.config.ts --list`. Resolve older Crown 6 saves missing `battle.breakout` before integration. Chapter recovery can discard the current battle and pending order.
+- [x] Separated the gallery and perimeter fixtures. Discovery finds 148 cases. Loaded and finished 54 generated legacy checkpoints on the original five-stop route with the saved order intact. Keep the [campaign handover](../campaigns/HANDOVER.md) for further play and visual checks.
 - [ ] Rerun `bun tools/storyCasting.ts 6` for 760 revised escapes. Compare timing, losses and retries against the 32 revised trials and eight retries. Review 14 views at two widths, four story beats, captain, throne, sound, captions and motion. Apply the [visual procedure](DESIGN.md#side-by-side-visual-review) with actual models, all four queen stages and owner-specific art.
 - [ ] Test Crown 7's eight combinations, revisit 1, 4 and 5, then both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. The 11 Takeover performances were approved in `5e62998`. Preserve manuscript IDs and check playback.
-- [ ] Integrate only after the above checks. The independent preview found **nine conflicts** across 365 changed files. Preserve both changelogs. Reconcile `src/game.ts`, `src/orders.tsx` and `src/strategy.ts` for input, story controls and alerts, `src/match.ts` for launch and migration, `src/render/homestead.ts` and `src/render/realms.ts` for owner art and gardens, and `src/sim/battle.ts` and `src/sim/march.ts` for mission rules, raids and movement. Review automatically combined harbour, disband, scouting and settlement logic. Repeat ordinary skirmish and story reloads separately, full story journeys and step 5 on the integrated revision.
+- [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 
 ### 5 · Qualify each candidate and decide on wider release
 
@@ -64,4 +64,4 @@ Use [the roadmap](ROADMAP.md) and [Phase C](PHASE-C.md) for fresh-seed seat bias
 - **Separate release repository.** Under `output/public27/release` there are 18 branches and 20 worktrees. Nine branches have 17 commits outside `98b6839` collectively. Compare beards, force-size, hard-breach, hard-scout-budget, path-obelisk, quay-crossing, routes, strategy-trials and walled-meadow with shipped work and rejected trials. Equivalent features can have different hashes, including beards `69e271c` and meadow searches `a92d9f9`. Ten tracked tool edits remain across aviation, pressure-base, stand, villagers and wall. The release checkout itself has 14 untracked entries. Review local configs, probes and trial outputs separately.
 - Retain the release repository's six stashes pending comparison, covering Pelagia `5457ae4`, worker art `724a139`, mixed autostash `94403b8`, startup `bdc6b3e`, Library resize `e3b36a3` and graphics `d8b1a2c`. Separate game and comparison repositories at `1e8a294` and `33d8cf6` hold older baselines. Game has three untracked fixture or trial files. Comparison is clean.
 
-Before cleanup, classify each outstanding diff as already shipped, superseded experiment, local-only evidence or a change to port and test. Preserve unique files and obtain a cleanup decision. The local inventory is a list of paths, not a backup.
+This is the pre-merge inventory. The initial path list is now accompanied by verified copies and the [integration record](INTEGRATION.md). Keep all originals. No cleanup is required to continue.

@@ -1,3 +1,4 @@
+import {active as campaignBook} from './storySave'
 import {format} from './i18n/modes'
 import {allegiance,carrying,crownView,contenders,type Owner} from './sim/crowns'
 import { combine, onScreen, touches, workerBody, workersInBox, soldierBody, shipBody } from './selection'
@@ -13,6 +14,7 @@ import { campaignRules } from './data/saga'
 import { saga } from './i18n/saga'
 import { clean } from './match'
 import { scoutLabel } from './i18n/animals'
+import { soldierLabel, worksComment, worksLabel } from './i18n/storyRoster'
 import { targets } from './sim/rival'
 import { exposed, visibleHand, visibleOpponent, visibleOpponents } from './sim/courtCombat'
 import { cell, seat,sq } from './sim/terrain'
@@ -26,7 +28,7 @@ import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
 import { posts, region } from './data/realm'
-import { claimed } from './sim/scouting'
+import { claimed, visibleOpponent as opponentShown } from './sim/scouting'
 import { coast } from './i18n/coast'
 import { computed, signal } from '@preact/signals'
 import * as T from 'three'
@@ -60,14 +62,14 @@ export function commandDesk(
   pan: (p: Point, wide?: boolean, height?: number) => void,
 ) {
   const rival = courtFor(state.realm.setup.rival), home=courtFor(state.realm.setup.faction)
-  const banter = rivalry(state, home, rival)
+  const banter = campaignBook?()=>false:rivalry(state, home, rival)
   let besieged = state.war.occupation > 0
   const tree = signal('')
   const council = signal(false)
   const northern = signal(false)
   const zone = signal<keyof typeof areas>('meadow')
   const saved = signal(true),
-    save = persist(state.court.profile, state.realm.setup.faction)
+    save = campaignBook?()=>true:persist(state.court.profile, state.realm.setup.faction)
   function change(d: Decree) {
     const reason = refusal(state, d)
     if (reason) return say(text.error[reason])
@@ -142,7 +144,7 @@ export function commandDesk(
   const projected = new T.Vector3()
   function project(p: Point, h = 0) {
     projected
-      .set(p.x, cfg.height + h + stairLift(p), p.z)
+      .set(p.x, cfg.height + h + ('crew' in p ? 0 : stairLift(p)), p.z)
       .applyMatrix4(view.world.matrixWorld)
       .project(view.camera)
     return { x: ((1 + projected.x) * innerWidth) / 2, y: ((1 - projected.y) * innerHeight) / 2 }
@@ -229,6 +231,8 @@ export function commandDesk(
       if (fort)
         return saga.rival + ' ' + rival.buildings[fort.kind] + ' · ' + (durability(fort) - (fort.loss ?? 0)) + ' HP'
       const u = h.type === 'enemy' ? visibleOpponent(state, h.id) : w.army.find((a) => a.id === h.id)
+      const ownerName = u && soldierLabel(state, u, clean.value)
+      if (u && ownerName) return ownerName + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
       if (u?.kind==='scout') return scoutLabel((h.type==='enemy'?rival:home).art.scout,clean.value) + ' · ' + u.hp + ' / ' + ranks.scout.hp
       return u
         ? (u === w.hilda ? war.name : h.type === 'enemy' && u.kind !== 'queen' ? rival.units[u.kind] : troopName(u)) + ' · ' + u.hp + ' / ' + ranks[u.kind].hp
@@ -248,7 +252,7 @@ export function commandDesk(
     if (h.type === 'site') {
       const site = state.sites.find((v) => v.id === h.id)!
       return (
-        (clean.value ? ui[site.kind] : saga.puns[site.kind]) +
+        worksLabel(state, site, clean.value) +
         '  ·  ' +
         (complete(site) ? ui.benefit[site.kind] : ui.resume)
       )
@@ -817,9 +821,10 @@ export function commandDesk(
     }
     while (events < w.events.length) {
       const event = w.events[events++]!
+      if(campaignBook&&['contact','queenBack','fallen','victory','defeat','outpost','retreat','raid'].includes(event))continue
       const talking = banter(event)
       const cue = event === 'queenFalls' ? 'crown' : event === 'victory' ? 'win' : event
-      const line = !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
+      const line = !campaignBook && !talking && (cue === 'raid' || cue === 'crown' || cue === 'defeat' || cue === 'win') && speak(cue)
       const alert = state.contest && (event==='victory'||event==='defeat')?format.result[event]:event === 'raid' && w.wave?.objective ? text.operations[w.wave.objective.kind] : war.event[event]
       if (!talking || (event !== 'contact' && event !== 'queenBack')) say(alert + (line ? '\n' + line : ''))
       if (event === 'arrived' || event === 'victory' || event === 'contact')
@@ -832,7 +837,7 @@ export function commandDesk(
         announced.add(site.id)
         if (w.defeatedAt >= 0 && state.tick - w.defeatedAt < 4) continue
         chime(1)
-        say(ui[site.kind] + ' ' + ui.finished + '  ·  ' + ui.comments[site.kind])
+        say(worksLabel(state, site) + ' ' + ui.finished + '  ·  ' + worksComment(state, site))
       }
     }
     // A replacement hire takes a vacant slot, so the array length can stay the same.
@@ -877,7 +882,7 @@ export function commandDesk(
         ...project(site, 3.82),
         key: 's' + site.id,
         progress,
-        label: active ? ui[site.kind] : queued ? ui.queued : ui.paused,
+        label: active ? worksLabel(state, site) : queued ? ui.queued : ui.paused,
       })
     }
     for (const [i, p] of posts.entries()) {
@@ -899,7 +904,7 @@ export function commandDesk(
     const fighters = [...w.army, ...w.guards, w.hilda, w.yrsa]
     for (const [i, u] of fighters.entries()) {
       const enemy = i >= w.army.length && u !== w.yrsa
-      if(enemy && (u.hidden || (state.contest&&state.chart[cell(u.position)]!==255))) continue
+      if (enemy && !opponentShown(state, u)) continue
       const health = u.hp / ranks[u.kind].hp
       if (
         !u.hp ||
@@ -952,6 +957,8 @@ export function commandDesk(
     setPoint,
     producer,
     pan,
+    survey: undefined as import('./storySurvey').Survey | undefined,
+    queue: (list:Order[])=>orders.push(...list),
     lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
     disband,
     issue: (d: import('./sim/disband').DisbandOrder | import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),

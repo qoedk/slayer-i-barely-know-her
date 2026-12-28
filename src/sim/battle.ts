@@ -71,6 +71,8 @@ import { rivalTown, grow, rivalSpace, grainHand } from './rival'
 type Rank = Unit | 'queen'
 type Manoeuvre = { file?: FilePosition; action: 'move' | 'return' | 'attack'; target: Point; focus?: number }
 export type Fighter = {
+  sortie?: boolean
+  court?:number
   passengers?: Fighter[]
   file?: FilePosition
   station?: Point
@@ -496,7 +498,7 @@ function nextManoeuvre(s: World, a: Fighter) {
       break
     }
     if (job.action === 'attack' && (inCourt(a.position) || inVillage(a.position))) break
-    a.path = route(a.position, landing(job.target, s.sites).target, s.sites,a.kind==='guard' && !!house(s.realm.setup.faction).tides)
+    a.path = route(a.position, landing(job.target, s.sites).target, s.sites,a.kind==='guard' && !!house(a.court??s.realm.setup.faction).tides)
     if (a.path.length) {
       lanes(s, a)
       break
@@ -592,7 +594,7 @@ function survey(s: World) {
 }
 function raids(s: World, trace?: MatchTrace) {
   const w = s.war
-  if (s.captured) return
+  if (s.captured || s.realm.setup.theatre) return
   if (s.contest) return trace?.decision?.('crowns')
   if (!w.aggressive || s.realm.truce > s.tick) {
     for (const u of w.guards)
@@ -829,7 +831,7 @@ function advance(s: World, trace?: MatchTrace) {
 function approach(s: World, u: Fighter, attacker: boolean, p: Point, range: number) {
   const gap = Math.sqrt(sq(u.position, p))
   if (gap <= range) return
-  const wade = u.kind==='guard' && !!house(attacker?s.realm.setup.faction:s.realm.setup.rival).tides
+  const wade = u.kind==='guard' && !!house(u.court??(attacker?s.realm.setup.faction:s.realm.setup.rival)).tides
   if (!openLine(u.position, p, Math.max(range, 2.2), s.sites,wade)) {
     if (!u.detour?.length || !u.detourGoal || sq(u.detourGoal, p) > 4) {
       u.detour = journey(u.position, p, s.sites,wade).slice(1)
@@ -893,7 +895,7 @@ function fly(
     if (site) return fire(site, (ours ? -1000 : -2000) - site.id)
     const wall = nearestOf(
       u.position,
-      s.realm.works.filter((v) => !!v.rival === ours && (v.kind === 'wall' || v.kind === 'gate')),
+      s.realm.works.filter((v) => !v.service && !!v.rival === ours && (v.kind === 'wall' || v.kind === 'gate')),
       (v) => v,
       rank.range,
     )
@@ -969,7 +971,7 @@ function faceOff(
     }
     const rank = ranks[u.kind]
     if (!flying(u.kind)) {
-      const wall = s.realm.works.find(a => a.rival && close(u.position, a, campaign.wallReach))
+      const wall = s.realm.works.find(a => a.rival && !a.service && close(u.position, a, campaign.wallReach))
       if (wall) return breakWall(s, u, wall, trace)
     }
     u.target = { ...p }
@@ -1006,7 +1008,9 @@ function faceOff(
   }
   if(ranks[u.kind].range<=2 && enemies.some(v=>flying(v.kind)))enemies=enemies.filter(v=>!flying(v.kind))
   if (attacker && u.kind !== 'scout' && u.kind !== 'queen' && (u.action === 'attack' || u.path.length)) {
-    const wall = s.realm.works.find(a => a.rival && close(u.position,a,Math.max(campaign.wallReach,ranks[u.kind].range)))
+    // The palace service wall has a working gate operated from inside.
+    // Troops on the approach must not stop to knock down its masonry.
+    const wall = s.realm.works.find(a => a.rival && !a.service && close(u.position,a,Math.max(campaign.wallReach,ranks[u.kind].range)))
     if (wall) {
       if (!u.cool) {
         const hit = strength(s,u,true,undefined,true)
@@ -1133,7 +1137,7 @@ function faceOff(
   if (
     attacker &&
     !s.contest && ((!inCourt(u.position) && !u.sieging) || !w.town.hall) &&
-    !w.guards.some((v) => v.raid || v.mission !== undefined)
+    !w.guards.some((v) => v.sortie || v.raid || v.mission !== undefined)
   )
     return
   const assault = attacker && u.action === 'attack' && u.sieging
@@ -1144,7 +1148,7 @@ function faceOff(
   for (const v of enemies) {
     if (bombard) break
     if (v.hp <= 0) continue
-    const field = !!s.contest || u.raid || v.raid || u.mission !== undefined || v.mission !== undefined
+    const field = !!s.contest || u.sortie || v.sortie || u.raid || v.raid || u.mission !== undefined || v.mission !== undefined
     if (!field && !assault && (!inCourt(v.position) || (attacker && !inCourt(u.position)))) continue
 
     const reach =
@@ -1177,7 +1181,7 @@ function faceOff(
         close(v, u.position, rank.range + 1)) : undefined)
   if (u.raid && !enemy) {
     const wall = s.realm.works.find(
-      (a) => !a.rival && (a.kind === 'gate' || a.kind === 'wall') && close(a, u.position,
+      (a) => !a.rival && !a.service && (a.kind === 'gate' || a.kind === 'wall') && close(a, u.position,
         goal?.kind === 'siege' && sq(goal.at,a) === 0 ? Math.max(campaign.wallReach, rank.range) : campaign.wallReach),
     )
     if (wall) return breakWall(s, u, wall, trace)
@@ -1211,7 +1215,7 @@ function faceOff(
   if (!close(u.position, target, reach)) {
     if (!queen) {
       approach(s, u, attacker, target, reach * 0.9)
-      if (!attacker && !s.contest && !u.raid && !close(u.position, b.clash, b.pursuit)) approach(s, u, attacker, u.home, 0)
+      if (!attacker && !u.sortie && !s.contest && !u.raid && !close(u.position, b.clash, b.pursuit)) approach(s, u, attacker, u.home, 0)
     }
     return
   }
@@ -1383,7 +1387,7 @@ function hitWorker(s: World, u: Fighter, p: Point, key: number, ours: boolean, d
 // troops pick off enemy harvesters within reach.
 function hunt(s: World, damage: Map<number, number>, index: Map<number, Fighter>, raiders: Fighter[]) {
   const w = s.war
-  const prey = s.workers.filter((v) => !v.aboard && v.job.type !== 'home')
+  const prey = s.workers.filter((v) => !v.captive && !v.aboard && v.job.type !== 'home')
   const gatherers = prey.filter((v) => v.job.type === 'gather')
   const strike = (u: Fighter, p: Point, key: number, ours: boolean) => {
     const rank = ranks[u.kind]
@@ -1558,7 +1562,7 @@ export function strength(s: State, u: Fighter, attacker: boolean, enemy?: Fighte
     if (u.kind === 'guard' && !u.moving && enemy.role === 2) amount *= rules.braceCounter
   }
   if (u.kind === 'seer' && enemy && !siege) {
-    const escort = house(attacker ? s.realm.setup.faction : s.realm.setup.rival).escort
+    const escort = house(u.court ?? (attacker ? s.realm.setup.faction : s.realm.setup.rival)).escort
     if (
       escort &&
       (attacker ? w.army : w.guards).some(

@@ -1,5 +1,5 @@
 import { homeX, homeZ, homeTerritory, region } from '../data/realm'
-import { journey, nearest, port, seat } from './terrain'
+import { crossingHeight, journey, nearest, port, seat } from './terrain'
 import { settings as cfg, type Point } from '../data/harbour'
 import { meadow as m, sources } from '../data/settlement'
 type Rect = readonly [number, number, number, number]
@@ -8,6 +8,8 @@ export function hallDoor() {
   return seat.lift ? { x: homeX() + seat.hall.x, z: homeZ() + seat.stairs.door } : m.drop
 }
 export function stairLift(p: Point) {
+  const rise = crossingHeight(p.x, p.z)
+  if (rise) return rise
   const { stairs, lift, hall } = seat
   if (!lift || Math.abs(p.x - homeX() - hall.x) > 1.05) return 0
   const z = p.z - homeZ()

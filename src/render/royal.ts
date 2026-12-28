@@ -1,3 +1,5 @@
+import { flight } from '../data/flight'
+import type { Fighter } from '../sim/battle'
 import { stairLift } from '../sim/paths'
 import { fjordQueen, type QueenDesign } from '../data/queen'
 import type { Profile } from '../sim/court'
@@ -139,6 +141,7 @@ export function royal(design: QueenDesign = fjordQueen) {
     showcase: number,
     selected: boolean,
     target?: Point,
+    passenger?: Fighter,
   ) {
     if (target) {
       marker.position.set(target.x, cfg.height + stairLift(target) + 0.035, target.z)
@@ -146,7 +149,17 @@ export function royal(design: QueenDesign = fjordQueen) {
     }
     marker.visible = selected && !!target && !showcase
     ring.visible = selected && !showcase
-    if (showcase) group.position.set(0, 0, 0)
+    shade.visible=!passenger
+    group.scale.setScalar(passenger ? 0.771 : 1)
+    if (passenger) {
+      // The pilots sit on the leading seam. Stand Shah behind them on
+      // the high fold of the rug, following its bank and vertical motion.
+      const p=passenger.position, q=passenger.path[0]
+      const face=q?Math.atan2(q.x-p.x,q.z-p.z):0.55+Math.sin(t*0.72+passenger.id)*0.21
+      group.position.set(p.x-0.534*Math.sin(face),cfg.height+stairLift(p)+flight.height+0.497+0.14*Math.sin(t*2.7+passenger.id),p.z-0.534*Math.cos(face))
+      yaw=face+cfg.camera.angle
+    }
+    else if (showcase) group.position.set(0, 0, 0)
     else group.position.set(pos.x, cfg.height + stairLift(pos), pos.z)
     turn.rotation.y = showcase ? yaw : yaw - cfg.camera.angle
     ring.material.opacity = 0.84 + 0.11 * Math.cos(t * 2.7)

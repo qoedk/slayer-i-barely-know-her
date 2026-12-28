@@ -1,0 +1,60 @@
+# Slayer… I Barely Know Her!
+
+## Both campaigns · 28 December 2026
+
+**Continue on integrated local main.** The escape is committed locally in `e257903`. See the [handover for the next chat](HANDOVER.md).
+
+✓ Done and checked　 ○ Still to do
+
+### Built and tested
+
+- ✓ On main, resolve duplicate field titles and support valid pre-prison Crown 6 checkpoints, including pending orders.
+
+- ✓ Isolate the implementation on `codex/both-campaigns` and check the main base.
+- ✓ Build both menus, casting, chapter navigation, briefings, objectives and controls.
+- ✓ Make all 18 lead-in missions playable, with earlier decisions changing later play.
+- ✓ Implement all six earned battles, 12 tactical variants and six endings.
+- ✓ Keep the final order inside the earned battle and out of the vote.
+- ✓ Test all 4,352 order sequences in simulation, including ties and both eliminations.
+- ✓ Test all three neighbourhood ownership choices and their command changes.
+- ✓ Add separate campaign saves, checkpoints, retries, replay and ending history.
+- ✓ Run initial Chrome playthroughs to all six endings and replay each with its other tactic.
+- ✓ Stage the chosen ally’s betrayal, the signature, pigeon, missed dance and their payoffs.
+- ✓ Add captions, reduced motion, scene controls and all 12 approved voice cues.
+- ✓ Complete the second gameplay and visual pass on Takeover 1–11.
+- ✓ Check Crown 2 and 3 with all 380 ordered cast pairs and both orders per pair.
+- ✓ Pass 225 campaign tests, type checking and lint after the post-house changes.
+- ✓ Build both Crown 6 rescue routes, including the blockade, stable grille, replacement escorts and retry at the split.
+- ✓ Record [32 Crown 6 wins](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-handover.csv) across eight combinations and [eight losses followed by successful retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-retry.csv).
+
+### Gameplay and polish
+
+- ○ **Crown 6** · Rerun the 760 cast cases after moving the riders and finish the browser, sound and visual review.
+- ○ **Crown 7** · Test the occupied capital, both approaches, both relief forces and both mobilisation paths together.
+- ○ **Crown 1, 4 and 5** · Finish the rescue, lock pursuit and aviary review with varied casts and deliberate losses.
+- ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
+- ○ **Takeover 12** · Finish tuning Judges, Crowd and Street with both tactics.
+- ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.
+
+### Final verification
+
+- ○ Rerun all 4,352 sequences and the live simulation, loss and checkpoint suites on the final code.
+- ○ Play all six earned routes again from the home menu in Chrome and replay all six alternate tactics.
+- ○ Check interruption, reload, stale tabs, storage failures, old saves and repeated mode switches.
+- ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
+- ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
+- ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
+
+### Approved recordings
+
+- ✓ **Sari** · GP-04, GP-07, GP-26, GP-32, GP-40 and IN-10
+- ✓ **Producer** · GP-41
+- ✓ **Carpenter** · GP-42, GP-43
+- ✓ **Yrsa** · GP-44
+- ✓ **Shah** · GP-45, GP-46
+
+- ✓ Verify all 12 recordings against the manuscript and play them in Chrome. All 14 dialogue checks passed.
+
+All 12 lines have approval. The trailer sources stay private. Publishing and deployment stay with you.
+
+[Bring Your Own Crown](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Neighbourhood Takeover](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual review](REVIEW.md) · [Saves](SAVES.md)

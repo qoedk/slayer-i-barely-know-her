@@ -1,3 +1,5 @@
+import {storyName} from './storyCast'
+import {atPools} from '../data/storyMaps'
 import {airTypes} from './flight'
 import {wings} from '../data/flight'
 import { landscapesText } from './landscapes'
@@ -6,7 +8,7 @@ import { courtFor } from './registry'
 import { en } from './en'
 import { town } from './town'
 
-import type { Civilisation } from './civilisation'
+import { healerName, patrolName, type Civilisation } from './civilisation'
 
 import type { Setup } from '../sim/realm'
 import { warText } from './battle'
@@ -49,7 +51,9 @@ export function skirmishText(setup: Setup) {
     coast.waters = 'S U N   D E L T A'
     ui.gatheringAt.timber = 'Palm grove'
   }
-  const { name, short, city: capital, keep, contact, return: back } = enemy.rival
+  const { city: capital, keep, contact, return: back } = enemy.rival
+  const name=setup.theatre?storyName(setup.rival!,setup.theatre==='rosewater'||atPools(setup.theatre)?'takeover':'byoc'):enemy.rival.name
+  const short=setup.theatre?name:enemy.rival.short
   const city = capital === home.city ? 'North ' + capital : capital
   warText.name = warText.queen = name
   warText.town = captions.home = text.zone.north = city
@@ -185,9 +189,9 @@ function applyCourt(c: Civilisation) {
 
   warText.home = c.city
   warText.back = coast.home + ' (R)'
-  captions.recruits[0] = c.id === 'mexicana' ? 'Garden healer' : c.id === 'japan' ? 'Kampō herbalist' : c.id === 'horizon' ? 'Lotus healer' : 'Healer'
+  captions.recruits[0] = healerName(c)
   captions.recruits[1] = c.mount
-  captions.recruits[2] = c.units.scout + ' patrol'
+  captions.recruits[2] = patrolName(c)
   warText.event.scout = c.units.scout + ' ready for the trail.'
   captions.summon = c.summon
   Object.assign(en, {

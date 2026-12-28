@@ -1,3 +1,4 @@
+import {storyText} from './i18n/stories'
 import {battleType} from './data/modes'
 import {format} from './i18n/modes'
 import {preferredBattle,unsupported,futureSlot} from './match'
@@ -439,6 +440,7 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
                   )}
                   {!s && link('setup')}
                   {!s && link('academy')}
+                  {!s && <button onClick={()=>location.assign('?campaigns')}>{storyText.menu}</button>}
                   {s && !outcome && (
                     <>
                       <button onClick={() => (paused.value = false)}>{t.resume}</button>

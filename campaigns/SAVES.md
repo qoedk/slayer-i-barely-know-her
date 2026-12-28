@@ -1,0 +1,47 @@
+# Campaign progress, replay and recovery
+
+Current main can resume an original five-stop Crown 6 field and its retry. The current six-stop escape applies to a new playthrough. See [the compatibility checks](HANDOVER.md#older-crown-6-saves) before using chapter recovery.
+
+The two books live in the current browser profile. A saved place depends on that origin. There is no account upload or server copy.
+
+| Book | Active key | Small chapter record |
+| --- | --- | --- |
+| Return to Sender | `ravenfjord.campaign.1.byoc` | `ravenfjord.campaign.1.byoc.chapters` |
+| Neighbourhood Takeover | `ravenfjord.campaign.1.takeover` | `ravenfjord.campaign.1.takeover.chapters` |
+
+Open **Campaigns** from home. Pick **New campaign**, choose the cast or neighbour and select **Begin**. A confirmed replacement starts a fresh run and keeps the archive. **Continue** opens the current place, including the shot in progress. **Finish the scene** means the win is already recorded. A completed book offers its chapter list and ending archive.
+
+### What gets written
+
+- The version 1 envelope holds a revision, the run (seed, token, story, cast, neighbour and winning orders), the ordered decision IDs, cast slugs and archive. Court numbers use the same append-only registry as the skirmish saves. A name change does not affect a casting. The ledger and slugs cross-check the numeric record. Test fixtures can omit those two derived lists.
+- The active chapter holds the current battle and one serialised world. The world includes the map, roster, stock, actors, routes, simulation tick, player and opposition. The battle stores the pending order, phase, commitments, escort manifest, ownership, deadlines, scheduled attacks, scene mode and shot. The retry keeps at most one more world and battle. There is no full world for every order.
+- Choosing an order in the panel only highlights it. Escape clears that choice. Confirmation during a fight records a commitment. Only victory appends an order. Returning to the menu during a closing scene restores that scene with the same result. Repeated saves of the closing shot cannot append again.
+- The game saves changes of phase, meaningful scene changes, confirmations, victories, loss recovery, a periodic checkpoint every 400 ticks, and leave and page-hide progress. The retry point favours a phase start with enough time left. Losing restores a playable boundary. A chapter restart uses the original seed and earlier wins.
+- At the Crown harbour, the attack can still sink the transport. Before embarkation, ship and queen must meet beside the quay with at least two guards. During the five shots of the handover, Continue restores the specific shot, passenger list and order. The defensive post, relief and dispatch fleet enter play on the first tick back in command. The new retry point is just before that tick. Losing here retains the choice. Only getting to sea adds it to the ledger.
+- The renderer draws a frame before the controls mount. For both campaigns that frame contributes no world time. In particular a reload at a decision, at the exchange of keys or after a win cannot consume the next salvo or move any units. The Chrome check compares the stored tick before and after each load.
+- At the gate the order survives a missed welcome. A late rider retries from the start of the approach. At the second crossing Continue preserves the actual ranks, their position, exposure, the lead and the guard detail. A loss before the toast takes the party back to the bridge. Once the second order has been given it stays fixed on a retry.
+- At the lotus pools, Continue can resume in the middle of a tow. Both fleets, passengers, the last impact, the pavilion and its trail are checked against the world. A defeat after the rescue order returns to the broadside checkpoint with that choice still confirmed. Reaching the judges does not overwrite that retry.
+- The mine stores each cart and its remaining path, the landing party, the wharf owner, the mine crew and the turn through the copse. In the joint campaign a checkpoint after the landing gives control to Autumn. A completed chapter requires two different finished buildings with their correct owners.
+- The carpenter and his bag have their own escorts. Each can be recovered. The footmen must hold an abandoned charge uncontested for 300 ticks to take it permanently. Continue keeps the current count. Defeat returns to the latest safe escort checkpoint. The two people who reached the interview are recorded on arrival.
+- Selecting a completed chapter warns before replacing the current suffix. A successful write keeps the original cast and earlier prefix with a new run token. Replaying a finale therefore gives the same battle and a new chance to choose its tactic. The old review stays available.
+- Archive review uses the winning run and never writes a new result. For the same ending, tactic and cast (or Hostess and landowner), the latest performance replaces its earlier recording. At the 256-performance limit, a new casting displaces the oldest surplus performance while preserving the last example of each earned ending and tactic. This limit affects large numbers of different BYOC casts. Takeover has 36 possible review combinations.
+
+### What happens on failure
+
+A write checks the current revision, validates the replacement and writes the complete envelope in one local storage operation. A stale tab reports the conflict. Reload to see the newer run. A failed write leaves the prior active entry intact. A warning on exit allows the player to stay, resolve storage trouble and retry. A quota failure updating only the chapter index can leave that fallback one chapter behind.
+
+The small chapter record keeps the last successful prefix, cast and archive. It is updated at setup and on a change of prefix or token. If the active world cannot be read, **Restore chapter record** asks before replacing it with that prefix. This restarts the chapter and discards the damaged battle. A record from a future format is left alone. There is no automatic conversion from a skirmish or Academy save. The saga slots, preferences, wallet, profile and wardrobe remain separate.
+
+### Checks
+
+See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
+
+### The rival settlement
+
+Chapter 4 keeps the earned supply route, the single delivery tick, kitchen receipts, works and their court IDs, the nine hopefuls, the mounted attack and the two withdrawals. Destruction of the Great Hall before the first hold restores the break before the convoy crosses. The unspent resources and the convoy come from that same world. After the order the checkpoint has the completed hall, a funded commission and the committed owner. The delivery cannot pay twice. A deleted kitchen stops contributing food. A hand-built replacement cannot silently undo the loss of the hall.
+
+### The post house
+
+`battle.postHouse` retains either the two hulls, crew IDs, cable path, landing and volley, or the two engines, grille damage and opening tick. Reload checks the separate commands and crews against the courts selected for that run. The two cargo records have different live escorts, or a last known position and no escort. The house stores the clerk, book and landing ticks, a danger counter for a stranded charge and the two arrival IDs. Before the landing the 80-second fire clock has not started. The last pickup tick counts. After both pickups the fire clock stops.
+
+An explicit save restores even a turn in the towline, a half-breached gate or the last tick of a rescue. After a defeat in the rescue or withdrawal, retry goes back to the successful landing or breach with the full fire window. No judgement about the letter has been made yet. That order is available only after both charges are safe and the discovery scene has played or been skipped.

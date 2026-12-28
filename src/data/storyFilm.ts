@@ -1,0 +1,87 @@
+import type { Point } from './harbour'
+import { locationOf as at, properties } from './storyMaps'
+
+export const lighting = {
+  supper: { wall: 0x471933, floor: 0x622134, trim: 0x993449, sky: 0xffae75 },
+  salon: { wall: 0x163951, floor: 0x17424b, trim: 0x1e635f, sky: 0xaad7cb },
+  jewel: { wall: 0x2b1545, floor: 0x392340, trim: 0x674574, sky: 0xec849b },
+  garden: { wall: 0x496e77, floor: 0x4c755b, trim: 0xb9986a, sky: 0xffdca2 },
+  lane: { wall: 0x713c40, floor: 0xb78f73, trim: 0x943452, sky: 0xffb779 },
+  river: { wall: 0x38556a, floor: 0x286b78, trim: 0x34758b, sky: 0xf8c98a },
+  deck: { wall: 0x243b59, floor: 0x7d4835, trim: 0xb67c48, sky: 0xdb9190 },
+  ashes: { wall: 0x1d1b32, floor: 0x332333, trim: 0x5d3136, sky: 0xe3754a },
+  night: { wall: 0x14203f, floor: 0x152939, trim: 0x22585d, sky: 0x72a3c6 },
+} as const
+export type Backdrop = keyof typeof lighting
+export const exposure = {
+  snap: 0.14,
+  fps: 30,
+  dpr: 1.75,
+  duck: 0.19,
+  wait: 4.7,
+  pace: 1,
+  far: 65,
+  width: 9.1,
+  angle: 0.133,
+}
+
+// Offsets in milliseconds for the band’s percussion, using the existing
+// harbour effects. Only the Crowd ending gets the second bar. In the
+// palace use the corresponding simulation ticks, so pausing also stops it.
+export const marchSounds = {
+  first: [
+    [0, 'knock'],
+    [325, 'clash'],
+    [660, 'knock'],
+    [982, 'knock'],
+  ],
+  knocks: [
+    [449, 'knock'],
+    [862, 'knock'],
+    [1275, 'knock'],
+  ],
+  next: [
+    [1305, 'clash'],
+    [1471, 'knock'],
+    [1634, 'knock'],
+    [1960, 'rune'],
+  ],
+} as const
+
+// Live field surveys. The pennants rise just ahead of the river camera.
+type Place = 'both' | 'mirror' | 'crossing' | 'post' | 'safe' | 'book' | 'route' | keyof typeof properties
+type Pose = [number, Place, Point, number]
+const wide = { x: 54, z: -23 }
+export const postRoad: Pose[] = [
+  [0, 'post', at('post'), 9],
+  [1.462, 'post', at('post'), 9],
+  [2.83, 'book', { x: 73, z: -32 }, 12],
+  [4.054, 'book', { x: 73, z: -32 }, 12],
+  [6.535, 'safe', at('safe'), 16],
+  [7.659, 'safe', at('safe'), 16],
+  [9.44, 'route', { x: 58, z: -30 }, 37],
+]
+export const before: Pose[] = [
+  [0, 'mirror', at('mirror'), 14],
+  [1.32, 'mirror', at('mirror'), 14],
+  [3.48, 'crossing', at('crossing'), 19],
+  [4.1, 'crossing', at('crossing'), 19],
+  [6.8, 'both', wide, 49],
+]
+export const after: Pose[] = [
+  [0, 'wharf', properties.wharf, 14],
+  [1.25, 'wharf', properties.wharf, 14],
+  [3.23, 'mine', properties.mine, 15],
+  [4.11, 'mine', properties.mine, 15],
+  [6.08, 'outpost', properties.outpost, 16],
+  [6.984, 'outpost', properties.outpost, 16],
+  [8.242, 'crossing', at('crossing'), 21],
+  [9.034, 'crossing', at('crossing'), 21],
+  [11.027, 'both', wide, 49],
+]
+export const colours = {
+  wharf: { rise: 0.113, x: -2.64, z: -0.34 },
+  mine: { rise: 2.873, x: -2.33, z: 1.66 },
+  outpost: { rise: 5.688, x: -2.54, z: 1.46 },
+  crossing: { rise: 7.817, x: -1.74, z: 1.96 },
+}

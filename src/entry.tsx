@@ -1,3 +1,4 @@
+import { StoryMenu } from './storyLibrary'
 import { Recovery } from './recovery'
 import { render } from 'preact'
 import { activeVault } from './vault/drive'
@@ -26,6 +27,7 @@ function play() {
     })
 }
 if (initial === 'play') play()
+else if(new URLSearchParams(location.search).has('campaigns'))render(<StoryMenu/>,root)
 else {
   render(<Menu intro={initial === 'intro'} />, root)
   // Keep the unlocked file handle in memory while starting this match.

@@ -79,7 +79,7 @@ local play logs, and prior balance and performance runs. See the [changelog](CHA
 
 ## Phase 3 · Distinct civilisations
 
-All 20 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. Campaigns and lockstep multiplayer remain future work.
+All 20 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. The two [campaigns](../campaigns/README.md) are in local playtesting. Lockstep multiplayer remains future work.
 
 Use the [regression checklist](WORKFLOW.md) across all three modes. Open work includes human balance after the shared population and research changes, seat bias, transport AI, testing [outpost coordination and unresolved matches](PLAYTEST-OPERATIONS-2026-12-16.md) on fresh seeds, in-game listening and [forest performance](PERFORMANCE.md). Check local changes against the intended release before reporting them live.
 

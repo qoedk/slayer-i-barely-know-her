@@ -135,3 +135,18 @@ test('a crown carrier, queen and enemy are never eligible', () => {
   expect(s.war.army).toContain(rider)
   expect(crown.state.status).toBe('carried')
 })
+
+test('campaign casts cannot disband mission troops, workers or ships through stale orders', () => {
+  const { s, port } = dock()
+  const guard = fighter('guard', s.war.next++, s.position)
+  s.war.army.push(guard)
+  const ship = launch(s, port, transport)!
+  const cmd = choose([1], [guard.id], [ship.id])
+  expect(disbandPlan(s, cmd).count).toBe(3)
+  s.realm.setup.theatre = 'banquet'
+  expect(disbandPlan(s, cmd)).toMatchObject({ count: 0, protectedCount: 3 })
+  disband(s, cmd)
+  expect(s.workers[1]!.aboard).toBeUndefined()
+  expect(s.war.army).toContain(guard)
+  expect(s.realm.ships).toContain(ship)
+})
