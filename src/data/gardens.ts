@@ -21,6 +21,8 @@ export const gardenRules = {
   moss: 1.05,
   wave: 1.54,
   plates: 1.5,
+  plateOpacity: 0.5,
+  buried: -2,
 } as const
 
 export const soil = {

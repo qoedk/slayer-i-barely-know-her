@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { plateGrass } from './garden-grass'
 import { gardenStyle, gardenRules as rules, soil, type Garden } from '../data/gardens'
 import type { Architecture } from '../data/architecture'
 import type { Point } from '../data/harbour'
@@ -40,7 +41,7 @@ function colour(out: T.Color, style: Garden, x: number, z: number) {
 
 // The detailed quay uses local coordinates. Outlying sectors already use
 // world coordinates. Retain the exact seeded path paint from both meshes.
-function field(mesh: T.Mesh<T.PlaneGeometry>, port?: Point, paths?: Uint8Array) {
+function field(mesh: T.Mesh<T.PlaneGeometry>, meadow: T.Mesh[], port?: Point, paths?: Uint8Array) {
   const geo = mesh.geometry
   const position = geo.getAttribute('position'),
     ink = geo.getAttribute('color')
@@ -57,6 +58,7 @@ function field(mesh: T.Mesh<T.PlaneGeometry>, port?: Point, paths?: Uint8Array) 
   // Keep pristine colour values only for sectors a settlement actually touches.
   // There is no second ground plane or overlay in the depth or reflection pass.
   let buffer: ReturnType<typeof cache> | undefined
+  let grass: ReturnType<typeof plateGrass> | undefined
   function cache() {
     return {
       base: ink.array.slice(),
@@ -70,11 +72,13 @@ function field(mesh: T.Mesh<T.PlaneGeometry>, port?: Point, paths?: Uint8Array) 
     const local = beds.filter(touches)
     if (!buffer && !local.length) return
     const { base, touched, intensity, owner } = (buffer ??= cache())
+    if (!grass && local.some((p) => p.style === 'presswork')) grass = plateGrass(mesh, port ? meadow : [])
     const changed = touched.length > 0
     for (const j of touched) {
       ink.setXYZ(j, base[j * 3]!, base[j * 3 + 1]!, base[j * 3 + 2]!)
       intensity[j] = 0
       owner[j] = undefined
+      if (grass) grass.covered[j] = 0
     }
     touched.length = 0
     for (const patch of local) {
@@ -114,6 +118,7 @@ function field(mesh: T.Mesh<T.PlaneGeometry>, port?: Point, paths?: Uint8Array) 
       const track = (paths?.[j] ?? 0) / 255
       const amount = intensity[j]! * (1 - T.MathUtils.smoothstep(track, rules.pathFade, rules.pathClear))
       if (amount === 0) continue
+      if (grass && p.style === 'presswork' && amount >= rules.plateOpacity) grass.covered[j] = 1
       colour(c, p.style, x, z)
       ink.setXYZ(
         j,
@@ -122,7 +127,10 @@ function field(mesh: T.Mesh<T.PlaneGeometry>, port?: Point, paths?: Uint8Array) 
         base[j * 3 + 2]! * (1 - amount) + c.b * amount,
       )
     }
-    if (changed || touched.length) ink.needsUpdate = true
+    if (changed || touched.length) {
+      ink.needsUpdate = true
+      grass?.update()
+    }
   }
   return { touches, repaint }
 }
@@ -155,12 +163,14 @@ export function bedsFor(
   const home = gardenStyle(homeStyle) ? homeStyle : undefined,
     rival = gardenStyle(rivalStyle) ? rivalStyle : undefined
   if (!home && !rival) return
-  const fields: ReturnType<typeof field>[] = [],
+  const meadow: T.Mesh[] = [],
+    fields: ReturnType<typeof field>[] = [],
     coast: CoastPlot[] = [],
     flowers: T.Object3D[] = []
   world.traverse((o) => {
     if (o instanceof T.Mesh && o.geometry instanceof T.PlaneGeometry && o.userData.soil)
-      fields.push(field(o, o.userData.soil.port, o.userData.soil.paths))
+      fields.push(field(o, meadow, o.userData.soil.port, o.userData.soil.paths))
+    if (o instanceof T.Mesh && o.userData.meadowGrass) meadow.push(o)
     if (o.userData.coastPlot) {
       coast.push(o.userData.coastPlot)
       const flower = o.getObjectByName('court-ground')

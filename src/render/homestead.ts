@@ -455,10 +455,10 @@ export function settlement(style: Architecture, rival: boolean, books = true) {
 export function homestead(world: T.Group, home: string, opponent: string) {
   const homeStyle = architecture(home)
   const rivalStyle = architecture(opponent)
-  const gardens = bedsFor(world, homeStyle, rivalStyle)
   const horizon = homeStyle === 'courtyard'
   const root = new T.Group()
   const flowers = wildflowers()
+  flowers.userData.meadowGrass = true
   flowers.position.set(homeX(), 0, homeZ())
   root.add(flowers)
   const fenceLine = new Batch()
@@ -521,6 +521,7 @@ export function homestead(world: T.Group, home: string, opponent: string) {
   highlight.material.opacity = 0.16
   root.add(highlight)
   world.add(root)
+  const gardens = bedsFor(world, homeStyle, rivalStyle)
   const frame = scaffold(),
     flag = standard(),
     ship = skiff(homeStyle==='presswork'?'steelTugFish':homeStyle==='upfall'?'skyLensFish':homeStyle==='dandelion'?'lilypadFish':homeStyle==='pagoda'?'junkFish':homeStyle==='gothic'?'cogFish':homeStyle==='reef'?'nautilusFish':homeStyle==='marble'?'triremeFish':homeStyle==='turquoise'?'sambukFish':homeStyle==='bark'?'dugoutFish':homeStyle==='snowhouse'?'umiakFish':homeStyle==='kremlin'?'riverBargeFish':homeStyle==='kasbah'?'feluccaFish':homeStyle==='arenaFort'?'triremeRaceFish':homeStyle==='terraceHouse'?'reedRaftFish':homeStyle==='banco'?'riverPirogueFish':homeStyle==='haveli'?'dhowFish':homeStyle==='terrace'?'trap':homeStyle==='keep'?'fishing':horizon?'net':'trawler')

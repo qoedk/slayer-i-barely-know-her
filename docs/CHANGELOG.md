@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Wildflowers clear the Motherboard plates
+
+- Verified the public worker update 832ffca in Chrome, one court at a time. Checked Axiom, Pelagia and the Fae on the Viking coast with single and group selection, both outpost ownership changes and three matching portrait sheets. The subsequent public garden release 17bd985 filled the Axiom lane correctly but grass and flowers came through the metal.
+- Added [a playing-scale comparison](art/gardens/plates.jpg) to [the garden guide](GROUND_COVER.md). The first row shows 17bd985, then the local WebGL 2 and 1 production views at span 28, seed 0. The final row compares the mature plots in greyscale. Kept the shared 20-second growth and 50% reach. Only Motherboard clears the plants covered by its plates. The original plants return when the plate disappears.
+- In `src/render/garden-grass.ts`, `gardens.ts`, `village.ts`, `homestead.ts` and `wilds.ts`, use the actual terrain paint to update existing grass indices and frontier instance heights. `src/data/gardens.ts` adds `gardenRules.plateOpacity` and `buried`. No new mesh, shader, save key, ability or simulation change. Added regression coverage to `tests/gardens.test.ts` for clearing, path protection, stable buffers and restoration.
+- `bun run verify` passed 1,041 tests, type checking, lint, court checks and the build. Chrome passed the Axiom production growth and removal check on WebGL 2 and WebGL 1 and the worker selection and outpost check on WebGL 2. Open work includes public verification of this change, the remaining live garden checks, difficulty trials and the physical device and player checks.
+
 ## 2026-12-28 · Codex · Living ground across the three fantasy settlements
 
 - Added [the matched review](GROUND_COVER.md) in `tools/garden-review.mjs` and `docs/art/gardens`. At span 28 the 35% version left an ordinary strip 0.6 units wide. The 50% option joins neighbouring houses after 20 game seconds. Changed the round violet pools, meadow shoulders and squared copper grid after the greyscale review. The path edges now follow the seeded terrain exactly. Updated the player guide, release checklist, rehearsal, roadmap and three-court guide.

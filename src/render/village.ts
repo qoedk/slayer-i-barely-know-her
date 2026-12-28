@@ -35,7 +35,9 @@ export function village(art:Civilisation['art'], planted = false) {
     bank.traverse((m) => {
       if (m instanceof T.Mesh && m.material.color) m.material.color.setHex(0xffcc89)
     })
-  world.add(bank, deltaMap ? palms() : forest(japanMap || landscape?.tree==='cedar'), meadow(), wharf(style))
+  const grass = meadow()
+  grass.userData.meadowGrass = true
+  world.add(bank, deltaMap ? palms() : forest(japanMap || landscape?.tree==='cedar'), grass, wharf(style))
   const tiers: ReturnType<typeof regalia>[] = []
   if(art.architecture==='keep')for(const [x,z] of [[-6.3,-6.2],[.3,-8.8],[-10,-8]] as const){
     const tree=cherry()

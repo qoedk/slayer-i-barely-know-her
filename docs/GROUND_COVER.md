@@ -12,7 +12,7 @@ The distance is measured from the centre to the edge of a plot. An ordinary four
 
 - The Fae garden has broad soft shoulders and patches of dark leaves between the yellow flecks. Its edges are subtler than the other two on pale grass.
 - The Higher Jellies grow round pools with a violet wave running across them. The first version had square shoulders resembling the machine plots when the colour was removed. The round edge now narrows where two pools meet.
-- Motherboard uses squared graphite plates and straight copper tracks. The track pattern lines up across neighbouring plots and between elevations. Existing small stones, flowers and props stay in place.
+- Motherboard uses squared graphite plates and straight copper tracks. The track pattern lines up across neighbouring plots and between elevations. The plates cover wild grass and flowers where the metal is dense enough. The ground keeps its original plants at the verge and along paths. Removing the plates reveals exactly the same plants again. See [the clearing and restoration comparison](art/gardens/plates.jpg).
 
 ## What changes during play
 

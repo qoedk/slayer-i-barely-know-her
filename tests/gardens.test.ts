@@ -1,4 +1,5 @@
-import { BufferAttribute, Group, Mesh, PlaneGeometry } from 'three'
+import { BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry } from 'three'
+import { registerTufts } from '../src/render/garden-grass'
 import { expect, test } from 'vitest'
 import { factionSlug } from '../src/data/dynasty'
 import { battle } from '../src/data/battle'
@@ -89,6 +90,55 @@ function grid() {
   const plot = (id: number, x: number): Site => ({ id, x, z: -8, kind: 'house', progress: 999, rooted: 0 })
   return { world, draw, s, ink, pixel, plot, paths, index, geo }
 }
+test('Axiom plates clear only covered grass and restore the exact batches after a road, capture or loss', () => {
+  const { world, geo, s, paths, index, plot } = grid()
+  const ground = world.children[0] as Mesh<PlaneGeometry>
+  const blade = new PlaneGeometry(0.08, 0.2).translate(17, 0.84, -8)
+  const flowers = new Mesh(blade)
+  flowers.userData.meadowGrass = true
+  const tufts = new InstancedMesh(new PlaneGeometry(0.08, 0.2), flowers.material, 3)
+  for (const [j, x] of [17, 19, 25].entries())
+    tufts.setMatrixAt(j, new Matrix4().makeTranslation(x, 0.75, -8))
+  registerTufts(ground, tufts)
+  world.add(flowers, tufts)
+  const draw = bedsFor(world, 'presswork', 'dandelion')!
+  const ix = blade.getIndex()!,
+    original = ix.array.slice(),
+    matrix = tufts.instanceMatrix
+  const starts = matrix.array.slice()
+  const untouched = geo.getAttribute('position').array.slice()
+  paths[index(19, -8)] = 255
+  s.sites = [plot(1, 17)]
+  s.tick = rules.ticks
+  draw(s)
+  expect(ix.getX(1)).toBe(ix.getX(0))
+  expect(matrix.array[13]).toBe(rules.buried)
+  expect(matrix.array[29]).toBe(0.75)
+  expect(matrix.array[45]).toBe(0.75)
+  const revisions = [ix.version, matrix.version]
+  s.tick += rules.interval
+  draw(s)
+  expect([ix.version, matrix.version]).toEqual(revisions)
+  s.realm.works.push({ x: 17, z: -8, kind: 'road', hp: 100 })
+  s.tick += rules.interval
+  draw(s)
+  expect(ix.array).toEqual(original)
+  expect(matrix.array).toEqual(starts)
+  s.realm.works = []
+  s.tick += rules.interval
+  draw(s)
+  expect(matrix.array[13]).toBe(rules.buried)
+  s.sites = []
+  s.war.town.sites = [plot(2, 17)]
+  s.chart.fill(255)
+  s.tick += rules.interval
+  draw(s)
+  expect(ix.array).toEqual(original)
+  expect(matrix.array).toEqual(starts)
+  expect(geo.getAttribute('position').array).toEqual(untouched)
+  expect(world.children).toHaveLength(3)
+})
+
 test('real terrain colours fill the strip, preserve paving and restore after demolition', () => {
   const { s, world, draw, pixel, ink, plot } = grid()
   expect(bedsFor(world, 'banco', 'timber')).toBeUndefined()

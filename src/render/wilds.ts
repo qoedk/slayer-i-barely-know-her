@@ -1,4 +1,5 @@
 import { wideView } from '../data/graphics'
+import { registerTufts } from './garden-grass'
 import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { campaign } from '../data/expansion'
@@ -89,7 +90,7 @@ function terrain(world: T.Group, planted: boolean) {
   const tuft = grass.mesh()
   const transform = new T.Object3D()
   type Stamp = [V, V, number, T.Color]
-  function paint(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast = true) {
+  function paint(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast = true, soil?: T.Mesh) {
     // Keep every stamp, but let the camera and shadow frusta reject smaller patches.
     const groups = new Map<number, Stamp[]>()
     for (const stamp of stamps) {
@@ -99,7 +100,10 @@ function terrain(world: T.Group, planted: boolean) {
       if (group) group.push(stamp)
       else groups.set(key, [stamp])
     }
-    for (const group of groups.values()) paintGroup(geo, mat, group, cast)
+    for (const group of groups.values()) {
+      const batch = paintGroup(geo, mat, group, cast)
+      if (soil) registerTufts(soil, batch)
+    }
   }
   function paintGroup(geo: T.BufferGeometry, mat: T.Material, stamps: Stamp[], cast: boolean, parent = geo === stone ? detail : world) {
     const mesh = new T.InstancedMesh(geo, mat, stamps.length)
@@ -114,6 +118,7 @@ function terrain(world: T.Group, planted: boolean) {
       mesh.setColorAt(j, color)
     }
     parent.add(mesh)
+    return mesh
   }
   const dune = new T.Color(0xd2995d), crest = new T.Color(0xffdf99), riverBank = new T.Color(0x739249)
   const sand = new T.Color(japanMap?0xe2ba90:deltaMap ? 0xad7244 : 0xbf9464),
@@ -240,7 +245,7 @@ function terrain(world: T.Group, planted: boolean) {
       if(blossom)paint(blossom.geometry,blossom.material,pink)
       if(reeds)paint(reeds.geometry,reeds.material,canes)
       if (pads) paint(pads.geometry, pads.material, lilies, false)
-      paint(tuft.geometry, tuft.material, flowers, false)
+      paint(tuft.geometry, tuft.material, flowers, false, planted ? mesh : undefined)
     }
   distant.visible = false
   return (span: number) => {
