@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · India unit and building review
+
+- Peacock eye crests, paired kiosks, winged elephant tassels and scalloped canopy. Replaced heavy elephant fittings with saddle cloth and simplified guards after two slow samples. Host load varied sharply, including a 27.1 to 13.0 FPS comparison for this revision. Final comparison reversed the build order with the same opponent. Updated src/render/fittings.ts, src/render/flight.ts and public/india-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/india.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 36.0 → 33.8, p95 50.0 → 50.0 ms, median calls 886 → 887, triangles 2,967,018 → 2,999,576. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed china live on 3aaf379 via run 52263544961 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · China unit and building review
 
 - Separated similar pavilion roofs with a workshop rotor, timber bundles, a gold spire and barracks flags after the first comparison. Added tasselled coins, overlapping shoulder plates, kite spars and swept dragon whiskers. Updated src/render/fittings.ts, src/render/flight.ts and public/china-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

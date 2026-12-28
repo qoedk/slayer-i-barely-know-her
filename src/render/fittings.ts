@@ -291,6 +291,38 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'haveli',
+    army: 'procession',
+    fleet: 'dhow',
+    cloth: 0xc72867,
+    edge: 0xffbd32,
+    frame: 0x903925,
+    light: 0xfff4d9,
+    crest(g, x, y, z, r, c) {
+      for (const d of sides)
+        g.rock([x + d * r * 0.59, y, z], [r * 0.52, r * 0.93, r * 0.35], c, [0, 0, -d * 0.61])
+      g.rock([x, y + r * 0.25, z + r * 0.16], [r * 0.54, r * 1.28, r * 0.44], 0x049287)
+      g.rock([x, y + r * 0.35, z + r * 0.54], [r * 0.32, r * 0.53, r * 0.16], 0x1944a2)
+    },
+    special(g, k, c) {
+      for (const d of sides) {
+        if (k === 'warden' || k === 'berserker')
+          g.rock([d * 0.27, 1.05, 0], [0.178, 0.243, 0.29], c, [0, 0, d * 0.46])
+        if (k === 'ram' || k === 'warship') {
+          g.rod([d * 0.35, 0.698, 0.82], [d * 0.563, 0.54, 1.28], 0.115, 0xffefbf, 0.089)
+          g.rod([d * 0.563, 0.54, 1.28], [d * 0.62, 0.84, 1.69], 0.094, 0xffefbf, 0.012)
+        }
+        if (k === 'barracks' || k === 'library' || k === 'store') {
+          const x = d * 1.41
+          g.rod([x, 0.03, 1.33], [x, 1.95, 1.33], 0.092, 0xffd692)
+          g.rod([x, 1.88, 1.33], [x, 2.38, 1.33], 0.532, k === 'library' ? 0x0b9287 : c, 0.044)
+          g.ball([x, 2.42, 1.33], [0.11, 0.16, 0.11], 0xffcc33)
+        }
+        if (k === 'workshop') g.rod([d * 0.8, 0.3, 1.25], [d * 1.15, 2.68, 0.7], 0.144, 0xc17a39, 0.081)
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -512,6 +544,11 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
     rod = g.rod.bind(g)
   switch (['', 'herbalist', 'mounted', 'patrol', 'valkyrie'][role] || kind) {
     case 'guard':
+      if (army === 'procession') {
+        b([0, 0.756, -0.25], [0.513, 0.714, 0.069], c, [0.17, 0, 0])
+        b([0, 0.465, -0.32], [0.55, 0.098, 0.073], e)
+        break
+      }
       if (army === 'cavalry')
         for (const d of sides) g.rock([d * 0.307, 0.879, -0.099], [0.203, 0.134, 0.303], l)
 
@@ -528,6 +565,13 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
       crest(g, 0, 1.33, 0.157, 0.234, e)
       break
     case 'ram':
+      if (army === 'procession') {
+        for (const d of sides) {
+          b([d * 0.57, 0.81, 0], [0.062, 0.524, 1.18], c, [0, 0, d * 0.123])
+          b([d * 0.59, 0.584, 0], [0.072, 0.106, 1.19], e)
+        }
+        break
+      }
       if (army === 'cavalry') for (const z of [-0.913, 0.893]) crest(g, 0, 1.447, z, 0.296, e)
 
       for (const d of sides) {
@@ -586,7 +630,7 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
     case 'seer':
       for (const d of sides) {
         b([d * 0.274, 0.704, -0.241], [0.189, 0.859, 0.16], l, [0.228, 0, d * 0.291])
-        rod([d * 0.154, 1.24, 0], [d * 0.473, 1.706, -0.205], 0.075, e, 0.018)
+        rod([d * 0.154, 1.24, 0], [d * 0.473, 1.706, -0.205], 0.075, e, 0.018, army === 'procession' ? 4 : 8)
       }
       break
     case 'wizard':
