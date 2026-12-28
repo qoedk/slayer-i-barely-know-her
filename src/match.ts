@@ -55,6 +55,7 @@ export const defaultSetup = { ...standard, temper: warlord.defaultTemper }
 let gameId = ''
 let saveName = ''
 let requestedSetup: Setup | undefined
+export let previousGraphicsError = ''
 let requestedSlot: number | undefined
 let restored: State | undefined
 
@@ -95,7 +96,8 @@ export function entry() {
     const key = prefix + 'launch.' + gameId
     const raw = sessionStorage.getItem(key)
     sessionStorage.removeItem(key)
-    const ticket = raw ? (JSON.parse(raw) as { setup?: Setup; slot?: number }) : undefined
+    const ticket = raw ? (JSON.parse(raw) as { setup?: Setup; slot?: number; fallback?: string }) : undefined
+    if (typeof ticket?.fallback === 'string') previousGraphicsError = ticket.fallback.slice(0, 500)
     if (ticket?.setup) {
       if(!accept(ticket.setup))return 'home'
       requestedSetup = ticket.setup
@@ -115,6 +117,22 @@ export function entry() {
   }
   history.replaceState(null, '', '?menu')
   return 'home'
+}
+
+// A new document releases the first canvas, listeners and simulation together.
+// Consume the reason with the ticket so a second failure cannot retry forever.
+export function retryLegacy(fallback: string) {
+  if (previousGraphicsError || (!requestedSetup && requestedSlot === undefined)) return false
+  try {
+    const id = crypto.randomUUID()
+    const ticket = { setup: requestedSetup, slot: requestedSlot, fallback }
+    sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
+    location.replace('?game=' + id + '&safe')
+    return true
+  } catch {
+    storageError.value = true
+    return false
+  }
 }
 
 export function retryGame(started:boolean) {
@@ -137,7 +155,8 @@ function enterGame(ticket: { setup: Setup } | { slot: number }) {
   try {
     const id = crypto.randomUUID()
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    if (!launchHere?.('?game='+id)) location.replace('?game=' + id)
+    const url = '?game=' + id + (new URLSearchParams(location.search).has('safe') ? '&safe' : '')
+    if (!launchHere?.(url)) location.replace(url)
   } catch {
     storageError.value = true
   }

@@ -1,5 +1,6 @@
 import { BufferAttribute, InterleavedBuffer, Material } from 'three'
 import { WebGL1Renderer } from 'three-webgl1/src/renderers/WebGL1Renderer.js'
+import { graphicsMode } from '../graphics'
 import { GraphicsUnavailable } from './backend'
 
 // Check the actual colour+depth combination needed by the fog pass. Driver
@@ -53,7 +54,6 @@ function depthTarget(gl: WebGLRenderingContext) {
 
 export function legacyRenderer(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
   for (const id of [
-    'WEBGL_depth_texture',
     'OES_element_index_uint',
     'ANGLE_instanced_arrays',
     'OES_standard_derivatives',
@@ -61,7 +61,14 @@ export function legacyRenderer(canvas: HTMLCanvasElement, gl: WebGLRenderingCont
     if (!gl.getExtension(id)) throw new GraphicsUnavailable(id)
   if (!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
     throw new GraphicsUnavailable('fragment highp')
-  depthTarget(gl)
+  try {
+    if (!gl.getExtension('WEBGL_depth_texture')) throw new GraphicsUnavailable('WEBGL_depth_texture')
+    depthTarget(gl)
+  } catch (error) {
+    if (!(error instanceof GraphicsUnavailable)) throw error
+    canvas.dataset.depthFallback = error.message
+    graphicsMode.value = 'safe'
+  }
   const base = Material.prototype as Material & { onBuild?: () => void }
   // r162 calls the former empty onBuild hook before onBeforeCompile.
   if (!base.onBuild) Object.defineProperty(base, 'onBuild', { value: () => {}, configurable: true })

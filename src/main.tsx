@@ -1,5 +1,5 @@
 import { Recovery } from './recovery'
-import { createRenderer, GraphicsUnavailable } from './render/backend'
+import { createRenderer, graphicsFailure, GraphicsUnavailable } from './render/backend'
 import {Objectives,CrownMarkers} from './objectives'
 import {cell} from './sim/terrain'
 import {display,hint,instructions} from './bindings'
@@ -462,13 +462,16 @@ function App({ loader }: { loader: Loader }) {
 export function startGame(root: Element, loader: Loader) {
   render(<App loader={loader} />, root)
   requestAnimationFrame(async () => {
+    const canvas=document.querySelector<HTMLCanvasElement>('#harbour')!
+    let creating = true
     try {
-      const canvas=document.querySelector<HTMLCanvasElement>('#harbour')!
       const renderer=await createRenderer(canvas)
+      creating = false
       game = play(canvas, renderer)
       startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
     } catch (err) {
-      graphicsFault.value = err instanceof GraphicsUnavailable ? 'renderer' : 'load'
+      if (graphicsFailure(canvas, err, creating || err instanceof GraphicsUnavailable)) return
+      graphicsFault.value = creating || err instanceof GraphicsUnavailable ? 'renderer' : 'load'
       console.error(err)
     }
   })

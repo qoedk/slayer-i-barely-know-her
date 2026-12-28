@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Safe graphics and startup recovery
+
+- Added Safe to ravenfjord.graphics in src/data/graphics.ts, graphics.ts, i18n/en.ts and the shared options row. Updated game.ts, render/engine, lens, water and legacy-renderer for a 720p pixel budget, 30 FPS target, simpler colour and water passes, and a packed depth fallback for fog. Compared [Low and Safe at playing zoom](art/safe-graphics.jpg) on Viking seed 73. Buildings, landing and fog remain readable without reflections or dynamic shadows. No models or simulation changes.
+- Updated render/backend, main.tsx, match.ts, recovery.tsx and style.css. A failing WebGL 2 startup can retry once with the original match ticket in WebGL 1 Safe. The transient launch ticket carries the first error. No save schema change. See README and [graphics test links](GRAPHICS.md).
+- Typecheck, lint and Chrome tests in tests/graphics-recovery.spec.ts covered both renderers, unavailable contexts, missing depth textures, shader rejection, retry, both errors together and context restoration. Xbox Edge 150 reports both WebGL versions, highp and all required extensions via ANGLE D3D11. Actual console gameplay and the original failure cause still need confirmation.
+
 ## 2026-12-28 · Codex · France unit and building review
 
 - Paired pointed turrets, gilded lily crests, plumes, ram skirts, gargoyle horns and balloon finials. Repeated the performance run without an extra benchmark screenshot after a Chrome timeout. Updated src/render/fittings.ts, src/render/flight.ts and public/france-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

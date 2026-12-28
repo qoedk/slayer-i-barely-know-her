@@ -32,6 +32,7 @@ export const en = {
   high: 'High',
   medium: 'Medium',
   low: 'Low',
+  safe: 'Safe',
 
   strategy: 'Strategy view (V)',
   closeUp: 'Harbour close-up (V)',
@@ -77,7 +78,7 @@ export const en = {
     ['1, 2, 3, 4', 'Preview ages in the wardrobe'],
     ['Esc', 'Return'],
   ],
-  error: 'The harbour could not start its graphics. Check hardware acceleration or try a WebGL 2 browser.',
+  error: 'The harbour could not start its graphics.',
   lost: 'Graphics paused. The game will resume when the browser restores the picture.',
   loadFailed: 'The game could not load a required file. Check your connection and try again.',
   retry: 'Try again',

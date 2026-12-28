@@ -2,7 +2,8 @@ import { compatibility } from './backend'
 import { cols, rows } from '../sim/terrain'
 import { region } from '../data/realm'
 import { settings } from '../data/harbour'
-import { wideView, type GraphicsProfile } from '../data/graphics'
+import { graphicsMode } from '../graphics'
+import { graphicsProfiles, wideView, type GraphicsProfile } from '../data/graphics'
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 
@@ -10,9 +11,14 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 // focal plane so the folds of a costume stay sharp against the busy village.
 export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   const size = new T.Vector2()
+  // Store depth in colour on drivers that cannot sample a depth attachment.
+  const packed = renderer.domElement.dataset.depthFallback
+    ? new T.WebGLRenderTarget(1, 1, { minFilter: T.NearestFilter, magFilter: T.NearestFilter })
+    : undefined
+  const depthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
   const buffer = new T.WebGLRenderTarget(1, 1, {
-    type: compatibility ? T.UnsignedByteType : T.HalfFloatType,
-    depthTexture: new T.DepthTexture(1, 1, compatibility ? T.UnsignedShortType : T.UnsignedIntType),
+    type: compatibility || !graphicsProfiles[graphicsMode.peek()].depthSamples ? T.UnsignedByteType : T.HalfFloatType,
+    depthTexture: packed ? null : new T.DepthTexture(1, 1, compatibility ? T.UnsignedShortType : T.UnsignedIntType),
     samples: compatibility ? 0 : 4,
   })
   const memory = new Uint8Array(cols * rows * (compatibility ? 4 : 1))
@@ -25,7 +31,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     bounds: { value: new T.Vector4(region.west, region.north, cols, rows) },
     unit: { value: region.unit },
     colour: { value: buffer.texture },
-    depth: { value: buffer.depthTexture },
+    depth: { value: packed?.texture ?? buffer.depthTexture },
     resolution: { value: size },
     span: { value: camera.far - camera.near },
     height: { value: 0 },
@@ -36,7 +42,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   }
   const shader = new T.ShaderMaterial({
     uniforms,
-    defines: { TAPS: uniforms.tapCount.value },
+    defines: { TAPS: uniforms.tapCount.value, PACKED_DEPTH: packed ? 1 : 0 },
     depthWrite: false,
     depthTest: false,
     vertexShader: `
@@ -58,19 +64,27 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     uniform float portrait;
     uniform float tapCount;
     uniform float blurStrength;
-    float z(vec2 uv){return texture2D(depth,uv).r*span;}
+    #if PACKED_DEPTH
+    #include <packing>
+    float readDepth(vec2 uv){return unpackRGBAToDepth(texture2D(depth,uv));}
+    #else
+    float readDepth(vec2 uv){return texture2D(depth,uv).r;}
+    #endif
+    float z(vec2 uv){return readDepth(uv)*span;}
     void main(){
+     vec2 offset=coord-.5;
+     #if TAPS > 0
      float d=z(coord);
      float pixel=height/resolution.y;
-     vec2 offset=coord-.5;
      float f=abs(focus-d);
      float blur=mix(smoothstep(3.2,12.,f)*.003,smoothstep(.64,4.4,f)*.011,portrait)*blurStrength;
      vec2 slope=vec2(dFdx(d),dFdy(d))/pixel;
      vec3 normal=normalize(vec3(clamp(slope,-6.,6.),1.));
+     #endif
      float seen=1.;
      vec3 cloud=vec3(0.);
      if(portrait<0.5){
-      vec3 p=(inverse*vec4(coord*2.-1.,texture2D(depth,coord).r*2.-1.,1.)).xyz;
+      vec3 p=(inverse*vec4(coord*2.-1.,readDepth(coord)*2.-1.,1.)).xyz;
       vec2 uv=((p.xz-bounds.xy)/unit+0.5)/bounds.zw;
       seen=texture2D(survey,uv).r;
       float mist=0.5+0.26*sin(p.x*0.41+p.z*0.23)+0.15*sin(p.z*0.73+sin(p.x*0.33));
@@ -80,6 +94,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      vec3 light=cloud;
      if(seen>.04){
      light=texture2D(colour,coord).rgb;
+     #if TAPS > 0
      float weights=1.,shade=0.;
      float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(angle),sin(angle));
@@ -100,6 +115,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
      }
      light/=weights;
      light*=max(.4,1.-shade*.129*16./tapCount);
+     #endif
      // A cool falloff at the edges offsets warm hearths and lanterns.
      float fade=smoothstep(.08,.54,dot(offset,offset));
      light*=mix(vec3(1.),vec3(.54,.65,.76),fade);
@@ -119,7 +135,7 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   // same targets, so switching zoom never reallocates the framebuffer.
   const distant = new T.ShaderMaterial({
     uniforms: { ...uniforms, tapCount: { value: wideView.depthSamples } },
-    defines: { TAPS: wideView.depthSamples },
+    defines: { TAPS: wideView.depthSamples, PACKED_DEPTH: packed ? 1 : 0 },
     depthWrite: false,
     depthTest: false,
     vertexShader: shader.vertexShader,
@@ -133,7 +149,9 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   const quad = new FullScreenQuad(shader)
   let visibilityRevision = -1
   function configure(profile: GraphicsProfile) {
-    if (!compatibility && buffer.samples !== profile.multisampling) {
+    const type = compatibility || !profile.depthSamples ? T.UnsignedByteType : T.HalfFloatType
+    if (!compatibility && (buffer.samples !== profile.multisampling || buffer.texture.type !== type)) {
+      buffer.texture.type = type
       buffer.samples = profile.multisampling
       buffer.dispose()
     }
@@ -169,6 +187,21 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     uniforms.height.value = camera.top * 2
     uniforms.focus.value = focus - camera.near
     uniforms.portrait.value = portrait
+    if (packed) {
+      packed.setSize(size.x, size.y)
+      const original = scene.overrideMaterial
+      const background = scene.background
+      try {
+        scene.background = new T.Color(0xffffff)
+        scene.overrideMaterial = depthMaterial
+        renderer.setRenderTarget(packed)
+        renderer.render(scene, camera)
+      } finally {
+        scene.overrideMaterial = original
+        scene.background = background
+        renderer.setRenderTarget(null)
+      }
+    }
     renderer.setRenderTarget(buffer)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

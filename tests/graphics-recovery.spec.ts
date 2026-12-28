@@ -99,7 +99,19 @@ for (const api of ['webgl', 'webgl2'] as const) {
   )
 }
 
-for (const api of ['no-depth', 'unavailable'] as const) {
+for (const api of ['webgl2', 'webgl', 'no-depth'] as const) {
+  test(api + ' Safe draws a playable harbour', async ({ page }) => {
+    const errors = await driver(page, api)
+    await page.goto(quick + (api === 'no-depth' ? '' : '&safe'))
+    await start(page, errors)
+    await expect.poll(() => page.evaluate(() => window.__game.stats().tick)).toBeGreaterThan(2)
+    expect(await page.evaluate(() => window.__game.stats().graphics)).toBe('safe')
+    await page.screenshot({path: 'test-results/safe-' + api + '.png'})
+    expect(errors).toEqual([])
+  })
+}
+
+for (const api of ['unavailable'] as const) {
   test(api + ' explains unsupported graphics without overwriting a save', async ({ page }) => {
     await driver(page, api)
     await page.addInitScript(() => localStorage.setItem('ravenfjord.saga.2.4', 'retain'))
@@ -111,17 +123,30 @@ for (const api of ['no-depth', 'unavailable'] as const) {
   })
 }
 
-test('a rejected WebGL shader offers recovery and preserves the previous slot', async ({ page }) => {
+for (const both of [true, false]) test('shader rejection retries WebGL 1, both fail ' + both, async ({ page }) => {
   await driver(page, 'webgl2')
-  await page.addInitScript(() => {
+  await page.addInitScript((both) => {
+    if (both) {
+      const ext = WebGLRenderingContext.prototype.getExtension
+      WebGLRenderingContext.prototype.getExtension = function (id: string) {
+        return id === 'ANGLE_instanced_arrays' ? null : Reflect.apply(ext, this, [id])
+      }
+    }
     localStorage.setItem('ravenfjord.saga.2.4', 'retain')
     const source = WebGL2RenderingContext.prototype.shaderSource
     WebGL2RenderingContext.prototype.shaderSource = function (shader, code) {
       return source.call(this, shader, code + '\n#error test driver rejection\n')
     }
-  })
+  }, both)
   await page.goto(quick)
-  await expect(page.locator('dialog.restore-game')).toContainText(en.error, { timeout: 35000 })
+  if (!both) {
+    await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', {timeout: 65000})
+    await expect(page.locator('#harbour')).toHaveAttribute('data-api', 'webgl')
+    expect(await page.evaluate(() => window.__game.desk.state.realm.setup)).toMatchObject({seed: 73, battle: 'crown'})
+    return
+  }
+  await expect(page.locator('dialog.restore-game')).toContainText('test driver rejection', { timeout: 55000 })
+  await expect(page.locator('dialog.restore-game')).toContainText('WebGL 1: ANGLE_instanced_arrays')
   expect(await page.evaluate(() => localStorage.getItem('ravenfjord.saga.2.4'))).toBe('retain')
 })
 

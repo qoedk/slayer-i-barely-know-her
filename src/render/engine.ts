@@ -17,8 +17,10 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
   const canvas = renderer.domElement
   // Three normally just logs a shader link failure and continues with a
   // blank pass. Let the recovery screen preserve the last playable slot.
-  renderer.debug.onShaderError = () => {
-    throw new GraphicsUnavailable('Shader link failed')
+  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    const log = [gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment), gl.getProgramInfoLog(program)]
+      .filter(Boolean).join(' ').trim()
+    throw new GraphicsUnavailable('Shader link failed ' + log)
   }
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
@@ -89,7 +91,8 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     if (mode === applied) return
     applied = mode
     quality = graphicsProfiles[mode]
-    sun.shadow.mapSize.setScalar(quality.shadowSize)
+    renderer.shadowMap.enabled = mode !== 'safe'
+    sun.shadow.mapSize.setScalar(quality.shadowSize || 1)
     if (sun.shadow.map) {
       sun.shadow.map.dispose()
       sun.shadow.map = null
@@ -112,7 +115,7 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     water.update(renderer, scene, world, camera, t, dirty)
     dirty = false
     composite.render(scene, cfg.camera.distance, 0, state.chart, state.tick)
-    inspection.prepare()
+    if (applied !== 'safe') inspection.prepare()
   }
   return {
     renderer,
@@ -123,7 +126,7 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     resize,
     prepare() {
       composite.prepare(scene)
-      composite.prepareWide()
+      if (applied !== 'safe') composite.prepareWide()
     },
     draw,
     life,

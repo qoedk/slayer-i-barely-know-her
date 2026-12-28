@@ -29,7 +29,8 @@ import type { Point } from './data/harbour'
 import { chime, harbourSound } from './sound'
 import * as T from 'three'
 import { signal, effect } from '@preact/signals'
-import { GraphicsUnavailable } from './render/backend'
+import { safeFrameInterval } from './data/graphics'
+import { graphicsFailure, GraphicsUnavailable } from './render/backend'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
 import { wardrobeView, fittingPitch } from './data/wardrobe'
@@ -900,6 +901,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
         view.aim(focus,zoomHeight,inspect.peek() ? fittingPitch : pitch)
         view.draw(clock,inspect.peek(),hero.group.position,state,desk.ids.peek())
       } catch(error) {
+        graphicsFailure(canvas, error, false)
         graphicsFault.value=renderer.getContext().isContextLost()?'lost':'renderer'
         checkpoint(state)
         console.error(error)
@@ -928,6 +930,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       last=performance.now()
       graphicsFault.value=''
     } catch (error) {
+      graphicsFailure(canvas, error, false)
       graphicsFault.value='renderer'
       console.error(error)
     }
@@ -946,9 +949,14 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   const maxDelta = 0.12
   function frame(now:number) {
     try {
+      if (graphicsMode.peek() === 'safe' && ready.peek() && now - last < safeFrameInterval - 1) {
+        requestAnimationFrame(frame)
+        return
+      }
       animateFrame(now)
     } catch(error) {
       sleeping=true
+      if (graphicsFailure(canvas, error, !ready.peek() && error instanceof GraphicsUnavailable)) return
       graphicsFault.value=renderer.getContext().isContextLost()?'lost':error instanceof GraphicsUnavailable?'renderer':'load'
       if(ready.peek()) checkpoint(state)
       console.error(error)

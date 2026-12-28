@@ -2,7 +2,11 @@
 
 ## Playing
 
-Use a desktop browser with WebGL 2 and hardware acceleration. Ravenfjord first asks for WebGL 2. If it is unavailable, the browser can try the WebGL 1 compatibility renderer automatically. WebGL 1 requires fragment high precision, depth textures, instancing, derivatives, 32-bit element indices and a working colour and depth framebuffer. Older graphics drivers vary. The tests below cover a real WebGL 1 context in current Chrome on one Mac.
+Choose **Options → Graphics → Safe** for a 1280 × 720 pixel budget and a 30 FPS target. Safe uses 8-bit colour and skips shadow maps, multisampling, harbour reflections, contact shading and lens blur. It retains fog of war. On a WebGL 1 driver without a working depth texture, the game selects Safe and draws depth into colour in a separate pass. This costs additional draw calls.
+
+Try [Safe with automatic driver selection](https://qoedk.github.io/slayer-i-barely-know-her/?safe&seed=73) or [Safe with WebGL 1](https://qoedk.github.io/slayer-i-barely-know-her/?webgl1&seed=73). Both start a fresh test skirmish. Save any existing match in a named slot before testing. These links leave the saved graphics preference alone.
+
+If WebGL 2 cannot create a context, the game requests WebGL 1 directly. A WebGL 2 renderer construction or shader link failure before the first successful frame triggers one fresh page with the same setup or slot in WebGL 1 Safe. The retry needs session storage. If both attempts fail, photograph the error details including the driver messages. WebGL 1 still needs fragment high precision, instancing, derivatives and 32-bit element indices. Xbox hardware testing remains open.
 
 If the renderer stops during play, let the browser restore it. The game freezes, clears held keys and saves a local checkpoint if browser storage is available. If restoration succeeds, a paused game remains paused. If it fails, choose **Reload match**. An unsaved input waiting for its first simulation tick survives automatic restoration but cannot be part of a checkpoint yet. A storage warning means reloading could lose progress. Keep a named backup before long sessions.
 

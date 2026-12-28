@@ -1,4 +1,4 @@
-export const graphicsModes = ['high', 'medium', 'low'] as const
+export const graphicsModes = ['high', 'medium', 'low', 'safe'] as const
 export type GraphicsMode = (typeof graphicsModes)[number]
 
 export type GraphicsProfile = {
@@ -15,6 +15,17 @@ export type GraphicsProfile = {
 
 export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
   // High is the original renderer configuration.
+  safe: {
+    pixelRatio: 1,
+    pixelBudget: 1280 * 720,
+    shadowSize: 0,
+    multisampling: 0,
+    depthSamples: 0,
+    blur: 0,
+    reflection: [1, 1],
+    reflectionIdle: 0,
+    reflectionMoving: 0,
+  },
   high: {
     pixelRatio: 1.7,
     pixelBudget: 3_300_000,
@@ -49,6 +60,8 @@ export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
     reflectionMoving: 0.16,
   },
 }
+
+export const safeFrameInterval = 1000 / 30
 
 // A small page bounds allocation for rare troop types and lets each camera cull whole groups.
 export const troopPageSize = 64

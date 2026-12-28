@@ -15,7 +15,8 @@ export function fjord() {
     ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
   )
   const material = new T.MeshStandardMaterial({ roughness: 0.58 })
-  material.defines = { USE_UV: 1 }
+  const defines: Record<string, number> = { USE_UV: 1 }
+  material.defines = defines
   material.customProgramCacheKey = () => 'piers-' + piers.length
   material.onBeforeCompile = (shader) => {
     shader.uniforms.deepTint = { value: landscape ? new T.Color(landscape.water[0]) : new T.Color(.015,.102,.15) }
@@ -74,10 +75,13 @@ export function fjord() {
         .replace(
           '#include <opaque_fragment>',
           `
+    #ifndef SAFE_WATER
     vec2 delta=vec2((b-.5)*.021,(wave-.5)*.098);
     vec3 reflected=texture2D(mirror,clamp(screen+delta,.001,.999)).rgb;
-    float glint=smoothstep(.733,.82,wave+.045*sin(p.y*50.+a*7.+t));
+
     outgoingLight=mix(outgoingLight,reflected*vec3(.8,.96,1.),.36+.14*a);
+    #endif
+    float glint=smoothstep(.733,.82,wave+.045*sin(p.y*50.+a*7.+t));
     outgoingLight+=vec3(.5,.8,.83)*glint+.06*smoothstep(.65,.73,wave);
     float dist=postDistance(vUv,piers[0],4.);
     for(int i=1;i<${piers.length};i++) dist=min(dist,postDistance(vUv,piers[i],3.));
@@ -104,6 +108,9 @@ export function fjord() {
     last = -Infinity
   }
   function configure(profile: GraphicsProfile) {
+    if (!profile.depthSamples) defines.SAFE_WATER = 1
+    else delete defines.SAFE_WATER
+    material.needsUpdate = true
     reflection.setSize(...profile.reflection)
     invalidate()
     idleInterval = profile.reflectionIdle
@@ -118,6 +125,7 @@ export function fjord() {
     dirty: boolean,
   ) {
     time.value = t
+    if (defines.SAFE_WATER) return
     // Sample the previous orthographic projection between updates so the
     // reflection stays anchored to the shore during a pan.
     const wide = camera.top * 2 >= wideView.enter
