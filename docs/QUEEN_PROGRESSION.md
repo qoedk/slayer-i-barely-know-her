@@ -15,7 +15,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Court and queen | Starting direction for character studies | Legend movement to inspect in play | Character | Legend |
 | --- | --- | --- | --- | --- |
 | Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | [✓](art/queens/fjord.jpg) | [✓](art/queens/fjord-legend.jpg) |
-| Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | Open | Open |
+| Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | [✓](art/queens/horizon.jpg) | [✓](art/queens/horizon-legend.jpg) |
 | Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | Open | Open |
 | Mexicana · Reina Check | Bright open smile, quick pivots, strong elbows | Monarch flight separates from the butterfly mantle | Open | Open |
 | China · Jade Expectations | Long smooth turns, arched brow, economical hand gestures | Trace the dragon from head to tail through a complete coil and reveal | Open | Open |

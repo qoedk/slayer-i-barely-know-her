@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · NeverTitties, a solar scarab and room to turn in the wardrobe
+
+- Verified 5b2f008 on the public URL after run 52190773635. Both live tests passed, including the earlier Legend save, a mirrored Fjord match, return from defeat and a rematch. Preserved the independent Amazons and Andes art changes.
+- In src/data/queenIdentity.ts and src/render/queen.ts give NeverTitties her own tapered jaw, longer profile, precise closed smile, high cheek line, upright figure, turned shoulders and controlled wrist gesture. Her chin stays level as she acknowledges the wings. [Four stages and profiles](art/queens/horizon.jpg). Compared the actual figures beside Yrsa and Jade in the same scene. At Hearth the narrow pleats and lifted forearm differ from the broad sailor and flared court robe. The approved beard and medal still fit. Existing voice, dialogue, profile and simulation data are unchanged.
+- The previous solar scarab ran through the coronation wings in 19 turning, 17 walking and 14 reveal samples. Changed the path, bank and sun disc in src/render/queen/companions.ts. No close vertices within 0.045 game units in 360 sampled poses on the revised route. [Legend movement and rival](art/queens/horizon-legend.jpg). See tests/royals.test.ts for the wing, banking, sun and depth checks.
+- A complete turn could hide a wing behind the control panel. src/game.ts and src/data/wardrobe.ts fit both reviewed queens to the available space. tools/wardrobe-bounds.ts now measures spare width. [Wardrobe comparison and timings](QUEEN_RENDER_CHECKS.md). Crown and Legend have at least 64 px above and 132 px below in Egypt at 720p. tests/royals.spec.ts checks the full orbit against the real panel during resizes and a turn.
+- The original Egyptian run was interrupted by a desktop restart. A fresh run passed four checks before framing. After framing, eight production browser checks on WebGL 2 and WebGL 1 cover both queens, 1280 × 720, 1024 × 768 and 1280 × 640. Eight rig and beard checks, typecheck, lint and production build passed. Public verification and Yumi follow.
+
 ## 2026-12-28 · Codex · Andes ranged art
 
 - The Stone Skipper carries spare shot around the throwing beam. Cloud Maker carries a rain cloud and Sling Queens use a split cord and stone pouch. The terrace now has masonry steps and braced targets. Updated src/render/andes.ts, src/render/war.ts and public/andes-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

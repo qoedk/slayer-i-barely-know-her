@@ -32,7 +32,7 @@ import { signal, effect } from '@preact/signals'
 import { GraphicsUnavailable } from './render/backend'
 import { stage } from './render/engine'
 import { royal } from './render/royal'
-import { fitting, fittingPitch } from './data/wardrobe'
+import { wardrobeView, fittingPitch } from './data/wardrobe'
 import { settings as cfg, ages, type Age } from './data/harbour'
 import { landing, step, type Order } from './sim/harbour'
 import { vec } from './render/craft'
@@ -1122,11 +1122,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     rivalView.value = inVillage(board)
     away.value = !homeTerritory(board)
     target.copy(board.applyAxisAngle(upAxis, cam.angle))
-    const big = currentAge === 3
-    // Leave room for the circling companions above and beside the Legend outfits.
-    const studio = display && fitting(court.queen.design.regalia, currentAge)
-    const goal = studio ? vec(big && innerWidth >= 960 ? -0.94 : 0, studio[0], 0) : target
-    const height = studio ? studio[1] : zoom.value * aspect()
+    const studio = display && wardrobeView(court.queen.design.regalia, currentAge, innerWidth, innerHeight)
+    const goal = studio ? vec(studio.x, studio.y, 0) : target
+    const height = studio ? studio.height : zoom.value * aspect()
     const desiredPitch = lowView.value ? cam.lowPitch : cam.pitch
     const cameraMoved =
       updateCamera ||

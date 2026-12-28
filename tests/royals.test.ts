@@ -79,3 +79,25 @@ test('the raven clears the striped sail and banks with its own wingbeats', () =>
   }
   expect(phases.size).toBeGreaterThan(8)
 })
+
+test('the solar scarab banks outside the coronation wings and presents the sun', () => {
+  const rig = makeQueen(3, courts.find((c) => c.id === 'horizon')!.queen.design)
+  const beetle = rig.root.getObjectByName('solar-scarab')!
+  const sun = beetle.children[1]!
+  const wing = beetle.children[2]!
+  const phases = new Set<number>()
+  let rear = false,
+    front = false
+  for (let i = 0; i < 120; i++) {
+    rig.animate((7.8 * i) / 120, 0.9, 0.11)
+    const { x, y, z } = beetle.position
+    if (z < -90 && y > 115) rear = true
+    if (z > 45 && y < 47) front = true
+    if (z < 0) expect(Math.hypot(x, z)).toBeGreaterThan(108)
+    expect(sun.position.y).toBeGreaterThan(17)
+    phases.add(Math.round(wing.rotation.y * 10))
+  }
+  expect(sun.rotation.z).toBeGreaterThan(4)
+  expect(phases.size).toBeGreaterThan(8)
+  expect(rear && front).toBe(true)
+})

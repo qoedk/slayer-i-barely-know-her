@@ -311,6 +311,12 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       0.136 * Math.sin(1.11 * time * attention) * turn - step * 0.046,
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
+    if (horizon) {
+      // Hold the chin still as the shoulders turn to acknowledge the wings.
+      head.rotation.y -= 0.7 * upper.rotation.y + 0.31 * flourish
+      head.rotation.z *= 0.32
+      upper.rotation.y += 0.41 * flourish
+    }
     orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
     emote(time, flourish, step)
@@ -322,6 +328,10 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       const gesturing = age === 2 ? s < 0 : s > 0
       arm.rotation.x = 0.047 * Math.sin(time * 2 * attention + s) + s * step * 0.15 * turn - (gesturing ? 0.32 : 0.11) * flourish * turn
       arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish * attention)
+      if (horizon && gesturing) {
+        arm.rotation.y = -s * (0.18 * Math.sin(time * 1.53) + 0.42 * flourish)
+        arm.rotation.z += s * (0.09 + 0.08 * Math.sin(time * 1.53 - 0.7))
+      }
       if (lock) lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
       if (lock) lock.rotation.x = 0.037 * breath + 0.079 * step
       boot.visible = !(age === 3 && (regalia === 'persia'||regalia === 'atlantis'))

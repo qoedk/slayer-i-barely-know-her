@@ -4,7 +4,7 @@ import { identities } from '../src/data/queenIdentity'
 import { text } from '../src/i18n/court'
 import { fighter } from '../src/sim/battle'
 import { driver } from './graphics-driver'
-import { fitting } from '../src/data/wardrobe'
+import { fitting, spanRatios, wardrobeView } from '../src/data/wardrobe'
 import { writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -156,6 +156,33 @@ for (const [index, court] of houses.entries()) {
     // Legend should not keep the previous figure's meshes or material maps.
     expect(again.geometries).toBeLessThanOrEqual(bearded.geometries + 1)
     expect(again.textures).toBeLessThanOrEqual(bearded.textures + 1)
+    // Project the whole turning radius, including the tail, against the real wardrobe controls.
+    for (const [width, height] of [[1280, 720], [1024, 768], [1280, 640]] as const) {
+      await page.setViewportSize({ width, height })
+      const fit = wardrobeView(court.id, 3, width, height)
+      await page.waitForFunction(
+        (fit) => {
+          const { camera, zoom } = window.__game.stats()
+          return Math.abs(camera[0]! - fit.x) < 0.01 && Math.abs(zoom - fit.height) < 0.01
+        },
+        fit,
+        { timeout: 15000 },
+      )
+      const panel = await page.locator('.tailor').boundingBox()
+      const { camera, zoom } = await page.evaluate(() => window.__game.stats())
+      const centre = width / 2 - (camera[0]! * height) / zoom
+      const radius = (spanRatios[3] * fitting(court.id, 3)[1] * height) / (2 * zoom)
+      expect(centre - radius).toBeGreaterThan(panel!.x + panel!.width + 6)
+      expect(centre + radius).toBeLessThan(width - 6)
+      if (width === 1024) {
+        await page.mouse.move(655, 350)
+        await page.mouse.down()
+        await page.mouse.move(870, 350, { steps: 8 })
+        await page.mouse.up()
+        await capture('narrow')
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => window.__game.stats().age === 0)
     expect(await atHome()).toEqual([index, index, 0, 0])

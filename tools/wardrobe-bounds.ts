@@ -3,7 +3,7 @@
 // direction. Pass one court id or leave blank for the whole cast.
 import { Mesh, Vector3 } from 'three'
 import { courts } from '../src/i18n/registry'
-import { fitting, fittingPitch as pitch } from '../src/data/wardrobe'
+import { fitting, fittingPitch as pitch, spanRatios } from '../src/data/wardrobe'
 import { settings } from '../src/data/harbour'
 import { makeQueen } from '../src/render/queen'
 
@@ -53,6 +53,8 @@ for (const c of courts) {
       'px(top,bottom)',
       margin(top - centre * up),
       margin(centre * up - below),
+      'width spare',
+      Math.floor(720 * (spanRatios[age] - (2 * extent) / span)),
     )
   }
 }

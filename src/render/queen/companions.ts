@@ -125,6 +125,7 @@ function scarab(parent: Group): Companion {
   )
   const root = g.addTo(parent)
   const sun = new Sculpt()
+  sun.ball([0, 0, -0.32], [9.56, 9.56, 3.9], lapis)
   sun.ball([0, 0, 0], [8.6, 8.6, 3.8], gold)
   sun.ball([0, 0, 1.2], [7.1, 7.1, 3.8], 0xff6420)
   sun.ball([0, 0, 3.7], [4.9, 4.9, 1.8], glint)
@@ -163,7 +164,8 @@ function scarab(parent: Group): Companion {
   return {
     root,
     pose(t, a) {
-      root.rotation.set(-0.31, -0.42 * Math.sin(a), 0.12 * Math.sin(a * 2))
+      // Bank the lapis wing out towards the player on each side.
+      root.rotation.set(-0.27, -0.76 * Math.sin(a), 0.26 * Math.sin(a * 2))
       disc.position.y = 19 + 1.6 * Math.cos(t * 3)
       disc.rotation.z = t * 0.55
       for (const { s, joint } of wings)
@@ -442,8 +444,14 @@ export function companions(parent: Group, style: Style) {
       lift = 0
     function path(a: number, p: Vector3) {
       const flutter = style === 'mexicana'
-      // Swing outside the figureheads before climbing over the striped sail.
-      const clearance = style === 'fjord' ? 33 + 6 * Math.sin(a) ** 2 - 20 * Math.max(0, Math.cos(a)) ** 2 : 0
+      // Swing outside the figureheads or open wings, then cut in close at the front.
+      const front = Math.max(0, Math.cos(a)) ** 2
+      const clearance =
+        style === 'fjord'
+          ? 33 + 6 * Math.sin(a) ** 2 - 20 * front
+          : style === 'horizon'
+            ? 51 - 45 * front
+            : 0
       const r = 61 + clearance + 3 * Math.sin(3 * a + clock) + lift * 3 + (flutter ? i * 3 : 0)
       const y =
         62 -

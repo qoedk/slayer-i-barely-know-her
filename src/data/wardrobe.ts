@@ -7,9 +7,27 @@ type Frame = [centre: number, height: number]
 type Fitting = Partial<Record<Age, Frame>>
 const adjustments: Partial<Record<QueenDesign['regalia'], Fitting>> = {
   fjord: { 2: [1.22, 4.12], 3: [1.9, 6.49] },
+  horizon: { 2: [1.29, 4.27], 3: [1.64, 5.96] },
 }
 const regular: Frame = [1.13, settings.camera.inspection]
 const legend: Frame = [1.44, settings.camera.legend * 1.11]
 export const fittingPitch = 0.119
 export const fitting = (court: QueenDesign['regalia'], age: Age) =>
   adjustments[court]?.[age] ?? (age === 3 ? legend : regular)
+
+// A full turn must clear the wardrobe panel, caption and stage controls. The
+// width follows .tailor in style.css. Keep an inset inside both screen edges.
+export const spanRatios = [0.76, 0.8, 0.94, 1.14] as const
+export function wardrobeView(court: QueenDesign['regalia'], age: Age, width: number, height: number) {
+  const [centre, span] = fitting(court, age)
+  if (!adjustments[court])
+    return { x: age === 3 && width >= 960 ? -0.94 : 0, y: centre, height: span }
+
+  const panel = Math.min(360, 0.31 * width)
+  const space = Math.max(1, width - panel - 2 * (width * 0.022 + 12))
+  // Artwork is fitted on a 720p display with 130 px reserved for the lower controls.
+  const horizontal = (spanRatios[age] * height) / space
+  const vertical = ((720 - 260) / 720) * (height / Math.max(240, height - 260))
+  const fitted = span * Math.max(1, horizontal, vertical)
+  return { x: -(panel * fitted) / (2 * height), y: centre, height: fitted }
+}

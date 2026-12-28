@@ -47,4 +47,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [1.7, 1.2, -3.4, 0.11, 1.12],
     walk: [1.21, 1.16, 0.84, 1.16, 0.052, 0.96],
   },
+  // A deliberate, level gaze, one raised brow and an upright, unhurried carriage.
+  horizon: {
+    outline: [10.2, 11.6, 0.84, 1.56, 1.05],
+    cheek: [6.45, -0.31, 1.12],
+    eye: [4.17, 0.95, 0.96, 0.37, 0.1, 0.12],
+    brow: [0.29, 0.41, 0.83, -0.34],
+    nose: [1.01, 0.89, 1.34, 0.94, 0.03],
+    smile: [3.76, -3.54, 0.62, -0.16, 1.22, 0],
+    detail: 'beautySpot',
+    figure: [0.94, 0.9, 0.8, 0.97, 0.81, 0.89, 2.4],
+    gesture: [-0.8, 3.25, 4.7, -0.21, 0.94],
+    walk: [0.87, 0.87, 0.45, 0.73, -0.016, 0.69],
+  },
 }

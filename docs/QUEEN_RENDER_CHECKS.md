@@ -6,7 +6,17 @@ Local headless Chrome on the A18 Pro Mac, 1280 × 720, Low, one browser worker. 
 
 Startup is navigation to the first ready check. The wardrobe sample lasts at least one second at Legend. The battlefield sample lasts at least 1.2 seconds with the queen selected and ten troops nearby. Frame times measure the interval between visible frame-count changes. The final column compares the loaded geometry and texture counts after toggling the beard off and back on. Test output includes the raw frame samples in `frames.json`. Both visits use the same age and wardrobe.
 
+### Turning in the wardrobe
+
+The panel occupies up to 360 pixels plus the left margin. The first fixed camera could put the scarab's outer wing about 21 pixels behind it, using the swept radius of 3.20 at 1280 × 720. The studio now centres each reviewed figure in the remaining space and zooms out where needed. Controls and movement in battle keep their own camera. See the [earlier framing](art/queens/wardrobe-before.jpg), the [new 1280 × 720 preview](art/queens/wardrobe-wide.jpg), and turns at 1024 × 768 with [Egypt](art/queens/wardrobe-narrow.jpg) and [Fjord](art/queens/wardrobe-norse.jpg).
+
+The browser check measures the panel, camera centre and zoom at 1280 × 720, 1024 × 768 and 1280 × 640. It leaves space for the projected width budget of the whole orbit. In `tools/wardrobe-bounds.ts` check that each stage has positive spare width. The tool measures the actual costume, beard and companion in a sampled reveal and full turn. Read those margins alongside the visual checks.
+
+### Production samples
+
 | Queen | API | Startup s | Wardrobe calls | Wardrobe p95 ms | Battle calls | Battle p95 ms | Geometry / textures before → after |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Yrsa Major | WebGL 2 | 3.83 | 28 | 18.3 | 823 | 32.8 | 200 / 64 → 200 / 64 |
-| Yrsa Major | WebGL 1 | 5.82 | 28 | 19.8 | 680 | 37.4 | 271 / 18 → 271 / 18 |
+| Yrsa Major | WebGL 2 | 3.42 | 28 | 17.8 | 512 | 33.2 | 200 / 64 → 200 / 64 |
+| Yrsa Major | WebGL 1 | 3.07 | 28 | 17.1 | 680 | 22.6 | 269 / 18 → 269 / 18 |
+| NeverTitties | WebGL 2 | 3.53 | 28 | 17.4 | 426 | 21.8 | 169 / 63 → 169 / 63 |
+| NeverTitties | WebGL 1 | 2.80 | 28 | 22.0 | 592 | 21.1 | 238 / 17 → 238 / 17 |
