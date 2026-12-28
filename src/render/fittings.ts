@@ -78,6 +78,83 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'upfall',
+    army: 'pelagia',
+    fleet: 'skyLens',
+    cloth: 0x6390ff,
+    edge: 0x70efef,
+    frame: 0x523479,
+    light: 0xffe0f4,
+    crest(g, x, y, z, r, c) {
+      g.ball([x, y + r * 0.49, z], [r * 0.89, r * 0.73, r * 0.48], c)
+      for (let j = -1; j <= 1; j++)
+        g.rod(
+          [x + j * r * 0.46, y + r * 0.44, z],
+          [x + j * r * 0.64, y - r * 0.61, z + r * 0.21],
+          r * 0.126,
+          0x68faff,
+          r * 0.041,
+        )
+    },
+    special(g, k, c) {
+      if (k === 'hall' || k === 'outpost') {
+        const big = k === 'hall',
+          r = big ? 2.23 : 1.381,
+          h = big ? 3.628 : 2.398
+        for (let j = 0; j < 10; j++) {
+          const t = (j * Math.PI) / 5,
+            v = t + Math.PI / 5
+          const x = r * Math.sin(t),
+            z = r * Math.cos(t) - 0.55
+          g.rod([x, h, z], [r * Math.sin(v), h, r * Math.cos(v) - 0.55], 0.088, 0xf8c24e)
+          if (big) {
+            g.rod([x, h, z], [x * 0.86, h + 0.635 + (j % 2) * 0.364, (z + 0.55) * 0.86 - 0.55], 0.062, c)
+            g.rock(
+              [x * 0.86, h + 0.635 + (j % 2) * 0.364, (z + 0.55) * 0.86 - 0.55],
+              [0.211, 0.276, 0.211],
+              j % 2 ? 0xffadcf : c,
+            )
+          } else if (j % 2 === 0)
+            g.rod([x, h, z], [x * 0.75, h - 0.773, (z + 0.55) * 0.75 - 0.55], 0.108, 0x552467)
+        }
+      }
+      if (k === 'tower')
+        for (const d of sides) g.rod([0, 2.911, 0], [d * 1.013, 3.669, -0.35], 0.164, 0xffd66b, 0.06)
+      if (k === 'guard') g.rod([0.31, 0.73, 0.291], [0.31, 0.73, 0.491], 0.36, 0x623196, 0.208)
+
+      for (const d of sides) {
+        if (
+          [
+            'house',
+            'store',
+            'outpost',
+            'library',
+            'workshop',
+            'forge',
+            'boathouse',
+            'tower',
+            'sanctum',
+            'hangar',
+          ].includes(k)
+        ) {
+          const x = d * 1.531
+          g.rod([x, 0, 1.34], [x, 1.019, 1.34], 0.145, 0x7752ac, 0.064)
+          g.ball([x, 1.144, 1.34], [0.259, 0.41, 0.253], c)
+          g.rod([x, 1.103, 1.34], [x, 1.194, 1.34], 0.298, 0x72ffff)
+        }
+        if (k === 'ram' || k === 'warship')
+          for (let j = -1; j <= 1; j++)
+            g.rock([d * 0.716, 0.886, j * 0.476], [0.139, 0.409, 0.132], 0x7affff, [0.4, 0, -d * 0.61])
+        if (
+          ['guard', 'warden', 'witch', 'warlock', 'wizard', 'seer', 'berserker', 'scout', 'chariot'].includes(
+            k,
+          )
+        )
+          g.rock([d * 0.319, 1.398, -0.178], [0.095, 0.252, 0.073], 0x94ffff, [0.433, 0, -d * 0.84])
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {

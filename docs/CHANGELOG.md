@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Pelagia unit and building review
+
+- A halo of lights separates the floating hall from the house. Raised the lookout ring after comparing the domes. Added tendrils, stinging fins, paired buoy lights and lens fittings to the remaining actors, craft and grounds while retaining garden plots. Updated src/render/fittings.ts, src/render/flight.ts and public/pelagia-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/pelagia.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 27.7 → 27.8, p95 66.7 → 50.1 ms, median calls 859 → 861, triangles 2,899,067 → 2,998,345. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed egypt live on 141a6ee via run 52255009068 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Egypt unit and building review
 
 - Winged discs and flared papyrus capitals distinguish the Sun Court. Added a crest to the ram, gilded chariot rails, colossus shoulder pieces and feather and shell reinforcement for the air wing. The four approved roles retained matching geometry counts. Updated src/render/fittings.ts, src/render/flight.ts and public/delta-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

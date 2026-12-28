@@ -108,6 +108,13 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
  if(id===3)L([d*.269,.012,.317],[d*.65,.604,.302],.111,A,.027)
 }
   }
+  if(owner==='pelagia'){
+  for(const d of F){
+ if(id===54)for(let i=0;i<3;i++)B([d*.272,.63-i*.04,.473-i*.359],[.113,.092,.218],I)
+ if(id===55)for(let j=0;j<4;j++)B([d*(.33+j*.104),.968-j*.146,.883],[.067,.064,.071],j%2?I:G)
+ if(id===56)L([0,0,0],[d*1.27,.427,.373],.074,G,.128)
+}
+  }
   switch (id) {
     case 34: {
       for(const d of F){
