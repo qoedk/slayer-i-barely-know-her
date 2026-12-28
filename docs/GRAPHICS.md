@@ -44,10 +44,10 @@ bun run test:e2e --config playwright.release.config.ts \
 
 Include the browser and OS versions when reporting a problem. Rerun a single project by appending `--project=chrome`, `--project=firefox` or `--project=webkit`. Use `--project=firefox-large` for the Library with native minimum text set to 18 pixels. The profile only includes the Library layout, keyboard and cancellation cases. Keep the separate Chrome file-picker and context tests. Some browser fixtures require a Chromium API even when the game has a fallback.
 
-Use the ordinary test case to check a mid-game change and reset. For a fresh 18-pixel minimum in every nation, run the following against the production preview. It checks both 1280 × 720 and 1024 × 576 with three jobs, room controls, page arrows, prices, refunds and the Keep action of the demolition prompt.
+Use the ordinary test case to check a mid-game change and reset. For a fresh 18-pixel minimum in every nation, run the following against the production preview. It checks both 1280 × 720 and 1024 × 576 with three jobs, room controls, page arrows, prices, refunds and the Keep action of the demolition prompt. A separate resize test starts at 1440 × 940 on the last page. The full command below includes a building completing while a room stays open.
 
 ```sh
-LIBRARY_COURTS=all bun run test:e2e --config playwright.release.config.ts --project=firefox-large -g 'Library large text'
+LIBRARY_COURTS=all bun run test:e2e --config playwright.release.config.ts --project=firefox-large -g 'Library large text|Library keyboard orders|Royal Library shows'
 ```
 
 ## Checking a rollback

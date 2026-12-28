@@ -819,6 +819,9 @@ function Upcoming({ d }: { d: Desk }) {
   )
 }
 function Library({ d, site }: { d: Desk; site: Site }) {
+  // Completing a building or a study changes the catalogue without
+  // changing the selected room or the scroll position.
+  void d.revision.value
   const s = d.state
   const list = s.sites.filter(complete)
   const library = site.id
@@ -829,6 +832,17 @@ function Library({ d, site }: { d: Desk; site: Site }) {
     list.scrollBy({ top: direction * list.clientHeight, behavior: 'instant' })
   }
   const kinds = blueprints.filter((kind) => kind === 'hall' || list.some((v) => v.kind === kind))
+  function updateEdge({ scrollTop, scrollHeight, clientHeight }: HTMLDivElement) {
+    setEdge(scrollTop <= 0 ? 'start' : Math.ceil(scrollTop + clientHeight) >= scrollHeight ? 'end' : 'middle')
+  }
+  useLayoutEffect(() => {
+    // At the last page, a shorter window can reveal more rows below the
+    // fold without a scroll event. New building types can add rows too.
+    const element = pages.current!
+    const observer = new ResizeObserver(() => updateEdge(element))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [kinds.length])
   return (
     <section class="library-list royal-panel">
       <ProjectProgress d={d} building={library} />
@@ -838,10 +852,7 @@ function Library({ d, site }: { d: Desk; site: Site }) {
         <button aria-label={ui.nextPage} title={ui.nextPage} aria-disabled={edge === 'end'}
           onClick={() => page(1)}><Icon id="right" /></button>
       </div>
-      <div ref={pages} class="catalogue-scroll" onScroll={e => {
-        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
-        setEdge(scrollTop <= 0 ? 'start' : Math.ceil(scrollTop + clientHeight) >= scrollHeight ? 'end' : 'middle')
-      }} onFocusIn={e => {
+      <div ref={pages} class="catalogue-scroll" onScroll={e => updateEdge(e.currentTarget)} onFocusIn={e => {
         const node = (e.target as HTMLElement).closest<HTMLElement>('[data-tech]')?.dataset.tech
         if (node) d.studyNode.value = node
       }}>

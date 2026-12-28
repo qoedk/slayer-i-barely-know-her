@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Live Library updates for new buildings and completed levels
+
+- Extra checks found two stale controls in the local production build of cf7fddd. With the last page open, changing four rows to one left the down arrow marked unavailable even though three more rows followed. A house completed while the room stayed open was missing from the list. Chrome, Firefox and WebKit all reproduced both problems.
+- src/orders.tsx now subscribes the building cards to the orders panel’s status updates. A resize observer updates the page position when the viewport or number of available buildings changes. There is no new data or save key. The regular study, payment and level rules are unchanged.
+- tests/commands.spec.ts includes a storehouse becoming available, a shortage, restocking, a paid upgrade, its completion, the next level and a return from the last page on a shorter display. Both tests failed before the change. Updated docs/RELEASE_REHEARSAL.md, docs/GRAPHICS.md, docs/BETA_TEST.md and docs/RELEASE_STATUS.md.
+- Compared the down arrow, Queued state, paid level and renewed price on an open Japanese Scroll house at span 28. See [the comparison in colour and greyscale](art/library-refresh.jpg). Both tests then passed across all four browser profiles. The complete local Library run passed 24/24 and the 18-pixel minimum run across 20 courts passed 25/25. bun run verify passed typecheck, lint, build and all 977 tests including two local AC tests outside this commit. The user sessions on physical keyboards and trackpads are still open.
+
 ## 2026-12-28 · Codex · Larger Library text, controls and resource counters
 
 - A real 18-pixel minimum in Firefox exposed overlapping price cards, clipped queue names and resource counters over the pause controls. src/orders.tsx measures a single rendered supply label. src/data/harbour.ts adds settings.compactLabelHeight. There is no stored preference, screen measurement sent to a service, new save key or simulation change.

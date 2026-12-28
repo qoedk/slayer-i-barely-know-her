@@ -43,6 +43,18 @@ After restoring the usual text size, four-digit resources at their display limit
 
 In the final local preview, all 16 cases passed across Chrome, Firefox, WebKit and the Firefox profile with 18-pixel minimum text. A separate larger-text pass covered all 20 courts, including the longer hall names. The screenshots extend study time to 600 seconds to hold the same three jobs on screen during capture. Live study times are unchanged.
 
+The [cf7fddd deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52236651800) passed all 23 public Firefox checks on GitHub Pages with an 18-pixel minimum. These covered the 20 national layouts, both keyboard sizes and the room-specific refund.
+
+### Changes while the Library stays open
+
+A separate last-page check on cf7fddd caught two stale controls. The 1440 × 940 catalogue showed four rows at a time. Reducing the window to 1024 × 576 left space for one. The down arrow still appeared unavailable with 330 pixels of rows remaining. The same issue occurred in Chrome, Firefox and WebKit. Each also missed a completed house added to an already open room. The automated test for a new storehouse and a separate last-page test both failed in the Chrome production preview before the fix.
+
+The open room now reads the same status updates as the rest of the orders panel. It recalculates both page arrows when the list changes size or gains another building type. The tests keep the same room selected through a new building, a shortage, a restock, a paid house upgrade, its completion and the next available level. They also check moving forward three times after the resize, stopping at the end and moving back.
+
+The [colour and greyscale comparison](art/library-refresh.jpg) uses the Japanese Scroll house against Egypt at Crown, Coast, seed 0, span 28, Low graphics and an 18-pixel minimum in Firefox. The right-hand build was made locally on top of cf7fddd, so both version labels show that base. On the first pair the down arrow stays active when the window shrinks. Both examples at level II give the extra bed. Only the corrected card shows the next upgrade for 60 timber and 25 ore. The last pair shows the **Queued** label during the paid first study. The capture brings the remaining time down to one tick after taking that frame. No costs, stock deductions or level rules changed.
+
+The two new tests passed on all four browser profiles against the corrected production preview. All 24 Library scenarios then passed in one run across the four profiles. The expanded 25-case Firefox run with the larger font minimum covered all 20 courts.
+
 ## Airfields and encrypted saves
 
 - On the public build b8486d3, nine Chrome scenarios passed. The Fjord, Pelagia and Axiom tests placed two Airfields, selected them by double-click, paid for group upgrades, reloaded and trained from both sites. The six aircraft scenarios included the three latest courts. The paired Airfield scenarios for Pelagia and Axiom also passed in local production Firefox and WebKit.

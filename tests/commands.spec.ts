@@ -557,6 +557,60 @@ test('Royal Library shows local buildings and cancels only the named study in it
     j.action === 'research' ? j.study : j.action))).toEqual(['improve','boat'])
 })
 
+test('Royal Library shows new buildings, affordability and finished levels without reopening', async ({page}) => {
+  await open(page, 2)
+  await page.keyboard.press('u')
+  const list = page.locator('.catalogue-scroll')
+  const rooms = page.locator('.library-list select')
+  const house = list.locator('[data-tech="upgrade-house-2"]')
+  await expect(house).toHaveAttribute('aria-disabled', 'false')
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    s.stock = { grain: 0, timber: 0, ore: 0 }
+    s.sites.push({kind: 'store', id: s.nextSite++, x: 70, z: -12, progress: 999})
+  })
+  await expect(list.locator('[data-tech="upgrade-store-2"]')).toHaveCount(1, {timeout: 3000})
+  await expect(house).toHaveAttribute('aria-disabled', 'true')
+  await page.evaluate(() => { window.__game.desk.state.stock = { grain: 950, timber: 950, ore: 950 } })
+  await expect(house).toHaveAttribute('aria-disabled', 'false')
+  await house.click()
+  await expect(house).toContainText(ui.queued)
+  await expect(house).toHaveAttribute('aria-disabled', 'true')
+  await expect(page.locator('.study-cancel')).toHaveCount(1)
+  await page.evaluate(() => { window.__game.desk.state.court.projects[0]!.left = 1 })
+  const next = list.locator('[data-tech="upgrade-house-3"]')
+  await expect(next.locator('.study-level')).toHaveText('Level II → III')
+  await expect(next).toHaveAttribute('aria-disabled', 'false')
+  await expect(rooms).toHaveValue('2')
+  await expect(page.locator('.study-cancel')).toHaveCount(0)
+})
+
+test('Library large text page arrows track the last row after a shorter window', async ({page}, info) => {
+  await page.setViewportSize({width: 1440, height: 940})
+  await open(page, 2)
+  await page.keyboard.press('u')
+  if (info.project.name !== 'firefox-large')
+    await page.addStyleTag({ content: '.supplies b {font-size:18px!important}' })
+  const list = page.locator('.catalogue-scroll')
+  const forward = page.getByRole('button', { name: ui.nextPage })
+  const back = page.getByRole('button', { name: ui.previousPage })
+  await expect(forward).toBeVisible()
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect(forward).toHaveAttribute('aria-disabled', 'true')
+  await page.setViewportSize({width: 1024, height: 576})
+  const below = () => list.evaluate(el => el.scrollHeight - el.scrollTop - el.clientHeight)
+  await expect.poll(below).toBeGreaterThan(1)
+  await expect(forward).toHaveAttribute('aria-disabled', 'false', {timeout: 3000})
+  await forward.click()
+  await forward.click()
+  await forward.click()
+  await expect.poll(below).toBeLessThan(1)
+  await expect(forward).toHaveAttribute('aria-disabled', 'true')
+  await back.click()
+  await expect(forward).toHaveAttribute('aria-disabled', 'false')
+  await expect.poll(below).toBeGreaterThan(1)
+})
+
 const largerTextCourts = process.env.LIBRARY_COURTS === 'all' ? houses.keys() : [2]
 for (const faction of largerTextCourts) test('Library large text keeps prices, jobs and controls readable for ' +
   houses[faction]!.slug, async ({ page }, info) => {
