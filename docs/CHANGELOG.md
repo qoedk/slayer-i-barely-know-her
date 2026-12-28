@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Countable rubies for Catherine
+
+- The final caption check found the invitation to count rubies at Crown (TS-36). src/render/queen/rus.ts now sets seven in pale gold, still visible at Legend. Banner keeps its turquoise studs. The voice catalogue and profile keys are unchanged.
+- Repeated the [four-stage comparison](art/queens/rus.jpg) with the French, Arctic and Moroccan crowns, [bow and reveal](art/queens/rus-legend.jpg), medal, wardrobe, crowd and both roles. Cleared all 360 companion samples. The 20 Legend and 33 combined character and beard checks passed with lint, types and all four browser cases on WebGL 2 and 1. Updated [measurements](QUEEN_RENDER_CHECKS.md). Aurora passed both public checks on 5073fa2. Casablanca's braid is next.
+
 ## 2026-12-28 · Codex · Catherine the Extra and a bow from the ballroom bear
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Catherine keeps a lifted, sharply tapered chin. A small heart patch mirrors the enamel brooch. Her wrists lead the three-beat swing and her shoulders follow it. Fitted gloves in src/render/queen.ts retain the chosen sleeve and ring.

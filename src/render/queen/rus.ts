@@ -44,7 +44,16 @@ export const {
         )
         g.ball([x, y, 7.45 - j * j * 0.08], [1.84, 1.94, 1.86], glint)
         g.ball([x * 0.69, 8.27, 9.2 - j * j * 0.08], [1.71, 1.5, 1.51], gold, 8)
-        if (j % 3 === 0) g.ball([x * 0.91, y * 0.81, 10.28 - j * j * 0.08], [2.12, 2.14, 2], 0x18b9ce)
+        if (j % 3 === 0) {
+          const u = x * 0.91, v = y * 0.81, z = 10.28 - j * j * 0.08
+          if (a === 1) g.ball([u, v, z], [2.12, 2.14, 2], 0x18b9ce)
+          else {
+            // TS-36 invites the audience to count the seven rubies.
+            g.ball([u, v, z], [2.39, 2.78, 1.96], glint, 8)
+            g.ball([u, v, z + 1.43], [1.71, 2.15, 1.42], 0x8e0036, 6)
+            g.ball([u - 0.5, v + 0.75, z + 2.69], [0.39, 0.54, 0.32], 0xffc7ba, 6)
+          }
+        }
       }
   },
   (g, a) => {
