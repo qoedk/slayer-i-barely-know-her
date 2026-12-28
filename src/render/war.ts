@@ -1,3 +1,4 @@
+import { equip } from './fittings'
 import { artillery, bowKit } from './artillery'
 import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
@@ -463,6 +464,8 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
       rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
     }
   }
+  if (kind !== 'ram' || (art.units !== 'cavalry' && art.units !== 'samurai'))
+    equip(gear,art.units,kind,role,rival)
   rig.root.add(gear)
   rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
   if (!newCourt(art.units)&&art.units!=='imperial' && art.units!=='procession' && art.units!=='couture' && art.units!=='tidal' && art.units!=='bronze' && art.units!=='satrap' && art.units!=='trail' && art.units!=='floe' && art.units!=='streltsy' && art.units!=='caravan' && art.units!=='hippodrome' && art.units!=='sunbirds' && art.units!=='goldCourt' && !lake && !egypt && kind === 'ram') {
@@ -521,7 +524,9 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
         frame.rod([s * 0.22, 0.52, 1.74], [s * 0.39, 0.84, 1.95], 0.069, 0xffe6ce, 0.011)
       }
     }
-    rig.root.add(frame.mesh())
+    const engine = frame.mesh()
+    equip(engine,art.units,kind,role,rival)
+    rig.root.add(engine)
   }
   if (!egypt && kind === 'chariot') {
     const cart = new Batch()

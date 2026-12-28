@@ -1,4 +1,5 @@
 
+import { workwear } from '../fittings'
 import { Sculpt, cream, gold, glint, shade, tau, type P } from '../queen/sculpt'
 
 export type { Role as VillagerRole } from '../../data/life'
@@ -77,8 +78,17 @@ function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number
   g.surface(18, 1, (u, v) => [w * Math.sin(u * tau), y + h * v, d * Math.cos(u * tau) + z], col, true)
 }
 
-export function outfit(role: VillagerRole, fabric = 'wool', compact = false) {
+export function outfit(role: VillagerRole, fabric = 'wool', compact = false, style = '') {
   const g = new Sculpt(compact)
+  const trim = workwear(style)
+  if(trim && role!=='child'){
+    const [cloth,button,cord]=trim
+    g.line([[-16,78,-14],[0,62,-21],[16,47,-15]],3.4,cord)
+    g.line([[-16,78,14],[0,62,21],[16,47,15]],3.4,cloth)
+    g.ball([10,55,18],[4,4,2],button,5)
+    g.ball([17,44,12],[8,9,6],leather,6)
+    g.line([[11,48,17],[21,48,15]],1.8,button)
+  }
   const { cloth, sash, skin } = wardrobe(role, fabric)
   const dress = role === 'baker' || role === 'weaver'
   const dye = shade(cloth)

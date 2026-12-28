@@ -1,0 +1,434 @@
+import { Group, Mesh, Object3D } from 'three'
+import { Batch } from './craft'
+
+// Only released courts have a kit. The fabric is intentionally not an owner key:
+// several courts share it. Parts are baked into the existing rigid batch.
+type Craft = {
+  land: string
+  army: string
+  fleet: string
+  cloth: number
+  edge: number
+  frame: number
+  light: number
+  crest: (g: Batch, x: number, y: number, z: number, r: number, c: number) => void
+}
+const sides = [-1, 1]
+const kits: Craft[] = [
+  {
+    land: 'timber',
+    army: 'cavalry',
+    fleet: 'longship',
+    cloth: 0x14616b,
+    edge: 0xe9aa4c,
+    frame: 0x633520,
+    light: 0xffe6bc,
+    crest(g, x, y, z, r, c) {
+      for (const d of sides) {
+        g.rod([x, y, z], [x + d * r * 0.79, y + r * 0.49, z], r * 0.25, c, r * 0.172, 5)
+        g.rod(
+          [x + d * r * 0.79, y + r * 0.49, z],
+          [x + d * r, y + 1.19 * r, z - r * 0.18],
+          r * 0.172,
+          0xffe6bc,
+          0,
+          5,
+        )
+      }
+      g.rock([x, y, z], [r * 0.34, r * 0.42, r * 0.31], 0xe9aa4c)
+    },
+  },
+]
+const iron = 0x323441
+function bake(root: Object3D, g: Batch) {
+  if (!g.parts.length) return
+  const target = [root, ...root.children].find(
+    (o) =>
+      o instanceof Mesh &&
+      o.geometry.userData.craft &&
+      !o.name &&
+      o.position.lengthSq() === 0 &&
+      o.rotation.x === 0 &&
+      o.rotation.y === 0 &&
+      o.rotation.z === 0 &&
+      o.scale.x === 1 &&
+      o.scale.y === 1 &&
+      o.scale.z === 1,
+  )
+  if (target instanceof Mesh) {
+    g.parts.unshift(target.geometry)
+    target.geometry = g.mesh(target.material).geometry
+  } else root.add(g.mesh())
+}
+
+export function furnish(root: Group, style: string, kind: string, rival: boolean) {
+  const kit = kits.find((k) => k.land === style)
+  if (!kit || kind === 'range') return root
+  const { frame: f, light: l, edge: e, crest } = kit,
+    c = rival ? 0x99284b : kit.cloth
+  const g = new Batch(true),
+    b = g.box.bind(g),
+    rod = g.rod.bind(g)
+  function crate(x: number, z: number, y = 0) {
+    b([x, y + 0.32, z], [0.699, 0.637, 0.627], f)
+    for (const d of sides) b([x + d * 0.24, y + 0.32, z], [0.085, 0.66, 0.65], e)
+    b([x, y + 0.32, z + 0.33], [0.763, 0.085, 0.06], l, [0, 0, 0.644])
+  }
+  function torch(x: number, z: number, h: number) {
+    rod([x, 0, z], [x, h, z], 0.086, f)
+    rod([x, h - 0.28, z], [x, h, z], 0.102, iron, 0.22)
+    g.rock([x, h + 0.136, z], [0.15, 0.338, 0.15], 0xff932d)
+  }
+  function rack(x: number, z: number) {
+    for (const d of sides) b([x + d * 0.419, 0.593, z], [0.111, 1.19, 0.111], f)
+    for (const y of [0.39, 0.94]) b([x, y, z], [1.04, 0.117, 0.127], e)
+  }
+  // The fjord skyline is visible beyond the palisade at playing zoom.
+  if (style === 'timber') {
+    if (kind === 'forge') {
+      for (let j = 0; j < 8; j++) {
+        const t = (j * Math.PI) / 4
+        b([0.51 * Math.sin(t), 3.49, -0.3 + 0.51 * Math.cos(t)], [0.337, 0.27, 0.189], j % 2 ? iron : e, [
+          0,
+          t,
+          0,
+        ])
+      }
+      for (let j = -1; j <= 1; j++)
+        g.rock(
+          [0.21 * j, 3.54, -0.27],
+          [0.18, 0.34 + 0.21 * (1 - Math.abs(j)), 0.16],
+          j ? 0xe45121 : 0xffbe38,
+        )
+    }
+    if (kind === 'outpost') crest(g, 0, 3.01, 0, 0.543, e)
+    if (kind === 'workshop') {
+      for (const d of sides) {
+        rod([d * 1.471, 0.322, -0.696], [d * 1.472, 2.947, 0], 0.086, iron)
+        b([d * 1.39, 3.279, 0], [0.437, 0.202, 0.435], c)
+      }
+      crest(g, 0, 3.245, 0.063, 0.425, e)
+    }
+    if (kind === 'yard' || kind === 'mine') {
+      const x = kind === 'mine' ? 1.595 : -1.683
+      rod([x, 0.03, 1.346], [x, 2.172, 1.346], 0.119, f)
+      b([x, 1.78, 1.346], [0.91, 0.56, 0.153], c)
+      for (const d of sides) b([x, 1.78, 1.446], [0.724, 0.094, 0.069], l, [0, 0, d * 0.571])
+    }
+    if (kind === 'house' || kind === 'boathouse') {
+      for (const d of sides) rod([d * 0.995, 0.06, 1.86], [d * 0.995, 1.486, 1.86], 0.092, f)
+      b([0, 1.53, 1.866], [2.25, 0.148, 0.156], f)
+      for (let j = -2; j <= 2; j++)
+        b([j * 0.396, 1.62, 1.641], [0.389, 0.091, 0.865], j % 2 ? c : l, [0.311, 0, 0])
+    }
+    if (kind === 'library') {
+      for (const d of sides) {
+        b([d * 1.325, 0.78, 1.431], [0.612, 1.55, 0.411], f)
+        for (let j = -1; j <= 1; j++)
+          b([d * 1.325, 0.823 + j * 0.416, 1.614], [0.529, 0.176, 0.161], j ? l : c)
+      }
+    }
+  }
+  switch (kind) {
+    case 'hall':
+    case 'barracks':
+      for (const d of sides) {
+        const x = d * (kind === 'hall' ? 1.68 : 1.55)
+        rod([x, 0, 1.64], [x, 2.71, 1.64], 0.102, f)
+        b([x, 1.81, 1.64], [0.596, 1.28, 0.116], c)
+        b([x, 2.462, 1.64], [0.78, 0.094, 0.145], e)
+        crest(g, x, 1.734, 1.73, 0.247, l)
+        if (kind === 'barracks')
+          for (let j = -1; j <= 1; j++) {
+            const u = x + j * 0.153
+            rod([u, 0.12, 1.873], [u, 1.142, 1.873], 0.029, f)
+            rod([u, 1.142, 1.873], [u, 1.473, 1.873], 0.081, iron, 0)
+          }
+        else torch(d * 1.152, 1.89, 1.028)
+      }
+      break
+    case 'house':
+    case 'boathouse':
+      for (const d of sides) {
+        b([d * 0.716, 0.248, 1.48], [0.469, 0.49, 0.617], f)
+        for (let j = -1; j <= 1; j++)
+          g.rock([d * 0.716 + j * 0.129, 0.567, 1.48], [0.129, 0.263, 0.204], kind === 'house' ? 0x66823d : c)
+      }
+      for (let i = 0; i < 3; i++)
+        b([0, 0.058 + i * 0.092, 1.964 - i * 0.227], [0.944, 0.112, 0.251], i === 1 ? f : e)
+      break
+    case 'outpost':
+    case 'tower':
+      for (const d of sides) {
+        const x = d * (kind === 'tower' ? 1.074 : 1.498)
+        b([x, 0.143, 1.1], [0.561, 0.298, 0.61], iron)
+        rod([x, 0.226, 1.1], [x, 1.767, 1.1], 0.113, f)
+        if (kind === 'tower') torch(x, 1.1, 1.91)
+        else crest(g, x, 1.78, 1.1, 0.338, c)
+        b([x, 1.29, 1.1], [0.31, 0.123, 0.285], e)
+      }
+      break
+    case 'farm':
+      rack(-1.342, 1.54)
+      for (let i = -1; i <= 1; i++) {
+        const x = -1.342 + 0.261 * i
+        rod([x, 0.04, 1.651], [x, 0.937, 1.651], 0.112, e, 0.19)
+        rod([x, 0.357, 1.651], [x, 0.482, 1.651], 0.166, f)
+      }
+      break
+    case 'store':
+      crate(1.71, 1.839)
+      crate(-1.74, 1.79)
+      crate(-1.74, 1.79, 0.652)
+      break
+    case 'mine':
+      for (const d of sides) {
+        b([d * 0.573, 0.082, 1.35], [0.127, 0.174, 1.877], iron)
+        for (const z of [1.124, 1.756]) rod([d * 0.468, 0.331, z], [d * 0.671, 0.331, z], 0.236, f)
+      }
+      b([0, 0.613, 1.44], [1.026, 0.482, 0.996], f)
+      for (let i = -1; i <= 1; i++) g.rock([i * 0.308, 0.926, 1.44], [0.285, 0.321, 0.387], i ? iron : e)
+      break
+    case 'yard':
+      rack(-1.097, 1.743)
+      for (let i = 0; i < 4; i++)
+        rod([-1.53, 0.252 + i * 0.217, 1.643], [-0.681, 0.252 + i * 0.217, 1.643], 0.134, i % 2 ? f : e)
+      break
+    case 'harbour':
+      for (const d of sides) {
+        rod([d * 1.678, 0, 1.851], [d * 1.678, 1.174, 1.851], 0.135, f)
+        for (let j = 0; j < 3; j++)
+          rod([d * 1.678, 0.695 + j * 0.109, 1.851], [d * 1.678, 0.783 + j * 0.109, 1.851], 0.179, l)
+      }
+      crate(-0.759, 1.61, 0.33)
+      break
+    case 'forge':
+      b([1.178, 0.396, 1.545], [0.62, 0.793, 0.579], f)
+      b([1.178, 0.879, 1.545], [0.74, 0.176, 0.45], iron)
+      b([1.178, 1.057, 1.545], [0.385, 0.285, 0.268], iron)
+      b([1.178, 1.229, 1.545], [0.823, 0.178, 0.378], iron)
+      rod([0.793, 1.238, 1.545], [0.421, 1.256, 1.545], 0.137, iron, 0.025)
+      rod([1.09, 1.386, 1.476], [1.667, 1.429, 1.84], 0.05, e)
+      b([1.041, 1.406, 1.454], [0.191, 0.183, 0.367], iron, [0, -0.52, 0])
+      break
+    case 'workshop':
+      rack(0, 1.77)
+      for (let i = -1; i <= 1; i++) {
+        rod([i * 0.27, 0.21, 1.854], [i * 0.27, 1.204, 1.854], 0.046, f)
+        b([i * 0.27, 1.19, 1.854], [0.214, 0.272, 0.116], i ? iron : e)
+      }
+      break
+    case 'library':
+      b([0.86, 0.458, 1.779], [0.491, 0.908, 0.386], f)
+      for (const d of sides) {
+        b([0.86 + d * 0.249, 0.998, 1.79], [0.515, 0.148, 0.739], c, [0.362, 0, d * 0.17])
+        b([0.86 + d * 0.249, 1.089, 1.79], [0.478, 0.103, 0.681], l, [0.362, 0, d * 0.17])
+      }
+      break
+    case 'sanctum':
+    case 'obelisk':
+      for (const d of sides) {
+        const x = d * 1.34
+        rod([x, 0, 1.348], [x, 0.942, 1.348], 0.349, iron, 0.198)
+        rod([x, 0.887, 1.348], [x, 1.074, 1.348], 0.188, e, 0.342)
+        g.rock([x, 1.374, 1.348], [0.247, 0.622, 0.234], kind === 'sanctum' ? 0x80e4ff : c)
+        crest(g, x, 0.87, 1.535, 0.236, l)
+      }
+      break
+    case 'hangar':
+      for (const d of sides) {
+        const x = d * 1.568
+        b([x, 0.267, 1.38], [0.274, 0.137, 1.397], iron)
+        for (let i = -1; i <= 1; i++)
+          b([x, 0.343, 1.38 + i * 0.41], [0.236, 0.051, 0.157], i ? e : l, [0, d * 0.42, 0])
+      }
+      break
+  }
+  bake(root, g)
+  return root
+}
+
+export function equip(root: Object3D, army: string, kind: string, role: number, rival: boolean) {
+  const kit = kits.find((k) => k.army === army)
+  if (!kit || (!role && ['mage', 'archer', 'catapult'].includes(kind))) return
+  const { frame: f, light: l, edge: e, crest } = kit,
+    c = rival ? 0xae2544 : kit.cloth
+  const g = new Batch(true),
+    b = g.box.bind(g),
+    rod = g.rod.bind(g)
+  switch (['', 'herbalist', 'mounted', 'patrol', 'valkyrie'][role] || kind) {
+    case 'guard':
+      if (army === 'cavalry')
+        for (const d of sides) g.rock([d * 0.307, 0.879, -0.099], [0.203, 0.134, 0.303], l)
+
+      rod([-0.349, 0.33, 0.31], [-0.424, 1.188, 0.387], 0.04, f)
+      b([-0.473, 1.083, 0.388], [0.269, 0.246, 0.086], iron, [0, 0, 0.25])
+      b([-0.611, 1.082, 0.389], [0.057, 0.288, 0.096], l, [0, 0, 0.25])
+      b([0, 0.73, -0.267], [0.528, 0.686, 0.093], c, [0.14, 0, 0])
+      break
+    case 'warden':
+      for (const d of sides) {
+        b([d * 0.241, 0.67, -0.309], [0.301, 0.812, 0.123], c, [0.235, 0, d * 0.212])
+        b([d * 0.314, 0.913, 0.022], [0.294, 0.096, 0.52], e, [0, 0, -d * 0.252])
+      }
+      crest(g, 0, 1.33, 0.157, 0.234, e)
+      break
+    case 'ram':
+      if (army === 'cavalry') for (const z of [-0.913, 0.893]) crest(g, 0, 1.447, z, 0.296, e)
+
+      for (const d of sides) {
+        for (let j = -1; j <= 1; j++) {
+          rod([d * 0.72, 0.815, j * 0.574], [d * 0.79, 0.815, j * 0.574], 0.245, c)
+          rod([d * 0.79, 0.815, j * 0.574], [d * 0.83, 0.815, j * 0.574], 0.108, e, 0.057)
+        }
+        b([d * 0.711, 0.558, 0], [0.112, 0.083, 1.978], iron)
+      }
+      break
+    case 'berserker':
+      for (const d of sides) {
+        rod([d * 0.212, 0.376, -0.316], [-d * 0.518, 1.38, -0.399], 0.053, f)
+        b([d * 0.514, 1.377, -0.407], [0.488, 0.218, 0.099], iron, [0, 0, -d * 0.478])
+        b([d * 0.551, 1.498, -0.401], [0.485, 0.069, 0.112], l, [0, 0, -d * 0.478])
+      }
+      break
+    case 'scout':
+    case 'mounted':
+    case 'patrol':
+      for (const d of sides) {
+        b([d * 0.338, 0.31, -0.224], [0.223, 0.367, 0.398], f)
+        b([d * 0.338, 0.379, -0.224], [0.244, 0.086, 0.416], e)
+      }
+      if (role === 3) {
+        for (let j = -1; j <= 1; j++) rod([0.28, 0.79, -0.26], [0.493 + j * 0.088, 1.426, -0.387], 0.026, l)
+        rod([0.245, 0.49, -0.231], [0.378, 1.127, -0.331], 0.123, c)
+      } else if (role === 2) {
+        rod([-0.34, 0.17, 0.17], [-0.376, 1.91, 0.197], 0.041, f)
+        rod([-0.376, 1.91, 0.197], [-0.389, 2.2, 0.199], 0.087, l, 0)
+        b([-0.556, 1.736, 0.19], [0.397, 0.253, 0.057], c, [0, 0, 0.15])
+      } else rod([-0.277, 0.751, 0.284], [-0.642, 1.052, 0.5], 0.059, e, 0.147)
+      break
+    case 'valkyrie':
+      for (const d of sides)
+        for (let i = 0; i < 4; i++)
+          rod(
+            [d * 0.196, 0.757, -0.296],
+            [d * (0.932 - i * 0.103), 1.339 + i * 0.179, -0.432],
+            0.105,
+            i % 2 ? l : e,
+            0.015,
+          )
+      break
+    case 'herbalist':
+      b([0, 0.702, -0.33], [0.543, 0.52, 0.318], f)
+      for (let i = -1; i <= 1; i++)
+        g.rock([i * 0.183, 1.064, -0.337], [0.116, 0.267, 0.119], i ? 0x629a45 : 0xc9d976, [
+          0.23,
+          0,
+          -i * 0.377,
+        ])
+      break
+    case 'seer':
+      for (const d of sides) {
+        b([d * 0.274, 0.704, -0.241], [0.189, 0.859, 0.16], l, [0.228, 0, d * 0.291])
+        rod([d * 0.154, 1.24, 0], [d * 0.473, 1.706, -0.205], 0.075, e, 0.018)
+      }
+      break
+    case 'wizard':
+    case 'solar':
+      for (let i = -2; i <= 2; i++) {
+        const t = i * 0.533
+        rod(
+          [0, 0.819, -0.29],
+          [0.693 * Math.sin(t), 0.984 + 0.725 * Math.cos(t), -0.374],
+          0.059,
+          i % 2 ? e : c,
+          0.115,
+        )
+      }
+      crest(g, 0, 1.35, 0.233, 0.223, l)
+      break
+    case 'witch':
+      for (const d of sides) {
+        rod([d * 0.198, 0.674, -0.278], [d * 0.528, 1.337, -0.36], 0.059, f)
+        for (let i = 0; i < 3; i++)
+          g.rock(
+            [d * (0.372 + i * 0.1), 1.128 + i * 0.127, -0.366],
+            [0.138, 0.19, 0.076],
+            i % 2 ? 0xa9d454 : 0x38764c,
+            [0, 0, -d * 0.621],
+          )
+      }
+      break
+    case 'warlock':
+      for (const d of sides) {
+        g.rock([d * 0.378, 0.908, 0], [0.232, 0.189, 0.28], iron)
+        rod([d * 0.38, 0.936, -0.08], [d * 0.68, 1.562, -0.316], 0.139, 0x9644bb, 0.014)
+      }
+      break
+  }
+  bake(root, g)
+}
+export function masonry(mesh: Mesh, style: string, kind: string, h = 0) {
+  const kit = kits.find((k) => k.land === style)
+  if (!kit) return mesh
+  const g = new Batch(true),
+    { edge: e, frame: f, cloth: c, crest } = kit
+  if (kind === 'gate') {
+    for (const d of sides) {
+      g.box([d * 0.918, 1.128, 0.391], [0.141, 1.921, 0.143], f)
+      for (const y of [0.369, 1.743]) g.box([d * 0.899, y, 0.446], [0.432, 0.141, 0.129], e)
+    }
+    crest(g, 0, 2.139, 0.367, 0.377, c)
+  } else if (kind === 'wall') {
+    for (const y of [0.331, h - 0.166]) g.box([0, y, 0], [0.69, 0.105, 0.69], f)
+    g.box([0, h + 0.217, 0], [0.477, 0.084, 0.477], e, [0, 0.785, 0])
+  } else if (kind === 'bridge') {
+    for (const d of sides)
+      for (const z of [-0.851, 0.851]) {
+        g.box([d * 0.923, 0.547, z], [0.242, 0.102, 0.239], e)
+        g.rock([d * 0.929, 0.774, z], [0.114, 0.144, 0.114], c)
+      }
+  } else if (kind === 'road') {
+    for (const d of sides)
+      for (const z of [-0.532, 0.532]) g.box([d * 0.883, 0.111, z], [0.149, 0.073, 0.884], f)
+  } else if (kind === 'temple') {
+    for (const d of sides) {
+      g.rod([d * 0.87, 0.083, 0.792], [d * 0.87, 1.236, 0.792], 0.137, f)
+      crest(g, d * 0.87, 1.25, 0.792, 0.269, e)
+    }
+  }
+  bake(mesh, g)
+  return mesh
+}
+export function rigBoat(root: Group, style: string, kind: number) {
+  const kit = kits.find((k) => k.fleet === style)
+  if (!kit) return root
+  const g = new Batch(true),
+    { edge: e, frame: f, light: l, cloth: c, crest } = kit
+  for (const d of sides) {
+    if (kind === 1) {
+      for (let j = -2; j <= 2; j++) {
+        const x = j * 0.775
+        g.rod([x, 0.621, d * 0.618], [x + 0.426, 0.081, d * 1.684], 0.042, f)
+        g.box([x + 0.428, 0.091, d * 1.67], [0.141, 0.069, 0.442], e, [0, d * 0.352, 0])
+      }
+      crest(g, d * 2.332, 0.968, 0, 0.359, c)
+    } else if (kind === 2) {
+      g.rod([d * 0.437, 0.396, -0.31], [d * 0.437, 0.918, 0.292], 0.046, f)
+      for (let j = -2; j <= 2; j++)
+        g.rod([d * 0.437, 0.857, j * 0.114 + 0.198], [d * 0.534, 0.195, j * 0.141 + 0.36], 0.016, l)
+      g.rock([d * 0.521, 0.209, 0.548], [0.099, 0.088, 0.096], c)
+    } else {
+      g.rod([d * 0.278, 0.191, -0.24], [d * 0.278, 0.886, -0.24], 0.042, f)
+      g.box([d * 0.278, 0.759, -0.245], [0.216, 0.253, 0.057], c)
+      g.box([d * 0.278, 0.868, -0.245], [0.246, 0.046, 0.069], e)
+    }
+  }
+  bake(root, g)
+  return root
+}
+
+export function workwear(style: string) {
+  const k = kits.find((k) => k.land === style)
+  return k && ([k.cloth, k.edge, k.light] as const)
+}

@@ -1,3 +1,4 @@
+import { furnish } from './fittings'
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
 import { dandelion } from './newCourts'
@@ -41,7 +42,11 @@ export function dye(model: T.Group, hair = false) {
 }
 
 // Capitals and satellite towns share the same hall, houses and lookout.
-export function townBuilding(
+export function townBuilding(...args: Parameters<typeof townShell>) {
+  const [art, kind, , rival] = args
+  return furnish(townShell(...args),architecture(art.architecture),kind,rival)
+}
+function townShell(
   art: Civilisation['art'],
   kind: Parameters<typeof building>[0] | 'barracks',
   seed: number,

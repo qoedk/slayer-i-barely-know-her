@@ -103,6 +103,10 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
   let bottom = -0.39
   switch (id) {
     case 34: {
+      for(const d of F){
+        L([d*.28,.265,-.337],[d*1.145,1.318,.025],.057,G)
+        B([d*.589,.627,-.196],[.152,.167,.162],A)
+      }
       crew(0, -0.96, 0, 1.3, 'guard')
       B([0, 0.52, 0.139], [0.336, 0.345, 0.328], 0xf5b685)
       eyes(0.549, 0.433, 0.121, 0.046)
@@ -420,11 +424,20 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
     case 0: {
       const ship = add(longship(), 0, -0.6, 0, 0.49)
       ship.rotation.y = p / 2
+      for(const d of F){
+        Q([d*.381,-.487,.073],[.221,.447,1.139],D)
+        for(const z of [-.342,.446])L([d*.42,-.49,z],[d*1.053,.397,z],.068,G)
+      }
       wings(K, 0x405778, -0.31, 0, 1.05, 2.52)
       bottom = -0.79
       break
     }
     case 1:
+      for(const d of F){
+        L([d*.235,-.19,-.32],[d*.391,-.395,.356],.197,D)
+        L([d*.391,-.395,.356],[d*.418,-.421,.494],.201,G,.118)
+        L([d*.162,.877,.415],[d*.426,1.251,.318],.123,W,.019)
+      }
       bird(K, W, 0.41, 0.61)
       wings(K, 0x485267, 0.18, 0, 0.35, 1.62)
       B([0, 0.5, 0.56], [0.65, 0.64, 0.52], K)

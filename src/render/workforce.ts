@@ -25,7 +25,7 @@ function ring() {
   m.position.y = 0.052
   return m
 }
-export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[], fabric = 'wool') {
+export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[], fabric = 'wool', style = '') {
   const models: ReturnType<typeof makeVillager>[] = []
   const loops: ReturnType<typeof ring>[] = []
   const previous = new Map<number, T.Vector3>()
@@ -45,7 +45,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
     const hired = !w.resident
     const model = w.resident
       ? folk[locals.indexOf(w.resident)]!
-      : makeVillager(extra[(w.id - economy.workers.length) % extra.length]!, w.id + 37, true, fabric)
+      : makeVillager(extra[(w.id - economy.workers.length) % extra.length]!, w.id + 37, true,fabric,false,style)
     if (hired) {
       const shade = shadow(0.84, 0.72, 0.72)
       shade.position.y = 0.016

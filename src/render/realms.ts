@@ -1,3 +1,4 @@
+import { masonry, rigBoat } from './fittings'
 import { presswork } from './newCourts'
 import { upfall } from './newCourts'
 import { dandelion } from './newCourts'
@@ -30,7 +31,13 @@ import { kasbah } from './morocco'
 import { arenaFort } from './amazons'
 import { terraceHouse } from './andes'
 import { banco } from './mali'
+function ownerStyle(japan:boolean,egypt:boolean,lake:boolean,style:string){
+  return style || (japan?'keep':egypt?'courtyard':lake?'terrace':'timber')
+}
 export function segment(k: Structure, japan: boolean, egypt = false, lake = false, style = "") {
+  return masonry(sectionMesh(k,japan,egypt,lake,style),ownerStyle(japan,egypt,lake,style),k)
+}
+function sectionMesh(k: Structure, japan: boolean, egypt = false, lake = false, style = "") {
   const g = new Batch()
   if(style==='gothic')return gothic(k,0).children[0] as ReturnType<Batch["mesh"]>
   if(style==='reef')return reef(k,0).children[0] as ReturnType<Batch["mesh"]>
@@ -346,9 +353,12 @@ export function rampart(
       g.box([0, h + 0.78, 0.88], [1.23, 0.16, 0.17], 0xbc7d36)
     }
   }
-  return g.mesh()
+  return masonry(g.mesh(),ownerStyle(japan,egypt,lake,style),gate?'gate':'wall',h)
 }
 export function makeHull(style: Civilisation['art']['ships'], kind: number) {
+  return rigBoat(hullModel(style, kind),style,kind)
+}
+function hullModel(style: Civilisation['art']['ships'], kind: number) {
   const trim = Object.entries(parapets).find(([, v]) => v.ship === style)
   if (trim) {
     const hull = kind === 1 ? longship(style) : skiff(kind === 2 ? style + 'Fish' : style)
@@ -618,7 +628,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         if (h.down) continue
         const id = (2*i+Number(t.ally)) * economy.arrivals.length + j
         if (!workers[id]) {
-          workers[id] = makeVillager('porter', 20 + id, true, art.villagers)
+          workers[id] = makeVillager('porter', 20 + id, true,art.villagers,false,art.architecture)
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }

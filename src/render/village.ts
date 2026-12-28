@@ -1,3 +1,4 @@
+import { rigBoat } from './fittings'
 import { newCourt } from './newCourts'
 import { architecture } from '../data/architecture'
 import { villages } from '../data/villages'
@@ -145,8 +146,11 @@ export function village(art:Civilisation['art']) {
   skiff.rotation.y = 1.69
   const { family, swim } = ducks(art.villagers)
   if (dockX) family.position.set(dockX < 0 ? -.7 : -1, 0, 5.25)
+  rigBoat(ship,art.ships,1)
+  rigBoat(boat,art.ships,2)
+  rigBoat(skiff,art.ships,0)
   world.add(ship, boat, skiff, family)
-  const life = harbourLife(world, boat, family,art.villagers)
+  const life = harbourLife(world, boat, family,art.villagers,style)
   // The sail can hide the entire western pier. Fade its canvas when Yrsa
   // passes behind it. The hull stays opaque and the mast remains in place.
   const canvas = sail.material as T.MeshStandardMaterial

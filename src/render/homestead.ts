@@ -1,3 +1,4 @@
+import { furnish } from './fittings'
 import { airfield, runwayLights } from './airfields'
 import { readingRoof } from './reading-room'
 import { presswork } from './newCourts'
@@ -439,7 +440,7 @@ export function settlement(style: Architecture, rival: boolean, books = true) {
       if (kind === 'obelisk') return monument()
       return fjordSite(kind, rival)
     }
-    const set = Object.fromEntries(keys.map((k, i) => [k, site(k, i)])) as Record<
+    const set = Object.fromEntries(keys.map((k, i) => [k, furnish(site(k,i),style,k,rival)])) as Record<
       (typeof keys)[number],
       T.Group
     >
@@ -450,7 +451,7 @@ export function settlement(style: Architecture, rival: boolean, books = true) {
     set.hall.scale.setScalar(style === 'keep' || style === 'pagoda' || style === 'gothic' || style === 'reef' || style === 'marble' || style === 'turquoise' || style === 'bark' || style === 'snowhouse' || style === 'kremlin' || style === 'kasbah' || style === 'arenaFort' || style === 'terraceHouse' || style==='dandelion'||style==='upfall'||style==='presswork'||style === 'banco' || style === 'haveli' || style === 'terrace' ? 0.66 : 0.96)
     set.tower.scale.setScalar(0.91)
     if (books) readingRoof(set.library)
-    return { ...set, hangar: airfield(style, rival) }
+    return { ...set, hangar: furnish(airfield(style, rival),style,'hangar',rival) }
   }
 
 export function homestead(world: T.Group, home: string, opponent: string) {
@@ -485,12 +486,12 @@ export function homestead(world: T.Group, home: string, opponent: string) {
       : homeStyle === 'timber'
         ? {
             ...models,
-            hangar: airfield(rivalStyle, true),
-            barracks: fjordSite('barracks', true),
-            outpost: fjordSite('outpost', true),
-            hall: fjordSite('hall', true),
+            hangar: furnish(airfield(rivalStyle,true),rivalStyle,'hangar',true),
+            barracks: furnish(fjordSite('barracks', true),rivalStyle,'barracks',true),
+            outpost: furnish(fjordSite('outpost', true),rivalStyle,'outpost',true),
+            hall: furnish(fjordSite('hall', true),rivalStyle,'hall',true),
           }
-        : { ...models, hangar: airfield(rivalStyle, true) }
+        : { ...models, hangar: furnish(airfield(rivalStyle,true),rivalStyle,'hangar',true) }
   const ghostMaterial = new T.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthWrite: false })
   const ghost = new T.Group(),
     tile = plotRing()

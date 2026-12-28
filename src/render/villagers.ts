@@ -128,14 +128,14 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
 
 /** The sculpt uses centimetres locally. The returned hand anchors follow the
  * wrists so handlines can stay attached through the entire catch. */
-export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool', compact = false) {
+export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool', compact = false, style = '') {
   const root = new Group(),
     figure = new Group(),
     body = new Group()
   root.add(figure)
   figure.add(body)
   figure.scale.setScalar(clothes[role].size * 0.01)
-  outfit(role, fabric, compact).addTo(body, [0, 0, 0], 0.82, true)
+  outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
   const face = head(role, seed, fabric, compact).addTo(body)
   const child = role === 'child'
   face.position.set(0, child ? 99 : 102, 0)

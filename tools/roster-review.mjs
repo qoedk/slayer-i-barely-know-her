@@ -1,0 +1,324 @@
+// Optional pre-change src snapshot at output/p11/before for matched A/B rows.
+import { createServer } from 'vite'
+import { chromium } from '@playwright/test'
+import { mkdir, writeFile } from 'node:fs/promises'
+const court = process.env.COURT
+const output = court ? 'output/next/' + court : 'output/p11'
+await mkdir(output, { recursive: true })
+const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false, hmr: false } })
+await server.listen()
+const browser = await chromium.launch({
+  channel: process.env.PW_BROWSER ?? 'chrome',
+  args: process.platform === 'darwin' ? ['--use-angle=metal'] : [],
+})
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  page.setDefaultTimeout(120000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const url = server.resolvedUrls.local[0]
+  await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
+  await page.goto(url + 'preview.html')
+  const { sheets, counts, atlas } = await page.evaluate(
+    async ({ court }) => {
+      const T = await import('/node_modules/three/build/three.module.js')
+      const {
+        settings: { camera: c },
+      } = await import('/src/data/harbour.ts')
+      const { courtFor } = await import('/src/i18n/registry.ts')
+      const { houses, factionSlug } = await import('/src/data/dynasty.ts')
+      const { mountedUnit } = await import('/src/selection.ts')
+      const rows = await import('/src/data/portraits.ts')
+      const id = factionSlug(court),
+        owner = houses[id].id,
+        art = courtFor(id).art,
+        style = art.architecture
+      const { frames } = await import('/src/data/voxels.ts')
+      const atlas = { vikings: 'fjord', egypt: 'delta', japan: 'petal', mexicana: 'lake' }[court] ?? court
+      const portraits =
+        { fjord: rows.fjordPortraits, delta: rows.deltaPortraits, petal: rows.portraits }[atlas] ??
+        rows.lakePortraits
+      const locked = ['range', 'archer', 'catapult', 'mage']
+      const keys = [
+        ...portraits,
+        'hangar',
+        'airbow',
+        'bomber',
+        'airlift',
+        'boathouse',
+        'capital',
+        'satellite',
+        'stoneWall',
+        'turret',
+        'porter',
+        'baker',
+      ]
+      async function factory(path) {
+        const { model, mount } = await import(path + '/war.ts')
+        const { settlement } = await import(path + '/homestead.ts')
+        const { townBuilding } = await import(path + '/town.ts')
+        const { rampart, segment, makeHull } = await import(path + '/realms.ts')
+        const { makeVillager } = await import(path + '/villagers.ts')
+        const { flyer } = await import(path + '/flight.ts')
+        const sites = [settlement(style, false), settlement(style, true)]
+        return (key, rival = false, action = false) => {
+          const site = sites[Number(rival)][key]
+          if (site) return site.clone()
+          if (['boathouse', 'satellite', 'capital'].includes(key))
+            return townBuilding(
+              art,
+              key === 'satellite' ? 'house' : key === 'capital' ? 'hall' : key,
+              2,
+              rival,
+            )
+          if (['workers', 'porter', 'baker'].includes(key))
+            return makeVillager(key === 'workers' ? 'fisher' : key, 1, true, art.villagers, false, style).root
+          if (['airbow', 'bomber', 'airlift'].includes(key)) return flyer(owner, key, rival, art)
+          if (['wall', 'gate', 'stoneWall', 'turret'].includes(key))
+            return rampart(
+              5,
+              key === 'stoneWall',
+              key === 'gate',
+              key === 'turret',
+              style === 'keep',
+              style === 'courtyard',
+              style === 'terrace',
+              style,
+            )
+          if (['road', 'bridge', 'temple'].includes(key))
+            return segment(key, style === 'keep', style === 'courtyard', style === 'terrace', style)
+          if (['ferry', 'fish', 'warship'].includes(key))
+            return makeHull(art.ships, ['ferry', 'warship', 'fish'].indexOf(key))
+          const role = { herbalist: 1, mounted: 2, patrol: 3, valkyrie: 4, chariot: 2 }[key] ?? 0
+          const special = ['fae', 'pelagia', 'axiom'].includes(court)
+          const k =
+            role === 1
+              ? 'seer'
+              : role === 3
+                ? 'archer'
+                : role === 2 && (special || court === 'egypt')
+                  ? 'chariot'
+                  : role
+                    ? 'berserker'
+                    : ['fjord', 'sika', 'hippo', 'jaguar'].includes(key)
+                      ? 'scout'
+                      : key
+          const { rig } = model(k, rival, 1, art, role, rival)
+          if (action) rig.pose(0.32, 'work', 1)
+          const actor = rig.root
+          actor.traverse((o) => {
+            if (o.isSprite) o.visible = false
+          })
+          if (mountedUnit(art.units, k, role)) {
+            const elephant = court === 'india' && k === 'berserker' && !role
+            const beast = mount(
+              elephant ? 'elephant' : k === 'scout' || role === 3 ? art.scout : special ? court : 'horse',
+            ).horse
+            actor.position.y = elephant ? 1.53 : beast.name === 'hippo' ? 0.82 : 0.66
+            if (elephant) {
+              actor.scale.divideScalar(beast.scale.x)
+              actor.position.y /= beast.scale.y
+            }
+            if (k === 'chariot' && court === 'egypt') actor.position.set(0, 0.63, -1.55)
+            return beast.add(actor)
+          }
+          return actor
+        }
+      }
+      const old = await factory('/output/next/before/render'),
+        fresh = await factory('/src/render')
+      const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+      const canvas = (w, h) => {
+        const a = document.createElement('canvas')
+        a.width = w
+        a.height = h
+        return a
+      }
+      const sheets = {},
+        counts = {}
+      const cols = 6,
+        lines = Math.ceil(keys.length / cols)
+      const img = new Image()
+      img.src = '/' + atlas + '-atlas.png'
+      await img.decode()
+      const sheet = canvas(img.width, img.height),
+        pen = sheet.getContext('2d')
+      pen.drawImage(img, 0, 0)
+      const scene = new T.Scene(),
+        sun = new T.DirectionalLight(0xffeed9, 2.4)
+      sun.position.set(3, 8, 5)
+      scene.add(sun, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
+      const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 180)
+      function draw(o, pitch, yaw, zoom, icon = false) {
+        const center = new T.Box3().setFromObject(o).getCenter(new T.Vector3())
+        cam.position
+          .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+          .multiplyScalar(52)
+          .add(center)
+        cam.lookAt(center)
+        cam.updateMatrixWorld()
+        if (icon) {
+          const box = new T.Box3(),
+            v = new T.Vector3()
+          o.traverseVisible((p) => {
+            if (!p.isMesh) return
+            const a = p.geometry.attributes.position,
+              m = new T.Matrix4().multiplyMatrices(cam.matrixWorldInverse, p.matrixWorld)
+            for (let i = 0; i < a.count; i++) box.expandByPoint(v.fromBufferAttribute(a, i).applyMatrix4(m))
+          })
+          const d = box.getSize(v),
+            width = Math.max(d.x, d.y)
+          if (!width) throw Error('empty portrait')
+          zoom = 1.86 / width
+          const focus = box.getCenter(v)
+          cam.position.add(new T.Vector3(focus.x, focus.y, 0).applyQuaternion(cam.quaternion))
+        }
+        cam.zoom = zoom
+        cam.updateProjectionMatrix()
+        scene.add(o)
+        renderer.render(scene, cam)
+        scene.remove(o)
+        return [renderer.info.render.triangles, renderer.info.render.calls]
+      }
+      renderer.setSize(64, 64)
+      for (const [row, key] of portraits.entries()) {
+        if (locked.includes(key)) continue
+        pen.clearRect(0, row * 64, 384, 64)
+        const o = fresh(key)
+        for (let j = 0; j < frames; j++) {
+          draw(
+            o,
+            key in courtFor(id).units ? 0.24 : 0.51,
+            0.51 - 0.36 * Math.sin((2 * Math.PI * j) / frames),
+            1,
+            true,
+          )
+          pen.drawImage(renderer.domElement, j * 64, row * 64)
+        }
+      }
+      sheets.atlas = sheet.toDataURL()
+      renderer.toneMapping = T.ACESFilmicToneMapping
+      for (const [name, size] of [
+        ['play', 160],
+        ['detail', 236],
+        ['reverse', 144],
+      ]) {
+        const a = canvas(cols * size * 2, lines * (size + 22)),
+          ctx = a.getContext('2d')
+        ctx.fillStyle = '#192532'
+        ctx.fillRect(0, 0, a.width, a.height)
+        ctx.font = 'bold 14px sans-serif'
+        const reverse = name === 'reverse'
+        scene.background = new T.Color(reverse ? 0xc7d6d3 : 0x263645)
+        renderer.setSize(size, size)
+        for (const [i, key] of keys.entries()) {
+          const pair = [old(key, reverse, reverse), fresh(key, reverse, reverse)]
+          const width = Math.max(
+            ...pair.map((o) => new T.Box3().setFromObject(o).getSize(new T.Vector3()).length()),
+          )
+          const zoom =
+            name === 'detail' ? 2.41 / width : Math.min((2 * (720 / c.normal)) / size, 2.32 / width)
+          const x = (i % cols) * size * 2,
+            y = Math.floor(i / cols) * (size + 22)
+          for (const [j, obj] of pair.entries()) {
+            const metrics = draw(obj, c.pitch, -c.angle + (reverse ? Math.PI + 0.56 : 0), zoom)
+            if (name === 'play') counts[key + j] = metrics
+            ctx.drawImage(renderer.domElement, x + j * size, y, size - 1, size - 1)
+          }
+          ctx.fillStyle = locked.includes(key) ? '#84dda1' : '#fff'
+          ctx.fillText(key + '   ·   before   /   after', x + 6, y + size + 15)
+        }
+        sheets[name] = a.toDataURL()
+        if (name === 'play') {
+          ctx.filter = 'grayscale(1)'
+          ctx.drawImage(a, 0, 0)
+          sheets.grey = a.toDataURL()
+        }
+      }
+      return { sheets, counts, atlas }
+    },
+    { court },
+  )
+  for (const [name, data] of Object.entries(sheets))
+    await writeFile(output + '/' + name + '.png', Buffer.from(data.split(',')[1], 'base64'))
+  await writeFile(output + '/counts.json', JSON.stringify(counts, null, 2))
+  await writeFile('public/' + atlas + '-atlas.png', Buffer.from(sheets.atlas.split(',')[1], 'base64'))
+  if (process.argv.includes('--match'))
+    for (const faction of court ? [court] : ['vikings', 'egypt', 'pelagia']) {
+      const rival = faction === 'vikings' ? 'egypt' : 'vikings'
+      await page.goto(url + '?faction=' + faction + '&rival=' + rival + '&terrain=coast&seed=0')
+      await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 90000 })
+      await page.evaluate(async () => {
+        const { fighter } = await import('/src/sim/battle.ts')
+        const d = window.__game.desk,
+          s = d.state,
+          w = s.war
+        s.court.era = 3
+        s.sites.push({ kind: 'forge', id: s.nextSite++, x: 17, z: -6, progress: 999, level: 1 })
+        for (let i = 0; i < 30; i++) {
+          const u = fighter(['guard', 'ram', 'seer', 'warden', 'witch', 'berserker'][i % 6], w.next++, {
+            x: 21 + (i % 6) * 2.3,
+            z: -10 + Math.floor(i / 6) * 2.7,
+          })
+          w.army.push(u)
+          if (i < 3) d.soldiers.value = [...d.soldiers.value, u.id]
+        }
+        d.pan({ x: 22, z: -5 }, true)
+      })
+      await page.waitForTimeout(1400)
+      await page.screenshot({ path: output + '/' + faction + '-play.png' })
+      await page.evaluate(() => {
+        const d = window.__game.desk
+        d.click({ type: 'site', id: d.state.sites.at(-1).id }, false, false)
+        for (const u of d.state.war.army) {
+          u.attack = d.state.tick
+          u.aim = { x: u.position.x, z: u.position.z + 6 }
+        }
+      })
+      await page.waitForTimeout(160)
+      await page.screenshot({ path: output + '/' + faction + '-shot.png' })
+      for (const level of [2, 3, 0]) {
+        await page.evaluate((l) => {
+          const site = window.__game.desk.state.sites.at(-1)
+          site.level = l || 1
+          site.progress = l ? 999 : 12
+        }, level)
+        await page.waitForTimeout(360)
+        await page.screenshot({ path: output + '/' + faction + '-level' + level + '.png' })
+      }
+      await page.evaluate(() => {
+        const d = window.__game.desk
+        // A fresh start can be five ore short of a second forge.
+        d.state.stock = { grain: 950, timber: 950, ore: 950 }
+        d.select([4, 5])
+        d.pan({ x: 36, z: -6 }, true)
+        d.choose('forge')
+        if (d.plan.value !== 'forge') throw Error('Forge preview did not start')
+      })
+      await page.waitForTimeout(1400)
+      const plot = await page.evaluate(async () => {
+        const { placement, snapPlot } = await import('/src/sim/settlement.ts')
+        const game = window.__game
+        for (let x = 40; x >= 20; x--) {
+          for (let z = -12; z < 3; z++) {
+            const point = snapPlot({ x, z }, 'forge', game.desk.state)
+            const pos = game.project(point)
+            if (pos.x > 905 || pos.x < 260 || pos.y < 292 || pos.y > 485) continue
+            if (
+              !placement(game.desk.state, point, 'forge') &&
+              document.elementFromPoint(pos.x, pos.y)?.tagName === 'CANVAS'
+            )
+              return pos
+          }
+        }
+        throw Error('No visible free plot for the forge')
+      })
+      await page.mouse.move(plot.x, plot.y)
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: output + '/' + faction + '-ghost.png' })
+    }
+  if (errors.length) throw Error(errors.join('\n'))
+} finally {
+  await browser.close()
+  await server.close()
+}
