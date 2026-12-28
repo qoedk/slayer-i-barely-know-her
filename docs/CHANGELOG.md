@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Arctic unit and building review
+
+- Ice-blue runners, six-spoke snow clasps, fur collars and paired amber beacons on the snowhouses. Added tail feathers, whiskers and harness straps to the three flyers. Updated src/render/fittings.ts, src/render/flight.ts and public/arctic-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/arctic.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against af56617, FPS 24.4 → 26.6, p95 83.3 → 66.5 ms, median calls 883 → 883, triangles 4,385,884 → 4,446,762. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed woodland live on 430d099 via run 52277641858 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Woodland unit and building review
 
 - Autumn branches frame vaulted longhouses. Added leaf clasps, shoulder layers, forked prows, owl tufts, flight packs and overlapping acorn leaves. Updated src/render/fittings.ts, src/render/flight.ts and public/woodland-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

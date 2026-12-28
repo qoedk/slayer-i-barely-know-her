@@ -534,6 +534,36 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'snowhouse',
+    army: 'floe',
+    fleet: 'umiak',
+    cloth: 0x2169aa,
+    edge: 0x95efff,
+    frame: 0x354863,
+    light: 0xfff6dc,
+    crest(g, x, y, z, r, c) {
+      for (let j = 0; j < 3; j++)
+        g.box([x, y, z], [r * 0.284, r * 2.33, r * 0.24], c, [0, 0, (j * Math.PI) / 3])
+      g.rock([x, y, z + r * 0.16], [r * 0.532, r * 0.621, r * 0.27], 0x40b8d5)
+    },
+    special(g, k, c) {
+      for (const d of sides) {
+        if (k === 'hall' || k === 'outpost' || k === 'sanctum') {
+          const x = d * (k === 'hall' ? 2.23 : 1.41),
+            h = k === 'sanctum' ? 2.28 : 1.55
+          g.rod([x, 0.1, 1.08], [x, h, 1.08], 0.142, 0x354863)
+          g.rod([x, h - 0.114, 1.08], [x, h + 0.35, 1.08], 0.213, 0xff9632, 0.281)
+          g.rod([x, h + 0.35, 1.08], [x, h + 0.492, 1.08], 0.3, c, 0.085)
+        }
+        if (k === 'ram' || k === 'warship')
+          g.rod([d * 0.57, 0.21, -0.93], [d * 0.57, 0.21, 1.07], 0.099, 0xb6edff)
+        if (k === 'warden' || k === 'warlock' || k === 'berserker')
+          g.rock([d * 0.252, 1.04, -0.11], [0.265, 0.28, 0.266], 0xfff2d2)
+        if (k === 'store') g.rod([d * 0.93, 0.1, 1.45], [d * 1.52, 1.89, 1.45], 0.155, 0x85e1f3, 0.029, 5)
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
