@@ -314,7 +314,8 @@ Your queen, outfits and remaining Renown are stored in this browser.
   or use **WASD** or the arrow keys to pan. Left-drag selects a group.
 - On a Mac, two-finger click or **Control-click** to give an order. Slight drift uses the point where
   you pressed. A deliberate secondary drag pans. To select a group near buildings, start a normal drag
-  on the roof and sweep across the troops or workers. Hold **Shift** to extend the selection.
+  on the roof and sweep across the troops or workers. Hold **Shift** as you start or finish the drag
+  to add those units to your group. A plain drag replaces the group.
 - Scrolling pans by default. Hold **Shift** to scroll sideways. Pinch or hold **Alt/Option** while
   scrolling to zoom around the pointer.
 - Press **?** to disable edge scrolling, switch the wheel to zoom, or choose **High** (default),

@@ -1999,6 +1999,16 @@ dd {
   font-size: 18px;
   line-height: 1.15;
 }
+/* Let the selected name, additional groups and current order wrap independently. */
+.desk:is(.army, .crew, .fleet) > .focus-label:has(> small) {
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.desk .focus-label > small {
+  color: #fff3d4;
+  font: 500 15px/1.18 Jost;
+}
 .desk .rally-point {
   flex: 0 0 114px;
   white-space: normal;

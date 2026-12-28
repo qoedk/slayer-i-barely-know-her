@@ -559,7 +559,8 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       if (!pan && desk.box.value) {
         follow=false
         clearDefences()
-        desk.releaseBox(e.shiftKey)
+        // The Shift key and the trackpad can release in either order.
+        desk.releaseBox(press.shiftKey || e.shiftKey)
       }
       return
     }

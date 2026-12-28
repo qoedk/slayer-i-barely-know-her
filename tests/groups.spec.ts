@@ -159,6 +159,81 @@ test('a real drag from a building through a worker and a soldier retains both, i
   }
 })
 
+test('Shift-drag from a roof adds units when either finger lifts first', async ({ page }) => {
+  await open(page)
+  const { roof, guard, previous } = await page.evaluate(() => {
+    const g = window.__game
+    const s = g.desk.state
+    Object.assign(s.workers[4]!, { position: { x: 24, z: -7 } })
+    s.sites.push({ kind: 'tower', id: 10, x: 20, z: -7, progress: 999 })
+    for (const [id, x] of [[2468, 26], [2469, 34]] as const) {
+      const u = structuredClone(s.war.yrsa)
+      Object.assign(u, { position: { x, z: -7 }, home: { x, z: -7 }, id, kind: 'guard', hp: 100 })
+      s.war.army.push(u)
+    }
+    return {
+      roof: g.project({ x: 20, z: -7 }, 1.6),
+      guard: g.project({ x: 26, z: -7 }, 0.82),
+      previous: g.project({ x: 34, z: -7 }, 0.82),
+    }
+  })
+  await page.waitForFunction(() => window.__game.worker(4)!.x > innerWidth / 3)
+  const troops = () => page.evaluate(() => [...window.__game.stats().soldiers].sort((a, b) => a - b))
+  for (const shift of ['held', 'late', 'none', 'early'] as const) {
+    await page.mouse.click(previous.x, previous.y)
+    expect(await troops()).toEqual([2469])
+    await page.mouse.move(roof.x, roof.y - 10)
+    if (shift === 'early' || shift === 'held') await page.keyboard.down('Shift')
+    await page.mouse.down()
+    await page.mouse.move(guard.x + 5, guard.y + 10, { steps: 4 })
+    if (shift === 'early') await page.keyboard.up('Shift')
+    if (shift === 'late') await page.keyboard.down('Shift')
+    await page.mouse.up()
+    if (shift === 'held' || shift === 'late') await page.keyboard.up('Shift')
+    expect(await page.evaluate(() => window.__game.stats().selected)).toContain(4)
+    expect(await troops(), shift).toEqual(shift === 'none' ? [2468] : [2468, 2469])
+  }
+})
+
+test('mixed selection lists each group separately on army, worker and boat controls', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    const u = structuredClone(d.state.war.yrsa)
+    Object.assign(u, { position: { x: 26, z: -7 }, home: { x: 26, z: -7 }, id: 2468, kind: 'guard', hp: 100 })
+    d.state.war.army.push(u)
+    d.state.realm.ships.push({ kind: 1, id: 7600, x: 10, z: 7, hp: 100, crew: [], army: [], path: [] })
+    d.selectUnits([4], [2468], [7600])
+  })
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  const check = async (panel: string, others: string[]) => {
+    const label = page.locator('.desk.' + panel + ' > .focus-label')
+    await expect(label.locator('small')).toHaveText(others)
+    const ordered = await label.evaluate((el) => {
+      const area = el.parentElement!.getBoundingClientRect()
+      let last = area.top
+      return [...el.querySelectorAll('strong, small, em')].every((child) => {
+        const rect = child.getBoundingClientRect()
+        const separate = rect.top >= last - 1
+        last = rect.bottom
+        return separate && last <= area.bottom + 1 && rect.left >= area.left && rect.right <= area.right
+      })
+    })
+    expect(ordered, panel + ' title, counts and status each have their own line').toBe(true)
+  }
+  for (const [width, height] of [[1280, 720], [1024, 576]] as const) {
+    await page.setViewportSize({ width, height })
+    await check('army', ['Villagers ×1', 'Boats ×1'])
+    await page.evaluate(() => window.__game.desk.select([4], true))
+    await check('crew', ['Army ×1', 'Boats ×1'])
+    await page.evaluate(() => window.__game.desk.selectFleet([7600], true))
+    await check('fleet', ['Army ×1', 'Villagers ×1'])
+    await page.evaluate(() => window.__game.desk.selectArmy([2468], false, true))
+  }
+  await page.evaluate(() => window.__game.desk.selectArmy([2468]))
+  await expect(page.locator('.desk.army > .focus-label small')).toHaveCount(0)
+})
+
 for (const [index, court] of houses.entries())
   test(court.slug + ' selects national units and all building types behind roofs', async ({ page }) => {
     await open(page, court.slug)

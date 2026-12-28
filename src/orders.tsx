@@ -714,6 +714,18 @@ function Training({ d }: { d: Desk }) {
     </>
   )
 }
+// The last group selected decides which commands appear. Keep the
+// other members visible when a Shift-click changes that command bar.
+function OtherGroups({ d }: { d: Desk }) {
+  const panel = d.panel.value
+  return (
+    <>
+      {panel !== 'army' && !!d.soldiers.value.length && <small>{war.army} ×{d.soldiers.value.length}</small>}
+      {panel !== 'crew' && !!d.ids.value.length && <small>{ui.workers} ×{d.ids.value.length}</small>}
+      {panel !== 'fleet' && !!d.fleet.value.length && <small>{t.fleet} ×{d.fleet.value.length}</small>}
+    </>
+  )
+}
 function Army({ d }: { d: Desk }) {
   void d.revision.value
   const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
@@ -729,8 +741,7 @@ function Army({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>{units.length === 1 ? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
-        {!!d.ids.value.length && <small>{ui.workers} ×{d.ids.value.length}</small>}
-        {!!d.fleet.value.length && <small>{t.fleet} ×{d.fleet.value.length}</small>}
+        <OtherGroups d={d} />
         <em>
           {agent?.hidden ? war.hidden : agent?.still ? war.hiding : units.some((u) => u.explore)
             ? war.exploring
@@ -955,6 +966,7 @@ function Fleet({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
+        <OtherGroups d={d} />
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
       </div>
       {laden && (
@@ -1119,6 +1131,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
         <>
           <div class="focus-label">
             <strong>{crew.length === 1 ? nameOf(crew[0]!) : crew.length + ' ' + ui.workers}</strong>
+            <OtherGroups d={d} />
             <em>{current}</em>
           </div>
           {resources.map((k) => (
