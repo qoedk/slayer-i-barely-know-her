@@ -70,7 +70,7 @@ export function disband(s: State, selected: DisbandOrder) {
   }
   if (order.crew.length) s.escort = s.escort.filter((id) => !order.crew.includes(id))
   if (order.army.length) s.war.army = s.war.army.filter((u) => !order.army.includes(u.id))
-  if (!order.boats.length) return
+  if (!order.boats.length) return order
   const docks = new Set<number>()
   s.realm.ships = s.realm.ships.filter((v) => {
     if (!order.boats.includes(v.id)) return true
@@ -79,4 +79,5 @@ export function disband(s: State, selected: DisbandOrder) {
     return false
   })
   for (const site of s.sites) if (docks.has(site.id)) balanceBoats(s, site)
+  return order
 }

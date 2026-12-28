@@ -666,12 +666,14 @@ test('a fishing boat can gather driftwood directly and switch back to tilapia', 
   expect(logs).toBeDefined()
   direct(s, { type: 'realm', action: 'sail', index: ship.id, p: logs! })
   expect(ship.driftwood).toBe(true)
+  // A full trip can cross the thirty-second income counter reset.
+  const before = { ...s.stock }
   advance(s, boat.haul + 10)
-  expect(s.realm.delivered.timber).toBeGreaterThanOrEqual(boat.cargo)
+  expect(s.stock.timber - before.timber).toBe(boat.cargo)
   direct(s, { type: 'realm', action: 'sail', index: ship.id, p: fish! })
   expect(ship.driftwood).toBe(false)
   advance(s, boat.haul + 12)
-  expect(s.realm.delivered.grain).toBeGreaterThanOrEqual(boat.cargo)
+  expect(s.stock.grain - before.grain).toBe(boat.cargo)
 })
 
 test('the three production buildings train distinct units, with faster upgrades, research and spells', () => {
@@ -1928,8 +1930,9 @@ test('harbours face all four shores, persist their preview and land the catch', 
     const boat = launch(loaded,port,fisher)!
     expect(water(boat)).toBe(true)
     expect(water(boat.grounds!)).toBe(true)
+    const grain = loaded.stock.grain
     advance(loaded, 50)
-    expect(loaded.realm.delivered.grain).toBeGreaterThan(0)
+    expect(loaded.stock.grain - grain).toBeGreaterThan(0)
   }
   start()
 }, 30000)

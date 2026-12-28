@@ -74,8 +74,10 @@ export const economy = {
   recruit: 25,
   training: 7,
   speed: 2.85,
-  gather: 3.6,
-  gatherDelay: [0, 0.6, 1.8, 3],
+  // The original coast stored partial shifts against the old work clock.
+  originalGather: [3.6, 4.2, 5.4, 6.6],
+  gather: 4.1,
+  gatherDelay: [0, 0.9, 2.4, 3.9],
   upgradeLoad: { grain: 4, timber: 4, ore: 2 },
   load: { grain: 10, timber: 10, ore: 5 },
   harvest: 2,

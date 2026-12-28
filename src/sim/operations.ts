@@ -3,7 +3,7 @@ import {region} from '../data/realm'
 import {flying} from '../data/flight'
 import { house } from "../data/dynasty"
 import { battle, operations as tuning, ranks, warlord } from '../data/battle'
-import { recruits, rules } from '../data/expansion'
+import { campaign, recruits, rules } from '../data/expansion'
 import { settings, type Point } from '../data/harbour'
 import { posts } from '../data/realm'
 import { campaignRules } from '../data/saga'
@@ -254,6 +254,16 @@ export function recall(s: State, u: Fighter) {
   u.path = flying(u.kind)?[point(u.home)]:route(u.position, landing(u.home, s.sites).target, s.sites)
 }
 
+// Small outpost escorts count the main army only while that same army
+// is still going to the same reported objective, with a credible force.
+export function reinforcing(s:State, member:Fighter, goal:Objective) {
+  const w=s.war, wave=w.wave, target=wave?.objective
+  return !!(wave?.launched && target && !wave.ids.includes(member.id) &&
+    target.court===goal.court && target.kind===goal.kind && near(target.at,goal.at,tuning.guardRadius) &&
+    s.realm.towns.some(t=>t.hp && t.outpost && t.army.includes(member)) &&
+    w.guards.filter(g=>g.hp && g.raid && wave.ids.includes(g.id)).length>=intel.breachParty)
+}
+
 // Reassess on approach. Once committed, finish the local task or break off.
 export function review(s: State, group: Fighter[], report?: Report) {
   const op = group[0]?.operation
@@ -264,7 +274,8 @@ export function review(s: State, group: Fighter[], report?: Report) {
   if (group.length < op.size * tuning.retreat[goal.kind]) return true
   if(s.realm.setup.battle==='strategic'){
     if(fresh(s,report)&&report.tick===s.tick&&near(report.objective.at,goal.at,tuning.guardRadius)&&
-      report.intel.defence>group.length+intel.tolerance+(group.some(engine)?intel.engineRelief:0))return true
+      report.intel.defence>group.length+intel.tolerance+(group.some(engine)?intel.engineRelief:0) &&
+      !reinforcing(s,group[0]!,goal))return true
     if(!op.contact && s.tick-op.started>=intel.fresh*settings.tick&&!fresh(s,report) &&
        !group.some(u=>near(u.position,goal.at,battle.sight)))return true
   }
@@ -379,11 +390,17 @@ function strategicReport(s:State,scouts:Fighter[],previous?:Report,court?:Court)
   const candidates:Report[]=[]
   const add=(objective:Objective,value:number)=>{
     const guards=soldiers.filter(u=>near(u.position,objective.at,tuning.guardRadius)).length
-    const towers=sites.filter(v=> (v.kind==='tower'||v.kind==='hall') && near(v,objective.at,tuning.guardRadius)).length
-    const blocked=walls.some(v=>near(v,objective.at,tuning.guardRadius))
-    const defence=guards*intel.defender+towers*intel.tower+(blocked?intel.wall:0)
+    const towers = sites.filter(v => (v.kind === 'tower' || v.kind === 'hall') &&
+      near(v, objective.at, campaign.range + ('level' in v && typeof v.level === 'number' ? v.level : 1))).length
+    const turrets = walls.filter(v => v.kind === 'wall' && v.arrows && near(v, objective.at, campaign.range + 1)).length
+    const blocked = walls.some(v => near(v, objective.at, tuning.guardRadius))
+    // A small patrol can cut through a bare gate. A guarded breach, a
+    // building behind the wall or covering fire still needs a siege party.
+    const bareWall = objective.kind === 'siege' && objective.site === undefined && !guards
+    const defence = guards * intel.defender + (towers + turrets) * intel.tower + (blocked ? intel.wall : 0)
+    const fortified = !!(towers || turrets || (blocked && !bareWall))
     candidates.push({objective:court===undefined?objective:{...objective,court},tick:s.tick,
-      intel:{value,defence,fortified:blocked||!!towers}})
+      intel:{value,defence,fortified}})
   }
   if(sees(capital))add({kind:'invasion',at:point(capital)},intel.value.hall)
   for(const v of sites) add({kind:'siege',site:v.id,at:point(v)},v.kind==='hall'||v.kind==='outpost'?intel.value.annex:
@@ -406,6 +423,7 @@ export function opportunity(s:State,report:Report|undefined,army:Fighter[],water
   const {defence,fortified}=report.intel
   const siege=army.some(engine)
   if(fortified && !siege && army.length<tuning.overwhelming)return false
+  if(!water && fortified && s.war.difficulty>=2 && army.length<intel.breachParty)return false
   if(army.length<Math.max(intel.minimum,1+defence-(siege?intel.engineRelief:0)))return false
   if(water||army.every(u=>flying(u.kind)))return true
   const start=army.find(u=>!flying(u.kind))!.position

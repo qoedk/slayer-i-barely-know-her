@@ -1,24 +1,18 @@
 import { expireEquipment, finishEquipment, type Expiry } from './equipment'
 import { change } from './accounts'
 import { purchase } from './resources'
-import { dynasty, house } from '../data/dynasty'
+import { house } from '../data/dynasty'
+import { forge, projectError, projectPrice, projectTicks, readyForRite, upgradeSites, type Academy } from './advancement'
 import { enqueue, ready, removeTask, workplace } from './production'
 import { settings as cfg, type Age } from '../data/harbour'
 import {
   boat,
-  armourCosts,
-  elite,
   type ProjectCost,
-  siegeStudies,
   gowns,
   prizes,
-  requires,
   rites,
   spells,
-  tech,
   research,
-  hallUpgrades,
-  upgrades,
   type Power,
   type Study,
   type wigs,
@@ -99,32 +93,18 @@ export function applyLevel(s: State, kind: Plan, level: number) {
     s.hallLevel = level
     if (s.captured) s.northLevel = Math.max(s.northLevel, level)
   }
-  for (const v of s.sites) {
-    if (v.kind !== kind) continue
-    v.level = Math.max(v.level ?? 1, level)
-    if (v.fleet) v.fleet.waters = undefined
-  }
+  upgradeSites(s.sites, kind, level)
+}
+function academy(s: State): Academy {
+  const { levels, era, studied, armour, melee, archery } = s.court
+  const { tech, siege } = s.realm.path
+  return { sites: s.sites, level: s.hallLevel, levels, era, studied, armour, melee, archery, tech, siege }
 }
 export function price(s: State, d: Decree): ProjectCost | undefined {
+  if (isProject(d)) return projectPrice(academy(s), d)
   switch (d.action) {
-    case 'improve':
-      return (d.kind === 'hall' ? hallUpgrades : upgrades)[d.level - 2]
-
-    case 'melee':
-    case 'archery':
-    case 'armour':
-      return armourCosts[s.court[d.action] ?? 0]
-    case 'ram':
-    case 'catapult':
-      return tech
     case 'advance':
       return rites[s.court.era]?.cost
-    case 'branch':
-      return { grain: 0, timber: 0, ore: 0 }
-    case 'engines':
-      return { grain: 0, timber: 0, ore: dynasty.siegeCost * (1 + s.realm.path.siege) }
-    case 'research':
-      return tech
     case 'launch':
       return boat.cost
   }
@@ -142,12 +122,6 @@ function isProject(d: Decree): d is Project {
     d.action === 'upgrade' ||
     d.action === 'hall' ||
     d.action === 'armour'
-  )
-}
-function forge(s: State, site?: number, tier = s.court.armour ?? 0) {
-  return s.sites.find(
-    (v) =>
-      (site === undefined || v.id === site) && v.kind === 'forge' && complete(v) && (v.level ?? 1) >= Math.min(tier + 1, elite.forge),
   )
 }
 export function isStudy(job: Project): job is Extract<Project, { library: number }> {
@@ -192,63 +166,18 @@ export function refusal(s: State, d: Decree) {
       )
     )
       return 'queued'
+    if (d.action === 'improve' && c.projects.some((q) => q.action === 'hall' ? d.kind === 'hall'
+      : q.action === 'upgrade' && s.sites.some((v) => v.id === q.site && v.kind === d.kind))) return 'queued'
+    if ((d.action === 'ram' || d.action === 'catapult') &&
+        c.projects.some((q) => q.action === 'research' && q.study === d.action)) return 'queued'
+    const error = projectError(academy(s), d)
+    if (error) return error
   }
   switch (d.action) {
-    case 'hall':
-    case 'upgrade':
-      return 'missing'
-    case 'improve': {
-      if (d.kind !== 'hall' && !s.sites.some((v) => v.kind === d.kind && complete(v))) return 'missing'
-      const level = buildingLevel(s, d.kind)
-      if (c.projects.some((q) => q.action === 'hall' ? d.kind === 'hall'
-        : q.action === 'upgrade' && s.sites.some((v) => v.id === q.site && v.kind === d.kind))) return 'queued'
-      if (level >= 3) return 'max'
-      if (d.level !== level + 1) return 'done'
-      if (level > c.era) return 'age'
-      break
-    }
-    case 'melee':
-    case 'archery':
-    case 'armour': {
-      const tier = c[d.action] ?? 0
-      if (!armourCosts[tier]) return 'max'
-      if (!forge(s, d.site, tier)) return 'missing'
-      if (c.era < Math.min(tier + 1, elite.forge)) return 'age'
-      break
-    }
     case 'advance':
       if (!rites[c.era]) return 'max'
       if (c.ceremony) return 'busy'
-      if (rites[c.era]!.needs.some((k) => !s.sites.some((v) => v.kind === k && complete(v)))) return 'missing'
-      break
-    case 'branch': {
-      const tier = s.realm.path.tech.length
-      if (!Number.isInteger(d.index) || Math.floor(d.index / 2) !== tier) return 'done'
-      if (tier >= c.era) return 'age'
-      break
-    }
-    case 'engines':
-      if (!s.sites.some((v) => v.id === d.site && v.kind === 'workshop' && complete(v))) return 'missing'
-      if (s.realm.path.siege >= c.era) return 'age'
-      break
-    case 'ram':
-    case 'catapult':
-      if (c.studied.includes(d.action)) return 'done'
-      if (c.projects.some((q) => q.action === 'research' && q.study === d.action)) return 'queued'
-      if (!s.sites.some((v) => v.id === d.site && v.kind === 'workshop' && complete(v))) return 'missing'
-      if (c.era < (requires[d.action] ?? 1)) return 'age'
-      break
-    case 'research':
-      if (siegeStudies.some((k) => k === d.study)) return 'missing'
-      if (c.studied.includes(d.study)) return 'done'
-      if (
-        c.era <
-        Math.max(
-          1,
-          d.study === 'worker' || d.study === 'boat' || d.study === 'queen' ? 1 : (requires[d.study] ?? 1),
-        )
-      )
-        return 'age'
+      if (!readyForRite(s.sites, c.era)) return 'missing'
       break
     case 'launch':
     case 'trade': {
@@ -289,12 +218,9 @@ export function decree(s: State, d: Decree) {
   if (cost && !purchase(s.stock, cost, d.action)) return
   if (cost?.gold) change(s.realm, 'gold', -cost.gold, d.action)
   if (isProject(d)) {
-    const seconds = d.action === 'improve' && d.kind === 'hall'
-      ? rites[d.level - 2]!.seconds
-      : isStudy(d) ? house(s.realm.setup.faction).studySeconds ?? research.seconds : research.seconds
-    const total = seconds * cfg.tick
+    const total = projectTicks(s.realm.setup.faction, d)
     const job = { ...d, total, left: total, paid: { ...cost! } }
-    if (job.action === 'armour') job.site ??= forge(s)!.id
+    if (job.action === 'armour') job.site ??= forge(academy(s))!.id
     const id = projectSite(job)
     const task = projectTask(job)
     if (task && id !== undefined) enqueue(s, id, task)

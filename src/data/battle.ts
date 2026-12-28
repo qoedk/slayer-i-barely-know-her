@@ -241,8 +241,7 @@ export const melee = {
 // Hilda's war council, indexed by difficulty (peaceful, then the three raiding tempers).
 // Like most RTS opponents, she follows a build order, lets her army cap grow
 // with time, attacks only once a group has gathered, pulls back a broken
-// wave and settles an outpost. Harder tempers get a small resource bonus
-// rather than sharper reflexes.
+// wave and settles an outpost. Difficulty changes decisions, never the wallet.
 export const warlord = {
   defaultTemper: 1,
   horizon: {
@@ -277,8 +276,38 @@ export const warlord = {
   armyGrowth: [0, 0.85, 1.2, 1.6],
   armyMax: [5, 16, 26, 36],
   // Harvesters she keeps, hiring one more every so often for grain.
-  hands: [3, 6, 8, 10],
-  handEvery: 60,
+  hands: [6, 6, 13, 17],
+  handEvery: [60, 60, 33, 24],
+  // Keep the early defence affordable. Spare workers change jobs only between deliveries.
+  development: {
+    improve: ['farm','yard','mine','forge','tower','workshop','harbour','store','house'],
+    study: ['guard','archer','seer','boat','queen','warden','berserker','airbow','bomber'],
+    stock: { grain: 240, timber: 150, ore: 75 },
+    hands: { grain: 5, timber: 3, ore: 2 },
+    tradeEvery: 3,
+    sellMargin: 2,
+    fieldReserve: 4,
+    scoutRetry: [0, 40, 32, 24],
+    secondLine: [0, 0, 3, 1],
+    // Extra, paid plots beyond the court's authored opening. Index gives
+    // a site ID beyond the Airfield (100) and legacy perimeter (100–105).
+    plots: ['tower','barracks','tower','range','tower','tower'],
+    plotId: 110,
+    approach: 16,
+    lane: 8,
+    breadth: 16,
+    plotLimit: [0,0,3,6],
+    plotTier: [1,1,2,2,2,3],
+    review: 5,
+    repairEvery: 4,
+    expansion: {
+      radius: 22, home: 26, separation: 30, nearby: 24, front: 0.3,
+      trial: 6, resource: 9, variety: 4, danger: 20, retry: 15,
+    },
+    additionalSites: [0, 0, 1, 2],
+    engineLimit: [0, 1, 3, 5],
+    supportDelay: [0, 0, 12, 4],
+  },
   // The first wave and how much each later wave grows.
   waveBase: [0, 3, 5, 7],
   waveGrowth: [0, 1, 1, 2],
@@ -294,7 +323,7 @@ export const warlord = {
   waveLife: 90,
   // Seconds into the match before she founds an outpost, and its price.
   outpost: [0, 480, 390, 300],
-  outpostLimit: [0, 1, 2, 3],
+  outpostLimit: [0, 1, 3, 4],
   expansionInterval: [0, 0, 210, 150],
   surveyRadius: [0, 75, 96, 120],
   // The position in this list is the stable site ID offset in saved towns.

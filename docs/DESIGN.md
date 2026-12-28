@@ -92,7 +92,7 @@ samples use the stable town index. Each load starts a new log with the original 
 With monitoring enabled the log keeps the whole active recording in roughly ten-second intervals,
 merging adjacent intervals when 360 fill. Timings are totals and scene counts describe the interval end.
 The ZIP also includes this timeline. Detailed damage retains the latest 2,000 groups. The event log
-favours milestones over order balances at 4,000 entries. Both report omissions.
+favours milestones over order balances at 4,000 entries. Both report omissions. The separate [rival timeline](DIAGNOSTICS.md#following-the-rival) preserves the first 200 and most recent 2,200 activities, full event counts, time spent on each army decision and the latest economic snapshot.
 After victory or defeat, View aftermath lets the player pan and zoom without advancing the simulation.
 
 Hilda Grudge has a separate economy at Frostholm. Her workers follow an opening build order. She replaces
@@ -107,11 +107,11 @@ Towers and upgraded halls defend each side automatically.
 Damaged main halls fire even at level I and double their volleys at half health. The home hall has
 1,920 HP with a shared incoming damage limit of 96/80/64 per simulation second by level. Additional
 Great Halls have 960 base HP. Frontier outposts keep their five-second capture rule.
-After contact, Easy waits 16 seconds between recruits. Medium normally waits 16 seconds. At Legend it waits 14 seconds if it retains 300 Grain, 200 Timber and 80 Ore after payment, or five seconds with 1,200 Grain, 750 Timber and 350 Ore. The larger reserve raises its eventual army target from 26 to 34. It favours siege engines and archers and can spend another 35 seconds gathering 18 fighters before departure. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
+These delays apply to the main recruitment order. After contact, Easy waits 16 seconds between recruits. Medium normally waits 16 seconds. At Legend it waits 14 seconds if it retains 300 Grain, 200 Timber and 80 Ore after payment, or five seconds with 1,200 Grain, 750 Timber and 350 Ore. The larger reserve raises its eventual army target from 26 to 34. It favours siege engines and archers and can spend another 35 seconds gathering 18 fighters before departure. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
 
 On Hard, threatened gatherers take short retreats. A court short of grain gatherers can sell ordinary market lots and buy Grain for the next paid worker. After a warship loss the court postpones replacement orders, avoids the last danger area and seeks an escort after repeated losses. Large armies stay together on the way to the hall and survivors return for another muster after a timed-out invasion. See the [competitive rematch](PLAYTEST-HARD-REMATCH-2026-12-16.md).
 
-On Medium and Hard, a court that loses its builder and the beds needed to hire another may reassign a surviving worker. The worker must be out of shelter and carrying nothing. Finishing an interrupted building keeps the existing payment. Replacing a lost plot costs the full price. An attack on the capital delays construction for 25 seconds. If the player razes a capital building the court needs 60 quiet seconds with no visible player troops within 25 units of its keep. A loss at an outpost cannot start or renew that clock. Hard may sell surplus timber for grain to reach Banner after settling an outpost. It keeps 2,455 timber after the sale for the three age advances, both Great Hall upgrades and the military surplus threshold. See [the matched recovery trials](AFTER_RAIDS.md).
+On Medium and Hard, a court that loses its builder and the beds needed to hire another may reassign a surviving worker. The worker must be out of shelter and carrying nothing. Finishing an interrupted building keeps the existing payment. Replacing a lost plot costs the full price. An attack on the capital delays construction for 25 seconds. If the player razes a capital building the builder waits for 60 quiet seconds with no visible player fighters within the keep’s 18-unit sight. A passing scout cannot restart this clock. Paid research and age ceremonies continue. A loss at an outpost cannot start or renew that clock. After an outpost is standing, Hard can also trade a surplus timber lot for Grain between normal market reviews to reach Banner. The extra trade keeps 3,365 Timber for the three age advances, both Great Hall upgrades and the military surplus threshold. See [the matched recovery trials](AFTER_RAIDS.md).
 
 Workers, soldiers and queued recruits share housing up to 200 population. Completed Barracks add ten shared beds. The player has no separate army cap. The HUD shows living villagers and field troops separately from population.
 
@@ -382,25 +382,30 @@ working titles.
 - Each faction has scripted build orders for its opening.
 - Past the opening, a utility AI weighs economy, army, ages, expansion and Ley Stones against what its scouts saw.
 - Current raid settings are Peaceful, Easy, Medium and Hard. Normal and Slayer elsewhere in the brief are proposed design targets.
-- The balance bots are the same AI at fixed levels, playing each other headless on every faction pair overnight.
+- The [difficulty trials](RIVAL_BALANCE.md) run actual matches against a scripted player. The player script and the rival have different decision rules. Compare both court assignments and track unfinished games separately.
+
 ### Military operations
 
 The main rival musters real troops outside her gate and keeps two guards back.
 On Medium and Hard, two visible attackers near the keep can recall watchpost parties and surveyors as well as raiders. Troops boarding ships stay with their fleet.
-Easy, Medium and Hard can maintain one, two or three surveyed outposts respectively.
-Medium and Hard commit a field army once 14 fighters are available against the player.
+Easy, Medium and Hard can maintain one, three or four surveyed outposts respectively. Medium can order training at a second completed producer from Legend. Hard can use up to three producers from Banner. The capital workforce targets are six, thirteen and seventeen, including a builder. See the [matched balance trials](RIVAL_BALANCE.md).
+In scheduled raids, Medium and Hard can commit a field army once 14 fighters are available against the player.
 They leave six minutes between successful naval landings to allow overland operations.
-Hard can add a sanctum and an obelisk where the opening left room. Difficulty sets
+Hard can add a sanctum and, for a court with monuments, an obelisk where the opening left room. Difficulty sets
 recruitment, army limits and the time between decisions. The Warmonger and Hoarder change that
 interval. The Opportunist gives contested watchposts extra priority. Peaceful and truces recall parties.
 
-Troops report visible targets every simulation second. Reports keep the last location for up to
+Troops report visible targets every simulation second. In scheduled raids reports keep the last location for up to
 200 seconds and expire sooner when scouts revisit an empty spot. Reports of isolated soldiers
 expire after three seconds. The main queen checks for a fresh sighting after muster. Skirmishers
 follow nearby visible opponents and leave when contact is lost. Each court keeps separate reports
 for every opponent. A fresh sighting takes priority.
-Otherwise queens rotate through surviving opponents and use remembered locations to choose a task.
+In scheduled raids, queens can also rotate through surviving opponents.
 The Court warns the player only about operations directed at their settlement.
+
+In Strike a Pose, mobile reports last six seconds and fixed reports last 65. Troops decide from the report, including the number of visible guards and covering towers. On Medium and Hard, scouts withdraw from danger and try a detour. The main court and its own outposts can share reports. Independent courts cannot. A small party can breach a bare wall or gate. Covering fire or visible defenders still call for a siege force. Outposts that survive a lost capital can send their own guards to scout. They must sight a target before attacking it.
+
+The court sets aside resources for the next eligible age when deciding on replacement scouts, extra training and reinforcements beyond the first defence. A shortage can trigger market trades and new assignments for returning workers. A research order keeps its own producer and completion clock. Construction can wait for danger to pass without freezing paid work or an age ceremony.
 
 All four operations work between AI courts. In a free-for-all the independent town and the
 main rival can attack each other. An outpost belongs to the main rival. In teams, the allied

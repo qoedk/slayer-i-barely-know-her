@@ -197,6 +197,8 @@ test.each([fae, pelagia, axiom])(
     const enemy = s.war.town
     const site: Site = { id: 71, kind: 'house', progress, x: battle.keep.x + 6, z: battle.keep.z + 6 }
     enemy.sites.push(site)
+    // The builder must be at the plot when it finishes.
+    enemy.hands[enemy.builderIndex]!.position = { x: site.x, z: site.z + 2 }
     enemy.hands[enemy.builderIndex]!.path = []
     buildRival(enemy, s)
     expect(site.rooted).toBe(s.tick)

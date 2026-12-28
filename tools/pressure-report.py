@@ -11,7 +11,7 @@ from statistics import median
 DATA = Path(__file__).resolve().parents[1] / 'docs' / 'release'
 RESOURCES = ('grain', 'timber', 'ore')
 NAMES = {2: 'Medium', 3: 'Hard'}
-# Commit the price table used for this experiment so a later price change is visible.
+# Historical files from the original recovery experiment predate per-game prices.
 PRICES = {'advance': ('paidAge', 1, [(190, 130, 50), (490, 330, 150), (1080, 685, 340)]),
           'hall': ('paidHall', 2, [(80, 160, 60), (250, 400, 175)])}
 STAGES = {'orders': 16, 'rematch': 16, 'field': 32, 'holdout': 32, 'reserve': 48}
@@ -57,8 +57,18 @@ def check_point(series, label, game, pt, last):
     row = dict(series=series, id=game['id'], build=label, seconds=pt['seconds'], last=int(last))
     for action, (marker, start, costs) in PRICES.items():
         for i,k in enumerate(RESOURCES):
-            expected = sum(price[i] for j,price in enumerate(costs, start)
-                           if game['milestones'].get(marker + str(j), float('inf')) <= pt['seconds'])
+            if 'prices' in game:
+                table = game['prices'][action]
+                expected = 0
+                for purchase in game['advances']:
+                    if purchase['action'] != action or purchase['at'] > pt['seconds']:
+                        continue
+                    index = purchase['tier'] - start
+                    assert 0 <= index < len(table), (game['id'], purchase)
+                    expected += table[index][k]
+            else:
+                expected = sum(price[i] for j,price in enumerate(costs, start)
+                               if game['milestones'].get(marker + str(j), float('inf')) <= pt['seconds'])
             actual = -book.get(action, {}).get(k, 0)
             assert expected == actual, (game['id'], pt['seconds'], action, k, expected, actual)
     for k in RESOURCES:

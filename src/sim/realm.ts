@@ -1,6 +1,7 @@
 import { plantedCourt } from '../data/gardens'
+import { canSpare } from './rivalEconomy'
 import {intelligence as intel,snatch} from '../data/modes'
-import {opportunity,homeAlarm} from './operations'
+import {opportunity,homeAlarm,reinforcing,fresh} from './operations'
 import { escortTarget } from './crowns'
 import {flying} from '../data/flight'
 import { assignWatch, releaseWatch, stand } from './watch'
@@ -38,14 +39,16 @@ import { boat, campaign, rules } from '../data/expansion'
 import { settings as cfg, type Point } from '../data/harbour'
 import { battle, melee, ranks, warlord } from '../data/battle'
 import { economy, meadow, resources } from '../data/settlement'
-import { region, homeX, homeZ, homeTerritory } from '../data/realm'
+import { region, homeX, homeZ, homeTerritory, posts, caches } from '../data/realm'
 import type { State } from './harbour'
 import { atlas, offshore, voyage, generate, cell, centre, nearest, sq, clearings, passable } from './terrain'
-import { route, walk, landing } from './paths'
+import { route, walk, landing, overlaps } from './paths'
 import { strength, fighter, muster, type Fighter } from './battle'
 import { purchase, sell, buyGoods, deposit, type Deposit, closest, harvest } from './resources'
 import {
   type Site,
+  buildRate,
+  openGround,
   courtBeds,
   populationLimit,
   gatherTicks,
@@ -130,27 +133,103 @@ function openness(p: Point) {
     for (let dx = -6; dx <= 6; dx += region.unit) if (passable(cell({ x: p.x + dx, z: p.z + dz }))) n++
   return n
 }
-// Once her hall is strong enough, Hilda founds an outpost in the clearing
-// nearest Frostholm that keeps clear of Ravenfjord, and works it like any village.
-export function settle(s: State) {
+const expansion = warlord.development.expansion
+
+// Surveyed clearings are deposits. Found beside them, leaving room for
+// the four plots. Only discovered resources enter the strategic score.
+function nextSettlement(s: State, bases: number) {
+  const w = s.war,
+    t = w.town,
+    d = w.difficulty
+  const builder = t.hands[t.builderIndex]!
+  const surveyed = new Set(t.surveyed)
+  const known = new Set(t.discovered)
+  const supplies = s.nodes.filter((n) => n.amount && (known.has(cell(n)) || surveyed.has(cell(n))))
+  const occupied = [...s.nodes, ...s.sites, ...t.sites, ...s.realm.works, ...posts, ...caches]
+  const dangerous = fresh(s, w.report) && w.report.intel.fortified ? w.report.objective.at : undefined
+  const choices: { spot: Point; score: number }[] = []
+  const tried = new Set<number>()
+  for (const clearing of clearings) {
+    if (!surveyed.has(cell(clearing))) continue
+    for (const [x, z] of intel.scout.directions) {
+      const spot = { x: clearing.x + x * expansion.trial, z: clearing.z + z * expansion.trial }
+      const i = cell(spot)
+      if (tried.has(i)) continue
+      tried.add(i)
+      const distance = sq(spot, battle.keep)
+      if (
+        distance <= expansion.radius ** 2 ||
+        distance > warlord.surveyRadius[d]! ** 2 ||
+        sq(spot, meadow.hall) <= expansion.home ** 2 ||
+        (dangerous && sq(spot, dangerous) <= expansion.danger ** 2) ||
+        s.realm.towns.some((q) => sq(q, spot) <= expansion.separation ** 2) ||
+        !passable(i) ||
+        sq(spot, nearest(spot)) ||
+        !openGround(spot) ||
+        homeTerritory(spot) ||
+        occupied.some((v) => overlaps(v, spot, 4))
+      )
+        continue
+      const plots = f.plots.map((_, j) => ({ x: spot.x + (j % 2 ? 5 : -5), z: spot.z + (j < 2 ? 4 : -4) }))
+      if (plots.some((p) => occupied.some((v) => overlaps(v, p, 4)) || sq(p, nearest(p)) > region.unit ** 2))
+        continue
+      const nearby = supplies.filter((n) => sq(n, spot) <= expansion.nearby ** 2)
+      const variety = new Set(nearby.map((v) => v.kind)).size
+      const score =
+        openness(spot) +
+        nearby.length * expansion.resource +
+        variety * expansion.variety -
+        Math.sqrt(distance) / (bases + 1) -
+        Math.sqrt(sq(spot, meadow.drop)) * expansion.front
+      choices.push({ spot, score })
+    }
+  }
+  const obstacles = courtObstacles(s)
+  for (const { spot } of choices.sort(
+    (a, b) => b.score - a.score || a.spot.x - b.spot.x || a.spot.z - b.spot.z,
+  )) {
+    const path = route(builder.position, spot, obstacles)
+    if (path.length && sq(path.at(-1)!, spot) <= 4) return { spot, path }
+  }
+}
+
+export function settle(s: State, trace?: MatchTrace) {
   const w = s.war,
     d = w.difficulty,
     t = w.town
-  if (!d || s.captured || !t.hall || s.tick < warlord.outpost[d]! * cfg.tick) return
+  if (s.captured || !t.hall) return trace?.outpost?.('capitalLost')
   const builder = t.hands[t.builderIndex]!
-  if (builder.down) return
+  if (builder.down) return trace?.outpost?.('builderLost')
   if (t.founding) {
-    const { spot } = t.founding
+    const job = t.founding,
+      { spot } = job
     if (builder.path.length) {
       walk(builder.position, builder.path, economy.speed / cfg.tick)
-      return
+      return trace?.outpost?.('travelling')
     }
-    if (sq(builder.position, spot) > 4) {
-      if (!(s.tick % cfg.tick)) builder.path = route(builder.position, nearest(spot), courtObstacles(s))
-      return
+    const blocked =
+      s.sites.some((v) => overlaps(v, spot, 4)) ||
+      s.realm.works.some((v) => v.kind !== 'road' && sq(spot, v) < 6)
+    if (blocked || sq(builder.position, spot) > 4) {
+      if (s.tick % cfg.tick) return
+      const path = blocked ? [] : route(builder.position, nearest(spot), courtObstacles(s))
+      if (path.length && sq(path.at(-1)!, spot) <= 4) {
+        builder.path = path
+        job.blocked = undefined
+        return trace?.outpost?.('travelling')
+      }
+      job.blocked ??= s.tick
+      if (s.tick - job.blocked >= expansion.retry * cfg.tick) {
+        for (const k of resources) change(t.stock, k, plans.outpost.cost[k], 'refund:construction')
+        t.founding = undefined
+        t.reconsider = s.tick + expansion.retry * cfg.tick
+        return trace?.outpost?.('refunded')
+      }
+      return trace?.outpost?.('blocked')
     }
-    if (!t.founding.due) t.founding.due = s.tick + plans.outpost.seconds * cfg.tick
-    if (s.tick < t.founding.due) return
+    job.left ??= job.due ? Math.max(1, job.due - s.tick) : plans.outpost.seconds * cfg.tick
+    job.left -= buildRate(s, { ...spot, id: -1, kind: 'outpost', progress: 0 }, builder.position, true)
+    if (job.left > 0) return trace?.outpost?.('building')
     const town = township(spot, false, s.realm.setup.temper || d)
     town.outpost = true
     if (plantedCourt(house(s.realm.setup.rival).id)) town.garden = [s.tick]
@@ -163,33 +242,36 @@ export function settle(s: State) {
     s.realm.towns.push(town)
     t.founding = undefined
     w.events.push('outpost')
-    return
+    return trace?.outpost?.('established')
   }
-  if (s.tick % cfg.tick || !t.sites.every(complete)) return
+  // Report the actual reason at the point where a new order is considered.
+  // Between reviews the last decision stands, including an unsuccessful search.
+  if (s.tick % cfg.tick) return
+  if (!d) return trace?.outpost?.('peaceful')
+  if (s.tick < t.reconsider) return
+  if (s.tick < t.rebuildAfter || (t.capitalRaid && t.quiet < c.frontier.capitalQuiet * cfg.tick))
+    return trace?.outpost?.('recovery')
+  if (w.occupation) return trace?.outpost?.('occupied')
+  if (t.repairing !== undefined) return trace?.outpost?.('repair')
+  if (!t.sites.every(complete)) return trace?.outpost?.('capitalConstruction')
+  if (s.tick < warlord.outpost[d]! * cfg.tick) return trace?.outpost?.('tooEarly')
   const bases = s.realm.towns.filter((a) => a.outpost && a.hp).length
-  if (bases >= warlord.outpostLimit[d]! ||
-      s.tick < (warlord.outpost[d]! + bases * warlord.expansionInterval[d]!) * cfg.tick) return
+  if (bases >= warlord.outpostLimit[d]!) return trace?.outpost?.('limit')
+  if (s.tick < (warlord.outpost[d]! + bases * warlord.expansionInterval[d]!) * cfg.tick)
+    return trace?.outpost?.('tooEarly')
   const cost = plans.outpost.cost
-  if (resources.some((k) => cost[k] > t.stock[k])) return
-  const ours = [meadow.hall, ...s.sites]
-  const spot = clearings
-    .filter(
-      (p) =>
-        t.surveyed?.includes(cell(p)) &&
-        sq(p, battle.keep) > 22 ** 2 &&
-        sq(p, battle.keep) < warlord.surveyRadius[d]! ** 2 &&
-        ours.every((q) => sq(q, p) > 26 ** 2) &&
-        s.realm.towns.every((a) => sq(a, p) > 30 ** 2),
-    )
-    // Prefer open meadow, so the hall and its huts do not stand among trees.
-    .map((p) => ({ p, open: openness(p), d: sq(p, battle.keep) }))
-    .sort((a, b) => b.open - a.open || a.d - b.d || a.p.x - b.p.x || a.p.z - b.p.z)[0]?.p
-  if (!spot) return
-  const path = route(builder.position, nearest(spot), courtObstacles(s))
-  if (!path.length || sq(path.at(-1)!, spot) > 4) return
-  if (!purchase(t.stock, cost, 'build:outpost')) return
-  builder.path = path
-  t.founding = { spot: { x: spot.x, z: spot.z }, due: 0 }
+  if (resources.some((k) => cost[k] > t.stock[k])) return trace?.outpost?.('shortage')
+  // Secure the first age before sending the only builder away on a long trip.
+  if (d >= 2 && !t.era && !canSpare(s, cost)) return trace?.outpost?.('savingForBanner')
+  const target = nextSettlement(s, bases)
+  if (!target) {
+    t.reconsider = s.tick + expansion.retry * cfg.tick
+    return trace?.outpost?.('noClearSite')
+  }
+  if (!purchase(t.stock, cost, 'build:outpost')) return trace?.outpost?.('shortage')
+  builder.path = target.path
+  t.founding = { spot: target.spot, due: 0, left: plans.outpost.seconds * cfg.tick }
+  trace?.outpost?.('travelling')
 }
 function township(p: Point, ally: boolean, temper: number) {
   const home = nearest(p)
@@ -1050,8 +1132,8 @@ export function landingParty(s: State, v: Ship, port?: Port) {
       w.report.objective.kind === 'skirmish'
     )
       return false
-    t.landingAfter = s.tick + warlord.navalRetry * cfg.tick
     const objective = w.report.objective
+    const dock = offset(port, port.facing ?? 0, 0, -2)
     const free = w.guards.filter(
       (g) =>
         !flying(g.kind) && g.kind !== 'scout' &&
@@ -1063,9 +1145,14 @@ export function landingParty(s: State, v: Ship, port?: Port) {
         !g.survey &&
         g.mission === undefined,
     )
-    if (free.length < warlord.keep + warlord.navalParty) return false
+    // A withdrawing field army is not yet a boarding party. Check again
+    // when it is back at port before spending the full beach-search delay.
+    const nearby = free.filter(g => weight(g.kind) <= 2 &&
+      (sq(g.position,dock)<=warlord.navalReach**2 || sq(g.position,battle.keep)<=battle.visibility**2))
+    if (nearby.length < warlord.keep + warlord.navalParty) return false
     if (s.realm.setup.battle==='strategic' && (homeAlarm(s,'main') ||
-      !opportunity(s,w.report,selectParty(free,warlord.navalParty,objective),true)))return false
+      !opportunity(s,w.report,selectParty(nearby,warlord.navalParty,objective),true)))return false
+    t.landingAfter = s.tick + warlord.navalRetry * cfg.tick
     const shore = t.explored
       .map(centre)
       .filter(
@@ -1097,13 +1184,11 @@ export function landingParty(s: State, v: Ship, port?: Port) {
     })
     if (!beach) return false
     const sea = offshore(beach)!
-    const dock = offset(port, port.facing ?? 0, 0, -2)
     if (!voyage(v, home).length) return false
     const obstacles = courtObstacles(s)
     const group: Fighter[] = []
     const paths: Point[][] = []
-    for (const g of free.sort((a, b) => sq(a.position, dock) - sq(b.position, dock))) {
-      if (weight(g.kind) > 2) continue
+    for (const g of nearby.sort((a, b) => sq(a.position, dock) - sq(b.position, dock))) {
       const path = route(g.position, dock, obstacles)
       if (!path.length || sq(path.at(-1)!, home) > c.landing ** 2) continue
       group.push(g)
@@ -1445,7 +1530,7 @@ export function councilTick(s: State) {
         h.path = pathFor(h.position, where)
         continue
       }
-      if (++h.wait < gatherTicks(era)) continue
+      if (++h.wait < gatherTicks(era,s)) continue
       h.wait = 0
       h.load = harvest(
         source,
@@ -1525,6 +1610,7 @@ export function councilTick(s: State) {
       !t.recruit &&
       ((scout&&crownBase)||t.army.length - Number(!!rider) <
         (r.setup.mode === 1 && !t.outpost ? f.independentLimit : f.limit)[r.setup.temper]!) &&
+      (!t.outpost || t.army.length < f.reserve[w.difficulty]! || canSpare(s, cost)) &&
       purchase(purse.stock, cost, 'train:' + kind)
     ) {
       t.trained = s.tick + ranks[kind].seconds * cfg.tick
@@ -1544,16 +1630,28 @@ function dispatch(s: State, t: Town, id: number) {
   const available = t.army.filter((u) => u.kind !== 'scout' && !u.raid)
   const party = t.army.filter((u) => u.operation)
   const independent = side(s, id) === 'independent'
-  const strategic=r.setup.battle==='strategic'
+  const strategic = r.setup.battle === 'strategic'
   const mobile = available.length - reserve
   const strength = party.length || (independent ? mobile : Math.min(f.party[level]!, mobile))
-  if (active) {
-    if (!t.ally) t.report = observe(s, t.army, strength, t.report)
-    t.reports = surveyCourts(s, id, t.army, strength, t.reports)
+  const shared = active && strategic && level >= 2 && t.outpost && !!w.town.hall
+  if (shared) {
+    t.report = w.report
+    t.reports = { ...w.reports }
+  } else if (active) {
+    // When the capital falls, the remaining settlements of that court
+    // can still report what their own troops see. Never borrow ally or
+    // free-for-all vision.
+    const observers =
+      strategic && level >= 2 && t.outpost
+        ? r.towns.flatMap((q) => (q.hp && q.outpost ? q.army : []))
+        : t.army
+    if (!t.ally) t.report = observe(s, observers, strength, t.report)
+    t.reports = surveyCourts(s, id, observers, strength, t.reports)
   }
   const court = party[0]?.operation?.objective.court
   const withdraw =
-    !active || (strategic&&homeAlarm(s,id)) ||
+    !active ||
+    (strategic && homeAlarm(s, id)) ||
     t.rebuild > s.tick ||
     (court !== undefined && !opponents(s, id).includes(court)) ||
     review(s, party, court === undefined ? t.report : t.reports?.[court])
@@ -1565,18 +1663,71 @@ function dispatch(s: State, t: Town, id: number) {
       recall(s, u)
     }
   }
-  if (withdraw || party.length || s.tick < (strategic && !t.hold?intel.regroup[level]!*cfg.tick:t.next) || available.length <= reserve) return
+  const searching =
+    active &&
+    strategic &&
+    level >= 2 &&
+    t.outpost &&
+    !w.town.hall &&
+    !withdraw &&
+    !fresh(s, t.report) &&
+    !Object.values(t.reports).some((report) => fresh(s, report))
+  for (const u of available) {
+    if (!u.explore || (searching && u.path.length)) continue
+    u.explore = undefined
+    recall(s, u)
+  }
+  if (
+    withdraw ||
+    party.length ||
+    s.tick < (strategic && !t.hold ? intel.regroup[level]! * cfg.tick : t.next) ||
+    available.length <= reserve
+  )
+    return
+  // A lost hall cannot train a new rider. Patrol with existing soldiers
+  // towards the public starting district and require a real sighting
+  // before choosing any objective. Keep a reserve in the village.
+  if (searching) {
+    if (
+      mobile < f.outpostMinimum ||
+      s.tick < (w.town.scoutAfter ?? 0) ||
+      r.towns.some((q) => q.hp && q.outpost && q.army.some((u) => u.explore))
+    )
+      return
+    const patrol = available.filter((u) => !u.path.length).slice(0, f.outpostMinimum)
+    if (patrol.length < f.outpostMinimum) return
+    const known = s.sites.filter((v) => t.army.some((u) => sq(v, u.position) <= battle.sight ** 2))
+    const paths = patrol.map((u) => route(u.position, meadow.drop, known))
+    if (paths.some((path) => !path.length)) return
+    patrol.forEach((u, i) => {
+      u.explore = true
+      u.path = paths[i]!
+    })
+    w.town.scoutAfter = s.tick + intel.fresh * cfg.tick
+    return
+  }
   const help = !strategic && t.ally && w.town.hall && w.army.some((a) => a.action === 'attack')
-  const goal = help
-    ? (t.reports.main?.objective ?? {
-        kind: 'invasion' as const,
-        court: 'main' as const,
-        at: { ...battle.door },
-      })
-    : choose(s, id, t.hold, t.reports, t.report, strategic?available.slice(0,strength):undefined)
+  const assault = w.wave?.objective
+  const report = assault?.court === undefined ? t.report : t.reports?.[assault.court]
+  const support =
+    shared &&
+    assault &&
+    fresh(s, report) &&
+    sq(report.objective.at, assault.at) <= battle.sight ** 2 &&
+    (assault.kind === 'siege' || assault.kind === 'invasion') &&
+    reinforcing(s, available[0]!, assault)
+  const goal = support
+    ? assault
+    : help
+      ? (t.reports.main?.objective ?? {
+          kind: 'invasion' as const,
+          court: 'main' as const,
+          at: { ...battle.door },
+        })
+      : choose(s, id, t.hold, t.reports, t.report, strategic ? available.slice(0, strength) : undefined)
   if (!goal || (t.outpost && strength < f.outpostMinimum)) return
   if (independent && goal.kind === 'invasion' && strength < f.invasionMinimum[level]!) return
-  t.next = s.tick + (strategic?intel.regroup[level]!:c.launch[level - 1]!) * cfg.tick
+  t.next = s.tick + (strategic ? intel.regroup[level]! : c.launch[level - 1]!) * cfg.tick
   t.hold++
   const group = selectParty(available, strength, goal)
   send(s, group, goal)

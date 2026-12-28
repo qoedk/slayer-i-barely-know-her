@@ -9,6 +9,7 @@ import { battle as b, district, towers, warlord, harvesters } from '../data/batt
 import { settings as cfg, type Age, type Point } from '../data/harbour'
 import type { State } from '../sim/harbour'
 import { complete } from '../sim/settlement'
+import { roundFor } from '../sim/rivalEconomy'
 import { dye, townBuilding } from './town'
 import { Batch, shadow, glow, gradient, dice, tint, type V } from './craft'
 import { marketStand, timberPile } from './market'
@@ -273,7 +274,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
         hand?.cargo,
         !hand,
         true,
-        hand && !q && !hand.cargo ? harvesters[i % harvesters.length]!.kind : undefined,
+        hand && !q && !hand.cargo ? harvesters[roundFor(town, i)]!.kind : undefined,
       )
     })
     batch()

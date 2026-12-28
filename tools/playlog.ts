@@ -27,6 +27,30 @@ console.table(
     idle: r.idlePercent + '%',
   })),
 )
+const rivals = data.matches.flatMap((m, i) => {
+  const a = m.rivalActivity
+  const report = rows[i]!
+  if (!a && report.rivalScoutGrain === undefined) return []
+  const current = a?.latest
+  return [
+    {
+      started: report.started,
+      scoutGrain: report.rivalScoutGrain,
+      share: report.rivalScoutSharePercent === undefined ? undefined : report.rivalScoutSharePercent + '%',
+      age: current?.era,
+      hall: current?.hallLevel,
+      sites: current?.sites,
+      outposts: current?.outposts,
+      launches: a && (a.counts.attack ?? 0),
+      townAttacks: a && (a.counts.townAttack ?? 0),
+      decision: current?.decision,
+    },
+  ]
+})
+if (rivals.length) {
+  console.log('\nRival activity by recording. Blank cells have no recorded value.')
+  console.table(rivals)
+}
 const events = data.matches.flatMap((m) => m.events)
 const razed = events.filter((e) => e.type === 'razed')
 const byKind = new Map<string, number[]>()

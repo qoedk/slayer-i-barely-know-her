@@ -4,7 +4,7 @@
 
 ## Play and art additions · 28 December 2026
 
-These five requests are part of the [current public beta](RELEASE_STATUS.md). Check the status column before testing.
+The first four items are in the [public beta](RELEASE_STATUS.md). The latest difficulty changes are under local test.
 
 | Area | Status | What to check |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ These five requests are part of the [current public beta](RELEASE_STATUS.md). Ch
 | Ground cover | ✓ [Meadows, pools and copper plates](GROUND_COVER.md) spread for 20 seconds to 50% beyond each building’s original half-width. Joined patches keep the map’s roads visible. | Compare the matched 35% and 50% views. Check when the strip between two houses fills, then remove a house, reload a save or take the northern hall. |
 | Disband | ✓ [Disband units](../README.md#disband-units) shows how many will leave and protects passengers. End escort remains a separate command. | Mix empty and occupied transports, villagers and soldiers. Check the count, cancel with Escape, confirm and check housing and remaining passengers. |
 | Harbour collection | ✓ [Fish, Wood and Balanced](../README.md#ships) apply to existing boats and new launches per dock. A single boat alternates its loads in Balanced. | Try two docks, a manual route and a change during a return trip. Confirm that the boat delivers its original load and the dock remembers the setting after reload. |
-| Medium and Hard | ✓ [Recovery and match trials](AFTER_RAIDS.md) compare expansion, deliveries, costs, lost sites, spending and combat on all 20 courts. Rivals can assign a surviving worker to construction when losing beds prevents hiring. | [Independent players](BETA_TEST.md) should compare both difficulties with the same opening. Record the first warning, available counterplay, comeback after a mistake and final outcome. |
+| Medium and Hard | [Recovery after a siege](AFTER_RAIDS.md) includes replacing a fallen builder. Further [local changes and matched tests](RIVAL_BALANCE.md) cover spending, upgrades, scouting, expansion and attack decisions. The [December 27 results](RELEASE_TRIALS.md) describe the earlier rules. | Try a fresh Medium and Hard game, then a late switch behind a tower line. Compare pressure, rebuilding and the time to afford each hall level. Include the [new play log](DIAGNOSTICS.md#following-the-rival). |
 
 ## WIP campaigns
 

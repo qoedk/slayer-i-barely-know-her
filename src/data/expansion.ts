@@ -66,13 +66,13 @@ export const spells = {
   frost: { era: 3, duration: 9, cooldown: 55 },
 } as const
 export const rites: { cost: Stock; seconds: number; needs: Plan[] }[] = [
-  { cost: { grain: 190, timber: 130, ore: 50 }, needs: ['house', 'yard'], seconds: 60 },
-  { cost: { grain: 490, timber: 330, ore: 150 }, needs: ['barracks', 'farm'], seconds: 90 },
-  { cost: { grain: 1080, timber: 685, ore: 340 }, needs: ['store', 'range'], seconds: 120 },
+  { cost: { grain: 210, timber: 160, ore: 60 }, needs: ['house', 'yard'], seconds: 60 },
+  { cost: { grain: 675, timber: 475, ore: 210 }, needs: ['barracks', 'farm'], seconds: 90 },
+  { cost: { grain: 1650, timber: 1100, ore: 520 }, needs: ['store', 'range'], seconds: 120 },
 ]
 export const hallUpgrades: Stock[] = [
-  { grain: 80, timber: 160, ore: 60 },
-  { grain: 250, timber: 400, ore: 175 },
+  { grain: 180, timber: 240, ore: 90 },
+  { grain: 480, timber: 640, ore: 260 },
 ]
 export const upgrades: Stock[] = [
   { grain: 0, timber: 30, ore: 10 },
@@ -94,7 +94,7 @@ export const boat = {
   cost: { grain: 0, timber: campaignRules.ships[2]!.timber, ore: campaignRules.ships[2]!.ore },
   seconds: campaignRules.shipSeconds[2]!,
   trip: 23,
-  haul: 18,
+  haul: 21,
   cargo: 14,
   improved: 22,
 }

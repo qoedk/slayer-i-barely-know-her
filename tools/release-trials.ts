@@ -1,5 +1,6 @@
 // bun tools/release-trials.ts <output-directory> [group] [cutoff seconds] [raids|strategic|crown|all] [temper] [rival ID] [--attack-move]
 // Each JSON is independently resumable. Use a fresh directory per build and keep its revision with it.
+import { idleBarracks } from './trial-production'
 import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -11,7 +12,7 @@ import { factions, house, type Faction } from '../src/data/dynasty'
 import { homeAlarm, fresh } from '../src/sim/operations'
 import { standard } from '../src/sim/realm'
 import { sq } from '../src/sim/terrain'
-import { beds, population, complete } from '../src/sim/settlement'
+import { beds, population } from '../src/sim/settlement'
 import { player } from './competitive-player'
 import { watchCrownContest } from './trial-crowns'
 import { auditEconomy } from '../src/economy-audit'
@@ -141,9 +142,10 @@ function trial(
         era: t.era,
         homeReserve: w.guards.filter((g) => g.hp && sq(g.position, battle.keep) <= battle.visibility ** 2)
           .length,
-        idleBarracks: t.sites.some((v) => v.kind === 'barracks' && complete(v)) && !w.recruit,
+        idleBarracks: idleBarracks(t),
         affordable: t.stock.grain >= ranks.guard.cost.grain && t.stock.ore >= ranks.guard.cost.ore,
-        training: w.recruit,
+        training: w.recruit ?? t.support?.[0]?.kind,
+        additionalTraining: t.support?.map((q) => ({ ...q })),
         losses: w.defeated,
         kills: w.losses,
         outposts: s.realm.towns.filter((v) => v.hp && v.outpost).length,

@@ -1,3 +1,4 @@
+export const difficultySlugs = ['peaceful', 'easy', 'medium', 'hard'] as const
 export const battleTypes = ['raids', 'strategic', 'crown'] as const
 export type BattleType = (typeof battleTypes)[number]
 export class UnsupportedBattle extends Error {}
@@ -15,6 +16,15 @@ export const intelligence = {
   moving: 6,
   regroup: [0, 48, 31, 24],
   revisit: 14,
+  scout: {
+    safeDistance: 17,
+    escape: 10,
+    detour: 8,
+    directions: [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]] as const,
+  },
+  breachParty: 6,
+  push: [0,0,7,10],
+  gather: [0,0,18,14],
   value: { hall: 48, annex: 44, production: 33, breach: 26, site: 20, worker: 17, post: 14 },
   tower: 3,
   wall: 2,

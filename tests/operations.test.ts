@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { battle, operations, warlord } from '../src/data/battle'
 import { settings } from '../src/data/harbour'
-import { meadow } from '../src/data/settlement'
+import { meadow, plans } from '../src/data/settlement'
 import { posts } from '../src/data/realm'
 import { decode, snapshot } from '../src/match'
 import { start, step } from '../src/sim/harbour'
@@ -99,7 +99,9 @@ test('a siege targets production over houses, persists across saves and ends on 
   const w = s.war
   s.sites.push(
     { kind: 'house', id: 10, progress: 999, ...field },
-    { kind: 'barracks', id: 12, progress: 999, ...field, x: 22 },
+    // The same siege multiplier now applies to both sides. A tier-three
+    // barracks survives this volley so we can also test manual demolition.
+    { kind: 'barracks', id: 12, progress: 999, level: 3, ...field, x: 22 },
   )
   const goal = observe(s, w.guards, 4)!.objective
   expect(goal).toMatchObject({ kind: 'siege', site: 12 })
@@ -423,8 +425,10 @@ test('a siege leaves a destroyed estate empty until the court has had time to re
   expect(t.sites).toHaveLength(0)
   expect(u.operation).toBeUndefined()
   s.tick += campaignRules.frontier.rebuildDelay * settings.tick
+  const timber = t.stock.timber
   battleTick(s, [])
   expect(t.sites.some((v) => v.id === 50)).toBe(true)
+  expect(t.stock.timber).toBe(timber - plans.house.cost.timber)
 })
 
 test('a skirmish follows visible movement without preserving stale soldier sightings', () => {

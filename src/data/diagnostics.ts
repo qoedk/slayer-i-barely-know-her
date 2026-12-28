@@ -21,6 +21,8 @@ export const historyLimits = {
   intervals: 360,
   damageRows: 2000,
   events: 4000,
+  rivalActivity: 2400,
+  rivalOpening: 200,
   matches: 10,
   sampleSeconds: 30,
 }

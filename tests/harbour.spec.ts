@@ -959,6 +959,65 @@ for (const [slug, terrain, title, x, z] of [
   })
 }
 
+const towerGame = './?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali'
+for (const [level, temper] of [
+  ['medium', 2],
+  ['hard', 3],
+] as const) {
+  test('tower map starts on ' + level + ' and preserves the level on reload', async ({ page }) => {
+    await page.goto(towerGame + '&difficulty=' + level)
+    for (let visit = 0; visit < 2; visit++) {
+      if (visit) await page.reload()
+      await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 80000 })
+      await page.waitForFunction(() => window.__game.desk.state.tick > 10)
+      const state = await page.evaluate(() => {
+        const s = window.__game.desk.state
+        return { setup: s.realm.setup, difficulty: s.war.difficulty, aggressive: s.war.aggressive }
+      })
+      expect(state.setup).toMatchObject({ seed: 141162, faction: 19, rival: 16, terrain: 8, temper })
+      expect(state.difficulty).toBe(temper)
+      expect(state.aggressive).toBe(true)
+      expect(new URL(page.url()).searchParams.has('difficulty')).toBe(false)
+    }
+  })
+}
+
+test('tower map logs both difficulty changes and the live rival economy in the download', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises')
+  const { saga } = await import('../src/i18n/saga')
+  await page.goto(towerGame)
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 80000 })
+  await page.waitForFunction(() => window.__game.desk.state.tick > 10)
+  const setup = { seed: 141162, faction: 19, rival: 16, terrain: 8, battle: 'strategic', temper: 1 }
+  expect(await page.evaluate(() => window.__game.desk.state.realm.setup)).toMatchObject(setup)
+  await page.keyboard.press('c')
+  for (const difficulty of [2, 3]) {
+    const button = page.locator('.council').getByRole('button', { name: saga.modes[difficulty]! })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await page.waitForFunction((d) => window.__game.desk.state.war.difficulty === d, difficulty)
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.council')).toBeHidden()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Diagnostics', exact: true }).click()
+  await page.locator('.match .play-log summary').click()
+  const ready = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download play log' }).click()
+  const file = await ready
+  const log = JSON.parse((await readFile(await file.path(), 'utf8'))).matches.at(-1)
+  expect(log.setup).toMatchObject(setup)
+  expect(log.difficulty).toBe(3)
+  expect(log.rivalActivity.latest.difficulty).toBe(3)
+  expect(log.rivalActivity.events.filter((e: { type: string }) => e.type === 'difficulty')).toMatchObject([
+    { from: 1, to: 2 },
+    { from: 2, to: 3 },
+  ])
+  const { grain, timber, ore } = log.economy.rival.stock.closing
+  expect(log.rivalActivity.latest.stock).toMatchObject({ grain, timber, ore })
+  expect(log.rivalActivity.counts.transaction).toBeGreaterThan(0)
+})
+
 test('play log keeps performance after a new match and the ZIP identifies the same run', async ({page}) => {
   const {readFile} = await import('node:fs/promises')
   const {unzipSync, strFromU8} = await import('three/addons/libs/fflate.module.js')
@@ -989,4 +1048,13 @@ test('play log keeps performance after a new match and the ZIP identifies the sa
   expect(previous.performance.summary.frames).toBe(history.summary.frames)
   expect(previous.performance.timeline).toEqual(history.timeline)
   expect(previous.version).toBe(2)
+  expect(previous.rivalActivity.version).toBe(1)
+  expect(previous.rivalActivity.latest.tick).toBeGreaterThan(10)
+  expect(previous.rivalActivity.latest.nextOutpost.decision).toBeTruthy()
+  expect(previous.rivalActivity.counts.outpostDecision).toBeGreaterThan(0)
+  expect(previous.rivalActivity.events.some((event: { type: string }) => event.type === 'decision')).toBe(true)
+  expect(Object.values(previous.rivalActivity.decisionTicks).some((n) => Number(n) > 0)).toBe(true)
+  expect(previous.insights.rivalScoutGrain).toBeGreaterThanOrEqual(0)
+  expect(previous.rivalActivity.latest.stock.grain).toBe(previous.economy.rival.stock.closing.grain)
+  expect(matches.at(-1).rivalActivity.latest.tick).toBeGreaterThanOrEqual(matches.at(-1).startTick)
 })

@@ -4,6 +4,8 @@
 
 **28 December 2026.** A lost barracks removes ten beds. If the builder dies in the same attack the court can have enough grain for a replacement and still be unable to provide a bed. The test that reproduced this problem now ends with **40 of 40 rivals rebuilding, hiring and training**. The first run recovered in 17 cases.
 
+The prices, timings and results below describe the recovery update at `9204ae4`. See [the later balance check](RIVAL_BALANCE.md#recovery-after-the-same-raid) for the same attack with revised age costs, harvesting and worker assignments.
+
 ## What changes during play
 
 - On Medium and Hard, a surviving worker can take over construction when a lost builder cannot be rehired for lack of housing. The replacement walks to the work. The court respects occupation, the siege delay and the existing 60 quiet seconds after a player destroys a building in the capital. A returning force can interrupt the repair until the planned buildings are back. An occupied shelter, a delivery in progress and a paid hire take priority. A job change adds no workers or resources. A loss at an outpost cannot start or renew the capital’s recovery timer.

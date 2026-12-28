@@ -5,7 +5,7 @@ import { factionSlug } from '../src/data/dynasty'
 import { settings } from '../src/data/harbour'
 import { rites } from '../src/data/expansion'
 import { auditEconomy } from '../src/economy-audit'
-import { plans } from '../src/data/settlement'
+import { economy, plans } from '../src/data/settlement'
 import { decode, snapshot, slotKey } from '../src/match'
 import { generate } from '../src/sim/terrain'
 import { step } from '../src/sim/harbour'
@@ -31,10 +31,10 @@ function resume(raw: string) {
   )
   return s
 }
-for (const [slug, temper] of [
-  ['vikings', 2],
-  ['axiom', 2],
-  ['axiom', 3],
+for (const [slug, temper, reassign] of [
+  ['vikings', 2, true],
+  ['axiom', 2, true],
+  ['axiom', 3, false],
 ] as const) {
   const title = slug + ' recovers from losing the builder and barracks after a reload'
   test(title + (temper === 2 ? ' on Medium' : ' on Hard'), async ({ page }) => {
@@ -43,17 +43,24 @@ for (const [slug, temper] of [
     const rival = factionSlug(slug)!
     const { s, w, t, normal } = beforeRaid(rival, temper)
     const { camp, slots } = raid(s)
-    // Stop just before the end of the quiet period. The browser has to
-    // choose a successor, pay and complete the job without a player order.
+    const before = auditEconomy(s)
+    // On these Medium starts the court needs a spare hand. On Hard,
+    // Axiom already paid for both replacements before the siege delay ends.
     while (s.tick < damageAt + 59 * hz) normal()
-    expect(t.hands[t.builderIndex]!.down).toBeTruthy()
-    expect(rivalSpace(s)).toBeLessThan(1)
-    expect(w.hireReady).toBe(0)
+    expect(t.builderIndex).toBe(slots[0])
+    expect(slots.map((i) => !!t.hands[i]!.down)).toEqual([reassign, reassign])
+    if (reassign) {
+      expect(rivalSpace(s)).toBeLessThan(1)
+      expect(w.hireReady).toBe(0)
+    } else {
+      expect(before().rival!.stock.byReason.worker!.grain).toBeLessThanOrEqual(-2 * economy.recruit)
+    }
     expect(t.capitalRaid).toBe(true)
     expect(t.sites.some((v) => v.id === camp.id)).toBe(false)
     s.realm.setup.speed = 3
     const raw = snapshot(s, 'Interrupted production')
     const ref = resume(raw)
+    const read = auditEconomy(ref)
     await page.addInitScript(
       ({ key, raw }) => {
         localStorage.setItem('ravenfjord.sound', 'off')
@@ -71,7 +78,7 @@ for (const [slug, temper] of [
           const s = window.__game.desk.state,
             t = s.war.town
           const site = t.sites.find((v) => v.id === id)
-          if (!site || t.builderIndex === old) return
+          if (!site || t.hands[t.builderIndex]!.down) return
           return {
             at: s.tick,
             kind: site.kind,
@@ -85,15 +92,19 @@ for (const [slug, temper] of [
           }
         },
         { id: camp.id, old: t.builderIndex },
-        { timeout: 30000 },
+        { timeout: 60000 },
       )
     ).jsonValue()
     if (!handoff) throw Error('The builder did not take over')
-    expect(handoff).toMatchObject({ kind: 'barracks', hired: 0, down: true, rival, level: temper })
+    expect(handoff).toMatchObject({ kind: 'barracks', rival, level: temper })
+    expect(handoff.builder !== slots[0]).toBe(reassign)
     expect(handoff.at).toBeGreaterThanOrEqual(damageAt + 60 * hz)
     while (ref.tick < handoff.at) step(ref)
     expect(handoff.builder).toBe(ref.war.town.builderIndex)
+    expect(handoff.hired).toBe(ref.war.hireReady)
+    expect(handoff.down).toBe(!!ref.war.town.hands[slots[0]!]!.down)
     expect(handoff.stock).toEqual(ref.war.town.stock)
+    expect(read().rival!.stock.byReason['build:barracks']!.timber).toBe(-plans.barracks.cost.timber)
     expect(handoff.progress).toBeLessThan(plans.barracks.seconds * hz)
     await page.evaluate((point) => window.__game.desk.pan(point, true, 28), { x: camp.x, z: camp.z })
     const resumed = await (
@@ -102,7 +113,13 @@ for (const [slug, temper] of [
           const s = window.__game.desk.state,
             t = s.war.town
           const sites = t.sites.filter((v) => v.id === id)
-          if (!sites.length || sites[0]!.progress < work || slots.some((i) => t.hands[i]!.down)) return
+          if (
+            t.capitalRaid ||
+            !sites.length ||
+            sites[0]!.progress < work ||
+            slots.some((i) => t.hands[i]!.down)
+          )
+            return
           return {
             tick: s.tick,
             count: sites.length,

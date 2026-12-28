@@ -1,12 +1,12 @@
 import {intelligence} from '../data/modes'
 import {meadow} from '../data/settlement'
-import {opponents,pointOf,side,type Court} from './operations'
+import {fresh,opponents,pointOf,side,sitesAt,type Court} from './operations'
 import {flying} from '../data/flight'
 import { change } from './accounts'
 import { campaign } from '../data/expansion'
 import { campaignRules as c } from '../data/saga'
 import { east, north, rules, prizes } from '../data/expansion'
-import { battle } from '../data/battle'
+import { battle, ranks } from '../data/battle'
 import type { State } from './harbour'
 import type { Fighter, War } from './battle'
 import { settings as cfg, type Point } from '../data/harbour'
@@ -70,6 +70,101 @@ function reveal(chart: Uint8Array, p: Point, radius: number, memory?: Uint8Array
       }
     }
 }
+// One review per second. Turn away before the next stride takes a scout
+// inside a visible tower's range. Prefer a sideways view over a blind retreat.
+function skirtDefences(s: State, rider: Fighter, source: Court, roofs: Point[]) {
+  const pos = rider.position,
+    policy = intelligence.scout
+  const threats: Point[] = []
+  const seen = (p: Point) => sq(p, pos) <= battle.scoutSight ** 2
+  const fighters = (army: Fighter[]) => {
+    for (const u of army)
+      if (u.hp && !u.hidden && u.kind !== 'scout' && seen(u.position)) threats.push(u.position)
+  }
+  if (side(s, source) !== 'player') {
+    for (const site of s.sites)
+      if ((site.kind === 'tower' || site.kind === 'hall') && complete(site) && seen(site)) threats.push(site)
+    for (const wall of s.realm.works) if (!wall.rival && wall.arrows && seen(wall)) threats.push(wall)
+    if (s.hallLevel > 1 && seen(meadow.hall)) threats.push(meadow.hall)
+    if (!s.aboard && s.war.yrsa.hp && seen(s.position)) threats.push(s.position)
+    fighters(s.war.army)
+  }
+  for (const id of opponents(s, source)) {
+    const army = id === 'main' ? s.war.guards : s.realm.towns[id]!.army
+    fighters(army)
+    for (const v of sitesAt(s, id)) if (v.kind === 'tower' && seen(v)) threats.push(v)
+  }
+  if (!threats.length) return false
+  const clearance = (p: Point) => Math.min(...threats.map((q) => sq(q, p)))
+  // Routes can bend back through a defended lane. Check the first stride
+  // on the actual path as well as the destination.
+  const next = (path: Point[]) => {
+    const p = { ...pos }
+    walk(p, path.slice(), ranks.scout.speed)
+    return clearance(p)
+  }
+  const now = clearance(pos)
+  if (rider.path.length && next(rider.path) >= Math.min(policy.safeDistance ** 2, now + 1)) return true
+  const directions = policy.directions
+  const first = (rider.id + Math.floor(s.tick / (cfg.tick * intelligence.revisit))) % directions.length
+  const obstacle: Point[] = [...s.sites.filter(seen), ...roofs]
+  // The nearest unexplored cell may be straight behind this danger.
+  // Route around the sighting now instead of alternating between that
+  // same cell and a retreat. Do not query the enemy's position later.
+  const objectives: Point[] = opponents(s, source).map((c) => pointOf(s, c))
+  if (side(s, source) !== 'player') objectives.unshift(meadow.drop)
+  const target = objectives[Math.floor(s.tick / (cfg.tick * intelligence.revisit)) % objectives.length]
+  if (target && sq(pos, target) > battle.scoutSight ** 2 && now >= policy.escape ** 2) {
+    const near = threats.sort((a, b) => sq(a, pos) - sq(b, pos))[0]!
+    const barrier: Point[] = []
+    for (let x = -policy.safeDistance; x <= policy.safeDistance; x += r.unit)
+      for (let z = -policy.safeDistance; z <= policy.safeDistance; z += r.unit) {
+        const p = centre(cell({ x: near.x + x, z: near.z + z }))
+        if (sq(p, near) < policy.safeDistance ** 2 && sq(p, pos) > r.unit ** 2) barrier.push(p)
+      }
+    const obstacles = [...obstacle, ...barrier]
+    let flank = route(pos, nearest(target), obstacles)
+    // The safe approach can end on this bank of an inlet, still outside
+    // sight. Instead of bouncing between adjacent cells, take the public
+    // coastal road. The next actual stride must still clear the danger.
+    const end = flank.at(-1)
+    if (
+      target === meadow.drop &&
+      end &&
+      sq(end, target) > battle.scoutSight ** 2 &&
+      sq(pos, end) <= ranks.scout.speed ** 2
+    )
+      flank = route(pos, target, obstacles)
+    if (flank.length && next(flank) >= Math.min(policy.safeDistance ** 2, now)) {
+      rider.path = flank
+      rider.detourUntil = s.tick + policy.detour * cfg.tick
+      return true
+    }
+  }
+  let score = -Infinity
+  let best: Point[] | undefined
+  for (let i = 0; i < directions.length; i++) {
+    const [x, z] = directions[(i + first) % directions.length]!
+    const scale = policy.escape / Math.sqrt(x * x + z * z)
+    const goal = nearest({ x: pos.x + x * scale, z: pos.z + z * scale })
+    if (sq(goal, pos) < r.unit ** 2) continue
+    const path = route(pos, goal, obstacle)
+    if (!path.length) continue
+    const after = next(path)
+    const safety = Math.min(after, clearance(path.at(-1)!))
+    if (safety <= Math.min(now, policy.safeDistance ** 2)) continue
+    const value =
+      Math.min(safety, policy.safeDistance ** 2) - Math.abs(clearance(goal) - policy.safeDistance ** 2) / 4
+    if (value > score) {
+      score = value
+      best = path
+    }
+  }
+  rider.path = best ?? route(pos, rider.home, obstacle)
+  rider.detourUntil = s.tick + policy.detour * cfg.tick
+  return true
+}
+
 // The remembered cells belong to one court. Do not copy the human chart or its discoveries.
 export function rideFrontier(s: State, rider: Fighter, court: { explored: number[] }) {
   const map = new Uint8Array(length)
@@ -77,23 +172,52 @@ export function rideFrontier(s: State, rider: Fighter, court: { explored: number
   reveal(map, rider.position, battle.scoutSight)
   court.explored = []
   for (let i = 0; i < map.length; i++) if (map[i]) court.explored.push(i)
-  if (rider.path.length || rider.explore === false) return
+  const strategic = s.realm.setup.battle === 'strategic'
+  const source: Court = s.war.guards.includes(rider)
+    ? 'main'
+    : s.realm.towns.findIndex((t) => t.army.includes(rider))
+  if (source !== 'main' && source < 0) return
+  let roofs: Point[] = []
+  if (strategic && s.war.difficulty >= 2) {
+    // A tower can go up over a waypoint after a scout has left. Recheck
+    // only the visible stretch, and never drop another unit's order.
+    const point = rider.path[0]
+    if (point && sq(point, rider.position) <= battle.scoutSight ** 2) {
+      const t = s.war.town
+      const covers = (v: Point) =>
+        Math.abs(point.x - v.x) < meadow.clearance &&
+        Math.abs(point.z - v.z) < meadow.clearance &&
+        sq(v, rider.position) <= battle.scoutSight ** 2
+      if (t.sites.some(covers) || t.perimeter.some(covers) || s.sites.some(covers)) {
+        roofs = [...t.sites, ...t.perimeter].filter((v) => sq(v, rider.position) <= battle.scoutSight ** 2)
+        rider.path = []
+        rider.detourUntil = undefined
+      }
+    }
+    if (skirtDefences(s, rider, source, roofs)) return
+  }
+  if (rider.path.length || (!strategic && rider.explore === false)) return
+  const known = [...s.sites.filter((v) => map[cell(v)]), ...roofs]
   // Starting districts are public. Only a fresh sighting supplies an objective.
-  if(s.realm.setup.battle==='strategic'){
-    const source:Court=s.war.guards.includes(rider)?'main':s.realm.towns.findIndex(t=>t.army.includes(rider))
-    if(source!=='main' && source<0)return
-    const points:Point[]=opponents(s,source).map(c=>pointOf(s,c))
-    if(side(s,source)!=='player')points.unshift(meadow.drop)
-    const cycle=Math.floor(s.tick/(cfg.tick*intelligence.revisit))
-    const target=points[cycle%points.length]
-    if(target&&sq(target,rider.position)>battle.scoutSight**2){
-      rider.path=route(rider.position,target,s.sites)
-      if(rider.path.length)return
+  const intel = source === 'main' ? s.war.report : s.realm.towns[source]!.report
+  const survey =
+    strategic &&
+    s.war.difficulty >= 2 &&
+    fresh(s, intel) &&
+    s.tick - intel.tick < intelligence.revisit * cfg.tick
+  if (strategic && !survey && (rider.detourUntil ?? 0) <= s.tick) {
+    const points: Point[] = opponents(s, source).map((c) => pointOf(s, c))
+    if (side(s, source) !== 'player') points.unshift(meadow.drop)
+    const cycle = Math.floor(s.tick / (cfg.tick * intelligence.revisit))
+    const target = points[cycle % points.length]
+    if (target && sq(target, rider.position) > battle.scoutSight ** 2) {
+      rider.path = route(rider.position, target, known)
+      if (rider.path.length) return
     }
   }
   const goal = seek(rider.position, (i) => !map[i])
   rider.explore = !!goal
-  rider.path = route(rider.position, goal ?? rider.home, s.sites)
+  rider.path = route(rider.position, goal ?? rider.home, known)
 }
 export const claimed = (s: ReturnType<typeof expedition>, index: number) =>
   s.forts[index]!.progress / (cfg.tick * r.capture)

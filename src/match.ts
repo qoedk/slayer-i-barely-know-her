@@ -1,6 +1,7 @@
 import { launchQuery } from './launchQuery'
+import { upgradeSites } from './sim/advancement'
 import {validContest} from './sim/crowns'
-import {battleType,UnsupportedBattle,type BattleType} from './data/modes'
+import { battleType, difficultySlugs, UnsupportedBattle, type BattleType } from './data/modes'
 import { resources } from './data/settlement'
 import { crops } from './data/settlement'
 import { applyLevel } from './sim/court'
@@ -84,8 +85,12 @@ export function entry() {
   const battle=params.get('battle')??undefined
   if(!accept({battle}))return 'home'
   if (side !== undefined || explicit || map >= 0 || battle!==undefined) {
+    // Only a new custom game takes a difficulty from the URL. A reload
+    // must retain the actual level stored in the save or launch ticket.
+    const temper = difficultySlugs.findIndex((value) => value === params.get('difficulty'))
     requestedSetup = {
       ...defaultSetup,
+      temper: temper < 0 ? defaultSetup.temper : temper,
       ...(battle===undefined?{}:{battle:battleType({battle})}),
       terrain: Math.max(0, map),
       faction: side,
@@ -95,7 +100,7 @@ export function entry() {
     gameId = crypto.randomUUID()
     if (short) history.replaceState({ short, gameId }, '', '?' + short)
     else {
-      for (const key of ['seed', 'rival', 'terrain', 'faction','battle']) params.delete(key)
+      for (const key of ['seed', 'rival', 'terrain', 'faction', 'battle', 'difficulty']) params.delete(key)
       params.set('game', gameId)
       url.search = params.toString()
       history.replaceState(null, '', url)
@@ -191,6 +196,18 @@ export function launch(setup?: Setup) {
 }
 export const slots = [1, 2, 3, 0]
 export function snapshot(s: State, name: string, gameId?: string) {
+  const town=s.war.town
+  // Keep the original harbour's wire format until a new order actually
+  // needs storage. Decode reinstates defaults for absent queues and timers.
+  const stored=s.realm.setup.waterfront!==undefined ? town : {
+    ...town,
+    levels:Object.keys(town.levels).length ? town.levels : undefined,
+    parallel:town.parallel.length ? town.parallel : undefined,
+    support:town.support.length ? town.support : undefined,
+    supportAfter:town.supportAfter || undefined,
+    reconsider:town.reconsider || undefined,
+    siege:town.siege || undefined,
+  }
   return JSON.stringify({
     name,
     gameId,
@@ -201,7 +218,7 @@ export function snapshot(s: State, name: string, gameId?: string) {
       chart: Array.from(s.chart),
       memory: Array.from(s.memory),
       notices: [],
-      war: { ...s.war, events: [] },
+      war: { ...s.war, town:stored, events: [] },
     },
   })
 }
@@ -251,6 +268,21 @@ export function decode(raw: string) {
     return false
   })
   const main=s.war.town
+  main.perimeter ??= []
+  main.reconsider ??= 0
+  main.parallel ??= []
+  main.support ??= []
+  main.supportAfter ??= 0
+  main.siege ??= 0
+  if (!main.levels) {
+    main.levels = {}
+    const sites = [...main.sites, ...main.perimeter]
+    for (const v of sites) if ((v.level ?? 1) > (main.levels[v.kind] ?? 1)) main.levels[v.kind] = v.level
+    for (const v of sites) {
+      const level = main.levels[v.kind]
+      if (level && (v.level ?? 1) < level) upgradeSites(sites, v.kind, level)
+    }
+  }
   // Earlier games recorded the score for every court but kept the damage
   // deadline on the capital itself. Keep an unfinished local delay.
   if (s.war.razed) main.capitalRaid ??= main.rebuildAfter > 0 &&

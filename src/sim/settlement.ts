@@ -234,6 +234,14 @@ export function snapPlot(p: Point, kind: Plan, s?: State) {
   }
   return homeTerritory(p) ? snap(p) : centre(cell(p))
 }
+export function openGround(p: Point) {
+  return ![
+    [-2, 0],
+    [2, 0],
+    [0, 2],
+    [0, -2],
+  ].some(([x, z]) => ['sea', 'forest', 'ridge'].includes(atlas[cell({ x: p.x + x!, z: p.z + z! })]!))
+}
 export function placement(s: World, p: Point, kind?: Plan) {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return 'outside'
   if (s.contest?.crowns.some(c=>c.state.status!=='retired'&&(sq(c.stand,p)<snatch.standClearance**2||(c.state.status==='dropped'&&sq(c.state.at,p)<snatch.standClearance**2))))return 'outside'
@@ -260,12 +268,7 @@ export function placement(s: World, p: Point, kind?: Plan) {
     if (
       !fixed &&
       kind !== 'harbour' &&
-      [
-        [-2, 0],
-        [2, 0],
-        [0, 2],
-        [0, -2],
-      ].some(([x, z]) => ['sea', 'forest', 'ridge'].includes(atlas[cell({ x: p.x + x!, z: p.z + z! })]!))
+      !openGround(p)
     )
       return 'outside'
     if ([...posts, ...caches, battle.keep, region.gate].some((q) => sq(q, p) < 16)) return 'blocked'
@@ -343,16 +346,20 @@ function approach(s: Settlement, w: Worker, p: Point & { facing?: number }) {
       1000
   send(s, w, places.sort((a, b) => score(a) - score(b))[0]!)
 }
+export function dropOff(sites: Site[], position: Point, kind: Resource | undefined) {
+  return sites
+    .filter(
+      (v) =>
+        complete(v) &&
+        (v.kind === 'store' ||
+          v.kind === 'outpost' ||
+          v.kind === 'hall' ||
+          (v.kind !== 'farm' && industry[v.kind] === kind)),
+    )
+    .sort((a, b) => dist(position, a) - dist(position, b))[0]
+}
 function deliver(s: Settlement, w: Worker) {
-  const stores = s.sites.filter(
-    (v) =>
-      (v.kind === 'store' ||
-        v.kind === 'outpost' ||
-        v.kind === 'hall' ||
-        (v.kind !== 'farm' && industry[v.kind] === w.cargo?.kind)) &&
-      complete(v),
-  )
-  const nearest = stores.sort((a, b) => dist(w.position, a) - dist(w.position, b))[0]
+  const nearest = dropOff(s.sites, w.position, w.cargo?.kind)
   const door = hallDoor()
   const hall = s.captured && dist(w.position, battle.throne) < dist(w.position, door) ? battle.throne : door
   if (nearest && dist(w.position, nearest) < dist(w.position, hall)) approach(s, w, nearest)
@@ -428,7 +435,10 @@ export function durability(v: Site) {
     v.kind === 'hall' ? extras.extraHallHP : v.kind === 'outpost' ? d.secondaryHP : campaign.hitPoints
   return base + ((v.level ?? 1) - 1) * campaign.levelHP
 }
-export function gatherTicks(era: number) {
+export function gatherTicks(era: number, world: Pick<State, 'realm'>) {
+  // All newly started games set a waterfront version, including classic
+  // starts. Imported original-coast games keep their clock on both sides.
+  if (world.realm.setup.waterfront===undefined) return rules.originalGather[era]! * cfg.tick
   return (rules.gather + rules.gatherDelay[era]!) * cfg.tick
 }
 export function loadSize(
@@ -709,6 +719,20 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
   }
 }
 
+// Timber is paid once per repair. A relief worker can finish a job
+// without charging again, but still has to work for every point restored.
+export function repair(s: State, site: Site, worker: { wait: number }, rival: boolean) {
+  if (!site.loss) return true
+  if (!site.repairPaid) {
+    if (!purchase(rival ? s.war.town.stock : s.stock, campaign.repair, 'repair')) return false
+    site.repairPaid = true
+  }
+  if (++worker.wait < cfg.tick / 4) return false
+  worker.wait = 0
+  site.loss = Math.max(0, site.loss - 2 - Number(radiant(s, site, rival) && s.tick % cfg.tick === 0))
+  if (!site.loss) site.repairPaid = false
+  return !site.loss
+}
 function updateWorker(s: World, w: Worker) {
   const job = w.job
   if (job.type === 'home' && w.resident) {
@@ -756,23 +780,11 @@ function updateWorker(s: World, w: Worker) {
   if (job.type === 'mend') {
     const v = s.sites.find((q) => q.id === job.site)
     if (!v?.loss) return nextJob(s, w)
-    if (!v.repairPaid) {
-      if (s.stock.timber < campaign.repair.timber) return
-      change(s.stock, 'timber', -campaign.repair.timber, 'repair')
-      v.repairPaid = true
-    }
-    if (++w.wait >= cfg.tick / 4) {
-      w.wait = 0
-      v.loss = Math.max(0, v.loss - 2 - Number(radiant(s, v) && s.tick % cfg.tick === 0))
-      if (!v.loss) {
-        v.repairPaid = false
-        nextJob(s, w)
-      }
-    }
+    if (repair(s, v, w, false)) nextJob(s,w)
     return
   }
   if (job.type === 'gather') {
-    if (++w.wait < gatherTicks(s.court.era)) return
+    if (++w.wait < gatherTicks(s.court.era,s)) return
     const kind = job.resource
     const plot =
       kind === 'grain' && s.sites.some((v) => v.kind === 'farm' && complete(v) && !dist(v, job.target))

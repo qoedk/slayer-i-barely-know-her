@@ -1,5 +1,6 @@
 // Replay locally recorded player orders or use the same adaptive player, at both
 // opponent levels. Each process runs one game at a time. Stop at a result or 60 min, keeping the 40-minute checkpoint.
+import { idleBarracks } from './trial-production'
 import { strict as assert } from 'node:assert'
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { revision, rivalSource } from './pressure-source'
@@ -59,7 +60,19 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
   const s = start(setup),
     w = s.war,
     t = w.town
-  const audit = auditEconomy(s)
+  // A destroyed Reading Room can force a second payment for the same
+  // tier. Keep each purchase so a later report can validate all three
+  // currencies against the prices in force for this particular build.
+  const advances: { action: 'advance' | 'hall'; at: number; tier: number }[] = []
+  const audit = auditEconomy(s, ({ owner, unit, reason, cargo, amount, tick }) => {
+    if (owner !== 'rival' || cargo || unit !== 'grain' || amount >= 0) return
+    if (reason === 'advance' || reason === 'hall')
+      advances.push({
+        action: reason,
+        at: (tick + 1) / hz,
+        tier: (reason === 'hall' ? t.level : t.era) + 1,
+      })
+  })
   const original = {
     home: w.homeHP,
     rival: t.hall,
@@ -147,6 +160,8 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
     maxRecruits = 0
   const funded = (cost: typeof t.stock | undefined) => !!cost && resources.every((k) => t.stock[k] >= cost[k])
   const posts = () => s.realm.towns.filter((a) => a.outpost && a.hp && !a.ally).length
+  const hallWork = () => !!t.project?.hall || !!t.parallel?.some((job) => job.hall)
+  const training = () => !!w.recruit || !!t.support?.length
   const live = () => t.hands.filter((h) => !h.down).length
   const sample = () => {
     if (!t.hall) return
@@ -170,14 +185,15 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
     if (t.sites.some((v) => complete(v) && v.kind === 'barracks')) {
       mark('barracks')
       const canBuy = funded(ranks.guard.cost) && rivalSpace(s) >= 1
-      if (canBuy && !w.recruit) {
+      const idle = idleBarracks(t)
+      if (canBuy && idle) {
         rich++
         const reserve = house(setup.rival).ai.priorities.length && !t.era ? warlord.keep : 0
         if (fielded() >= armyCap(s) - reserve) full++
         else if (t.rest) rest++
         else affordableBarracks++
       }
-      if (!w.recruit) empty++
+      if (idle) empty++
     }
     if (count < openingCount) unfilled++
     for (const [plot, site] of opened)
@@ -250,8 +266,8 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
       nextCost: next?.cost ?? null,
       missing: next?.needs.filter((p) => !siteNames.includes(p)) ?? [],
       advancing: t.ceremony > 0,
-      hallWork: !!t.project?.hall,
-      training: !!w.recruit,
+      hallWork: hallWork(),
+      training: training(),
       army: w.guards.length,
       playerArmy: w.army.length,
       homeReserve: w.guards.filter((g) => g.hp && sq(g.position, battle.keep) <= battle.visibility ** 2)
@@ -309,9 +325,9 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
     if (w.contact) mark('contact')
     if (t.ceremony) mark('paidAge' + (t.era + 1))
     if (t.era) mark('age' + t.era)
-    if (t.project?.hall) mark('paidHall' + (t.level + 1))
+    if (hallWork()) mark('paidHall' + (t.level + 1))
     if (t.level > 1) mark('hall' + t.level)
-    if (w.recruit) mark('firstTraining')
+    if (training()) mark('firstTraining')
     if (!t.hall) mark('hallLost')
     if (
       !milestones.arrival &&
@@ -355,6 +371,8 @@ function play(id: string, setup: Setup, strategy: string, attackMove: boolean, t
     id,
     revision,
     rivalSource,
+    prices: { advance: rites.map((r) => r.cost), hall: hallUpgrades },
+    advances,
     setup,
     strategy,
     attackMove,

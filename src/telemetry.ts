@@ -10,6 +10,8 @@ import { resources } from './data/settlement'
 import type { State, Order } from './sim/harbour'
 import { crews, complete, population, beds, type Site } from './sim/settlement'
 import { targets } from './sim/rival'
+import { rivalActivity, type RivalSnapshot } from './rivalActivity'
+import type { Fighter } from './sim/battle'
 
 // A play log watches the simulation from outside and never changes it. It
 // records what happened in real matches, so balance can be judged from play
@@ -40,6 +42,7 @@ type Sample = {
   homeHP: number
   rivalHall: number
   rivalEra?: number
+  rivalActivity?: RivalSnapshot
   rivalEconomy?: {
     stock: Record<string, number>
     workers: number
@@ -67,6 +70,7 @@ type Sample = {
 type Event = { t: number; type: string } & Record<string, string | number | boolean>
 import { auditEconomy } from './economy-audit'
 export type PlayLog = {
+  rivalActivity?: ReturnType<typeof rivalActivity>['log']
   economy?: ReturnType<ReturnType<typeof auditEconomy>>
   version: 1 | 2
   build?: string
@@ -101,9 +105,11 @@ function load(): PlayLog[] {
   }
 }
 export function recorder(s: State, performanceHistory?: typeof history, build?: string) {
-  const economy = auditEconomy(s)
+  const activity = rivalActivity(s)
+  const economy = auditEconomy(s, activity.entry)
   const log: PlayLog = {
     version: 2,
+    rivalActivity: activity.log,
     build,
     startTick: s.tick,
     difficulty: s.war.difficulty,
@@ -138,7 +144,15 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
   const wounds = new Map<string, { first: number; hits: number; damage: number }>()
   const targetKey = (v: StructureTarget) => [v.side, v.town, v.id].join('/')
   const trace: MatchTrace = {
+    decision: activity.decision,
+    outpost: activity.outpost,
+    disband({ crew, army, boats }) {
+      if (!crew.length && !army.length && !boats.length) return
+      for (const id of army) born.delete(id)
+      push('disbanded', { crew: crew.length, army: army.length, boats: boats.length })
+    },
     difficulty(from, to) {
+      activity.emit('difficulty', { from, to })
       log.difficulty = to
       push('difficulty', { from, to })
     },
@@ -166,6 +180,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
       }
       rows.push({ ...target, tick: s.tick, before, after, max, hits })
       if (after === 0) {
+        if (target.side === 'theirs') activity.emit('razed', { ...target })
         wounds.delete(id)
         push('razed', {
           ...target,
@@ -198,6 +213,8 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
               : t.occupation
                 ? 'occupation'
                 : 'repelled'
+        if (!initial && !t.ally)
+          activity.emit('town', { town, action, x: t.x, z: t.z, outpost: t.outpost, buildings: t.buildings })
         push('town', {
           town,
           action,
@@ -229,6 +246,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
       const done = complete(site)
       if (done === was) continue
       construction.set(site, done)
+      activity.emit(done ? 'built' : 'foundation', { id: site.id, kind: site.kind, x: site.x, z: site.z })
       push(done ? 'built' : 'foundation', {
         side: 'theirs',
         id: site.id,
@@ -240,40 +258,52 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
   }
   let captured = s.captured
   settlements(true)
-  const born = new Map<number, { kind: string; role: number; t: number; side: string }>()
+  const born = new Map<number, { u: Fighter; t: number; side: string; town?: number }>()
   const placed = new Map<number, number>()
   let events = s.war.events.length,
     notices = s.notices.length,
     era = s.court.era,
     hall = s.hallLevel,
     lastSave = 0
-  function units() {
-    const live = new Set<number>()
-    const all = [
-      ...s.war.army.map((u) => ({ u, side: 'ours' })),
-      ...s.sites.flatMap((v) => (v.garrison ?? []).map((u) => ({ u, side: 'ours' }))),
-      ...s.realm.ships.flatMap((v) => v.army.map((u) => ({ u, side: 'ours' }))),
-      ...s.war.guards.map((u) => ({ u, side: 'theirs' })),
-      ...s.realm.towns.flatMap((t) => t.army.map((u) => ({ u, side: t.ally ? 'ally' : 'rival' }))),
-    ]
-    for (const { u, side } of all) {
-      live.add(u.id)
-      if (!born.has(u.id)) {
-        born.set(u.id, { kind: u.kind, role: u.role ?? 0, t: s.tick, side })
-        if (side === 'ours') push('trained', { kind: u.kind, role: u.role ?? 0 })
+  // Embarking, garrisoning and reloading a match are not casualties or fresh recruits.
+  const live = new Set<number>()
+  function units(initial = false) {
+    live.clear()
+    function roster(group: Fighter[], side: string, town?: number) {
+      for (const u of group) {
+        live.add(u.id)
+        if (u.passengers) roster(u.passengers, side, town)
+        if (born.has(u.id)) continue
+        born.set(u.id, { u, t: s.tick, side, town })
+        if (initial) continue
+        if (side === 'ours') push('trained', { id: u.id, kind: u.kind, role: u.role ?? 0 })
+        else if (side !== 'ally')
+          activity.emit('trained', { id: u.id, kind: u.kind, role: u.role ?? 0, town })
       }
     }
+    roster(s.war.army, 'ours')
+    for (const site of s.sites) if (site.garrison) roster(site.garrison, 'ours')
+    for (const ship of s.realm.ships) roster(ship.army, 'ours')
+    roster(s.war.guards, 'theirs')
+    for (const ship of s.war.town.ships) roster(ship.army, 'theirs')
+    for (const [town, a] of s.realm.towns.entries()) roster(a.army, a.ally ? 'ally' : 'rival', town)
     for (const [id, b] of born) {
       if (live.has(id)) continue
       born.delete(id)
-      push('fallen', {
+      const details = {
+        id,
         side: b.side,
-        kind: b.kind,
-        role: b.role,
+        kind: b.u.kind,
+        role: b.u.role ?? 0,
+        x: Math.round(b.u.position.x),
+        z: Math.round(b.u.position.z),
         lived: Math.round((s.tick - b.t) / settings.tick),
-      })
+      }
+      push('fallen', details)
+      if (b.side === 'theirs' || b.side === 'rival') activity.emit('fallen', { ...details, town: b.town })
     }
   }
+  units(true)
   function sample() {
     log.economy = economy()
     const w = s.war
@@ -306,6 +336,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
       homeHP: w.homeHP,
       rivalHall: w.town.hall,
       rivalEra: w.town.era,
+      rivalActivity: activity.refresh(),
       rivalEconomy: {
         stock: {
           ...w.town.stock,
@@ -330,6 +361,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     })
   }
   function refresh() {
+    activity.refresh()
     log.economy = economy()
     log.updated = new Date().toISOString()
     log.seconds = seconds()
@@ -447,6 +479,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     }
     pending.clear()
     if (log.difficulty !== w.difficulty) trace.difficulty(log.difficulty!, w.difficulty)
+    activity.observe()
     settlements()
     rivalConstruction()
     units()
@@ -484,10 +517,14 @@ export function insights(log: PlayLog) {
   const raid = log.events.find((e) => e.type === 'war' && e.what === 'raid')
   const villagers = log.events.filter((e) => e.type === 'war' && e.what === 'villager').length
   const last = log.samples.at(-1)
+  const rival = log.economy?.rival?.stock
+  const scouts = Math.abs(rival?.byReason?.['train:scout']?.grain ?? 0)
   const workerSeconds = log.samples.reduce((n, x) => n + (x.population - x.army) * every, 0)
   const byKind: Record<string, number> = {}
   for (const e of fell('ours')) byKind[String(e.kind)] = (byKind[String(e.kind)] ?? 0) + 1
   return {
+    rivalScoutGrain: rival && scouts,
+    rivalScoutSharePercent: rival?.spent?.grain ? Math.round((100 * scouts) / rival.spent.grain) : undefined,
     minutes: Math.round(log.seconds / 6) / 10,
     result: log.result || 'in progress',
     firstRaid: raid ? raid.t : -1,

@@ -121,7 +121,8 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
     if (cmd.type === 'disband') {
-      disband(s, cmd)
+      const released = disband(s, cmd)
+      trace?.disband?.(released)
       continue
     }
     if (cmd.type === 'lesson') {

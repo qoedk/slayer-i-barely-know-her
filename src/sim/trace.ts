@@ -1,3 +1,4 @@
+import type { UnitSelection } from './disband'
 import type { Point } from '../data/harbour'
 
 // Optional observations only. Never put the recorder in saves or simulation state.
@@ -7,7 +8,46 @@ export type StructureTarget = Point & {
   kind: string
   town?: number
 }
+export type Decision =
+  | 'peaceful'
+  | 'truce'
+  | 'crowns'
+  | 'capitalLost'
+  | 'homeAlarm'
+  | 'landing'
+  | 'firstRecruit'
+  | 'regroup'
+  | 'noFreshTarget'
+  | 'noViableAttack'
+  | 'waitingForEscort'
+  | 'timeout'
+  | 'muster'
+  | 'lostTarget'
+  | 'march'
+  | 'retreat'
+  | 'lostParty'
+export type OutpostDecision =
+  | 'peaceful'
+  | 'builderLost'
+  | 'travelling'
+  | 'blocked'
+  | 'refunded'
+  | 'building'
+  | 'established'
+  | 'recovery'
+  | 'occupied'
+  | 'repair'
+  | 'capitalConstruction'
+  | 'tooEarly'
+  | 'limit'
+  | 'shortage'
+  | 'savingForBanner'
+  | 'noClearSite'
+  | 'capitalLost'
 export type MatchTrace = {
+  outpost?(reason: OutpostDecision): void
+  decision?(reason: Decision): void
+  disband?(accepted: UnitSelection): void
   difficulty(from: number, to: number): void
   hit(key: number | string, source: { id: number; kind: string }, amount: number): void
   resolve(key: number | string, target: StructureTarget, before: number, after: number, max?: number): void

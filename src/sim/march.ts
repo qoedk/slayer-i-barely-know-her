@@ -29,7 +29,8 @@ export function marchSpeed(s: State, u: Fighter, friendly: boolean) {
     (speed ?? 1) *
     ranks[u.kind].speed *
     (returning ? (court.regroup ?? 1) : 1) *
-    (!friendly && s.war.town.haste > s.tick ? dynasty.bonus : 1)
+    (!friendly && s.war.town.haste > s.tick ? dynasty.bonus : 1) *
+    riding(s, u, friendly)
   if (flying(u.kind))return base
   if (!factor || u.kind === 'queen' || u.kind === 'catapult' || u.kind === 'ram') return base
   return atlas[cell(u.position)] === 'forest' ? base * factor : base
@@ -109,8 +110,10 @@ export function sailingLanes(from: Point, route: Point[], offset = 0) {
   })
 }
 
-export function riding(s: State, u: Fighter) {
-  return (u.role === 2 && !house(s.realm.setup.faction).elephant) || u.role === 3 ? tuning.mounted : 1
+// Apply this once in the unit's own speed, including pursuit and formation pace.
+function riding(s: State, u: Fighter, friendly: boolean) {
+  const owner = friendly ? s.realm.setup.faction : s.realm.setup.rival
+  return (u.role === 2 && !house(owner).elephant) || u.role === 3 ? tuning.mounted : 1
 }
 
 // Compare remaining walking distance, not straight-line distance across water.
@@ -145,7 +148,7 @@ export function regroup(s: State, units: Fighter[], friendly: boolean) {
     group.push({
       unit,
       left,
-      speed: marchSpeed(s, unit, friendly) * (friendly && units === s.war.army ? riding(s, unit) : 1),
+      speed: marchSpeed(s, unit, friendly),
     })
     groups.set(file.group, group)
   }

@@ -148,17 +148,18 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 ![Hilda Grudge and the completed village at Frostholm](docs/art/frostholm.png)
 
 Press **R** or use the crown above the minimap to look in on Hilda Grudge. Press it again to return.
-Hilda starts with a hall, a market, cottages and two watchtowers. Fresh matches start with raids enabled.
-Press **C** to choose a temperament or switch to **Unbothered** for a peaceful match. With raids on,
-sentries scout clearings, builders add housing as the population grows and the rival pays for training and research.
+Hilda starts with her hall and six workers. Press **C** to choose a temperament or switch to **Unbothered** for a peaceful match. Raising the difficulty gives her more ambitious orders. She pays the same prices for troops, training and upgrades as a player using her court. She gets no difficulty bonus to starting resources or gathering speed.
 
-| Temperament | Army cap | Harvesters | Earliest outpost |
-|---|---:|---:|---:|
-| Miss Congeniality | 16 | 6 | 8 min |
-| Petty LaBelle | 26 | 8 | 6 min 30 s |
-| Mother of All Bitches | 36 | 10 | 5 min |
+For a repeatable opening, use `?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali&difficulty=medium`. Change `medium` to `hard` to start the same map on Hard. New custom games also accept `easy` and `peaceful`. The chosen level is saved with the match.
 
-The rival needs supplies and a suitable surveyed clearing to found an outpost.
+| Temperament | Capital fighter target | Capital workers including builder | Earliest outpost | Outposts |
+|---|---:|---:|---:|---:|
+| Miss Congeniality | Up to 16 | 6 | 8 min | 1 |
+| Petty LaBelle | Up to 26, or 34 with a large surplus at Legend | 13 | 6 min 30 s | 3 |
+| Mother of All Bitches | Up to 36, or 54 from Crown | 17 | 5 min | 4 |
+
+She needs supplies and a suitable surveyed clearing to found an outpost. On Medium and Hard, look for workers switching jobs after a delivery, scouts skirting a tower line and outposts sending troops to join an attack. Cutting off a resource can force the rival to buy it at the market. If you hold her capital, her remaining outposts can still send patrols.
+
 Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
 match. Untick raids to call off a wave.
 
@@ -167,9 +168,7 @@ per simulation second at level I, 80 at level II and 64 at level III. Even a lev
 damaged. At half health the **Last stand** warning appears and the hall fires twice each second.
 Use the time to recall troops. Additional Great Halls start at 960 HP and do not share the home damage limit.
 
-In Legend, a rival with at least 300 Grain, 200 Timber and 80 Ore left after payment can reinforce faster
-after combat begins. The wait between recruits is 16 seconds on Easy, 14 on Medium and 13 on Hard.
-See the [balance results](docs/BALANCE.md) for all 24 rematches.
+On Medium, a second production building can train troops alongside the first at Legend. On Hard, up to three can train at once from Banner. Each order needs a free building, housing, supplies and the usual training time. See [the difficulty trials](docs/RIVAL_BALANCE.md).
 
 1. Choose **Barracks** and click a clear site in the meadow near your hall. Two of your six starting villagers can
    build it with your starting timber. After construction, put them on Grain and assign a third
@@ -276,7 +275,9 @@ Double-click a building to select matching buildings in view. Set shared rally p
 line shows the sections, green where they fit and red where they cannot go. Hold **Shift** on the second click to
 carry on from that end. A gate takes one click. Mining supplies stone for both. Cavalry is available at the Barracks or under **War table → Army** from Banner for 15 gold and 20 grain.
 
-The level II Great Hall costs 80 Grain, 160 Timber and 60 Ore. Level III costs 250 Grain, 400 Timber and 175 Ore. Hilda pays the same prices. Press **R** to locate the rival on a shuffled map.
+The level II Great Hall costs 180 Grain, 240 Timber and 90 Ore. Level III costs 480 Grain, 640 Timber and 260 Ore. Hilda pays the same prices. Press **R** to locate the rival on a shuffled map.
+
+A load takes 4.1 seconds to gather at Hearth, 5 at Banner, 6.5 at Crown and 8 at Legend, plus the time spent walking. A short journey to a drop-off point helps at every age.
 
 Builders start gathering at finished farms, mines and yards unless they have more orders.
 Mines and lumber yards improve matching deposits within 16 units. Each grove yields 2,500 Timber
@@ -293,9 +294,9 @@ Buildings and royal outfits change with each age. Upgrade either main hall to le
 | Age | Cost in Grain / Timber / Ore | Requirements and duration | What opens |
 |---|---|---|---|
 | Hearth | Starting age | None | Basic economy, Barracks, Library and Harbour |
-| Banner | 190 / 130 / 50 | House and timber yard, 60 s | Level II buildings, Armour forge, Mage hall, Archers, research and Rally for 50% more allied damage for 15 seconds |
-| Crown | 490 / 330 / 150 | Barracks and farm, 90 s | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
-| Legend | 1080 / 685 / 340 | Storehouse and archery range, 120 s | Berserkers and Whiteout to freeze rivals for nine seconds |
+| Banner | 210 / 160 / 60 | House and timber yard, 60 s | Level II buildings, Armour forge, Mage hall, Archers, research and Rally for 50% more allied damage for 15 seconds |
+| Crown | 675 / 475 / 210 | Barracks and farm, 90 s | Level III buildings, Rune catapults and Homecoming to return your queen to the pier |
+| Legend | 1650 / 1100 / 520 | Storehouse and archery range, 120 s | Berserkers and Whiteout to freeze rivals for nine seconds |
 
 General research is available only at a completed Reading Room (Royal Library). Each one has
 three research slots, including the active study. Cancel a specific study to recover its price. Build a second library to research another
