@@ -19,7 +19,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | [✓](art/queens/japan.jpg) | [✓](art/queens/japan-legend.jpg) |
 | Mexicana · Reina Check | Bright open smile, quick pivots, strong elbows | Monarch flight separates from the butterfly mantle | [✓](art/queens/mexicana.jpg) | [✓](art/queens/mexicana-legend.jpg) |
 | China · Jade Expectations | Long smooth turns, arched brow, economical hand gestures | Trace the dragon from head to tail through a complete coil and reveal | [✓](art/queens/china.jpg) | [✓](art/queens/china-legend.jpg) |
-| India · Sari Not Sorry | Asymmetric smile, mobile eyebrows, rhythmic weight shifts | Lotus elephant passes in front of and behind the peacock display | Open | Open |
+| India · Sari Not Sorry | Asymmetric smile, mobile eyebrows, rhythmic weight shifts | Lotus elephant passes in front of and behind the peacock display | [✓](art/queens/india.jpg) | [✓](art/queens/india-legend.jpg) |
 | France · Joan of Arse | High chin, amused glance, theatrical bows | Wingbeats of the celestial pegasus clear the skirt | Open | Open |
 | Atlantis · Aqua Net Worth | Fin-shaped profile, smooth floating gait | Pocket kraken swims with articulated arms clear of the costume | Open | Open |
 | Greece · Aphrodisiac | Classical profile, open shoulders, stage gestures | Solar phoenix banks and flares above the clouds | Open | Open |

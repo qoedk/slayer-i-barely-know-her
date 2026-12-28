@@ -99,4 +99,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [0.85, -1.47, -2.62, 0.42, 0.9],
     walk: [0.74, 1.23, 0.52, 0.76, -0.044, 0.83],
   },
+  // Sari leads with a hip, then follows the invitation with a bright, off-centre grin.
+  india: {
+    outline: [10.58, 9.96, 0.84, 1.16, 0.98],
+    cheek: [6.53, -1.52, 1.29],
+    eye: [4.45, 1.03, 1.34, 0.14, -0.11, 0.22],
+    brow: [0.79, 0.42, 1.03, -0.57],
+    nose: [1.39, 0.31, 0.83, 1.15, 0.22],
+    smile: [4.64, -3.01, 1.19, -0.49, 1.26, 0.55],
+    detail: 'noseStud',
+    figure: [1, 1.09, 1.15, 1.27, 1.03, 1.24, -0.19],
+    gesture: [2.12, 2.77, -0.44, -0.38, 1.09],
+    walk: [1.11, 0.91, 1.19, 1.06, 0.021, 1.32],
+  },
 }

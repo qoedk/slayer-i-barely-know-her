@@ -190,3 +190,48 @@ test('Jade turns her wrist as the entire dragon threads past both sleeves', () =
   expect(nearest).toBeGreaterThan(56)
   expect(flicks.size).toBeGreaterThan(15)
 })
+
+test('Sari offers a seat while the lotus clears the peacock and the elephant flaps its ears', () => {
+  const shape = courts.find((c) => c.id === 'india')!.queen.design
+  const rig = makeQueen(3, shape)
+  const lotus = rig.root.getObjectByName('lotus-elephant')!
+  const ears = lotus.getObjectsByProperty('name', 'lotus-ear')
+  const trunk = lotus.getObjectByName('lotus-trunk')!
+  const wrist = rig.root.getObjectByName('royal-wrist')!
+  expect(ears).toHaveLength(2)
+  const angles = [...ears, trunk, wrist].map(() => new Set<number>())
+  let above = false, dipped = false
+  for (let i = 0; i < 100; i++) {
+    rig.animate((8.2 * i) / 100, 0.79, 0.31)
+    const { x, y, z } = lotus.position
+    if (z < -90 && y > 115) above = true
+    if (z > 51 && y < 49) dipped = true
+    if (z < 0) expect(Math.hypot(x, z)).toBeGreaterThan(94)
+    const poses = [...ears.map((a) => a.rotation.y), trunk.rotation.z, wrist.rotation.z]
+    poses.forEach((v, j) => angles[j]!.add(Math.round(v * 100)))
+  }
+  for (const motion of angles) expect(motion.size).toBeGreaterThan(28)
+  expect(above && dipped).toBe(true)
+})
+
+test('the Banner veil follows Sari at the bun, keeping the whole lower panel behind her arms', () => {
+  const shape = courts.find((c) => c.id === 'india')!.queen.design
+  const rig = makeQueen(1, shape)
+  const fabric = rig.root.getObjectByName('garden-veil')!.children[0] as Mesh
+  const p = fabric.geometry.getAttribute('position')
+  const head = rig.root.getObjectByName('royal-head')!
+  const anchor = head.position.clone()
+  const sample = (i: number) => anchor.set(p.getX(i), p.getY(i), p.getZ(i))
+  const pin = sample(0).clone().applyQuaternion(head.quaternion.clone().invert())
+  let back = -Infinity
+  const swing = new Set<number>()
+  for (let k = 0; k < 64; k++) {
+    rig.animate(k / 8, 0.85, Math.sin(Math.PI * k / 64))
+    expect(sample(0).applyQuaternion(head.quaternion.clone().invert()).distanceTo(pin)).toBeLessThan(0.001)
+    for (let i = 0; i < p.count; i++)
+      if (p.getY(i) < -16) back = Math.max(back, p.getZ(i))
+    swing.add(Math.floor(p.getX(p.count - 1) * 10))
+  }
+  expect(back).toBeLessThan(-15)
+  expect(swing.size).toBeGreaterThan(16)
+})

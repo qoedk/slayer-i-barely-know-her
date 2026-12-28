@@ -26,3 +26,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Reina Check | WebGL 1 | 2.13 | 30 | 17.8 | 602 | 19.8 | 246 / 16 → 246 / 16 |
 | Jade Expectations | WebGL 2 | 2.12 | 21 | 17.9 | 421 | 18.7 | 175 / 61 → 175 / 61 |
 | Jade Expectations | WebGL 1 | 2.10 | 21 | 18.3 | 587 | 18.5 | 245 / 16 → 245 / 16 |
+| Sari Not Sorry | WebGL 2 | 2.22 | 44 | 18.0 | 455 | 19.2 | 186 / 61 → 186 / 61 |
+| Sari Not Sorry | WebGL 1 | 2.12 | 44 | 18.2 | 621 | 21.4 | 255 / 15 → 255 / 15 |

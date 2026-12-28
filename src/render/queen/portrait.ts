@@ -128,6 +128,17 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
       -s * 0.22,
     )
   }
+  if (id.detail === 'noseStud') {
+    // A five-petal setting fitted to the wing of her nose.
+    const nx = lean - width,
+      nz = tipZ + 0.31
+    for (let k = 0; k < 5; k++) {
+      const a = k * tau / 5
+      g.ball([nx + 0.34 * sin(a), baseY + 0.34 * cos(a), nz], [0.19, 0.26, 0.18], gold, 8, -a)
+    }
+    g.ball([nx, baseY, nz + 0.14], [0.33, 0.33, 0.3], 0x008877, 12)
+    g.ball([nx - 0.08, baseY + 0.14, nz + 0.39], [0.12, 0.1, 0.08], glint, 8)
+  }
   const [w, h, lift, asym, fullness, grin] = id.smile
   const mouth = (u: number, v: number, part: 'top' | 'open' | 'lower' | 'teeth'): P => {
     const a = 2 * u - 1,

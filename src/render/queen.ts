@@ -191,7 +191,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   model.add(upper)
   const { head, emote } = visage(upper, age, beard, design)
   if(design.head==='phoenix') phoenix(head,age,wig)
-  if(design.head==='jasmine') jasmine(head,age,wig)
+  const veilMotion = design.head === 'jasmine' ? jasmine(upper, head, age, wig) : undefined
   if(design.head==='bonnet') bonnet(head,age,wig)
   if(design.head==='fins') fins(head,age,wig)
   if(design.head==='curls') curls(head,age,wig)
@@ -321,6 +321,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
     perform?.pose(upper, head, time, step, flourish)
+    veilMotion?.(time, step)
     orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
     emote(time, flourish, step)

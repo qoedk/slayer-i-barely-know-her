@@ -1,11 +1,11 @@
-import type { Group } from 'three'
+import { type Group, type Mesh, Sphere, Vector3 } from 'three'
 import type { QueenDesign } from '../../data/queen'
 import { Sculpt, cream, gold, glint, tau, type Era, type P } from './sculpt'
 const pink = 0xd71f67,
   teal = 0x037879,
   blue = 0x19267c
 export const indiaColours = [0xf59816, pink, teal, blue] as const
-export function jasmine(head: Group, age: Era, wig: QueenDesign['wig']) {
+export function jasmine(upper: Group, head: Group, age: Era, wig: QueenDesign['wig']) {
   const g = new Sculpt(),
     hair = { raven: 0x1e1120, copper: 0x793222, silver: 0xc2b7c5 }[wig]
   g.ball([0, 5, -4], [12, 9, 11], hair)
@@ -31,17 +31,6 @@ export function jasmine(head: Group, age: Era, wig: QueenDesign['wig']) {
   g.ball([0, 6, 11], [1.75, 2, 1.01], gold)
   if (age === 1) {
     g.ball([0, 8, -4], [13, 7.36, 12], pink)
-    g.surface(
-      48,
-      24,
-      (u, v) => {
-        const a = 0.94 + u * (tau - 1.88),
-          r = 10 + Math.min(1, v * 6) * 11 + v * 11
-        return [r * Math.sin(a), 15 - v * 59, Math.cos(a) * r - 2 - v * 6]
-      },
-      (u, v) => (u < 0.04 || u > 0.96 || v > 0.95 ? gold : pink),
-      false,
-    )
   }
   if (age >= 2)
     for (let j = -4; j <= 4; j++) {
@@ -58,7 +47,48 @@ export function jasmine(head: Group, age: Era, wig: QueenDesign['wig']) {
       g.ball([j * 3, h - 2, 5], [1.88, 2.8, 1.1], j % 2 ? pink : 0x1bc5b1)
     }
   g.addTo(head)
+  return age === 1 ? veil(upper, head) : undefined
 }
+
+// The crown of the veil is pinned to the bun. Let the lower edge follow
+// the shoulders so a glance never drags the fabric through the hands.
+function veil(upper: Group, head: Group) {
+  const scarf = new Sculpt()
+  scarf.surface(
+    44, 24,
+    (u, v) => {
+      const t = Math.min(1, v / 0.53)
+      const open = 0.79 + 1.21 * t * t * (3 - 2 * t)
+      const a = open + u * (tau - open * 2)
+      const r = 1.7 + 16 * Math.sqrt(1 - (1 - Math.min(1, 4.4 * v)) ** 2) +
+        v * (15 + 1.62 * Math.cos(13 * a))
+      return [r * Math.sin(a), 15 - v * 57, r * Math.cos(a) - 3.8 - v * 7]
+    },
+    (u, v) => u < 0.046 || u > 0.954 || v > 0.95 ? gold : pink,
+  )
+  const joint = scarf.addTo(upper)
+  joint.name = 'garden-veil'
+  joint.position.copy(head.position)
+  const mesh = joint.children[0] as Mesh
+  const p = mesh.geometry.getAttribute('position')
+  const rest = p.clone()
+  const at = new Vector3(), pin = new Vector3()
+  mesh.geometry.boundingSphere = new Sphere(new Vector3(0, -12, -9), 60)
+  return (time: number, step: number) => {
+    const flutter = Math.sin(time * 2.45 - 0.45) * 1.12 + step * 2.4
+    for (let i = 0; i < p.count; i++) {
+      at.fromBufferAttribute(rest, i).multiply(head.scale)
+      const w = Math.min(1, Math.max(0, (at.y + 13) / 18))
+      pin.copy(at).applyQuaternion(head.quaternion)
+      at.x += Math.max(0, -at.y / 42) ** 2 * flutter
+      at.lerp(pin, w * w * (3 - 2 * w))
+      p.setXYZ(i, at.x, at.y, at.z)
+    }
+    p.needsUpdate = true
+    mesh.geometry.computeVertexNormals()
+  }
+}
+
 export function indiaRobe(g: Sculpt, age: Era, skin: number) {
   g.ball([0, 79, 1], [7, 10, 7], skin)
   g.ball([0, 68, 0], [18, 14, 14], indiaColours[age])

@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Sari Not Sorry, garden veil and the lotus elephant
+
+- Sculpted an off-centre grin with high cheeks, an inlaid nose flower and fuller hips. A shift of weight leads her invitation through the shoulder and wrist. See src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts. Preserved wardrobe flags, dialogue and simulation.
+- The [four-stage comparison](art/queens/india.jpg) against the original, flower mantle, fan and dragon courts exposed a gap above the bun and a rigid veil sweeping through the Banner sleeve. In src/render/queen/india.ts and src/render/queen.ts the upper cloth follows her bun and the lower folds settle behind her arms. Checked both views in play, the beard and all four medal crops. Adjusted Crown and Legend in src/data/wardrobe.ts.
+- [The elephant](art/queens/india-legend.jpg) folds both ears, curls its trunk and turns in the lotus. The earlier path approached within 0.045 game units of the feathers or gown in 19/120 turns, 19 walks and 12 reveals. With the new arc in src/data/queenFlights.ts and src/render/queen/companions.ts, zero of 360 samples were that close.
+- Passed 20 Legend checks, 17 rig and beard checks including the pin, hem, ears and trunk in tests/royals.test.ts, typecheck, lint, build and four Chrome tests. These cover both thrones and renderers, old save, return, selection and rematch. [Measurements](QUEEN_RENDER_CHECKS.md). Reina passed both public tests at 1c2522c. Joan and her pegasus follow.
+
 ## 2026-12-28 · Codex · Jade Expectations, a raised brow and an open coil
 
 - Sculpted an elongated jaw, offset brow clasp and a small sideways smile for Jade. A brief nod and a two-finger gesture close each audience. See src/data/queenIdentity.ts, src/render/queen.ts and queen/{face,performance}.ts. The four camera settings in src/data/wardrobe.ts leave space for the hairpin and the moving dragon. No new speech, wardrobe fields or simulation changes.

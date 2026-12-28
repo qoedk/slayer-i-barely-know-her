@@ -311,8 +311,6 @@ function lotus(parent: Group): Companion {
   g.ball([0, 11, 7], [3, 4.4, 1], gold)
   g.ball([0, 11, 8], [1.6, 2.45, 0.82], jade)
   for (const s of signs) {
-    g.ball([s * 10, 6, 0], [6.8, 7.5, 2.8], skin)
-    g.ball([s * 11, 6, 1.64], [4.84, 5.32, 1.75], 0xf2929c)
     g.ball([s * 4.8, 5.5, 8], [1.31, 1.65, 0.9], ink)
     g.ball([s * 4.4, 6.1, 8.8], [0.45, 0.46, 0.32], snow)
     g.ball([s * 5.7, -6, 6], [3.4, 3.7, 3.1], skin)
@@ -327,6 +325,16 @@ function lotus(parent: Group): Companion {
     )
   }
   const root = g.addTo(parent)
+  // The ears fold at the skull as the lotus turns. Each leaf catches up
+  // a fraction later than the head, independently of the curling trunk.
+  const ears = signs.map((s) => {
+    const ear = new Sculpt()
+    ear.ball([s * 10, 6, 0], [6.8, 7.5, 2.8], skin)
+    ear.ball([s * 11, 6, 1.64], [4.84, 5.32, 1.75], 0xf2929c)
+    const hinge = ear.addTo(root, [s * 6.4, 6, 0])
+    hinge.name = 'lotus-ear'
+    return { s, hinge }
+  })
   const trunk = new Sculpt()
   trunk.line(
     [
@@ -341,6 +349,7 @@ function lotus(parent: Group): Companion {
     12,
   )
   const curl = trunk.addTo(root)
+  curl.name = 'lotus-trunk'
   curl.position.set(0, 4, 7)
   const flower = new Sculpt()
   for (let j = 0; j < 12; j++) {
@@ -372,6 +381,8 @@ function lotus(parent: Group): Companion {
     root,
     pose(t, a) {
       root.rotation.set(-0.11, 0.65 * Math.sin(a), 0.09 * Math.sin(t * 3))
+      for (const { hinge, s } of ears)
+        hinge.rotation.y = s * (0.12 + 0.46 * Math.sin(t * 3.3 - 0.68 + s * 0.16))
       curl.rotation.z = 0.5 * Math.sin(t * 3.3)
       bowl.rotation.y = t * 0.66
     },

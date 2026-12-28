@@ -79,4 +79,24 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.08 - 0.24 * flick, -s * 0.26 * flick, s * (0.22 * flick - 0.43 * flourish))
     },
   },
+  india: {
+    // She singles out one guest, tips her head to the garden and offers the whole room a seat.
+    pose(upper, head, time, step, flourish) {
+      const sway = Math.sin(time * 2.45) + 0.3 * step
+      upper.position.x = 1.26 * sway
+      upper.rotation.z -= 0.041 * sway
+      upper.rotation.y -= 0.16 * Math.cos(time * 2.45) + 0.14 * flourish
+      head.rotation.z += 0.13 * Math.sin(time * 2.45 - 0.7)
+      head.rotation.y += 0.28 * Math.sin(time * 1.23)
+    },
+    gesture(arm, s, time, step, flourish) {
+      arm.rotation.y = -s * (0.18 + 0.26 * Math.cos(time * 2.45) + 0.32 * flourish)
+      arm.rotation.x -= 0.11 * Math.sin(time * 2.45) + 0.062 * step
+      arm.rotation.z += s * (0.21 + 0.12 * Math.sin(time * 2.45 - 0.65))
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const offer = Math.sin(time * 2.45 - 1.15)
+      hand.rotation.set(0.23 * offer, -s * (0.33 + 0.31 * flourish), s * (0.51 * offer - 0.21))
+    },
+  },
 }
