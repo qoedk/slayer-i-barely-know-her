@@ -12,7 +12,14 @@ export const names = courts.map((c) => c.id)
 const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true })
 renderer.toneMapping = T.ACESFilmicToneMapping
 renderer.toneMappingExposure = 1.05
-renderer.setSize(640, 600)
+// Leave each stage at the same scale. The full span of the leopard and
+// coin chains needs 384 pixels in the final column, plus room at each edge.
+const labels = 238
+const panels = [250, 250, 250, 420]
+const panelX = (age) => labels + panels.slice(0, age).reduce((a, b) => a + b, 0)
+const rowWidth = panelX(panels.length)
+const rowHeight = 300
+renderer.setSize(2 * Math.max(...panels), 2 * rowHeight)
 const scene = new T.Scene()
 const sun = new T.DirectionalLight(0xffe6c6, 2.45),
   rim = new T.DirectionalLight(0xffc674, 2.25)
@@ -58,6 +65,21 @@ function draw(p, rig, x, y, w, h, scale, elev, rot, centre, background, grey = f
   p.drawImage(renderer.domElement, 0, renderer.domElement.height - h * 2, w * 2, h * 2, x, y, w, h)
   p.restore()
 }
+// The gallery is for direct comparisons. Check the actual projected
+// vertices, including moving fabric, instead of scaling individual figures.
+function clearance(rig, w, h) {
+  const point = new T.Vector3()
+  let spare = Infinity
+  rig.root.traverseVisible((mesh) => {
+    if (!mesh.isMesh) return
+    const count = mesh.geometry.getAttribute('position').count
+    for (let i = 0; i < count; i++) {
+      mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld).project(camera)
+      spare = Math.min(spare, (1 - Math.abs(point.x)) * w / 2, (1 - Math.abs(point.y)) * h / 2)
+    }
+  })
+  return Math.floor(spare)
+}
 const encode = (p) => p.canvas.toDataURL('image/jpeg', 0.942)
 const { pitch, angle, normal } = settings.camera
 // The newest courts use a bright accent as their deep colour. Reserve
@@ -75,7 +97,7 @@ function clear(rig) {
 export async function review(id) {
   const c = courts.find((c) => c.id === id)
   const d = c.queen.design
-  const metrics = { id, name: c.queen.name, calls: [], triangles: [], bounds: [] }
+  const metrics = { id, name: c.queen.name, calls: [], triangles: [], bounds: [], margin: [] }
   const playing = card(8 * 172, 4 * 158, '#e3dbbe')
   const lineup = card(4 * 316, 2 * 296)
   const shape = card(4 * 250, 2 * 218)
@@ -84,7 +106,7 @@ export async function review(id) {
   const motion = card(6 * 180, 4 * 165)
   const inspection = card(4 * 262, 2 * 255)
   const unadorned = card(5 * 200, 202)
-  const publicRow = card(4 * 250 + 238, 284)
+  const publicRow = card(rowWidth, rowHeight)
   const close = card(320, 312)
   const light = '#d2c49b',
     dark = '#25454b'
@@ -108,10 +130,16 @@ export async function review(id) {
             if (![...b.min.toArray(), ...b.max.toArray()].every(Number.isFinite))
               throw Error('Invalid bounds for ' + id)
             metrics.bounds.push([b.min.toArray(), b.max.toArray()])
-            const ground = publicRow.createRadialGradient(363 + 250 * age, 126, 5, 363 + 250 * age, 126, 170)
+            const left = panelX(age)
+            const width = panels[age] - 2
+            const mid = left + width / 2
+            const ground = publicRow.createRadialGradient(mid, 134, 5, mid, 134, 170)
             ground.addColorStop(0, '#67757a')
             ground.addColorStop(1, wash(c))
-            draw(publicRow, rig, 238 + 250 * age, 2, 248, 280, 61, 0.16, -0.28, 1.91, ground)
+            draw(publicRow, rig, left, 2, width, rowHeight - 4, 61, 0.16, -0.28, 1.91, ground)
+            const margin = clearance(rig, width, rowHeight - 4)
+            if (!Number.isFinite(margin) || margin < 5) throw Error('Tight gallery frame for ' + id + ' at ' + age)
+            metrics.margin.push(margin)
           }
           if (age === 0 || age === 1) {
             const y = age * 218
@@ -204,8 +232,8 @@ export async function review(id) {
   for (const [i, yaw] of [0, -0.85, 1.53, 2.64, -1.53].entries())
     draw(unadorned, neutral, 200 * i, 0, 198, 202, 64, 0.12, yaw, 1.36, dark, true)
   clear(neutral)
-  label(publicRow, c.label.toUpperCase(), 119, 120, 14, gold, true, 216)
-  label(publicRow, c.queen.name, 119, 154, 23, cream, true, 218)
+  label(publicRow, c.label.toUpperCase(), labels / 2, 128, 14, gold, true, 216)
+  label(publicRow, c.queen.name, labels / 2, 162, 23, cream, true, 218)
   family.push({ publicRow, close, playing, unadorned })
   const character = card(1376, 632 + 592 + 436 + 202)
   character.drawImage(playing.canvas, 0, 0)
@@ -233,7 +261,7 @@ export async function review(id) {
 }
 export function finish() {
   const columns = Math.min(4, family.length)
-  const sheet = card(1238 + 36, 104 + family.length * 290)
+  const sheet = card(rowWidth + 36, 104 + family.length * (rowHeight + 6))
   const faces = card(24 + columns * 326, 90 + 318 * Math.ceil(family.length / columns))
   const play = card(1376, family.length * 632)
   const neutral = card(1000, family.length * 202)
@@ -248,9 +276,9 @@ export function finish() {
     true,
     faces.canvas.width - 20,
   )
-  for (let i = 0; i < 4; i++) label(sheet, stages[i], 18 + 238 + i * 250 + 125, 87, 14, gold)
+  for (let i = 0; i < 4; i++) label(sheet, stages[i], 18 + panelX(i) + panels[i] / 2, 87, 14, gold)
   for (const [i, row] of family.entries()) {
-    sheet.drawImage(row.publicRow.canvas, 18, 98 + i * 290)
+    sheet.drawImage(row.publicRow.canvas, 18, 98 + i * (rowHeight + 6))
     faces.drawImage(row.close.canvas, 15 + 326 * (i % columns), 78 + 318 * Math.floor(i / columns))
     play.drawImage(row.playing.canvas, 0, i * 632)
     neutral.drawImage(row.unadorned.canvas, 0, i * 202)
@@ -348,7 +376,7 @@ export function film(id) {
     render,
     dispose() {
       for (const rig of [walking, legend, close]) clear(rig)
-      renderer.setSize(640, 600)
+      renderer.setSize(2 * Math.max(...panels), 2 * rowHeight)
     },
   }
 }

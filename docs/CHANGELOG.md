@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · All 20 queens together at playing scale and in the wardrobe
+
+- Added the labelled [portrait gallery](art/queens/gallery.jpg) and [all 80 stages](art/queens/ages.jpg) to docs/QUEEN_PROGRESSION.md. Press Space in play to open the wardrobe, then use 1 to 4 to preview the stages. These comparison files stay outside the game assets.
+- The first sheet trimmed some companions. In tools/queen-study.js the final column now accommodates the full span of Sahara’s coin chains. The camera, lighting and size of each figure stay constant across the row. The generator checks the position of every visible vertex and records the smallest margin in models.json. The closest of 80 complete poses had 9 pixels left at the edge. Repeated the full roster against b8486d3, checked the Legend column visually and confirmed the portrait, greyscale turn and playing comparison files were byte-identical.
+- The final two deployments were aa7e037 and 24d0dee. Both passed public Chrome checks on Japan for a restored earlier Legend save and both thrones through return, new save, reload and rematch. The four original 1e8a294 fixtures matched through tick 601. All 180 earlier saves from 5173e7c, 2364e0b and b8486d3 matched through another 100 ticks. All 60 new cases from 24d0dee matched on 4186fbc and 860289c too. The full browser, performance and hardware checks remain separate. No runtime, save, dialogue or recording changes.
+
 ## 2026-12-28 · Codex · Dee Frag, the Motherboard
 
 - The Axiom queen uses src/render/queen/motherboard.ts from Hearth onwards. Her hovering board has a scanning pixel crown, display shutters, a rear fan, independent clamp and welding tools and three to six pulsing jets. Banner adds cells and vanes, Crown raises five power rails and Legend adds two turning gears behind the board. The mechanical bat banks and folds both wing joints independently. Kept the approved Circuit fringe on the front sockets. No human head, limbs or dress.

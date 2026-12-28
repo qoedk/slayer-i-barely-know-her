@@ -2,6 +2,10 @@
 
 **All 20 queens have a four-stage character study and a Legend motion study.** Follow the ticks for side-by-side views from the game. The [approved beards](art/queens/beards.jpg) are optional and use the same profile setting as before.
 
+[See all 20 faces](art/queens/gallery.jpg) · [Compare all 80 stages](art/queens/ages.jpg) · [Check the two renderers](QUEEN_RENDER_CHECKS.md)
+
+Press **Space** in a match or double-click your queen. Drag to turn. Press **1, 2, 3 or 4** for a preview, then **Escape** to return to the battle. Previewing a later stage leaves the actual age unchanged.
+
 ## How to recognise each queen
 
 Pick out the queen in an unlabelled line-up, even at Hearth with the crown, wig and beard hidden. Start with her character in the court brief and [dialogue manuscript](DIALOGUE_BIBLE.md). Give her an individual facial sculpt, proportions, stance, stride and gestures. Shape the brow, lids, nose, cheeks, smile, jaw and profile in three dimensions. Work from individual personality, avoiding caricatures of a population. Explore different anatomy and motion for the three otherworldly courts. Sharing controls, skeleton interfaces and animation utilities is useful. A scaled copy of the original face with different cosmetics fails this check.
@@ -14,7 +18,7 @@ The first study compared Yrsa, NeverTitties and Stella. We reviewed each subsequ
 
 Eighteen courts use individually shaped figures and faces from `src/data/queenIdentity.ts`. Among those, Polly has a petal collar and moving wings in `src/render/queen/meadow.ts`. Stella’s bell and streamers in `plasma.ts` and Dee’s hovering machine in `motherboard.ts` have their own construction and movement. For these two queens the wardrobe changes filaments and lights or metalwork and enamel. The old `wig`, `gown` and `beard` keys still apply.
 
-| Court and queen | Character | Legend movement | Character | Legend |
+| Court and queen | Character | Legend movement | Before and after | Motion |
 | --- | --- | --- | --- | --- |
 | Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | [✓](art/queens/fjord.jpg) | [✓](art/queens/fjord-legend.jpg) |
 | Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | [✓](art/queens/horizon.jpg) | [✓](art/queens/horizon-legend.jpg) |
@@ -42,6 +46,8 @@ Eighteen courts use individually shaped figures and faces from `src/data/queenId
 On each **character** sheet, start with the four pairs at playing zoom. Across each pair the earlier model is on the left. The four rows show the front, the unlabelled rear in greyscale, a moving pose and the optional beard. Next come the four stages before and after the change, face and profile, then a greyscale check of the underlying figure at Hearth. Nonhuman monarchs keep the parts of their heads that form their bodies.
 
 On the **Legend** sheet, the first two rows show all four rival stages front and rear. The next four sample the reveal and a complete circuit from opposite directions. The bottom rows show the companion and outfit against light and dark backgrounds during a turn. A [renderer log](QUEEN_RENDER_CHECKS.md) records the low-detail battle and wardrobe passes.
+
+The complete study uses the same scale across all ages. The wider final column leaves room for the Legend companion. The generator checks the projected vertices of the full pose and records the space remaining at the nearest edge under `margin` in `models.json`. Omitting the court ID renders the whole cast in roster order.
 
 Run `node tools/queen-studies.mjs path/to/b8486d3 output/queens fjord` for the sheets. For a silent 11-second film, insert `--film` before the court ID and use an empty output folder. Film rendering uses FFmpeg with H.264. Run `bun tools/queen-clearance.ts fjord frost-raven` to flag close vertices during idle turns, walks and flourishes for visual inspection. Run `bun tools/wardrobe-bounds.ts fjord` for projected margins at every wardrobe rotation and `bun run test:e2e --config playwright.release.config.ts --workers=1 --project=chrome tests/royals.spec.ts -g 'fjord '` after the production build. Set `ROYAL_GL=1` for WebGL 1. Repeat with the next court ID. All character work keeps the existing wardrobe keys, role names, spoken lines and manuscript IDs.
 
