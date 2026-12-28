@@ -6,7 +6,9 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
   const size = 192
   const scene = new T.Scene()
   scene.background = new T.Color(background)
-  const half =
+  const alien = model.name === 'pelagia'
+  // Leave clearance for the planet and the star at the top of the crown.
+  const half = alien ? (age >= 2 ? 1.23 : 1.04) :
     model.name === 'mexicana' && age >= 2
       ? 0.77
       : model.name === 'horizon' && age === 3
@@ -20,7 +22,8 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
   figure.rotation.y = 0.18
   // Leave the original top edge in place. A long beard needs extra room
   // at the bottom of the circular crop, especially on the Hearth portrait.
-  const centre = model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015
+  const centre = alien ? (age >= 2 ? 2.29 : 2.15) :
+    model.name === 'horizon' && age === 3 ? 2.54 : 2.39 + age * 0.015
   const beard = figure.getObjectByName('court-beard')
   let extra = 0
   if (beard) {

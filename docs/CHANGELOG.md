@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Stella Plasma and her comet jelly
+
+- src/render/queen.ts now builds the Higher Jellies’ sovereign directly from src/render/queen/plasma.ts. Her personality comes from blinking lenses, pink pulses for JEL-37, a breathing transparent bell, flexible streamers and moving fins. The selected wig colour changes filaments under the bell. The approved beard keeps its own wave and attachment. The visitor’s contraction drives a jet with five trailing limbs.
+- Compared [Hearth to Legend](art/queens/pelagia.jpg) with the Fae wings, Atlantean fins and Arctic lights. Replaced the old human face and dress entirely. Changed the pivot from floor to bell, lifted the bell and shortened the tips after the longest strand went 0.166 game units below ground. Repeated 1,920 poses across ages, travel and reveal. The lowest tip cleared by 0.098. tests/royals.test.ts checks the old low points and attachment, fan and jet movement, blush, blink and return.
+- All 360 [orbit samples](art/queens/pelagia-legend.jpg) cleared at 0.045 game units. Improved the track against pale ground. Adjusted all four wardrobe frames, the new circular crop and study close-ups in src/data/wardrobe.ts, src/render/medal.ts and tools/queen-study.js so the planet and crown tips remain visible.
+- Passed 20 Legend checks, 43 character and beard checks, types, lint, build and four Chrome tests in tests/royals.spec.ts with both graphics modes, both thrones, crowds, wardrobe, selection, return, earlier save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No profile, simulation, dialogue or recording changes. Sahara passed both public checks on ea89fdb. Dee Frag follows.
+
 ## 2026-12-28 · Codex · Polly Nation and her invitation
 
 - src/data/queenIdentity.ts and src/render/queen/{meadow,performance,portrait}.ts give Polly petal cheeks, a short chin, a seed-shaped body, four jointed wings and paired feelers. Her hovering posture and the national outfits in src/render/queen.ts and src/render/queen/sky.ts progress from a first bud to the dandelion clock. The bee carries the letter from DAN-34. Seven wishes rise at Legend for DAN-37.

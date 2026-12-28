@@ -52,3 +52,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Sahara Bellum | WebGL 1 | 3.64 | 57 | 18.5 | 1054 | 34.1 | 286 / 17 → 286 / 17 |
 | Polly Nation | WebGL 2 | 1.99 | 37 | 18.2 | 467 | 20.5 | 200 / 63 → 200 / 63 |
 | Polly Nation | WebGL 1 | 4.51 | 37 | 18.9 | 608 | 32.6 | 255 / 17 → 255 / 17 |
+| Stella Plasma | WebGL 2 | 8.59 | 28 | 18.1 | 421 | 30.8 | 181 / 65 → 181 / 65 |
+| Stella Plasma | WebGL 1 | 2.37 | 28 | 18.7 | 559 | 18.8 | 233 / 16 → 233 / 16 |

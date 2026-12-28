@@ -24,6 +24,7 @@ const adjustments: Partial<Record<QueenDesign['regalia'], Fitting>> = {
   andes: { 2: [1.26, 4.24], 3: [1.71, 6.38] },
   mali: { 0: [1.22, 4.14], 1: [1.22, 4.15], 2: [1.4, 4.72], 3: [1.74, 6.01] },
   fae: { 0: [1.36, 4.08], 1: [1.4, 4.25], 2: [1.42, 4.48], 3: [1.9, 6.11] },
+  pelagia: { 0: [1.45, 4.13], 1: [1.46, 4.17], 2: [1.58, 4.81], 3: [1.64, 5.39] },
 }
 const regular: Frame = [1.13, settings.camera.inspection]
 const legend: Frame = [1.44, settings.camera.legend * 1.11]

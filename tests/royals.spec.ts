@@ -17,7 +17,7 @@ const api = process.env.ROYAL_GL === '1' ? 'webgl' : 'webgl2'
 // The same court in both seats, on someone else's terrain. The wardrobe
 // previews must never advance either throne or put the player's beard on a rival.
 for (const [index, court] of houses.entries()) {
-  if (!identities[court.id]) continue
+  if (!identities[court.id] && court.id !== 'pelagia') continue
   test(court.id + ' retains an earlier Legend wardrobe and saved stance', async ({ page }, info) => {
     test.setTimeout(120000)
     const errors = await driver(page, api)

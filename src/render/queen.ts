@@ -1,3 +1,4 @@
+import { plasma } from './queen/plasma'
 import { gardener } from './queen/meadow'
 import { newCourt } from './newCourts'
 import { sky, skyColours, skyOrbit } from './queen/sky'
@@ -183,6 +184,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
 
 export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const { complexion, beard, wig, regalia } = design
+  if (regalia === 'pelagia') return plasma(age, design)
   const shape=identities[regalia]
   const perform = performances[regalia]
   const fit=shape&&tailor(shape)

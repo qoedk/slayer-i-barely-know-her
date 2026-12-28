@@ -32,7 +32,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | [✓](art/queens/andes.jpg) | [✓](art/queens/andes-legend.jpg) |
 | Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | [✓](art/queens/mali.jpg) | [✓](art/queens/mali-legend.jpg) |
 | Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | [✓](art/queens/fae.jpg) | [✓](art/queens/fae-legend.jpg) |
-| Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | Open | Open |
+| Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | [✓](art/queens/pelagia.jpg) | [✓](art/queens/pelagia-legend.jpg) |
 | Axiom · Dee Frag | Fully mechanical sovereign with a display, articulated plates and a machine chassis. Keep the cable beard. Remove all human anatomy | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
 
 ### Reading the evidence

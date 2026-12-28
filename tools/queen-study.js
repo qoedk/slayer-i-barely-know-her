@@ -116,8 +116,8 @@ export async function review(id) {
           if (age === 0 || age === 1) {
             const y = age * 218
             const special = version && (id === 'pelagia' || id === 'axiom')
-            const head = special ? (id === 'pelagia' ? 2.08 : 1.94) : 2.18 * d.body[1]
-            const detail = special ? 135 : 237
+            const head = special ? (id === 'pelagia' ? 2.19 : 1.94) : 2.18 * d.body[1]
+            const detail = special ? (id === 'pelagia' ? 113 : 135) : 237
             draw(shape, rig, version * 500, y, 250, 218, detail, 0.03, -0.07, head, dark)
             draw(shape, rig, version * 500 + 250, y, 250, 218, detail, 0.04, -1.34, head, light, true)
             if (version && age === 1) {
@@ -125,7 +125,7 @@ export async function review(id) {
               backdrop.addColorStop(0, '#859290')
               backdrop.addColorStop(0.8, wash(c))
               backdrop.addColorStop(1, pine)
-              draw(close, rig, 0, 0, 320, 258, special ? 148 : 245, 0.13, -0.25, head, backdrop)
+              draw(close, rig, 0, 0, 320, 258, special ? (id === 'pelagia' ? 129 : 148) : 245, 0.13, -0.25, head, backdrop)
               label(close, c.queen.name, 160, 287, 22, cream, true, 306)
               label(close, c.label.toUpperCase(), 160, 306, 12, gold, true, 300)
             }
@@ -300,7 +300,7 @@ export function film(id) {
   const legend = makeQueen(3, { ...d, beard: false })
   const close = makeQueen(1, { ...d, beard: false })
   const special = id === 'pelagia' || id === 'axiom'
-  const aim = special ? (id === 'pelagia' ? 2.08 : 1.94) : 2.18 * d.body[1]
+  const aim = special ? (id === 'pelagia' ? 2.21 : 1.94) : 2.18 * d.body[1]
   function render(t) {
     const reveal = Math.min(1, t / settings.revealTime)
     const walk = 0.5 + 0.5 * Math.tanh(2.6 * (t - 5.5))
@@ -319,7 +319,7 @@ export function film(id) {
       209,
       298,
       210,
-      special ? 122 : 204,
+      special ? (id === 'pelagia' ? 105 : 122) : 204,
       0.12,
       0.35 * Math.cos(t * 0.82) - 0.18,
       aim,

@@ -1,4 +1,4 @@
-import { Box3, Mesh, type Group } from 'three'
+import { Box3, Mesh, Vector3, type Group } from 'three'
 import { expect, test } from 'vitest'
 import { identities } from '../src/data/queenIdentity'
 import { courts } from '../src/i18n/registry'
@@ -535,4 +535,67 @@ test('Polly beats her wings at every age and releases seven wishes with a dartin
   ])
   const steps = route.slice(1).map(({ x, z }, i) => Math.hypot(route[i]!.x - x, route[i]!.z - z))
   expect(Math.max(...steps)).toBeGreaterThan(5 * Math.min(...steps))
+})
+
+test('Stella keeps a pulsing bell, attached streamers and blinking lenses on both thrones', () => {
+  const court = courts.find((c) => c.id === 'pelagia')!
+  const counts = new Set<number>()
+  for (const age of [0, 1, 2, 3] as const) {
+    for (const [i, rig] of [makeQueen(age, { ...court.queen.design, beard: true }), rivalQueen(age, court)].entries()) {
+      expect(rig.root.name).toBe('pelagia')
+      expect(rig.root.getObjectByName('royal-bodice')).toBeUndefined()
+      expect(rig.root.getObjectByName('royal-portrait')).toBeUndefined()
+      expect(rig.root.getObjectsByProperty('name', 'court-beard')).toHaveLength(i === 0 ? 1 : 0)
+      expect(rig.root.getObjectsByProperty('name', 'pelagia-companion')).toHaveLength(age === 3 ? 1 : 0)
+      expect(rig.root.getObjectsByProperty('name', 'stellar-ring')).toHaveLength(age >= 2 ? 1 : 0)
+      const bell = rig.root.getObjectByName('pelagia-bell')!
+      const glass = bell.parent!.parent!
+      const tendrils = rig.root.getObjectByName('pelagia-streamers') as Mesh
+      const lenses = rig.root.getObjectsByProperty('name', 'pelagia-lens')
+      const lights = rig.root.getObjectsByProperty('name', 'stella-blush')
+      expect(lenses).toHaveLength(2)
+      expect(lights).toHaveLength(2)
+      counts.add(tendrils.geometry.getAttribute('position').count)
+      rig.animate(0.5, 0, 0)
+      const width = glass.scale.x, wave = tendrils.morphTargetInfluences!.slice()
+      const fins = rig.root.getObjectsByProperty('name', 'pelagia-fan')
+      expect(fins).toHaveLength(age === 1 || age === 3 ? 2 : 0)
+      const extensions = fins.map((fin) => fin.rotation.z)
+      const flush = lights[0]!.scale.y
+      rig.animate(2.27, 1, 1)
+      expect(glass.scale.x).not.toBeCloseTo(width)
+      expect(tendrils.morphTargetInfluences).not.toEqual(wave)
+      expect(lights[0]!.scale.y).toBeGreaterThan(flush)
+      for (const [k, fin] of fins.entries()) expect(fin.rotation.z).not.toBeCloseTo(extensions[k]!)
+      for (const eye of lenses) expect(eye.scale.y).toBeLessThan(0.1)
+      tendrils.updateMatrix()
+      const origin = new Vector3(0, 62, 0)
+      expect(origin.clone().applyMatrix4(tendrils.matrix).distanceTo(origin)).toBeLessThan(1e-5)
+      const box = new Box3().setFromObject(rig.root, true)
+      expect(box.max.y).toBeGreaterThan(2)
+      expect([...box.min.toArray(), ...box.max.toArray()].every(Number.isFinite)).toBe(true)
+      rig.animate(0.5, 0, 0)
+      expect(tendrils.morphTargetInfluences).toEqual(wave)
+      for (const t of [1.29, 3.69, 3.78, 6.09]) {
+        for (const walk of [0, 1]) {
+          rig.animate(t, walk, 0)
+          rig.root.updateMatrixWorld(true)
+          expect(new Box3().setFromObject(tendrils, true).min.y).toBeGreaterThan(0.06)
+        }
+      }
+    }
+  }
+  expect(counts.size).toBe(4)
+})
+
+test('the comet jelly expels a jet as the bell contracts and its five arms trail behind', () => {
+  lap('pelagia', 'pelagia-companion', 80, [['comet-limb', 5, 'x']])
+  const rig = makeQueen(3, courts.find((c) => c.id === 'pelagia')!.queen.design)
+  const bell = rig.root.getObjectByName('comet-bell')!
+  const jet = rig.root.getObjectByName('comet-jet')!
+  rig.animate(0, 0, 0)
+  const width = bell.scale.x, thrust = jet.scale.z
+  rig.animate(0.5, 0, 0)
+  expect(bell.scale.x).toBeGreaterThan(width)
+  expect(jet.scale.z).toBeLessThan(thrust)
 })
