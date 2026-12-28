@@ -101,7 +101,17 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
       who.cargo.visible = false
     })
   }
-  if (style === 'barge') {
+  if (style === 'rival') {
+    const ship = makeHull(courtFor(r.rival).art.ships, 1)
+    ship.rotation.y = Math.PI / 2
+    ship.scale.setScalar(0.54)
+    const queen = makeQueen(1, courtFor(r.rival).queen.design)
+    queen.root.position.set(-0.334, 0.578, -0.643)
+    queen.root.scale.setScalar(0.484)
+    queen.root.rotation.y = Math.PI
+    root.add(ship, queen.root)
+    acts.push((t) => queen.animate(t, 0, 0.164))
+  } else if (style === 'barge') {
     const hull = makeHull(courtFor(r.rival).art.ships, 0),
       coffin = propModel('coffin')
     hull.scale.set(2.435, 1.44, 1.848)
@@ -205,6 +215,7 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       const { root, acts } = actor
       const walking =
         !p.arrived &&
+        !p.waiting &&
         p.start <= s.tick &&
         (!p.pause || s.tick >= p.pause) &&
         !p.danger &&
@@ -216,13 +227,14 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
           ? Math.atan2(p.at.x - last.x, p.at.z - last.z)
           : 0
       const h =
-        p.role === 'barge'
+        p.role === 'barge' || p.role === 'rival'
           ? 0.161 + 0.073 * Math.sin(1.48 * t)
           : cfg.height + (p.role === 'carpet' ? 1.04 + 0.087 * Math.sin(1.63 * t) : 0)
-      const side = b.scenario === 'Street' && p.arrived ? (p.role === 'carpet' ? -0.954 : 0.954) : 0
+      const side =
+        b.scenario === 'Street' && (p.waiting || b.alignedAt) ? (p.role === 'carpet' ? -0.954 : 0.954) : 0
       root.visible = !(p.role === 'cavalry' && b.guards)
       root.position.set(p.at.x + side, h, p.at.z)
-      root.rotation.y = side ? 0 : yaw
+      root.rotation.y = side && p.arrived ? 0 : yaw
       for (const action of acts) action(t, walking)
       if (p.role === 'elephants')
         line(root.position, root.rotation.y, p.trail ?? [], t, walking, b.scenario !== 'takeover2')

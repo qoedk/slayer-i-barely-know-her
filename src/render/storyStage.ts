@@ -186,6 +186,7 @@ export class Company {
   readonly fly = new T.HemisphereLight(0xe4eaff, 0xe29b8e, 1.742)
   readonly run: Run
   private times: Time[] = []
+  private fittings: Time[] = []
   private seen = new Set<string>()
   private width: number = exposure.width
   private gaze = new T.Vector3()
@@ -209,6 +210,7 @@ export class Company {
   }
   reset() {
     this.times = []
+    this.fittings = []
     this.seen.clear()
     this.room.clear()
     this.room.add(this.sun, this.rim, this.fly)
@@ -237,6 +239,7 @@ export class Company {
   }
   frame(at: number, aspect: number) {
     for (const time of this.times) time(at)
+    for (const fit of this.fittings) fit(at)
     const c = this.camera,
       w = this.width * 0.5 * Math.max(1, aspect / 2.34),
       h = w / aspect
@@ -248,6 +251,10 @@ export class Company {
   }
   during(f: Time) {
     this.times.push(f)
+  }
+  // Accessories follow after all the movement, including a change of heading.
+  fit(f: Time) {
+    this.fittings.push(f)
   }
   key(key: string) {
     let n = 0
@@ -364,7 +371,7 @@ export class Company {
     x: number,
     z = 0,
     turn = 0,
-    act: Gesture = 'idle',
+    act: Gesture | 'aim' = 'idle',
     size = 1.425,
     y = 0,
     id?: Character,

@@ -29,7 +29,7 @@ export type Failure =
   | 'stand'
   | 'landing'
   | 'judges'
-export type Parcel = { id?: number; at: Point; source: Mark; serial: number }
+export type Parcel = { id?: number; at: Point; source: Mark; serial: number; guest?: number }
 export type Procession = {
   role:
     | 'elephants'
@@ -41,6 +41,7 @@ export type Procession = {
     | 'children'
     | 'lunch'
     | 'barge'
+    | 'rival'
     | 'thief'
     | 'carpenter'
     | 'keeper'
@@ -53,6 +54,7 @@ export type Procession = {
   start: number
   danger: number
   arrived: boolean
+  waiting?: boolean
   trail?: Point[]
   pause?: number
 }
@@ -71,6 +73,15 @@ export type Events = {
   caution?: Mark
   entry?: Mark
   scheme?: Mark
+  delegation?: { post: 'heralds' | 'reverse'; ids: number[]; returning: boolean; moving?: boolean }
+  pursuers?: number[]
+  crossed?: number[]
+  bearerGuard?: number[]
+  reversedAt?: number
+  alignedAt?: number
+  otherLane?: Mark
+  shieldWall?: number[]
+  distracted?: number[]
   covered?: number
   reserve?: number[]
   control?: Partial<Record<Mark, number>>
@@ -97,6 +108,7 @@ export type Events = {
   posted?: number[]
   warning?: Mark
   rescue?: number
+  recalled?: 'first' | 'yard' | 'tower'
   assists: Mark[]
   released: Mark[]
   heldSites: Mark[]
@@ -119,6 +131,17 @@ export function hull(s: State, owner: number, p: Point, kind: number): Ship {
   s.realm.ships.push(ship)
   return ship
 }
+// The aunt arrives from outside the harbour. The guards in her coffin
+// already count against the launch's capacity, even before a save at sea.
+export function funeralGuard(s: State, b: Battle, owner: number, strength: number) {
+  const ship = sail(s, b, district.mouth, owner, cue.raft, district.berth)
+  for (let i = 0; i < strength; i++) {
+    const guard = fighter('guard', s.war.next++, locationOf('coffin'))
+    guard.court = owner
+    ship.army.push(guard)
+  }
+  b.crewIds = ship.army.map((u) => u.id)
+}
 export function lineUp(s: State, b: Events, p: Point) {
   b.roll = []
   for (const [i, w] of s.workers.slice(0, fleet.passengers).entries()) {
@@ -131,8 +154,7 @@ export function lineUp(s: State, b: Events, p: Point) {
   }
 }
 export function flagship(s: State, r: Run, b: Battle) {
-  const { id: ship } = hull(s, r.friend, cue.originalFlagship, cue.warship)
-  b.flagship = ship
+  sail(s, b, cue.originalFlagship, r.friend, cue.warship, district.moorings)
   b.jetty = { ...district.berth }
   lineUp(s, b, district.shore)
 }
@@ -140,13 +162,17 @@ export function flagship(s: State, r: Run, b: Battle) {
 // the game is saved on the tick between her arriving and being recorded.
 export function rescue(s: State, b: Battle, atQuay: boolean) {
   const v = crew(s, b)
-  if (!v || !b.jetty || !b.roll) {
+  if (!v || v.hp <= 0 || !b.jetty || !b.roll) {
     b.lost = 'ship'
     return false
   }
   if (b.roll.length === fleet.passengers) return true
   if (!atQuay) return false
   if (!b.rescue) b.rescue = s.tick
+  if (b.scenario === 'byoc1' && b.salvo === undefined && v.z >= -cue.launchVolley) {
+    b.salvo = s.tick
+    v.hp = Math.max(1, v.hp - fleet.shot)
+  }
   if (!closeTo(v, b.jetty, campaignRules.dock)) {
     if (!v.path.length || !closeTo(v.path.at(-1)!, b.jetty, campaignRules.dock)) v.path = voyage(v, b.jetty)
     return false
@@ -164,7 +190,6 @@ export function rescue(s: State, b: Battle, atQuay: boolean) {
     } else direct(s, { type: 'realm', action: 'load', index: v.id, crew: [worker.id] })
   }
   if (v.crew.includes(worker.id)) {
-    if (!b.roll.length && b.scenario === 'byoc1') v.hp = Math.max(1, v.hp - fleet.shot)
     b.roll.push(worker.id)
   }
   if (b.roll.length !== fleet.passengers) return false
@@ -192,7 +217,7 @@ export function procession(
   return {
     role,
     at: { ...from },
-    path: role === 'barge' ? voyage(from, to) : route(from, to, s.sites),
+    path: role === 'barge' || role === 'rival' ? voyage(from, to) : route(from, to, s.sites),
     start,
     danger: 0,
     arrived: false,

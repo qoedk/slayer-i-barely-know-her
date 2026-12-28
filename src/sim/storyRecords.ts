@@ -90,6 +90,7 @@ export function validCheckpoint(r: Run, b: Battle, world: string, committed?: Ru
   if (
     (b.approach !== undefined && !path(b.approach)) ||
     !Array.isArray(b.parade) ||
+    (b.scenario === 'byoc4' && (b.parade.length !== 1 || b.parade[0]?.role !== 'barge')) ||
     b.parade.length > size.allies ||
     !b.parade.every(
       (q) =>
@@ -124,9 +125,25 @@ export function validCheckpoint(r: Run, b: Battle, world: string, committed?: Ru
   )
     return false
   if (
-    [b.saved, b.posted, b.reserve, b.crewIds, b.guards, b.landed, b.signed].some(
-      (a) => a !== undefined && !ids(a),
-    )
+    [
+      b.saved,
+      b.posted,
+      b.reserve,
+      b.crewIds,
+      b.guards,
+      b.landed,
+      b.signed,
+      b.bearerGuard,
+      b.pursuers,
+      b.crossed,
+    ].some((a) => a !== undefined && !ids(a))
+  )
+    return false
+  if (
+    b.delegation &&
+    (!['heralds', 'reverse'].includes(b.delegation.post) ||
+      !ids(b.delegation.ids) ||
+      typeof b.delegation.returning !== 'boolean')
   )
     return false
   if ([b.focus, b.partner, b.handoff, b.jetty, b.shipGoal].some((p) => p !== undefined && !point(p)))

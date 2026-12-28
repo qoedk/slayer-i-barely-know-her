@@ -25,6 +25,8 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   safe: 'gate',
   riders: 'standard',
   signal: 'mast',
+  launch: 'barrel',
+  hawser: 'pennon',
   lock: 'tower',
   front: 'gate',
   stair: 'stairs',

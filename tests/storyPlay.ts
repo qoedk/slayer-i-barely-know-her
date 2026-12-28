@@ -32,7 +32,13 @@ export function atCheckpoint(s: State, b: Battle, r: Run) {
   )
   return { s: decode(book.world!).state, b: book.battle! }
 }
-export function play(r: Run, choice: Choice, restore = false, wait = 0) {
+export function play(
+  r: Run,
+  choice: Choice,
+  restore = false,
+  wait = 0,
+  inspect?: (s: State, b: Battle) => void,
+) {
   let s = start(setupFor(r)),
     b = prepare(s, r)
   const split: number[] = []
@@ -69,6 +75,7 @@ export function play(r: Run, choice: Choice, restore = false, wait = 0) {
     filterCommands(s, b, commands)
     step(s, commands)
     advance(s, r, b)
+    inspect?.(s, b)
     if (b.mode === 'play' && b.elapsed === 70) mark()
   }
   if (b.mode === 'won') mark()

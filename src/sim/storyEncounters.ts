@@ -1,6 +1,6 @@
 import { factionSlug } from '../data/dynasty'
 import { choreography as cue, field, operations as op, fleet, type Mark } from '../data/stories'
-import { district, properties, locationOf as at } from '../data/storyMaps'
+import { battery, district, properties, locationOf as at } from '../data/storyMaps'
 import type { State } from './harbour'
 import type { Fighter } from './battle'
 import type { Battle } from './storyBattle'
@@ -12,6 +12,7 @@ import {
   crew,
   evade,
   flagship,
+  funeralGuard,
   lineUp,
   procession,
   ranksAt,
@@ -31,7 +32,9 @@ import { harbourFacing } from './ports'
 import { settings as cfg } from '../data/harbour'
 import { route } from './paths'
 import { settlementCommand } from './settlement'
-import { nearest, voyage } from './terrain'
+import { voyage } from './terrain'
+import { boarding } from './storyBarge'
+import { paradeGuard, passGuard, blockade, pursuit, takeFan } from './storyRoad'
 
 const sari = factionSlug('india')!,
   yrsa = factionSlug('vikings')!,
@@ -58,10 +61,10 @@ export function setPiece(s: State, r: Run, b: Battle) {
   const { id, ending, n, player } = resolve(r),
     water = r.owner !== 'Autumn'
   if (b.activeCourt !== undefined) b.partner = { ...at('orchardGate') }
-  if (id === 'takeover9' || id === 'Street') {
+  if (id === 'takeover9' || (r.story === 'takeover' && ending)) {
     restoreDeed(s, r, b, 'wharf')
     restoreDeed(s, r, b, 'mine')
-    if (id === 'Street') restoreDeed(s, r, b, 'outpost')
+    if (ending) restoreDeed(s, r, b, 'outpost')
   }
   if (r.story === 'takeover') {
     if (n >= 6) for (const m of ['wharf', 'mine'] as const) grant(b, m, landowner(r, m))
@@ -70,6 +73,10 @@ export function setPiece(s: State, r: Run, b: Battle) {
     if (ending) {
       grant(b, 'throne', shah)
       grant(b, 'keys', sari)
+      if (r.orders[10] === 'B') {
+        grant(b, 'gate', landowner(r, 'gate'))
+        grant(b, 'reverse', landowner(r, 'gate'))
+      } else grant(b, 'balcony', resolve(r).out)
       b.scheme = r.orders[9] === 'A' ? 'fan' : 'escort'
     }
   }
@@ -78,7 +85,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
     case 'byoc1': {
       flagship(s, r, b)
       const thief = procession(s, 'thief', at('orchard'), cue.thiefExit, s.tick + op.ahead)
-      b.parade.push(thief)
+      b.parade.push(thief, procession(s, 'rival', district.moorings, cue.pursuitEnd))
       b.focus = { ...thief.at }
       b.source = 'orchard'
       break
@@ -183,7 +190,7 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       (id === 'Courts' && mark === 'first') ||
       (id === 'Pact' && mark === 'yard'))
   ) {
-    b.assists.push(mark)
+    b.recalled = mark
   }
   switch (mark) {
     case 'orchard':
@@ -217,12 +224,13 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       garrison(s, b, 'signal', op.patrol, undefined, 'bows')
       break
     case 'lock':
-      if (b.heldSites.includes('riders')) warn(b, 'lock', 'stair')
-      else {
-        const ship = sail(s, b, district.berth, r.friend, cue.raft)
-        ship.path = voyage(ship, b.parade[0]!.at)
-        garrison(s, b, 'signal', op.patrol)
-      }
+      warn(b, 'lock', 'stair')
+      break
+    case 'launch':
+      garrison(s, b, 'launch', op.patrol)
+      break
+    case 'hawser':
+      warn(b, 'hawser', 'front')
       break
     case 'front':
     case 'stair':
@@ -275,16 +283,16 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       warn(b, mark, 'bird')
       break
     case 'coffin':
-      sail(s, b, district.mouth, r.rival, cue.raft, district.berth)
+      funeralGuard(s, b, r.rival, op.guard)
       break
     case 'colours':
       garrison(s, b, 'stair', op.patrol)
       break
     case 'tower':
-      if (stage.targets.length === 1) garrison(s, b, mark, b.assists.includes(mark) ? op.keys : op.guard)
+      if (stage.targets.length === 1) garrison(s, b, mark, b.recalled === mark ? op.keys : op.guard)
       else {
         garrison(s, b, 'palace', op.guards)
-        warn(b, 'palace', 'hall')
+        warn(b, 'palace', 'hall', 1)
       }
       break
     case 'guns':
@@ -294,13 +302,13 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       chief(s, b, mark, 'bows')
       break
     case 'first':
-      if (!b.assists.includes(mark)) garrison(s, b, mark, op.guards)
+      if (b.recalled !== mark) garrison(s, b, mark, op.guards)
       garrison(s, b, 'second', op.guards)
       garrison(s, b, 'third', op.patrol)
       warn(b, 'first', 'orchard')
       break
     case 'yard':
-      garrison(s, b, mark, b.assists.includes(mark) ? op.keys : op.guard)
+      garrison(s, b, mark, b.recalled === mark ? op.keys : op.guard)
       break
     case 'recall':
       garrison(s, b, mark, op.guards)
@@ -368,8 +376,15 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
         garrison(s, b, 'mine', op.patrol, jade)
         warn(b, 'wharf', 'bridge')
       } else if (id === 'Street') {
-        for (const m of stage.targets) garrison(s, b, m, op.patrol)
+        if (r.owner !== 'Autumn') {
+          const v = sail(s, b, district.moorings, yrsa, cue.warship, district.berth)
+          const marines = ranksAt(s, at('guns'), op.guards, yrsa, 'foot')
+          b.crewIds = marines.map((u) => u.id)
+          direct(s, { type: 'realm', action: 'load', index: v.id, army: b.crewIds })
+        }
+        for (const m of stage.targets) garrison(s, b, m, op.patrol, m === 'wharf' ? shah : sari)
         warn(b, 'outpost', 'gate')
+        b.otherLane = 'orchardGate'
       } else if (b.heldSites.includes('lane')) garrison(s, b, mark, op.patrol, jade)
       break
     case 'witness':
@@ -404,27 +419,21 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'horses':
       b.guards = ranksAt(s, at('horses'), op.strength, hippolyta, 'horse', true).map((u) => u.id)
-      b.crewIds = ranksAt(
-        s,
-        { x: at('siegeCrew').x + op.distance, z: at('siegeCrew').z },
-        cue.six,
-        jade,
-        'siege',
-        true,
-      ).map((u) => u.id)
-      garrison(s, b, 'siegeCrew', op.guards, jade)
+      b.crewIds = battery.map((p) => soldier(s, p, 'catapult', jade, true).id)
+      garrison(s, b, 'siegeCrew', op.patrol, jade)
       break
     case 'perimeter':
       garrison(s, b, mark, b.heldSites.includes('cover') ? op.patrol : op.guard)
       break
     case 'throne':
-      warn(b, 'throne', r.orders[0] === 'A' ? 'rose' : 'jewels')
+      warn(b, 'throne', r.orders[0] === 'A' ? 'rose' : 'jewels', cue.tempo)
       break
     case 'heralds':
+      paradeGuard(s, b, mark, player)
       garrison(s, b, mark, op.patrol)
       break
     case 'carts':
-      warn(b, 'carts', 'orchard')
+      garrison(s, b, mark, op.patrol)
       break
     case 'fan':
     case 'escort':
@@ -434,17 +443,21 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       garrison(s, b, mark, op.patrol)
       break
     case 'reverse':
+      paradeGuard(s, b, mark, landowner(r, 'gate'))
       garrison(s, b, mark, op.guards)
       break
     case 'keys':
+      b.deadline = s.tick + op.lockUp
       b.parade.push(procession(s, 'keybearer', at('throne'), at('keys')))
       garrison(s, b, mark, op.patrol, sari)
       break
     case 'guards':
       garrison(s, b, mark, op.guard, shah)
+      warn(b, mark, 'perimeter')
       break
     case 'ballroom':
-      support(s, b, mark, player, 'foot', op.guard)
+      b.shieldWall = ranksAt(s, at(mark), op.guard, player, 'foot').map((u) => u.id)
+      b.assists.push(mark)
       warn(b, mark, 'bird')
       break
     case 'chute':
@@ -452,6 +465,7 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'score':
       warn(b, mark, 'keeper')
+      b.otherLane = 'cover'
       break
     case 'cordon':
       garrison(s, b, mark, op.strength)
@@ -475,7 +489,9 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       garrison(s, b, mark, op.patrol)
       break
     case 'arch':
-      warn(b, mark, 'gate')
+      // The bells mask the hammer blows. Under the fringe the band
+      // closes the gap, so fewer guards can get behind the elephants.
+      warn(b, mark, 'gate', b.pending === 'A' ? op.counterTime + cue.delay : op.counterTime)
       break
   }
 }
@@ -483,50 +499,97 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
   if (!b.caution || !b.warning || b.counter === undefined) return true
   const target = at(b.warning),
     origin = at(b.caution)
-  const assault = stage.targets.some((m) =>
-    s.war.army.some((u) => u.hp && closeTo(u.position, at(m), op.distance)),
-  )
+  // Occupation runs from the first uncontested tick. Reserves on the
+  // approach do not cancel the hold until they actually reach the post.
+  const occupy = b.warning === 'palace' || b.warning === 'throne'
   if (!b.sent) {
-    if (!assault || --b.counter > 0) return false
+    // Shah has already broken the perimeter. The other palace opens
+    // its doors only on breach, never just for keeping the signal tower.
+    const assault =
+      b.warning === 'throne' ||
+      (b.warning === 'palace'
+        ? s.war.army.some((u) => u.hp && closeTo(u.position, target, field.radius))
+        : b.scenario === 'Courts'
+          ? b.flags.length === stage.targets.length && b.flags.every(Boolean)
+          : stage.targets.some((m) =>
+              s.war.army.some((u) => u.hp && closeTo(u.position, at(m), op.distance)),
+            ))
+    if (!assault || --b.counter > 0) return occupy
     b.sent = s.tick
-    const force = b.scenario === 'Courts' || b.scenario === 'Crown' ? cue.counter : op.waveSize
+    const score = b.warning === 'score'
+    const screened = b.warning === 'arch' && b.pending === 'B'
+    const force =
+      b.scenario === 'Courts' || b.scenario === 'Crown'
+        ? cue.counter
+        : score || screened
+          ? op.patrol
+          : op.waveSize
     const troops = screen(
       s,
       b,
       origin,
       target,
       force,
-      undefined,
+      b.warning === 'outpost' && b.scenario === 'Street' ? sari : undefined,
       b.scenario === 'takeover9' ? 'horse' : 'foot',
     )
+    if (score) {
+      troops.push(...screen(s, b, origin, target, 1, hippolyta, 'siege'))
+      troops.push(...screen(s, b, at('cover'), target, 1, jade, 'siege'))
+    }
+    if (b.warning === 'outpost' && b.scenario === 'Street') {
+      troops.push(...screen(s, b, at('orchardGate'), at('wharf'), op.patrol, shah, 'horse'))
+    }
+    if (b.warning === 'square' && b.pending === 'A') {
+      // The brass section peels the rear rank away from the finish line.
+      const rear = troops.slice(1)
+      b.distracted = rear.map((g) => g.id)
+      for (const g of rear) {
+        g.home = at('stage')
+        g.path = route(g.position, g.home, s.sites)
+      }
+    }
     b.reserve = troops.map((u) => u.id)
     if (b.scenario === 'Courts' && b.pending === 'B') {
       support(s, b, 'first', r.rival, 'foot', op.guard)
     }
   }
   const incoming = s.war.guards.filter((g) => g.hp && b.reserve?.includes(g.id))
-  if (b.scenario === 'Courts' && b.pending === 'A' && s.tick % cue.broadsidePeriod === 0) {
+  if (b.scenario === 'Courts' && b.pending === 'A' && (!b.salvo || s.tick - b.salvo >= cue.broadsidePeriod)) {
     const ship = crew(s, b)
-    if (ship && closeTo(ship, district.moorings, op.ferry)) {
-      b.salvo = s.tick
-      for (const g of incoming)
-        if (closeTo(g.position, at('first'), op.intercept)) g.hp = Math.max(0, g.hp - fleet.shot)
+    if (ship?.hp && closeTo(ship, district.moorings, op.ferry)) {
+      for (const g of incoming) {
+        if (!closeTo(g.position, ship, op.navalRange)) continue
+        b.salvo = s.tick
+        g.hp = Math.max(0, g.hp - fleet.shot)
+      }
     }
   }
   if (!incoming.length) return true
   // A detachment on the far side of the district can be intercepted in
   // transit. If it gets stranded, replan around recently placed buildings.
   for (const g of incoming) {
-    if (s.tick % cue.tempo === 0 && !g.path.length && !g.target && !closeTo(g.position, target, field.radius))
-      g.path = route(g.position, target, s.sites)
+    if (s.tick % cue.tempo === 0 && !g.path.length && !g.target && !closeTo(g.position, g.home, field.radius))
+      g.path = route(g.position, g.home, s.sites)
   }
-  return false
+  if (b.distracted && incoming.every((g) => b.distracted!.includes(g.id))) return true
+  return occupy
 }
 function traffic(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
   const mark = stage.targets[0]!,
     first = b.parade[0]
   if (b.scenario === 'byoc1') {
-    const safe = rescue(s, b, s.tick >= cue.rescueAt)
+    // Let the player see the pursuit. When the scout recovers the crown,
+    // the ally gives up her shot and turns downriver under the volley.
+    const rival = b.parade.find((p) => p.role === 'rival')
+    if (rival) {
+      if (mark !== 'orchard' && !b.rescue) {
+        rival.path = voyage(rival.at, cue.floodgate)
+        rival.arrived = false
+      }
+      travel(s, rival, op.march, false)
+    }
+    const safe = rescue(s, b, mark !== 'orchard')
     if (mark === 'orchard' && first) {
       if (!here[0]!.length) travel(s, first, op.runaway, false)
       b.focus = { ...first.at }
@@ -536,7 +599,7 @@ function traffic(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
     if (!safe) return false
     if (mark === 'bridge') {
       const item = b.cargo[0]
-      return !!item?.id && closeTo(item.at, at(mark), field.arrival)
+      return item?.id !== undefined && closeTo(item.at, at(mark), field.arrival)
     }
   }
   if (b.scenario === 'byoc2') {
@@ -553,46 +616,28 @@ function traffic(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
     }
     if (mark === 'quay') return advanceShip(s, b, district.berth)
   }
-  if (
-    mark === 'marine' ||
-    mark === 'battery' ||
-    mark === 'guns' ||
-    mark === 'coffin' ||
-    mark === 'ferry' ||
-    mark === 'boat'
-  )
+  if (mark === 'coffin') {
+    if (!advanceShip(s, b, district.berth) || !b.flags[0]) return false
+    const ship = crew(s, b)!
+    if (ship.army.length) {
+      const passengers = ship.army.map((u) => u.id)
+      direct(s, { type: 'realm', action: 'land', index: ship.id, p: at(mark) })
+      if (!ship.army.length) b.landed = passengers
+    }
+    return !!b.landed?.length
+  }
+  if (mark === 'marine' || mark === 'battery' || mark === 'guns' || mark === 'ferry' || mark === 'boat')
     return advanceShip(s, b, mark === 'guns' || mark === 'battery' ? district.moorings : district.berth)
   if (b.scenario === 'takeover6' && mark === 'wharf' && b.flagship) return advanceShip(s, b, district.berth)
-  if (b.scenario === 'byoc4' && first) {
-    // A sealed lock catches the scow only on arrival. The private semaphore
-    // brings a launch alongside, wherever the scow is at that moment.
-    if (b.heldSites.includes('riders') && first.at.z <= cue.lastLock.z) {
-      b.block ??= s.tick
-      if (s.tick - b.block > op.lockHalt) b.lost = 'barge'
-    } else if (
-      b.heldSites.includes('signal') &&
-      b.flags[0] &&
-      crew(s, b) &&
-      closeTo(crew(s, b)!, first.at, op.lockReach)
-    ) {
-      b.block ??= s.tick
-    } else travel(s, first, cue.bargeSpeed, false)
-    if (first.arrived) b.lost = 'barge'
-    if (mark === 'lock') {
-      if (b.heldSites.includes('signal')) {
-        b.source = 'lock'
-        b.focus = nearest({ x: district.shore.x, z: Math.min(district.shore.z, first.at.z) })
-        const v = crew(s, b)
-        if (!v) {
-          b.lost = 'ship'
-          return false
-        }
-        if (!v.path.length || s.tick % cue.tempo === 0) v.path = voyage(v, first.at)
-        return closeTo(v, first.at, op.lockReach)
-      }
-      return !!b.block
-    }
+  if (b.scenario === 'Street' && mark === 'wharf' && b.flagship && !b.landed) {
+    if (!advanceShip(s, b, district.berth)) return false
+    const ship = crew(s, b)!
+    const passengers = ship.army.map((u) => u.id)
+    direct(s, { type: 'realm', action: 'land', index: ship.id, p: at(mark) })
+    if (ship.army.length) return false
+    b.landed = passengers
   }
+  if (b.scenario === 'byoc4' && first) return boarding(s, b, mark, here[0]!)
   if (b.scenario === 'Pact' && mark === 'landing') {
     b.exposed = b.contested?.[0] && !here[0]!.length ? (b.exposed ?? 0) + 1 : 0
     if (b.exposed >= op.pressure) b.lost = 'landing'
@@ -622,10 +667,15 @@ function traffic(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
 function parade(s: State, b: Battle, stage: Phase) {
   const mark = stage.targets[0]!
   for (const p of b.parade) {
-    if (['barge', 'thief', 'cavalry'].includes(p.role)) continue
+    if (['barge', 'rival', 'thief', 'cavalry'].includes(p.role)) continue
     if (b.scenario === 'Street' && mark !== 'arch') continue
     const front = p === b.parade[0] && b.scenario === 'Street'
-    travel(s, p, front ? op.march : op.passage, p.role !== 'keybearer')
+    if (!p.waiting) travel(s, p, front || b.alignedAt ? op.march : op.passage, p.role !== 'keybearer')
+    if (mark === 'arch' && p.arrived && !b.alignedAt) {
+      p.waiting = true
+      p.arrived = false
+      b.late ??= s.tick
+    }
     if (p.danger >= cue.escortDanger) {
       b.lost =
         b.scenario === 'Crowd'
@@ -635,6 +685,16 @@ function parade(s: State, b: Battle, stage: Phase) {
             : p.role === 'carpenter'
               ? 'witness'
               : 'column'
+    }
+  }
+  if (mark === 'arch' && !b.alignedAt && b.parade.length === 2 && b.parade.every((p) => p.waiting)) {
+    b.alignedAt = s.tick
+    b.late = undefined
+    // Both columns enter the final stretch from the same real junction.
+    // The second rider can catch the first before they reach the beam.
+    for (const p of b.parade) {
+      p.waiting = false
+      p.path = route(p.at, at('arch'), s.sites)
     }
   }
   if (
@@ -648,7 +708,7 @@ function parade(s: State, b: Battle, stage: Phase) {
     b.progress = b.parade.filter((p) => p.arrived).length
     if (mark === 'arch' && b.parade.length !== 2) return false
     if (mark === 'square' && b.parade.length !== 3) return false
-    if (mark === 'arch' && b.parade.some((p) => p.arrived)) {
+    if (mark === 'arch' && (b.late !== undefined || b.parade.some((p) => p.arrived))) {
       b.late ??= s.tick
       if (s.tick - b.late >= cue.processionTimeout) b.lost = 'column'
     }
@@ -658,6 +718,8 @@ function parade(s: State, b: Battle, stage: Phase) {
 }
 export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
   const mark = stage.targets[0]!
+  pursuit(s, b)
+  const clear = passGuard(s, b)
   const defended = resistance(s, r, b, stage)
   const docked = traffic(s, b, stage, here)
   const gathered = parade(s, b, stage)
@@ -669,11 +731,17 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
           ? 'witness'
           : b.scenario === 'takeover3'
             ? 'food'
-            : 'column'
+            : b.scenario === 'Judges'
+              ? 'judges'
+              : 'column'
   }
   if (mark === 'throne') {
     if (b.held && (!b.flags[0] || !defended)) b.turns = (b.turns ?? 0) + 1
     b.bar = b.flags[0] && defended ? b.held + 1 : 0
+  }
+  if (mark === 'bird') {
+    const keeper = b.cargo.find((c) => c.source === 'keeper')
+    if (keeper?.id === undefined || !closeTo(keeper.at, at(mark), field.arrival)) return false
   }
   if (mark === 'elephant' || (b.scenario === 'takeover2' && !b.pending)) {
     const lead = s.war.army.find((u) => u.id === b.lead && u.hp)
@@ -707,6 +775,10 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
     b.turns = (b.turns ?? 0) + 1
     if (b.turns < op.turn) return false
   }
+  if (mark === 'chute' && b.flags[0]) {
+    b.turns = (b.turns ?? 0) + 1
+    if (b.turns < op.drawers) return false
+  }
   if (mark === 'score') {
     b.progress = b.cargo.filter(
       (c) =>
@@ -722,7 +794,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
     !s.sites.some((v) => v.id === b.works?.settle)
   )
     b.lost = 'fallen'
-  return defended && docked && gathered
+  return clear && defended && docked && gathered
 }
 export function secure(s: State, r: Run, b: Battle, stage: Phase) {
   const mark = stage.targets[0]!,
@@ -732,7 +804,7 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
     support(s, b, m, owner, role, n)
   switch (mark) {
     case 'orchard':
-      b.parade = []
+      b.parade = b.parade.filter((p) => p.role !== 'thief')
       break
     case 'quay':
       if (b.scenario === 'byoc2') crew(s, b)!.path = voyage(crew(s, b)!, district.mouth)
@@ -749,8 +821,10 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'riders':
       help(mark, 'horse', r.rival)
+      sail(s, b, { x: district.launchLane, z: cue.lastLock.z }, r.rival, cue.raft)
       break
     case 'signal':
+      sail(s, b, { x: district.launchLane, z: district.moorings.z }, r.friend, cue.raft)
       b.assists.push(mark)
       break
     case 'front':
@@ -762,9 +836,6 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'seal':
       b.assists.push(mark)
-      break
-    case 'horses':
-      b.signed = [...(b.guards ?? []), ...(b.crewIds ?? [])]
       break
     case 'orchestra':
       help(mark, 'foot')
@@ -792,7 +863,7 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       grant(b, mark, player)
       break
     case 'coffin':
-      help(mark, 'foot', r.rival, op.guard)
+      b.assists.push(mark)
       break
     case 'colours':
       help(mark, 'bows', player, op.guard)
@@ -856,10 +927,8 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       if (b.navy) airTransfer(s, [b.navy], false)
       break
     case 'fan':
-      help(mark, 'foot')
-      break
     case 'escort':
-      help(mark, 'horse', out)
+      takeFan(s, b, r, mark)
       break
     case 'supply':
       replenish(s, b, mark)
@@ -869,16 +938,20 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       help(mark, 'bows', landowner(r, 'gate'))
       break
     case 'heralds':
-      help(mark, 'horse')
+    case 'reverse':
+      b.delegation = undefined
+      b.assists.push(mark)
       break
     case 'carts':
-      b.block = s.tick + op.block
+      blockade(s, b)
       break
     case 'balcony':
       help(mark, 'foot', out, op.guard)
       break
-    case 'reverse':
-      help(mark, 'horse', landowner(r, 'gate'), op.guard)
+    case 'keys':
+      b.deadline = undefined
+      grant(b, mark, player)
+      b.parade = b.parade.filter((p) => p.role !== 'keybearer')
       break
     case 'left':
     case 'right':
@@ -895,7 +968,15 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'bellsFirst':
     case 'fringe':
-      b.parade.push(procession(s, mark === 'bellsFirst' ? 'elephants' : 'carpet', at(mark), at('arch')))
+      b.parade.push(
+        procession(
+          s,
+          mark === 'bellsFirst' ? 'elephants' : 'carpet',
+          at(mark),
+          district.street.junction,
+          s.tick + (b.parade.length ? op.feed : 0),
+        ),
+      )
       break
   }
 }

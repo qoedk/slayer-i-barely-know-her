@@ -42,3 +42,9 @@ FRIEND=17 HERO=2 WIDTH=334 HEIGHT=146 node tools/storyScreen.mjs playwright-repo
 ```
 
 The director's sheets use the real cast and scenery without HUD or captions. They are separate from Playwright's browser screenshots. The optional `--posters` output is for regenerating the two public, spoiler-safe cover images only.
+
+## Field tuning · 28 December
+
+- [First laundry silhouette](evidence/first-drawers.jpg) and the revised places sheets above. The first version resembled a box. Two puffed legs, an open gap, waist and ruffles read from both sides in grey. [Motion comparison](Campaign%20-%20Neighbourhood%20Takeover/evidence/processions.jpg) includes the turn, laundry and both heights at the arch.
+- [Captain comparison](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/captain.jpg) with the Japanese and Fae cast. Repeated with the Pelagian ally. Corrected the detached gold cuff and a key ring above his wrist. The guest now clears the officer when boarding.
+- The main camera and health bars disagreed about unseen troops, particularly at the far signal mast. Shared one visibility test between the models, bars, hit testing and chart. Story pins stay visible as destinations. Repeat on the final browser build.

@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Campaign field trials and both final orders
+
+- On a9b938f over 1c3cc4e. Added src/sim/storyBarge.ts and storyRoad.ts. Updated storyBattle, storyPlan, storyEncounters, storyEvents and src/data/story{Maps,Scenery}.ts and stories.ts. The locks, ceasefire, recall, water gate, bridge, fan, gate and both parades use their own crews, timing and positions. Updated storyRecords and storySave for the extra actors and lock retry. Same two version 1 campaign keys, no saga migration.
+- Updated storyOrders and src/i18n/{stories,storyField,storyScript}.ts. Shared the visibility rule in scouting, strategy, war and chart. Game suppresses competing post tutorials during a campaign. Compared the captain, guards, procession and laundry in src/render/story*.ts. [Review](../campaigns/REVIEW.md) and [Crown](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) and [Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) records distinguish pilots from later changes.
+- 110 focused tests passed including all 4,352 order histories, chapter 7 interventions, last-tick holds and both headline orders. Tools storyTiming and storyRetries recorded 432 ceasefire wins and 48 losses followed by successful retries. First six Chrome journeys won through the campaign menu, then all six opposite tactics through replay. Fixed the ambiguous archive selector in tests/stories.spec.ts. The Crown rerun and the new tests/storyRecovery.spec.ts passed. Typecheck passed. Full regression, final browser reruns, recording approval and further reliability checks remain. No release.
+
 ## 2026-12-28 · Codex · Two story campaigns, direction and first journeys
 
 - Replayed onto 1c3cc4e. Added the library, play, order and cinema panels in src/{storyLibrary,stories,storyOrders,storyFilm}.tsx and stories.css. Entry, main and game keep the selected cast and current command. Added two covers under public/stories. The picture, captions and manual advance work with scene skip, pause, replay and reduced motion.

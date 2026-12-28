@@ -11,6 +11,7 @@ import { crowdDetail, wideView } from '../data/graphics'
 import {courtFor} from '../i18n/registry'
 import type { Civilisation } from '../i18n/civilisation'
 import { cell } from '../sim/terrain'
+import { visibleOpponent } from '../sim/scouting'
 import { panda, imperialGear } from './china'
 import { boar, coutureGear } from './france'
 import { walrus, tidalGear } from './atlantis'
@@ -882,7 +883,7 @@ export function battlefield(
     }
     crowded = nearby >= threshold
     function draw(u: Fighter, rival: boolean, falling = 0) {
-      if (u.kind === 'queen' || (rival && (u.hidden||((s.contest||s.realm.setup.theatre)&&s.chart[cell(u.position)]!==255)))) return
+      if (u.kind === 'queen' || (rival && !visibleOpponent(s, u))) return
       if (!visible(u.position, 7)) return
       const role = u.myth ? 4 : (u.role ?? 0)
       const compact = (wide || crowded) && batchable(u.kind)

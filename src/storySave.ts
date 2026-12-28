@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals'
+import { lockWindow } from './sim/storyBarge'
 import { type Story, field, recordLimits } from './data/stories'
 import { resolve, valid, setupFor, decisionIds, type Run } from './sim/stories'
 import { advance, prepare, type Battle } from './sim/storyBattle'
@@ -158,11 +159,12 @@ function commit(x: RecordBook) {
   x.history = history
   return true
 }
-function safe(b: Battle, tick: number) {
+function safe(b: Battle, s: State) {
   return (
     b.mode === 'play' &&
     b.elapsed === 0 &&
-    (b.deadline === undefined || b.deadline - tick >= recordLimits.reloadMargin || !!b.pending)
+    (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
+    (b.deadline === undefined || b.deadline - s.tick >= recordLimits.reloadMargin || !!b.pending)
   )
 }
 export function saveStory(s: State, snapshot: (s: State, name: string) => string) {
@@ -179,7 +181,7 @@ export function saveStory(s: State, snapshot: (s: State, name: string) => string
     return true
   }
   x.world = snapshot(s, '')
-  if (safe(b, s.tick)) x.retry = { battle: structuredClone(b), world: x.world }
+  if (safe(b, s)) x.retry = { battle: structuredClone(b), world: x.world }
   if (x.retry?.battle.pending !== b.pending) x.retry = undefined
   return commit(x)
 }

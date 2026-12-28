@@ -25,7 +25,7 @@ import {
   talk,
   turn,
 } from './storyBusiness'
-import { about, carryThrone, shotThrough, standards } from './storyCrown'
+import { about, captain, carryThrone, shotThrough, standards } from './storyCrown'
 import { band, banquetChair, bothBanks } from './storyPageant'
 
 function aunt(d: Company, x: number, z = 0, y = 0) {
@@ -147,7 +147,10 @@ function leaving(d: Company, families = false) {
     )
     d.move(person, [x + 1.755, 0.844, z - 0.688], 0, 3.11)
   }
-  if (families) {
+  if (!families) {
+    const officer = captain(d, 3.125, 0.553, -0.766, 1.071, 0.844)
+    d.move(officer.root, [4.88, 0.844, -0.135], 0, 3.11)
+  } else {
     const shoe = d.prop('shoe', 1.217, 0.492, 0.839, 0, 1.766)
     d.during((t) => {
       const f = ease(t, 0.422, 2.356)
@@ -155,7 +158,7 @@ function leaving(d: Company, families = false) {
       shoe.position.y += 4 * f * (1 - f) * 1.624
       shoe.rotation.z = f * Math.PI * 4
     })
-  } else d.troop('hero', 'guard', -1.934, -0.864, 0.967).position.y = 0.263
+  }
 }
 function lateDance(d: Company) {
   d.set('deck', 8.414, 0, 1.696)
@@ -730,27 +733,7 @@ function laundry(d: Company) {
   d.set('jewel', 12.773, 0, 2.415)
   d.prop('chute', -0.167, -2.834, 1.283)
   const judges = d.judges(-1.532)
-  const drawers = detail(
-    d,
-    'drawers',
-    (g) => {
-      for (const i of sides) {
-        g.box([1.391 * i, 0.751, 0], [2.566, 1.111, 1.122], p.pearl, [0, 0, i * 0.101], 0.19)
-        for (let n = 0; n < 12; n++) {
-          const x = 1.39 * i + (n - 5.5) * 0.206
-          g.ball([x, 0.223 + (x * i - 1.39) * 0.101, 0.514], [0.14, 0.097, 0.097], p.rose)
-        }
-      }
-      g.box([0, 1.167, 0.044], [5.724, 0.477, 1.227], p.chalk, [0, 0, 0], 0.083)
-      for (let n = 0; n < 24; n++) g.ball([(n - 11.5) * 0.241, 1.365, 0.663], [0.127, 0.106, 0.061], p.pearl)
-      g.box([0, 1.239, 0.655], [5.726, 0.118, 0.098], p.silk)
-      for (const i of sides)
-        g.ball([i * 0.181, 1.233, 0.821], [0.261, 0.197, 0.107], p.rose, [0, 0, 0.321 * i])
-      g.rock([0, 1.213, 0.887], [0.138, 0.118, 0.119], p.gold)
-    },
-    0,
-    0.944,
-  )
+  const drawers = d.prop('drawers', 0, 0.944)
   const card = d.prop('score', 2.693, 1.462, 0.883, 0, 1.28)
   d.during((t) => {
     const f = ease(t, 0.068, 1.312),

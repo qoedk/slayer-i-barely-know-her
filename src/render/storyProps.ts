@@ -417,7 +417,28 @@ function fire(g: Batch) {
     g.rock([i * 0.122, 0.27, 0.15], [0.19, h * 0.43, 0.177], i % 2 ? gold : light, [0, 0, -0.175])
   }
 }
+function drawers(g: Batch) {
+  const p = enamel
+  for (const i of both) {
+    const leg = i * 1.652
+    // Two separate puffed legs, each gathered into its own frill.
+    g.ball([leg, 0.742, 0], [1.468, 0.744, 0.855], p.pearl, [0, 0, i * 0.154])
+    g.rod([leg, 0.134, 0], [leg, 0.389, 0], 0.854, p.chalk, 0.936, 14)
+    for (let n = 0; n < 14; n++) {
+      const a = (n * Math.PI) / 7
+      g.ball([leg + 0.866 * Math.cos(a), 0.168, 0.843 * Math.sin(a)], [0.219, 0.153, 0.194], p.rose)
+    }
+    // Keep a sliver of air behind the waist so the bow reads from above.
+    g.rod([i * 0.262, 1.227, 0.878], [i * 0.437, 0.489, 1.079], 0.069, p.silk, 0.139)
+  }
+  g.box([0, 1.178, 0.022], [5.238, 0.516, 1.421], p.chalk, [0, 0, 0], 0.142)
+  for (let n = 0; n < 20; n++) g.ball([(n - 9.5) * 0.257, 1.424, 0.682], [0.161, 0.123, 0.114], p.pearl)
+  g.box([0, 1.222, 0.723], [5.252, 0.138, 0.126], p.silk)
+  for (const i of both) g.ball([i * 0.338, 1.233, 0.934], [0.386, 0.276, 0.166], p.rose, [0, 0, 0.321 * i])
+  g.rock([0, 1.213, 1.108], [0.207, 0.189, 0.154], p.gold)
+}
 export const dies = {
+  drawers,
   crown: coronet,
   keys: keyring,
   key: (g: Batch) => keyring(g, true),

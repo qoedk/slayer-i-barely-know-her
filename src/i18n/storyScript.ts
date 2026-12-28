@@ -174,12 +174,12 @@ export function introduction(r: Run): Beat[] {
         was(3)
           ? cut(
               'rideLocks',
-              'Your rival’s riders can close the last lock from the towpath. Be on the bank when the coffin arrives.',
+              'Your rival’s riders can close the last lock from the towpath. Get two guards aboard the lock boat and defend the bank when the coffin arrives.',
             )
           : cut(
               'privateSignal',
               ally +
-                ' knows the printer’s private signal. Meet the launch on the bank and board alongside the barge.',
+                ' knows the printer’s private signal. Get two guards aboard the launch. Cover them from the first bridge while they go alongside.',
             ),
       ]
     case 'byoc5':
@@ -231,11 +231,16 @@ export function introduction(r: Run): Beat[] {
           (was(5)
             ? 'The high table goes over on its side. Your guests hold the line.'
             : 'Her signet gets you through the first cordon.') +
-            ' ' +
-            (was(1)
-              ? 'Her captain recognises your veterans. Through the orchestra.'
-              : 'Your veterans are at home. You’ll have to fight through the gallery.'),
+            (was(1) ? '' : ' Your veterans are at home. You’ll have to fight through the gallery.'),
         ),
+        ...(was(1)
+          ? [
+              cut(
+                'backTurned',
+                'Her captain recognises your veterans. He turns his back for exactly four beats. Through the orchestra.',
+              ),
+            ]
+          : []),
       ]
     case 'byoc7':
       return [
@@ -657,10 +662,9 @@ export function curtain(r: Run, choice: Choice): Beat[] {
           a ? 'riverGate' : 'hillGate',
           a ? 'Your friend’s marines take the river gate.' : 'Her gunners take the hill fort.',
         ),
-        cut(
-          'spareKeys',
-          'You put your spare palace keys into her hand yourself. She passes them down to her captain and comes aboard as your guest.',
-        ),
+        cut('spareKeys', 'You put your spare palace keys into her hand yourself.'),
+        cut('captainKeys', 'She passes them down to her captain.'),
+        cut('guestBoat', 'Your friend comes aboard your ship as your guest.'),
         cut('dispatches', 'A little fleet of dispatch boats slips out ahead with sketches of the handover.'),
         cut(
           'rowers',

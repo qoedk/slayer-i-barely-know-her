@@ -27,7 +27,7 @@ import { warText as war, troopName } from './i18n/battle'
 import { battlefield } from './render/war'
 import { trainError, scoutError } from './sim/battle'
 import { posts, region } from './data/realm'
-import { claimed } from './sim/scouting'
+import { claimed, visibleOpponent } from './sim/scouting'
 import { coast } from './i18n/coast'
 import { computed, signal } from '@preact/signals'
 import * as T from 'three'
@@ -155,7 +155,7 @@ export function commandDesk(
     }
     const foe = [w.hilda, ...w.guards].find(
       (u) =>
-        u.hp && !u.hidden && (!state.contest||state.chart[cell(u.position)]===255) &&
+        u.hp && visibleOpponent(state, u) &&
         near(
           u.position,
           flying(u.kind)?flight.height:u === w.hilda ? 1.42 : 0.82,
@@ -895,7 +895,7 @@ export function commandDesk(
     const fighters = [...w.army, ...w.guards, w.hilda, w.yrsa]
     for (const [i, u] of fighters.entries()) {
       const enemy = i >= w.army.length && u !== w.yrsa
-      if(enemy && (u.hidden || (state.contest&&state.chart[cell(u.position)]!==255))) continue
+      if (enemy && !visibleOpponent(state, u)) continue
       const health = u.hp / ranks[u.kind].hp
       if (
         !u.hp ||

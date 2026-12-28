@@ -32,3 +32,13 @@ First three complete **automated Chrome journeys** from home on the production c
 | Pact | AABAABBA | 163189 | 1291 | Both women dance |
 
 The first pass exposed a fast capture on the private signal in chapter 4. Review the barge timing and physical interception. Repeat the alternate orders through the saved archive, pressure tests and full regressions after tuning.
+
+## 28 December · field tuning and the second order
+
+Pilots on the same base. Played all three saved victories again in Chrome through the replay warning and the earned chapter 8. The seed and first seven orders survived. The second tactic added its own review. Crown B won on tick 1003, Courts B on 870 and Pact B on 1199. Checked the keys in hand, the aunt's order card and the dance. See the [pilot log](evidence/pilots.csv) for the initial chapters and earned replays. The replays used the later build with the ceasefire correction.
+
+- Chapter 1 now shows the pursuing rival and an actual volley. Six distinct people, including the baker last, must board. The [captain](evidence/captain.jpg) is identifiable by his cuff when he sees the keys, gives the guest his berth, looks away and takes the prisoners.
+- Chapter 4 now makes the crew catch a moving scow, man the bank and board under a lock deadline. The rival's riders and the private signal bring boats to different locks. Checked going over the deadline and restoring either approach. In chapter 5 the keeper must be there to release the bird.
+- Chapter 7's recall no longer cancels the rival at a mast. The Courts counterattack waits for all three positions. The coffin carries real guards and the stair is fought on foot. Interrupted the palace occupation on tick 240 and repeated the same test at the tower and the three masts. All the interventions and the two earlier orders have separate assertions in tests/storyInterventions.test.ts.
+- [20 simulation defeats and recoveries](evidence/retries.csv) via `bun tools/storyRetries.ts`. Seed 9, Normal, placement 0 and the Japanese, Egyptian and Viking cast above. Each row retreats, waits for the loss, restores the stored boundary and wins with the selected order. No vote on loss.
+- These are intermediate results. Re-run both sets of journeys after the remaining reliability and visual checks. Recording approval in the other story is still open.

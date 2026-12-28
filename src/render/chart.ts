@@ -8,6 +8,7 @@ import { warText } from '../i18n/battle'
 import { crane } from '../data/crane'
 import { landscape,japanMap,roads,deltaMap, atlas, cell, centre, cols, rows, hash } from '../sim/terrain'
 import type { State } from '../sim/harbour'
+import { visibleOpponent } from '../sim/scouting'
 import type { Point } from '../data/harbour'
 import { region as r, posts, caches } from '../data/realm'
 import { coast } from '../i18n/coast'
@@ -327,7 +328,7 @@ export function cartographer() {
       g.setLineDash([])
     }
     if (expanded) for (const site of s.sites) dot(site, 3.8, '#e1c077')
-    for (const u of s.war.guards) if (!u.hidden && (!s.contest || s.chart[cell(u.position)]===255) && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
+    for (const u of s.war.guards) if (visibleOpponent(s, u) && (expanded || u.raid)) dot(u.position, u.raid ? 7 : 4, '#ff553a')
     for (const u of s.war.army) dot(u.position, 5, '#77f9f0')
     if(s.war.ruse.tower)dot(s.war.ruse.tower,6,'#ffd3e3')
     if(s.war.enemyRuse.tower && s.chart[cell(s.war.enemyRuse.tower)]===255)dot(s.war.enemyRuse.tower,6,'#ff553a')

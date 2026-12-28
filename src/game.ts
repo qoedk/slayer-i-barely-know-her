@@ -1051,6 +1051,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const simulationMs = measuring ? performance.now() - started : 0
     while (seen < state.notices.length) {
       const n = state.notices[seen++]!
+      // The regional watch posts still pay tribute. Their tutorial would
+      // give a competing capture order in the middle of a story objective.
+      if (campaignBook && n.type === 'found') continue
       const chest = caches[n.index]!
       if (n.type === 'cache') say(coast.cache + '  ·  +' + chest.amount + ' ' + ui[chest.kind])
       else if (n.type === 'lost') say(saga.lost + ' ' + coast.names[n.index])

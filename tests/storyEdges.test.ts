@@ -2,10 +2,13 @@ import { test, expect } from 'vitest'
 import { resolve, valid, type Run } from '../src/sim/stories'
 import { advance, order, plan, point, prepare, resume } from '../src/sim/storyBattle'
 import { start, step } from '../src/sim/harbour'
+import { visibleOpponent } from '../src/sim/scouting'
+import { cell } from '../src/sim/terrain'
 import { decode, snapshot } from '../src/match'
 import { votes } from '../src/data/stories'
 import { scenes } from '../src/i18n/stories'
 import { setupFor } from '../src/sim/stories'
+import { march } from './storyPlay'
 
 const base: Run = {
   story: 'takeover',
@@ -22,6 +25,20 @@ function setup(r: Run) {
   resume(r, b)
   return { s, b }
 }
+test('a garrison cannot be targeted through the mist or tracked by its health bar', () => {
+  const { s } = setup(base)
+  const u = s.war.guards[0] ?? s.war.hilda
+  const sector = cell(u.position)
+  s.chart[sector] = 100
+  expect(visibleOpponent(s, u)).toBe(false)
+  s.chart[sector] = 255
+  expect(visibleOpponent(s, u)).toBe(true)
+  u.hidden = true
+  expect(visibleOpponent(s, u)).toBe(false)
+  const classic = start()
+  classic.chart[cell(classic.war.hilda.position)] = 0
+  expect(visibleOpponent(classic, classic.war.hilda)).toBe(true)
+})
 test('reset palace on contested tick 240 and protect exact reload boundary', () => {
   const { s, b } = setup(base)
   b.phase = 2
@@ -82,14 +99,26 @@ test('every scene has two choices and no votes after the earned finale', () => {
 test('the first six passengers survive a save and the baker boards last', () => {
   const r: Run = { ...base, orders: '', story: 'byoc' }
   let { s, b } = setup(r)
-  for (let i = 0; i < 400; i++) {
-    step(s)
+  let pursuit = false,
+    impact = false
+  for (let i = 0; i < 1100 && b.mode === 'play'; i++) {
+    step(s, b.elapsed === 40 ? march(s, r, b) : [])
     advance(s, r, b)
-    if (i === 90) {
+    if (i === 90 || (b.roll?.length === 3 && !impact)) {
+      if (i === 90) {
+        expect(b.rescue).toBeUndefined()
+        expect(b.parade[1]?.role).toBe('rival')
+        pursuit = true
+      } else {
+        expect(b.rescue).toBeGreaterThan(90)
+        expect(b.salvo).toBeGreaterThan(b.rescue!)
+        impact = true
+      }
       s = decode(snapshot(s, '')).state
       b = structuredClone(b)
     }
   }
+  expect(pursuit && impact).toBe(true)
   expect(b.roll).toEqual([0, 1, 2, 3, 4, 5])
   expect(s.realm.ships.find((v) => v.id === b.flagship)?.crew).toEqual(b.roll)
 })

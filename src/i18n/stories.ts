@@ -327,6 +327,8 @@ export const places: Record<import('../data/stories').Mark, string> = {
   safe: 'Escape the fire',
   riders: 'Towpath riders',
   signal: 'Private landing',
+  launch: 'Put two guards aboard',
+  hawser: 'Hold the bank for the launch',
   lock: 'Board at the last lock',
   front: 'Printed passes',
   stair: 'Back stair',

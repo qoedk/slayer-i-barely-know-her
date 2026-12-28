@@ -15,7 +15,7 @@ import type { State, Order } from './harbour'
 import type { Fighter } from './battle'
 import { centre, sq } from './terrain'
 import { scout } from './scouting'
-import { chapterKey, resolve, type Run } from './stories'
+import { chapterKey, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, type Events } from './storyEvents'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
@@ -107,7 +107,7 @@ export function point(b: Battle, m: Mark) {
   return b.focus && b.source === m ? b.focus : locationOf(m)
 }
 export function resume(r: Run, b: Battle) {
-  if (b.mode !== 'brief' || b.key !== chapterKey(r) || resolve(r).done) return
+  if (b.mode !== 'brief' || !valid(r) || b.key !== chapterKey(r) || resolve(r).done) return
   b.frame = 0
   b.mode = plan(r).decision === 0 ? 'order' : 'play'
 }
@@ -115,6 +115,7 @@ export function order(r: Run, b: Battle, key: string, c: Choice) {
   if (
     b.mode !== 'order' ||
     b.pending ||
+    !valid(r) ||
     resolve(r).done ||
     b.key !== chapterKey(r) ||
     b.scenario !== key ||
@@ -131,12 +132,19 @@ function available(u: Fighter) {
   return u.hp > 0 && !u.tower && !flying(u.kind)
 }
 export function controlled(b: Battle, u: Fighter) {
-  return available(u) && (b.activeCourt === undefined || b.simultaneous || u.court === b.activeCourt)
+  return (
+    available(u) &&
+    !b.delegation?.ids.includes(u.id) &&
+    (b.activeCourt === undefined ||
+      b.simultaneous ||
+      u.court === b.activeCourt ||
+      !!b.bearerGuard?.includes(u.id))
+  )
 }
 // These are ordinary army commands. Every destination is reached by the game's
 // pathfinder. A detachment at one flag keeps its orders when another is sent.
 export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo = false): Order[] {
-  if (b.mode !== 'play' || b.key !== chapterKey(r)) return []
+  if (b.mode !== 'play' || !valid(r) || b.key !== chapterKey(r)) return []
   const stage = plan(r, b.pending).stages[b.phase],
     mark = stage?.targets[index]
   if (!stage || !mark) return []
@@ -150,6 +158,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const units = s.war.army.filter((u) => controlled(b, u))
   const detachment = units.filter((u, i) => {
     if (onlyCargo) return dropped || escort.has(u.id)
+    if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
     if (stage.deliver && escort.has(u.id)) return index === 0
     if (b.simultaneous && stage.targets.length > 1) {
       if (stage.targets.length === 2) return (u.court === factionSlug('woodland')) === (index === 1)
@@ -176,9 +185,12 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
 function carriers(b: Battle, units: Fighter[]) {
   const used = new Set(b.cargo.map((p) => p.id))
   for (const item of b.cargo) {
+    const fan = item.source === 'fan' || item.source === 'escort'
+    const canRecover = (v: Fighter) => !used.has(v.id) && closeTo(v.position, item.at, field.radius)
     const u =
       units.find((v) => v.id === item.id) ??
-      units.find((v) => !used.has(v.id) && closeTo(v.position, item.at, field.radius))
+      (fan ? units.find((v) => b.bearerGuard?.includes(v.id) && canRecover(v)) : undefined) ??
+      units.find(canRecover)
     item.id = u?.id
     if (u) {
       used.add(u.id)
@@ -187,11 +199,36 @@ function carriers(b: Battle, units: Fighter[]) {
   }
   return used
 }
+// A severed command stops that army immediately. Without this a cavalry
+// company lured away from its own flag could keep firing on the other
+// detachment after the orders had been cut. These are withdrawals, not kills.
+function ceasefire(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
+  const signed = (b.signed ??= [])
+  for (let i = 0; i < stage.targets.length; i++) {
+    if (b.flags[i] || !here[i]?.length) continue
+    const mark = stage.targets[i]!
+    const strength = mark === 'horses' ? (b.guards ?? []) : [...(b.crewIds ?? []), ...(b.posted ?? [])]
+    if (s.war.guards.some((g) => g.hp && closeTo(g.position, point(b, mark), field.radius))) continue
+    b.flags[i] = true
+    for (const id of strength) if (!signed.includes(id)) signed.push(id)
+    s.war.guards = s.war.guards.filter((g) => !strength.includes(g.id))
+  }
+}
 function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter[]) {
   const mark = stage.targets[0]!
   if (stage.pick) {
-    for (const u of ready.slice(0, stage.pick))
-      b.cargo.push({ source: mark, at: { ...u.position }, id: u.id, serial: b.cargo.length })
+    const judges =
+      mark === 'ballroom' || mark === 'chute'
+        ? [factionSlug('egypt'), factionSlug('japan'), factionSlug('france')]
+        : []
+    for (const [i, u] of ready.slice(0, stage.pick).entries())
+      b.cargo.push({
+        source: mark,
+        at: { ...u.position },
+        id: u.id,
+        serial: b.cargo.length,
+        guest: judges[i],
+      })
   }
   if (stage.deliver) b.cargo = []
   for (const key of stage.targets) if (!b.heldSites.includes(key)) b.heldSites.push(key)
@@ -205,10 +242,7 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
   b.started = false
   b.counter = b.sent = b.progress = undefined
   b.warning = b.source = b.focus = undefined
-  if (mark === 'signal') {
-    b.source = 'lock'
-    b.focus = { x: district.shore.x, z: Math.min(district.shore.z, b.parade[0]!.at.z) }
-  }
+  b.otherLane = undefined
   b.posted = []
   handover(s, b)
   const { stages, decision } = plan(r, b.pending)
@@ -216,7 +250,7 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
   else if (b.phase === stages.length) b.mode = 'won'
 }
 export function advance(s: State, r: Run, b: Battle) {
-  if (b.mode !== 'play' || b.key !== chapterKey(r) || resolve(r).done) return
+  if (b.mode !== 'play' || !valid(r) || b.key !== chapterKey(r) || resolve(r).done) return
   const stage = plan(r, b.pending).stages[b.phase]
   if (!stage) return
   if (!b.wave) {
@@ -230,7 +264,12 @@ export function advance(s: State, r: Run, b: Battle) {
   const here = targets.map((p) =>
     units.filter((u) => controlled(b, u) && closeTo(u.position, p, field.radius)),
   )
-  b.contested = targets.map((p) => s.war.guards.some((g) => g.hp && closeTo(g.position, p, field.radius)))
+  if (stage.parallel) ceasefire(s, b, stage, here)
+  b.contested = targets.map(
+    (p, i) =>
+      !(stage.parallel && b.flags[i]) &&
+      s.war.guards.some((g) => g.hp && closeTo(g.position, p, field.radius)),
+  )
   b.flags = targets.map((_, i) =>
     Boolean((here[i]!.length && !b.contested![i]) || (stage.parallel && b.flags[i])),
   )
@@ -275,14 +314,22 @@ export function filterCommands(s: State, b: Battle, orders: Order[]) {
     if (
       cmd.type === 'realm' &&
       cmd.index === b.flagship &&
-      (b.scenario === 'byoc1' || b.scenario === 'Pact') &&
+      (b.scenario === 'byoc1' ||
+        b.scenario === 'Pact' ||
+        b.scenario === 'byoc4' ||
+        ((b.scenario === 'Crown' || b.scenario === 'Street') && !b.landed)) &&
       ['board', 'load', 'land', 'sail', 'beach'].includes(cmd.action)
     ) {
       orders.splice(i, 1)
       continue
     }
-    if (b.activeCourt === undefined || b.simultaneous) continue
-    const ours = (id: number) => s.war.army.some((u) => u.id === id && u.court === b.activeCourt)
+    if (!b.delegation && (b.activeCourt === undefined || b.simultaneous)) continue
+    const ours = (id: number) =>
+      !b.delegation?.ids.includes(id) &&
+      (b.activeCourt === undefined ||
+        b.simultaneous ||
+        b.bearerGuard?.includes(id) ||
+        s.war.army.some((u) => u.id === id && u.court === b.activeCourt))
     if (
       cmd.type === 'march' ||
       cmd.type === 'assault' ||

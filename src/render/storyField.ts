@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
-import { locations, locationOf as at, district, type Mark } from '../data/storyMaps'
-import { maps, field, choreography as cue } from '../data/stories'
+import { battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
+import { maps, field, operations as op, choreography as cue } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
@@ -16,6 +16,7 @@ import { processions } from './storyProcession'
 import { makeVillager, type VillagerRole } from './villagers'
 import { makeQueen } from './queen'
 import { townBuilding } from './town'
+import { model } from './war'
 
 const { gold, light, ruby, mint, bronze, teak } = enamel
 const y: number = cfg.height
@@ -160,6 +161,39 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const m of districts[maps[b.scenario]]) site(m)
   }
   furnish()
+  if (b.scheme) {
+    // Both alternate roads are visible on the survey. There is only
+    // one diamond fan and it must be with this run's lawful custodian.
+    const fan = parts.get('fan')
+    if (fan) {
+      const start = at(b.scheme)
+      fan.position.set(start.x, y + 0.657, start.z + 0.319)
+      actors.push(() => {
+        fan.visible = !b.heldSites.includes(b.scheme!)
+      })
+    }
+    if (r.orders[8] === 'B') {
+      const crossing = at('crossing')
+      const stalls = [-1, 1].map((side) => object('cart', crossing, y, 0.84, (side * Math.PI) / 2))
+      actors.push(() => {
+        for (const [i, stall] of stalls.entries()) {
+          stall.visible = b.block !== undefined && b.block > s.tick
+          if (!stall.visible) continue
+          const q = Math.min(1, (b.block! - s.tick) / cfg.tick)
+          stall.position.z = crossing.z + (i ? 1 : -1) * 1.272
+          stall.position.x = crossing.x - (1 - q) * 4.093
+        }
+      })
+    }
+    const pennant = object('pennon', district.street.approach, y, 0.816)
+    actors.push(() => {
+      const leader = s.war.army.find((u) => u.hp && b.delegation?.ids.includes(u.id))
+      pennant.visible = !!leader
+      if (!leader) return
+      pennant.position.set(leader.position.x - 0.375, y + 0.787, leader.position.z)
+      pennant.rotation.y = b.delegation?.returning ? Math.PI : 0
+    })
+  }
   if (r.story === 'takeover') {
     object('table', { x: 40, z: -19 })
     const owner =
@@ -185,13 +219,13 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     group.add(flash)
     actors.push((t) => {
       const ship = crew(s, b)
-      patch.visible = !!ship && (b.scenario === 'Pact' || !!b.roll?.length)
-      shoe.visible = b.scenario === 'byoc1' && !!b.roll?.length
+      patch.visible = !!ship && (b.scenario === 'Pact' || b.salvo !== undefined)
+      shoe.visible = b.scenario === 'byoc1' && b.roll?.length === cue.six
       shoe.position.set(45.262, y + 0.083, -3.718)
       flash.visible = false
       if (ship && patch.visible) {
         patch.position.set(ship.x, 1.057 + 0.07 * Math.sin(t * 2 + ship.id), ship.z)
-        if (b.scenario === 'byoc1' && b.roll!.length <= 2) {
+        if (b.scenario === 'byoc1' && b.salvo !== undefined && s.tick - b.salvo < cfg.tick) {
           flash.visible = true
           flash.position.set(ship.x, 1.95, ship.z)
         }
@@ -218,7 +252,18 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   if (b.scenario === 'Crown') {
     const baker = figure('baker', at('colours'), 'wave')
     const flag = object('pennant', at('colours'), y, 0.91)
+    const coffin = parts.get('coffin')!
     actors.push((t) => {
+      const ship = crew(s, b)
+      coffin.visible = b.pending === 'A' && !!ship
+      if (ship && !b.landed) {
+        coffin.rotation.y = 0
+        coffin.position.set(ship.x, 0.862 + 0.07 * Math.sin(t * 2 + ship.id), ship.z + 1.262)
+      } else {
+        const gate = at('coffin')
+        coffin.rotation.y = 1.15
+        coffin.position.set(gate.x, y, gate.z - markers.landmarkOffset)
+      }
       baker.visible = flag.visible = b.pending === 'B'
       const first = s.war.army.find((a) => a.hp && a.kind === 'guard')
       if (b.phase && first) {
@@ -229,6 +274,44 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
       flag.position.copy(baker.position)
       flag.position.x -= 0.314
+    })
+  }
+  if (b.scenario === 'Courts') {
+    const flash = glow(0, 0, 0, 4)
+    const plume = object('fire', district.moorings, 1, 0.54)
+    group.add(flash)
+    actors.push(() => {
+      const ship = crew(s, b)
+      flash.visible = plume.visible = !!ship && b.salvo !== undefined && s.tick - b.salvo < cfg.tick / 2
+      if (ship && flash.visible) {
+        const q = (s.tick - b.salvo!) / cfg.tick
+        flash.position.set(ship.x + 0.48, 1.42, ship.z + 0.76)
+        plume.position.copy(flash.position)
+        plume.scale.setScalar(0.82 - q)
+      }
+    })
+  }
+  if (b.scenario === 'takeover10') {
+    // Let the player inspect both emplacements before crossing Ready.
+    // Replace these parked engines with the six combatants on that tick.
+    const piece = model('catapult', true, 1, courtFor(cast.jade).art).rig.root
+    const waiting = battery.map((p) => place(piece.clone(), p, y, 1, -Math.PI / 2))
+    actors.push(() => {
+      for (const q of waiting) q.visible = !b.crewIds
+    })
+  }
+  const slide = () => 1 - Math.min(1, (b.turns ?? 0) / op.drawers)
+  if (b.scenario === 'Judges') {
+    const drawers = object('drawers', at('chute'), y, 0.82)
+    const shields = Array.from({ length: op.guard }, () => object('shield', at('ballroom'), y, 0.806))
+    actors.push(() => {
+      drawers.visible = b.pending === 'B' && b.phase === 4
+      drawers.position.set(at('chute').x, y + 1.348 * slide(), at('chute').z + 1.26 - slide() * 2.367)
+      for (const [i, shield] of shields.entries()) {
+        const guard = s.war.army.find((u) => u.id === b.shieldWall?.[i])
+        shield.visible = !!guard
+        if (guard) shield.position.set(guard.position.x - 0.418, y + 0.481, guard.position.z + 0.297)
+      }
     })
   }
   if (b.scenario === 'Judges' || b.scenario === 'takeover5' || b.scenario === 'takeover11') {
@@ -245,15 +328,21 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
           b.scenario !== 'takeover11' && (!b.pending || b.scenario === 'takeover5' || b.phase < 6)
         if (!root.visible) return
         if (b.scenario === 'Judges') {
-          const prisoner = b.cargo.filter((v) => v.source === 'ballroom' || v.source === 'chute')[i]
+          const prisoner = b.cargo.find((v) => v.guest === index)
           const a = prisoner?.at ?? (b.pending ? at(b.pending === 'A' ? 'ballroom' : 'chute') : start)
+          const fall = b.pending === 'B' && !prisoner ? slide() : 0
           root.position.set(
             a.x + (prisoner?.id !== undefined ? -0.801 : b.pending ? (i - 1) * 1.609 : 0),
-            y,
-            a.z + 0.678,
+            y + 1.348 * fall,
+            a.z + 0.678 - 2.367 * fall,
           )
-          root.rotation.y = b.pending === 'A' && i === 0 ? 2 * Math.PI * Math.min(1, (b.turns ?? 0) / 100) : 0
-          judge.animate(t, prisoner?.id ? 1 : 0, 0.16)
+          root.rotation.y =
+            b.pending === 'A' && i === 0 ? 2 * Math.PI * Math.min(1, (b.turns ?? 0) / op.turn) : 0
+          judge.animate(
+            t,
+            prisoner?.id !== undefined && s.war.army.some((u) => u.id === prisoner.id && u.moving) ? 1 : 0,
+            0.16,
+          )
         } else {
           const ship = crew(s, b)
           if (ship && b.phase >= 2 && b.pending === 'A')

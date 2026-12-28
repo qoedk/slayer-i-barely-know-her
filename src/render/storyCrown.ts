@@ -22,6 +22,7 @@ import {
   pier,
   push,
   reaction,
+  reachFor,
   sides,
   splash,
   talk,
@@ -321,6 +322,58 @@ function safeWay(d: Company, sea: boolean) {
   }
   d.town('hero', 0.109, -4.107, 0.436)
 }
+// The same officer takes both the keys and the piece of silk. The cuff
+// follows his sword arm even when he turns his back on the escort.
+export function captain(
+  d: Company,
+  x: number,
+  z: number,
+  turn: number,
+  size = 1.811,
+  y = 0,
+  receiving = false,
+) {
+  const root = d.folk('fisher', x, z, turn, receiving ? 'aim' : 'idle', size, y, 'friend')
+  const person = [...d.villagers.values()].find((v) => v.root === root)!
+  const rank = detail(
+    d,
+    'captainStripes',
+    (g) => {
+      g.rod([0, -0.032, 0], [0, 0.12, 0], 0.067, p.blue)
+      for (let i = 0; i < 3; i++) g.rod([0, i * 0.042, 0], [0, i * 0.042 + 0.022, 0], 0.071, p.gold)
+    },
+    x,
+    z,
+    size,
+  )
+  const position = new Vector3()
+  d.fit(() => {
+    person.rightHand.localToWorld(rank.position.set(0, 5, 0))
+    person.rightHand.getWorldQuaternion(rank.quaternion)
+  })
+  return { root, hand: () => person.rightHand.getWorldPosition(position) }
+}
+function entrust(d: Company, keys: boolean) {
+  d.set('deck', 6.841, 0, 1.467, 0, 0.119)
+  const q = d.queen(keys ? 'friend' : 'hero', -1.153, 0, 0.436, 'show')
+  const officer = captain(d, 1.16, 0, -0.715, 1.889, 0, true)
+  const extend = reachFor(q, 1)
+  const item = keys ? d.prop('keys', 0, 0, 1.082) : cloth(d, q, 1)
+  const target = new Vector3()
+  d.during((t) => {
+    const f = ease(t, 0.32, 1.212) - ease(t, 1.889, 2.528)
+    q.root.position.x = -1.153 + 0.597 * f
+    officer.root.position.x = 1.16 - 0.534 * f
+    q.pose.head.rotation.x += 0.294 * f
+    target.copy(officer.hand())
+    extend(target, f)
+    item.position.copy(d.hand(q, 1)).lerp(target, ease(t, 1.235, 1.609))
+    item.position.y -= keys ? 0.927 : 0.048
+    item.position.z += 0.103
+    const zoom = ease(t, 0.089, 1.178) - ease(t, 2.025, 3.126)
+    d.look(tween(7.475, 5.283, zoom), 0, tween(1.562, 1.241, zoom), 0, 0.126)
+  })
+}
 export function standards(d: Company) {
   d.set('lane', 11.682, 0, 1.928, 0, 0.194)
   for (let i = 0; i < 3; i++) {
@@ -429,6 +482,7 @@ export const crownShots = {
     d.prop('patch', -0.891, 0, 1.251)
     d.folk('weaver', 0.636, 0.411, -0.762, 'work', 1.613)
     lineUp(d, 'hero', 5, -1.571)
+    captain(d, 2.359, 0.321, -0.822)
   },
   guardhouse(d) {
     d.set('lane', 8.533)
@@ -471,8 +525,44 @@ export const crownShots = {
   },
   spareKeys(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'deck', 'show', 'smile')
-    pass(d, 'keys', hero, friend, 0.998, -0.431)
+    pass(d, 'keys', hero, friend, 0.998, -0.856)
     d.during((t) => d.look(tween(7.548, 4.217, ease(t, 0.28, 2.576)), 0, 1.794, 0, 0.164))
+  },
+  captainKeys(d) {
+    entrust(d, true)
+  },
+  guestBoat(d) {
+    d.set('river', 10.18, 0, 1.631, 0, 0.318)
+    pier(d, 3.717)
+    const ship = d.ship('hero', -1.625, -0.492, 0, 0.967, false, true)
+    const host = d.queen('hero', -2.147, 0.124, 0.752, 'smile', 2, 0.703, 0.894)
+    const guest = d.queen('friend', 2.085, 0.405, -1.472, 'march', 2, 0.709, 0.258)
+    const plank = detail(
+      d,
+      'gangway',
+      (g) => {
+        for (let i = -3; i <= 3; i++) g.box([i * 0.267, 0, 0], [0.264, 0.11, 1.013], i % 2 ? p.teak : p.oak)
+      },
+      1.181,
+      0.371,
+      1,
+      0,
+      0.562,
+    )
+    plank.rotation.z = -0.327
+    const officer = captain(d, 3.123, 0.626, -0.712, 1.216, 0.271, true)
+    const keys = d.prop('keys', 0, 0, 0.807)
+    d.during((t) => {
+      const f = ease(t, 0.194, 2.089)
+      guest.animate(t, 1 - ease(t, 1.61, 2.122), ease(t, 2, 2.61))
+      guest.root.position.x = 2.085 - 2.404 * f
+      guest.root.position.y = tween(0.269, ship.position.y + 0.75, f)
+      guest.root.rotation.y = -1.472 + 0.741 * ease(t, 1.858, 2.534)
+      host.root.position.y = ship.position.y + 0.75
+      keys.position.copy(officer.hand())
+      keys.position.y -= 0.679
+      keys.position.z += 0.085
+    })
   },
   dispatches(d) {
     d.set('river', 9.637, 0, 0.986, 0, 0.467)
@@ -781,6 +871,18 @@ export const crownShots = {
     d.print('sketch', 0, 0.073, 1.39, 0, 0.811)
     d.troop('friend', 'guard', 1.281, -0.425, -0.233)
   },
+  backTurned(d) {
+    d.set('supper', 8.637, 0, 1.464, 0, 0.238)
+    d.prop('bells', 2.862, -1.776, 0.941)
+    const officer = captain(d, 0.153, 0.989, -0.65)
+    d.during((t) => {
+      officer.root.rotation.y = -0.65 + 3.117 * ease(t, 0.587, 1.603)
+    })
+    for (let i = 0; i < 4; i++) {
+      const veteran = d.troop('hero', 'guard', -1.713 - 1.242 * i, -1.111, 1.444, true)
+      d.move(veteran, [4.029 - 1.182 * i, 0, -1.064], 1.272, 3.72)
+    }
+  },
   mirror(d) {
     d.set('supper', 5.358, 0, 1.889)
     const q = d.queen('friend', -0.69, 0, 0.413, 'smile')
@@ -933,11 +1035,7 @@ export const crownShots = {
     }
   },
   silk(d) {
-    d.set('deck', 6.509, 0, 1.457)
-    const q = d.queen('hero', -1.322, 0, 0.684, 'show')
-    d.troop('friend', 'guard', 1.13, 0, -0.489)
-    const silk = cloth(d, q, 1)
-    d.during((t) => silk.position.lerp(new Vector3(0.879, 1.087, 0.391), ease(t, 0.25, 2.018)))
+    entrust(d, false)
   },
   bearers(d) {
     d.set('river', 9.961)

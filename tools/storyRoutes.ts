@@ -8,11 +8,13 @@ let count = 0,
   checkpoints = 0,
   failures = 0
 const delay = Number(process.argv[2] ?? 0)
+const filter = new RegExp(process.argv[3] ?? '.')
 console.log('scenario,prefix,order,owner,hero,friend,rival,eliminated,result,tick,checkpoints,troops,starts')
 function run(route: string, chapter: number, tactic: Choice, owner: Run['owner'] = 'Both', friend = 1) {
   const r = { ...fromRoute(route, chapter), owner, friend }
-  const { s, b, split, bookmarks } = play(r, tactic, true, delay)
   const x = resolve(r)
+  if (!filter.test(x.id)) return
+  const { s, b, split, bookmarks } = play(r, tactic, true, delay)
   console.log(
     [
       b.scenario,
@@ -43,18 +45,10 @@ function run(route: string, chapter: number, tactic: Choice, owner: Run['owner']
     assert.equal(b.heldSites[2], r.orders[10] === 'A' ? 'balcony' : 'reverse')
     for (const m of ['wharf', 'mine', 'outpost', 'crossing'] as const) assert.ok(b.control?.[m] !== undefined)
   }
-  if (x.ending && r.story === 'byoc')
-    assert.ok(
-      b.assists.includes(
-        r.orders[6] === 'A'
-          ? 'marine'
-          : x.ending === 'Courts'
-            ? 'first'
-            : x.ending === 'Crown'
-              ? 'tower'
-              : 'yard',
-      ),
-    )
+  if (x.ending && r.story === 'byoc') {
+    if (r.orders[6] === 'A') assert.ok(b.assists.includes('marine'))
+    else assert.equal(b.recalled, x.ending === 'Courts' ? 'first' : x.ending === 'Crown' ? 'tower' : 'yard')
+  }
 }
 for (const t of ['A', 'B'] as const) {
   for (const r of ['ABAAABA', 'ABAAABB', 'AAABAAA', 'AAABAAB', 'AABAAAA', 'AABAAAB'])

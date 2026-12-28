@@ -98,6 +98,6 @@ for (const [route, title] of Object.entries({
       await expect(page.locator('.picture[data-error]')).toHaveCount(0)
       await page.screenshot({ path: info.outputPath('last.png') })
       await button('Campaigns').click()
-      await expect(page.getByText('Ending archive')).toBeVisible()
+      await expect(page.getByText('Ending archive', { exact: true })).toBeVisible()
     })
 }

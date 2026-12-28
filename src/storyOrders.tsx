@@ -9,10 +9,11 @@ import type { Run } from './sim/stories'
 import { resolve } from './sim/stories'
 import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
+import { lockWindow } from './sim/storyBarge'
 import { complete } from './sim/settlement'
 import { settings as cfg, type Point } from './data/harbour'
 import { locationOf } from './data/storyMaps'
-import { type Mark, plots, field, fleet } from './data/stories'
+import { type Mark, plots, field, fleet, operations as op, choreography as cue } from './data/stories'
 import { campaignRules } from './data/saga'
 import { instruments as h, loads, retinue, captionFor } from './i18n/storyField'
 import { storyName } from './i18n/storyCast'
@@ -47,8 +48,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const s = d.state,
     ship = crew(s, b),
     id = b.scenario
-  const alive = s.war.guards.filter((g) => g.hp && b.reserve?.includes(g.id))
+  const alive = s.war.guards.filter((g) => g.hp && b.reserve?.includes(g.id) && !b.distracted?.includes(g.id))
   const built = b.works?.[mark]
+  const file = s.war.army.find((u) => u.hp && b.delegation?.ids.includes(u.id))
+  const pursuers = b.pursuers ? s.war.guards.filter((u) => u.hp && b.pursuers!.includes(u.id)) : []
+  const prize = b.cargo.find((c) => c.source === 'fan' || c.source === 'escort')
   const work = mark in plots && !s.sites.some((q) => q.id === built && complete(q))
   const manifest = b.cargo
     .map((c) => loads[c.source])
@@ -63,7 +67,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         fleet.passengers
       : undefined
   const carried = b.cargo.find((c) => c.id === undefined)
-  const press = b.parade.filter((p) => p.role !== 'cavalry' && p.role !== 'thief')
+  const press = b.parade.filter((p) => p.role !== 'cavalry' && p.role !== 'thief' && p.role !== 'rival')
   function link(at: Point, text: string, danger = false) {
     return (
       <button class={danger ? 'warning' : ''} onClick={() => d.pan(at)}>
@@ -73,7 +77,67 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   }
   const list = (
     <div class="story-trace">
+      {mark === 'orchard' && s.tick >= op.ahead - cue.tempo && <span class="warning">{h.escape}</span>}
+      {id === 'byoc1' &&
+        ship &&
+        !b.roll?.length &&
+        link(ship, b.salvo !== undefined ? h.patched : b.rescue ? h.turns : h.aiming)}
+      {mark === 'ready' && (
+        <>
+          <span>{h.inspect}</span>
+          {link(locationOf('horses'), h.cavalry)}
+          {link(locationOf('siegeCrew'), h.siegeTrain)}
+        </>
+      )}
+      {mark === 'horses' && b.flags.some(Boolean) && <span>{h.join}</span>}
+      {b.recalled === mark && <span>{h.recall}</span>}
+      {id === 'Crown' && ship && (
+        <span>
+          {b.landed ? h.landed : h.coffin} · {b.landed?.length ?? ship.army.length}
+        </span>
+      )}
+      {id === 'Crown' && b.sent && <span>{h.breach}</span>}
+      {mark === 'first' && !b.sent && (
+        <span>
+          {h.exposed} · {b.flags.filter(Boolean).length}/3
+        </span>
+      )}
+      {mark === 'first' && b.assists.includes('first') && (
+        <span>
+          {h.alongside} · {storyName(r.rival)}
+        </span>
+      )}
+      {mark === 'first' && b.salvo !== undefined && <span>{h.range}</span>}
+      {mark === 'bird' && !b.held && <span>{h.keeper}</span>}
+      {b.delegation &&
+        file &&
+        link(
+          file.position,
+          (b.delegation.post === 'heralds' ? h.heralds : h.column) +
+            ' · ' +
+            (b.delegation.returning ? h.returning : b.delegation.moving ? h.rendezvous : h.still),
+        )}
+      {b.pursuers &&
+        b.block &&
+        s.tick < b.block &&
+        link(locationOf('crossing'), h.blockade + ' · ' + seconds(b.block - s.tick))}
+      {pursuers.length > 0 &&
+        s.tick >= (b.block ?? 0) &&
+        link(pursuers[0]!.position, h.pursuers + ' · ' + pursuers.length, true)}
+      {prize?.id !== undefined &&
+        b.bearerGuard?.includes(prize.id) &&
+        link(prize.at, prize.source === 'fan' ? h.officialFan : h.royalFan)}
       {work && <span>{b.engineer ? h.provisions : events.building}</span>}
+      {id === 'byoc4' && (
+        <>
+          {link(
+            locationOf('lock'),
+            h.floodgate + ' · ' + seconds(lockWindow(s, b)),
+            lockWindow(s, b) <= cfg.tick * 10,
+          )}
+          {ship && link(ship, h.aboard + ' · ' + ship.army.length + '/' + op.passageCrew)}
+        </>
+      )}
       {mark === 'barracks' && (
         <span>
           {h.originals} · {b.saved?.length ?? 0}/6
@@ -82,11 +146,39 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {b.started && !b.held && id === 'takeover11' && <span class="warning">{events.reset}</span>}
       {mark === 'ballroom' && b.turns && b.flags[0] ? <span>{h.turn}</span> : null}
       {mark === 'score' && (
+        <>
+          <span>
+            {loads.ballroom} · {b.progress ?? 0}/3
+          </span>
+          {b.cargo.map((c) =>
+            c.guest === undefined ||
+            (c.id !== undefined && closeTo(c.at, locationOf('score'), field.arrival)) ? null : (
+              <button
+                class={c.id === undefined ? 'warning' : ''}
+                onClick={() => {
+                  d.pan(c.at)
+                  if (c.id !== undefined)
+                    d.queue([{ type: 'march', ids: [c.id], target: locationOf('score') }])
+                  else d.queue(dispatch(s, r, b, 0, true))
+                }}
+              >
+                {h.splitJudge} · {storyName(c.guest, r.story)}
+              </button>
+            ),
+          )}
+        </>
+      )}
+      {mark === 'arch' && <span>{b.held ? h.beam : b.alignedAt ? h.together : h.queue}</span>}
+      {b.distracted && (
         <span>
-          {loads.ballroom} · {b.progress ?? 0}/3
+          {h.diverted} · {b.distracted.length}
         </span>
       )}
-      {mark === 'arch' && <span>{b.held ? h.beam : h.queue}</span>}
+      {mark === 'wharf' &&
+        id === 'Street' &&
+        ship &&
+        link(ship, h.marines + ' · ' + (b.landed?.length ?? ship.army.length))}
+      {mark === 'keys' && <span class="warning">{h.intercept}</span>}
       {ship && link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
       {b.activeCourt !== undefined && (
         <span>{b.simultaneous ? events.both : storyName(b.activeCourt, r.story)}</span>
@@ -102,6 +194,9 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
             (b.sent ? ' · ' + alive.length : ''),
           true,
         )}
+      {b.otherLane &&
+        (!b.sent || alive.length > 0) &&
+        link(locationOf(b.otherLane), h.otherLane + ' · ' + captionFor(id, b.otherLane), true)}
       {b.salvo !== undefined && id === 'takeover5' && (
         <span class="warning">
           {h.salvo} · {seconds(b.salvo - s.tick)}
@@ -112,13 +207,19 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           p.at,
           retinue[p.role] +
             ' · ' +
-            (p.danger
-              ? h.halt
-              : p.arrived
-                ? h.arrive
-                : p.start > s.tick || (id === 'Street' && mark !== 'arch')
-                  ? h.still
-                  : h.procession),
+            (p.role === 'barge'
+              ? b.block !== undefined
+                ? h.grappled
+                : h.lock + ' ' + ((b.turns ?? 0) + 1) + '/' + cue.locks.length
+              : p.danger
+                ? h.halt
+                : p.waiting
+                  ? h.junction
+                  : p.arrived
+                    ? h.arrive
+                    : p.start > s.tick || (id === 'Street' && mark !== 'arch')
+                      ? h.still
+                      : h.procession),
           !!p.danger,
         ),
       )}
@@ -148,18 +249,27 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     if (interrupted) return marchCue()
   }, [interrupted])
   const until = limit(phase, id) - b.elapsed
-  const remaining = Math.min(until, b.deadline === undefined ? Infinity : b.deadline - s.tick)
+  const remaining = Math.min(
+    until,
+    id === 'byoc4' ? lockWindow(s, b) : b.deadline === undefined ? Infinity : b.deadline - s.tick,
+  )
   const mark = phase.targets[0]!
   const timer =
-    b.deadline === undefined || b.deadline - s.tick > until
-      ? h.timer
-      : id === 'byoc3'
-        ? h.smoke
-        : id === 'byoc5'
-          ? h.dinner
-          : id === 'takeover3'
-            ? h.sauce
-            : h.trunk
+    id === 'byoc4'
+      ? b.block === undefined
+        ? h.floodgate
+        : h.lift
+      : b.deadline === undefined || b.deadline - s.tick > until
+        ? h.timer
+        : id === 'byoc3'
+          ? h.smoke
+          : id === 'byoc5'
+            ? h.dinner
+            : id === 'takeover3'
+              ? h.sauce
+              : id === 'Judges'
+                ? h.intercept
+                : h.trunk
   function march(index: number) {
     const commands = dispatch(s, r, b, index)
     d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
@@ -202,8 +312,11 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const coming = s.war.army.some(
                 (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
               )
+              const silenced = !!phase.parallel && !!b.flags[i]
               const state = b.flags[i]
-                ? h.cleared
+                ? silenced
+                  ? h.cut
+                  : h.cleared
                 : b.contested?.[i]
                   ? h.blocked
                   : coming
@@ -229,7 +342,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                       </small>
                     </span>
                   </button>
-                  <button class="story-march" title={h.ground} onClick={() => march(i)}>
+                  <button class="story-march" disabled={silenced} title={h.ground} onClick={() => march(i)}>
                     {t.march}
                   </button>
                 </div>

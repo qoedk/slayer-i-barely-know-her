@@ -20,6 +20,14 @@ export const district = {
   berth: { x: 49, z: -4 },
   mouth: { x: 49, z: 10 },
   moorings: { x: 49, z: -26 },
+  launchLane: 47,
+  street: {
+    west: { x: 33, z: -12 },
+    east: { x: 55, z: -12 },
+    turn: { x: 77, z: -12 },
+    approach: { x: 63, z: -26 },
+    junction: { x: 63, z: -18 },
+  },
   roads: [
     [
       [27, -6],
@@ -108,9 +116,19 @@ export const groves: Record<Theatre, readonly (readonly [number, number, number,
     [57, -32, 59, -28],
     [61, -46, 65, -42],
     [77, -32, 79, -28],
-    [81, -18, 85, -8],
+    [81, -6, 85, -4],
   ],
 }
+// Jade's engines occupy two distinct rows overlooking the rally point.
+// The gap between rows keeps the six crews out of the rose hedge.
+export const battery = [
+  { x: 81, z: -18 },
+  { x: 81, z: -14 },
+  { x: 81, z: -10 },
+  { x: 85, z: -18 },
+  { x: 85, z: -14 },
+  { x: 85, z: -10 },
+] as const
 export const inChannel = (x: number, z: number) =>
   Math.abs(x - district.river) <= district.halfWidth && z >= district.head
 export const onDeck = (x: number, z: number) =>
@@ -130,6 +148,8 @@ export const locations = {
   safe: [43, -36],
   riders: [37, -30],
   signal: [43, -18],
+  launch: [43, -26],
+  hawser: [43, -12],
   lock: [43, -40],
   front: [63, -12],
   stair: [55, -36],

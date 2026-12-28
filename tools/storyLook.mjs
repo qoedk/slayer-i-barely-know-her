@@ -52,7 +52,7 @@ try {
       ['table', 'children', 'dais', 'grandstand', 'bells', 'stairs'],
       ['cart', 'mill', 'tower', 'mast', 'cage', 'door'],
       ['grove', 'oven', 'chute', 'carpet', 'wine', 'fountain'],
-      ['barrel', 'cart', 'table', 'stairs', 'oven', 'children'],
+      ['barrel', 'cart', 'drawers', 'stairs', 'oven', 'children'],
     ]
     function rows(list) {
       return list.map((row) =>
