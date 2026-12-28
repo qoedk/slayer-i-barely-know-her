@@ -1,4 +1,4 @@
-import { district as storyLand, groves, inChannel, onDeck, type Theatre } from '../data/storyMaps'
+import { district as storyLand, groves, inChannel, onDeck, surveyLots, type Theatre } from '../data/storyMaps'
 import { geography, type Geography } from '../data/geography'
 import { houses, type Faction } from '../data/dynasty'
 import { ports, type Port } from '../data/waterfront'
@@ -440,6 +440,10 @@ function buildAtlas(bridges: Point[]) {
   for (const i of flood) {
     const p = centre(i)
     if ((!scattered && p.x < 31) || inVillage(p) || road(p.x, p.z) < 3 || atlas[i] !== 'grass' || hash(i, 29) > 0.19) continue
+    if (theatre && (
+      (Math.abs(p.x - storyLand.river) < storyLand.bankClearance && p.z >= storyLand.head - storyLand.halfDeck) ||
+      surveyLots.some((q) => sq(q, p) < storyLand.farmClearance ** 2)
+    )) continue
     if ([...posts, ...caches, ...lots].some((q) => sq(q, p) < 56) || clearings.some((q) => sq(q, p) < 155))
       continue
     if (c.camps.some((a, i) => i < seats && sq(a, p) < 144)) continue

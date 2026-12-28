@@ -1,4 +1,4 @@
-import { field, deployment, type Choice, type Mark, type Scenario } from '../data/stories'
+import { field, deployment, operations as op, type Choice, type Mark, type Scenario } from '../data/stories'
 import { resolve, type Run } from './stories'
 
 export type Phase = {
@@ -88,7 +88,7 @@ export function plan(r: Run, pending?: Choice) {
       choose(hold(a ? 'bells' : 'wine'))
       break
     case 'takeover3':
-      add(pick(water ? 'boat' : 'orchardGate'))
+      add(pick(water ? 'boat' : 'orchardGate', op.dishes))
       if (r.owner === 'Both') add(visit('orchardGate'))
       choose(deliver(a ? 'kitchen' : 'service'))
       break

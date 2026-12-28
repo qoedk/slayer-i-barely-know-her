@@ -164,7 +164,7 @@ function safe(b: Battle, s: State) {
     b.mode === 'play' &&
     b.elapsed === 0 &&
     (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
-    (b.deadline === undefined || b.deadline - s.tick >= recordLimits.reloadMargin || !!b.pending)
+    (b.deadline === undefined || b.deadline - s.tick >= recordLimits.reloadMargin)
   )
 }
 export function saveStory(s: State, snapshot: (s: State, name: string) => string) {

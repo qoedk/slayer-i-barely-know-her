@@ -7,7 +7,8 @@ import { storyName as name } from './i18n/storyCast'
 import { FieldOrders, Pace } from './storyOrders'
 import { cause, captionFor } from './i18n/storyField'
 import { events, scenes, storyText as t, programme as p } from './i18n/stories'
-import { type Choice } from './data/stories'
+import { type Choice, operations } from './data/stories'
+import { settings } from './data/harbour'
 import { resolve, type Run } from './sim/stories'
 import { resume, order, plan } from './sim/storyBattle'
 import { active, changes, launchStory, warning, closeChapter, rememberFrame, problem } from './storySave'
@@ -76,7 +77,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
     changes.value++
   }
   function leave() {
-    checkpoint(d.state)
+    if (!checkpoint(d.state) && !confirm(t.leaveUnsaved)) return
     location.replace('?campaigns')
   }
   const label =
@@ -132,7 +133,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
         )}
         {mode === 'order' && (
           <section class="choice-panel">
-            <p>{p.decision}</p>
+            <p>{id === 'takeover3' ? p.serving(operations.serve / settings.tick) : p.decision}</p>
             {orders.map(([text, detail], i) => (
               <button aria-pressed={choice === (i ? 'B' : 'A')} onClick={() => choose(i ? 'B' : 'A')}>
                 {text}

@@ -42,3 +42,9 @@ Pilots on the same base. Played all three saved victories again in Chrome throug
 - Chapter 7's recall no longer cancels the rival at a mast. The Courts counterattack waits for all three positions. The coffin carries real guards and the stair is fought on foot. Interrupted the palace occupation on tick 240 and repeated the same test at the tower and the three masts. All the interventions and the two earlier orders have separate assertions in tests/storyInterventions.test.ts.
 - [20 simulation defeats and recoveries](evidence/retries.csv) via `bun tools/storyRetries.ts`. Seed 9, Normal, placement 0 and the Japanese, Egyptian and Viking cast above. Each row retreats, waits for the loss, restores the stored boundary and wins with the selected order. No vote on loss.
 - These are intermediate results. Re-run both sets of journeys after the remaining reliability and visual checks. Recording approval in the other story is still open.
+
+## 28 December · field of view and records
+
+Rechecked the moving funeral barge with its new deck attachment. Compare [riders at the lock](evidence/lock.jpg) and [the captain's signal](evidence/signal.jpg). The coffin follows the heading and roll. The posted route, height of the lock and real number on board stay legible in action. Before boarding the last two the shore party can still get into difficulty.
+
+The [new save checks](../SAVES.md) reject damaged manifests, duplicate or invalid IDs and mismatched patrol data. The archive test fills the book with different castings and then appends more. It keeps the oldest Pact B discovery even after 306 Crown A results. Negative checks include duplicate troop numbers, a forged passenger, a false court in joint command and the wrong mode. See tests/storySave.test.ts for the individual fixtures.

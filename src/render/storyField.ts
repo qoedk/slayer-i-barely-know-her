@@ -13,6 +13,7 @@ import { Batch, glow } from './craft'
 import { propModel, enamel, dies, type Prop } from './storyProps'
 import { landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
+import { onDeck } from './storyDeck'
 import { makeVillager, type VillagerRole } from './villagers'
 import { makeQueen } from './queen'
 import { townBuilding } from './town'
@@ -161,6 +162,19 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const m of districts[maps[b.scenario]]) site(m)
   }
   furnish()
+  if (b.scenario === 'takeover3') {
+    for (let i = 0; i < op.dishes; i++) {
+      const dish = object('cloche', at('orchardGate'), y, b.flagship ? 0.916 : 1.21)
+      const side = i ? 1 : -1
+      actors.push(() => {
+        dish.visible = !b.phase
+        if (!dish.visible) return
+        const boat = crew(s, b)
+        if (boat) onDeck(boat, dish, side * 0.847, 0.82)
+        else dish.position.set(locations.orchardGate[0] + side * 1.34, y + 0.096, locations.orchardGate[1])
+      })
+    }
+  }
   if (b.scheme) {
     // Both alternate roads are visible on the survey. There is only
     // one diamond fan and it must be with this run's lawful custodian.
@@ -217,14 +231,14 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     const shoe = object('shoe', district.shore, y, 1.276)
     const flash = glow(0, 0, 0, 4)
     group.add(flash)
-    actors.push((t) => {
+    actors.push(() => {
       const ship = crew(s, b)
       patch.visible = !!ship && (b.scenario === 'Pact' || b.salvo !== undefined)
       shoe.visible = b.scenario === 'byoc1' && b.roll?.length === cue.six
       shoe.position.set(45.262, y + 0.083, -3.718)
       flash.visible = false
       if (ship && patch.visible) {
-        patch.position.set(ship.x, 1.057 + 0.07 * Math.sin(t * 2 + ship.id), ship.z)
+        onDeck(ship, patch, -0.317, 0.915, 0, Math.PI / 2)
         if (b.scenario === 'byoc1' && b.salvo !== undefined && s.tick - b.salvo < cfg.tick) {
           flash.visible = true
           flash.position.set(ship.x, 1.95, ship.z)
@@ -257,8 +271,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const ship = crew(s, b)
       coffin.visible = b.pending === 'A' && !!ship
       if (ship && !b.landed) {
-        coffin.rotation.y = 0
-        coffin.position.set(ship.x, 0.862 + 0.07 * Math.sin(t * 2 + ship.id), ship.z + 1.262)
+        onDeck(ship, coffin, 0.734, 0.807, 0, Math.PI / 2)
       } else {
         const gate = at('coffin')
         coffin.rotation.y = 1.15

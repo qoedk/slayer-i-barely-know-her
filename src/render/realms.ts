@@ -17,6 +17,7 @@ import { longship } from './ships'
 import { skiff } from './industry'
 import type { State } from '../sim/harbour'
 import { workLine, type Structure } from '../sim/realm'
+import { registerHull } from './storyDeck'
 import type { Point } from '../data/harbour'
 import { makeVillager } from './villagers'
 
@@ -544,6 +545,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
       if (v.path[0] && (v.path[0].x !== v.x || v.path[0].z !== v.z))
         heading.set(v.id, Math.atan2(v.path[0].z - v.z, v.x - v.path[0].x))
       ship.rotation.y = heading.get(v.id) ?? 0
+      if (s.realm.setup.theatre) registerHull(v, ship)
       if (chosen.includes(v.id)) {
         const ring = show('ring' + v.id, () => new T.Mesh(ringShape, ringPaint), v.x, v.z, 0.24)
         ring.renderOrder = 4

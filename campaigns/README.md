@@ -2,7 +2,7 @@
 
 27 December 2026 · *Slayer… I Barely Know Her!* · Full spoilers
 
-**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. The playable implementation is in review on `codex/both-campaigns`. [Build both campaigns](BUILD_BOTH.md) is the original commission. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md), [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) and [visual comparisons](REVIEW.md) for current evidence and recording gaps.
+**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. The playable implementation is in review on `codex/both-campaigns`. [Build both campaigns](BUILD_BOTH.md) is the original commission. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md), [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md), [visual comparisons](REVIEW.md) and [save guide](SAVES.md) for current evidence and recording gaps.
 
 | Campaign | Read the story | Work on the choices | Build just this one |
 | --- | --- | --- | --- |

@@ -491,6 +491,7 @@ export const storyText = {
   retry: 'Retry checkpoint',
   restart: 'Restart chapter',
   leave: 'Campaign menu',
+  leaveUnsaved: 'The current checkpoint could not be saved. Leave anyway and keep the last good save?',
   find: 'Find',
   march: 'March',
   held: 'Held',
@@ -588,5 +589,9 @@ export const programme = {
   chapter: 'Chapter',
   signature: 'Return to Sender',
   decision: 'Choose an order. You can change your mind until you confirm.',
+  serving: (seconds: number) =>
+    'Two dishes ready. The cook’s whisking in the last of the butter. Once you confirm, you have ' +
+    seconds +
+    ' seconds to get both to the table and secure it.',
   current: 'Current chapter',
 }

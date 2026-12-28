@@ -172,6 +172,51 @@ function fan(g: Batch) {
   g.ball([0, 0.045, 0.045], [0.104, 0.104, 0.085], bronze)
   g.ball([0, 0.045, 0.1], [0.065, 0.065, 0.044], mint)
 }
+function salver(g: Batch) {
+  round(g, 0, 0.464, 0.086, ice, 0.637)
+  loop(g, [0, 0.084, 0], 0.638, 0.026, gold, true)
+  for (const i of both) {
+    loop(g, [i * 0.674, 0.074, 0], 0.136, 0.024, gold, true)
+    g.rock([i * 0.775, 0.094, 0], [0.081, 0.047, 0.15], light)
+  }
+}
+function lid(g: Batch) {
+  round(g, 0, 0.574, 0.106, blue, 0.569)
+  loop(g, [0, 0.038, 0], 0.585, 0.032, ice, true)
+  // Lathed silver dome. The lower edge stays flat when Sari lifts it.
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 12,
+      b = ((i + 1) * Math.PI) / 12
+    round(
+      g,
+      0.098 + 0.426 * Math.sin(a),
+      0.571 * Math.cos(a),
+      0.426 * (Math.sin(b) - Math.sin(a)),
+      i === 4 ? pearl : ice,
+      0.571 * Math.cos(b),
+    )
+  }
+  round(g, 0.499, 0.139, 0.068, gold, 0.07)
+  loop(g, [0, 0.664, 0], 0.103, 0.032, gold)
+}
+function cloche(g: Batch) {
+  salver(g)
+  lid(g)
+}
+function roast(g: Batch) {
+  salver(g)
+  for (const i of both) {
+    g.rock([i * 0.322, 0.11, 0.142], [0.119, 0.092, 0.156], spruce)
+    g.ball([i * 0.269, 0.148, 0.29], [0.1, 0.093, 0.067], ruby)
+    g.ball([i * 0.22, 0.216, -0.084], [0.094, 0.112, 0.172], bronze, [0.61, i * 0.286, 0])
+    g.rod([i * 0.237, 0.272, -0.138], [i * 0.327, 0.355, -0.268], 0.034, chalk)
+    g.rock([i * 0.33, 0.351, -0.269], [0.062, 0.051, 0.048], pearl)
+  }
+  g.ball([0, 0.264, 0.028], [0.264, 0.192, 0.362], oak)
+  g.rod([0.025, 0.201, 0.252], [0.086, 0.336, 0.385], 0.069, bronze, 0.048)
+  g.rock([0.09, 0.352, 0.382], [0.092, 0.081, 0.091], bronze)
+  g.rod([0.138, 0.357, 0.425], [0.234, 0.339, 0.428], 0.044, light, 0.003)
+}
 function lunch(g: Batch) {
   g.rod([0, 0, 0], [0, 0.36, 0], 0.28, oak, 0.42, 12)
   for (let i = 0; i < 4; i++) loop(g, [0, i * 0.093 + 0.049, 0], 0.305 + i * 0.032, 0.024, bread, true)
@@ -449,6 +494,9 @@ export const dies = {
   little: (g: Batch) => chair(g, true),
   throne: (g: Batch) => chair(g, false),
   fan,
+  cloche,
+  roast,
+  lid,
   lunch,
   book,
   letter,

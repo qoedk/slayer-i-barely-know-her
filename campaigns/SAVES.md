@@ -1,0 +1,29 @@
+# Campaign progress, replay and recovery
+
+The two books live in the current browser profile. A saved place depends on that origin. There is no account upload or server copy.
+
+| Book | Active key | Small chapter record |
+| --- | --- | --- |
+| Return to Sender | `ravenfjord.campaign.1.byoc` | `ravenfjord.campaign.1.byoc.chapters` |
+| Neighbourhood Takeover | `ravenfjord.campaign.1.takeover` | `ravenfjord.campaign.1.takeover.chapters` |
+
+Open **Campaigns** from home. Pick **New campaign**, choose the cast or neighbour and select **Begin**. A confirmed replacement starts a fresh run and keeps the archive. **Continue** opens the current place, including the shot in progress. **Finish the scene** means the win is already recorded. A completed book offers its chapter list and ending archive.
+
+### What gets written
+
+- The version 1 envelope holds a revision, the run (seed, token, story, cast, neighbour and winning orders), the ordered decision IDs, cast slugs and archive. Court numbers use the same append-only registry as the skirmish saves. A name change does not affect a casting. The ledger and slugs cross-check the numeric record. Test fixtures can omit those two derived lists.
+- The active chapter holds the current battle and one serialised world. The world includes the map, roster, stock, actors, routes, simulation tick, player and opposition. The battle stores the pending order, phase, commitments, escort manifest, ownership, deadlines, scheduled attacks, scene mode and shot. The retry keeps at most one more world and battle. There is no full world for every order.
+- Choosing an order in the panel only highlights it. Escape clears that choice. Confirmation during a fight records a commitment. Only victory appends an order. Returning to the menu during a closing scene restores that scene with the same result. Repeated saves of the closing shot cannot append again.
+- The game saves changes of phase, meaningful scene changes, confirmations, victories, loss recovery, a periodic checkpoint every 400 ticks, and leave and page-hide progress. The retry point favours a phase start with enough time left. Losing restores a playable boundary. A chapter restart uses the original seed and earlier wins.
+- Selecting a completed chapter warns before replacing the current suffix. A successful write keeps the original cast and earlier prefix with a new run token. Replaying a finale therefore gives the same battle and a new chance to choose its tactic. The old review stays available.
+- Archive review uses the winning run and never writes a new result. For the same ending, tactic and cast (or Hostess and landowner), the latest performance replaces its earlier recording. At the 256-performance limit, a new casting displaces the oldest surplus performance while preserving the last example of each earned ending and tactic. This limit affects large numbers of different BYOC casts. Takeover has 36 possible review combinations.
+
+### What happens on failure
+
+A write checks the current revision, validates the replacement and writes the complete envelope in one local storage operation. A stale tab reports the conflict. Reload to see the newer run. A failed write leaves the prior active entry intact. A warning on exit allows the player to stay, resolve storage trouble and retry. A quota failure updating only the chapter index can leave that fallback one chapter behind.
+
+The small chapter record keeps the last successful prefix, cast and archive. It is updated at setup and on a change of prefix or token. If the active world cannot be read, **Restore chapter record** asks before replacing it with that prefix. This restarts the chapter and discards the damaged battle. A record from a future format is left alone. There is no automatic conversion from a skirmish or Academy save. The saga slots, preferences, wallet, profile and wardrobe remain separate.
+
+### Checks
+
+See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.

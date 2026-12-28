@@ -14,6 +14,8 @@ export const district = {
   head: -48,
   crossings: [-12, -36],
   halfDeck: 2,
+  farmClearance: 4.5,
+  bankClearance: 6,
   sight: 6,
   assembly: { x: 35, z: -6 },
   shore: { x: 43, z: -4 },
@@ -261,3 +263,13 @@ export const properties = {
   mine: { kind: 'mine', x: 39, z: -44 },
   outpost: { kind: 'outpost', x: 67, z: -4 },
 } as const
+
+// Harvest sites are allocated on the regional atlas. Keep the edges of a
+// field or mine outside the largest possible objective on the local survey.
+export const surveyLots: readonly Point[] = [
+  ...Object.values(locations).map(([x, z]) => ({ x, z })),
+  ...battery,
+  ...Object.values(properties),
+  district.assembly,
+  district.street.junction,
+]

@@ -109,6 +109,19 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       )}
       {mark === 'first' && b.salvo !== undefined && <span>{h.range}</span>}
       {mark === 'bird' && !b.held && <span>{h.keeper}</span>}
+      {id === 'takeover3' && !b.pending && (
+        <>
+          {link(locationOf('kitchen'), h.shahTable)}
+          {link(locationOf('service'), h.sariTable)}
+        </>
+      )}
+      {id === 'takeover3' && !!b.cargo.length && (
+        <span>
+          {h.dishes} ·{' '}
+          {b.cargo.filter((c) => c.id !== undefined && closeTo(c.at, locationOf(mark), field.arrival)).length}
+          /{op.dishes}
+        </span>
+      )}
       {b.delegation &&
         file &&
         link(
@@ -266,7 +279,9 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
           : id === 'byoc5'
             ? h.dinner
             : id === 'takeover3'
-              ? h.sauce
+              ? b.pending
+                ? h.serving
+                : h.sauce
               : id === 'Judges'
                 ? h.intercept
                 : h.trunk
@@ -313,10 +328,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                 (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
               )
               const silenced = !!phase.parallel && !!b.flags[i]
+              const bearers = phase.pick
+                ? Math.min(phase.pick, here.filter((u) => !b.cargo.some((c) => c.id === u.id)).length)
+                : 0
               const state = b.flags[i]
                 ? silenced
                   ? h.cut
-                  : h.cleared
+                  : b.held
+                    ? h.holding
+                    : h.cleared
                 : b.contested?.[i]
                   ? h.blocked
                   : coming
@@ -337,8 +357,11 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                       {captionFor(id, m)}
                       <small class={b.contested?.[i] ? 'warning' : ''}>
                         {state}
-                        {here.length ? ' · ' + here.length : ''}
-                        {phase.pick ? ' / ' + phase.pick : ''}
+                        {phase.pick
+                          ? ' · ' + bearers + '/' + phase.pick
+                          : here.length
+                            ? ' · ' + here.length
+                            : ''}
                       </small>
                     </span>
                   </button>
@@ -360,7 +383,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
       </aside>
       {phase.targets.map((m, i) => {
         const p = d.project(point(b, m), 3.78)
-        if (p.x < 12 || p.y < 65 || p.x > innerWidth - 12 || p.y > innerHeight - 35) return null
+        if (p.x < 16 || p.y < 108 || p.x > innerWidth - 16 || p.y > innerHeight - 35) return null
         return (
           <b
             key={m}

@@ -1193,10 +1193,10 @@ export function battleBrief(r: Run) {
     takeover2:
       'Get the lead elephant over the bridge before the cavalry cuts the column in two. Protect her through the toast.',
     takeover3:
-      'Get the covered dishes to the table while they’re hot. ' +
+      'Collect both dishes before the sauce splits. ' +
       (joint
-        ? 'Land with Yrsa. Hand over to Autumn at the orchard gate.'
-        : 'Guard the carrier through the last turn.'),
+        ? 'Land with Yrsa. Hand over to Autumn at the orchard gate. Guard both carriers to the table.'
+        : 'Guard both carriers all the way to the table.'),
     takeover4:
       'Secure timber. Hold the site while your workers build a rival hall. Save timber for a second commission.',
     takeover5:

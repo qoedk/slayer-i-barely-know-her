@@ -19,6 +19,7 @@ import {
   panelAtTable,
   pier,
   push,
+  reachFor,
   reaction,
   sides,
   splash,
@@ -460,13 +461,13 @@ export const pageantShots = {
   },
   cook(d) {
     landings(d)
-    d.folk('baker', 4.184, 0.969, -0.66, 'wave', 1.425, 0.262)
-    d.prop('lunch', 3.763, 1.239, 0.972, -0.228, 1.166)
+    d.folk('baker', 4.184, 0.969, -0.66, 'carry', 1.425, 0.262)
+    d.prop('cloche', 3.759, 1.421, 0.861, -0.228, 1.291)
   },
   hotDish(d) {
     d.set('garden', 10.611)
     d.move(d.folk('baker', -1.341, 0.015, -turn, 'carry'), [-4.494, 0, 0.051], 0, 2.613)
-    d.move(d.prop('lunch', -1.464, 0.347, 1, 0, 1.381), [-4.629, 1.389, 0.336], 0, 2.613)
+    d.move(d.prop('cloche', -1.963, 0.208, 0.859, 0, 1.037), [-5.116, 1.047, 0.243], 0, 2.613)
     for (const [i, id] of guests(d).slice(0, 4).entries()) {
       const x = 0.1 + i * 2.276
       d.move(d.queen(id, x, 0, -1.174, 'march', 1, 0.98).root, [x - 3, 0, 0.127], 0, 2.67)
@@ -474,9 +475,18 @@ export const pageantShots = {
     }
   },
   peacock(d) {
-    company(d)
-    d.prop('lunch', 0, 1.143, 1.052, 0, 1.06)
-    detail(
+    d.set('garden', 7.72, 0, 1.538, 0, 0.161)
+    d.prop('table', -0.517, 0.444)
+    const shah = d.queen('shah', -1.708, -0.65, 0.686, 'squint')
+    const sari = d.queen('sari', 0.961, -0.41, -0.493, 'show')
+    const raise = reachFor(sari, -1)
+    const dish = d.prop('roast', 0.137, 0.609, 1.083, 0.611, 1.159)
+    const lid = d.prop('lid', dish.position.x, dish.position.z, 1.104, 0, dish.position.y + 0.046)
+    const anchor = lid.position.clone()
+    const grip = anchor.clone()
+    const hand = anchor.clone()
+    d.prop('barrel', 1.982, 1.146, 0.798)
+    const bird = detail(
       d,
       'peacock',
       (g) => {
@@ -488,30 +498,44 @@ export const pageantShots = {
           g.ball([0.883 * s, 0.279 + 0.883 * c, 0.15], [0.049, 0.057, 0.032], p.blue)
         }
         g.ball([0, 0.302, 0.238], [0.353, 0.256, 0.512], p.blue)
+        for (const side of sides) {
+          g.rod([side * 0.098, 0.232, 0.173], [side * 0.124, -0.119, 0.196], 0.027, p.bronze)
+          g.rock([side * 0.124, -0.126, 0.218], [0.062, 0.03, 0.119], p.gold)
+          g.ball([side * 0.117 - 0.137, 0.792, 0.654], [0.039, 0.046, 0.04], p.chalk)
+          g.ball([side * 0.118 - 0.161, 0.789, 0.671], [0.022, 0.026, 0.024], p.iron)
+        }
         g.rod([0, 0.261, 0.459], [-0.132, 0.762, 0.579], 0.123, p.jade, 0.077)
         g.ball([-0.137, 0.743, 0.58], [0.154, 0.154, 0.151], p.blue)
         g.rod([-0.207, 0.733, 0.59], [-0.441, 0.67, 0.67], 0.071, p.gold, 0.002)
       },
-      1.778,
-      1.768,
-      1.121,
+      2.231,
+      0.988,
+      1.194,
       -0.389,
-      0.051,
+      0.071,
     )
-    const lid = detail(
-      d,
-      'dish',
-      (g) => {
-        g.ball([0, 0, 0], [0.64, 0.552, 0.64], p.ice)
-        loop(g, [0, 0.562, 0], 0.115, 0.037, p.gold)
-      },
-      0,
-      1.143,
-      1,
-      0,
-      1.214,
-    )
-    d.move(lid, [0.382, 2.603, 1.144], 0.375, 1.874)
+    d.during((t) => {
+      const up = ease(t, 0.623, 1.682),
+        glance = ease(t, 2.013, 2.606)
+      const lean = ease(t, 0, 0.514)
+      sari.root.position.z = -0.41 + 0.502 * lean
+      grip.copy(anchor)
+      grip.y += 0.715 + 0.848 * up
+      grip.x -= 0.214 * up
+      grip.z -= 0.521 * up
+      raise(grip, lean)
+      lid.position.copy(anchor).lerp(d.hand(sari, -1, hand), ease(t, 0.537, 0.693))
+      lid.position.y -= 0.715 * ease(t, 0.537, 0.693)
+      lid.rotation.z = -0.239 * up
+      lid.position.x -= 0.153 * up
+      bird.position.x = 3.417 - glance * 1.321
+      bird.position.y = 0.163 + 0.761 * glance + 0.524 * Math.sin(Math.PI * glance)
+      bird.rotation.y = -0.209 - glance * 0.454
+      bird.rotation.z = 0.121 * ease(t, 2.716, 3.22)
+      shah.pose.head.rotation.y += glance * 0.283
+      sari.pose.head.rotation.y += 1.184 * ease(t, 3.164, 3.72)
+      d.look(7.72 - 0.903 * up, 0.146 * up, 1.672, 0, 0.139 + 0.013 * up)
+    })
   },
   reachSash(d) {
     company(d)

@@ -15,7 +15,7 @@ import type { State, Order } from './harbour'
 import type { Fighter } from './battle'
 import { centre, sq } from './terrain'
 import { scout } from './scouting'
-import { chapterKey, resolve, valid, type Run } from './stories'
+import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, type Events } from './storyEvents'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
@@ -38,9 +38,9 @@ export type Battle = Events & {
   simultaneous?: boolean
 }
 export function prepare(s: State, r: Run): Battle {
-  const { id, ending, player, neighbour } = resolve(r)
+  const { id, ending, player } = resolve(r)
   const flank = ending && r.story === 'byoc' && r.orders[6] === 'A'
-  const joint = r.story === 'takeover' && r.owner === 'Both' && player === neighbour
+  const joint = jointCommand(id, r.owner, 0)
   const p = flank
     ? locationOf('marine')
     : id === 'takeover2'
@@ -62,7 +62,7 @@ export function prepare(s: State, r: Run): Battle {
     assists: [],
     released: [],
     heldSites: [],
-    activeCourt: joint ? neighbour : undefined,
+    ...joint,
   }
   s.bunks = field.bunks
   s.realm.stance = campaignRules.standGround
@@ -186,7 +186,8 @@ function carriers(b: Battle, units: Fighter[]) {
   const used = new Set(b.cargo.map((p) => p.id))
   for (const item of b.cargo) {
     const fan = item.source === 'fan' || item.source === 'escort'
-    const canRecover = (v: Fighter) => !used.has(v.id) && closeTo(v.position, item.at, field.radius)
+    const canRecover = (v: Fighter) =>
+      !used.has(v.id) && controlled(b, v) && closeTo(v.position, item.at, field.radius)
     const u =
       units.find((v) => v.id === item.id) ??
       (fan ? units.find((v) => b.bearerGuard?.includes(v.id) && canRecover(v)) : undefined) ??
@@ -244,10 +245,15 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
   b.warning = b.source = b.focus = undefined
   b.otherLane = undefined
   b.posted = []
-  handover(s, b)
+  handover(s, b, r)
+  if (b.mode === 'lost') return
   const { stages, decision } = plan(r, b.pending)
-  if (!b.pending && b.phase === decision) b.mode = beforeOrder.includes(b.scenario) ? 'reveal' : 'order'
-  else if (b.phase === stages.length) b.mode = 'won'
+  if (!b.pending && b.phase === decision) {
+    // The cook finishes the sauce at the handover. The second clock is
+    // frozen with the order and saved in full even on a last-tick arrival.
+    if (b.scenario === 'takeover3') b.deadline = s.tick + op.serve
+    b.mode = beforeOrder.includes(b.scenario) ? 'reveal' : 'order'
+  } else if (b.phase === stages.length) b.mode = 'won'
 }
 export function advance(s: State, r: Run, b: Battle) {
   if (b.mode !== 'play' || !valid(r) || b.key !== chapterKey(r) || resolve(r).done) return
@@ -279,7 +285,11 @@ export function advance(s: State, r: Run, b: Battle) {
   const transfer = b.scenario === 'takeover3' && b.phase === 1 && r.owner === 'Both'
   const arrived =
     (!stage.deliver && !transfer) ||
-    b.cargo.every((c) => c.id !== undefined && sq(c.at, targets[0]!) <= field.arrival ** 2)
+    (b.cargo.every((c) => c.id !== undefined && sq(c.at, targets[0]!) <= field.arrival ** 2) &&
+      (!transfer ||
+        units.filter(
+          (u) => u.court === factionSlug('woodland') && closeTo(u.position, targets[0]!, field.arrival),
+        ).length >= op.dishes))
   const enough =
     (!stage.pick || ready.length >= stage.pick) &&
     (stage.targets[0] !== 'orchard' || !units.some((u) => u.id === b.lead) || ready[0]?.id === b.lead)

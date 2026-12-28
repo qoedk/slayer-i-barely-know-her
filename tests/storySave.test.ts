@@ -210,3 +210,117 @@ test('saving and reloading during a crossing is deterministic', () => {
     expect(JSON.parse(snapshot(live.s, '')).state).toEqual(JSON.parse(snapshot(saved.s, '')).state)
   }
 })
+test('a damaged nested world, wrong role, invalid motion and impossible orders never reach the renderer', () => {
+  const { s, b, r } = begin(fixed)
+  const raw = snapshot(s, '')
+  expect(validCheckpoint(r, b, '{')).toBe(false)
+  expect(validCheckpoint(r, b, 'null')).toBe(false)
+  const x = active!
+  for (const patch of [
+    { source: 'missing-address' },
+    { activeCourt: 0 },
+    { control: { bridge: 65535 } },
+    { works: { missing: 0 } },
+    { works: { wharf: -5 } },
+    { assists: ['forgotten'] },
+    { flags: [true] },
+    { sent: 1.5 },
+    { deadline: -1 },
+    { wave: true },
+    { cargo: [{ at: s.position, id: s.war.army[0]!.id, source: 'orchard', serial: 0 }] },
+    { parade: [{ ...b.parade[0], role: 'pretender' }] },
+    { parade: [{ ...b.parade[0], waiting: 'no' }] },
+    { parade: [{ ...b.parade[0], path: [null] }] },
+  ]) {
+    expect(() => readRecord(JSON.stringify({ ...x, battle: { ...b, ...patch } }), 'byoc')).toThrow()
+  }
+  for (const [attribute, value] of [
+    ['speed', 50],
+    ['port', 19],
+    ['temper', 0],
+    ['personality', 5],
+    ['battle', 'strategic'],
+  ] as const) {
+    const changed = structuredClone(s)
+    Object.assign(changed.realm.setup, { [attribute]: value })
+    expect(validCheckpoint(r, b, snapshot(changed, '')), attribute).toBe(false)
+  }
+  const boat = s.realm.ships[0]!
+  boat.crew.push(3)
+  expect(validCheckpoint(r, b, snapshot(s, ''))).toBe(false)
+  boat.crew.pop()
+  s.war.army.push({ ...s.war.army[0]! })
+  expect(validCheckpoint(r, b, snapshot(s, ''))).toBe(false)
+  expect(validCheckpoint(r, b, raw)).toBe(true)
+})
+test('joint command and cargo are validated against the actual stage', () => {
+  const r = fromRoute('AAAAAAABBBB', 2)
+  let crossing = false,
+    arrived = false
+  play(r, 'B', true, 40, (s, b) => {
+    if (b.phase === 1 && !crossing) {
+      crossing = true
+      const w = snapshot(s, '')
+      expect(validCheckpoint(r, b, w)).toBe(true)
+      expect(validCheckpoint(r, { ...b, cargo: b.cargo.slice(1) }, w)).toBe(false)
+      expect(validCheckpoint(r, { ...b, activeCourt: 10 }, w)).toBe(false)
+    }
+    if (b.mode === 'order') {
+      arrived = true
+      const w = snapshot(s, '')
+      expect(validCheckpoint(r, b, w)).toBe(true)
+      expect(validCheckpoint(r, { ...b, shift: false, activeCourt: 0 }, w)).toBe(false)
+      const other = structuredClone(b)
+      other.cargo[1]!.id = other.cargo[0]!.id
+      expect(validCheckpoint(r, other, w)).toBe(false)
+    }
+  })
+  expect(crossing && arrived).toBe(true)
+})
+test('a full archive retains the only performance of a rare ending', () => {
+  const original = { ...fixed, orders: 'AABAABBB' }
+  let history = [original]
+  for (let hero = 0; hero < 18; hero++)
+    for (let friend = 0; friend < 18; friend++) {
+      if (hero !== friend)
+        history = archive(history, { ...fixed, hero, friend, rival: 19, orders: 'BAAAABBA' })
+    }
+  expect(history).toHaveLength(256)
+  expect(history).toContainEqual(original)
+  expect(history.at(-1)?.hero).toBe(17)
+})
+test('the third honour waits for delivery, a spoiled lunch retries with both trays and a fresh clock', () => {
+  const { s, b, r } = begin(fromRoute('AAAAAAABBBB', 2))
+  resume(r, b)
+  expect(saveStory(s, snapshot)).toBe(true)
+  while (b.mode === 'play' && s.tick < 1600) {
+    step(s, b.elapsed ? [] : march(s, r, b))
+    storyTick(s, snapshot)
+  }
+  expect(b.mode).toBe('order')
+  expect(order(r, b, 'takeover3', 'B')).toBe(true)
+  expect(saveStory(s, snapshot)).toBe(true)
+  const fresh = s.tick
+  const stop = b.deadline!
+  for (let i = fresh; i <= stop; i++) {
+    step(s)
+    storyTick(s, snapshot)
+  }
+  expect(b.lost).toBe('food')
+  const before = book('takeover')!
+  expect(before.run.orders).toBe('AA')
+  expect(before.battle?.pending).toBe('B')
+  const game = enterStory('takeover', decode)!,
+    restored = game.state!,
+    next = active!.battle!
+  expect(restored.tick).toBe(fresh)
+  expect(next.cargo).toHaveLength(2)
+  expect(next.deadline).toBe(stop)
+  while (next.mode === 'play' && restored.tick < stop) {
+    step(restored, next.elapsed ? [] : march(restored, r, next))
+    storyTick(restored, snapshot)
+  }
+  expect(next.mode).toBe('won')
+  expect(book('takeover')?.run.orders).toBe('AAB')
+  expect(resolve(book('takeover')!.run).hostess).toBe('Sari')
+})

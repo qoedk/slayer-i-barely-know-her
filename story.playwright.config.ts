@@ -8,7 +8,7 @@ export default defineConfig({
   ...config,
   workers: 1,
   testDir: 'tools',
-  testMatch: 'storyJourney.spec.ts',
+  testMatch: ['storyJourney.spec.ts', 'storyFields.spec.ts'],
   timeout: 2_100_000,
   outputDir: process.env.CAMPAIGN_OUTPUT ?? 'playwright-report/campaigns/through',
   use: { ...config.use, baseURL, viewport: { width: 1440, height: 900 } },

@@ -46,6 +46,7 @@ try {
       ['keys', 'key', 'shoe', 'pigeon', 'grapes', 'lunch', 'bell', 'crown', 'trumpet'],
       ['ribbon', 'sash', 'cloak', 'score', 'three', 'spoon', 'rule', 'saw', 'offcut'],
       ['pennant', 'standard', 'pennon', 'patch', 'little', 'throne', 'coffin', 'hammer', 'fire'],
+      ['lunch', 'bell', 'cloche', 'lid', 'roast', 'seal', 'plate', 'fan', 'crown'],
     ]
     const structures = [
       ['bridge', 'gate', 'bower', 'beam', 'barrier', 'bars'],

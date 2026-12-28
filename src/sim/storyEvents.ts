@@ -30,25 +30,27 @@ export type Failure =
   | 'landing'
   | 'judges'
 export type Parcel = { id?: number; at: Point; source: Mark; serial: number; guest?: number }
+export const processionRoles = [
+  'elephants',
+  'carpet',
+  'west',
+  'east',
+  'judges',
+  'band',
+  'children',
+  'lunch',
+  'barge',
+  'rival',
+  'thief',
+  'carpenter',
+  'keeper',
+  'postmistress',
+  'keybearer',
+  'admirals',
+  'cavalry',
+] as const
 export type Procession = {
-  role:
-    | 'elephants'
-    | 'carpet'
-    | 'west'
-    | 'east'
-    | 'judges'
-    | 'band'
-    | 'children'
-    | 'lunch'
-    | 'barge'
-    | 'rival'
-    | 'thief'
-    | 'carpenter'
-    | 'keeper'
-    | 'postmistress'
-    | 'keybearer'
-    | 'admirals'
-    | 'cavalry'
+  role: (typeof processionRoles)[number]
   at: Point
   path: Point[]
   start: number

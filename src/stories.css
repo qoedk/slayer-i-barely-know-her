@@ -131,7 +131,7 @@
 }
 .story-pin {
   position: fixed;
-  z-index: 4;
+  z-index: 1;
   pointer-events: none;
   transform: translate(-50%, -100%) rotate(45deg);
   background: #ffdfa0;
@@ -140,6 +140,9 @@
   box-shadow: 0 2px 6px #000b;
   border: 2px solid #192630;
   border-radius: 50% 50% 0;
+}
+#hud.campaign-field :is(.supplies, .court-key, .tools, .top-left, .minimap, .desk, .camera, .profile) {
+  z-index: 2;
 }
 @media (max-width: 780px) {
   .chronicle.library section {
@@ -210,8 +213,9 @@
   border-top: 1px solid #e6c28644;
   padding: 4px 0 2px;
 }
-.orders .story-march {
+.chronicle.orders button.story-march {
   margin: 0;
+  min-height: 28px;
   color: #ffebc1;
   background: #5e263d;
   border-color: #dea971;
@@ -248,6 +252,7 @@
 }
 .orders .story-clock {
   gap: 8px;
+  margin: 2px 0;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -301,7 +306,7 @@
   font-weight: 700;
   line-height: 1.39;
 }
-@media (min-width: 1040px) {
+@media (min-width: 960px) {
   .chronicle.orders[data-count='2'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -309,7 +314,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 1039px) {
+@media (max-width: 959px) {
   .chronicle.orders {
     top: 72px;
     width: clamp(245px, 39vw, 355px);
@@ -319,6 +324,56 @@
   }
   .orders .story-seek {
     font-size: 13px;
+  }
+}
+@media (max-width: 1152px), (max-height: 656px) {
+  .chronicle.orders {
+    top: 72px;
+    column-gap: 6px;
+    padding: 3px 8px 5px;
+  }
+  .orders .story-target {
+    gap: 4px;
+    padding: 1px 0;
+  }
+  .chronicle.orders button.story-seek {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .orders .story-trace {
+    font-size: 12px;
+    gap: 2px 5px;
+  }
+  .chronicle.orders button.story-march,
+  .orders .story-trace button {
+    padding: 3px 5px;
+  }
+}
+@media (min-width: 960px) and (max-width: 1216px) {
+  #hud.campaign-field .supplies {
+    left: calc(50% - 48px);
+    gap: 1px;
+    padding-inline: 5px;
+  }
+  #hud.campaign-field .supplies b {
+    white-space: nowrap;
+  }
+  #hud.campaign-field .supplies > * {
+    min-width: 0;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  #hud.campaign-field .court-key {
+    right: 12px;
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  #hud.campaign-field .tools {
+    gap: 9px;
+    right: 14px;
+  }
+  .chronicle.orders {
+    max-width: min(63vw, calc(100vw - 362px));
   }
 }
 #hud:not(.studio) .campaign-notices .speech,

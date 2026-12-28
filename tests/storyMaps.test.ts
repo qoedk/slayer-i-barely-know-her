@@ -1,0 +1,79 @@
+import { expect, test } from 'vitest'
+import { mapSlugs } from '../src/data/landscapes'
+import { battle } from '../src/data/battle'
+import { factions } from '../src/data/dynasty'
+import { district, surveyLots, locationOf, type Mark, type Theatre } from '../src/data/storyMaps'
+import { maps, staging } from '../src/data/stories'
+import { region } from '../src/data/realm'
+import {
+  atlas,
+  cell,
+  clearings,
+  generate,
+  nearest,
+  roads,
+  sq,
+  totalLand,
+  voyage,
+  water,
+} from '../src/sim/terrain'
+import { plan } from '../src/sim/storyPlan'
+import { fromRoute, reference } from './storyPlay'
+import { resolve } from '../src/sim/stories'
+
+const boards = Object.keys(staging.terrain) as Theatre[]
+function ground() {
+  return JSON.stringify([atlas, totalLand, battle.keep, region.gate, roads, clearings])
+}
+test('all terrain and placement generations return unchanged after both campaign surveys', () => {
+  for (const [terrain] of mapSlugs.entries())
+    for (const starts of [0, 1, 2]) {
+      const seed = terrain === 0 && starts === 0 ? 0 : 338910 + terrain
+      const army = (terrain + starts) % 3
+      const activate = () =>
+        generate(seed, [], army, false, terrain, starts, factions[(terrain + starts) % factions.length]!)
+      activate()
+      const before = ground()
+      for (const theatre of [boards[(terrain + starts) % boards.length]!, 'rosewater'] as const) {
+        generate(seed, [], 0, false, staging.terrain[theatre], 0, 0, true, theatre)
+        expect(battle.keep).toEqual(district.keep)
+        expect(water({ x: 49, z: -12 })).toBe(true)
+        expect(atlas[cell({ x: 49, z: -12 })]).toBe('road')
+      }
+      activate()
+      expect(ground() === before, [terrain, starts, army].join('/')).toBe(true)
+    }
+})
+test('harvestable sites clear both ship lanes and all objectives are connected to the home bank', () => {
+  const surveys = new Map(boards.map((b) => [b, new Set<Mark>()] as const))
+  for (const route of [...reference, 'BBBBBBB', 'BBBBBBBBBBB', 'AABAAAABBBB', 'BABABABABAB']) {
+    for (let i = 0; i <= route.length; i++)
+      for (const owner of ['Both', 'Yrsa', 'Autumn'] as const) {
+        const r = { ...fromRoute(route, i), owner }
+        const targets = surveys.get(maps[resolve(r).id])!
+        for (const c of ['A', 'B'] as const)
+          for (const step of plan(r, c).stages) for (const t of step.targets) targets.add(t)
+      }
+  }
+  for (const [board, targets] of surveys)
+    for (const [index, seed] of [1, 9, 79468, 249354, 455356, 998950].entries()) {
+      generate(seed, [], 0, false, staging.terrain[board], 0, factions[index * 3], true, board)
+      const unsafe = clearings.filter(
+        (p) =>
+          (p.z >= district.head && Math.abs(p.x - district.river) < district.bankClearance) ||
+          surveyLots.some((q) => sq(q, p) < district.farmClearance ** 2),
+      )
+      expect(unsafe, [board, seed].join('/')).toEqual([])
+      for (const mark of targets) {
+        const centre = locationOf(mark)
+        expect(sq(centre, nearest(centre)), [board, mark, seed].join('/')).toBe(0)
+      }
+      for (const x of [district.river, district.launchLane]) {
+        const destination = { x, z: -42 }
+        const route = voyage({ x, z: 10 }, destination)
+        expect(route.length).toBeGreaterThan(0)
+        expect(route.every(water)).toBe(true)
+        expect(sq(route.at(-1)!, destination)).toBeLessThanOrEqual(1)
+      }
+    }
+})

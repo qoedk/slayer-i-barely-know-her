@@ -5,7 +5,7 @@ import type { State } from './harbour'
 import type { Fighter } from './battle'
 import type { Battle } from './storyBattle'
 import type { Phase } from './storyPlan'
-import { resolve, type Run } from './stories'
+import { jointCommand, resolve, type Run } from './stories'
 import {
   advanceShip,
   closeTo,
@@ -118,7 +118,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       b.deadline = cue.processionTimeout
       break
     case 'takeover3':
-      b.deadline = op.spoil
+      b.deadline = s.tick + op.spoil
       if (water) sail(s, b, district.mouth, yrsa, cue.raft, district.berth)
       break
     case 'takeover5':
@@ -982,17 +982,13 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
 }
 // On a joint deed the river company holds its position while the Trail
 // Guards take the road. Both groups become available for the simultaneous hold.
-export function handover(s: State, b: Battle) {
-  if (b.activeCourt === undefined) return
+export function handover(s: State, b: Battle, r: Run) {
   const id = b.scenario
-  const change =
-    (id === 'takeover3' && b.phase === 2) ||
-    (id === 'takeover6' && b.phase === 2) ||
-    (id === 'takeover9' && b.phase === 1) ||
-    (id === 'Street' && (b.phase === 1 || b.phase === 4 || b.phase === 5))
+  const command = jointCommand(id, r.owner, b.phase)
+  if (!command) return
+  const change = command.activeCourt !== b.activeCourt
+  Object.assign(b, command)
   if (change) {
-    b.shift = !b.shift
-    b.activeCourt = b.shift ? autumn : yrsa
     const arriving = s.war.army.find((u) => u.court === b.activeCourt && u.hp)
     if (!arriving) {
       b.lost = 'routed'
@@ -1007,18 +1003,14 @@ export function handover(s: State, b: Battle) {
     s.escort = []
     s.war.yrsa.position = { ...b.handoff }
   }
-  b.simultaneous =
-    (id === 'takeover6' && b.phase === 2) ||
-    (id === 'takeover9' && b.phase === 2) ||
-    (id === 'Street' && [3, 6].includes(b.phase))
   if (id === 'takeover3' && b.phase === 2) {
-    const escort = s.war.army.find(
-      (u) => u.court === autumn && u.hp && closeTo(u.position, at('orchardGate'), field.arrival),
+    const receiving = s.war.army.filter(
+      (u) => u.court === autumn && u.hp && !u.tower && closeTo(u.position, at('orchardGate'), field.arrival),
     )
-    if (escort)
-      for (const dish of b.cargo) {
-        dish.id = escort.id
-        dish.at = { ...escort.position }
-      }
+    for (const [i, dish] of b.cargo.entries()) {
+      const escort = receiving[i]!
+      dish.id = escort.id
+      dish.at = { ...escort.position }
+    }
   }
 }

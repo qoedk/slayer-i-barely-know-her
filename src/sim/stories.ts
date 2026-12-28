@@ -1,4 +1,13 @@
-import { chapterIds, maps, recordLimits, staging, votes, type Story, type Ending } from '../data/stories'
+import {
+  chapterIds,
+  maps,
+  recordLimits,
+  staging,
+  votes,
+  type Story,
+  type Ending,
+  type Scenario,
+} from '../data/stories'
 import { factionSlug, factions, type Faction } from '../data/dynasty'
 export type Run = {
   story: Story
@@ -107,6 +116,17 @@ export function setupFor(r: Run): import('./realm').Setup {
     faction: player as Faction,
     rival: enemy as Faction,
   }
+}
+// Joint ownership changes the command at a specific boundary. Both a new
+// phase and a restored checkpoint must put the same woman in command.
+export function jointCommand(id: Scenario, owner: Run['owner'], phase: number) {
+  if (owner !== 'Both' || !['takeover3', 'takeover6', 'takeover9', 'Street'].includes(id)) return
+  const shift =
+    id === 'Street' ? (phase > 0 && phase < 4) || phase >= 5 : phase >= (id === 'takeover9' ? 1 : 2)
+  const simultaneous =
+    ((id === 'takeover6' || id === 'takeover9') && phase === 2) ||
+    (id === 'Street' && (phase === 3 || phase === 6))
+  return { activeCourt: factionSlug(shift ? 'woodland' : 'vikings')!, shift, simultaneous }
 }
 export const chapterKey = (r: Run) =>
   [r.token ?? '', r.seed, r.story, r.hero, r.friend, r.rival, r.owner, r.orders, resolve(r).id].join('.')

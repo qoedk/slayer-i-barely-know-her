@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Lunch, field views and campaign recovery
+
+- On cd7d7c9 over 1c3cc4e. Updated src/{storySave,stories,storyOrders,main}, src/sim/story{Events,Plan,Battle,Encounters,Records}, sim/stories, terrain, data/stor*, render/{realms,storyDeck,storyField,storyPageant,storyProps} and i18n/stor*. Two real carriers exchange the food at the orchard. The serving deadline begins at the order. Rechecked the lock and kept cargo in each ship's frame. The compact panel leaves the centre free and keeps the ordinary controls accessible.
+- Kept the ravenfjord.campaign.1.byoc and .takeover envelopes and both .chapters backups. Validate crew, deliveries, army IDs and handovers. At capacity the archive keeps a performance of every discovered ending and tactic. No change to previous game slots. See campaigns/SAVES.md and both PROGRESS files.
+- TypeScript, lint and all 123 focused tests passed on a clean run after the first archive test failure. tests/story{Save,Maps,Lunch}.test.ts include every owner and delivery, a lost carrier, last-tick handover, retry and all ordinary terrain/placement pairs. Updated tools/storyLook.mjs, tools/storyFields.spec.ts and story.playwright.config.ts. Fixed a stale signal caption in the browser fixture and extended the click timeout on the smaller viewport. All 14 affected field checks then passed. Rechecked eight at 1024 × 640 after moving the army tally and three at 960 × 640 after moving the map pins behind the controls. See campaigns/REVIEW.md for real zoom and comparison sheets.
+- Still tuning the blockade, earlier interventions and the final reliability and regression runs. The GP recording approvals remain open. No external publication.
+
 ## 2026-12-28 · Codex · Campaign field trials and both final orders
 
 - On a9b938f over 1c3cc4e. Added src/sim/storyBarge.ts and storyRoad.ts. Updated storyBattle, storyPlan, storyEncounters, storyEvents and src/data/story{Maps,Scenery}.ts and stories.ts. The locks, ceasefire, recall, water gate, bridge, fan, gate and both parades use their own crews, timing and positions. Updated storyRecords and storySave for the extra actors and lock retry. Same two version 1 campaign keys, no saga migration.

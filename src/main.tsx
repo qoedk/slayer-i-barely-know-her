@@ -268,7 +268,7 @@ function Hud() {
   const high = !lowView.value
   const hover = tooltip.value
   return (
-    <div id="hud" class={studio ? 'studio' : ''}>
+    <div id="hud" class={studio ? 'studio' : storyBook ? 'campaign-field' : ''}>
       {audible.value && musicError.value && !paused.value && !result.value && !hidden.value &&
         <div class="score-error" role="status">{en.musicFailed}
           <button onClick={retryMusic}>{en.retryMusic}</button>
