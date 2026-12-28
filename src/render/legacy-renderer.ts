@@ -67,7 +67,7 @@ export function legacyRenderer(canvas: HTMLCanvasElement, gl: WebGLRenderingCont
   } catch (error) {
     if (!(error instanceof GraphicsUnavailable)) throw error
     canvas.dataset.depthFallback = error.message
-    graphicsMode.value = 'safe'
+    if (graphicsMode.peek() !== 'xbox') graphicsMode.value = 'safe'
   }
   const base = Material.prototype as Material & { onBuild?: () => void }
   // r162 calls the former empty onBuild hook before onBeforeCompile.

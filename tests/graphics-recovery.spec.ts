@@ -333,3 +333,36 @@ for (const api of ['webgl', 'webgl2'] as const) {
     },
   )
 }
+
+for (const api of ['webgl2', 'webgl', 'no-depth'] as const) {
+  test('Xbox ' + api + ' renders and keeps selection', async ({page}) => {
+    const errors = await driver(page, api)
+    await page.goto(quick + '&xbox')
+    await start(page, errors)
+    expect(await page.evaluate(() => window.__game.stats().graphics)).toBe('xbox')
+    await expect(page.locator('#harbour')).toHaveAttribute('data-api', api === 'webgl2' ? 'webgl2' : 'webgl')
+    const p = await page.evaluate(() => window.__game.worker(4)!)
+    await page.mouse.click(p.x, p.y)
+    await expect.poll(() => page.evaluate(() => window.__game.stats().selected)).toEqual([4])
+    expect(errors).toEqual([])
+  })
+}
+
+test('Xbox identifies the fog pass and failed stage even with empty driver logs', async ({page}) => {
+  await page.addInitScript(() => {
+    for (const gl of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+      const original = gl.shaderSource
+      gl.shaderSource = function(shader, code) {
+        original.call(this, shader, code.includes('uniform mat4 chartMatrix') ? code + '\n#error reject\n' : code)
+      }
+      gl.getShaderInfoLog = gl.getProgramInfoLog = () => ''
+    }
+  })
+  await page.goto(quick + '&xbox')
+  const box = page.locator('dialog.restore-game')
+  for (const version of [2, 1]) {
+    await expect(box).toContainText('WebGL ' + version + ': Fog / XboxFog', {timeout: 60000})
+  }
+  await expect(box).toContainText('Vertex OK, fragment failed, link failed')
+  await expect(box).toContainText('Context active')
+})

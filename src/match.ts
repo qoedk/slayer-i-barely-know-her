@@ -127,7 +127,7 @@ export function retryLegacy(fallback: string) {
     const id = crypto.randomUUID()
     const ticket = { setup: requestedSetup, slot: requestedSlot, fallback }
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    location.replace('?game=' + id + '&safe')
+    location.replace('?game=' + id + '&xbox')
     return true
   } catch {
     storageError.value = true
@@ -155,7 +155,8 @@ function enterGame(ticket: { setup: Setup } | { slot: number }) {
   try {
     const id = crypto.randomUUID()
     sessionStorage.setItem(prefix + 'launch.' + id, JSON.stringify(ticket))
-    const url = '?game=' + id + (new URLSearchParams(location.search).has('safe') ? '&safe' : '')
+    const flags = new URLSearchParams(location.search)
+    const url = '?game=' + id + ['xbox', 'webgl1', 'safe'].filter(k => flags.has(k)).map(k => '&' + k).join('')
     if (!launchHere?.(url)) location.replace(url)
   } catch {
     storageError.value = true

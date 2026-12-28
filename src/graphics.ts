@@ -5,6 +5,7 @@ const preference = 'ravenfjord.graphics'
 
 function initialMode(): GraphicsMode {
   try {
+    if (new URLSearchParams(location.search).has('xbox')) return 'xbox'
     if (new URLSearchParams(location.search).has('safe')) return 'safe'
     const saved = localStorage.getItem(preference)
     if (graphicsModes.some((mode) => mode === saved)) return saved as GraphicsMode

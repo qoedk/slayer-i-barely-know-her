@@ -1,4 +1,5 @@
 import type {Civilisation} from '../i18n/civilisation'
+import { passName } from './xbox'
 import { GraphicsUnavailable } from './backend'
 import { wilds } from './wilds'
 import type { State } from '../sim/harbour'
@@ -20,7 +21,20 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
     const log = [gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment), gl.getProgramInfoLog(program)]
       .filter(Boolean).join(' ').trim()
-    throw new GraphicsUnavailable('Shader link failed ' + log)
+    const source = gl.getShaderSource(fragment) ?? ''
+    const label = (key: string) => source.match(new RegExp('#define SHADER_' + key + '[ \\t]+(\\w+)'))?.[1]
+    const name = label('NAME') || label('TYPE') || 'unknown'
+    const status = (shader: WebGLShader) => {
+      const compiled = gl.getShaderParameter(shader, gl.COMPILE_STATUS)
+      return compiled === true ? 'OK' : compiled === false ? 'failed' : 'unknown'
+    }
+    const detail = [
+      (passName.get(renderer) ?? 'startup') + ' / ' + name,
+      'Vertex ' + status(vertex) + ', fragment ' + status(fragment) + ', link failed',
+      (gl.isContextLost() ? 'Context lost' : 'Context active') + ', GL 0x' + gl.getError().toString(16),
+      log,
+    ]
+    throw new GraphicsUnavailable(detail.filter(Boolean).join('\n'))
   }
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true
@@ -91,7 +105,8 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     if (mode === applied) return
     applied = mode
     quality = graphicsProfiles[mode]
-    renderer.shadowMap.enabled = mode !== 'safe'
+    renderer.shadowMap.enabled = quality.shadowSize > 0
+    renderer.toneMapping = mode === 'xbox' ? T.NoToneMapping : T.ACESFilmicToneMapping
     sun.shadow.mapSize.setScalar(quality.shadowSize || 1)
     if (sun.shadow.map) {
       sun.shadow.map.dispose()
@@ -115,7 +130,7 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     water.update(renderer, scene, world, camera, t, dirty)
     dirty = false
     composite.render(scene, cfg.camera.distance, 0, state.chart, state.tick)
-    if (applied !== 'safe') inspection.prepare()
+    if (quality.depthSamples) inspection.prepare()
   }
   return {
     renderer,
@@ -125,6 +140,7 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
     aim,
     resize,
     prepare() {
+      if (applied === 'xbox') return
       composite.prepare(scene)
       if (applied !== 'safe') composite.prepareWide()
     },

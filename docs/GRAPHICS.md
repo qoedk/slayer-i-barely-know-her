@@ -2,11 +2,17 @@
 
 ## Playing
 
+Choose **Options → Graphics → Xbox** for simpler shaders. Xbox keeps the Safe pixel budget and frame target. It replaces physically based lighting with vertex lighting, uses still water and shades explored territory from the same depth and visibility map. Starting in Xbox mode also skips crowd batching and shader precompilation. Turn it on before a match to get all these changes.
+
+Try [Xbox with WebGL 2 preferred](https://qoedk.github.io/slayer-i-barely-know-her/?xbox&seed=73) and [Xbox with WebGL 1 forced](https://qoedk.github.io/slayer-i-barely-know-her/?xbox&webgl1&seed=73). Save a match in a named slot first. Each link starts a new match and replaces Continue once it renders. A brief reload with the first link can indicate a retry.
+
+The Xbox Edge 150 test of 7fa10cb reported failed shader links with empty logs on both APIs. The new screen includes the drawing pass and shader name or material type, the vertex and fragment compile results, link failure, context status and GL error. Photograph both entries if present. A zero GL error can accompany a failed shader link.
+
 Choose **Options → Graphics → Safe** for a 1280 × 720 pixel budget and a 30 FPS target. Safe uses 8-bit colour and skips shadow maps, multisampling, harbour reflections, contact shading and lens blur. It retains fog of war. On a WebGL 1 driver without a working depth texture, the game selects Safe and draws depth into colour in a separate pass. This costs additional draw calls.
 
 Try [Safe with automatic driver selection](https://qoedk.github.io/slayer-i-barely-know-her/?safe&seed=73) or [Safe with WebGL 1](https://qoedk.github.io/slayer-i-barely-know-her/?webgl1&seed=73). Both start a fresh test skirmish. Save any existing match in a named slot before testing. These links leave the saved graphics preference alone.
 
-If WebGL 2 cannot create a context, the game requests WebGL 1 directly. A WebGL 2 renderer construction or shader link failure before the first successful frame triggers one fresh page with the same setup or slot in WebGL 1 Safe. The retry needs session storage. If both attempts fail, photograph the error details including the driver messages. WebGL 1 still needs fragment high precision, instancing, derivatives and 32-bit element indices. Xbox hardware testing remains open.
+If WebGL 2 cannot create a context, the game requests WebGL 1 directly. A WebGL 2 renderer construction or shader link failure before the first successful frame triggers one fresh page with the same setup or slot in WebGL 1 Xbox mode. The retry needs session storage. If both attempts fail, photograph the error details including the driver messages. WebGL 1 still needs fragment high precision, instancing, derivatives and 32-bit element indices. The new mode still needs a console retest.
 
 If the renderer stops during play, let the browser restore it. The game freezes, clears held keys and saves a local checkpoint if browser storage is available. If restoration succeeds, a paused game remains paused. If it fails, choose **Reload match**. An unsaved input waiting for its first simulation tick survives automatic restoration but cannot be part of a checkpoint yet. A storage warning means reloading could lose progress. Keep a named backup before long sessions.
 

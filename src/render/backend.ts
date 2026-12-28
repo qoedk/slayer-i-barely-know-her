@@ -26,7 +26,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
     powerPreference: 'high-performance',
   }
   const legacyOnly = !!previousGraphicsError || new URLSearchParams(location.search).has('webgl1')
-  if (legacyOnly) graphicsMode.value = 'safe'
+  if (legacyOnly && graphicsMode.peek() !== 'xbox') graphicsMode.value = 'safe'
   const failures: string[] = []
   canvas.addEventListener('webglcontextcreationerror', event => failures.push((event as WebGLContextEvent).statusMessage))
   function context(api: 'webgl2'): WebGL2RenderingContext | null

@@ -319,7 +319,7 @@ Your queen, outfits and remaining Renown are stored in this browser.
 - Scrolling pans by default. Hold **Shift** to scroll sideways. Pinch or hold **Alt/Option** while
   scrolling to zoom around the pointer.
 - Press **?** to disable edge scrolling, switch the wheel to zoom, or choose **High** (default),
-  **Medium**, **Low** or **Safe** graphics. These preferences are saved in this browser when storage is available.
+  **Medium**, **Low**, **Safe** or [**Xbox**](docs/GRAPHICS.md) graphics. These preferences are saved in this browser when storage is available.
 - Nothing starts selected. Click Yrsa to select her, then right-click a destination. Click empty
   ground or press **Esc** to clear the selection. **Form party** explicitly includes Yrsa.
 - Click animals and harbour folk to greet them. Click the red float for an extra herring per trip.

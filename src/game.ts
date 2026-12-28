@@ -950,7 +950,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   const maxDelta = 0.12
   function frame(now:number) {
     try {
-      if (graphicsMode.peek() === 'safe' && ready.peek() && now - last < safeFrameInterval - 1) {
+      if ((graphicsMode.peek() === 'safe' || graphicsMode.peek() === 'xbox') && ready.peek() && now - last < safeFrameInterval - 1) {
         requestAnimationFrame(frame)
         return
       }

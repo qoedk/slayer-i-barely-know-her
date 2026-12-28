@@ -1,4 +1,4 @@
-export const graphicsModes = ['high', 'medium', 'low', 'safe'] as const
+export const graphicsModes = ['high', 'medium', 'low', 'safe', 'xbox'] as const
 export type GraphicsMode = (typeof graphicsModes)[number]
 
 export type GraphicsProfile = {
@@ -13,19 +13,21 @@ export type GraphicsProfile = {
   reflectionMoving: number
 }
 
+const safe: GraphicsProfile = {
+  pixelRatio: 1,
+  pixelBudget: 1280 * 720,
+  shadowSize: 0,
+  multisampling: 0,
+  depthSamples: 0,
+  blur: 0,
+  reflection: [1, 1],
+  reflectionIdle: 0,
+  reflectionMoving: 0,
+}
+
 export const graphicsProfiles: Record<GraphicsMode, GraphicsProfile> = {
-  // High is the original renderer configuration.
-  safe: {
-    pixelRatio: 1,
-    pixelBudget: 1280 * 720,
-    shadowSize: 0,
-    multisampling: 0,
-    depthSamples: 0,
-    blur: 0,
-    reflection: [1, 1],
-    reflectionIdle: 0,
-    reflectionMoving: 0,
-  },
+  safe,
+  xbox: safe,
   high: {
     pixelRatio: 1.7,
     pixelBudget: 3_300_000,
@@ -74,4 +76,11 @@ export const crowdDetail = { enter: 90, leave: 65, height: 19, close: 17, densit
 export const healthLayers = { enter: 72, leave: 56 }
 
 // At strategic zoom even a small patrol occupies very few pixels per fighter.
-export const wideView = { enter: 30, leave: 29, depthSamples: 8, stoneRadius: 0.16, reflectionMoving: 0.075, reflectionIdle: 0.32 }
+export const wideView = {
+  enter: 30,
+  leave: 29,
+  depthSamples: 8,
+  stoneRadius: 0.16,
+  reflectionMoving: 0.075,
+  reflectionIdle: 0.32,
+}

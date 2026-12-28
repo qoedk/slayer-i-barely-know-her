@@ -1,3 +1,4 @@
+import { drawScene } from './xbox'
 import * as T from 'three'
 
 // Photograph the current rig only when the wardrobe changes. Share its geometry
@@ -42,7 +43,7 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
   try {
     renderer.setRenderTarget(target)
     renderer.clear()
-    renderer.render(scene, camera)
+    drawScene(renderer, scene, camera, 'Portrait')
     renderer.readRenderTargetPixels(target, 0, 0, size, size, pixels)
   } finally {
     renderer.setRenderTarget(previous)

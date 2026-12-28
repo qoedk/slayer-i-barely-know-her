@@ -1,3 +1,5 @@
+import { graphicsMode } from '../graphics'
+import { passName } from './xbox'
 import * as T from 'three'
 import { landscape } from '../sim/terrain'
 import { homeX, homeZ } from '../data/realm'
@@ -15,6 +17,9 @@ export function fjord() {
     ([x, z, width, length]) => new T.Vector4(x, z, width / 2 - 0.08, length - 0.52),
   )
   const material = new T.MeshStandardMaterial({ roughness: 0.58 })
+  material.name = 'HarbourWater'
+  const flat = new T.MeshBasicMaterial({ color: landscape ? new T.Color(landscape.water[0]) : new T.Color(.024,.19,.25) })
+  flat.name = 'XboxWater'
   const defines: Record<string, number> = { USE_UV: 1 }
   material.defines = defines
   material.customProgramCacheKey = () => 'piers-' + piers.length
@@ -98,7 +103,7 @@ export function fjord() {
   const pos = geo.getAttribute('position'),
     uv = geo.getAttribute('uv')
   for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) - homeX(), pos.getZ(i) - homeZ())
-  const water = new T.Mesh(geo, material)
+  const water = new T.Mesh<T.PlaneGeometry, T.Material>(geo, material)
   water.receiveShadow = true
   const clipping = [new T.Plane(vec(0, -1, 0), 0.005)]
   let last = -1,
@@ -108,6 +113,7 @@ export function fjord() {
     last = -Infinity
   }
   function configure(profile: GraphicsProfile) {
+    water.material = graphicsMode.peek() === 'xbox' ? flat : material
     if (!profile.depthSamples) defines.SAFE_WATER = 1
     else delete defines.SAFE_WATER
     material.needsUpdate = true
@@ -146,6 +152,7 @@ export function fjord() {
       renderer.clippingPlanes = clipping
       renderer.shadowMap.autoUpdate = false
       renderer.setRenderTarget(reflection)
+      passName.set(renderer, 'Reflection')
       renderer.render(scene, camera)
       last = t
     } finally {

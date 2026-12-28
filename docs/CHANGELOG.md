@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Xbox shader compatibility and diagnosis
+
+- Xbox Edge linked neither Safe renderer on the console and returned empty driver logs. Added xbox to ravenfjord.graphics and ?xbox to match links. Updated graphics data, graphics.ts, game.ts, match.ts, i18n/en.ts, render/backend, legacy-renderer, engine, folk/batching, xbox, lens, water and medal. The automatic startup retry now uses WebGL 1 Xbox mode. No simulation or save schema changes.
+- Xbox draws the rig with vertex lighting, skips precompilation and crowd batching at startup, uses flat water and samples chart and depth in a small fog pass. Diagnostics show the render pass, shader name or material type, compile results, link failure, context and GL status. See README and [console test links](GRAPHICS.md).
+- Typecheck, lint, production build and nine targeted Chrome checks in tests/graphics-recovery.spec.ts passed. Verified selection, both APIs, missing depth textures, retry and an intentionally rejected fog fragment with both logs empty. [Production comparison](art/xbox.jpg) shows Viking seed 73 at play zoom and Yrsa in all four stages. Water is still, dock edges and fog remain visible, and the four silhouettes and colours remain distinct. Physical Xbox retest and identification of the original failing program remain open.
+
 ## 2026-12-28 · Codex · Arctic unit and building review
 
 - Ice-blue runners, six-spoke snow clasps, fur collars and paired amber beacons on the snowhouses. Added tail feathers, whiskers and harness straps to the three flyers. Updated src/render/fittings.ts, src/render/flight.ts and public/arctic-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
