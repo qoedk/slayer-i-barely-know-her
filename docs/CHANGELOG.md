@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Axiom ranged art
+
+- The counterweighted claw carries a faceted shot. Added twin coolant tanks, rail-mounted practice dummies and a bolt gun with magazine and spares. All humanoid basic ranged rigs now aim, preserving the Pelagia bell pose. Under high host load the first two comparisons against the fixed reference were 33.3 → 24.0 and 19.4 → 20.9 FPS. Also compared against 357e547 in both orders, 22.3 → 34.4 and 21.9 → 19.5 FPS, with 919 calls in every pass and about 2.6% more triangles. Frame-rate impact remains uncertain. Updated src/render/newCourts.ts, src/render/war.ts and public/axiom-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/axiom-play.png) · [Greyscale neighbours](art/ranged/axiom-family-grey.png) · [HUD](art/ranged/axiom-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/axiom. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 32.5 → 20.9, p95 50.1 → 100.0 ms, median calls 913 → 919, triangles 2,529,890 → 2,577,706. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed fae live on 357e547 via run 52215697964 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Fae ranged art
 
 - Bent fern arms and petal grips carry a pea. Added split seed shells to the existing flower garden, a frost fan to the winged mage and a thorned bow with leaf quiver to the archer. Compact geometry is scoped to the two Fae ranged roles. Updated src/render/newCourts.ts, src/render/war.ts and public/fae-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.

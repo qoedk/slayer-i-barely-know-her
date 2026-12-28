@@ -1,4 +1,4 @@
-import { pivot, recurve, quiver } from './workshop'
+import { carriage, throwingBeam, pivot, recurve, quiver } from './workshop'
 import { Group } from 'three'
 import { pelagiaModel } from './pelagia'
 import { Batch } from './craft'
@@ -106,6 +106,19 @@ function site(k: NewCourt, style: string, kind: string, seed: number, rival: boo
               )
             g.ball([x, h * 1.28, z], [r * 0.13, r * 0.18, r * 0.13], 0xffdd66)
           } else {
+            if (kind === 'range')
+              for (const lane of [-1.37, 0, 1.37]) {
+                g.box([lane, 0.173, 1.331], [1.29, 0.35, 1.654], ink)
+                g.box([lane, 0.354, 1.331], [0.81, 0.062, 1.463], 0x758191)
+                g.box([lane, 0.389, 1.331], [0.42, 0.029, 1.37], ink)
+                g.rod([lane, 0.264, 1.35], [lane, 1.317, 1.35], 0.15, 0xc0ccd0)
+                g.box([lane, 1.912, 1.32], [0.55, 0.391, 0.308], 0xe8dbc4)
+                g.box([lane, 1.955, 1.485], [0.39, 0.084, 0.045], ink)
+                for (const d of both) {
+                  g.box([lane + d * 0.509, 0.401, 1.31], [0.133, 0.138, 1.59], c)
+                  g.box([lane + d * 0.529, 1.322, 1.22], [0.211, 0.71, 0.286], 0xe8dbc4)
+                }
+              }
             g.box([x, h * 0.45, z], [r * 1.62, h * 0.9, r * 1.42], ink)
             for (const s of both) {
               g.box([x + s * r * 0.65, h * 0.57, z], [r * 0.53, h * 1.14, r * 1.7], 0xe8dbc4)
@@ -166,6 +179,23 @@ export function gearFor(k: NewCourt, kind: Unit, rival: boolean, role: number) {
     arm.ball([0, 0.916, -0.92], [0.304, 0.311, 0.304], 0xaadd39)
     return pivot(g, arm)
   }
+  if (k === 'axiom' && kind === 'catapult') {
+    const team = rival ? colours.axiom[3] : colours.axiom[1],
+      metal = 0xaac0ca
+    const { g, arm } = carriage(ink, metal, team)
+    throwingBeam(arm, metal, ink)
+    arm.box([0, -0.361, 0.573], [0.526, 0.356, 0.286], team, [0.58, 0, 0])
+    arm.rock([0, 0.916, -0.92], [0.291, 0.301, 0.277], ink)
+    for (const d of both) {
+      arm.box([d * 0.268, 0.796, -0.92], [0.134, 0.442, 0.222], team, [0, 0, -d * 0.336])
+      arm.box([d * 0.302, 1.064, -0.92], [0.101, 0.246, 0.152], metal, [0, 0, d * 0.58])
+      g.box([d * 0.504, 0.869, 0], [0.104, 0.616, 0.853], team)
+      for (let j = -1; j <= 1; j++)
+        g.box([d * 0.562, 0.874, j * 0.204], [0.044, 0.45, 0.107], ink, [0.391, 0, 0])
+      g.rod([d * 0.517, 1.29, 0], [d * 0.678, 1.29, 0], 0.176, 0xe8dbc4, 0.146, 6)
+    }
+    return pivot(g, arm)
+  }
   return regimentKit(
     kind,
     rival,
@@ -224,12 +254,31 @@ export function gearFor(k: NewCourt, kind: Unit, rival: boolean, role: number) {
           g.rod([j * 0.16, 1.32, -0.22], [j * 0.25, 0.3, -0.48], 0.06, 0xae82ed, 0.022)
         g.ball([0, 1.33, 0.46], [0.07, 0.08, 0.04], brass)
       } else {
+        if (!role && kind === 'archer') {
+          g.box([-0.235, 0.75, 0.541], [0.309, 0.27, 0.68], ink)
+          g.box([-0.235, 0.838, 0.604], [0.333, 0.159, 0.466], c)
+          g.box([-0.235, 0.51, 0.47], [0.16, 0.362, 0.226], 0xb3cad1, [0.19, 0, 0])
+          g.rod([-0.235, 0.75, 0.87], [-0.235, 0.75, 1.097], 0.119, 0xdbe0da)
+          g.rod([-0.235, 0.75, 1.097], [-0.235, 0.75, 1.281], 0.054, ink, 0)
+          g.box([0.256, 0.72, -0.29], [0.251, 0.706, 0.23], c)
+          for (let j = -1; j <= 1; j++)
+            g.rod([0.256 + j * 0.074, 1, -0.289], [0.256 + j * 0.074, 1.33, -0.289], 0.028, 0xddfaff)
+        } else if (!role && kind === 'mage') {
+          for (const d of both) {
+            const u = d * 0.272
+            g.rod([u, 0.417, -0.359], [u, 1.38, -0.359], 0.181, ink)
+            g.rod([u, 0.574, -0.359], [u, 1.18, -0.359], 0.192, 0x33caff)
+            g.rod([u, 1.38, -0.359], [u, 1.476, -0.359], 0.109, c)
+            g.box([-0.43 + d * 0.184, 1.701, 0.21], [0.079, 0.54, 0.238], 0xe8dbc4)
+          }
+          g.box([-0.43, 1.461, 0.21], [0.484, 0.117, 0.311], ink)
+        }
         g.box([0, 1.21, 0], [0.61, 0.39, 0.61], ink)
         g.box([0, 1.21, 0.31], [0.46, 0.06, 0.03], c)
         for (const s of both) g.box([s * 0.38, 0.95, 0], [0.39, 0.37, 0.52], 0xeee0ca)
       }
     },
-    k === 'fae' && !role,
-    k === 'fae',
+    k !== 'pelagia' && !role,
+    k !== 'pelagia',
   )
 }
