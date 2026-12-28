@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Two story campaigns, direction and first journeys
+
+- Replayed onto 1c3cc4e. Added the library, play, order and cinema panels in src/{storyLibrary,stories,storyOrders,storyFilm}.tsx and stories.css. Entry, main and game keep the selected cast and current command. Added two covers under public/stories. The picture, captions and manual advance work with scene skip, pause, replay and reduced motion.
+- src/data/story{Scenery,Film}.ts, src/i18n/{stories,storyScript,storyField,storyVoices}.ts and src/render/story*.ts supply authored dialogue, character action, locations, map pins, processions, cargo and the six endings. Queen and face expose optional poses. Ships and realms can lower sails for boarding. Chart and wilds respect the crossings. Story records retain the scene position, approach and procession trails inside the existing separate version 1 records. No saga migration.
+- src/sound.ts ducks the music and stops interrupted playback. The catalogue retains Sari IN-10. No distribution approval for Sari GP-04, GP-07, GP-26, GP-32 and GP-40, Producer GP-41, Carpenter GP-42 and GP-43, Yrsa GP-44 or Shah GP-45 and GP-46. Kept captions and IDs. No private takes copied.
+- [Visual comparisons](../campaigns/REVIEW.md) with all four stages, before and after sheets, the two voyages and the voluntary bow. Fixed a hidden bird, letter-like napkin, floating handovers, damaged sail, shoreline and stand silhouettes. Reproduce with tools/story{Look,Screen}.mjs. Browser fixtures in tests/storyCuts.spec.ts and tests/stories.spec.ts share the field controls with tools/storyJourney.spec.ts via tests/storyBrowser.ts.
+- Typecheck, lint and 68 focused tests passed on the first cinema candidate. Three Chrome scene tests passed, including frame reload, both first eliminations, blocked audio and archive isolation. The first earned Crown, Courts and Pact journeys passed with tactic A. Evidence and active work in both campaign PROGRESS files. Final tuning, remaining journeys and full regression checks are open. Local work only.
+
 ## 2026-12-28 · Codex · Two story campaigns, field and storage pass
 
 - Local branch `codex/both-campaigns`. Added the campaign menu, cast, chapter and ending screens, story orders and HUD in src/{entry,main,menu,stories}.tsx, stories.css, src/i18n/{stories,storyCast,skirmish}.ts and game.ts. Updated match, strategy, court and orders to isolate story results and stop ordinary raid and victory prompts. Kept the skirmish introduction.

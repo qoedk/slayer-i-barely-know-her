@@ -1,4 +1,4 @@
-import {StoryMenu} from './stories'
+import { StoryMenu } from './storyLibrary'
 import { Recovery } from './recovery'
 import { render } from 'preact'
 import { activeVault } from './vault/drive'

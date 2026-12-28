@@ -337,6 +337,11 @@ export function visage(parent: Group, age: Era, bearded: boolean, design: QueenD
   const expression = shape?.walk[5] ?? 1
   return {
     head,
+    expression(blink: number, left: number, right: number) {
+      for (const eye of [l,r]) eye.lid.scale.y *= 1 - .93 * blink
+      l.arch.position.y += left
+      r.arch.position.y += right
+    },
     emote(time: number, flourish: number, step: number) {
       moveBeard?.(time, flourish, step)
       const blink = Math.max(0, 1 - Math.abs(((time * expression + 1.3) % 4.7) - 2.35) / 0.128)

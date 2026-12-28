@@ -7,6 +7,7 @@ import type { State } from './sim/harbour'
 
 const key = (story: Story) => 'ravenfjord.campaign.1.' + story
 const backup = (story: Story) => key(story) + '.chapters'
+export const fieldCourt = signal<number | undefined>(undefined)
 export const warning = signal(false),
   changes = signal(0)
 export const problem = signal<'corrupt' | 'future' | 'conflict' | 'quota' | 'unavailable' | 'invalid' | ''>(
@@ -142,6 +143,7 @@ export function enterStory(story: Story, decode: (raw: string) => { state: State
 }
 export function openStory(s: State) {
   if (active) active.battle ??= prepare(s, active.run)
+  fieldCourt.value = active?.battle?.activeCourt
 }
 // Never mutate the live prefix. Repeating the save of a winning frame writes
 // the same completed order and the same award while its film is on screen.
@@ -204,6 +206,7 @@ export function storyTick(s: State, snapshot: (s: State, name: string) => string
   if (!x || !b) return false
   const phase = b.phase
   advance(s, x.run, b)
+  if (fieldCourt.peek() !== b.activeCourt) fieldCourt.value = b.activeCourt
   if (b.phase !== phase || b.mode !== 'play' || s.tick % field.autosave === 0) saveStory(s, snapshot)
   if (b.phase !== phase || b.mode !== 'play' || s.tick % 2 === 0) changes.value++
   return b.mode !== 'play'

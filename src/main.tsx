@@ -1,6 +1,7 @@
 import {storyText} from './i18n/stories'
 import {StoryHud} from './stories'
-import {active as storyBook} from './storySave'
+import {storyName} from './i18n/storyCast'
+import {active as storyBook, fieldCourt} from './storySave'
 import { Recovery } from './recovery'
 import { createRenderer, GraphicsUnavailable } from './render/backend'
 import {Objectives,CrownMarkers} from './objectives'
@@ -308,7 +309,7 @@ function Hud() {
               <>
                 <div class={rivalView.value ? 'standard frost' : 'standard'}>
                   <i>
-                    <Crest id={4} banner={courtFor(storyBook?.battle?.activeCourt??(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)).banner} />
+                    <Crest id={4} banner={courtFor(fieldCourt.value??(rivalView.value ? game.desk.state.realm.setup.rival : game.desk.state.realm.setup.faction)).banner} />
                   </i>
                 </div>
                 <div class={away.value && !rivalView.value ? 'location regional-title' : 'location'}>
@@ -319,7 +320,7 @@ function Hud() {
                         ? coast.title
                         : en.location}
                   </h1>
-                  {storyBook?<small>{game.desk.state.court.profile.name}</small>:rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
+                  {storyBook?<small>{storyName(fieldCourt.value??game.desk.state.realm.setup.faction!,storyBook.run.story)}</small>:rivalView.value ? <Sovereign /> : <small>{away.value ? coast.rivals : en.type}</small>}
                 </div>
               </>
             )}
@@ -427,7 +428,7 @@ function Hud() {
               {hover.name}
             </div>
           )}
-          <div class={mission?'briefings':'plain-notices'}>
+          <div class={storyBook?'campaign-notices':mission?'briefings':'plain-notices'}>
           {mission&&<Objectives d={game.desk}/>}
           {!studio && subtitle.value && (
             <div class={'exchange' + (subtitle.value.rival ? ' rival' : '')} role="status">
@@ -448,7 +449,7 @@ function Hud() {
       )}
       <PerformanceOverlay />
       {guide.value && <Help />}
-      {storyBook?<StoryHud d={game.desk}/>: (paused.value || result.value) && <Menu s={game.desk.state} />}
+      {storyBook?<StoryHud d={game.desk} visible={!studio&&!regional.value&&!hidden.value&&!guide.value&&!game.desk.council.value&&!game.desk.tree.value&&table.value<0}/>: (paused.value || result.value) && <Menu s={game.desk.state} />}
     </div>
   )
 }

@@ -170,6 +170,7 @@ export let japanMap=false
 export let landscape: Landscape | undefined
 let terrainId = 0
 let theatre: Theatre | undefined
+export const storyCrossing = (x: number,z: number) => !!theatre && onDeck(x,z)
 
 // Bend only the middle of long legs. Junctions and both ends of a pass stay connected.
 function scenicRoads(map: Landscape, value: number) {

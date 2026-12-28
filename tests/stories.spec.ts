@@ -1,3 +1,4 @@
+import { commander } from './storyBrowser'
 import { test, expect } from '@playwright/test'
 for (const story of ['byoc', 'takeover'])
   test('Campaign checkpoint ' + story, async ({ page }, info) => {
@@ -15,6 +16,7 @@ for (const story of ['byoc', 'takeover'])
       .click()
     await button('Begin').click()
     await button('Skip scene').waitFor({ timeout: 60000 })
+    await page.locator('.picture canvas[data-shot]').waitFor()
     await page.screenshot({ path: info.outputPath('brief.png') })
     await button('Skip scene').click()
     if (story === 'takeover') {
@@ -66,33 +68,34 @@ for (const [route, title] of Object.entries({
       )
       await page.reload()
       await page.getByText(/^Continue ·/).click()
-      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      const { button, pace, choose, control } = commander(page)
       await button('Skip scene').waitFor({ timeout: 65000 })
       await button('Skip scene').click()
-      const hud = page.locator('.chronicle.orders')
-      let chosen = false
+      let fast = false,
+        chosen = false
       for (let i = 0; i < 15; i++) {
         await page.locator('.chronicle.orders,dialog.dispatch').first().waitFor()
         if (await button('Confirm order').count()) {
-          await page.locator('dialog section button').nth(tactic).click()
-          await button('Confirm order').click()
+          await choose(tactic)
           chosen = true
           continue
         }
         if (await page.locator('dialog.dispatch').count()) break
-        const phase = await hud.getAttribute('data-phase')
-        for (const march of await button('March').all()) await march.click()
-        await page.waitForTimeout(1200)
-        if (chosen) await page.screenshot({ path: info.outputPath('battle' + phase + '.png') })
-        await page
-          .locator('.chronicle.orders[data-phase="' + phase + '"]')
-          .waitFor({ state: 'detached', timeout: 45000 })
+        if (!fast) {
+          await pace()
+          fast = true
+        }
+        await control(async (phase) => {
+          if (chosen) await page.screenshot({ path: info.outputPath('battle' + phase + '.png') })
+        })
       }
       await expect(page.locator('dialog.dispatch h2')).toHaveText(title)
       await expect(page.locator('dialog.dispatch')).toContainText('Chapter won')
       expect(chosen).toBe(true)
       while (await button('Next').count()) await button('Next').click()
-      await page.waitForTimeout(500)
+      await page.locator('.film-caption .passage').waitFor()
+      await page.waitForTimeout(1480)
+      await expect(page.locator('.picture[data-error]')).toHaveCount(0)
       await page.screenshot({ path: info.outputPath('last.png') })
       await button('Campaigns').click()
       await expect(page.getByText('Ending archive')).toBeVisible()

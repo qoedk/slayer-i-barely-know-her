@@ -349,10 +349,10 @@ export function rampart(
   }
   return g.mesh()
 }
-export function makeHull(style: Civilisation['art']['ships'], kind: number) {
+export function makeHull(style: Civilisation['art']['ships'], kind: number, moored=false) {
   const trim = Object.entries(parapets).find(([, v]) => v.ship === style)
   if (trim) {
-    const hull = kind === 1 ? longship(style) : skiff(kind === 2 ? style + 'Fish' : style)
+    const hull = kind === 1 ? longship(style,moored) : skiff(kind === 2 ? style + 'Fish' : style)
     const g = new Batch()
     crest(g, trim[0], 0, trim[1].colour)
     const cap = g.mesh()
@@ -362,7 +362,7 @@ export function makeHull(style: Civilisation['art']['ships'], kind: number) {
     hull.add(cap)
     return hull
   }
-  if (kind === 1) return longship(style)
+  if (kind === 1) return longship(style,moored)
   if (kind !== 2) return skiff(style)
   switch (style) {
     case 'canoe': return skiff('trap')

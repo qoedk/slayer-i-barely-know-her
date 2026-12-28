@@ -55,7 +55,7 @@ test('world peace takes a split order on tick 600, never 601', () => {
   }
 })
 test('every scene has two choices and no votes after the earned finale', () => {
-  const ids = new Set<string>()
+  const ids = new Set<keyof typeof scenes>()
   for (const story of ['byoc', 'takeover'] as const)
     for (let k = 0; k < 2 ** votes[story].length; k++) {
       const history = k
@@ -75,7 +75,7 @@ test('every scene has two choices and no votes after the earned finale', () => {
       }
     }
   expect(ids.size).toBe(24)
-  for (const id of ids) expect(scenes[id]![2]).toHaveLength(2)
+  for (const id of ids) expect(scenes[id].orders).toHaveLength(2)
   expect(valid({ ...base, orders: 'AAA!' })).toBe(false)
   expect(valid({ ...base, hero: base.rival })).toBe(false)
 })

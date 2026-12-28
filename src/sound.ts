@@ -1,3 +1,4 @@
+import { exposure } from './data/storyFilm'
 import { scores, musicMix } from './data/music'
 import { banter } from './data/banter'
 import type { Civilisation, Cue } from './i18n/civilisation'
@@ -9,6 +10,12 @@ const volumeKey = 'ravenfjord.voiceVolume'
 const musicKey = 'ravenfjord.musicVolume'
 export const musicVolume = signal(musicMix.defaultVolume)
 let musicGain: GainNode | undefined
+let projected = false
+function mixSound(value: number) {
+  if (musicGain) {
+    musicGain.gain.setTargetAtTime(value * (projected ? exposure.duck : 1), musicGain.context.currentTime, musicMix.smoothing)
+  }
+}
 let loadingScore=false
 export const musicError = signal(false)
 
@@ -28,9 +35,7 @@ export function retryMusic() {
 
 export function setMusicVolume(value: number) {
   musicVolume.value = value
-  if (musicGain) {
-    musicGain.gain.setTargetAtTime(value, musicGain.context.currentTime, musicMix.smoothing)
-  }
+  mixSound(value)
   try { localStorage.setItem(musicKey, String(value)) } catch { /* Session only. */ }
 }
 
@@ -106,7 +111,7 @@ async function playScore(ctx: AudioContext) {
   const gain = ctx.createGain()
   // The slider must stay independent of the opening fade and other game sounds.
   musicGain = ctx.createGain()
-  musicGain.gain.value = musicVolume.value
+  musicGain.gain.value = musicVolume.value * (projected ? exposure.duck : 1)
   source.connect(gain).connect(musicGain).connect(ctx.destination)
   const now = ctx.currentTime
   gain.gain.setValueAtTime(0, now)
@@ -179,7 +184,10 @@ export function harbourSound(source: string) {
     n.start(t)
     n.stop(t + length + 0.01)
   }
-  if (source === 'clash') {
+  if (source === 'knock') {
+    chirp(220, 111, 51, 0.167, 0.069, 'triangle')
+    chirp(1177, 787, 738, 0.071, 0.012, 'sine')
+  } else if (source === 'clash') {
     chirp(176, 106, 58, 0.21, 0.076, 'triangle')
     chirp(1530, 1800, 1270, 0.19, 0.015)
   } else if (source === 'rune') {
@@ -333,6 +341,7 @@ export function courtVoice(
   }
 }
 export function speak(key: Cue, variant?: number) {
+  if (projected) return
   if (subtitle.value) {
     if (key !== 'win' && key !== 'defeat') return
     clearExchange()
@@ -342,4 +351,37 @@ export function speak(key: Cue, variant?: number) {
   if (now - lastCall < 5800 && ['move', 'attack'].includes(key)) return
   lastCall = now
   return customVoice?.(key, variant)
+}
+
+// A cut owns the spoken channel until it leaves the screen. Stop an
+// outstanding play promise even if the network is slower than the reader.
+export function beginFilm(){
+  clearExchange()
+  voice?.pause()
+  voice = undefined
+  projected = true
+  mixSound(musicVolume.peek())
+  return () => {
+    projected = false
+    mixSound(musicVolume.peek())
+  }
+}
+export function filmVoice(folder: string, id: string, failed: () => void){
+  const clip = recording(folder, id, failed)
+  return {
+    pause: () => clip?.pause(),
+    resume() {
+      if (clip && voice === clip && !clip.ended && audible.peek() && voiceVolume.peek())
+        void clip.play().catch(() => { if (clip === voice) failed() })
+    },
+    stop(){
+      if (clip && voice === clip) {
+        voice = undefined
+        clip.onerror = null
+        clip.pause()
+        clip.removeAttribute('src')
+        clip.load()
+      }
+    },
+  }
 }

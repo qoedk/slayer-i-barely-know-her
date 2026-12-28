@@ -14,7 +14,7 @@ function coil(yard: Shipyard, x: number, y: number, z: number, radius: number) {
 }
 
 // Both boats are centred at the waterline, bow pointing along local -X.
-export function longship(style = 'longship'): T.Group {
+export function longship(style = 'longship', moored=false): T.Group {
   const yard = new Shipyard()
   hull(yard, false)
   if(style==='cog'){for(const s of [-1,1]){yard.plank([1.3,1.14,1.51],[s*2,1.14,0],0x1548a3)
@@ -99,7 +99,7 @@ export function longship(style = 'longship'): T.Group {
     shields(yard)
     ends(yard)
   }
-  rig(yard, style)
+  if (!moored) rig(yard, style)
   coil(yard, -2.5, 0.98, 0, 0.26)
   return yard.finish()
 }

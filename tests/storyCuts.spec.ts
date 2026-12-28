@@ -1,0 +1,165 @@
+import { test, expect, type Page } from '@playwright/test'
+import { commander } from './storyBrowser'
+import { play, fromRoute } from './storyPlay'
+import { readRecord } from '../src/sim/storyRecords'
+import { snapshot } from '../src/match'
+import type { Run } from '../src/sim/stories'
+
+const key = (r: Run) => 'ravenfjord.campaign.1.' + r.story
+// These fixtures go through tick-based movement, commands and the save reader.
+// They start on the closing scene for coverage of narrow playback boundaries.
+async function closing(page: Page, r: Run, choice: 'A' | 'B') {
+  const { s, b } = play(r, choice)
+  expect(b.mode).toBe('won')
+  const row = readRecord(
+    JSON.stringify({
+      version: 1,
+      revision: 'film',
+      run: { ...r, orders: r.orders + choice },
+      battle: b,
+      world: snapshot(s, ''),
+      history: [],
+    }),
+    r.story,
+  )
+  await page.goto('./?campaigns')
+  await page.evaluate(({ name, row }) => localStorage.setItem(name, JSON.stringify(row)), {
+    name: key(r),
+    row,
+  })
+  await page.reload()
+  await page
+    .getByText(/^Finish the scene/)
+    .first()
+    .click()
+  await page.locator('.picture canvas[data-shot]').waitFor({ timeout: 55000 })
+}
+test('Library, cast preview, focus and a reload before the first order', async ({ page }, info) => {
+  test.setTimeout(165000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const { button } = commander(page)
+  await page.goto('./?campaigns')
+  await page.waitForSelector('article .cover img')
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: info.outputPath('shelf.png') })
+  await page.setViewportSize({ width: 1024, height: 640 })
+  const opening = button('New campaign')
+  await opening.nth(1).click()
+  await page.locator('dialog canvas[data-shot]').waitFor()
+  const owner = page.locator('dialog select')
+  await owner.selectOption('Autumn')
+  await expect(page.locator('.cast-names')).toContainText('Autumn Attitude')
+  await page.locator('dialog canvas[data-shot]').waitFor()
+  await page.screenshot({ path: info.outputPath('owner.png') })
+  await page.keyboard.press('Escape')
+  await expect(opening.nth(1)).toBeFocused()
+  await opening.first().click()
+  await expect(page.locator('.casting select').first()).toBeFocused()
+  await page.locator('.casting select').first().selectOption('1')
+  await expect(page.locator('.casting select').nth(1)).toHaveValue('0')
+  await page.locator('.casting select').nth(1).selectOption('5')
+  await page.locator('dialog canvas[data-shot]').waitFor()
+  await page.screenshot({ path: info.outputPath('pair.png') })
+  await button('Begin').click()
+  const canvas = page.locator('.story-film canvas')
+  await expect(canvas).toHaveAttribute('data-shot', 'victoryOrder', { timeout: 55000 })
+  await expect(button('Next')).toBeFocused()
+  await button('Pause scene').click()
+  await expect(button('Resume scene')).toHaveAttribute('aria-pressed', 'true')
+  await button('Resume scene').click()
+  await page.keyboard.press('ArrowRight')
+  await expect(canvas).toHaveAttribute('data-shot', 'islandChase')
+  await page.reload()
+  await expect(canvas).toHaveAttribute('data-shot', 'islandChase', { timeout: 55000 })
+  await button('Previous').click()
+  await expect(canvas).toHaveAttribute('data-shot', 'victoryOrder')
+  await button('Skip scene').click()
+  await button('March').waitFor()
+  await page.keyboard.press('p')
+  await button('Campaign menu').click()
+  await page
+    .locator('article')
+    .first()
+    .getByText(/^Chapters ·/)
+    .click()
+  await expect(page.getByText(/1 · The woman who came back/).last()).toBeVisible()
+  await expect(page.locator('.byoc details button:disabled')).toHaveCount(7)
+  await expect(page.locator('.byoc')).not.toContainText('First-class postage')
+  await expect(page.locator('article').nth(1).getByText('Continue')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+test('Reduced motion, both eliminations and an archived ending are isolated', async ({ page }, info) => {
+  test.setTimeout(185000)
+  const { button } = commander(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const r = fromRoute('AAAAAAABBBB', 2)
+  for (const choice of ['A', 'B'] as const) {
+    await closing(page, r, choice)
+    const shots: string[] = []
+    const canvas = page.locator('.story-film canvas')
+    await expect(button('Pause scene')).toHaveCount(0)
+    for (;;) {
+      const shot = await canvas.getAttribute('data-shot')
+      shots.push(shot!)
+      if (['ineligible', 'whoElse', 'foldKiss'].includes(shot!))
+        await page.screenshot({ path: info.outputPath(shot + '.png') })
+      if (shot === 'whoElse') await expect(page.locator('.passage')).toContainText('Who else has seen that?')
+      if (!(await button('Next').count())) break
+      await button('Next').click()
+      await expect(canvas).not.toHaveAttribute('data-shot', shot!)
+    }
+    expect(shots.includes('foldKiss')).toBe(choice === 'A')
+    expect(shots.includes('whoElse')).toBe(choice === 'B')
+    await button('Campaign menu').click()
+    await page.waitForURL(/campaigns/)
+  }
+  const earned = { ...r, orders: 'AABBAAAABBBB' }
+  const file = JSON.stringify({ version: 1, revision: 'review', run: earned, history: [earned] })
+  await page.evaluate(({ key, file }) => localStorage.setItem(key, file), { key: key(r), file })
+  await page.reload()
+  const toggle = page.getByText('Ending archive', { exact: true })
+  await toggle.click()
+  const archived = page.getByRole('button', { name: /There goes the neighbourhood/ })
+  await archived.click()
+  await page.locator('canvas[data-shot=fringe]').waitFor()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(archived).toBeFocused()
+  expect(await page.evaluate((k) => localStorage.getItem(k), key(r))).toBe(file)
+})
+test('Only IN-10 is fetched, and interruptions and failures leave captions intact', async ({ page }) => {
+  test.setTimeout(160000)
+  const { button } = commander(page)
+  const r = fromRoute('AABAAAABBBB', 10)
+  const requests: string[] = []
+  page.on('request', (req) => {
+    if (/GP-\d+|IN-10|output\//.test(req.url())) requests.push(new URL(req.url()).pathname)
+  })
+  let delayed = true
+  await page.route('**/sari/IN-10.mp3', async (route) => {
+    if (delayed) await new Promise((r) => setTimeout(r, 950))
+    await route.abort()
+  })
+  await closing(page, r, 'A')
+  await button('Mute').click()
+  await button('Next').click()
+  await button('Next').click()
+  await expect(page.locator('canvas[data-shot=keptKeys]')).toBeVisible()
+  await expect(page.locator('.passage')).toContainText('Sari Not Sorry')
+  expect(requests).toEqual([])
+  await button('Sound on').click()
+  await expect.poll(() => requests.length).toBe(1)
+  await button('Next').click()
+  await expect(page.locator('canvas[data-shot=tapThree]')).toBeVisible()
+  await page.waitForTimeout(1000)
+  await expect(page.locator('.film-caption [role=alert]')).toHaveCount(0)
+  delayed = false
+  await button('Previous').click()
+  await expect(page.locator('.film-caption [role=alert]')).toBeVisible()
+  await expect(page.locator('.passage')).toContainText('Sari Not Sorry')
+  expect(requests).toEqual(['/sari/IN-10.mp3', '/sari/IN-10.mp3'])
+  await button('Skip scene').click()
+  await page.waitForURL(/story=takeover/)
+  await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'brief', { timeout: 60000 })
+})

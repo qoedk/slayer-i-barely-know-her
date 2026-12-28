@@ -18,3 +18,17 @@ On top of a4a96ff, using a7e0fd2 as the shared base, the army now fights across 
 - Seed 9, placement 0, Normal (temper 1), mode 0, personality 0, ordinary speed, Japanese player, Egyptian or Fae ally and Viking rival. During occupation the former friend is the opponent. Island terrain 0, capital 3, locks 1, banquet 5, palace 8. Scenario, prefix, pending choice, ending tick, phase start ticks and remaining army are in the CSV.
 - Campaign saves use `ravenfjord.campaign.1.byoc` and a small `.chapters` recovery index. The latest tick and the last useful phase boundary are separate. A pending order is saved immediately. Only victory appends to the ledger. A saved closing shot restores the previous perspective with the win already recorded. A new run or replay uses a new token. Whole-record replacement preserves the previous save if writing fails. Revision checks reject stale tabs. No changes to the saga slot version.
 - Further passes cover staged scenes, art, live UI, delayed intervention review and browser routes. No release or upload.
+
+## 28 December · directed scenes and first browser journeys
+
+Replayed the earlier work onto 1c3cc4e. Chapter 1 uses the chosen friend for the returning ship, the portrait and the shoe. The cuff and monogram return. The signature, napkin, dedication, throne heater and empty capitals are staged before their consequences. There are separate tactical and closing shots for each earned battle. The final review uses the archived cast, including the former friend. See [visual comparisons](../REVIEW.md).
+
+First three complete **automated Chrome journeys** from home on the production candidate based on 23082f4. Japanese lead, Egyptian friend, Viking rival. Normal, placement 0, speed increased through the pause controls. No console failures or private recording requests. Each run inspected the archive after victory. These are pilot numbers, before the later animation and tuning changes.
+
+| Earned battle | Orders including tactic | Seed | Winning tick | Last image |
+| --- | --- | --- | --- | --- |
+| Crown | BAAAABBA | 249354 | 827 | The originals |
+| Courts | AAAAABBA | 414393 | 720 | The aunt's order for two hundred |
+| Pact | AABAABBA | 163189 | 1291 | Both women dance |
+
+The first pass exposed a fast capture on the private signal in chapter 4. Review the barge timing and physical interception. Repeat the alternate orders through the saved archive, pressure tests and full regressions after tuning.

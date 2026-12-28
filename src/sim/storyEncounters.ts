@@ -16,6 +16,7 @@ import {
   procession,
   ranksAt,
   replenish,
+  rememberTrack,
   rescue,
   sail,
   screen,
@@ -677,6 +678,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
   if (mark === 'elephant' || (b.scenario === 'takeover2' && !b.pending)) {
     const lead = s.war.army.find((u) => u.id === b.lead && u.hp)
     if (!lead) b.lost = 'column'
+    if (lead && mark === 'elephant') rememberTrack((b.approach ??= []), lead.position)
     if (!lead || !closeTo(lead.position, at(mark), field.arrival)) return false
   }
   if (mark === 'barracks') {
@@ -809,7 +811,11 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'elephant':
       b.deadline = undefined
-      b.parade.push(procession(s, 'elephants', at(mark), at(r.orders[0] === 'A' ? 'jewels' : 'band')))
+      b.parade.push({
+        ...procession(s, 'elephants', at(mark), at(r.orders[0] === 'A' ? 'jewels' : 'band')),
+        trail: b.approach,
+      })
+      b.approach = undefined
       break
     case 'haul':
       b.parade.push(procession(s, 'elephants', at(mark), at('settle')))

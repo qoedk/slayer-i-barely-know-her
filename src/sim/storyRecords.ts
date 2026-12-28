@@ -88,10 +88,16 @@ export function validCheckpoint(r: Run, b: Battle, world: string, committed?: Ru
       return false
   }
   if (
+    (b.approach !== undefined && !path(b.approach)) ||
     !Array.isArray(b.parade) ||
     b.parade.length > size.allies ||
     !b.parade.every(
-      (q) => point(q.at) && path(q.path) && within(q.start, size.steps) && within(q.danger, size.steps),
+      (q) =>
+        point(q.at) &&
+        (q.trail === undefined || path(q.trail)) &&
+        path(q.path) &&
+        within(q.start, size.steps) &&
+        within(q.danger, size.steps),
     ) ||
     !Array.isArray(b.cargo) ||
     b.cargo.length > size.allies ||

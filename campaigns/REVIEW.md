@@ -1,0 +1,44 @@
+# Campaign art and performance review
+
+Local Chrome on macOS, 28 December 2026. The shared base is 1c3cc4e. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) and [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) for field and save results. The contact sheets here contain spoilers.
+
+## Survey at normal zoom
+
+Started with the in-game army, selection rings, officers in formation, command panel, map and objective pins. Checked the survey sheets using the same zoom and pitch at 720p. Look at the unlabelled pairs first. The review script renders the actual Three models. All smaller in-play props use the field versions.
+
+| Subjects | First pass | Current front in sunlight | Back in shade without colour | Enlarged comparison |
+| --- | --- | --- | --- | --- |
+| Gates, crossings, banquet, stands, signals, river cargo and destinations | [Front](evidence/first-places-field-front.jpg) | [Front](evidence/places-field-front.jpg) | [Rear](evidence/places-field-rear-grey.jpg) | [Front](evidence/places-studio-front.jpg) · [Rear](evidence/places-studio-rear-grey.jpg) |
+| Portrait, mail, luggage, jewellery, tools, orders, thrones and standards | [Front](evidence/first-props-field-front.jpg) | [Front](evidence/props-field-front.jpg) | [Rear](evidence/props-field-rear-grey.jpg) | [Front](evidence/props-studio-front.jpg) · [Rear](evidence/props-studio-rear-grey.jpg) |
+
+- The children's table needed seats and a lower top. The other table still takes the grown-ups. The high stand has steps and an open gallery. The bells have a pitched roof. The wine cup has two handles. The public fountain has a fluted lower basin and two tiers.
+- The seal was getting lost beside the plate. The bird needed a white body and the score of three needed a readable numeral. Gave the standards distinct trailing edges, including the swallowtail and hanging pennon. The portrait uses a frame, the stamp has a perforated edge and the plate is round. The actual prints are made for the current cast.
+- Pulled shoreline rocks away from the crossings, adjusted the pin over the thief and repeated the split-army test with the contested position in view. A moving procession follows its leader's travelled path around the bank. Gold is never the only indication of progress.
+
+## Performers
+
+All four ages together in each row, from Hearth on the left through Legend on the right. The rig exposes wrist positions, lids and eyebrows to the director. No change to a queen's underlying costume, face, normal walk, portrait or wardrobe selection.
+
+| Court indices | Standing | Walking away, unlabelled greyscale | Gesture |
+| --- | --- | --- | --- |
+| 0–9 | [Front](evidence/cast-0-still.jpg) | [Rear](evidence/cast-0-march-grey.jpg) | [Salute](evidence/cast-0-salute.jpg) |
+| 10–19 | [Front](evidence/cast-1-still.jpg) | [Rear](evidence/cast-1-march-grey.jpg) | [Salute](evidence/cast-1-salute.jpg) |
+
+The Fae wings, Pelagian tendrils, Egyptian crown and Japanese sleeves make useful tests of contact, gaze and occlusion. Checked the stills, action frames and close-ups. The wrist solve keeps an offered object in a hand until the other woman can take it. A moving crown now stays in shot. The wearer's bow makes room for the giver. The echo in the boat reverses the action.
+
+- [The island](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island.jpg) and [the last boat](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/return.jpg) use the same turn, holes and patched sail. First the boat returns for six. After a year there is one woman waiting. The boarding approach used to disappear behind the canvas. Repeated the shot from the other side.
+- [The cuff at tea and handover](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/contact.jpg), [the reply](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/pigeon.jpg) and [the signet and stamp](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/signet.jpg). The fruit obstructed the bird. Moved the place setting, gave the cuff a pocket, held the reaction and let the audience see the beak before the caption. The folded linen now hangs from one corner. The old flat square resembled an envelope.
+- [The return of the crown and the last dance](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/dance.jpg). Both women fit under the torn cloak with the original monogram. The bandage stays on the injured hand through the dance.
+- [The crowning and the unnecessary bow](Campaign%20-%20Neighbourhood%20Takeover/evidence/bow.jpg). Check the clearance above each woman. The carpenter has raised the crossbar before the second bow. The fan, elephant and carpet stay in shot.
+
+## Reproduce the review
+
+Run from the root with Chrome, the pinned dependencies and Playwright installed. Both scripts start and close their own loopback server. The first generates the full light, dark, colour, grey, pose and scale matrix. The second takes a shot name filter, then elapsed seconds within each shot. Look at the review images without the name index first.
+
+```sh
+node tools/storyLook.mjs playwright-report/campaigns/zoom
+node tools/storyScreen.mjs playwright-report/campaigns/whole
+FRIEND=17 HERO=2 WIDTH=334 HEIGHT=146 node tools/storyScreen.mjs playwright-report/campaigns/motion '^(returnShip|volley|rescue|shoeBack|stranded|turnAgain|samePatch|giveKeys)$' '0.36,1.56,2.4,6.6'
+```
+
+The director's sheets use the real cast and scenery without HUD or captions. They are separate from Playwright's browser screenshots. The optional `--posters` output is for regenerating the two public, spoiler-safe cover images only.

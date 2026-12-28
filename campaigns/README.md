@@ -2,14 +2,14 @@
 
 27 December 2026 · *Slayer… I Barely Know Her!* · Full spoilers
 
-**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. The game implementation is still open. [Build both campaigns](BUILD_BOTH.md) is the complete prompt for the next implementation chat.
+**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. The playable implementation is in review on `codex/both-campaigns`. [Build both campaigns](BUILD_BOTH.md) is the original commission. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md), [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) and [visual comparisons](REVIEW.md) for current evidence and recording gaps.
 
 | Campaign | Read the story | Work on the choices | Build just this one |
 | --- | --- | --- | --- |
 | Bring Your Own Crown · Return to Sender | [8 chapters](Campaign%20-%20Bring%20Your%20Own%20Crown/README.md) · You give your best friend the spare keys. She has already invited every queen away from home. | [Decisions, callbacks and tests](Campaign%20-%20Bring%20Your%20Own%20Crown/DECISIONS.md) | [Build brief](Campaign%20-%20Bring%20Your%20Own%20Crown/BUILD.md) |
 | Neighbourhood Takeover | [12 chapters](Campaign%20-%20Neighbourhood%20Takeover/README.md) · Shah and Sari go to war over a chair. The guests start scoring the war. | [Decisions, roles and tests](Campaign%20-%20Neighbourhood%20Takeover/DECISIONS.md) | [Build brief](Campaign%20-%20Neighbourhood%20Takeover/BUILD.md) |
 
-## Paste into a new chat
+## Original handoff
 
 Open the same project workspace so the next chat can read these files. Paste this instruction or the full [implementation prompt](BUILD_BOTH.md).
 

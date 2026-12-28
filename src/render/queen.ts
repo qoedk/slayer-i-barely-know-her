@@ -171,12 +171,12 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
   const fingers = !hip && performances[regalia]?.wrist ? new Sculpt() : g
   hand(fingers, s, age, hip, wrist, skin, tilt, regalia === 'china')
   const arm = g.addTo(upper, shoulder)
-  if (fingers === g) return { arm }
+  if (fingers === g) return { arm, wrist }
   // Wrist coordinates in the sculpt are absolute. Keep the palm seated in its cuff.
   const palm = fingers.addTo(arm, wrist)
   palm.name = 'royal-wrist'
   palm.position.sub(arm.position)
-  return { arm, palm }
+  return { arm, palm, wrist }
 }
 
 export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
@@ -194,7 +194,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   root.name = regalia
   const upper = new Group()
   model.add(upper)
-  const { head, emote } = visage(upper, age, beard, design)
+  const { head, emote, expression } = visage(upper, age, beard, design)
   if(design.head==='phoenix') phoenix(head,age,wig)
   const veilMotion = design.head === 'jasmine' ? jasmine(upper, head, age, wig) : undefined
   if(design.head==='bonnet') bonnet(head,age,wig)
@@ -355,5 +355,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     }
   }
   animate(0, 0, 0)
-  return { root, animate }
+  // Direction is applied after the ordinary court performance in a shot.
+  // The field and wardrobe use the same unaltered two-method interface.
+  return { root, animate, pose: { model, upper, hem, head, sides, expression } }
 }

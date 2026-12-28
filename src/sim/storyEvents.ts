@@ -53,10 +53,12 @@ export type Procession = {
   start: number
   danger: number
   arrived: boolean
+  trail?: Point[]
   pause?: number
 }
 export type Events = {
   lead?: number
+  approach?: Point[]
   handoff?: Point
   partner?: Point
   deadline?: number
@@ -196,8 +198,16 @@ export function procession(
     arrived: false,
   }
 }
+// Only retain enough of the route for the last rank, including across saves.
+export function rememberTrack(steps: Point[], at: Point) {
+  const end = steps.at(-1)
+  if (end && closeTo(at, end, cue.trackStep)) return
+  steps.push({ ...at })
+  if (steps.length > cue.tracks) steps.shift()
+}
 export function travel(s: State, p: Procession, speed: number, escorted: boolean) {
   if (p.arrived || s.tick < p.start) return
+  rememberTrack((p.trail ??= []), p.at)
   const attack = s.war.guards.some((g) => g.hp && closeTo(g.position, p.at, cue.danger))
   const guard = !escorted || s.war.army.some((u) => u.hp && closeTo(u.position, p.at, cue.screen))
   if (attack && !guard) p.danger++

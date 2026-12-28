@@ -9,7 +9,7 @@ import {crane} from '../data/crane'
 import {bamboo,driftingPetals,strait} from './crane'
 import {keep,cherry} from './japan'
 import { lotus, localKeep, seaMist, sentryStone } from './landscapes'
-import { scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
+import { storyCrossing, centre, scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -207,6 +207,8 @@ function terrain(world: T.Group) {
             lilies.push([[x,.09,z],[1,1,1],hash(i,86)*6,new T.Color(0xffffff)])
           }
           if (kind === 'sea'||(japanMap && y<0)) continue
+          // Leave the two paved decks free of the normal river-bank rubble.
+          if (kind === 'road' && storyCrossing(centre(i).x, centre(i).z)) continue
           const crag = kind === 'ridge'
           const coast = [1, -1, cols, -cols].some((d) => atlas[i + d] === 'sea')
           for (let j = 0; j < (crag ? (landscape ? 2 : 4) : coast ? 9 : 5); j++) {

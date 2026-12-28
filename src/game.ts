@@ -1,3 +1,5 @@
+import { captionFor } from './i18n/storyField'
+import { storyField } from './render/storyField'
 import { courtPalette } from './theme'
 import {storyName} from './i18n/storyCast'
 import {choreography} from './data/stories'
@@ -94,6 +96,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     checkpoint(state)
   })
   const view = stage(renderer, court.art)
+  const drawStory = campaignBook?.battle ? storyField(view.world,state,campaignBook.run,campaignBook.battle) : undefined
   const drawRealms = realms(view.world, court.art, rival.art)
   let commanding=campaignBook?.battle?.activeCourt??state.realm.setup.faction
   let hero = royal(courtFor(commanding).queen.design)
@@ -170,6 +173,13 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     lastLook=''
     desk.selectArmy(state.war.army.filter(u=>u.court===commanding).map(u=>u.id))
     desk.pan(state.position,true,choreography.mapZoom)
+  }
+  function storyMarkers(){
+    if(!campaignBook?.battle)return
+    const {battle:b,run}=campaignBook
+    return chapterPlan(run,b.pending).stages[b.phase]?.targets.map((m,i)=>({
+      p:waypoint(b,m),held:!!b.flags[i],contested:!!b.contested?.[i],name:captionFor(b.scenario,m)
+    }))
   }
   const paintMap = cartographer()
   function map() {
@@ -1204,6 +1214,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     drawEffects(clock)
     if (!display)drawVoxels(state,clock)
     const drawStart = measuring ? performance.now() : 0
+    if (!display) drawStory?.(clock)
     view.draw(clock, display, hero.group.position, state, desk.ids.value)
     const drawMs = measuring ? performance.now() - drawStart : 0
     if (!display && !hidden.value && !aftermath.value) {
@@ -1220,6 +1231,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
             [ground(0, 0), ground(innerWidth, 0), ground(innerWidth, innerHeight), ground(0, innerHeight)],
             regional.value,
             desk.ids.value,
+            storyMarkers(),
           )
         lastMap = state.tick
         lastMapExpanded = regional.value

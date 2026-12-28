@@ -134,6 +134,8 @@ export const choreography = {
   warship: 1,
   six: 6,
   animals: 22,
+  tracks: 65,
+  trackStep: 0.6,
 } as const
 
 // Mission dispatches use the game's usual pathfinder, collision and time scale.

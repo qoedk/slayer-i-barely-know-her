@@ -1,0 +1,62 @@
+import { expect, type Page } from '@playwright/test'
+export function commander(page: Page) {
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const hud = page.locator('aside.chronicle.orders')
+  const dialog = page.locator('dialog.dispatch')
+  async function pace(value = '2×') {
+    await button('March').first().waitFor({ timeout: 20000 })
+    await page.keyboard.press('p')
+    await button(value).click({ timeout: 3500 })
+    await expect(button(value)).toHaveAttribute('aria-pressed', 'true')
+    await button('Continue').click()
+  }
+  async function choose(index: number) {
+    await page.locator('dialog section button[aria-pressed]').nth(index).click()
+    await button('Confirm order').click()
+    await button('Confirm order').waitFor({ state: 'detached', timeout: 12000 })
+  }
+  async function control(capture?: (phase: string) => Promise<void>) {
+    const phase = await hud.getAttribute('data-phase')
+    const current = page.locator('aside.chronicle.orders[data-phase="' + phase + '"]')
+    const march = current.getByRole('button', { name: 'March', exact: true })
+    const count = await march.count()
+    for (let i = 0; i < count; i++) {
+      if (!(await current.isVisible())) return
+      try {
+        await march.nth(i).click({ timeout: 2600 })
+      } catch (e) {
+        if (await current.isVisible()) throw e
+      }
+    }
+    if (capture && phase) {
+      await page.waitForTimeout(1000)
+      await capture(phase)
+    }
+    // Deal with losses in the field just as the player would. An enemy can
+    // dislodge a posted guard after the first company reaches its flag.
+    for (let n = 0; n < 16; n++) {
+      try {
+        await current.waitFor({ state: 'detached', timeout: 5100 })
+        return
+      } catch (e) {
+        if (!(e instanceof Error && e.name === 'TimeoutError')) throw e
+      }
+      if (!(await current.isVisible())) return
+      const missing = current.locator('.story-trace button.warning').filter({ hasText: 'Recover' })
+      if (await missing.count()) await missing.first().click({ timeout: 1400 })
+      else if (n > 0) {
+        const unoccupied = current.locator('.story-target[data-held="open"] button.story-march')
+        const free = await unoccupied.count()
+        if (free && (await current.isVisible())) {
+          try {
+            await unoccupied.first().click({ timeout: 1400 })
+          } catch (e) {
+            if ((await current.isVisible()) && (await unoccupied.count())) throw e
+          }
+        }
+      }
+    }
+    throw Error('Objective still active after reinforcements ' + (await hud.innerText()))
+  }
+  return { button, hud, dialog, pace, choose, control }
+}

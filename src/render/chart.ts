@@ -142,7 +142,7 @@ export function cartographer() {
   let last = -1,
     previous: HTMLCanvasElement | undefined,
     big = false
-  return (canvas: HTMLCanvasElement, s: State, corners: Point[], expanded: boolean, group: number[]) => {
+  return (canvas: HTMLCanvasElement, s: State, corners: Point[], expanded: boolean, group: number[], goals?: {p:Point;held:boolean;contested:boolean;name:string}[]) => {
     if (previous === canvas && big === expanded && s.tick - last < 2) return
     previous = canvas
     big = expanded
@@ -389,6 +389,32 @@ export function cartographer() {
         g.stroke()
         g.restore()
         label(at,format.state[status]+(!live&&status!=='home'?' · '+format.last:''),colour,31)
+      }
+    }
+    if (goals?.length) {
+      for (const [i,goal] of goals.entries()) {
+        const {p,held,contested,name}=goal
+        const hue=held?'#84f7c9':contested?'#ffac80':'#ffe49e'
+        g.save()
+        g.translate(px(p.x),py(p.z))
+        g.scale(factor,factor)
+        g.beginPath()
+        g.moveTo(0,-12)
+        g.lineTo(11,0)
+        g.lineTo(0,12)
+        g.lineTo(-11,0)
+        g.closePath()
+        g.fillStyle=hue
+        g.fill()
+        g.strokeStyle='#25132f'
+        g.lineWidth=2.2
+        g.stroke()
+        g.textAlign='center'
+        g.font='bold 14px sans-serif'
+        g.fillStyle='#25132f'
+        g.fillText(String(i+1),0,5)
+        g.restore()
+        if(expanded)label(p,name,hue,i%2?34:-25)
       }
     }
     const ctx = canvas.getContext('2d')!
