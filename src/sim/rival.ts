@@ -112,6 +112,7 @@ export function rivalTown() {
     ceremony: 0,
     built: 0,
     quiet: 0,
+    capitalRaid: undefined as boolean | undefined,
     rebuildAfter: 0,
     perimeter: [] as Site[],
     stock: { ...economy.stock } as Stock,
@@ -174,6 +175,24 @@ export function recoverFood(t: Town, s: State) {
     if (!sell(t.stock, t, surplus, house(s.realm.setup.rival).saleGold)) return false
   }
   return buyGoods(t.stock, t, 'grain')
+}
+// Replacing losses can consume every grain delivery while timber piles
+// up. Trade only after settling an outpost and setting aside enough timber
+// for every age, both hall upgrades and the ordinary military reserve.
+function supplyBanner(t: Town, s: State) {
+  if (!s.war.aggressive || s.war.difficulty !== 3 || t.era || t.ceremony) return
+  const allAges = rites.reduce((sum, rite) => sum + rite.cost.timber, 0)
+  const hall = hallUpgrades.reduce((sum, price) => sum + price.timber, 0)
+  if (t.stock.timber - economy.market.sell < allAges + hall + b.surplus.timber) return
+  const rite = rites[0]!
+  if (
+    t.stock.grain >= rite.cost.grain ||
+    t.stock.ore < rite.cost.ore ||
+    !s.realm.towns.some((a) => a.outpost && a.hp && !a.ally) ||
+    !rite.needs.every((kind) => t.sites.some((v) => v.kind === kind && complete(v)))
+  )
+    return
+  if (sell(t.stock, t, 'timber', house(s.realm.setup.rival).saleGold)) buyGoods(t.stock, t, 'grain')
 }
 function bringGoods(t: Town, s: State) {
   for (const [i, w] of t.hands.entries()) {
@@ -318,6 +337,45 @@ function investOnLand(t: Town, s: State) {
   t.sites.push({ ...p, id: campaignRules.portId + 1 + warlord.industry.indexOf(kind), kind, progress: 0 })
   t.hands[t.builderIndex]!.path = path
 }
+
+// Losing a barracks or house can remove the bed needed to replace the
+// builder. A surviving worker can take over construction without using a bed.
+// The old slot is still empty and has to be paid for and trained as usual.
+function coverConstruction(t: Town, s: State) {
+  const w = s.war
+  if (!t.hands[t.builderIndex]!.down || !w.aggressive || w.difficulty < 2 || w.hireReady || rivalSpace(s) > 0)
+    return
+
+  const site = t.sites.at(-1)
+  const work = site && !complete(site) ? nearest({ x: site.x, z: site.z + 2 }) : undefined
+  const kindAt = (index: number) => harvesters[index % harvesters.length]!.kind
+  const working = (kind: Resource) => t.hands.filter((h, i) => !h.down && kindAt(i) === kind).length
+  // Prefer the same gathering round as the empty slot. In particular keep
+  // the last food and timber routes open when the court needs them to rebuild.
+  const protectedHand = (kind: Resource) =>
+    working(kind) === 1 &&
+    ((kind === 'grain' && t.stock.grain < economy.recruit) ||
+      (kind === 'timber' && t.stock.timber < plans.barracks.cost.timber))
+  const candidates = t.hands
+    .map((hand, i) => ({ hand, i, kind: kindAt(i) }))
+    .filter(
+      ({ hand, kind }) =>
+        !hand.down && !hand.cargo && (hand.shelterUntil ?? 0) <= s.tick && !protectedHand(kind),
+    )
+  const rank = (kind: Resource) =>
+    kind === kindAt(t.builderIndex) ? 0 : kind === 'ore' ? 1 : kind === 'timber' ? 2 : 3
+  candidates.sort((a, b) => rank(a.kind) - rank(b.kind) || a.i - b.i)
+  for (const { hand, i } of candidates) {
+    const path = work ? route(hand.position, work, s.sites) : []
+    if (work && sq(path.at(-1) ?? hand.position, work) > 1) continue
+    t.builderIndex = i
+    hand.wait = 0
+    hand.path = path
+    hand.node = undefined
+    return true
+  }
+}
+
 export function grow(t: Town, s: State) {
   expireEquipment(t, s.tick)
   if (!(s.tick % cfg.tick)) {
@@ -392,31 +450,58 @@ export function grow(t: Town, s: State) {
   // A destroyed plot must stay empty through the attackers' next objective check.
   const threatened = s.tick < (t.rebuildAfter ?? 0)
   if (s.war.occupation) return
-  if (s.war.razed) {
+  // The demolition score also includes outposts and independent courts.
+  // Their losses must not put an intact capital under siege.
+  if (s.war.difficulty >= 2 ? t.capitalRaid : s.war.razed) {
     if (!s.war.aggressive || s.war.army.some((u) => !u.hidden && sq(u.position, b.keep) < 625)) {
       t.quiet = 0
       return
     }
     t.quiet = (t.quiet ?? 0) + 1
-    if (t.quiet < 60 * cfg.tick) return
-    const lost = opening.slice(0, t.built).find((p) => !t.sites.some((v) => v.x === p.x && v.z === p.z))
-    if (
-      !t.founding &&
-      !t.hands[t.builderIndex]!.down &&
-      !threatened &&
-      lost &&
-      t.sites.every(complete) &&
-      buy(t, plans[lost.kind].cost, 'build:' + lost.kind)
-    ) {
-      t.sites.push({ ...lost, id: opening.indexOf(lost) + 1, progress: 0 })
-      t.hands[t.builderIndex]!.path = route(
-        t.hands[t.builderIndex]!.position,
-        nearest({ x: lost.x, z: lost.z + 2 }),
-        s.sites,
+    if (t.quiet < campaignRules.frontier.capitalQuiet * cfg.tick) return
+  }
+  const reassigned = !threatened && coverConstruction(t, s)
+  // The player's demolition score excludes other courts' sieges. Use
+  // the existing siege timer as evidence too, and only restore paid plots.
+  // Losing a later range must not lock a court out of its last age.
+  const recover =
+    s.war.aggressive && s.war.difficulty >= 2 && t.built > 0 && t.built <= opening.length + expansion.length
+  if (
+    (s.war.razed || (recover && t.rebuildAfter > 0)) &&
+    !t.founding &&
+    !t.hands[t.builderIndex]!.down &&
+    !threatened &&
+    t.sites.every(complete)
+  ) {
+    const paid = recover ? t.built : Math.min(t.built, opening.length)
+    let missing = false
+    for (let i = 0; i < paid; i++) {
+      const lost = opening[i] ?? expansion[i - opening.length]!
+      // An older game may already have paid for the same facility on a
+      // different industrial plot. Leave both its job and its site alone.
+      if (
+        t.sites.some(
+          (v) =>
+            v.id === i + 1 ||
+            (v.x === lost.x && v.z === lost.z) ||
+            (v.id > campaignRules.portId && v.kind === lost.kind),
+        )
       )
+        continue
+      missing = true
+      if (buy(t, plans[lost.kind].cost, 'build:' + lost.kind)) {
+        t.sites.push({ ...lost, id: i + 1, progress: 0 })
+        const builder = t.hands[t.builderIndex]!
+        builder.path = route(builder.position, nearest({ x: lost.x, z: lost.z + 2 }), s.sites)
+      }
+      break
     }
+    // A returning party can still interrupt the repair. Once the planned
+    // buildings are back, a passer-by cannot stall every later project.
+    if (!missing && t.capitalRaid) t.capitalRaid = false
   }
   if (t.built >= opening.length && s.tick % cfg.tick === 0) {
+    if (!recovering) supplyBanner(t, s)
     const rite = rites[t.era],
       price = hallUpgrades[t.level - 1]
     const studies: Study[] = s.war.aggressive ? ['worker', 'guard', 'seer', 'archer', 'queen'] : ['worker']
@@ -474,6 +559,8 @@ export function grow(t: Town, s: State) {
   if (builder.down || t.founding) return
   const site = t.sites.at(-1)
   if (site && !complete(site)) {
+    // The new builder has already spent this tick gathering or walking.
+    if (reassigned) return
     if (builder.path.length) walk(builder.position, builder.path, economy.speed / cfg.tick)
     else {
       site.progress += buildRate(s, site, builder.position, true)

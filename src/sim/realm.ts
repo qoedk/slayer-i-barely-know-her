@@ -1848,7 +1848,11 @@ export function frontier(
         t.damage = 0
         t.buildings--
         if (t.garden) t.garden.length = t.buildings + 1
-        if (!t.ally && (playerDamage || !uncredited.has(buildingKey(id)))) w.razed++
+        if (!t.ally && (playerDamage || !uncredited.has(buildingKey(id)))) {
+          w.razed++
+          // Record where the first loss occurred for save compatibility.
+          w.town.capitalRaid ??= false
+        }
       }
       continue
     }

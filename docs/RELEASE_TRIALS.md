@@ -1,5 +1,7 @@
 # Rival difficulty trials
 
+See also the [28 December follow-up](AFTER_RAIDS.md) with the recorded Blossom Sound orders, the Hoarder rematch, matched court swaps and controlled worker losses. The results here preserve the earlier builds.
+
 ## What to take into the beta
 
 Keep Stand Ground as the player’s starting stance. The [latest main duels](#stand-ground-at-the-start) finished with **20 Medium wins out of 36 completed raids** and **16 out of 39 completed strategic games** for the rival. Hard won 37 of 40 and 21 of 37 respectively. Four raids and four strategic games were still open after an hour. All 60 crown games finished. Difficulty separated the main duel results more clearly than the crown and held-out results.

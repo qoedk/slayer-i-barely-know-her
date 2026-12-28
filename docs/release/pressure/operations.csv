@@ -1,0 +1,65 @@
+build,level,outcome,cutoff,from,to,kind,dispatch,start,end,size,strikes,unitHits,workerHits,buildingHits,kills,downs,razed,contact,held,captured,lost,reason
+Dec16,Hard,timeout,720,main,0,invasion,0,164.95,189.05,7,27,27,0,0,3,0,0,False,False,False,6,recalled
+Dec16,Hard,timeout,720,0,main,siege,1,214,225.05,11,8,0,0,8,0,0,1,True,False,False,0,recalled
+Dec16,Hard,timeout,720,main,0,invasion,2,269.35,293.05,9,34,34,0,0,4,0,0,True,False,False,6,recalled
+Dec16,Hard,timeout,720,0,1,invasion,3,318,339.85,14,21,12,0,9,2,0,1,True,True,True,0,target fell
+Dec16,Hard,timeout,720,main,0,invasion,4,378.35,401,13,50,50,0,0,6,0,0,True,False,False,5,redirect
+Dec16,Hard,timeout,720,main,0,siege,4,401,405.05,8,18,18,0,0,3,0,0,True,False,False,5,recalled
+Dec16,Hard,timeout,720,2,0,invasion,6,418,436,3,3,3,0,0,0,0,0,False,False,False,0,redirect
+Dec16,Hard,timeout,720,0,main,invasion,7,427,436.05,12,0,0,0,0,0,0,0,False,False,False,0,recalled
+Dec16,Hard,timeout,720,2,0,raid,6,436,441.05,3,5,5,0,0,0,0,0,True,False,False,1,recalled
+Dec16,Hard,timeout,720,main,0,raid,9,495.7,511.05,4,0,0,0,0,0,0,0,True,False,False,0,recalled
+Dec16,Hard,timeout,720,2,0,siege,10,503,527.05,5,10,0,0,10,0,0,1,True,False,False,0,recalled
+Dec16,Hard,timeout,720,0,2,invasion,11,512,524.05,16,0,0,0,0,0,0,0,False,False,False,0,recalled
+Dec16,Hard,timeout,720,2,0,invasion,12,588,606,5,0,0,0,0,0,0,0,False,False,False,0,redirect
+Dec16,Hard,timeout,720,0,main,invasion,13,597,606.05,16,1,0,0,1,0,0,0,False,False,False,0,recalled
+Dec16,Hard,timeout,720,main,0,invasion,14,603.8,628.05,17,59,59,0,0,9,0,0,True,False,False,12,recalled
+Dec16,Hard,timeout,720,2,0,raid,12,606,611.05,4,3,0,3,0,0,1,0,True,False,False,0,recalled
+Dec16,Hard,timeout,720,2,0,raid,16,673,690.05,4,2,2,0,0,0,0,0,False,False,False,2,recalled
+Dec16,Hard,timeout,720,0,2,invasion,17,682,688.05,16,3,3,0,0,1,0,0,False,False,False,0,recalled
+Dec16,Hard,timeout,720,main,0,siege,18,717.75,720,16,0,0,0,0,0,0,0,False,False,False,0,cutoff
+before,Medium,independent,332.6,0,main,raid,0,125,141.05,4,9,0,9,0,0,3,0,True,False,False,0,recalled
+before,Medium,independent,332.6,0,main,invasion,1,270,332.6,11,109,29,0,80,4,0,9,True,True,True,4,target fell
+before,Hard,timeout,720,0,main,siege,0,95,113.05,4,8,0,0,8,0,0,1,True,False,False,0,recalled
+before,Hard,timeout,720,0,main,raid,1,180,204.05,4,14,2,12,0,0,4,0,True,False,False,0,recalled
+before,Hard,timeout,720,0,main,siege,2,265,276.05,16,7,0,0,7,0,0,1,True,False,False,0,recalled
+before,Hard,timeout,720,0,1,invasion,3,350,370.15,16,9,0,0,9,0,0,1,True,True,True,0,target fell
+before,Hard,timeout,720,main,0,siege,4,366.1,386.05,9,26,16,0,10,3,0,1,True,False,False,0,recalled
+before,Hard,timeout,720,0,main,invasion,5,435,497.15,16,152,35,0,117,7,0,10,True,True,True,3,target fell
+before,Hard,timeout,720,2,0,invasion,6,514,525,3,3,3,0,0,0,0,0,True,False,False,1,redirect
+before,Hard,timeout,720,0,3,invasion,7,520,524.05,16,0,0,0,0,0,0,0,False,False,False,0,recalled
+before,Hard,timeout,720,2,0,raid,6,525,526.05,2,0,0,0,0,0,0,0,True,False,False,1,recalled
+before,Hard,timeout,720,3,0,invasion,9,544,567.05,3,6,6,0,0,0,0,0,True,False,False,2,recalled
+before,Hard,timeout,720,2,0,invasion,10,599,609,5,3,3,0,0,0,0,0,True,False,False,1,redirect
+before,Hard,timeout,720,0,2,invasion,11,605,609.05,16,8,8,0,0,1,0,0,False,False,False,0,recalled
+before,Hard,timeout,720,2,0,raid,10,609,611.05,4,2,1,1,0,0,0,0,True,False,False,2,recalled
+before,Hard,timeout,720,3,0,invasion,13,629,648,5,0,0,0,0,0,0,0,True,False,False,0,redirect
+before,Hard,timeout,720,3,0,raid,13,648,654.05,4,12,6,6,0,1,2,0,True,False,False,2,recalled
+before,Hard,timeout,720,2,0,siege,15,684,698.05,5,9,7,0,2,0,0,0,True,False,False,4,recalled
+before,Hard,timeout,720,0,3,invasion,16,690,694.05,16,0,0,0,0,0,0,0,False,False,False,0,recalled
+before,Hard,timeout,720,3,0,invasion,17,714,720,5,0,0,0,0,0,0,0,False,False,False,0,cutoff
+after,Medium,independent,332.6,0,main,raid,0,125,141.05,4,9,0,9,0,0,3,0,True,False,False,0,recalled
+after,Medium,independent,332.6,0,main,invasion,1,270,332.6,11,109,29,0,80,4,0,9,True,True,True,4,target fell
+after,Hard,timeout,720,0,main,siege,0,95,113.05,4,8,0,0,8,0,0,1,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,raid,1,180,208.05,4,15,2,13,0,0,4,0,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,raid,2,265,280.05,4,10,0,10,0,0,3,0,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,siege,3,360,371.05,16,7,0,0,7,0,0,1,True,False,False,0,recalled
+after,Hard,timeout,720,main,0,siege,4,368.1,369.05,11,0,0,0,0,0,0,0,False,False,False,0,recalled
+after,Hard,timeout,720,1,0,invasion,5,431,444.05,3,4,4,0,0,0,0,0,True,False,False,2,recalled
+after,Hard,timeout,720,main,0,invasion,6,461.5,476.05,12,7,7,0,0,1,0,0,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,siege,7,469,476.05,16,0,0,0,0,0,0,0,True,False,False,0,recalled
+after,Hard,timeout,720,1,0,invasion,8,516,528,5,2,2,0,0,0,0,0,False,False,False,0,redirect
+after,Hard,timeout,720,1,0,raid,8,528,529.05,4,3,3,0,0,0,0,0,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,raid,10,558,559.05,4,3,0,3,0,0,1,0,True,False,False,0,recalled
+after,Hard,timeout,720,main,0,invasion,11,568.6,589,14,43,43,0,0,6,0,0,True,False,False,7,redirect
+after,Hard,timeout,720,2,0,invasion,12,581,591,3,0,0,0,0,0,0,0,True,False,False,0,redirect
+after,Hard,timeout,720,main,0,siege,11,589,593.05,7,13,13,0,0,2,0,0,True,False,False,6,recalled
+after,Hard,timeout,720,2,0,raid,12,591,597.05,3,13,3,10,0,1,2,0,True,False,False,0,recalled
+after,Hard,timeout,720,1,0,invasion,15,601,612,5,0,0,0,0,0,0,0,False,False,False,0,redirect
+after,Hard,timeout,720,1,0,raid,15,612,613.05,4,2,1,1,0,0,0,0,True,False,False,0,recalled
+after,Hard,timeout,720,0,main,invasion,17,643,675.05,16,119,18,0,101,3,0,9,True,False,False,5,recalled
+after,Hard,timeout,720,main,0,siege,18,654.5,655.05,13,0,0,0,0,0,0,0,False,False,False,0,recalled
+after,Hard,timeout,720,2,0,invasion,19,666,673,5,0,0,0,0,0,0,0,False,False,False,0,redirect
+after,Hard,timeout,720,2,0,raid,19,673,678.05,4,4,0,4,0,0,2,0,True,False,False,0,recalled
+after,Hard,timeout,720,1,0,invasion,21,686,698,5,0,0,0,0,0,0,0,False,False,False,0,redirect
+after,Hard,timeout,720,1,0,raid,21,698,699.05,4,0,0,0,0,0,0,0,True,False,False,0,recalled

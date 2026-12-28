@@ -1,6 +1,6 @@
 # Gardens that spread between buildings
 
-Choose the [Dandy Lions](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=vikings&faction=fae&rival=pelagia), [Higher Jellies](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=vikings&faction=pelagia&rival=axiom) or [Motherboard](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=vikings&faction=axiom&rival=fae). Finish two houses on a clear row, six world units apart. A little ground appears underneath each one. The two patches meet over 20 game seconds. Take away one house and watch the original terrain reappear around the surviving plot.
+Choose the [Dandy Lions](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=coast&faction=fae&rival=pelagia), [Higher Jellies](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=coast&faction=pelagia&rival=axiom) or [Motherboard](https://qoedk.github.io/slayer-i-barely-know-her/?seed=0&terrain=coast&faction=axiom&rival=fae). Finish two houses on a clear row, six world units apart. A little ground appears underneath each one. The two patches meet over 20 game seconds. Take away one house and watch the original terrain reappear around the surviving plot.
 
 ## Choosing the reach
 

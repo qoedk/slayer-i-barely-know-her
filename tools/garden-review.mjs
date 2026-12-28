@@ -71,7 +71,7 @@ try {
           }, extra)
           await page.goto(
             b.resolvedUrls.local[0] +
-              '?seed=0&terrain=vikings&rival=' +
+              '?seed=0&terrain=coast&rival=' +
               courts[(i + 1) % 3] +
               '&faction=' +
               court,

@@ -8,6 +8,7 @@ import { restoreProduction } from './sim/production'
 import { ruse } from './sim/shinobi'
 import { rules } from './data/expansion'
 import { warlord } from './data/battle'
+import { campaignRules } from './data/saga'
 import { courtFor } from './i18n/registry'
 import { factionSlug, otherFaction, house } from './data/dynasty'
 import { dynastyState } from './sim/dynasty'
@@ -250,6 +251,10 @@ export function decode(raw: string) {
     return false
   })
   const main=s.war.town
+  // Earlier games recorded the score for every court but kept the damage
+  // deadline on the capital itself. Keep an unfinished local delay.
+  if (s.war.razed) main.capitalRaid ??= main.rebuildAfter > 0 &&
+    (main.quiet ?? 0) < campaignRules.frontier.capitalQuiet * settings.tick
   main.automatic??=false
   main.patrons??=[]
   main.favour??=0

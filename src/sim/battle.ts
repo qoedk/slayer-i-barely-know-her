@@ -2026,7 +2026,12 @@ function combat(s: World, trace?: MatchTrace) {
     if (trace) recordSite(trace, v, 'theirs', -1000 - v.id, loss)
     v.loss = (v.loss ?? 0) + loss
     if (v.loss >= durability(v)) {
-      if (!uncredited.has(-1000 - v.id)) w.razed++
+      if (!uncredited.has(-1000 - v.id)) {
+        w.razed++
+        // Only a local loss can start the capital's recovery clock.
+        w.town.capitalRaid = true
+        if (w.difficulty >= 2) w.town.quiet = 0
+      }
       if(v.kind==='farm')w.town.replantAt=0
       if(w.town.trainingSite===v.id){
         w.town.trainingSite=undefined

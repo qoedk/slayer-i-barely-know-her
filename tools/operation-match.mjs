@@ -7,8 +7,8 @@ import { sq } from '../src/sim/terrain'
 import { captions } from '../src/i18n/realm'
 import { dynastyText } from '../src/i18n/dynasty'
 
-export function match(terrain, personality, mode, seed, seconds) {
-  const s = start({ ...standard, terrain, personality, mode, seed, temper: 3, rival: 0, faction: 0 })
+export function match(terrain, personality, mode, seed, seconds, temper = 3, starts = standard.starts) {
+  const s = start({ ...standard, terrain, personality, mode, seed, temper, starts, rival: 0, faction: 0 })
   const time = () => s.tick / settings.tick
   const army = (id) => (id === 'main' ? s.war.guards : s.realm.towns[id].army)
   const sourceOf = (u) =>
@@ -125,6 +125,8 @@ export function match(terrain, personality, mode, seed, seconds) {
   for (const src of active.keys()) finish(src, 'cutoff')
   return {
     terrain,
+    temper,
+    starts: s.realm.setup.starts,
     map: dynastyText.maps[terrain],
     personality,
     style: captions.styles[personality],

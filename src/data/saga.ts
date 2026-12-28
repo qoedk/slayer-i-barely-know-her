@@ -66,6 +66,7 @@ export const campaignRules = {
     arrival: 4,
     watch: 10,
     rebuildDelay: 25,
+    capitalQuiet: 60,
     plots: ['barracks','house','house','tower'] as const,
     deposits: [
       { x: 0, z: -8 },

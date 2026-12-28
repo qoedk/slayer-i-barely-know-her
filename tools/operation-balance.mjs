@@ -6,6 +6,11 @@ import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 const [folder, mode = '1', seed = '981', seconds = '720', workers = '3'] = process.argv.slice(2)
 if (!folder) throw Error('Choose a new results directory')
+// Replay just the recorded Blossom Sound setup at two difficulties. Keep
+// the historical experiment's idle human and its original placement version.
+const blossom = process.argv.includes('--blossom')
+if (blossom && (+mode !== 1 || +seed !== 981 || +workers !== 1))
+  throw Error('Use output-directory 1 981 720 1 --blossom for the paired rematch')
 const dir = resolve(folder)
 const bundle = join(dir, 'match.mjs')
 if (!process.env.SLAYER_SHARD) {
@@ -82,9 +87,16 @@ if (!process.env.SLAYER_SHARD) {
 } else {
   const { match } = await import(bundle)
   const shard = +process.env.SLAYER_SHARD - 1
-  for (let i = shard; i < 45; i += +workers) {
-    const game = match(i % 9, Math.floor(i / 9), +mode, +seed, +seconds)
-    appendFileSync(join(dir, 'games-' + shard + '.jsonl'), JSON.stringify(game) + '\n')
-    console.log(i, game.map, game.style, game.end, game.winner, game.events.length)
-  }
+  if (blossom) {
+    for (const temper of [2, 3]) {
+      const row = match(6, 2, 1, 981, +seconds, temper, 2)
+      writeFileSync(join(dir, 'hoarder-' + temper + '.json'), JSON.stringify(row) + '\n', { flag: 'wx' })
+      console.log(temper, row.map, row.style, row.startPositions, row.end, row.winner, row.events.length)
+    }
+  } else
+    for (let i = shard; i < 45; i += +workers) {
+      const game = match(i % 9, Math.floor(i / 9), +mode, +seed, +seconds)
+      appendFileSync(join(dir, 'games-' + shard + '.jsonl'), JSON.stringify(game) + '\n')
+      console.log(i, game.map, game.style, game.end, game.winner, game.events.length)
+    }
 }

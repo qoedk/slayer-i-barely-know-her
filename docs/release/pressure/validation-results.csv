@@ -1,0 +1,9 @@
+series,mode,level,starts,beforeWins,beforeOpen,wins,losses,open,everyStartPct,completePct,low,high,relativePct,deltaLowPP,deltaHighPP,changed,changedWinner,builtOutposts,pressure,workerLosses,workersReplaced,medianIdle
+alternative,raids,Hard,20,19,0,19,1,0,95.0,95.0,76.39,99.11,0.0,0.0,0.0,3,0,17,20,2,2,25.0
+alternative,raids,Medium,20,14,1,13,6,1,65.0,68.42,46.01,84.64,-7.14,-22.22,11.11,13,3,19,20,45,44,39.5
+alternative,strategic,Hard,20,9,0,9,10,1,45.0,47.37,27.33,68.29,5.26,-7.94,15.0,16,3,20,20,52,45,37.5
+alternative,strategic,Medium,20,5,0,5,15,0,25.0,25.0,11.19,46.87,0.0,0.0,0.0,14,0,20,18,71,61,32.0
+validation,raids,Hard,20,19,0,19,1,0,95.0,95.0,76.39,99.11,0.0,0.0,0.0,3,0,17,20,2,2,25.0
+validation,raids,Medium,20,14,1,14,5,1,70.0,73.68,51.21,88.19,0.0,0.0,0.0,4,0,19,20,54,52,40.5
+validation,strategic,Hard,20,9,0,9,10,1,45.0,47.37,27.33,68.29,5.26,-7.94,15.0,16,3,20,20,52,45,37.5
+validation,strategic,Medium,20,5,0,5,15,0,25.0,25.0,11.19,46.87,0.0,0.0,0.0,11,0,20,18,74,60,32.0

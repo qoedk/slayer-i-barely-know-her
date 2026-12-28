@@ -136,11 +136,25 @@ After [89b0776 reached GitHub Pages](https://github.com/qoedk/slayer-i-barely-kn
 
 In 20 more public Chrome games at 1280 × 720, one per court, the two building sheets were ready at first inspection of Build and the aircraft sheet was ready at first inspection of the Airfield in every game. Of those 60 observations, 59 decoded within the same rounded millisecond and one took 5 ms. The network requests had started earlier. These are measurements of the delay on opening the menu. Download time depends on the connection. Each test visited all four wardrobe stages, toggled the beard, chose the court's own blueprint at Crown and queued its three aircraft at Legend. All 60 aircraft entered play in the selected order. These test games supplied resources, advanced the ages and shortened training times.
 
+## Rebuilding and spending after a siege
+
+The [difficulty comparison](AFTER_RAIDS.md) uses archived orders, scripted opponents with the courts reversed, controlled attacks and fresh combinations. Separate checks cover the AI’s economy and the ability to load a saved match.
+
+The [browser scenarios](../tests/rebuilding.spec.ts) save the Viking court on Medium and Motherboard on Hard with a second left in the post-raid delay. Both have lost two workers and a barracks. From the saved game, the new builder has to take over, restore the barracks at the same plot and permit both replacement workers to train. A third check loads a 12-minute game from 17bd985, Japan on Hard against Mali on seed 887. It verifies the first age payment and the remaining resources while the ceremony is under way. An early comparison failed because the separate reference simulation had not restored its terrain. Recreating the terrain from the saved setup brought it into agreement in Chrome.
+
+The production preview passed 18 checks, with each browser running all three saved games and all three [growth and removal scenarios](GROUND_COVER.md). Chrome also passed the nine-map garden sweep. The combined local verification on top of 610c269 passed 1,076 tests in 45 files including four local power-meter checks. Type checking, lint, court verification and production build passed.
+
+Using [the rollback procedure](AFTER_RAIDS.md#checking-a-return-to-the-previous-release), 610c269 opened two saves taken when the new builder took over a paid repair. Both matched the full simulation state immediately and after 100 ticks. At tick 5,101, 900 ticks after each save, the older release had also finished the barracks and rehired both workers. The worker states, builder index, stock and plots matched. That build does not know when to clear the new siege flag. This check covers resuming a paid job. It cannot give an older build the new recovery rules.
+
+In a separate transfer, 60 ordinary saves from each version opened on the other. Every court and battle type included a flying archer and a queued transport. Both the password and the recovery key opened each encrypted file. The restored simulations matched the originals at load and 100 ticks later. All 120 transfers omitted the test profile and local match identity.
+
 ## Spreading ground cover
 
 [Matched views and decisions](GROUND_COVER.md) use the old release 832ffca, the 35% alternative and the selected 50% spread at the same camera and ticks. The preview left the ground unchanged. Two completed houses formed a continuous strip on clear ground, and demolition restored the original surface. A rapid replacement no longer inherited the old house’s collapse.
 
 The focused terrain, court and original-save tests passed 20 checks including a saved game halfway through growth and a previously observed plot outside sight when the player captured the capital. The production preview passed the three growing and clearing cases in each of Chrome WebGL 2, Chrome WebGL 1, Firefox and WebKit. Firefox and WebKit also passed all six checks for worker selection at an outpost that changed owners twice.
+
+The public site on 17bd985 passed all 18 cases across Chrome, Firefox and WebKit. Each engine covered three growing and clearing cases plus three worker checks that each changed the owner of an outpost twice. In a separate Chrome production run, `GARDEN_MAPS=1` tested nine legal pairs of houses across terrain boundaries. Each strip changed during growth and returned to the original pixels after removal. Waiting for both camera axes to settle removed false differences from easing. The [plate comparison](art/gardens/plates.jpg) records the further grass fix in 610c269.
 
 ## Worker bodies and capture
 
