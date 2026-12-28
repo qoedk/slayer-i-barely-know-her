@@ -1,3 +1,4 @@
+import { carriage, throwingBeam, pivot } from './workshop'
 import type { Unit } from '../data/battle'
 import { Batch } from './craft'
 import { settlement, regimentKit, both, linen, brass, ink, timber } from './atelier'
@@ -5,6 +6,16 @@ import { settlement, regimentKit, both, linen, brass, ink, timber } from './atel
 const p = [0xb6a48b, 0xc83522, 0xffcb29, 0x126baa] as const
 export function terraceHouse(kind: string, seed: number, rival = false) {
   return settlement('terraceHouse', kind, seed, rival, p, (g, c) => (x, z, r, h) => {
+    if (kind === 'range')
+      for (const lane of [-1.37, 0, 1.37]) {
+        for (let j = 0; j < 3; j++)
+          g.box([lane, 0.095 + j * 0.178, 1.25 - j * 0.13], [1.35, 0.19, 2.1 - j * 0.36], j === 1 ? c : p[0])
+        for (const d of both) {
+          g.rod([lane + d * 0.44, 0.54, 1.68], [lane, 1.3, 1.3], 0.066, timber)
+          g.rock([lane + d * 0.39, 0.309, 2.09], [0.163, 0.158, 0.146], ink)
+        }
+        g.rod([lane, 1.36, 1.55], [lane, 1.36, 1.61], 0.146, brass)
+      }
     const steps = kind === 'tower' ? 6 : 4
     for (let j = 0; j < steps; j++) {
       const w = r * (1.34 - (j * 0.76) / steps),
@@ -33,13 +44,28 @@ export function vicuna(g: Batch) {
   g.ball([0, 0.91, -0.76], [0.13, 0.14, 0.21], linen)
 }
 export function sunbirdsGear(kind: Unit, rival: boolean, role: number) {
+  if (kind === 'catapult') {
+    const team = rival ? p[3] : p[1],
+      { g, arm } = carriage(timber, ink, team)
+    throwingBeam(arm, timber, brass)
+    arm.rock([0, 0.931, -0.92], [0.346, 0.314, 0.341], p[0])
+    for (const d of both) {
+      g.rod([d * 0.49, 1.29, 0], [d * 0.63, 1.29, 0], 0.246, brass, 0.19)
+      for (let j = -1; j <= 1; j++) {
+        g.box([d * 0.513, 0.69, j * 0.233], [0.072, j ? 0.34 : 0.53, 0.216], j ? team : brass)
+        g.rock([d * 0.259, 0.606, j * 0.24], [0.146, 0.146, 0.119], p[0])
+      }
+      arm.rod([0, 0.37, -0.565], [d * 0.278, 0.955, -0.94], 0.043, linen)
+    }
+    return pivot(g, arm)
+  }
   return regimentKit(
     kind,
     rival,
     role,
     p,
     (g, c) => {
-      if (kind === 'ram' || kind === 'catapult') {
+      if (kind === 'ram') {
         for (const s of both) {
           g.box([s * 0.48, 0.6, 0], [0.24, 0.24, 1.78], p[0])
           g.box([s * 0.48, 0.75, 0], [0.15, 0.15, 1.22], brass)
@@ -50,7 +76,27 @@ export function sunbirdsGear(kind: Unit, rival: boolean, role: number) {
       for (let i = -2; i <= 2; i++)
         g.box([i * 0.18, 0.73, 0.243], [0.125, 0.17, 0.058], i % 2 ? brass : linen, [0, 0, 0.76])
       g.rod([0, 1.27, 0], [0, 1.39, 0], 0.28, c)
-      if (kind === 'archer') {
+      if (!role && kind === 'mage') {
+        for (let j = -1; j <= 1; j++) {
+          g.ball([-0.43 + j * 0.218, 1.7, 0.212], [0.205, j ? 0.142 : 0.228, 0.188], j ? linen : 0x9fe5ff)
+          g.rod(
+            [-0.43 + j * 0.218, 1.59, 0.217],
+            [-0.43 + j * 0.218, 1.31 + 0.084 * j, 0.217],
+            0.019,
+            0x50ccee,
+            0.059,
+          )
+        }
+      } else if (!role && kind === 'archer') {
+        for (const d of both) {
+          g.rod([-0.31, 0.81, 0.28 + d * 0.052], [-0.784, 1.523, 0.174 + d * 0.148], 0.031, linen)
+          g.rod([-0.784, 1.523, 0.174 + d * 0.148], [-0.81, 1.638, 0.174], 0.054, timber)
+        }
+        g.rock([-0.799, 1.577, 0.174], [0.139, 0.145, 0.154], p[0])
+        g.rock([0.343, 0.551, 0.097], [0.201, 0.24, 0.191], timber)
+        for (let j = -1; j <= 1; j++) g.rock([0.338, 0.746, 0.079 + j * 0.106], [0.079, 0.083, 0.074], p[0])
+        g.box([0, 0.792, 0.267], [0.091, 0.759, 0.044], ink, [0, 0, 0.673])
+      } else if (kind === 'archer') {
         g.rope(
           [
             [-0.31, 0.78, 0.28],
@@ -66,6 +112,7 @@ export function sunbirdsGear(kind: Unit, rival: boolean, role: number) {
         for (let i = -3; i <= 3; i++)
           g.rod([0, 1.31, 0], [i * 0.169, 1.92 - 0.07 * Math.abs(i), -0.11], 0.09, i % 2 ? brass : c, 0.021)
     },
+    true,
     true,
   )
 }

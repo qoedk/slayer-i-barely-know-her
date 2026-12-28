@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Andes ranged art
+
+- The Stone Skipper carries spare shot around the throwing beam. Cloud Maker carries a rain cloud and Sling Queens use a split cord and stone pouch. The terrace now has masonry steps and braced targets. Updated src/render/andes.ts, src/render/war.ts and public/andes-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/andes-play.png) · [Greyscale neighbours](art/ranged/andes-family-grey.png) · [HUD](art/ranged/andes-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/andes. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 32.0 → 29.7, p95 50.1 → 66.6 ms, median calls 908 → 908, triangles 2,688,312 → 2,730,816. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed amazons live on ac77490 via run 52191010366 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Amazons ranged art
 
 - A wide flat discus sits over swept bronze fins. Flame Dancer carries a flame fork. Added a riding rail and a short canted bow with bracer and quiver to keep the mounted rider clear of the horse. Updated src/render/amazons.ts, src/render/war.ts and public/amazons-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
