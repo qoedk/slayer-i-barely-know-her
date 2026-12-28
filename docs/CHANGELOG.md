@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Persianality Disorder and the winged lion
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts a heart-shaped jaw, crescent, side glance and raised corner of the mouth precede a slow turn across the garden. Her narrow shoulders open to a wide hem. The leading arm changes twice.
+- Compared [all four ages](art/queens/persia.jpg) with the Indian veil, Greek drape and Moroccan headwear. In src/render/queen/persia.ts raised the veil, pinned its fold, separated the tiaras with a fan at Legend, joined the arch to the rug and gave each age its own brooch or necklace. Checked the rear, beard, medal, both sides in a crowd, light and dark scenes. Reframed Crown and Legend in src/data/wardrobe.ts.
+- The [winged lion](art/queens/persia-legend.jpg) reaches forward and folds its paws on the recovery stroke, with shoulder hinges, a flicking tail and blue edging for contrast on sand. Its original path came within 0.045 game units of the carpet, gems or garment in 57/120 turns, 52 walks and 37 reveals. After a second adjustment of the gems the final path clears all 360 samples. src/render/queen/regent.ts adds a fitted circuit, individual leg control and a hairline option. Earlier motion stays available for the other courts.
+- Passed 20 Legend checks, 25 rig and beard checks including a full circuit and moving joints in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests using both graphics modes, thrones, wardrobe, selection, return, earlier save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No gameplay, wardrobe key, dialogue or recording changes. Aqua passed both public tests at b32e3f3. Next comes Autumn Attitude.
+
 ## 2026-12-28 · Codex · Aphrodisiac welcomes the crowd and the phoenix banks
 
 - src/data/queenIdentity.ts and src/render/queen{.ts,/performance.ts,/portrait.ts} give Aphrodisiac an upright profile, swept cheek highlights, open shoulders and a pause for applause. The optional lead per stage lets both hands open at Hearth and Legend. Existing courts keep the same leading arm.

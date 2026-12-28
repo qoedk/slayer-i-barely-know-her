@@ -21,6 +21,7 @@ export interface Identity {
     | 'fins'
     | 'petals'
     | 'sunburst'
+    | 'crescent'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -155,5 +156,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.21, 1.02, 0.97, 0.95, 0.87, 0.99, 1.38],
     gesture: [3.62, 5.63, 2.25, 0.33, 1.01],
     walk: [1.21, 1.07, 0.83, 1.18, -0.076, 0.92],
+  },
+  // A sidelong look precedes the sweep of her hand. She gives the garden just as much attention as the visitor.
+  persia: {
+    outline: [10.36, 9.76, 0.82, 1.3, 1.16],
+    cheek: [6.68, -1.47, 1.15],
+    eye: [4.72, 0.95, 1.11, -0.28, 0.21, 0.59],
+    brow: [-0.03, -0.81, 0.74, 0.91],
+    nose: [1.24, 0.65, 0.93, 1.25, 0.29],
+    smile: [3.52, -3.18, 0.93, 0.61, 1.32, 0],
+    detail: 'crescent',
+    lead: [-1, -1, 0, 1],
+    figure: [0.89, 0.94, 1.04, 1.32, 1.16, 1.1, 0.15],
+    gesture: [-1.53, 0.12, 3.54, -0.42, 0.92],
+    walk: [0.84, 0.72, 0.54, 1.3, -0.023, 0.71],
   },
 }

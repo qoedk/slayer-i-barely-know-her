@@ -23,7 +23,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | France · Joan of Arse | High chin, amused glance, theatrical bows | Wingbeats of the celestial pegasus clear the skirt | [✓](art/queens/france.jpg) | [✓](art/queens/france-legend.jpg) |
 | Atlantis · Aqua Net Worth | Fin-shaped profile, smooth floating gait | Pocket kraken swims with articulated arms clear of the costume | [✓](art/queens/atlantis.jpg) | [✓](art/queens/atlantis-legend.jpg) |
 | Greece · Aphrodisiac | Classical profile, open shoulders, stage gestures | Solar phoenix banks and flares above the clouds | [✓](art/queens/greece.jpg) | [✓](art/queens/greece-legend.jpg) |
-| Persia · Persianality Disorder | Playful side glance, relaxed sweeping turns | Winged lion strides clear of the flying carpet | Open | Open |
+| Persia · Persianality Disorder | Playful side glance, relaxed sweeping turns | Winged lion strides clear of the flying carpet | [✓](art/queens/persia.jpg) | [✓](art/queens/persia-legend.jpg) |
 | Woodland · Autumn Attitude | Alert expression, grounded gait, quick changes of focus | White stag bounds with readable legs and antlers | Open | Open |
 | Arctic · Aurora Borealness | Strong cheek planes, compact silhouette, balanced steps | Narwhal dives and resurfaces through the aurora | Open | Open |
 | Rus · Catherine the Extra | Precise chin tilt, dancer’s carriage, emphatic wrists | Ballroom bear dances around her and clears her train | Open | Open |

@@ -4,7 +4,14 @@ import { Sculpt, gold, glint, cream, tau, type Era } from './sculpt'
 export { Sculpt, gold, glint, cream, tau, type Era, type Group }
 export const sides = [-1, 1]
 export type Dyes = readonly [number, number, number, number]
-type Cut = { width: Dyes; pleats: number; sweep: number; tier: number; hem?: number }
+type Cut = {
+  width: Dyes
+  pleats: number
+  sweep: number
+  tier: number
+  hem?: number
+  hairline?: [rise: number, depth: number]
+}
 // One articulated skeleton for every reveal. Courts supply their own millinery,
 // textiles, silhouette and companion rig.
 export function tailoring(
@@ -17,7 +24,8 @@ export function tailoring(
   function wig(head: Group, age: Era, shade: QueenDesign['wig']) {
     const g = new Sculpt(),
       hair = { raven: 0x201529, copper: 0x913716, silver: 0xe6d6c1 }[shade]
-    g.ball([0, 5, -4], [13, 10, 12], hair)
+    const [rise, depth] = cut.hairline ?? [5, -4]
+    g.ball([0, rise, depth], [13, 10, 12], hair)
     g.ball([0, 0, -10], [12, 11, 8], hair)
     milliner(g, age, hair)
     g.addTo(head)
@@ -93,21 +101,36 @@ export function quadruped(colour: number, trim: number, details: (g: Sculpt) => 
         l.ball([0, -12, 1], [1.96, 2, 2.7], trim)
         const j = l.addTo(root)
         j.position.set(4 * s, -1, 7 * d)
+        j.name = d > 0 ? 'foreleg' : 'hindleg'
         return { j, d, s }
       }),
     )
     return {
       root,
+      legs,
       stride(t: number) {
         for (const { j, d, s } of legs) j.rotation.x = 0.58 * Math.sin(t * 7 + s + d)
       },
     }
   }
 }
-export function orbit(root: Group, t: number, reveal: number, r = 64) {
+// Distances in sculpt units. Blend the arcs at their tangents so the animal
+// can pass a wide mantle without a jump in speed at either shoulder.
+type Circuit = { front: number; flank: number; rear: number; low: number; high: number }
+export function orbit(root: Group, t: number, reveal: number, path?: Circuit) {
   const a = 1.49 - (t * tau) / 7
-  root.position.set(r * Math.sin(a), 78 - 43 * Math.cos(a) + 4 * Math.sin(t * 4), 61 * Math.cos(a))
-  root.rotation.set(-0.31 * Math.sin(a), a - Math.PI / 2, 0.11 * Math.cos(t * 3), 'YXZ')
+  const c = Math.cos(a), s = Math.sin(a)
+  if (path) {
+    const { front, flank, rear, low, high } = path
+    const radius = flank + ((c > 0 ? front : rear) - flank) * c * c
+    const y = low + (high - low) * (1 - c) * 0.5
+    root.position.set(radius * s, y + 3 * Math.sin(t * 4), radius * c)
+    const tangent = Math.atan2(2 * (flank - (c > 0 ? front : rear)) * s * c, radius)
+    root.rotation.set(0.39 * s - 0.08 * Math.cos(t * 4), a - Math.PI / 2 - tangent, 0.17 * s, 'YXZ')
+  } else {
+    root.position.set(64 * s, 78 - 43 * c + 4 * Math.sin(t * 4), 61 * c)
+    root.rotation.set(-0.31 * s, a - Math.PI / 2, 0.11 * Math.cos(t * 3), 'YXZ')
+  }
   root.scale.setScalar(reveal)
   return a
 }

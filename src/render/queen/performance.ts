@@ -159,4 +159,23 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.21 * Math.sin(beat), -s * (0.34 + 0.48 * flourish), s * (0.09 - 0.4 * Math.cos(beat)))
     },
   },
+  persia: {
+    // The hand sweeps over the terrace. Her glance precedes the change of direction.
+    pose(upper, head, time, step, flourish) {
+      const t = 0.92 * time
+      upper.rotation.y += 0.39 * Math.sin(t) + 0.12 * step
+      upper.rotation.z += 0.087 * Math.cos(t)
+      head.rotation.y += 0.28 * Math.sin(t + 1.28) - 0.34 + 0.31 * flourish
+      head.rotation.x += 0.096 * Math.cos(t + 0.71)
+      head.rotation.z += 0.12 - 0.094 * Math.sin(t)
+    },
+    gesture(arm, s, time, step, flourish) {
+      arm.rotation.z += s * (0.25 + 0.27 * Math.cos(time * 0.92) + 0.04 * step)
+      arm.rotation.y = s * (0.1 + 0.46 * Math.sin(0.92 * time - 0.37) - 0.14 * flourish)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const t = time * 0.92 - 0.77
+      hand.rotation.set(-0.25 - 0.29 * Math.sin(t), s * (0.48 * Math.cos(t) - 0.27), s * (0.32 - 0.43 * flourish))
+    },
+  },
 }

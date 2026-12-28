@@ -34,3 +34,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Aqua Net Worth | WebGL 1 | 1.62 | 60 | 18.2 | 674 | 20.5 | 283 / 16 → 283 / 16 |
 | Aphrodisiac | WebGL 2 | 1.59 | 50 | 18.1 | 474 | 20.6 | 198 / 62 → 198 / 62 |
 | Aphrodisiac | WebGL 1 | 1.53 | 50 | 17.8 | 642 | 21.2 | 269 / 16 → 269 / 16 |
+| Persianality Disorder | WebGL 2 | 1.67 | 40 | 18.3 | 466 | 19.9 | 192 / 62 → 192 / 62 |
+| Persianality Disorder | WebGL 1 | 1.91 | 40 | 18.4 | 632 | 19.3 | 261 / 16 → 261 / 16 |

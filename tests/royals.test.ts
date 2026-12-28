@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (court.id === 'atlantis' || court.id === 'greece') expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -317,4 +317,40 @@ test('Aphrodisiac receives applause with both hands while the phoenix flares and
   }
   expect(above && below).toBe(true)
   for (const sample of samples) expect(sample.size).toBeGreaterThan(30)
+})
+
+// Sample the court clock, including the near and far sides of one full lap.
+// The paths are also checked visually against each costume and with queen-clearance.
+function lap(id: string, subject: string, radius: number, joints: [string, number, 'x' | 'y' | 'z'][]) {
+  const shape = courts.find((c) => c.id === id)!.queen.design
+  const rig = makeQueen(3, shape)
+  const pet = rig.root.getObjectByName(subject)!
+  const pieces = joints.flatMap(([name, count, axis]) => {
+    const parts = pet.getObjectsByProperty('name', name)
+    expect(parts, name).toHaveLength(count)
+    return parts.map((part) => ({ part, axis, motion: new Set<number>() }))
+  })
+  let front = false, rear = false
+  const track = []
+  for (let k = 0; k < 120; k++) {
+    rig.animate((7 * k) / 120, 0.63, 0.12)
+    const { x, y, z } = pet.position
+    if (z > 51 && y < 58) front = true
+    if (z < -51 && y > 90) rear = true
+    expect(Math.hypot(x, z)).toBeGreaterThan(radius)
+    for (const { part, axis, motion } of pieces) motion.add(Math.round(part.rotation[axis] * 1000))
+    track.push({ x, y, z, bank: pet.rotation.z, pitch: pet.rotation.x })
+  }
+  expect(front && rear).toBe(true)
+  for (const { part, motion } of pieces) expect(motion.size, part.name).toBeGreaterThan(32)
+  return track
+}
+
+test('the winged lion reaches out on each stroke and banks above the carpet fringe', () => {
+  const path = lap('persia', 'winged-lion', 85, [
+    ['lion-wing', 2, 'z'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'], ['lion-tail', 1, 'y'],
+  ])
+  expect(path.some((p) => p.y > 136 && p.z < -92)).toBe(true)
+  expect(path.some((p) => p.x > 91 && p.bank > 0.28)).toBe(true)
+  expect(path.some((p) => p.x < -91 && p.bank < -0.28)).toBe(true)
 })

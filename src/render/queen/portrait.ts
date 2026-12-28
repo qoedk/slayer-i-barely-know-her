@@ -196,6 +196,17 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
   const mark = (x: number, y: number, r: number, colour: number) =>
     g.ball([x, y, p.front(x, y) + 0.046], [r, r, r * 0.79], colour, 8)
   const ink = blend(makeup.contour, 0x3c2025, 0.67)
+  if (id.detail === 'crescent') {
+    // A small crescent and diamond catch the light as she glances over her shoulder.
+    const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.12]
+    g.line(
+      [inset(5.58, -1.02), inset(6.32, -1.66), inset(7.11, -1.48), inset(7.36, -0.62)],
+      [0.015, 0.26, 0.19, 0.01], gold,
+    )
+    g.ball(inset(6.63, -2.43), [0.31, 0.39, 0.23], 0x008d9c, 5)
+    mark(6.58, -2.27, 0.14, glint)
+    mark(-4.99, -3.72, 0.24, ink)
+  }
   if (id.detail === 'sunburst') {
     // Leaf gold radiates from each outer corner and follows the cheekbone.
     for (const s of [-1, 1]) {
