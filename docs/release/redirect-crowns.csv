@@ -1,0 +1,109 @@
+revision,seed,terrain,script,format,difficulty,court,rival,playerResult,reason,seconds,owner,team,activeTicks,scoutTicks,losses,replacements,delaysTicks,carryingTicks,blockedAtStandTicks,aboardTicks,theftsOfThisCrown,dropsOfThisCrown,homeReturns,scoresWithThisCrown
+f0f6136,2027,5,walls,0,2,japan,mexicana,defeat,score,103.5,player,player,2070,439,1,0,[],8,0,0,1,0,0,1
+f0f6136,2027,5,walls,0,2,japan,mexicana,defeat,score,103.5,main,rival,2070,2070,0,0,[],374,0,0,1,1,1,0
+f0f6136,2027,5,walls,1,2,japan,mexicana,defeat,score,103.5,player,player,2070,439,1,0,[],8,0,0,1,0,0,1
+f0f6136,2027,5,walls,1,2,japan,mexicana,defeat,score,103.5,main,rival,2070,2070,0,0,[],374,0,0,2,2,2,0
+f0f6136,2027,5,walls,1,2,japan,mexicana,defeat,score,103.5,0,independent,2070,2012,1,0,[],14,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,2,japan,mexicana,defeat,score,151.5,player,player,3030,440,1,0,[],10,0,0,1,0,0,0
+f0f6136,2027,5,walls,2,2,japan,mexicana,defeat,score,151.5,main,rival,3030,2248,4,4,"[171, 174, 178, 259]",163,0,0,3,3,3,0
+f0f6136,2027,5,walls,2,2,japan,mexicana,defeat,score,151.5,0,rival,3030,2839,1,1,[191],413,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,2,japan,mexicana,defeat,score,151.5,1,player,3030,1899,3,2,"[548, 363]",28,0,0,2,1,1,1
+f0f6136,2027,5,walls,0,2,mexicana,japan,unresolved,timeout,3600,player,player,72000,36129,25,25,"[30120, 177, 175, 240, 251, 262, 255, 248, 194, 193, 192, 318, 269, 238, 309, 318, 227, 165, 248, 241, 252, 248, 259, 251, 221]",8,0,0,0,0,0,0
+f0f6136,2027,5,walls,0,2,mexicana,japan,unresolved,timeout,3600,main,rival,72000,50065,111,111,"[166, 174, 169, 173, 172, 170, 453, 169, 173, 168, 1328, 164, 171, 161, 165, 163, 173, 168, 168, 172, 170, 169, 170, 172, 170, 167, 167, 171, 166, 171, 1667, 184, 171, 170, 168, 167, 173, 168, 166, 171, 172, 169, 169, 165, 167, 162, 170, 166, 164, 164, 167, 180, 167, 165, 161, 170, 176, 167, 161, 164, 170, 173, 170, 170, 162, 171, 172, 170, 165, 169, 169, 163, 172, 168, 171, 166, 170, 168, 169, 179, 161, 162, 178, 176, 178, 179, 180, 178, 178, 178, 178, 176, 177, 178, 178, 179, 177, 177, 177, 178, 179, 178, 178, 179, 178, 180, 178, 177, 178, 177, 179]",0,0,0,1,1,1,0
+f0f6136,2027,5,walls,1,2,mexicana,japan,unresolved,timeout,3600,player,player,72000,62074,8,8,"[8300, 177, 263, 282, 224, 245, 179, 256]",8,0,0,0,0,0,0
+f0f6136,2027,5,walls,1,2,mexicana,japan,unresolved,timeout,3600,main,rival,72000,47645,125,124,"[166, 174, 171, 173, 171, 171, 448, 167, 167, 173, 1332, 168, 167, 162, 167, 163, 161, 163, 172, 168, 171, 405, 169, 175, 172, 166, 173, 1671, 178, 167, 164, 168, 174, 171, 179, 179, 168, 161, 178, 177, 179, 169, 171, 178, 168, 169, 177, 176, 177, 164, 172, 177, 171, 173, 173, 172, 167, 169, 166, 165, 174, 171, 165, 176, 175, 167, 163, 177, 175, 174, 177, 178, 172, 173, 173, 167, 171, 169, 176, 168, 161, 165, 166, 169, 171, 165, 163, 165, 166, 176, 176, 172, 175, 166, 161, 180, 177, 180, 177, 170, 175, 178, 170, 165, 173, 161, 167, 162, 161, 171, 161, 162, 176, 177, 166, 163, 177, 176, 177, 172, 168, 163, 171, 170]",101,0,0,1,1,1,0
+f0f6136,2027,5,walls,1,2,mexicana,japan,unresolved,timeout,3600,0,independent,72000,54096,97,96,"[455, 410, 384, 205, 167, 226, 171, 245, 179, 164, 166, 174, 230, 165, 164, 170, 164, 165, 170, 178, 166, 167, 170, 170, 163, 165, 217, 166, 177, 177, 177, 161, 179, 165, 161, 174, 179, 179, 175, 161, 179, 178, 163, 166, 169, 161, 178, 166, 165, 168, 180, 174, 171, 178, 179, 174, 178, 171, 169, 167, 166, 175, 164, 168, 162, 162, 180, 165, 180, 172, 165, 163, 174, 171, 179, 177, 164, 179, 178, 166, 186, 167, 238, 180, 161, 166, 161, 178, 162, 189, 178, 162, 172, 170, 195, 213]",0,0,0,2,2,2,0
+f0f6136,2027,5,walls,2,2,mexicana,japan,defeat,score,98.55,player,player,1971,438,1,0,[],6,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,2,mexicana,japan,defeat,score,98.55,main,rival,1971,1800,1,1,[171],162,0,0,1,1,1,0
+f0f6136,2027,5,walls,2,2,mexicana,japan,defeat,score,98.55,0,rival,1971,1788,1,0,[],0,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,2,mexicana,japan,defeat,score,98.55,1,player,1971,1461,1,0,[],0,0,0,2,1,1,1
+f0f6136,2027,5,walls,0,3,japan,mexicana,victory,score,971.25,player,player,19425,2752,5,5,"[4879, 8590, 166, 179, 2859]",443,0,0,1,1,1,0
+f0f6136,2027,5,walls,0,3,japan,mexicana,victory,score,971.25,main,rival,19425,11461,36,35,"[167, 179, 166, 232, 180, 166, 178, 306, 169, 180, 163, 166, 504, 163, 171, 1290, 177, 174, 161, 163, 165, 178, 161, 175, 180, 161, 179, 162, 161, 162, 164, 166, 169, 170, 163]",2,0,0,4,3,3,1
+f0f6136,2027,5,walls,1,3,japan,mexicana,defeat,score,344.2,player,player,6884,880,2,1,[4799],16,0,0,2,1,1,1
+f0f6136,2027,5,walls,1,3,japan,mexicana,defeat,score,344.2,main,rival,6884,4921,11,11,"[167, 179, 167, 231, 177, 179, 175, 168, 180, 173, 167]",1,0,0,2,2,2,0
+f0f6136,2027,5,walls,1,3,japan,mexicana,defeat,score,344.2,0,independent,6884,4533,5,5,"[612, 420, 426, 439, 454]",520,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,3,japan,mexicana,defeat,score,104.8,player,player,2096,440,1,0,[],10,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,3,japan,mexicana,defeat,score,104.8,main,rival,2096,1428,3,2,"[174, 232]",12,0,0,3,3,3,0
+f0f6136,2027,5,walls,2,3,japan,mexicana,defeat,score,104.8,0,rival,2096,2096,0,0,[],546,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,3,japan,mexicana,defeat,score,104.8,1,player,2096,1391,2,1,[508],27,0,0,2,1,1,1
+f0f6136,2027,5,walls,0,3,mexicana,japan,unresolved,timeout,3600,player,player,72000,41513,27,26,"[22020, 166, 208, 162, 277, 270, 175, 160, 245, 160, 251, 272, 260, 277, 237, 277, 283, 264, 179, 169, 269, 264, 281, 244, 243, 175]",8,0,0,0,0,0,0
+f0f6136,2027,5,walls,0,3,mexicana,japan,unresolved,timeout,3600,main,rival,72000,50741,104,104,"[171, 171, 173, 173, 173, 172, 171, 312, 169, 172, 173, 493, 172, 172, 170, 1334, 171, 166, 167, 170, 168, 171, 166, 165, 169, 172, 349, 168, 171, 170, 1970, 164, 167, 179, 162, 176, 165, 171, 173, 170, 168, 170, 161, 162, 166, 171, 174, 171, 171, 161, 179, 175, 167, 164, 168, 170, 171, 163, 167, 172, 170, 171, 167, 172, 167, 172, 172, 174, 165, 179, 161, 178, 169, 170, 162, 169, 175, 164, 166, 165, 162, 170, 177, 179, 171, 170, 163, 175, 161, 165, 161, 175, 177, 179, 172, 176, 175, 166, 168, 166, 171, 172, 173, 165]",0,0,0,1,1,1,0
+f0f6136,2027,5,walls,1,3,mexicana,japan,defeat,score,808.05,player,player,16161,439,1,0,[],8,0,0,0,0,0,0
+f0f6136,2027,5,walls,1,3,mexicana,japan,defeat,score,808.05,main,rival,16161,11131,23,23,"[171, 171, 172, 173, 172, 170, 171, 312, 171, 171, 171, 487, 168, 168, 164, 860, 165, 161, 165, 169, 163, 166, 169]",851,0,0,1,1,1,0
+f0f6136,2027,5,walls,1,3,mexicana,japan,defeat,score,808.05,0,independent,16161,11350,18,18,"[575, 423, 412, 380, 417, 402, 204, 175, 240, 179, 173, 161, 172, 164, 172, 164, 223, 175]",0,0,0,2,1,1,1
+f0f6136,2027,5,walls,2,3,mexicana,japan,defeat,score,168.6,player,player,3372,438,1,0,[],6,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,3,mexicana,japan,defeat,score,168.6,main,rival,3372,1954,4,4,"[173, 252, 355, 638]",173,0,0,4,4,4,0
+f0f6136,2027,5,walls,2,3,mexicana,japan,defeat,score,168.6,0,rival,3372,2401,2,2,"[572, 399]",0,0,0,0,0,0,0
+f0f6136,2027,5,walls,2,3,mexicana,japan,defeat,score,168.6,1,player,3372,1802,4,3,"[509, 521, 523]",40,0,0,4,3,3,1
+f0f6136,73,3,siege,0,2,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,0,2,vikings,egypt,victory,score,59.55,main,rival,1191,1191,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,2,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,1,2,vikings,egypt,victory,score,59.55,main,rival,1191,1191,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,2,vikings,egypt,victory,score,59.55,0,independent,1191,1191,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,vikings,egypt,victory,score,59.55,main,rival,1191,1191,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,2,2,vikings,egypt,victory,score,59.55,0,rival,1191,1191,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,vikings,egypt,victory,score,59.55,1,player,1191,1191,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,0,2,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,0,2,egypt,vikings,victory,score,59.65,main,rival,1193,1193,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,2,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,1,2,egypt,vikings,victory,score,59.65,main,rival,1193,1193,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,2,egypt,vikings,victory,score,59.65,0,independent,1193,1193,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,egypt,vikings,victory,score,59.65,main,rival,1193,1193,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,2,2,egypt,vikings,victory,score,59.65,0,rival,1193,1193,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,2,egypt,vikings,victory,score,59.65,1,player,1193,1193,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,0,3,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,0,3,vikings,egypt,victory,score,59.55,main,rival,1191,1191,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,3,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,1,3,vikings,egypt,victory,score,59.55,main,rival,1191,1167,1,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,3,vikings,egypt,victory,score,59.55,0,independent,1191,1191,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,3,vikings,egypt,victory,score,59.55,player,player,1191,1191,0,0,[],607,0,0,0,0,0,0
+f0f6136,73,3,siege,2,3,vikings,egypt,victory,score,59.55,main,rival,1191,1191,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,2,3,vikings,egypt,victory,score,59.55,0,rival,1191,1161,1,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,3,vikings,egypt,victory,score,59.55,1,player,1191,1191,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,0,3,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,0,3,egypt,vikings,victory,score,59.65,main,rival,1193,1193,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,3,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,1,3,egypt,vikings,victory,score,59.65,main,rival,1193,1170,1,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,1,3,egypt,vikings,victory,score,59.65,0,independent,1193,1193,0,0,[],0,0,0,0,0,0,0
+f0f6136,73,3,siege,2,3,egypt,vikings,victory,score,59.65,player,player,1193,1193,0,0,[],609,0,0,0,0,0,0
+f0f6136,73,3,siege,2,3,egypt,vikings,victory,score,59.65,main,rival,1193,1193,0,0,[],0,0,0,1,0,0,1
+f0f6136,73,3,siege,2,3,egypt,vikings,victory,score,59.65,0,rival,1193,1151,1,0,[],0,0,0,1,0,0,0
+f0f6136,73,3,siege,2,3,egypt,vikings,victory,score,59.65,1,player,1193,1193,0,0,[],1,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,2,egypt,japan,victory,score,205.9,player,player,4118,1196,1,1,[2922],406,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,2,egypt,japan,victory,score,205.9,main,rival,4118,2243,3,2,"[169, 166]",0,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,1,2,egypt,japan,defeat,score,119.85,player,player,2397,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,1,2,egypt,japan,defeat,score,119.85,main,rival,2397,1784,3,2,"[169, 172]",10,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,1,2,egypt,japan,defeat,score,119.85,0,independent,2397,1846,1,1,[551],172,0,0,1,1,1,0
+f0f6136,981,6,combinedFleet,2,2,egypt,japan,victory,score,218.15,player,player,4363,860,2,2,"[2942, 561]",10,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,2,2,egypt,japan,victory,score,218.15,main,rival,4363,2274,3,2,"[169, 177]",0,0,0,2,2,2,0
+f0f6136,981,6,combinedFleet,2,2,egypt,japan,victory,score,218.15,0,rival,4363,3535,3,3,"[180, 251, 397]",0,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,2,2,egypt,japan,victory,score,218.15,1,player,4363,3403,3,3,"[319, 340, 301]",412,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,2,japan,egypt,unresolved,timeout,3600,player,player,72000,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,2,japan,egypt,unresolved,timeout,3600,main,rival,72000,71834,1,1,[166],0,0,0,1,1,1,0
+f0f6136,981,6,combinedFleet,1,2,japan,egypt,defeat,score,1950.15,player,player,39003,837,2,1,[4942],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,1,2,japan,egypt,defeat,score,1950.15,main,rival,39003,14490,101,101,"[2424, 179, 204, 180, 182, 194, 164, 175, 180, 167, 166, 180, 185, 164, 176, 175, 169, 175, 176, 162, 167, 172, 179, 164, 250, 237, 241, 289, 274, 282, 288, 174, 239, 217, 221, 165, 171, 220, 247, 253, 240, 268, 281, 285, 292, 161, 238, 324, 173, 179, 165, 163, 169, 176, 173, 165, 162, 180, 167, 179, 162, 167, 174, 161, 368, 195, 180, 163, 180, 249, 164, 170, 163, 170, 196, 162, 165, 166, 166, 167, 171, 176, 164, 1289, 174, 162, 168, 171, 166, 168, 173, 177, 180, 168, 255, 223, 607, 541, 582, 534, 209]",546,0,0,16,16,16,0
+f0f6136,981,6,combinedFleet,1,2,japan,egypt,defeat,score,1950.15,0,independent,39003,31352,23,22,"[563, 373, 578, 479, 462, 487, 615, 429, 598, 388, 530, 176, 230, 169, 164, 168, 194, 199, 169, 170, 200, 220]",26074,0,0,14,13,13,1
+f0f6136,981,6,combinedFleet,2,2,japan,egypt,victory,score,994.2,player,player,19884,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,2,2,japan,egypt,victory,score,994.2,main,rival,19884,19718,1,1,[166],0,0,0,1,1,1,0
+f0f6136,981,6,combinedFleet,2,2,japan,egypt,victory,score,994.2,0,rival,19884,19714,1,1,[170],0,0,0,11,10,10,1
+f0f6136,981,6,combinedFleet,2,2,japan,egypt,victory,score,994.2,1,player,19884,13103,26,26,"[319, 339, 338, 341, 181, 180, 180, 284, 313, 178, 275, 279, 320, 180, 320, 276, 340, 200, 180, 240, 500, 180, 164, 180, 174, 320]",533,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,3,egypt,japan,victory,score,206.8,player,player,4136,1214,1,1,[2922],409,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,3,egypt,japan,victory,score,206.8,main,rival,4136,1918,3,2,"[206, 165]",0,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,1,3,egypt,japan,defeat,score,101.7,player,player,2034,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,1,3,egypt,japan,defeat,score,101.7,main,rival,2034,1573,3,2,"[178, 201]",102,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,1,3,egypt,japan,defeat,score,101.7,0,independent,2034,1521,1,1,[513],169,0,0,2,2,2,0
+f0f6136,981,6,combinedFleet,2,3,egypt,japan,victory,score,1061.3,player,player,21226,997,4,3,"[6502, 205, 3407]",10,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,2,3,egypt,japan,victory,score,1061.3,main,rival,21226,1493,3,2,"[187, 178]",0,0,0,2,2,2,0
+f0f6136,981,6,combinedFleet,2,3,egypt,japan,victory,score,1061.3,0,rival,21226,20696,1,1,[530],0,0,0,5,4,4,1
+f0f6136,981,6,combinedFleet,2,3,egypt,japan,victory,score,1061.3,1,player,21226,10542,28,28,"[617, 516, 163, 222, 281, 525, 168, 169, 178, 354, 336, 307, 192, 181, 376, 581, 263, 454, 456, 517, 353, 553, 533, 574, 432, 429, 461, 493]",433,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,3,japan,egypt,unresolved,timeout,3600,player,player,72000,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,0,3,japan,egypt,unresolved,timeout,3600,main,rival,72000,71696,1,1,[304],0,0,0,1,1,1,0
+f0f6136,981,6,combinedFleet,1,3,japan,egypt,unresolved,timeout,3600,player,player,72000,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,1,3,japan,egypt,unresolved,timeout,3600,main,rival,72000,1556,3,2,"[178, 183]",69,0,0,3,2,2,0
+f0f6136,981,6,combinedFleet,1,3,japan,egypt,unresolved,timeout,3600,0,independent,72000,71544,1,1,[456],70179,0,0,2,2,2,0
+f0f6136,981,6,combinedFleet,2,3,japan,egypt,victory,score,154,player,player,3080,396,1,0,[],3,0,0,0,0,0,0
+f0f6136,981,6,combinedFleet,2,3,japan,egypt,victory,score,154,main,rival,3080,1508,3,2,"[173, 177]",0,0,0,2,1,1,1
+f0f6136,981,6,combinedFleet,2,3,japan,egypt,victory,score,154,0,rival,3080,2618,1,1,[462],0,0,0,1,1,1,0
+f0f6136,981,6,combinedFleet,2,3,japan,egypt,victory,score,154,1,player,3080,2465,1,1,[615],531,0,0,0,0,0,0

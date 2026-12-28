@@ -10,7 +10,7 @@ import { berths, east } from '../src/data/expansion'
 import { cell, sq, nearest } from '../src/sim/terrain'
 const hz = settings.tick
 const point = ({ x, z }: Point) => ({ x, z })
-export function player(s: State, mode: string) {
+export function player(s: State, mode: string, searchAfterIndependent = false) {
   const combined = mode === 'combined' || mode === 'combinedFleet'
   const cautious = mode === 'escort'
   const siege = mode === 'siege' || combined || cautious
@@ -80,7 +80,7 @@ export function player(s: State, mode: string) {
           )[v.id % 10]!,
           ids: [v.id],
         })
-    if (s.captured) {
+    if (s.captured || (searchAfterIndependent && !w.town.hall)) {
       // Stop filling housing with replacements while the search party is forming.
       const scout = w.army.find((g) => g.kind === 'scout')
       const troops = w.army.filter((g) => g.kind !== 'scout' && g.hp > 0)

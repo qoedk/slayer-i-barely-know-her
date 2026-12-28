@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Rival difficulty evidence through Stand Ground and direct orders
+
+- Summarised the [matched trials](RELEASE_TRIALS.md) and 66 linked CSVs in docs/release/. Kept historical openings, held-out games, both seats, other formats and crown data separate. Rival wins on Stand Ground were 20/36 completed raids and 16/39 completed strategic games at Medium, 37/40 and 21/37 at Hard. All 60 crown games finished. Difficulty separated those main duels more reliably than the crown and held-out samples. These are scripted results.
+- tools/release-trials.ts tracks contact, losses, recovery, expenditure, objectives and paid scout replacement with tools/trial-crowns.ts. `--attack-move` issues a normal opening order. A resumed set must match the build and initial stance. Fixed an empty selection which previously returned success even when no trial matched the filters. Confirmed the stance toggle at tick zero, a successful resume and rejection of an empty filter and mixed stances.
+- tools/trial-summary.py and tools/stance-comparison.py regenerated the main ledger, both crown tables and the 336-row comparison from the saved runs byte for byte. Verified all local links in the report and the column counts of all 66 tables. All 336 outcomes with Attack-move matched 926d39c. Changing the starting stance alone changed 105 of 336 outcomes on 860289c. Repeating the Stand Ground set on 4186fbc matched all recorded fields except revision. No simulation or save reader changes through 24d0dee.
+- tools/competitive-player.ts, tools/ffa-review.ts and tools/outpost-review.ts isolate diagnostic orders after a main hall falls. The original scripts remain the default. Preserved unfinished games and extended outcomes separately. No gameplay, profile or save changes. Keep the eight human sessions and the larger beta open before any difficulty claim or new tuning.
+
 ## 2026-12-28 · Codex · All 20 queens together at playing scale and in the wardrobe
 
 - Added the labelled [portrait gallery](art/queens/gallery.jpg) and [all 80 stages](art/queens/ages.jpg) to docs/QUEEN_PROGRESSION.md. Press Space in play to open the wardrobe, then use 1 to 4 to preview the stages. These comparison files stay outside the game assets.

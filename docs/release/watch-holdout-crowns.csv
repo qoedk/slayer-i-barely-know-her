@@ -1,0 +1,73 @@
+revision,seed,terrain,script,format,difficulty,court,rival,playerResult,reason,seconds,owner,team,activeTicks,scoutTicks,losses,replacements,delaysTicks,carryingTicks,blockedAtStandTicks,aboardTicks,theftsOfThisCrown,dropsOfThisCrown,homeReturns,scoresWithThisCrown
+3932a0e,229,4,raid,0,2,vikings,egypt,victory,score,333.25,player,player,6665,1756,1,1,[4909],600,0,0,0,0,0,0
+3932a0e,229,4,raid,0,2,vikings,egypt,victory,score,333.25,main,rival,6665,2059,2,1,[175],0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,2,vikings,egypt,defeat,score,120.3,player,player,2406,589,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,1,2,vikings,egypt,defeat,score,120.3,main,rival,2406,2053,2,2,"[180, 173]",0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,2,vikings,egypt,defeat,score,120.3,0,independent,2406,1850,1,1,[556],178,0,0,0,0,0,0
+3932a0e,229,4,raid,2,2,vikings,egypt,victory,score,126.8,player,player,2536,609,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,2,2,vikings,egypt,victory,score,126.8,main,rival,2536,2152,2,1,[167],104,0,0,2,1,1,1
+3932a0e,229,4,raid,2,2,vikings,egypt,victory,score,126.8,0,rival,2536,2018,1,1,[518],0,0,0,1,1,1,0
+3932a0e,229,4,raid,2,2,vikings,egypt,victory,score,126.8,1,player,2536,2116,1,1,[420],266,0,0,1,1,1,0
+3932a0e,229,4,raid,0,2,egypt,vikings,victory,score,425.25,player,player,8505,1796,1,1,[6709],598,0,0,0,0,0,0
+3932a0e,229,4,raid,0,2,egypt,vikings,victory,score,425.25,main,rival,8505,2073,2,1,[169],0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,2,egypt,vikings,defeat,score,120.3,player,player,2406,589,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,1,2,egypt,vikings,defeat,score,120.3,main,rival,2406,1976,2,1,[179],0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,2,egypt,vikings,defeat,score,120.3,0,independent,2406,1850,1,1,[556],169,0,0,0,0,0,0
+3932a0e,229,4,raid,2,2,egypt,vikings,victory,score,126.75,player,player,2535,609,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,2,2,egypt,vikings,victory,score,126.75,main,rival,2535,2162,2,1,[165],107,0,0,2,1,1,1
+3932a0e,229,4,raid,2,2,egypt,vikings,victory,score,126.75,0,rival,2535,2017,1,1,[518],0,0,0,1,1,1,0
+3932a0e,229,4,raid,2,2,egypt,vikings,victory,score,126.75,1,player,2535,2091,1,1,[444],245,0,0,1,1,1,0
+3932a0e,229,4,raid,0,3,vikings,egypt,victory,score,334.25,player,player,6685,1776,1,1,[4909],605,0,0,0,0,0,0
+3932a0e,229,4,raid,0,3,vikings,egypt,victory,score,334.25,main,rival,6685,2031,3,2,"[200, 177]",0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,3,vikings,egypt,defeat,score,139.3,player,player,2786,589,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,1,3,vikings,egypt,defeat,score,139.3,main,rival,2786,2080,3,2,"[172, 165]",0,0,0,3,2,2,1
+3932a0e,229,4,raid,1,3,vikings,egypt,defeat,score,139.3,0,independent,2786,1733,2,2,"[516, 537]",198,0,0,0,0,0,0
+3932a0e,229,4,raid,2,3,vikings,egypt,victory,score,144.9,player,player,2898,609,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,2,3,vikings,egypt,victory,score,144.9,main,rival,2898,2349,3,2,"[196, 169]",322,0,0,3,2,2,1
+3932a0e,229,4,raid,2,3,vikings,egypt,victory,score,144.9,0,rival,2898,1925,2,2,"[457, 516]",0,0,0,1,1,1,0
+3932a0e,229,4,raid,2,3,vikings,egypt,victory,score,144.9,1,player,2898,2026,2,2,"[399, 473]",246,0,0,2,2,2,0
+3932a0e,229,4,raid,0,3,egypt,vikings,victory,score,425.3,player,player,8506,1797,1,1,[6709],600,0,0,0,0,0,0
+3932a0e,229,4,raid,0,3,egypt,vikings,victory,score,425.3,main,rival,8506,2373,3,2,"[192, 170]",0,0,0,2,1,1,1
+3932a0e,229,4,raid,1,3,egypt,vikings,defeat,score,139.3,player,player,2786,589,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,1,3,egypt,vikings,defeat,score,139.3,main,rival,2786,1858,3,2,"[172, 178]",0,0,0,3,2,2,1
+3932a0e,229,4,raid,1,3,egypt,vikings,defeat,score,139.3,0,independent,2786,1733,2,2,"[516, 537]",199,0,0,0,0,0,0
+3932a0e,229,4,raid,2,3,egypt,vikings,victory,score,144.85,player,player,2897,609,1,0,[],12,0,0,0,0,0,0
+3932a0e,229,4,raid,2,3,egypt,vikings,victory,score,144.85,main,rival,2897,2421,3,2,"[196, 180]",345,1,0,3,2,2,1
+3932a0e,229,4,raid,2,3,egypt,vikings,victory,score,144.85,0,rival,2897,1940,2,2,"[457, 500]",0,0,0,1,1,1,0
+3932a0e,229,4,raid,2,3,egypt,vikings,victory,score,144.85,1,player,2897,2019,2,2,"[399, 479]",244,0,0,2,2,2,0
+3932a0e,823,8,escort,0,2,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,0,2,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,2,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,1,2,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,2,egypt,japan,victory,score,45.65,0,independent,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,2,2,egypt,japan,victory,score,45.65,0,rival,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,egypt,japan,victory,score,45.65,1,player,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,0,2,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,0,2,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,2,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,1,2,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,2,japan,egypt,victory,score,45.65,0,independent,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,2,2,japan,egypt,victory,score,45.65,0,rival,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,2,japan,egypt,victory,score,45.65,1,player,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,0,3,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,0,3,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,3,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,1,3,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,3,egypt,japan,victory,score,45.65,0,independent,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,egypt,japan,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,egypt,japan,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,2,3,egypt,japan,victory,score,45.65,0,rival,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,egypt,japan,victory,score,45.65,1,player,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,0,3,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,0,3,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,3,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,1,3,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,1,3,japan,egypt,victory,score,45.65,0,independent,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,japan,egypt,victory,score,45.65,player,player,913,913,0,0,[],457,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,japan,egypt,victory,score,45.65,main,rival,913,913,0,0,[],0,0,0,1,0,0,1
+3932a0e,823,8,escort,2,3,japan,egypt,victory,score,45.65,0,rival,913,913,0,0,[],0,0,0,0,0,0,0
+3932a0e,823,8,escort,2,3,japan,egypt,victory,score,45.65,1,player,913,913,0,0,[],0,0,0,0,0,0,0

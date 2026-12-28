@@ -1,4 +1,4 @@
-// bun tools/release-trials.ts <output-directory> [pilot|roster|holdout|formats|crown] [cutoff seconds]
+// bun tools/release-trials.ts <output-directory> [group] [cutoff seconds] [raids|strategic|crown|all] [temper] [rival ID] [--attack-move]
 // Each JSON is independently resumable. Use a fresh directory per build and keep its revision with it.
 import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,16 +13,41 @@ import { standard } from '../src/sim/realm'
 import { sq } from '../src/sim/terrain'
 import { beds, population, complete } from '../src/sim/settlement'
 import { player } from './competitive-player'
+import { watchCrownContest } from './trial-crowns'
 import { auditEconomy } from '../src/economy-audit'
 import { carrying, crownView } from '../src/sim/crowns'
 const hz = settings.tick
-const dir = process.argv[2] ?? ''
+// Issue the normal War Table order before the opening moves for the paired
+// control. Nothing in the opposing side's setup or policy sees this switch.
+const attackMove = process.argv.at(-1) === '--attack-move'
+const args = attackMove ? process.argv.slice(0, -1) : process.argv
+const dir = args[2] ?? ''
 if (!dir) throw Error('Choose a results directory')
-const group = process.argv[3] ?? 'pilot'
-const cutoff = Number(process.argv[4] ?? 3600)
-if (!['pilot', 'roster', 'holdout', 'formats', 'crown', 'short', 'difficulty'].includes(group))
+const group = args[3] ?? 'pilot'
+const cutoff = Number(args[4] ?? 3600)
+const crownSeries = group === 'crown' || group === 'crown-holdout'
+const holdout = group === 'holdout' || group === 'crown-holdout'
+if (
+  ![
+    'pilot',
+    'roster',
+    'holdout',
+    'formats',
+    'crown',
+    'crown-holdout',
+    'short',
+    'difficulty',
+    'rotation',
+  ].includes(group)
+)
   throw Error('Unknown group')
 if (!Number.isSafeInteger(cutoff) || cutoff <= 0) throw Error('Invalid cutoff')
+const onlyBattle = args[5] ?? 'all'
+const onlyLevel = args[6]
+const onlyRival = args[7]
+if (onlyRival !== undefined && !factions.some((n) => String(n) === onlyRival)) throw Error('Invalid rival')
+if (!['all', 'raids', 'strategic', 'crown'].includes(onlyBattle)) throw Error('Invalid battle type')
+if (onlyLevel !== undefined && !['0', '1', '2', '3'].includes(onlyLevel)) throw Error('Invalid level')
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 mkdirSync(dir, { recursive: true })
 const scenarios = [
@@ -31,6 +56,7 @@ const scenarios = [
   { seed: 2027, terrain: 5, script: 'walls' },
 ]
 type Scenario = (typeof scenarios)[number]
+let matched = 0
 function trial(
   { seed, terrain, script }: Scenario,
   battleType: BattleType,
@@ -39,6 +65,10 @@ function trial(
   rival: Faction,
   mode: number,
 ) {
+  if (onlyBattle !== 'all' && onlyBattle !== battleType) return
+  if (onlyLevel !== undefined && +onlyLevel !== temper) return
+  if (onlyRival !== undefined && +onlyRival !== rival) return
+  matched++
   const setup = { ...standard, battle: battleType, mode, seed, terrain, temper, faction, rival }
   const file = join(
     dir,
@@ -46,7 +76,8 @@ function trial(
   )
   if (existsSync(file)) {
     const previous = JSON.parse(readFileSync(file, 'utf8'))
-    if (previous.revision !== revision) throw Error('Use a clean trial directory')
+    if (previous.revision !== revision || !!previous.attackMove !== attackMove)
+      throw Error('Use a clean trial directory for each build and opening stance')
     return
   }
   const s = start(setup),
@@ -60,6 +91,7 @@ function trial(
     orders: unknown[] = []
   let lastWave = -1,
     launched = false,
+    extended = false,
     firstHit = 0,
     firstRecruit = 0,
     firstLoss = 0,
@@ -74,6 +106,7 @@ function trial(
     available = 0,
     wipe = 0
   const crowns = s.contest
+  const contest = crowns ? watchCrownContest(s) : undefined
   const time = () => s.tick / hz
   const result = () =>
     crowns
@@ -127,6 +160,7 @@ function trial(
   }
   while (s.tick < cutoff * hz && !result()) {
     const commands: Order[] = s.tick % hz ? [] : bot.order()
+    if (attackMove && !s.tick) commands.unshift({ type: 'realm', action: 'stance', index: 1 })
     if (crowns && !(s.tick % hz)) {
       const rider = w.army.find((a) => a.kind === 'scout')
       const held = rider && carrying(s, rider.id)
@@ -151,6 +185,7 @@ function trial(
       hadWave = !!wave,
       count = w.guards.length
     step(s, commands)
+    contest?.tick()
     if (!firstHit && w.homeHP < initial) firstHit = time()
     if (!firstRecruit && w.reinforcements) firstRecruit = time()
     if (!firstContact && w.contact) firstContact = time()
@@ -161,6 +196,22 @@ function trial(
     }
     if (firstLoss && !recovered && w.guards.length >= preLoss && w.defeated >= lastLoss)
       recovered = time() - firstLoss
+    if (!w.wave || lastWave !== w.waveCount) extended = false
+    if (w.wave?.launched && !extended) {
+      const current = w.guards.find(
+        (u) => u.operation && 'pressed' in u.operation && u.operation.pressed && w.wave!.ids.includes(u.id),
+      )
+      if (current) {
+        extended = true
+        objectives.push({
+          tick: s.tick,
+          phase: 'press',
+          reason: 'single local follow-up after a breach',
+          target: structuredClone(current.operation!.objective),
+          ids: [...w.wave.ids],
+        })
+      }
+    }
     if (w.wave && (!hadWave || lastWave !== w.waveCount || launched !== !!w.wave.launched)) {
       lastWave = w.waveCount
       launched = !!w.wave.launched
@@ -207,6 +258,7 @@ function trial(
   }
   const summary = {
     revision,
+    ...(attackMove ? { attackMove } : {}),
     setup: s.realm.setup,
     personality: setup.personality === 4 ? (seed % 3) + 1 : setup.personality,
     faction: house(faction).slug,
@@ -222,6 +274,7 @@ function trial(
     recovered,
     reserve: warlord.keep,
     final: describe(),
+    contest: contest?.summary(),
   }
   writeFileSync(file, JSON.stringify({ ...summary, snapshots, objectives, events, orders }))
   console.log(
@@ -241,26 +294,49 @@ function trial(
     }),
   )
 }
-const formats = group === 'formats' ? [1, 2] : group === 'crown' ? [0, 1, 2] : [0]
-const types: BattleType[] =
-  group === 'crown' ? ['crown'] : group === 'short' ? ['strategic'] : ['raids', 'strategic']
-const set =
-  group === 'holdout'
-    ? [
-        { seed: 229, terrain: 4, script: 'raid' },
-        { seed: 823, terrain: 8, script: 'escort' },
-      ]
-    : scenarios
-for (const i of group === 'roster' ? factions : group === 'short' ? [0] : [0, 1, 2]) {
-  const scenario = set[i % set.length]!
-  if (group === 'holdout' && i >= set.length) continue
-  const a = factions[i]!,
-    b = factions[(i + 1) % factions.length]!
-  for (const mode of formats)
-    for (const type of types)
-      for (const level of group === 'difficulty' ? [0, 1] : [2, 3]) {
-        trial(scenario, type, level, a, b, mode)
-        if (group === 'holdout' || group === 'formats') trial(scenario, type, level, b, a, mode)
-        if (group === 'roster') trial(scenario, type, level, a, a, mode)
-      }
-}
+const formats = group === 'formats' ? [1, 2] : crownSeries ? [0, 1, 2] : [0]
+const types: BattleType[] = crownSeries
+  ? ['crown']
+  : group === 'short'
+    ? ['strategic']
+    : ['raids', 'strategic']
+const set = holdout
+  ? [
+      { seed: 229, terrain: 4, script: 'raid' },
+      { seed: 823, terrain: 8, script: 'escort' },
+    ]
+  : scenarios
+// Reserve a second rotation before comparing candidates. All 20 courts
+// trade seats in adjacent pairs. Keep these out of the three-seed roster.
+const rotation = [
+  { seed: 2189, terrain: 0, script: 'walls' },
+  { seed: 1337, terrain: 2, script: 'raid' },
+  { seed: 1447, terrain: 7, script: 'siege' },
+  { seed: 1889, terrain: 1, script: 'escort' },
+  { seed: 4761, terrain: 8, script: 'both' },
+]
+if (group === 'rotation') {
+  for (let i = 0; i < factions.length; i += 2) {
+    const a = factions[i]!,
+      b = factions[(i + 1) % factions.length]!
+    for (const level of [2, 3]) {
+      const fixture = rotation[(i / 2) % rotation.length]!
+      trial(fixture, 'strategic', level, a, b, 0)
+      trial(fixture, 'strategic', level, b, a, 0)
+    }
+  }
+} else
+  for (const i of group === 'roster' ? factions : group === 'short' ? [0] : [0, 1, 2]) {
+    const scenario = set[i % set.length]!
+    if (holdout && i >= set.length) continue
+    const a = factions[i]!,
+      b = factions[(i + 1) % factions.length]!
+    for (const mode of formats)
+      for (const type of types)
+        for (const level of group === 'difficulty' ? [0, 1] : [2, 3]) {
+          trial(scenario, type, level, a, b, mode)
+          if (holdout || group === 'formats' || crownSeries) trial(scenario, type, level, b, a, mode)
+          if (group === 'roster') trial(scenario, type, level, a, a, mode)
+        }
+  }
+if (!matched) throw Error('No scenarios match this combination of group, battle type, level and rival')
