@@ -22,3 +22,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | NeverTitties | WebGL 1 | 2.80 | 28 | 22.0 | 592 | 21.1 | 238 / 17 → 238 / 17 |
 | Yumi First | WebGL 2 | 3.11 | 25 | 18.4 | 404 | 20.4 | 181 / 62 → 181 / 62 |
 | Yumi First | WebGL 1 | 2.66 | 25 | 18.4 | 891 | 20.7 | 251 / 17 → 251 / 17 |
+| Reina Check | WebGL 2 | 2.15 | 30 | 18.2 | 436 | 18.7 | 177 / 62 → 177 / 62 |
+| Reina Check | WebGL 1 | 2.13 | 30 | 17.8 | 602 | 19.8 | 246 / 16 → 246 / 16 |

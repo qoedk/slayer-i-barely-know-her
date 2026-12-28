@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Reina Check and the three monarchs
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Reina has a full-hipped stance, sculpted laughter lines, a wide smile and a two-beat turn that carries through to her wrist. The new Crown and Legend cameras live in src/data/wardrobe.ts. No change to saves, game rules or dialogue.
+- Compared [all four stages, medal and back view](art/queens/mexicana.jpg) against the original and the nearest flower, wing and fan silhouettes at playing zoom. The turning elbows, open smile and mantle remain clear when colour and labels are removed. A rear view showed black butterflies. Both wing surfaces now have amber scales and white spots.
+- The previous monarchs skimmed the outfit on 26 of 120 turns, 28 walks and 33 reveals. In src/data/queenFlights.ts and src/render/queen/companions.ts they widen at the mantle and dip below the face. The first path was still a little high in front. The final [flight](art/queens/mexicana-legend.jpg) clears the whole costume at all 360 samples within the 0.045 game-unit check.
+- Passed 20 Legend tests, 12 rig and beard checks including the new wing regression, typecheck, lint, production build and four Chrome tests covering both rendering modes and thrones, wardrobe, a prior save, return and rematch. [Render record](QUEEN_RENDER_CHECKS.md). The previous Egyptian release at 9167a51 passed all four public browser checks for Egypt and Fjord. Next are Jade and her dragon.
+
 ## 2026-12-28 · Codex · Yumi First, a guest's welcome and two swimming koi
 
 - src/data/queenIdentity.ts and src/render/queen/portrait.ts give Yumi a softly rounded chin, raised cheek, one dimple cut into the smiling side, a shorter stride and a compact frame. She beckons a guest into the room while looking to see who is next. New wrist articulation and court performances live in src/render/queen.ts and queen/performance.ts. The hand pivots at the cuff. No new speech, profile fields, save keys or simulation rules.

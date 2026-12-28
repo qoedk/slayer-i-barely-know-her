@@ -23,12 +23,17 @@ export function planes(id: Identity) {
     id.detail === 'dimple'
       ? 0.53 * falloff(x + smileWidth + 0.97, 0.62) * falloff(y - mouthHeight - curl + tilt + 0.27, 0.83)
       : 0
+  const crease = (x: number, y: number) => {
+    if (id.detail !== 'laughLines') return 0
+    const turn = y - mouthHeight - curl - Math.sign(x) * tilt
+    return 0.37 * falloff(abs(x) - smileWidth - 0.86 + 0.29 * turn ** 2, 0.55) * falloff(turn, 1.25)
+  }
   const relief = (x: number, y: number) =>
     full * cheek(x, y) +
     chin * falloff(x, 4.2) * falloff(y + 7.5, 2.32) +
     1.07 * falloff(x, 4.1) * falloff(y - id.smile[1], 1.78) -
     0.39 * falloff(abs(x) - space, 2.48) * falloff(y - 1.6 - level, 1.43) +
-    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37) - dimple(x, y)
+    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37) - dimple(x, y) - crease(x, y)
   function front(x: number, y: number) {
     const t = x / max(0.01, span(y))
     return base(y) * sqrt(max(0.006, 1 - t * t)) + relief(x, y)
@@ -173,6 +178,20 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     ]
     for (const s of [-1, 1])
       for (const [x, y, r] of dots as P[]) mark(s * x, y + s * 0.12, r, blend(ink, skin, 0.22))
+  }
+  if (id.detail === 'laughLines') {
+    for (const s of [-1, 1]) {
+      const curve = (t: number): P => {
+        const x = s * (w + 0.86 - 0.29 * t * t)
+        const y = h + lift + s * asym + t
+        return [x, y, p.front(x, y) + 0.09]
+      }
+      g.line(
+        [-1.59, -1.02, -0.5, 0, 0.56, 1.02].map(curve),
+        [0.01, 0.075, 0.135, 0.12, 0.065, 0.01],
+        blend(edge, makeup.contour, 0.46),
+      )
+    }
   }
   if (id.detail === 'dimple') {
     // Set a narrow crescent into the cheek above the raised corner of the mouth.

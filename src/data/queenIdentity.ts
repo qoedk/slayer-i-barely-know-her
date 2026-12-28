@@ -73,4 +73,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [-1.42, -2.36, 5.6, -0.52, 0.89],
     walk: [0.68, 0.73, 0.77, 0.77, 0.014, 1.18],
   },
+  // Reina keeps the market moving with a two-beat sway and a broad toothy smile.
+  mexicana: {
+    outline: [10.46, 10.96, 1.13, 1.23, 0.9],
+    cheek: [5.87, -0.94, 1.55],
+    eye: [4.16, 1.05, 1.19, 0.76, 0.4, -0.04],
+    brow: [0.21, 0.42, 1.17, 0.6],
+    nose: [1.45, 0.41, 1.17, 1.34, -0.13],
+    smile: [5.24, -3.06, 1.52, 0.13, 1.12, 1.05],
+    detail: 'laughLines',
+    figure: [1.08, 1.17, 1.04, 1.22, 1.16, 1.19, 0.76],
+    gesture: [3.31, 4.24, 2.38, 0.56, 1.21],
+    walk: [1.12, 1.03, 1.46, 1.38, 0.06, 1.23],
+  },
 }

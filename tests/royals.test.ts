@@ -133,3 +133,34 @@ test('Yumi gestures from the wrist while two koi trade places clear of the fan',
     }
   }
 })
+
+test('Reina keeps the beat and three two-sided monarchs clear her mantle', () => {
+  const shape = courts.find((c) => c.id === 'mexicana')!.queen.design
+  const rig = makeQueen(3, shape)
+  const flock = rig.root.getObjectsByProperty('name', 'monarch-flight')
+  expect(flock).toHaveLength(3)
+  const wrist = rig.root.getObjectByName('royal-wrist')!
+  const beats = new Set<number>()
+  const wings = flock.map((m) => m.children[1]!)
+  for (const w of wings) {
+    const mesh = w.children[0] as Mesh
+    const p = mesh.geometry.getAttribute('position'),
+      c = mesh.geometry.getAttribute('color')
+    const sides = new Set<number>()
+    for (let i = 0; i < p.count; i++) {
+      if (c.getX(i) > 0.6 && Math.abs(p.getZ(i)) > 1) sides.add(Math.sign(p.getZ(i)))
+    }
+    expect(sides.size).toBe(2)
+  }
+  for (let i = 0; i < 100; i++) {
+    rig.animate((7.4 * i) / 100, 0.55, 0.13)
+    for (const m of flock) {
+      const { x, y, z } = m.position
+      if (z > 33) expect(y).toBeLessThan(65)
+      if (z < 12) expect(Math.hypot(x, z)).toBeGreaterThan(94)
+    }
+    beats.add(Math.round(wrist.rotation.z * 100))
+  }
+  expect(beats.size).toBeGreaterThan(20)
+  expect(new Set(wings.map((w) => w.rotation.y)).size).toBe(3)
+})

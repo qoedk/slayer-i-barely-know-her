@@ -43,4 +43,23 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       )
     },
   },
+  mexicana: {
+    // A heel pulse on the downbeat, then two crisp accents with the raised hand.
+    pose(upper, head, time, step, flourish) {
+      const sway = Math.sin(time * 3.93)
+      upper.position.x = 1.18 * sway + 1.65 * step
+      upper.position.y += 0.67 * sway ** 2
+      upper.rotation.z += 0.054 * sway + 0.087 * flourish
+      upper.rotation.y += 0.09 * Math.cos(time * 3.93) + 0.42 * flourish
+      head.rotation.z -= 0.036 * sway
+    },
+    gesture(arm, s, time, step, flourish) {
+      arm.rotation.y = -s * (0.25 + 0.13 * step + 0.31 * flourish)
+      arm.rotation.z += s * 0.12 * Math.sin(time * 3.93)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const beat = Math.sin(time * 7.86)
+      hand.rotation.set(0.13 * beat, s * (-0.13 + 0.33 * flourish), s * (0.21 * beat + 0.43 * flourish))
+    },
+  },
 }

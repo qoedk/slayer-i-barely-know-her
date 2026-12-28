@@ -270,23 +270,27 @@ function butterfly(parent: Group, index: number): Companion {
       const y = upper ? 4.8 : -4.7,
         x = upper ? 7 : 5
       w.ball([s * x, y, 0], [upper ? 8.2 : 5.7, upper ? 6 : 5.1, 1], ink, 12, s * (upper ? 0.64 : -0.53))
-      for (let j = 0; j < 3; j++) {
-        const angle = (upper ? 0.15 : -1.32) + j * 0.44
-        w.ball(
-          [s * (x + 0.48), y + (j - 1) * 2.36, 1],
-          [upper ? 5.3 : 3.47, 1.3, 0.51],
-          index === 1 ? gold : flame,
-          9,
-          s * angle,
-        )
+      // The wings turn over on each beat. Carry the pattern onto the pale
+      // underside so that a rear view still reads as a monarch.
+      for (const z of signs) {
+        const colour = index === 1 ? (z > 0 ? gold : 0xffdf84) : z > 0 ? flame : 0xffa336
+        for (let j = 0; j < 3; j++) {
+          const angle = (upper ? 0.15 : -1.32) + j * 0.44
+          w.ball(
+            [s * (x + 0.48), y + (j - 1) * 2.36, z],
+            [upper ? 5.3 : 3.47, 1.3, 0.51],
+            colour,
+            9,
+            s * angle,
+          )
+          w.ball(
+            [s * (x + 3.1 + j), y + (upper ? 5 : -3.67) + (upper ? -j : j) * 1.46, z],
+            [0.62, 0.62, 0.48],
+            snow,
+            6,
+          )
+        }
       }
-      for (let j = 0; j < 3; j++)
-        w.ball(
-          [s * (x + 3.1 + j), y + (upper ? 5 : -3.67) + (upper ? -j : j) * 1.46, 1],
-          [0.62, 0.62, 0.48],
-          snow,
-          6,
-        )
     }
   })
   return {
@@ -446,7 +450,8 @@ export function companions(parent: Group, style: keyof typeof flights) {
         climb * Math.max(0, -c) ** 2 +
         6 * Math.sin(2 * a - clock * 2 + i) +
         lift * 4 +
-        (flutter ? 8 * Math.sin(clock * 4 + i) - i * 3 : 0)
+        // Dip beside the sash, then level out above the hem.
+        (flutter ? 8 * Math.sin(clock * 4 + i) - i * 3 - 32 * Math.max(0, c) * (1 - c) : 0)
       p.set(r * Math.sin(a), y, r * c)
     }
     return (t: number, walk: number, flourish: number, reveal: number) => {
