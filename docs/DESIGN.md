@@ -114,6 +114,7 @@ On Hard, threatened gatherers take short retreats. A court short of grain gather
 Workers, soldiers and queued recruits share housing up to 200 population. Completed Barracks add ten shared beds. The player has no separate army cap. The HUD shows living villagers and field troops separately from population.
 
 Drag across villagers, soldiers and ships together, including behind buildings. The box intersects each projected body. Air units use flight height. Shift adds the box to the current group, including other unit types. Control groups retain all three categories.
+Disband counts the selected field troops, villagers and ships that are safe to remove. A confirmation pauses the match. Keep the queen, any crown carrier, occupied air or sea transports, passengers and parties in the process of boarding. Resolve the saved IDs again at the simulation tick. Discard carried goods, free housing and rebalance the dock, without a refund or combat loss. End escort on the regional map only separates the party.
 Double-click a villager, soldier or building to select the matching type on screen.
 Triple-click any ordinary unit to select its type across the map. Boats and harbours do this on double-click. Shift-click to toggle individual harbours.
 Shift-double-click another unit type to add it. A production click sends one order to each selected

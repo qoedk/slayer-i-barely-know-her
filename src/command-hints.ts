@@ -39,7 +39,7 @@ export function useCommandHints() {
       const y = Math.max(gap, Math.min(innerHeight - h - gap, r.top + (r.height - h) / 2))
       const obstacles = [
         ...document.querySelectorAll(
-          '.unit-jobs, .property, .minimap, .camera .tool, .haus, .exchange, .speech, .war-report, .library-list, .desk, .raid-clock, .supplies, .tools, .realm-toggle, .court-key, .profile, .war-table',
+          '.unit-jobs, .property, .disband, .minimap, .camera .tool, .haus, .exchange, .speech, .war-report, .library-list, .desk, .raid-clock, .supplies, .tools, .realm-toggle, .court-key, .profile, .war-table',
         ),
       ].map((e) => e.getBoundingClientRect())
       const above = Math.min(

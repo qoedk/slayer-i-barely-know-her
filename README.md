@@ -108,6 +108,12 @@ Select either Great Hall, Barracks, Archery range, Siege workshop, Airfield or H
 
 Hall recruits sent to a known resource start harvesting it. A second Great Hall has its own flag. Harbours use open water for transports and longships. Fishing boats keep to their own grounds.
 
+### Disband units
+
+Select a villager, soldier, aircraft or ship, or drag over a mixed group. Choose **Disband** above the command bar. The number is how many will leave. The game pauses and shows the breakdown, protected units and any goods that will be lost. **Keep my units** or **Esc** cancels. Confirming frees housing and fishing berths immediately. There is no refund.
+
+Occupied transports, their passengers, units boarding, the queen and crown carriers stay with you. To remove an occupied transport, put its passengers on land first. On the regional map, **End escort** simply separates a travelling party.
+
 ### Ships
 
 Each Harbour queues up to eight ships in order. Mix transports, warships and fishing boats. A queued fishing boat reserves its berth. Cancel a ticket at its own Harbour to refund the purchase. Double-click a Harbour to order across all completed Harbours. A quantity beside a ship shows how many you can order now. The price below it covers the whole order. Double-click a ship to select that kind across the map.

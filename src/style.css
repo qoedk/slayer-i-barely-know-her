@@ -2076,6 +2076,77 @@ dd {
 .desk .catch-policy button[aria-pressed='mixed'] { border-color: var(--gold) }
 .desk .catch-policy button:hover { box-shadow: inset 0 0 0 2px #e6a14e }
 .desk .catch-policy button:focus-visible { outline-offset: 0 }
+/* Mixed formations with an air transport need space for its manifest. */
+.desk.army > .act { padding-inline: 3px }
+.desk.army > .act em { line-height: 1.1 }
+@media (max-width: 1250px) {
+  .desk.army { max-width: 92vw }
+  .desk.army > .focus-label { flex-basis: 182px }
+}
+@media (max-width: 1110px) {
+  .desk.army { max-width: 100vw }
+}
+#hud[data-large-type] .desk.army {
+  height: auto;
+  min-height: 136px;
+  > .act { height: auto; min-height: 122px; line-height: 1.05; padding-block: 4px }
+  > .act:has(em) { flex-basis: 185px }
+  > .act em { line-height: 1.12 }
+  > .act :is(.voxel-icon, .carving) { width: 30px; height: 30px }
+}
+/* This command stays clear of the frequently clicked order buttons. */
+.desk > .disband {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 15px;
+  border: 1px solid #d19b76;
+  border-radius: 8px;
+  background: #42242c;
+  box-shadow: var(--border);
+  color: #ffddc1;
+  font: 600 16px/1.2 Jost;
+  white-space: nowrap;
+}
+.desk > .disband small { color: #fff3da; font-size: 15px }
+.desk > .disband[aria-disabled='true'] { background: var(--ink); cursor: default }
+.desk > .disband[aria-disabled='false']:hover { background: #69353a }
+dialog.disband-check {
+  width: min(460px, 90vw);
+  margin: auto;
+  padding: 28px;
+  white-space: normal;
+  font: 500 17px/1.4 Jost;
+  text-align: left;
+}
+.disband-check h2 { margin: 0; font: 28px/1.12 var(--display); color: var(--gold) }
+.disband-check ul { padding: 0; list-style: none }
+.disband-check li {
+  border-bottom: 1px solid #d6bd8b52;
+  padding-block: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.disband-check li b { color: var(--gold); font-variant-numeric: tabular-nums }
+.desk .disband-check p strong { font: 600 17px/1.4 Jost; color: var(--gold) }
+.disband-check footer { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px }
+.disband-check button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  background: #f6d697;
+  color: #231a14;
+  font-weight: 600;
+}
+.disband-check button.danger { background: #62313a; color: #ffddbe; border-color: #e5ae8d }
+.disband-check button:hover { box-shadow: inset 0 0 0 2px #e6a14e }
 .desk .property button {
   line-height: 1.15;
 }

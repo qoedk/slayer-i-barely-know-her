@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { houses, allows } from '../src/data/dynasty'
-import { plans, type Plan } from '../src/data/settlement'
+import { settings } from '../src/data/harbour'
+import { economy, plans, type Plan } from '../src/data/settlement'
 import { troops } from '../src/data/battle'
 import { campaignRules } from '../src/data/saga'
 
@@ -246,6 +247,136 @@ test('a box from a tower can graze a villager without taking the next worker', a
   await page.mouse.move(worker.x + 6, worker.y - 5, { steps: 4 })
   await page.mouse.up()
   expect(await page.evaluate(() => window.__game.stats().selected)).toEqual([4, 5])
+})
+
+test('disband counts a mixed group, cancels safely and never removes occupied transports', async ({
+  page,
+}, info) => {
+  const issues: string[] = []
+  page.on('pageerror', (e) => issues.push(e.message))
+  await open(page, 'axiom')
+  await page.setViewportSize({ width: 1024, height: 576 })
+  const losses = await page.evaluate(() => {
+    const d = window.__game.desk,
+      s = d.state
+    const unit = (id: number, x: number, kind: 'guard' | 'airlift') =>
+      Object.assign(structuredClone(s.war.yrsa), {
+        id,
+        kind,
+        hp: 100,
+        position: { x, z: -7 },
+        home: { x, z: -7 },
+      })
+    const plane = unit(2510, 27, 'airlift')
+    plane.passengers = [unit(2511, 25, 'guard')]
+    s.war.army.push(unit(2509, 23, 'guard'), plane)
+    for (const id of [7600, 7601]) {
+      s.realm.ships.push({
+        kind: 0,
+        id,
+        x: id === 7600 ? 10 : 14,
+        z: 7,
+        hp: 100,
+        crew: [],
+        army: id === 7600 ? [unit(2512, 10, 'guard')] : [],
+        path: [],
+      })
+    }
+    d.selectUnits([4], [2509, 2510], [7600, 7601])
+    s.sites.push({ kind: 'house', id: s.nextSite++, x: 30, z: -13, progress: 9999 })
+    return s.war.losses
+  })
+  const trigger = page.locator('.desk > .disband')
+  const box = page.getByRole('dialog', { name: 'Disband 3 units?' })
+  await expect(trigger).toContainText('Disband 3')
+  await expect(trigger).toContainText('Protected 2')
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  await page.screenshot({ path: info.outputPath('group.png') })
+  const overflow = await page
+    .locator('.desk > .act,.desk > .focus-label,.desk > .disband')
+    .evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          const r = button.getBoundingClientRect()
+          return (
+            r.left < 0 ||
+            r.right > innerWidth ||
+            r.top < 0 ||
+            r.bottom > innerHeight ||
+            button.scrollHeight > button.clientHeight + 1 ||
+            button.scrollWidth > button.clientWidth + 1
+          )
+        })
+        .map((button) => [
+          button.textContent,
+          button.scrollWidth - button.clientWidth,
+          button.scrollHeight - button.clientHeight,
+        ]),
+    )
+  expect.soft(overflow).toEqual([])
+  await page.keyboard.press('Control+7')
+  await trigger.click()
+  await expect(box).toBeVisible()
+  await expect(box.locator('li b')).toHaveText(['1', '1', '1'])
+  await expect(box.getByRole('button', { name: 'Keep my units' })).toBeFocused()
+  const frozen = await page.evaluate(() => window.__game.desk.state.tick)
+  await page.keyboard.press('p')
+  await page.waitForTimeout(200)
+  expect(await page.evaluate(() => window.__game.desk.state.tick)).toBe(frozen)
+  await page.screenshot({ path: info.outputPath('protected.png') })
+  await page.keyboard.press('Escape')
+  await expect(box).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await page.waitForFunction((tick) => window.__game.desk.state.tick > tick, frozen)
+  await trigger.click()
+  await box.getByRole('button', { name: 'Keep my units' }).click()
+  await expect(trigger).toContainText('Disband 3')
+  await trigger.click()
+  await box.getByRole('button', { name: 'Disband 3', exact: true }).click()
+  await page.waitForFunction(() => window.__game.desk.state.workers[4]!.aboard === -1)
+  await expect(trigger).toHaveAttribute('aria-disabled', 'true')
+  await expect(trigger).toContainText('Protected 2')
+  const retained = await page.evaluate(() => {
+    const d = window.__game.desk,
+      s = d.state
+    return [
+      s.war.losses,
+      d.ids.value,
+      d.soldiers.value,
+      d.fleet.value,
+      s.realm.ships.map((v) => [v.id, v.army.map((u) => u.id)]),
+      s.war.army.map((u) => [u.id, u.passengers?.map((v) => v.id)]),
+    ]
+  })
+  expect(retained).toEqual([losses, [], [2510], [7600], [[7600, [2512]]], [[2510, [2511]]]])
+  // Recruit through the actual Great Hall. The new hire must not inherit
+  // a saved control group just because it has the same worker slot.
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.select([])
+    d.train(0)
+  })
+  await page.waitForFunction(() => window.__game.desk.state.queue === 1)
+  await page.evaluate((duration) => {
+    window.__game.desk.state.production[0]!.training = duration - 1
+  }, economy.training * settings.tick)
+  await page.waitForFunction(() => window.__game.desk.state.workers[4]!.aboard !== -1)
+  await page.keyboard.press('7')
+  expect(await page.evaluate(() => window.__game.desk.ids.value)).toEqual([])
+  await expect(trigger).toContainText('Protected 2')
+  await page.evaluate(() => {
+    const d = window.__game.desk
+    d.state.realm.ships.push({ kind: 0, id: 7602, x: 16, z: 7, hp: 100, crew: [], army: [], path: [] })
+    d.selectFleet([7602])
+  })
+  await trigger.click()
+  await page
+    .getByRole('dialog', { name: 'Disband 1 unit?' })
+    .getByRole('button', { name: 'Disband 1' })
+    .click()
+  await page.waitForFunction(() => window.__game.desk.state.realm.ships.length === 1)
+  await expect(trigger).toHaveCount(0)
+  expect(issues).toEqual([])
 })
 
 test('mixed selection lists each group separately on army, worker and boat controls', async ({ page }) => {

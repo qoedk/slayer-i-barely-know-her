@@ -366,7 +366,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   }
   const cameraBlocked = () =>
     !!graphicsFault.value || !aftermath.value &&
-    (paused.value || !!result.value || guide.value || regional.value || desk.council.value || !!desk.tree.value)
+    (paused.value || !!desk.disband.value || !!result.value || guide.value || regional.value || desk.council.value || !!desk.tree.value)
   let spaceHeld = false,
     spaceUsed = false
   canvas.onpointerdown = (e) => {
@@ -712,7 +712,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     spaceHeld = false
     cancelDrag()
   }
-  const groups = new Map<string, { army: number[]; crew: number[]; boats:number[] }>()
+  // A fresh worker can reuse a vacant slot. A saved group belongs to
+  // the original worker, including across boarding and disembarkation.
+  const groups = new Map<string, { army: number[]; crew: typeof state.workers; boats:number[] }>()
   window.onkeyup = (e) => {
     keys.delete(e.key.toLowerCase())
     if (e.key === ' ' && spaceHeld) {
@@ -722,7 +724,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if (e.key === 'Shift') desk.releaseShift()
   }
   window.onkeydown = (e) => {
-    if (graphicsFault.value || e.defaultPrevented || e.isComposing || desk.tree.value) return
+    if (graphicsFault.value || e.defaultPrevented || e.isComposing || desk.tree.value || desk.disband.value) return
     const raw=e.key.toLowerCase()
     const k=actionKey(raw)
     if (k!=='q') endPress()
@@ -739,11 +741,11 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if (!cameraBlocked() && !result.value && !inspect.value && !e.altKey && !e.repeat && /^[1-9]$/.test(e.key)) {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        groups.set(e.key, { army: [...desk.soldiers.value], crew: [...desk.ids.value], boats:[...desk.fleet.value] })
+        groups.set(e.key, { army: [...desk.soldiers.value], crew: desk.ids.value.map(id => state.workers[id]!), boats:[...desk.fleet.value] })
       } else {
         const g = groups.get(e.key)
         if (g) desk.selectUnits(
-          g.crew.filter(id=>state.workers[id] && !state.workers[id]!.aboard),
+          g.crew.filter(w => w && state.workers[w.id] === w && !w.aboard).map(w => w.id),
           g.army.filter(id=>state.war.army.some(u=>u.id===id && u.hp>0)),
           g.boats.filter(id=>state.realm.ships.some(v=>v.id===id && v.hp>0)),
         )
@@ -940,7 +942,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   // controls remain live. A single wakeup resumes with a fresh clock.
   let sleeping=false
   effect(()=>{
-    const frozen=graphicsFault.value || paused.value || (!!result.value && !aftermath.value)
+    const frozen=graphicsFault.value || paused.value || desk.disband.value || (!!result.value && !aftermath.value)
     if (!frozen && sleeping) {
       sleeping=false
       last=performance.now()
@@ -966,7 +968,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   function animateFrame(now: number) {
     const dt = Math.min(maxDelta, (now - last) * 0.001)
     last = now
-    if (graphicsFault.value || paused.value || (result.value && !aftermath.value)) {
+    if (graphicsFault.value || paused.value || desk.disband.value || (result.value && !aftermath.value)) {
       monitor.suspend()
       keys.clear()
       if (drag) cancelDrag()

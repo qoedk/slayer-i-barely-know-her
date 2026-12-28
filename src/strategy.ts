@@ -101,6 +101,7 @@ export function commandDesk(
   const selectedFighters = computed(() => new Set(soldiers.value))
   // Ships under the player's hand, by id.
   const fleet = signal<number[]>([])
+  const disband = signal<ReturnType<typeof import('./sim/disband').disbandPlan> | null>(null)
   const queenSelected = computed(() => panel.value === 'queen' || escort.value)
   const hasUnits = computed(() => queenSelected.value || ids.value.length > 0 || soldiers.value.length > 0)
   const tracking = signal(false)
@@ -764,7 +765,7 @@ export function commandDesk(
     }
     return true
   }
-  let previousWorkers = state.workers.length
+  let previousWorkers = state.workers.slice()
   const announced = new Set(state.sites.filter(complete).map((v) => v.id))
   let lastStrike = 0,
     events = state.tick ? w.events.length : 0,
@@ -790,7 +791,7 @@ export function commandDesk(
     if ((state.aboard || !w.yrsa.hp) && queenSelected.value) select(ids.value)
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (ids.value.length) {
-      const live = ids.value.filter((id) => !state.workers[id]?.aboard)
+      const live = ids.value.filter((id) => state.workers[id] && !state.workers[id]!.aboard)
       if (live.length !== ids.value.length) {
         ids.value = live
         if (!live.length && panel.value === 'crew') panel.value = soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
@@ -834,8 +835,9 @@ export function commandDesk(
         say(ui[site.kind] + ' ' + ui.finished + '  ·  ' + ui.comments[site.kind])
       }
     }
-    if (state.workers.length > previousWorkers) {
-      previousWorkers = state.workers.length
+    // A replacement hire takes a vacant slot, so the array length can stay the same.
+    if (state.workers.some((worker, i) => previousWorkers[i] !== worker)) {
+      previousWorkers = state.workers.slice()
       chime(0)
       say(ui.trained)
     }
@@ -951,7 +953,8 @@ export function commandDesk(
     producer,
     pan,
     lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
-    issue: (d: import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),
+    disband,
+    issue: (d: import('./sim/disband').DisbandOrder | import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),
     repair: (site: number) => {
       const crew = idle()
       if (!crew.length) return say(ui.empty)

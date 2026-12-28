@@ -70,7 +70,7 @@ export function workforce(world: T.Group, folk: ReturnType<typeof makeVillager>[
       const model = models[w.id]!,
         root = model.root
       const away = !!w.aboard
-      if (away && wasAway.get(w.id) === false && w.aboard === -1) {
+      if (away && wasAway.get(w.id) === false && w.aboard === -1 && w.struck !== undefined) {
         fallen.set(w.id, t)
         fallFx(root.position.x + homeX(), root.position.z + homeZ())
       }

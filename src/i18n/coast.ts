@@ -5,7 +5,7 @@ export const coast = {
   map: 'Regional map (M)',
   small: 'Minimap',
   party: 'Form party',
-  disband: 'Disband party',
+  disband: 'End escort',
   look: 'Click to look around  ·  Select units to travel  ·  M to return',
   march: 'Travelling with your queen',
   solo: 'Yrsa Major',

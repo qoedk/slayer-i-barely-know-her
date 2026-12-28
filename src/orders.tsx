@@ -11,6 +11,7 @@ import { useCommandHints } from './command-hints'
 import { shinobi } from './sim/shinobi'
 import {allows, dynasty, house} from './data/dynasty'
 import {courtFor} from './i18n/registry'
+import { disbandPlan } from './sim/disband'
 import { portrait, preparePortraits, Voxel } from './voxel-icon'
 import type { CommandIcon } from './data/voxels'
 import { dynastyText as lore } from './i18n/dynasty'
@@ -729,6 +730,69 @@ function Training({ d }: { d: Desk }) {
 }
 // The last group selected decides which commands appear. Keep the
 // other members visible when a Shift-click changes that command bar.
+function Disband({ d }: { d: Desk }) {
+  void d.revision.value
+  const confirm = d.disband.value
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const current = () => disbandPlan(d.state, {
+    crew: d.ids.value, army: d.soldiers.value, boats: d.fleet.value,
+  })
+  const { count, protectedCount, goods, order } = confirm ?? current()
+  const cancel = () => { d.disband.value = null }
+  useLayoutEffect(() => {
+    if (!confirm) return
+    const box = dialog.current!
+    box.showModal()
+    return () => {
+      box.close()
+      d.disband.value = null
+      trigger.current?.focus({ preventScroll: true })
+    }
+  }, [confirm, d])
+  const tip = [count ? t.disbandTip : '', protectedCount ? t.safe : ''].filter(Boolean).join(' ')
+  return (
+    <>
+      <button ref={trigger} class="disband" data-hint={tip} aria-description={tip}
+        aria-disabled={!count} aria-haspopup="dialog"
+        onClick={() => {
+          const plan = current()
+          if (plan.count) d.disband.value = plan
+        }}>
+        {t.disband} {count}
+        {!!protectedCount && <small>{t.protected} {protectedCount}</small>}
+      </button>
+      {confirm && (
+        <dialog ref={dialog} class="disband-check" onClose={cancel} aria-labelledby="disband-name"
+          aria-describedby="disband-detail">
+          <h2 id="disband-name">{count === 1 ? t.disbandOne : t.disbandMany.replace('{count}', String(count))}</h2>
+          <div id="disband-detail">
+            <ul>
+              {!!order.crew.length && <li>{ui.workers}<b>{order.crew.length}</b></li>}
+              {!!order.army.length && <li>{war.army}<b>{order.army.length}</b></li>}
+              {!!order.boats.length && <li>{t.ships}<b>{order.boats.length}</b></li>}
+              {!!goods && <li>{t.left}<b>{goods}</b></li>}
+            </ul>
+            {!!protectedCount && <p><strong>{t.protected} {protectedCount}</strong> · {t.safe}</p>}
+            <p>{t.noRefund}</p>
+          </div>
+          <footer>
+            <button onClick={cancel}>{t.keepUnits}</button>
+            <button class="danger" onClick={() => {
+              d.issue(order)
+              d.selectUnits(
+                d.ids.value.filter((id) => !order.crew.includes(id)),
+                d.soldiers.value.filter((id) => !order.army.includes(id)),
+                d.fleet.value.filter((id) => !order.boats.includes(id)),
+              )
+              cancel()
+            }}>{t.disband} {count}</button>
+          </footer>
+        </dialog>
+      )}
+    </>
+  )
+}
 function OtherGroups({ d }: { d: Desk }) {
   const panel = d.panel.value
   return (
@@ -1125,6 +1189,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
     <div ref={desk} class={'desk ' + which} aria-label={ui.commands}>
       {!d.council.value && building !== undefined && (which === 'hall' || (which === 'site' && site?.kind !== 'library')) &&
         <LocalOrders key={'jobs-' + building} d={d} id={building} />}
+      {(which === 'crew' || which === 'army' || which === 'fleet') && <Disband d={d} />}
       {which === 'army' && <Army d={d} />}
       {which === 'fleet' && <Fleet d={d} />}
       {which === 'site' && site && complete(site) && <Property key={site.id} d={d} site={site} />}

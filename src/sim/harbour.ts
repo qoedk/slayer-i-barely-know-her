@@ -1,3 +1,4 @@
+import { disband, type DisbandOrder } from './disband'
 import { beginContest, contenders, planCrowns, resolveCrowns, type Contest } from './crowns'
 import { battleType } from '../data/modes'
 import {flying} from '../data/flight'
@@ -22,6 +23,7 @@ import { settlementCommand, settlement, economyTick, type Command } from './sett
 export { landing } from './paths'
 
 export type Order =
+  | DisbandOrder
   | LessonOrder
   | Directive
   | { type: 'court'; decree: Decree }
@@ -118,6 +120,10 @@ export function step(s: State, orders: Order[] = [], trace?: MatchTrace) {
   const commands: Command[] = []
   const military: MilitaryOrder[] = []
   for (const cmd of orders) {
+    if (cmd.type === 'disband') {
+      disband(s, cmd)
+      continue
+    }
     if (cmd.type === 'lesson') {
       lessonOrder(s, cmd.action)
       continue

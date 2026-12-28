@@ -788,7 +788,8 @@ export function battlefield(
   for (const rival of [false, true])
     squads.set('guard' + Number(rival) + '/0', regiment(world, 'guard', rival, (rival ? enemy : home).art))
   const selected = new Set<number>()
-  // Remember everyone drawn last frame, so a fighter who vanishes can fall.
+  // Fighters can also leave the field healthy by boarding, entering
+  // a tower or disbanding. Only a casualty should fall.
   type Drawn = { u: Fighter; rival: boolean }
   let seen = new Map<number, Drawn>()
   let spare = new Map<number, Drawn>()
@@ -835,7 +836,7 @@ export function battlefield(
     for(const v of s.war.army)for(const u of v.passengers??[])aboard.add(u.id)
     for (const ship of s.realm.ships) for (const u of ship.army) aboard.add(u.id)
     for (const [id, was] of seen)
-      if (!(was.rival && was.u.hidden) && !now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
+      if (was.u.hp <= 0 && !(was.rival && was.u.hidden) && !now.has(id) && !aboard.has(id) && visible(was.u.position, 7)) {
         dying.push({
           u: { ...was.u, position: { ...was.u.position }, moving: false },
           rival: was.rival,
