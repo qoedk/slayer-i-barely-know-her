@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Persia unit and building review
+
+- Twin turquoise towers with stepped blue collars, eight-point tile crests, inset ram diamonds, winged lion tack and knotted carpet fringe. Verified trade and military sites at match zoom. Updated src/render/fittings.ts, src/render/flight.ts and public/persia-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/persia.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against af56617, FPS 28.3 → 30.2, p95 50.1 → 50.0 ms, median calls 921 → 922, triangles 3,377,982 → 3,441,540. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed greece live on db04c71 via run 52275307214 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Greece unit and building review
 
 - Bronze ridge wings and outpost signal flag separate the temples. Added laurel crests, prow blades, trireme shields and flying horse tack. Two comparisons with the older daaf18f build were slower, so tested in both orders against production after graphics recovery, 34.2 to 37.5 FPS then the sample below. Subsequent stress comparisons use af56617. Visual sheets retain the original art reference. Updated src/render/fittings.ts, src/render/flight.ts and public/greece-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
