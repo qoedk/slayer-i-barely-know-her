@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · The lotus pools
+
+- On 5466277 over 1c3cc4e. Chapter 5 of Neighbourhood Takeover now uses two fleets, a rider or elephant company, the drummer or the drained pool, a chain of rescuers or a timber barricade, an actual tow and a beach landing. Added src/{sim,render}/storyNaval.ts. Updated src/{game,orders,storyOrders,stories}, src/data/story*, sim/{paths,terrain,stories,story*}, render/{wilds,story*} and i18n/{skirmish,stor*}. The fleet panel explains reserved escorts in both stories. The two pool maps alone use shallow fords.
+- Kept both campaign keys and the chapter backups. src/storySave and sim/storyRecords validate both fleets, the rescue party, hull and cable. The new battle.pools field belongs to the Takeover slot in the blockade only. Older work-in-progress chapter 5 fixtures without it can use the small chapter record, see [recovery](../campaigns/SAVES.md). No change to legacy game slots.
+- 145 focused tests passed, then 38 after the extra closing scenes. TypeScript and lint passed. Added tests/storyNaval.test.ts and extended storySave, storyMaps and storyBrowser. [64 wins and 704 restores](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/evidence/lotus.csv) via tools/storyBlockade.ts. Checked tools/storyFields.spec.ts on both banks and tools/storyLook.mjs plus the directed reels. [Comparisons and fixes](../campaigns/REVIEW.md) include the blocked sightlines, bridge, tow, landings and the two exits.
+- More field trials and the final campaign, regression and performance passes remain. GP recordings await approval. Nothing published.
+
 ## 2026-12-28 · Codex · Lunch, field views and campaign recovery
 
 - On cd7d7c9 over 1c3cc4e. Updated src/{storySave,stories,storyOrders,main}, src/sim/story{Events,Plan,Battle,Encounters,Records}, sim/stories, terrain, data/stor*, render/{realms,storyDeck,storyField,storyPageant,storyProps} and i18n/stor*. Two real carriers exchange the food at the orchard. The serving deadline begins at the order. Rechecked the lock and kept cargo in each ship's frame. The compact panel leaves the centre free and keeps the ordinary controls accessible.

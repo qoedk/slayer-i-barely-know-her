@@ -1,7 +1,7 @@
 import { houses, factionSlug } from '../data/dynasty'
 import { ranks } from '../data/battle'
 import { campaignRules } from '../data/saga'
-import { type Story, recordLimits as size, field, fleet } from '../data/stories'
+import { type Story, recordLimits as size, field, fleet, operations as op, pools } from '../data/stories'
 import { locations, type Mark } from '../data/storyMaps'
 import { type Run, valid, resolve, decisionIds, chapterKey, jointCommand, setupFor } from './stories'
 import { processionRoles } from './storyEvents'
@@ -9,7 +9,7 @@ import { plan, beforeOrder, limit } from './storyPlan'
 import type { State } from './harbour'
 import type { Battle } from './storyBattle'
 import type { Point } from '../data/harbour'
-import { length as cells } from './terrain'
+import { length as cells, sq } from './terrain'
 
 export type Checkpoint = { battle: Battle; world: string }
 export type RecordBook = {
@@ -160,12 +160,10 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
       b.late,
       b.reversedAt,
       b.alignedAt,
-      b.covered,
       b.flagship,
       b.block,
       b.bar,
       b.turns,
-      b.damages,
       b.exposed,
       b.sent,
       b.counter,
@@ -249,8 +247,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
       typeof b.delegation.returning !== 'boolean')
   )
     return false
-  if ([b.focus, b.partner, b.handoff, b.jetty, b.shipGoal].some((p) => p !== undefined && !point(p)))
-    return false
+  if ([b.focus, b.partner, b.handoff, b.jetty].some((p) => p !== undefined && !point(p))) return false
   const s = (JSON.parse(world) as { state: State }).state
   const setup = setupFor(r),
     a = s.realm.setup
@@ -289,24 +286,31 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     s.workers.length > size.allies ||
     !s.workers.every((w, i) => w.id === i && point(w.position) && path(w.path) && w.job?.type) ||
     !Array.isArray(s.realm.ships) ||
-    s.realm.ships.length > size.maxShips ||
-    !ids(s.realm.ships.map((v) => v.id)) ||
-    !s.realm.ships.every(
-      (v) =>
-        point(v) &&
-        path(v.path) &&
-        ids(v.crew) &&
-        v.crew.every((i) => i < s.workers.length && s.workers[i]!.aboard === v.id) &&
-        (v.court === undefined || court(v.court)) &&
-        within(v.kind, campaignRules.ships.length - 1) &&
-        Number.isFinite(v.hp) &&
-        Array.isArray(v.army),
-    ) ||
+    !Array.isArray(s.war.town.ships) ||
+    !s.realm.ships.every((v) => v.crew.every((i) => i < s.workers.length && s.workers[i]!.aboard === v.id)) ||
     !Array.isArray(s.war.guards) ||
     !Array.isArray(s.war.army)
   )
     return false
-  const surface = [...s.war.guards, ...s.war.army, ...s.realm.ships.flatMap((v) => v.army)]
+  const vessels = [...s.realm.ships, ...s.war.town.ships]
+  if (
+    vessels.length > size.maxShips ||
+    !ids(vessels.map((v) => v.id)) ||
+    !vessels.every(
+      (v) =>
+        point(v) &&
+        path(v.path) &&
+        ids(v.crew) &&
+        (v.drop === undefined || point(v.drop)) &&
+        (v.grounds === undefined || point(v.grounds)) &&
+        (v.court === undefined || court(v.court)) &&
+        within(v.kind, campaignRules.ships.length - 1) &&
+        Number.isFinite(v.hp) &&
+        Array.isArray(v.army),
+    )
+  )
+    return false
+  const surface = [...s.war.guards, ...s.war.army, ...vessels.flatMap((v) => v.army)]
   const troops = [...surface, ...surface.flatMap((u) => u.passengers ?? [])]
   if (
     troops.length > size.allies ||
@@ -326,6 +330,70 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     const ship = s.realm.ships.find((v) => v.id === b.flagship)
     if (!ship || !b.roll.every((id) => ship.crew.includes(id) && s.workers[id]!.aboard === ship.id))
       return false
+  }
+  const sea = b.pools
+  if ((b.scenario === 'takeover5') !== !!sea) return false
+  if (sea) {
+    const ship = s.realm.ships.find((v) => v.id === b.flagship)
+    const attack = b.phase > 1 || (b.phase === 1 && b.elapsed > 0)
+    const chain = attack && r.orders[3] === 'A'
+    if (
+      !ship ||
+      ship.hp <= 0 ||
+      ship.court !== setup.faction ||
+      !point(sea.pavilion) ||
+      !ids(sea.guard) ||
+      !ids(sea.riders) ||
+      sea.riders.length !== pools.mounted ||
+      sea.guard.length !== (b.phase && r.orders[1] === 'A' ? op.guard : 0) ||
+      typeof sea.stopped !== 'boolean' ||
+      (sea.stopped && !sea.guard.length) ||
+      typeof sea.timber !== 'boolean' ||
+      (sea.timber && (!attack || chain)) ||
+      attack !== (sea.enemy !== undefined) ||
+      (attack && !within(sea.enemy!, size.steps)) ||
+      typeof sea.rescued !== 'boolean' ||
+      (sea.rescued && !chain) ||
+      (b.phase > 1 && chain && !sea.rescued) ||
+      chain !== (sea.raft !== undefined) ||
+      (chain && !within(sea.raft!, size.steps)) ||
+      !ids(sea.stranded) ||
+      sea.stranded.length !== (chain ? pools.landingParty : 0) ||
+      (chain &&
+        !sea.rescued &&
+        !sea.stranded.every((id) =>
+          s.realm.ships.some((v) => v.id === sea.raft && v.army.some((u) => u.id === id)),
+        )) ||
+      b.crewIds?.length !== pools.landingParty ||
+      !ids([...sea.riders, ...sea.guard, ...sea.stranded, ...b.crewIds]) ||
+      (!b.landed && !b.crewIds.every((id) => ship.army.some((u) => u.id === id))) ||
+      (b.landed &&
+        (b.pending !== 'B' || !b.landed.length || !b.landed.every((id) => b.crewIds!.includes(id)))) ||
+      !within(sea.garden, op.blockadeHp - 1) ||
+      !within(sea.damage, op.blockadeHp - 1) ||
+      (b.pending === 'A' && b.phase >= 3) !== (sea.wake !== undefined) ||
+      (sea.wake === undefined
+        ? sq(sea.pavilion, pools.pavilion) !== 0
+        : !path(sea.wake) || !sea.wake.length || sq(sea.wake.at(-1)!, ship) !== 0) ||
+      (sea.last !== undefined &&
+        (!point(sea.last.from) ||
+          !point(sea.last.to) ||
+          !within(sea.last.tick, s.tick) ||
+          !['timber', 'ship', 'garden', 'judges', 'seats'].includes(sea.last.hit)))
+    )
+      return false
+    // At first contact the ship can be one docking radius off its marker.
+    // Once under way the cable can shorten, but cannot grow. A detached
+    // trail must not be able to move the pavilion across the board on load.
+    if (sea.wake) {
+      let total = 0,
+        prev = sea.pavilion
+      for (const p of sea.wake) {
+        total += Math.sqrt(sq(prev, p))
+        prev = p
+      }
+      if (total > pools.cable + campaignRules.dock + 1e-6) return false
+    }
   }
   return true
 }

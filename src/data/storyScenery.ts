@@ -5,13 +5,14 @@ import type { Mark, Theatre } from './storyMaps'
 export type Scenic = Landmark | Prop
 // The survey shows permanent structures on both banks before troops enter sight.
 // Leave the centre of each assembly point free for the actual formation.
-export const districts: Record<Theatre, readonly Mark[]> = {
+export const districts: Record<Exclude<Theatre, 'culvert'>, readonly Mark[]> = {
   island: ['orchard', 'quay', 'riders', 'tables', 'guns'],
   locks: ['post', 'book', 'riders', 'signal', 'lock', 'safe', 'quay'],
   capital: ['ovens', 'mill', 'hall', 'workers', 'quay', 'battery'],
   banquet: ['front', 'stair', 'tables', 'orchestra', 'gallery', 'bird', 'quay'],
   palace: ['palace', 'quay', 'stair', 'tower', 'landing'],
   rosewater: ['rose', 'jewels', 'kitchen', 'gate', 'throne', 'bells', 'fountain', 'carpet'],
+  lotus: ['rose', 'kitchen', 'gate', 'throne', 'bells', 'carpet'],
 }
 export const furniture: Partial<Record<Mark, Scenic>> = {
   orchard: 'grove',
@@ -74,9 +75,10 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   build: 'saw',
   drum: 'bells',
   fountain: 'fountain',
+  flank: 'pennon',
   chain: 'bell',
-  barrier: 'barrier',
-  judges: 'grandstand',
+  barrier: 'cart',
+  judges: 'stairs',
   seats: 'grandstand',
   lane: 'gate',
   stage: 'dais',

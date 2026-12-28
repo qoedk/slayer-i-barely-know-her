@@ -10,14 +10,15 @@ import {
   type Mark,
   type Scenario,
 } from '../data/stories'
-import { district, locationOf } from '../data/storyMaps'
+import { atSea, district, locationOf } from '../data/storyMaps'
 import type { State, Order } from './harbour'
 import type { Fighter } from './battle'
 import { centre, sq } from './terrain'
 import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, limit, type Phase } from './storyPlan'
-import { soldier, found, closeTo, type Events } from './storyEvents'
+import { soldier, found, closeTo, crew, type Events } from './storyEvents'
+import { atAnchor, reserved, seaOrder } from './storyNaval'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
 
 export { plan, limit }
@@ -135,6 +136,7 @@ export function controlled(b: Battle, u: Fighter) {
   return (
     available(u) &&
     !b.delegation?.ids.includes(u.id) &&
+    !b.pools?.guard.includes(u.id) &&
     (b.activeCourt === undefined ||
       b.simultaneous ||
       u.court === b.activeCourt ||
@@ -148,6 +150,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const stage = plan(r, b.pending).stages[b.phase],
     mark = stage?.targets[index]
   if (!stage || !mark) return []
+  if (b.pools && atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
   if (mark === 'carpet' && b.navy && !onlyCargo) {
@@ -156,9 +159,14 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   }
   const escort = new Set(b.cargo.map((c) => c.id))
   const units = s.war.army.filter((u) => controlled(b, u))
+  const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
   const detachment = units.filter((u, i) => {
     if (onlyCargo) return dropped || escort.has(u.id)
     if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
+    if (b.pools) {
+      if (b.phase) return true
+      if (riding) return b.pools.riders.includes(u.id) === (index === 1)
+    }
     if (stage.deliver && escort.has(u.id)) return index === 0
     if (b.simultaneous && stage.targets.length > 1) {
       if (stage.targets.length === 2) return (u.court === factionSlug('woodland')) === (index === 1)
@@ -279,6 +287,11 @@ export function advance(s: State, r: Run, b: Battle) {
   b.flags = targets.map((_, i) =>
     Boolean((here[i]!.length && !b.contested![i]) || (stage.parallel && b.flags[i])),
   )
+  if (b.pools && b.phase) {
+    const ship = crew(s, b)
+    b.contested[1] = false
+    b.flags[1] = !!ship && atAnchor(ship, stage.targets[1]!)
+  }
   const ready = here[0]!.filter((u) => !used.has(u.id))
   if (stage.targets[0] === 'orchard') ready.sort((a, c) => Number(c.id === b.lead) - Number(a.id === b.lead))
   else if (stage.pick) ready.sort((a, c) => Number(a.kind === 'scout') - Number(c.kind === 'scout'))
@@ -307,7 +320,16 @@ export function advance(s: State, r: Run, b: Battle) {
   if (b.lost) b.mode = 'lost'
   else if (b.held >= stage.ticks) completePhase(s, b, r, stage, ready)
   else if (b.elapsed >= limit(stage, b.scenario)) {
-    b.lost = b.scenario === 'byoc1' && !b.phase ? 'thief' : b.scenario === 'takeover3' ? 'food' : 'time'
+    b.lost =
+      b.scenario === 'byoc1' && !b.phase
+        ? 'thief'
+        : b.scenario === 'takeover3'
+          ? 'food'
+          : b.pools && b.phase
+            ? b.pending === 'A'
+              ? 'judges'
+              : 'stand'
+            : 'time'
     b.mode = 'lost'
   }
 }
@@ -321,21 +343,14 @@ export function filterCommands(s: State, b: Battle, orders: Order[]) {
   }
   for (let i = orders.length - 1; i >= 0; i--) {
     const cmd = orders[i]!
-    if (
-      cmd.type === 'realm' &&
-      cmd.index === b.flagship &&
-      (b.scenario === 'byoc1' ||
-        b.scenario === 'Pact' ||
-        b.scenario === 'byoc4' ||
-        ((b.scenario === 'Crown' || b.scenario === 'Street') && !b.landed)) &&
-      ['board', 'load', 'land', 'sail', 'beach'].includes(cmd.action)
-    ) {
+    if (reserved(s, b, cmd)) {
       orders.splice(i, 1)
       continue
     }
-    if (!b.delegation && (b.activeCourt === undefined || b.simultaneous)) continue
+    if (!b.delegation && !b.pools?.guard.length && (b.activeCourt === undefined || b.simultaneous)) continue
     const ours = (id: number) =>
       !b.delegation?.ids.includes(id) &&
+      !b.pools?.guard.includes(id) &&
       (b.activeCourt === undefined ||
         b.simultaneous ||
         b.bearerGuard?.includes(id) ||

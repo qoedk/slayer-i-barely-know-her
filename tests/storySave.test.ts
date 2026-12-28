@@ -201,7 +201,12 @@ test('mixed command groups cannot order soldiers awaiting handover', () => {
   expect(b.elapsed).toBe(0)
 })
 test('saving and reloading during a crossing is deterministic', () => {
-  for (const r of [fromRoute('AAAAAAABBBB', 2), fromRoute('AAAABBB', 4), fromRoute('AABAABB')]) {
+  for (const r of [
+    fromRoute('AAAAAAABBBB', 2),
+    fromRoute('AAAAAAABBBB', 4),
+    fromRoute('AAAABBB', 4),
+    fromRoute('AABAABB'),
+  ]) {
     const live = play(r, 'A')
     const saved = play(r, 'A', true)
     expect(live.split).toEqual(saved.split)
@@ -209,6 +214,89 @@ test('saving and reloading during a crossing is deterministic', () => {
     expect(live.b).toEqual(saved.b)
     expect(JSON.parse(snapshot(live.s, '')).state).toEqual(JSON.parse(snapshot(saved.s, '')).state)
   }
+})
+test('a saved tow resumes on the cable, a failed tow returns to the broadside with the rescue committed', () => {
+  const { s, b, r } = begin(fromRoute('AAAAAAABBBB', 4))
+  resume(r, b)
+  for (let i = 0; i < 1700 && b.mode === 'play'; i++) {
+    step(s, b.elapsed === 40 ? march(s, r, b) : [])
+    storyTick(s, snapshot)
+  }
+  expect(order(r, b, 'takeover5', 'A')).toBe(true)
+  expect(saveStory(s, snapshot)).toBe(true)
+  const fresh = s.tick
+  for (let i = 0; i < 1400 && b.mode === 'play' && (b.phase < 3 || b.elapsed < 96); i++) {
+    step(s, b.elapsed === 40 ? march(s, r, b) : [])
+    storyTick(s, snapshot)
+  }
+  expect(b.phase).toBe(3)
+  expect(b.pools!.wake!.length).toBeGreaterThan(2)
+  expect(saveStory(s, snapshot)).toBe(true)
+  const mid = enterStory('takeover', decode)!.state!
+  const resumed = active!.battle!
+  expect(mid.tick).toBe(s.tick)
+  expect(resumed.pools).toEqual(b.pools)
+  expect(active!.retry!.battle.phase).toBe(2)
+  expect(decode(active!.retry!.world).state.tick).toBe(fresh)
+  // Cancel the tow, leaving both parties free to fight on the bank.
+  for (let i = 0; i < 1050 && resumed.mode === 'play'; i++) {
+    step(mid, i ? [] : [{ type: 'realm', action: 'sail', index: resumed.flagship!, p: { x: 49, z: -40 } }])
+    storyTick(mid, snapshot)
+  }
+  expect(resumed.lost).toBe('judges')
+  const retry = enterStory('takeover', decode)!.state!
+  const again = active!.battle!
+  expect(retry.tick).toBe(fresh)
+  expect([again.phase, again.pending, again.mode, again.pools!.wake]).toEqual([2, 'A', 'play', undefined])
+  expect(book('takeover')!.run.orders).toBe('AAAA')
+  expect(order(r, again, 'takeover5', 'B')).toBe(false)
+  expect(saveStory(retry, snapshot)).toBe(true)
+  for (let i = 0; i < 1400 && again.mode === 'play'; i++) {
+    step(retry, again.elapsed === 40 ? march(retry, r, again) : [])
+    storyTick(retry, snapshot)
+  }
+  expect(again.mode).toBe('won')
+  expect(book('takeover')!.run.orders).toBe('AAAAA')
+})
+test('the blockade rejects damaged fleets, duplicate passengers, bogus shot targets and a detached tow', () => {
+  const r = fromRoute('BBBBAAAABBB', 4)
+  let crossing = false,
+    afloat = false
+  play(r, 'A', true, 60, (s, b) => {
+    const sea = b.pools!
+    if (b.phase === 1 && b.elapsed === 3) {
+      crossing = true
+      expect(s.war.town.ships.length).toBeGreaterThan(0)
+      const enemy = structuredClone(s)
+      enemy.war.town.ships[0]!.kind = 599
+      expect(validCheckpoint(r, b, snapshot(enemy, ''))).toBe(false)
+      const copied = structuredClone(s)
+      copied.war.town.ships[0]!.army.push(copied.realm.ships[0]!.army[0]!)
+      expect(validCheckpoint(r, b, snapshot(copied, ''))).toBe(false)
+      const missing = structuredClone(s)
+      missing.realm.ships = missing.realm.ships.filter((v) => v.id !== b.flagship)
+      expect(validCheckpoint(r, b, snapshot(missing, ''))).toBe(false)
+    }
+    if (b.phase === 3 && b.elapsed === 105) {
+      afloat = true
+      const raw = snapshot(s, '')
+      expect(validCheckpoint(r, b, raw)).toBe(true)
+      expect(sea.last).toBeDefined()
+      for (const patch of [
+        { wake: [] },
+        { wake: [s.position, ...sea.wake!] },
+        { wake: sea.wake!.slice(0, -1) },
+        { damage: -1 },
+        { riders: sea.riders.map(() => sea.riders[0]) },
+        { guard: b.crewIds },
+        { last: { ...sea.last, tick: s.tick + 1 } },
+        { last: { ...sea.last, hit: 'fake' } },
+        { rescued: 'yes' },
+      ])
+        expect(validCheckpoint(r, Object.assign({}, b, { pools: { ...sea, ...patch } }), raw)).toBe(false)
+    }
+  })
+  expect([crossing, afloat]).toEqual([true, true])
 })
 test('a damaged nested world, wrong role, invalid motion and impossible orders never reach the renderer', () => {
   const { s, b, r } = begin(fixed)

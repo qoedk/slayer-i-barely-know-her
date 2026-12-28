@@ -2,7 +2,9 @@ import type { Point } from './harbour'
 
 // The same Rosewater bank, measured from the permanent harbour, survives all
 // twelve changes of command. The rest of the regional atlas still uses the seed.
-export type Theatre = 'island' | 'locks' | 'banquet' | 'capital' | 'palace' | 'rosewater'
+export type Theatre =
+  'island' | 'locks' | 'banquet' | 'capital' | 'palace' | 'rosewater' | 'lotus' | 'culvert'
+export const atPools = (t?: Theatre) => t === 'lotus' || t === 'culvert'
 export const district = {
   west: 29,
   east: 87,
@@ -13,7 +15,10 @@ export const district = {
   halfWidth: 2,
   head: -48,
   crossings: [-12, -36],
+  culvert: -24,
+  gardenPost: { x: 79, z: -16 },
   halfDeck: 2,
+  fordDepth: 0.695,
   farmClearance: 4.5,
   bankClearance: 6,
   sight: 6,
@@ -76,7 +81,10 @@ export const district = {
     ],
   ] as const,
 }
-export const groves: Record<Theatre, readonly (readonly [number, number, number, number])[]> = {
+export const groves: Record<
+  Exclude<Theatre, 'culvert'>,
+  readonly (readonly [number, number, number, number])[]
+> = {
   island: [
     [31, -40, 35, -28],
     [39, -20, 41, -16],
@@ -120,6 +128,14 @@ export const groves: Record<Theatre, readonly (readonly [number, number, number,
     [77, -32, 79, -28],
     [81, -6, 85, -4],
   ],
+  lotus: [
+    [29, -44, 33, -36],
+    [31, -32, 33, -28],
+    [63, -32, 65, -28],
+    [61, -46, 65, -42],
+    [77, -32, 79, -28],
+    [81, -6, 85, -4],
+  ],
 }
 // Jade's engines occupy two distinct rows overlooking the rally point.
 // The gap between rows keeps the six crews out of the rose hedge.
@@ -133,8 +149,10 @@ export const battery = [
 ] as const
 export const inChannel = (x: number, z: number) =>
   Math.abs(x - district.river) <= district.halfWidth && z >= district.head
-export const onDeck = (x: number, z: number) =>
-  inChannel(x, z) && district.crossings.some((row) => Math.abs(row - z) <= district.halfDeck)
+export const onDeck = (x: number, z: number, board?: Theatre) =>
+  inChannel(x, z) &&
+  (district.crossings.some((row) => Math.abs(row - z) <= district.halfDeck) ||
+    (board === 'culvert' && Math.abs(z - district.culvert) <= district.halfDeck))
 
 // Addresses are deliberately named after places, never their index in a list of objectives.
 export const locations = {
@@ -203,10 +221,17 @@ export const locations = {
   build: [33, -12],
   drum: [43, -36],
   fountain: [43, -16],
+  shallows: [51, -12],
+  flank: [55, -32],
   chain: [43, -24],
   barrier: [55, -24],
+  screen: [49, -20],
   judges: [43, -40],
+  tether: [49, -40],
+  haven: [41, -14],
+  tow: [49, -16],
   seats: [43, -6],
+  beach: [47, -6],
   lane: [35, -12],
   stage: [37, -26],
   wharf: [43, -6],
@@ -255,6 +280,7 @@ export const locations = {
 } as const
 export type Mark = keyof typeof locations
 export const locationOf = (m: Mark): Point => ({ x: locations[m][0], z: locations[m][1] })
+export const atSea = (m: Mark) => m === 'screen' || m === 'tether' || m === 'tow' || m === 'beach'
 
 // These are the cadastral lots, offset from the control points so a company
 // can stand in front of the building after it has gone up.

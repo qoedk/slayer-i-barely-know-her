@@ -1,0 +1,65 @@
+delay,prefix,lead,toast,building,order,result,tick,checkpoints,troops,hull,guns,fire,gardenHits,rescueHits,block,ashore,landing,judgesZ
+0,AAAA,Sari,drummer,chain,A,won,845,12,25,140,0,413-ship,0,0,true,3,0,-20.00
+0,AAAA,Sari,drummer,chain,B,won,707,10,28,127,210,413-ship 588-ship,0,0,true,3,3,-44.00
+0,AABA,Shah,drummer,chain,A,won,832,12,24,140,0,394-ship,0,0,true,3,0,-20.00
+0,AABA,Shah,drummer,chain,B,won,664,10,27,142,210,394-ship 569-ship,0,0,true,3,3,-44.00
+0,ABAA,Sari,fountain,chain,A,won,826,12,21,65,0,337-ship,0,0,false,3,0,-20.00
+0,ABAA,Sari,fountain,chain,B,won,673,10,23,142,210,337-ship 552-ship,0,0,false,3,3,-44.00
+0,BBBA,Shah,fountain,chain,A,won,819,12,21,110,0,332-ship,0,0,false,3,0,-20.00
+0,BBBA,Shah,fountain,chain,B,won,641,10,24,142,210,332-ship 547-ship,0,0,false,3,3,-44.00
+0,AAAB,Sari,drummer,timber,A,won,851,12,22,174,0,413-timber,0,0,true,0,0,-20.00
+0,AAAB,Sari,drummer,timber,B,won,725,10,25,161,146,413-timber 588-ship,0,0,true,0,3,-44.00
+0,AABB,Shah,drummer,timber,A,won,832,12,21,174,0,394-timber,0,0,true,0,0,-20.00
+0,AABB,Shah,drummer,timber,B,won,689,10,24,146,146,394-timber 569-ship,0,0,true,0,3,-44.00
+0,ABAB,Sari,fountain,timber,A,won,848,12,18,57,0,337-timber,0,0,false,0,0,-20.00
+0,ABAB,Sari,fountain,timber,B,won,685,10,21,161,210,337-timber 552-ship,0,0,false,0,3,-44.00
+0,BBBB,Shah,fountain,timber,A,won,829,12,18,99,0,332-timber,0,0,false,0,0,-20.00
+0,BBBB,Shah,fountain,timber,B,won,659,10,21,161,210,332-timber 547-ship,0,0,false,0,3,-44.00
+60,AAAA,Sari,drummer,chain,A,won,1077,12,25,140,0,473-ship 708-judges,0,1,true,3,0,-20.00
+60,AAAA,Sari,drummer,chain,B,won,887,10,28,142,162,473-ship 708-ship,0,0,true,3,3,-44.00
+60,AABA,Shah,drummer,chain,A,won,1058,12,24,152,0,454-ship 689-judges,0,1,true,3,0,-20.00
+60,AABA,Shah,drummer,chain,B,won,843,10,27,142,162,454-ship 689-ship,0,0,true,3,3,-44.00
+60,ABAA,Sari,fountain,chain,A,won,1024,12,22,80,0,351-ship 626-judges,0,1,false,3,0,-20.00
+60,ABAA,Sari,fountain,chain,B,won,800,10,25,108,210,351-ship 626-ship 786-ship,0,0,false,3,3,-44.00
+60,BBBA,Shah,fountain,chain,A,won,1059,12,22,122,0,392-ship 667-judges,0,1,false,3,0,-20.00
+60,BBBA,Shah,fountain,chain,B,won,826,10,25,142,210,392-ship 667-ship,0,0,false,3,3,-44.00
+60,AAAB,Sari,drummer,timber,A,won,1077,12,22,186,0,473-timber 708-judges,0,1,true,0,0,-20.00
+60,AAAB,Sari,drummer,timber,B,won,913,10,25,127,98,473-timber 708-ship 908-ship,0,0,true,0,3,-44.00
+60,AABB,Shah,drummer,timber,A,won,1058,12,21,186,0,454-timber 689-judges,0,1,true,0,0,-20.00
+60,AABB,Shah,drummer,timber,B,won,873,10,24,131,98,454-timber 689-ship,0,0,true,0,3,-44.00
+60,ABAB,Sari,fountain,timber,A,won,1042,12,19,69,0,351-timber 626-judges,0,1,false,0,0,-20.00
+60,ABAB,Sari,fountain,timber,B,won,819,10,22,112,210,351-timber 626-ship 786-ship,0,0,false,0,3,-44.00
+60,BBBB,Shah,fountain,timber,A,won,1068,12,19,99,0,392-timber 667-judges,0,1,false,0,0,-20.00
+60,BBBB,Shah,fountain,timber,B,won,831,10,22,127,210,392-timber 667-ship 827-ship,0,0,false,0,3,-44.00
+100,AAAA,Sari,drummer,chain,A,won,1237,12,25,152,0,513-ship 788-judges,0,1,true,3,0,-20.00
+100,AAAA,Sari,drummer,chain,B,won,1007,10,28,142,130,513-ship 788-seats 988-ship,0,1,true,3,3,-44.00
+100,AABA,Shah,drummer,chain,A,won,1218,12,24,152,0,494-ship 769-judges,0,1,true,3,0,-20.00
+100,AABA,Shah,drummer,chain,B,won,963,10,26,176,130,494-ship 769-seats,0,1,true,3,3,-44.00
+100,ABAA,Sari,fountain,chain,A,won,1192,12,22,99,0,392-garden 707-judges,1,1,false,3,0,-20.00
+100,ABAA,Sari,fountain,chain,B,won,920,10,25,176,210,392-garden 707-seats 867-ship,1,1,false,3,3,-44.00
+100,BBBA,Shah,fountain,chain,A,won,1219,12,22,156,0,432-garden 747-judges,1,1,false,3,0,-20.00
+100,BBBA,Shah,fountain,chain,B,won,945,10,25,176,210,432-garden 747-seats 907-ship,1,1,false,3,3,-44.00
+100,AAAB,Sari,drummer,timber,A,won,1237,12,21,186,0,513-timber 788-judges,0,1,true,0,0,-20.00
+100,AAAB,Sari,drummer,timber,B,won,1048,10,24,176,66,513-timber 788-seats 988-ship,0,1,true,0,3,-44.00
+100,AABB,Shah,drummer,timber,A,won,1218,12,20,186,0,494-timber 769-judges,0,1,true,0,0,-20.00
+100,AABB,Shah,drummer,timber,B,won,1002,10,21,176,66,494-timber 769-seats 969-ship,0,1,true,0,3,-44.00
+100,ABAB,Sari,fountain,timber,A,won,1215,12,19,54,0,392-timber 707-judges,0,1,false,0,0,-20.00
+100,ABAB,Sari,fountain,timber,B,won,940,10,22,131,210,392-timber 707-seats 867-ship,0,1,false,0,3,-44.00
+100,BBBB,Shah,fountain,timber,A,won,1229,12,19,99,0,432-timber 747-judges,0,1,false,0,0,-20.00
+100,BBBB,Shah,fountain,timber,B,won,950,10,22,146,210,432-timber 747-seats 907-ship,0,1,false,0,3,-44.00
+180,AAAA,Sari,drummer,chain,A,won,1557,12,24,186,0,593-garden 948-judges,1,1,true,3,0,-20.00
+180,AAAA,Sari,drummer,chain,B,won,1265,10,26,161,114,593-garden 948-seats 1148-ship,1,1,true,3,3,-44.00
+180,AABA,Shah,drummer,chain,A,won,1538,12,22,174,0,574-garden 929-judges,1,1,true,3,0,-20.00
+180,AABA,Shah,drummer,chain,B,won,1213,10,25,161,114,574-garden 929-seats 1129-ship,1,1,true,3,3,-44.00
+180,ABAA,Sari,fountain,chain,A,won,1506,12,22,65,0,473-garden 633-ship 868-judges,1,1,false,3,0,-20.00
+180,ABAA,Sari,fountain,chain,B,won,1159,10,25,127,210,473-garden 633-ship 868-seats 1028-ship,1,1,false,3,3,-44.00
+180,BBBA,Shah,fountain,chain,A,won,1539,12,22,122,0,512-garden 672-ship 907-judges,1,1,false,3,0,-20.00
+180,BBBA,Shah,fountain,chain,B,won,1186,10,25,142,210,512-garden 672-ship 907-seats 1067-ship,1,1,false,3,3,-44.00
+180,AAAB,Sari,drummer,timber,A,won,1557,12,21,186,0,593-timber 948-judges,0,1,true,0,0,-20.00
+180,AAAB,Sari,drummer,timber,B,won,1269,10,24,176,66,593-timber 948-seats 1148-ship,0,1,true,0,3,-44.00
+180,AABB,Shah,drummer,timber,A,won,1538,12,20,186,0,574-timber 929-judges,0,1,true,0,0,-20.00
+180,AABB,Shah,drummer,timber,B,won,1240,10,21,176,66,574-timber 929-seats 1129-ship,0,1,true,0,3,-44.00
+180,ABAB,Sari,fountain,timber,A,won,1526,12,19,20,0,473-timber 633-ship 868-judges,0,1,false,0,0,-20.00
+180,ABAB,Sari,fountain,timber,B,won,1175,10,22,112,210,473-timber 633-ship 868-seats 1028-ship,0,1,false,0,3,-44.00
+180,BBBB,Shah,fountain,timber,A,won,1549,12,19,65,0,512-timber 672-ship 907-judges,0,1,false,0,0,-20.00
+180,BBBB,Shah,fountain,timber,B,won,1190,10,22,112,210,512-timber 672-ship 907-seats 1067-ship,0,1,false,0,3,-44.00

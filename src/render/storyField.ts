@@ -1,12 +1,14 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
-import { battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
+import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
+import { campaignRules } from '../data/saga'
 import { maps, field, operations as op, choreography as cue } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
 import { crew } from '../sim/storyEvents'
+import { fordDepth } from '../sim/terrain'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import { Batch, glow } from './craft'
@@ -14,6 +16,7 @@ import { propModel, enamel, dies, type Prop } from './storyProps'
 import { landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { onDeck } from './storyDeck'
+import { lotusBattle } from './storyNaval'
 import { makeVillager, type VillagerRole } from './villagers'
 import { makeQueen } from './queen'
 import { townBuilding } from './town'
@@ -68,7 +71,7 @@ function rosette() {
   return {
     root,
     draw(p: Point, clear: boolean, busy: boolean, fraction: number) {
-      root.position.set(p.x, y, p.z)
+      root.position.set(p.x, y - fordDepth(p.x, p.z), p.z)
       rim.material.color.set(clear ? mint : busy ? ruby : gold)
       fill.material.color.set(clear ? mint : light)
       fill.geometry.setDrawRange(0, 6 * Math.floor(64 * fraction))
@@ -114,7 +117,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const route = processions(group, s, r, b)
   const seen = new Set<string>()
   function site(m: Mark) {
-    const scene = furniture[m]
+    const scene = m === 'fountain' && s.realm.setup.theatre === 'culvert' ? 'dryPool' : furniture[m]
     if (!scene || parts.has(m)) return
     const p = at(m),
       address = locations[m].join('/')
@@ -153,7 +156,8 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     parts.set(m, art)
     seen.add(address)
   }
-  for (const z of district.crossings) object('bridge', { x: district.river, z })
+  for (const z of district.crossings)
+    object(b.pools ? 'shoal' : 'bridge', { x: district.river, z }, b.pools ? 0 : y)
   function furnish() {
     // Both routes are visible from the outset. Only one receives orders.
     for (const choice of ['A', 'B'] as const) {
@@ -162,6 +166,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const m of districts[maps[b.scenario]]) site(m)
   }
   furnish()
+  if (b.pools) actors.push(lotusBattle(group, s, r, b))
   if (b.scenario === 'takeover3') {
     for (let i = 0; i < op.dishes; i++) {
       const dish = object('cloche', at('orchardGate'), y, b.flagship ? 0.916 : 1.21)
@@ -327,41 +332,32 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
     })
   }
-  if (b.scenario === 'Judges' || b.scenario === 'takeover5' || b.scenario === 'takeover11') {
+  if (b.scenario === 'Judges') {
     const refs = [cast.never, cast.yumi, cast.joan]
     for (const [i, index] of refs.entries()) {
       const judge = makeQueen(1, courtFor(index).queen.design)
-      const start =
-        b.scenario === 'takeover5' ? at('judges') : b.scenario === 'takeover11' ? at('throne') : at('guards')
+      const start = at('guards')
       start.x += 1.771 * (i - 1)
-      start.z -= b.scenario === 'takeover11' ? 4.733 : 1.817
+      start.z -= 1.817
       const root = place(judge.root, start, y, 0.654)
       actors.push((t) => {
-        root.visible =
-          b.scenario !== 'takeover11' && (!b.pending || b.scenario === 'takeover5' || b.phase < 6)
+        root.visible = !b.pending || b.phase < 6
         if (!root.visible) return
-        if (b.scenario === 'Judges') {
-          const prisoner = b.cargo.find((v) => v.guest === index)
-          const a = prisoner?.at ?? (b.pending ? at(b.pending === 'A' ? 'ballroom' : 'chute') : start)
-          const fall = b.pending === 'B' && !prisoner ? slide() : 0
-          root.position.set(
-            a.x + (prisoner?.id !== undefined ? -0.801 : b.pending ? (i - 1) * 1.609 : 0),
-            y + 1.348 * fall,
-            a.z + 0.678 - 2.367 * fall,
-          )
-          root.rotation.y =
-            b.pending === 'A' && i === 0 ? 2 * Math.PI * Math.min(1, (b.turns ?? 0) / op.turn) : 0
-          judge.animate(
-            t,
-            prisoner?.id !== undefined && s.war.army.some((u) => u.id === prisoner.id && u.moving) ? 1 : 0,
-            0.16,
-          )
-        } else {
-          const ship = crew(s, b)
-          if (ship && b.phase >= 2 && b.pending === 'A')
-            root.position.set(ship.x, 0.81, ship.z + 1.246 * (i - 1))
-          judge.animate(t, 0, 0.529)
-        }
+        const prisoner = b.cargo.find((v) => v.guest === index)
+        const a = prisoner?.at ?? (b.pending ? at(b.pending === 'A' ? 'ballroom' : 'chute') : start)
+        const fall = b.pending === 'B' && !prisoner ? slide() : 0
+        root.position.set(
+          a.x + (prisoner?.id !== undefined ? -0.801 : b.pending ? (i - 1) * 1.609 : 0),
+          y + 1.348 * fall,
+          a.z + 0.678 - 2.367 * fall,
+        )
+        root.rotation.y =
+          b.pending === 'A' && i === 0 ? 2 * Math.PI * Math.min(1, (b.turns ?? 0) / op.turn) : 0
+        judge.animate(
+          t,
+          prisoner?.id !== undefined && s.war.army.some((u) => u.id === prisoner.id && u.moving) ? 1 : 0,
+          0.16,
+        )
       })
     }
   }
@@ -408,7 +404,10 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const [i, q] of notices.entries()) {
       const m = stage?.targets[i]
       q.root.visible = !!m && b.mode === 'play'
-      if (stage && m) q.draw(point(b, m), !!b.flags[i], !!b.contested?.[i], b.held / stage.ticks)
+      if (stage && m) {
+        q.root.scale.setScalar(atSea(m) ? campaignRules.dock / field.radius : 1)
+        q.draw(point(b, m), !!b.flags[i], !!b.contested?.[i], b.held / stage.ticks)
+      }
     }
     warning.visible = lane.visible = !!(b.warning && b.caution && !b.sent)
     if (warning.visible) {

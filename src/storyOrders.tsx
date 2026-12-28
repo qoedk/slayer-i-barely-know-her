@@ -9,10 +9,12 @@ import type { Run } from './sim/stories'
 import { resolve } from './sim/stories'
 import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
+import { guns } from './sim/storyNaval'
+import { cell } from './sim/terrain'
 import { lockWindow } from './sim/storyBarge'
 import { complete } from './sim/settlement'
 import { settings as cfg, type Point } from './data/harbour'
-import { locationOf } from './data/storyMaps'
+import { atSea, locationOf } from './data/storyMaps'
 import { type Mark, plots, field, fleet, operations as op, choreography as cue } from './data/stories'
 import { campaignRules } from './data/saga'
 import { instruments as h, loads, retinue, captionFor } from './i18n/storyField'
@@ -67,6 +69,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         fleet.passengers
       : undefined
   const carried = b.cargo.find((c) => c.id === undefined)
+  const water = b.pools
+  const enemy = water && guns(s, b)
+  const hits = water && (b.pending ? water.damage : water.garden)
+  const party = water && s.war.army.filter((u) => u.hp && water.guard.includes(u.id))
+  const launch = water && s.realm.ships.find((v) => v.id === water.raft)
   const press = b.parade.filter((p) => p.role !== 'cavalry' && p.role !== 'thief' && p.role !== 'rival')
   function link(at: Point, text: string, danger = false) {
     return (
@@ -210,10 +217,53 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {b.otherLane &&
         (!b.sent || alive.length > 0) &&
         link(locationOf(b.otherLane), h.otherLane + ' · ' + captionFor(id, b.otherLane), true)}
-      {b.salvo !== undefined && id === 'takeover5' && (
-        <span class="warning">
-          {h.salvo} · {seconds(b.salvo - s.tick)}
-        </span>
+      {water && (
+        <>
+          {!b.phase && <span>{h.callRiders}</span>}
+          {b.salvo !== undefined && enemy && (
+            <span class="warning">
+              {h.salvo} · {seconds(b.salvo - s.tick)}
+            </span>
+          )}
+          {water.enemy !== undefined && !enemy && <span>{h.blockadeLost}</span>}
+          {enemy && s.chart[cell(enemy)] === 255 && link(enemy, h.battery + ' · ' + enemy.hp, true)}
+          {!!b.phase &&
+            link(
+              b.pending === 'A' ? water.pavilion : locationOf(b.pending ? 'seats' : 'chain'),
+              (b.pending === 'A' ? h.judges : b.pending ? h.seats : h.garden) +
+                ' · ' +
+                (op.blockadeHp - (hits ?? 0)) +
+                '/' +
+                op.blockadeHp,
+              !!hits,
+            )}
+          {s.realm.setup.theatre === 'culvert' && link(locationOf('chain'), h.culvert)}
+          {party?.length && !b.pending
+            ? link(party[0]!.position, water.stopped ? h.delayed : h.goingOver)
+            : null}
+          {water.timber && <span>{h.cover}</span>}
+          {water.last &&
+            s.tick - water.last.tick < cfg.tick * 3 &&
+            (water.last.hit === 'timber' ? (
+              <span>{h.splinters}</span>
+            ) : water.last.hit === 'ship' ? (
+              <span class="warning">{h.dangerHull}</span>
+            ) : null)}
+          {launch &&
+            !b.pending &&
+            link(
+              water.rescued ? locationOf('chain') : launch,
+              (water.rescued ? h.ashore : h.stranded) + ' · ' + water.stranded.length,
+              !water.rescued,
+            )}
+          {water.wake && link(water.pavilion, h.tow)}
+          {b.pending === 'B' &&
+            ship &&
+            link(
+              b.landed ? locationOf('seats') : ship,
+              (b.landed ? h.rescued : h.launch) + ' · ' + (b.landed?.length ?? ship.army.length),
+            )}
+        </>
       )}
       {press.map((p) =>
         link(
@@ -287,7 +337,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                 : h.trunk
   function march(index: number) {
     const commands = dispatch(s, r, b, index)
-    d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
+    if (atSea(phase.targets[index]!) && b.flagship !== undefined) d.selectFleet([b.flagship])
+    else d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
     d.queue(commands)
     d.pan(point(b, phase.targets[index]!))
   }
@@ -323,10 +374,16 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
           <>
             {phase.targets.map((m, i) => {
               const p = point(b, m)
-              const here = s.war.army.filter((u) => controlled(b, u) && closeTo(u.position, p, field.radius))
-              const coming = s.war.army.some(
-                (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
-              )
+              const afloat = atSea(m)
+              const ship = afloat && crew(s, b)
+              const here = afloat
+                ? []
+                : s.war.army.filter((u) => controlled(b, u) && closeTo(u.position, p, field.radius))
+              const coming = ship
+                ? ship.path.length && closeTo(ship.path.at(-1)!, p, field.radius)
+                : s.war.army.some(
+                    (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
+                  )
               const silenced = !!phase.parallel && !!b.flags[i]
               const bearers = phase.pick
                 ? Math.min(phase.pick, here.filter((u) => !b.cargo.some((c) => c.id === u.id)).length)
@@ -334,9 +391,11 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const state = b.flags[i]
                 ? silenced
                   ? h.cut
-                  : b.held
-                    ? h.holding
-                    : h.cleared
+                  : afloat
+                    ? h.moored
+                    : b.held
+                      ? h.holding
+                      : h.cleared
                 : b.contested?.[i]
                   ? h.blocked
                   : coming
@@ -365,8 +424,13 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                       </small>
                     </span>
                   </button>
-                  <button class="story-march" disabled={silenced} title={h.ground} onClick={() => march(i)}>
-                    {t.march}
+                  <button
+                    class="story-march"
+                    disabled={silenced}
+                    title={afloat ? h.sailHint : h.ground}
+                    onClick={() => march(i)}
+                  >
+                    {m === 'beach' && !b.landed ? h.unload : afloat ? h.sail : t.march}
                   </button>
                 </div>
               )

@@ -13,7 +13,7 @@ export const direction = {
     const scene = resolve(d.run).id,
       area = maps[scene]
     d.set(
-      area === 'rosewater' ? 'garden' : area === 'locks' || area === 'island' ? 'deck' : 'salon',
+      d.run.story === 'takeover' ? 'garden' : area === 'locks' || area === 'island' ? 'deck' : 'salon',
       8.737,
       0,
       1.552,
@@ -22,7 +22,7 @@ export const direction = {
     d.prop('table', 1.512, 0.568)
     d.town('player', 1.16, 0.411, 0.182).position.y = 1.062
     d.prop(
-      area === 'rosewater' ? 'bower' : area === 'locks' ? 'tower' : 'gate',
+      d.run.story === 'takeover' ? 'bower' : area === 'locks' ? 'tower' : 'gate',
       2.292,
       0.631,
       0.322,

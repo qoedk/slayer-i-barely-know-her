@@ -12,6 +12,7 @@ import { complete, placement, snapPlot, settlementCommand } from './settlement'
 import type { Run } from './stories'
 import { fighter, type Fighter } from './battle'
 import type { Battle } from './storyBattle'
+import type { Blockade } from './storyNaval'
 
 export type Failure =
   | 'ship'
@@ -70,7 +71,7 @@ export type Events = {
   guards?: number[]
   navy?: number
   landed?: number[]
-  shipGoal?: Point
+  pools?: Blockade
   late?: number
   caution?: Mark
   entry?: Mark
@@ -84,7 +85,6 @@ export type Events = {
   otherLane?: Mark
   shieldWall?: number[]
   distracted?: number[]
-  covered?: number
   reserve?: number[]
   control?: Partial<Record<Mark, number>>
   flagship?: number
@@ -92,7 +92,6 @@ export type Events = {
   signed?: number[]
   bar?: number
   turns?: number
-  damages?: number
   crewIds?: number[]
   jetty?: Point
   roll?: number[]
@@ -119,7 +118,7 @@ export type Events = {
 }
 export const closeTo = (p: Point, q: Point, r: number) => sq(p, q) <= r * r
 export const crew = (s: State, b: Events) => s.realm.ships.find((a) => a.id === b.flagship)
-export function hull(s: State, owner: number, p: Point, kind: number): Ship {
+export function hull(s: State, owner: number, p: Point, kind: number, enemy = false): Ship {
   const ship: Ship = {
     ...p,
     id: s.war.next++,
@@ -130,7 +129,8 @@ export function hull(s: State, owner: number, p: Point, kind: number): Ship {
     crew: [],
     court: owner,
   }
-  s.realm.ships.push(ship)
+  const fleet = enemy ? s.war.town.ships : s.realm.ships
+  fleet.push(ship)
   return ship
 }
 // The aunt arrives from outside the harbour. The guards in her coffin

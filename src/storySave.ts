@@ -163,6 +163,7 @@ function safe(b: Battle, s: State) {
   return (
     b.mode === 'play' &&
     b.elapsed === 0 &&
+    (!b.pools || b.phase < 3) &&
     (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
     (b.deadline === undefined || b.deadline - s.tick >= recordLimits.reloadMargin)
   )

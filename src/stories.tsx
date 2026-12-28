@@ -157,7 +157,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
         {mode === 'lost' && (
           <>
             <p>
-              {goal} · {cause(id, b.lost)}
+              {goal} · {cause(id, b.lost, b.pending)}
             </p>
             <button onClick={() => location.reload()}>{t.retry}</button>
           </>

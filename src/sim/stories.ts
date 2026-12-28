@@ -102,7 +102,7 @@ export function resolve(r: Run) {
 
 export function setupFor(r: Run): import('./realm').Setup {
   const { id, player, enemy } = resolve(r),
-    theatre = maps[id]
+    theatre = id === 'takeover5' && r.orders[1] === 'B' ? 'culvert' : maps[id]
   return {
     seed: r.seed,
     terrain: staging.terrain[theatre],

@@ -81,7 +81,7 @@ export const maps = {
   takeover2: 'rosewater',
   takeover3: 'rosewater',
   takeover4: 'rosewater',
-  takeover5: 'rosewater',
+  takeover5: 'lotus',
   takeover6: 'rosewater',
   takeover7: 'rosewater',
   takeover8: 'rosewater',
@@ -94,7 +94,7 @@ export const maps = {
 } as const satisfies Record<Scenario, import('./storyMaps').Theatre>
 export const staging = {
   // Each new chapter starts as a new match. Only the story determines role and map.
-  terrain: { island: 0, capital: 3, locks: 1, banquet: 5, palace: 8, rosewater: 7 },
+  terrain: { island: 0, capital: 3, locks: 1, banquet: 5, palace: 8, rosewater: 7, lotus: 7, culvert: 7 },
   temper: 1,
   placement: 0,
   seedMax: 999999,
@@ -187,6 +187,22 @@ export const operations = {
   fog: 100,
   aisle: 2,
   distance: 10,
+} as const
+// The bathing machine enters behind the north lock. Its first shot is
+// announced only after the landing, even if the player takes time to scout.
+export const pools = {
+  aqua: { x: 51, z: -46 },
+  wreck: { x: 47, z: -27 },
+  pavilion: { x: 49, z: -44 },
+  barricade: { x: 51, z: -21 },
+  dockRepair: 146,
+  berths: 10,
+  landingParty: 3,
+  mounted: 4,
+  cable: 4,
+  impactTicks: 14,
+  crossing: 40,
+  rescue: 1000,
 } as const
 export const recordLimits = {
   // Leave room for both adventures alongside the existing local match slots.

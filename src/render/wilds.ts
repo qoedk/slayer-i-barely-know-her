@@ -9,7 +9,7 @@ import {crane} from '../data/crane'
 import {bamboo,driftingPetals,strait} from './crane'
 import {keep,cherry} from './japan'
 import { lotus, localKeep, seaMist, sentryStone } from './landscapes'
-import { storyCrossing, centre, scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
+import { fordDepth, storyCrossing, centre, scattered, landscape, summit, japanMap,channelDistance,deltaMap, riverDistance, atlas, cell, cols, road, hash } from '../sim/terrain'
 import { Batch, shadow, dice, tint, type V } from './craft'
 import { elevation, spruce, texture } from './land'
 import { building } from './buildings'
@@ -30,7 +30,7 @@ export function landscapeHeight(x: number, z: number) {
   // A half-metre strip outside the detailed pier still rounds to the last
   // village cell. That cell is submerged at the southern edge. Treating it
   // as generic ground leaves a bright grass line right across the bay.
-  if (atlas[i] === 'sea' || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
+  if (atlas[i] === 'sea' || fordDepth(x, z) > 0 || (scattered && atlas[i] === 'village' && z > homeZ()+12)) return -1
   if(japanMap){
     if(crane.bridges.some(p=>Math.abs(p.x-x)<5.4&&Math.abs(p.z-z)<3.05))return -1
     if(atlas[i]==='ridge'){

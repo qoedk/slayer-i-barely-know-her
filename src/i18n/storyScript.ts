@@ -974,6 +974,16 @@ export function curtain(r: Run, choice: Choice): Beat[] {
                 winner +
                 ' ashore. The Hostess has enough willing hands for a second stage.',
             ),
+        a
+          ? cut(
+              'royalEnclosure',
+              'The cheap seats drift into the royal enclosure. By the time a footman finds a rope, they’re selling tickets.',
+              'splash',
+            )
+          : cut(
+              'servantsStair',
+              'At the lock, the three judges climb the servants’ stairs. The champagne is carried up the front.',
+            ),
         cut(
           'disqualified',
           'Aqua steps onto dry land immaculate from the waist up. The judges eliminate her for outside assistance. Her entire navy takes a bow.',
@@ -1200,7 +1210,7 @@ export function battleBrief(r: Run) {
     takeover4:
       'Secure timber. Hold the site while your workers build a rival hall. Save timber for a second commission.',
     takeover5:
-      'Break the blockade. Get your boat between Aqua and the garden before her broadside sinks the rescue.',
+      'Break the blockade at the lotus pools. Send the mounted company to the second flag. Then march on the bank and sail between Aqua and the garden.',
     takeover6:
       'Take the wharf and mine. Hold both through the guard’s return. ' +
       (joint ? 'Yrsa lands first. Autumn takes the road.' : 'Keep the builders safe.'),

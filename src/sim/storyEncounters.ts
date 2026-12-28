@@ -34,6 +34,7 @@ import { route } from './paths'
 import { settlementCommand } from './settlement'
 import { voyage } from './terrain'
 import { boarding } from './storyBarge'
+import { broadside, dock, lotusPools, protection, signal } from './storyNaval'
 import { paradeGuard, passGuard, blockade, pursuit, takeFan } from './storyRoad'
 
 const sari = factionSlug('india')!,
@@ -122,8 +123,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       if (water) sail(s, b, district.mouth, yrsa, cue.raft, district.berth)
       break
     case 'takeover5':
-      sail(s, b, district.mouth, player, cue.warship)
-      b.damages = 0
+      lotusPools(s, b, player)
       break
     case 'takeover6':
       if (water) {
@@ -178,7 +178,7 @@ function chief(s: State, b: Battle, m: Mark, role: Parameters<typeof screen>[6])
 }
 export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
   const mark = stage.targets[0]!,
-    { id, ending, player, out } = resolve(r)
+    { id, ending, player } = resolve(r)
   b.posted = []
   b.reserve = []
   b.caution = undefined
@@ -351,26 +351,16 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'drum':
     case 'fountain':
       garrison(s, b, mark, op.guards)
+      garrison(s, b, stage.targets[1]!, op.patrol)
       break
     case 'chain':
-    case 'barrier': {
-      b.shipGoal = { ...district.moorings }
-      b.salvo = s.tick + op.broadside
-      const ship = crew(s, b)
-      if (ship) ship.path = voyage(ship, b.shipGoal)
-      if (mark === 'barrier') b.covered = op.block
-      else support(s, b, mark, out, 'foot', op.guard)
+    case 'barrier':
+      broadside(s, b, mark, player)
       break
-    }
     case 'judges':
-    case 'seats': {
-      b.shipGoal = { x: district.river, z: at(mark).z }
-      b.salvo = s.tick + op.broadside
+    case 'seats':
       warn(b, mark, mark === 'judges' ? 'stair' : 'bridge')
-      const ship = crew(s, b)
-      if (ship) ship.path = voyage(ship, b.shipGoal)
       break
-    }
     case 'wharf':
       if (stage.targets.includes('mine')) {
         garrison(s, b, 'mine', op.patrol, jade)
@@ -643,25 +633,7 @@ function traffic(s: State, b: Battle, stage: Phase, here: Fighter[][]) {
     if (b.exposed >= op.pressure) b.lost = 'landing'
     return rescue(s, b, !!b.flags[0])
   }
-  if (b.scenario === 'takeover5' && b.shipGoal) {
-    const v = crew(s, b)
-    if (!v) {
-      b.lost = 'ship'
-      return false
-    }
-    if (s.tick >= (b.salvo ?? 0)) {
-      b.salvo = s.tick + op.broadside
-      if (b.covered) b.covered = undefined
-      else if (closeTo(v, b.shipGoal, op.ferry)) {
-        v.hp -= op.hullDamage
-        if (v.hp <= 0) b.lost = 'ship'
-      } else if (!b.flags[0]) {
-        b.damages = (b.damages ?? 0) + 1
-        if (b.damages >= op.blockadeHp) b.lost = 'stand'
-      }
-    }
-    return closeTo(v, b.shipGoal, op.ferry)
-  }
+  if (b.pools) return protection(s, b, mark, here)
   return true
 }
 function parade(s: State, b: Battle, stage: Phase) {
@@ -898,10 +870,15 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       if (b.heldSites.includes('haul')) replenish(s, b, 'haul')
       break
     case 'drum':
-      help(mark, 'elephant', sari, op.guard)
-      break
     case 'fountain':
-      help('chain', player === sari ? 'elephant' : 'horse', player, op.guard)
+      signal(s, b, mark)
+      break
+    case 'chain':
+    case 'barrier':
+      dock(s, b, mark)
+      break
+    case 'judges':
+      dock(s, b, 'tether')
       break
     case 'stage':
     case 'lane':

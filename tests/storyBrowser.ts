@@ -18,7 +18,7 @@ export function commander(page: Page) {
   async function control(capture?: (phase: string) => Promise<void>) {
     const phase = await hud.getAttribute('data-phase')
     const current = page.locator('aside.chronicle.orders[data-phase="' + phase + '"]')
-    const march = current.getByRole('button', { name: 'March', exact: true })
+    const march = current.locator('button.story-march')
     const count = await march.count()
     for (let i = 0; i < count; i++) {
       if (!(await current.isVisible())) return

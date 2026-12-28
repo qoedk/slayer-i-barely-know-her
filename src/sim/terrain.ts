@@ -1,4 +1,4 @@
-import { district as storyLand, groves, inChannel, onDeck, surveyLots, type Theatre } from '../data/storyMaps'
+import { atPools, district as storyLand, groves, inChannel, onDeck, surveyLots, type Theatre } from '../data/storyMaps'
 import { geography, type Geography } from '../data/geography'
 import { houses, type Faction } from '../data/dynasty'
 import { ports, type Port } from '../data/waterfront'
@@ -50,6 +50,7 @@ const { north: meadowNorth, south: meadowSouth } = meadow
 const originals = homePoints.map(p => ({ ...p }))
 const originalCamps = c.camps.map(p => ({...p}))
 const objectives = [...posts, ...caches]
+const firstPost = { ...posts[0] }
 const originalAnnexes = east.map(p => ({ ...p }))
 export let seat: Geography = geography.fjord
 const originalKeep = { ...battle.keep }
@@ -170,7 +171,14 @@ export let japanMap=false
 export let landscape: Landscape | undefined
 let terrainId = 0
 let theatre: Theatre | undefined
-export const storyCrossing = (x: number,z: number) => !!theatre && onDeck(x,z)
+export const storyCrossing = (x: number,z: number) => !!theatre && onDeck(x,z,theatre)
+// At the lotus pools the foot routes are fords. Keep the terrain below the
+// water, with a gradual step down from either bank for the feet and rings.
+export function fordDepth(x: number, z: number) {
+  if (!atPools(theatre) || z < storyLand.head || z > storyLand.beach) return 0
+  const inside = storyLand.halfWidth + 1 - Math.abs(x - storyLand.river)
+  return Math.max(0, Math.min(1, inside)) * storyLand.fordDepth
+}
 
 // Bend only the middle of long legs. Junctions and both ends of a pass stay connected.
 function scenicRoads(map: Landscape, value: number) {
@@ -248,9 +256,9 @@ function tile(p: Point): Tile {
   if (!scattered && x <= r.gate.x && z > homeZ() + 12) return 'sea'
   if(theatre && x>=storyLand.west&&x<=storyLand.east&&z>=storyLand.north){
     if(z>storyLand.beach)return 'sea'
-    if(inChannel(x,z))return onDeck(x,z)?'road':'sea'
+    if(inChannel(x,z))return onDeck(x,z,theatre)?'road':'sea'
     if(posts.some(a=>sq(a,p)<5))return 'fort'
-    if (groves[theatre].some(([l,t,r,b])=>x>=l&&x<=r&&z>=t&&z<=b))return 'forest'
+    if (groves[theatre==='culvert'?'lotus':theatre].some(([l,t,r,b])=>x>=l&&x<=r&&z>=t&&z<=b))return 'forest'
     return road(x,z)<1.9?'road':'grass'
   }
   if (lots.some((q) => sq(q, p) < 4)) return 'fort'
@@ -355,6 +363,9 @@ export function generate(value: number, bridges: Point[] = [], count = 0, legacy
   )
     return
   theatre=board
+  // Keep the neutral speed bonus and its banner off the firing line.
+  // Restore the authored address before the next start or layout draw.
+  Object.assign(posts[0],atPools(board)?storyLand.gardenPost:firstPost)
   port = next
   seat = waterfront ? geography[houses[portId].id] : geography.fjord
   terrainId = terrain
@@ -588,7 +599,7 @@ export function seek(
 export function water(p: Point) {
   return (
     p.x >= (scattered ? r.west : 13) && p.x <= r.east && p.z >= r.north && p.z <= r.south &&
-    ((theatre && onDeck(centre(cell(p)).x,centre(cell(p)).z)) || p.z >= 10 || (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
+    ((theatre && onDeck(centre(cell(p)).x,centre(cell(p)).z,theatre)) || p.z >= 10 || (homeTerritory(p) && p.x >= homeX() + 13 && p.z >= homeZ() + 4) || atlas[cell(p)] === 'sea')
   )
 }
 

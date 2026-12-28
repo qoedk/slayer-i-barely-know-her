@@ -1,4 +1,5 @@
 import {storyName} from './storyCast'
+import {atPools} from '../data/storyMaps'
 import {airTypes} from './flight'
 import {wings} from '../data/flight'
 import { landscapesText } from './landscapes'
@@ -51,7 +52,7 @@ export function skirmishText(setup: Setup) {
     ui.gatheringAt.timber = 'Palm grove'
   }
   const { city: capital, keep, contact, return: back } = enemy.rival
-  const name=setup.theatre?storyName(setup.rival!,setup.theatre==='rosewater'?'takeover':'byoc'):enemy.rival.name
+  const name=setup.theatre?storyName(setup.rival!,setup.theatre==='rosewater'||atPools(setup.theatre)?'takeover':'byoc'):enemy.rival.name
   const short=setup.theatre?name:enemy.rival.short
   const city = capital === home.city ? 'North ' + capital : capital
   warText.name = warText.queen = name

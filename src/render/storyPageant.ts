@@ -749,6 +749,33 @@ export const pageantShots = {
         screen.position.y = 0.211 - 4 * f
       })
       splash(d, i * 2.407, 1.356, 0.56, 19)
+      for (let n = 0; n < 2; n++) {
+        const x = (1.057 + n * 1.092) * i
+        const tube = detail(
+          d,
+          'salutingGun',
+          (g) => {
+            g.box([0, -0.219, -0.372], [0.518, 0.269, 0.833], p.teak)
+            g.rod([0, 0, -0.817], [0, 0.079, 0.11], 0.277, p.iron, 0.228)
+            g.rod([0, 0.074, 0.073], [0, 0.076, 0.144], 0.264, p.gold)
+            g.rod([0, 0.076, 0.142], [0, 0.078, 0.165], 0.177, p.plum)
+          },
+          x,
+          1.316,
+          1,
+          i * 0.134,
+          1.169,
+        )
+        const start = 1.334 + n * 0.17
+        d.during((t) => {
+          tube.visible = t > 0.58
+          tube.position.z =
+            0.811 +
+            0.634 * ease(t, 0.597, 1.117) -
+            0.28 * (ease(t, start, start + 0.113) - ease(t, start + 0.136, start + 0.633))
+        })
+        flash(d, [x, 1.256, 1.675], 0.93, p.light, start, 0.288)
+      }
     }
   },
   snapFans(d) {
@@ -763,21 +790,101 @@ export const pageantShots = {
     d.during((t) => (beater.rotation.z = 1.579 * Math.sin(6.047 * t)))
   },
   dryPool(d) {
-    d.set('garden', 9.166, 0, 1.58, 0, 0.389)
-    d.prop('wine', -0.755, -0.431, 0.78)
-    lineUp(d, 'contender', 4, 0.816, 'guard', 1.684)
+    d.set('garden', 10.316, 0, 1.313, 0, 0.423)
+    d.prop('dryPool', -0.755, 0.721, 1.197)
+    lineUp(d, 'contender', 4, -1.758, 'guard', 3.74, -1.675)
+    d.during((t) => d.look(tween(10.316, 9.462, ease(t, 0.6, 2.38)), -0.165, 1.248, 0, 0.422))
   },
   iceBucket(d) {
-    panelAtTable(d, 'score')
-    d.prop('bells', 0, -2.58, 1.125)
-    d.prop('barrel', 1.33, 0.942, 0.595, 0, 1.047)
+    d.set('river', 7.886, 0, 1.789, 0, 0.23)
+    d.prop('pavilion', 0, -0.562, 1.462)
+    d.prop('champagne', 0.649, 0.816, 0.788, 0.137, 0.792)
+    for (const [i, id] of [d.cast.never, d.cast.yumi, d.cast.joan].entries()) {
+      const judge = d.queen(id, (i - 1) * 1.712, -0.688, (1 - i) * 0.209, 'inspect', 1, 0.833, 0.787)
+      d.during((t) => {
+        judge.root.rotation.z = 0.083 * Math.sin(t * 3.251 + 0.183 * i)
+        judge.root.rotation.y = (1 - i) * 0.209 + 0.464 * ease(t, 1.882, 2.433)
+      })
+    }
+    d.during((t) => d.look(tween(8.522, 6.921, ease(t, 0.482, 2.328)), 0.103, 1.924, 0, 0.214))
   },
   beaching(d) {
-    d.set('river', 10.812)
+    d.set('river', 10.812, 0, 1.884, 0, 0.147)
     d.prop('bridge', 0)
-    d.audience(6, -0.268)
-    d.queen('contender', 0, 0.513, 0.079, 'show', 2, 0.839, 1.191)
-    d.prop('shield', 0, 0.351, 1.76, 0, 1.213).rotation.x = -turn
+    d.ship('contender', -3.57, -1.908, 0.671, 0.586)
+    const royal = d.queen('contender', -1.446, 0, 0.284, 'show', 2, 0.839, 1.657)
+    const raft = d.prop('shield', -1.446, 0, 1.966, 0, 1.67)
+    raft.rotation.x = -turn
+    const people = ['weaver', 'fisher', 'porter', 'baker', 'weaver', 'fisher'] as const
+    for (const [i, role] of people.entries()) {
+      const bearing = i < 4
+      const x = bearing ? (i % 2 ? -0.796 : 0.796) : i % 2 ? -1.925 : 1.955
+      const z = i < 2 ? 0.467 : -0.754
+      const f = d.folk(role, x, z, 1.012, bearing ? 'walk' : 'celebrate', 1.148, 0.059)
+      d.during((t) => {
+        f.position.x = x + tween(-1.436, 1.304, ease(t, 0, 3.713))
+        f.rotation.y = bearing ? 1.012 : x > 0 ? -1.09 : 0.817
+      })
+    }
+    d.during((t) => {
+      const stride = ease(t, 0, 3.713)
+      royal.root.position.x = raft.position.x = tween(-1.436, 1.304, stride)
+      royal.root.position.y = 1.617 + 0.076 * Math.sin(t * 7.71)
+      raft.position.y = royal.root.position.y - 0.037
+      raft.position.z = 0.709
+      d.look(tween(10.911, 10.317, stride), tween(-0.541, 0.338, stride), 2.017, 0, 0.133)
+    })
+  },
+  royalEnclosure(d) {
+    d.set('river', 10.617, 0, 1.41, 0, 0.267)
+    // The striped roof of the actual stand is all that stays above water.
+    const roof = d.prop('grandstand', -2.431, 0, 1.346, 0, -3.659)
+    const passengers = (['baker', 'child', 'fisher', 'weaver'] as const).map((role, i) =>
+      d.folk(role, 0, -0.181, 0.656, i === 3 ? 'wave' : 'celebrate', 1.18, 0.453),
+    )
+    const tickets = [-1, 0, 1].map((n) => d.prop('letter', 0, 0.289, 0.544, -0.21, 1.73 + 0.09 * n))
+    pier(d, 4.611, 0)
+    const footman = d.folk('porter', 3.532, -0.174, -1.263, 'wave', 1.615, 0.266)
+    d.move(footman, [2.82, 0.266, -0.117], 1.26, 2.327)
+    d.prop('gate', 4.136, -1.882, 0.81)
+    splash(d, -0.32, 0.681, 0.209)
+    d.during((t) => {
+      const x = tween(-2.431, -0.348, ease(t, 0, 2.596))
+      const bob = 0.101 * Math.sin(2.964 * t)
+      roof.position.set(x, -3.659 + bob, 0)
+      for (const [i, f] of passengers.entries()) {
+        f.position.set(x + (i - 1.5) * 1.011, 0.453 + bob, -0.181)
+      }
+      for (const [i, paper] of tickets.entries()) {
+        const sale = ease(t, 1.993, 2.632)
+        paper.visible = sale > 0
+        paper.position.x = x + 2.146 + (i - 1) * 0.256 * sale
+        paper.position.y = 1.147 + bob + 0.372 * sale
+        paper.rotation.z = (1 - i) * 0.438 * sale
+      }
+    })
+  },
+  servantsStair(d) {
+    d.set('river', 11.348, -0.331, 1.923, 0, 0.197)
+    d.prop('pavilion', -3.486, -0.462, 0.934)
+    d.prop('stairs', -0.185, -0.36, 1, -turn, 0.121)
+    pier(d, 3.933, 0)
+    const footman = d.folk('porter', 4.42, 0.833, -0.7, 'walk', 1.414, 0.266)
+    const bucket = d.prop('champagne', 4.121, 1.237, 0.553, -0.219, 1.373)
+    d.during((t) => {
+      footman.position.x = tween(4.42, 3.192, ease(t, 0.62, 2.96))
+      bucket.position.x = footman.position.x - 0.674
+      bucket.position.y = 1.122 + 0.047 * Math.sin(7.08 * t)
+    })
+    for (const [i, who] of [d.cast.never, d.cast.yumi, d.cast.joan].entries()) {
+      const q = d.queen(who, 0, -0.267, 1.266, 'march', 1, 0.774)
+      d.during((t) => {
+        const x = tween(-4.066, -1.893, ease(t, 0, 3.128)) + i * 1.482
+        q.root.position.x = x
+        q.root.position.y = Math.max(0.502, 0.321 * Math.round((x + 2.279) / 0.608) + 0.137)
+        q.root.rotation.y = 1.266 - ease(t, 2.87 + i * 0.107, 3.461 + i * 0.107)
+      })
+    }
   },
   disqualified(d) {
     d.set('river', 12.381)

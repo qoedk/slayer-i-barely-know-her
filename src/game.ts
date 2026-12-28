@@ -1028,6 +1028,8 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       accum -= period
       checkMatch(state)
       if(campaignBook)changeCommand()
+      const shot=campaignBook?.battle?.pools?.last
+      if(shot?.tick===state.tick)harbourSound(shot.hit==='timber'?'knock':'clash')
       playlog.observe(result.value, orders, before)
       orders.length = 0
       if(paused.peek()){accum=0;break}

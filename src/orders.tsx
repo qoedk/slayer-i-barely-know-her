@@ -16,6 +16,10 @@ import { dynastyText as lore } from './i18n/dynasty'
 import { mana, faction, active, flow } from './sim/dynasty'
 import { saga } from './i18n/saga'
 import { clean } from './match'
+import { active as storyBook } from './storySave'
+import { duty } from './sim/storyNaval'
+import { passengerOrders } from './i18n/storyField'
+import { locationOf } from './data/storyMaps'
 import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
@@ -896,7 +900,10 @@ function Fleet({ d }: { d: Desk }) {
   const ships = d.state.realm.ships.filter((v) => d.fleet.value.includes(v.id))
   const one = ships.length === 1 ? ships[0] : undefined
   if (!ships.length) return null
-  const laden = ships.find((v) => v.kind !== fisher && cargo(v) > 0)
+  const task = (v: (typeof ships)[number]) => duty(storyBook?.battle, v.id)
+  const mobile = ships.filter((v) => task(v) !== 'stranded' && task(v) !== 'escort')
+  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue')
+  const mission = one && task(one)
   const state = (v: (typeof ships)[number]) =>
     v.kind === fisher
       ? (v.catch ?? 0) > 0
@@ -913,27 +920,33 @@ function Fleet({ d }: { d: Desk }) {
       <div class="focus-label">
         <strong>{one ? (clean.value ? captions.kinds : captions.ships)[one.kind] : ships.length + ' · ' + [...new Set(ships.map((v) => captions.kinds[v.kind]))].join(', ')}</strong>
         <em>{one ? d.shipLabel(one.id) + ' · ' + state(one) : captions.steer}</em>
+        {mission && mission !== 'beach' && <em>{passengerOrders[mission]}</em>}
       </div>
       {laden && (
         <Action
           kind="harbour"
-          title={captions.landHere}
+          title={task(laden) === 'beach' ? passengerOrders.beach : captions.landHere}
           tip={captions.steer}
           action={() => {
             aimStart.value = undefined
+            if (task(laden) === 'beach') {
+              aimOrder.value = undefined
+              d.issue({ type: 'realm', action: 'beach', index: laden.id, p: locationOf('seats') })
+              return
+            }
             aimOrder.value = { type: 'realm', action: 'beach', index: laden.id }
           }}
         />
       )}
-      <Action
+      {mobile.length > 0 && <Action
         kind="stop"
         title={captions.anchor}
         tip={ships.every((v) => v.kind === fisher) ? captions.fishTip : captions.steer}
         action={() => {
-          for (const v of ships)
+          for (const v of mobile)
             d.issue({ type: 'realm', action: 'sail', index: v.id, p: { x: v.x, z: v.z } })
         }}
-      />
+      />}
     </>
   )
 }

@@ -2,9 +2,9 @@ import { expect, test } from 'vitest'
 import { mapSlugs } from '../src/data/landscapes'
 import { battle } from '../src/data/battle'
 import { factions } from '../src/data/dynasty'
-import { district, surveyLots, locationOf, type Mark, type Theatre } from '../src/data/storyMaps'
-import { maps, staging } from '../src/data/stories'
-import { region } from '../src/data/realm'
+import { atSea, district, surveyLots, locationOf, type Mark, type Theatre } from '../src/data/storyMaps'
+import { staging } from '../src/data/stories'
+import { posts, region } from '../src/data/realm'
 import {
   atlas,
   cell,
@@ -19,11 +19,11 @@ import {
 } from '../src/sim/terrain'
 import { plan } from '../src/sim/storyPlan'
 import { fromRoute, reference } from './storyPlay'
-import { resolve } from '../src/sim/stories'
+import { setupFor } from '../src/sim/stories'
 
 const boards = Object.keys(staging.terrain) as Theatre[]
 function ground() {
-  return JSON.stringify([atlas, totalLand, battle.keep, region.gate, roads, clearings])
+  return JSON.stringify([atlas, totalLand, battle.keep, region.gate, posts, roads, clearings])
 }
 test('all terrain and placement generations return unchanged after both campaign surveys', () => {
   for (const [terrain] of mapSlugs.entries())
@@ -37,6 +37,7 @@ test('all terrain and placement generations return unchanged after both campaign
       for (const theatre of [boards[(terrain + starts) % boards.length]!, 'rosewater'] as const) {
         generate(seed, [], 0, false, staging.terrain[theatre], 0, 0, true, theatre)
         expect(battle.keep).toEqual(district.keep)
+        if (theatre === 'lotus' || theatre === 'culvert') expect(posts[0]).toEqual(district.gardenPost)
         expect(water({ x: 49, z: -12 })).toBe(true)
         expect(atlas[cell({ x: 49, z: -12 })]).toBe('road')
       }
@@ -50,7 +51,7 @@ test('harvestable sites clear both ship lanes and all objectives are connected t
     for (let i = 0; i <= route.length; i++)
       for (const owner of ['Both', 'Yrsa', 'Autumn'] as const) {
         const r = { ...fromRoute(route, i), owner }
-        const targets = surveys.get(maps[resolve(r).id])!
+        const targets = surveys.get(setupFor(r).theatre!)!
         for (const c of ['A', 'B'] as const)
           for (const step of plan(r, c).stages) for (const t of step.targets) targets.add(t)
       }
@@ -66,6 +67,10 @@ test('harvestable sites clear both ship lanes and all objectives are connected t
       expect(unsafe, [board, seed].join('/')).toEqual([])
       for (const mark of targets) {
         const centre = locationOf(mark)
+        if (atSea(mark)) {
+          expect(water(centre), [board, mark, seed].join('/')).toBe(true)
+          continue
+        }
         expect(sq(centre, nearest(centre)), [board, mark, seed].join('/')).toBe(0)
       }
       for (const x of [district.river, district.launchLane]) {

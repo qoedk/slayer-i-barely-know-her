@@ -1,4 +1,12 @@
-import { field, deployment, operations as op, type Choice, type Mark, type Scenario } from '../data/stories'
+import {
+  field,
+  deployment,
+  pools,
+  operations as op,
+  type Choice,
+  type Mark,
+  type Scenario,
+} from '../data/stories'
 import { resolve, type Run } from './stories'
 
 export type Phase = {
@@ -97,8 +105,16 @@ export function plan(r: Run, pending?: Choice) {
       choose(hold(a ? 'stand' : 'build'))
       break
     case 'takeover5':
-      add(visit(was(2) ? 'drum' : 'fountain'), hold(was(4) ? 'chain' : 'barrier'))
-      choose(hold(a ? 'judges' : 'seats'))
+      add(visit(was(2) ? 'drum' : 'fountain', hostess === 'Shah' ? 'shallows' : 'flank'), {
+        ...hold(was(4) ? 'chain' : 'barrier', 'screen'),
+        limit: pools.rescue,
+      })
+      if (a)
+        choose(
+          { ...visit('judges', 'tether'), limit: pools.rescue },
+          { ...hold('haven', 'tow'), limit: pools.rescue },
+        )
+      else choose({ ...hold('seats', 'beach'), limit: pools.rescue })
       break
     case 'takeover6':
       add(visit(was(5) ? 'lane' : 'stage'), visit('wharf'), hold('wharf', 'mine'))

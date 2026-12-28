@@ -1,4 +1,4 @@
-import type { Scenario, Mark } from '../data/stories'
+import type { Choice, Scenario, Mark } from '../data/stories'
 import type { Failure, Procession } from '../sim/storyEvents'
 import { places, events } from './stories'
 
@@ -51,6 +51,27 @@ export const instruments = {
   officialFan: 'Panel’s heralds',
   rendezvous: 'Hold for the riders',
   salvo: 'Next volley',
+  sail: 'Sail',
+  unload: 'Beach',
+  sailHint: 'Send your warship to this marker. Give the shore party its own order.',
+  callRiders: 'Send the mounted company to the second marker',
+  ashore: 'Crew ashore',
+  stranded: 'Crew stranded',
+  moored: 'At anchor',
+  blockadeLost: 'Aqua’s guns silenced',
+  battery: 'Aqua’s guns',
+  cover: 'Timber takes the first shot',
+  splinters: 'Timber smashed',
+  delayed: 'Elephants blocking the channel',
+  goingOver: 'Elephants crossing',
+  culvert: 'Passage under the quay',
+  seats: 'Cheap seats',
+  judges: 'Judges’ pavilion',
+  garden: 'Garden',
+  tow: 'Three judges in tow',
+  rescued: 'Rescuers ashore',
+  launch: 'Rescuers aboard',
+  dangerHull: 'Hull hit',
   ship: 'Hull',
   aboard: 'Boarding party',
   grappled: 'Alongside',
@@ -101,6 +122,12 @@ export const instruments = {
   reform: 'Regroup',
   hide: 'Hide field orders',
 }
+export const passengerOrders = {
+  stranded: 'Rescue the crew from the bank',
+  rescue: 'Keep the rescue party aboard',
+  escort: 'The captain has the helm',
+  beach: 'Land at the grandstand',
+}
 export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>> = {
   byoc2: { quay: 'Quay · protect the dispatch boat' },
   byoc6: { quay: 'Quay · extract both companies' },
@@ -129,7 +156,16 @@ export const recoveryText: Record<Failure, string> = {
   landing: 'The guard cut off the boat. Keep a force at the landing until all six are aboard.',
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
-export function cause(id: Scenario, lost?: Failure) {
+export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'takeover5') {
+    if (lost === 'crew') return 'The stranded crew went down. Hold the bank until the last sailor is ashore.'
+    if (lost === 'landing' || (lost === 'stand' && pending === 'B'))
+      return 'The grandstand fell. Clear the bank and beach the rescue party at the cheap seats before the next broadside.'
+    if (lost === 'judges')
+      return 'The pavilion broke free. Send the tug and the shore party together, then tow all three judges downriver.'
+    if (lost === 'stand')
+      return 'The garden took the broadside. Sail to the second marker while your troops hold the bank.'
+  }
   if (lost === 'witness' && id === 'byoc5') return events.birds
   if (lost === 'time' && id === 'takeover10') return events.peace
   if (lost === 'column' && id === 'takeover2')
