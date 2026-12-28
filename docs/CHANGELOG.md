@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Rus unit and building review
+
+- Banded turrets and gold-tipped standards separate the outpost from the house. Added coat braiding, gold siege rails, firebird plumes and gilded sleigh uprights. With fluctuating machine load the final build initially measured 18.0 to 15.4 FPS. Repeated baseline first. Updated src/render/fittings.ts, src/render/flight.ts and public/rus-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/rus.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against af56617, FPS 17.2 → 17.7, p95 116.7 → 100.1 ms, median calls 878 → 880, triangles 2,908,735 → 2,969,295. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Rechecked the combined build after integrating upstream, including HUD comparison and a new 300-unit sample of 25.1 → 20.2 FPS.
+- Confirmed arctic live on 04cff84 via run 52278645323 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Xbox shader compatibility and diagnosis
 
 - Xbox Edge linked neither Safe renderer on the console and returned empty driver logs. Added xbox to ravenfjord.graphics and ?xbox to match links. Updated graphics data, graphics.ts, game.ts, match.ts, i18n/en.ts, render/backend, legacy-renderer, engine, folk/batching, xbox, lens, water and medal. The automatic startup retry now uses WebGL 1 Xbox mode. No simulation or save schema changes.

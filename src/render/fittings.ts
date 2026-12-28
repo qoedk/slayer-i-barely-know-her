@@ -564,6 +564,43 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'kremlin',
+    army: 'streltsy',
+    fleet: 'riverBarge',
+    cloth: 0xac163b,
+    edge: 0xf3ae34,
+    frame: 0x562027,
+    light: 0xfff2dc,
+    crest(g, x, y, z, r, c) {
+      for (const d of sides)
+        g.box([x + d * r * 0.45, y, z], [r * 0.36, r * 1.72, r * 0.33], c, [0, 0, d * 0.639])
+      g.rock([x, y + r * 0.58, z], [r * 0.6, r * 0.91, r * 0.43], 0xffb637)
+    },
+    special(g, k, c) {
+      if (k === 'outpost')
+        for (const d of sides) {
+          g.rod([d * 1.41, 0.11, 1.56], [d * 1.41, 3.376, 1.56], 0.089, 0x572621)
+          g.box([d * 1.41, 2.44, 1.56], [0.583, 1.51, 0.121], c)
+          g.box([d * 1.41, 1.873, 1.56], [0.61, 0.14, 0.133], 0xffc246)
+          g.rock([d * 1.41, 3.412, 1.56], [0.16, 0.31, 0.16], 0xffbf32)
+        }
+
+      for (const d of sides) {
+        if (k === 'hall' || k === 'library' || k === 'barracks') {
+          const x = d * (k === 'hall' ? 2.51 : 1.55),
+            h = k === 'library' ? 2.73 : 1.8
+          g.box([x, h / 2, 1.31], [0.67, h, 0.67], 0xfbe0b8)
+          for (let i = 0; i < 3; i++) g.box([x, h - i * 0.46, 1.31], [0.73, 0.124, 0.73], c)
+          g.rod([x, h, 1.31], [x, h + 0.95, 1.31], 0.63, 0x195d66, 0.018, 8)
+          g.ball([x, h + 0.947, 1.31], [0.12, 0.154, 0.12], 0xf9bd29)
+        }
+        if (k === 'warden' || k === 'berserker')
+          g.box([d * 0.21, 0.65, 0.216], [0.117, 0.724, 0.07], 0xffeac6, [0, 0, d * 0.196])
+        if (k === 'ram' || k === 'warship') g.box([d * 0.739, 1.035, -0.028], [0.14, 0.161, 1.9], 0xecb446)
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
