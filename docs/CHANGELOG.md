@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 1 release candidate on existing main
+
+- [Phase tracker](PROGRESS.md), [plan](CONSOLIDATED_PLAN.md) and [release checklist](RELEASE_STATUS.md) now follow the five ordered phases. First publication includes the two integration merges, both campaigns, the rival and capital work, wardrobe fix `13c20ee` and title fix `66b8d00`. [Balance notes](BALANCE.md) distinguish the earlier human Hard win from a frozen damage comparison and fresh simulations. The raw player exports remain private.
+- Confirmed all 20 local branch tips are ancestors, no upstream commits are missing, 155 outstanding files remain in place, the 209 backup file snapshots and 21 patches and indexes still match and all seven stashes are intact. No branches created or deleted. See [integration](INTEGRATION.md) before resuming from another checkout.
+- The earlier integrated build passed 1,375 tests. Subsequent targeted and visual checks are recorded below. Confirm the Pages run and the actual served build, then finish the matched rival tests. Hardware and player checks stay open while other work proceeds.
+
 ## 2026-12-29 · Codex · Use the game title on player screens and downloads
 
 - `src/i18n/{title,en,menu,diagnostics,vault}.ts`, `src/{diagnosticReport,telemetry}.ts` and `src/vault/{drive.ts,panel.tsx}` now use **Slayer… I Barely Know Her!** on credits, file choices, privacy and reports. The downloads are `Slayer-Saves.slayer`, `Slayer-Playlog-YYYY-MM-DD.json` and `Slayer-Performance-YYYY-MM-DD.zip`. Kept Ravenfjord as the Viking settlement and retained earlier storage keys, file format, locks and linked files. Both old and new save extensions are accepted.

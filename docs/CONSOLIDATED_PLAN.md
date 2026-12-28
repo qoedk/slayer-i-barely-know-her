@@ -1,6 +1,8 @@
-# Ravenfjord · consolidated plan · 28 December 2026
+# Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**Use existing local main for all work.** The owner authorised consolidation, rival AI and capital defence. Read [the integration record](INTEGRATION.md) before returning to an older checkout. Leave the live beta, previous offline builds and working copies in place.
+**[Phase tracker](PROGRESS.md).** Use existing main only. Finish the wardrobe and title fixes, then take one item at a time in the phase order below. Commit and push each phase to main and verify the resulting GitHub Pages beta. The first update includes the integrated campaigns, AI and Hall commits already on main. Keep earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
+
+Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
 **Integration status.** Merges `2d145d8` and `8305681` bring all 20 primary local branch tips into existing main. Read [the current balance results](BALANCE.md) and [the outstanding field checks](#ordered-work). The older branch counts below are retained for audit only.
 
@@ -23,6 +25,7 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] Reviewed the original notes, both local handovers and refs. Work on existing main under `output/rival-balance/main`. Keep private reports, local launchers, personal notes and credentials outside Git. Run one low-priority job at a time.
 - [x] Preserved outstanding files, both comparison repositories, all trial branches and seven stashes. Retained the original worktrees. See [the decisions by source](INTEGRATION.md#what-was-preserved-separately).
 - [x] Integrated readiness first. Kept both histories and both diagnostics sections. No runtime or asset differences in that merge. Validated 809 rows in 17 tables and checked that a mismatched report was rejected. Fresh performance measurements remain in step 5.
+- [x] Reconciled the campaign conflicts and included the earlier rival, capital and graphics work. Retained the original save identifiers. See [the wardrobe review](WARDROBE.md) for colour and name coverage and [release status](RELEASE_STATUS.md) for title and download changes.
 
 ### 2 · Establish the rival baseline before tuning
 
@@ -32,9 +35,11 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 ### 3 · Defend every capital
 
+- [x] Reviewed the Hard counterpart on `050fa9f`. The player won at 56:26 and welcomed the challenge. Reconciled all 132 damage records for the one breach against the published limit. Keep the assessment on the revised build separate.
+
 - [x] [Compare the two openings and the Hall rules](BALANCE.md). The 20.45 seconds on the public beta was a player observation. The paired simulations use the same commands as their own baseline. Controlled tests cover exposed, tower-covered and siege attacks. A fresh Hard opening retained the party sizes, launch times and first hit. In Medium the opening forces now rise from five to seven to nine instead of five to eight to twelve on this map.
 - [x] Give starting Halls longer protection at every tier. Keep the extra Hall’s ordinary 960 base HP. Exercise all 20 home and rival courts, change of ownership, contested and broken holds, flyers, old saves, mid-attack reload, secondary courts and crown rules. The 20-second occupation applies to capitals, with five seconds for actual outposts.
-- [ ] **Human check on local main.** The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay, Medium then Hard from the start. Check whether the player sees and uses the warning, whether reserves can return in time, tower coverage, the last raid and the final result. Record build and orders. Keep the public Hard counterpart on `050fa9f` separate from the revised local game. No live update is implied.
+- [ ] **Human check on the revised beta.** The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay, Medium then Hard from the start. Check whether the player sees and uses the warning, whether reserves can return in time, tower coverage, the last raid and the final result. Record build and orders. Keep the public Hard counterpart on `050fa9f` separate from the revised beta.
 
 ### 4 · Finish campaign qualification on integrated main
 

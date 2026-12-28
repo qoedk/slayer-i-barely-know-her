@@ -2,7 +2,15 @@
 
 ## 28 December 2026 · More time to defend the capital
 
-**Local main only.** The player’s 10:32 [Medium game on the public beta](PUBLIC_HANDOFF.md) exposed two separate problems. The warning competed with other news, then the starting Hall lost all 1,920 HP in 20.45 seconds. The final warning preceded the first hit by 36.25 seconds. The nearest surviving tower was about 39 units away. No siege weapon hit the Hall. Keep that human observation separate from these new simulations.
+**Starting point.** The player’s 10:32 [Medium game on the public beta](PUBLIC_HANDOFF.md) exposed two separate problems. The warning competed with other news, then the starting Hall lost all 1,920 HP in 20.45 seconds. The final warning preceded the first hit by 36.25 seconds. The nearest surviving tower was about 39 units away. No siege weapon hit the Hall. Keep that human observation separate from these new simulations.
+
+### Hard on the same public opening
+
+The second player trial on `050fa9f` stayed on Hard from the start. The Amazons won against Axiom in **56:26** on seed 2027, The Midnight Canopy, They Came to Slay. The player enjoyed the challenge. This is a useful reason to protect Hard’s pressure. The earlier Medium defeat and this win involve different decisions and Hall levels. They cannot establish a win rate or a difficulty inversion.
+
+At 18:00 no player troops were in the field. The level II Hall lost 1,182 HP during one breach. Eleven archers, three guards and two seers produced 4,352 incoming damage. The Hall dropped below half health and ended the breach with 738 HP. It stayed there to victory. The player rebuilt and captured all four outposts and the rival capital. All 67 player structures lost were walls or towers.
+
+Applying the original 80 damage limit to each simulation second reproduced all 132 recorded before and after values. The same incoming hits under the revised 40 limit would leave 1,300 HP. Double volleys would never begin during that sequence. A fresh game can have different casualties, target choices and retreats. Treat this as a check of the budget alone. The older match was played during other work on the same machine and cannot establish a clean performance baseline. Keep raw exports and the detailed player review private.
 
 ### What changes in play
 

@@ -1,10 +1,16 @@
-# Ravenfjord public beta checklist
+# Slayer… I Barely Know Her! · Public beta checklist
 
 [Play on GitHub Pages](https://qoedk.github.io/slayer-i-barely-know-her/) · [28 December handoff](PUBLIC_HANDOFF.md) · [Original release plan](PUBLIC_READINESS.md) · [Browser and release checks](RELEASE_REHEARSAL.md) · [Changelog](CHANGELOG.md)
 
-**Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The table covers the live build checked on 28 December at 050fa9f. Work paused before integrating the separate rival changes or changing Hall protection. The last two sections list outstanding engineering and independent checks.
+**Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The original table records the live checks on 28 December at `050fa9f`. The [phase tracker](PROGRESS.md) and [publish runs](https://github.com/qoedk/slayer-i-barely-know-her/actions/workflows/pages.yml) cover the updated build. Match the menu revision to the deployed commit before recording a result.
 
-## Live features
+## Changes since the 28 December baseline
+
+- [Integrated main](INTEGRATION.md) includes public readiness, the [rival economy](RIVAL_BALANCE.md), [capital protection](BALANCE.md), [both campaigns](../campaigns/HANDOVER.md) and compatibility for older checkpoints.
+- [Dress your queen](WARDROBE.md) uses each court’s own names and materials, including after a change of command. Purchased finishes can be worn again at no cost.
+- New [save downloads](CLOUD_SAVES.md) use `Slayer-Saves.slayer`. Earlier `.ravenfjord` files still open. Keep existing synced files in place. New [diagnostic downloads](DIAGNOSTICS.md) begin with `Slayer-`.
+
+## Features verified on the earlier beta
 
 | Area | How to try it | Release evidence |
 | --- | --- | --- |
@@ -35,9 +41,9 @@
 
 ## Remaining engineering checks
 
-| Paused | Next decision |
+| Area | Next decision |
 | --- | --- |
-| Main Hall protection and Medium pressure | [Review each capital rule](PUBLIC_HANDOFF.md#main-halls-and-raid-warnings) against the separate rival checkpoint. Measure time to react, readability and capture on both sides. |
+| Main Hall protection and Medium pressure | [Capital limits and raid warnings](BALANCE.md) are integrated. Repeat the two player openings on the new build and check warning visibility, recovery and capture. |
 | Laptop performance | [Matched samples and caveats](LAPTOP_REHEARSAL.md) are recorded. Repeat the busy samples on a quiet machine. Run the Fae forest and Atlantis economy for a real hour each with a reload. Both 72,000-tick simulation controls passed on 9204ae4. |
 | Release rehearsal | The [whole-build checks](RELEASE_REHEARSAL.md#whole-build-verification) passed on 24d0dee and 5eaa085. Rebuild and repeat the full browser suite after integration. Check previous saves and verify both the new public and offline copies. |
 
