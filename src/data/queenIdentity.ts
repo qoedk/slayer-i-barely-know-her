@@ -27,6 +27,7 @@ export interface Identity {
     | 'heart'
     | 'specs'
     | 'notch'
+    | 'dimples'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -245,5 +246,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.31, 1.08, 0.95, 0.94, 1.02, 1.09, 0.67],
     gesture: [0.92, 1.77, 1.83, -0.21, 1.24],
     walk: [1.29, 1.33, 1.03, 1.14, 0.083, 1.12],
+  },
+  // Llama springs up the terraces carrying her shawl. Both cheeks crease when she laughs.
+  andes: {
+    outline: [10.83, 9.78, 0.79, 0.78, 0.85],
+    cheek: [6.02, -1.16, 1.81],
+    eye: [4.48, 1.03, 1.21, 0.17, -0.18, 0.08],
+    brow: [0.48, 0.21, 0.92, -0.31],
+    nose: [1.28, -0.16, 0.71, 1.32, -0.22],
+    smile: [4.58, -3.26, 1.76, -0.17, 0.96, 1.03],
+    detail: 'dimples',
+    lead: [-1, 0, 1, 0],
+    figure: [1.08, 0.94, 0.88, 1.19, 1.02, 1.16, 0.37],
+    gesture: [0.83, 1.64, 4.14, 0.42, 0.98],
+    walk: [0.79, 0.87, 1.51, 0.85, -0.038, 1.39],
   },
 }

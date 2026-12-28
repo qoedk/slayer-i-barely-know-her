@@ -46,3 +46,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Casablanca Blanca | WebGL 1 | 2.16 | 36 | 18.1 | 636 | 21.3 | 257 / 15 → 257 / 15 |
 | Hippolyta Hotness | WebGL 2 | 1.61 | 30 | 18.6 | 445 | 20.3 | 179 / 63 → 179 / 63 |
 | Hippolyta Hotness | WebGL 1 | 1.62 | 30 | 18.2 | 611 | 20.3 | 248 / 15 → 248 / 15 |
+| Llama Del Slay | WebGL 2 | 1.68 | 36 | 18.2 | 458 | 21.9 | 201 / 62 → 200 / 62 |
+| Llama Del Slay | WebGL 1 | 1.63 | 37 | 17.9 | 614 | 19.7 | 271 / 17 → 270 / 17 |

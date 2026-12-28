@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -453,4 +453,35 @@ test('Hippolyta pumps opposite arms and the panther stretches its paws in a poun
   ])
   expect(turns.some((v) => v.z < -98 && v.y > 119)).toBe(true)
   expect(turns.some((v) => v.z > 77 && v.y < 34)).toBe(true)
+})
+
+test('Llama’s alpaca lands above each step and retires its glitter between arcs', () => {
+  const shape = courts.find((c) => c.id === 'andes')!.queen.design
+  const rig = makeQueen(3, shape)
+  const pet = rig.root.getObjectByName('rainbow-alpaca')!
+  const steps = rig.root.getObjectsByProperty('name', 'alpaca-terrace')
+  const sparks = rig.root.getObjectsByProperty('name', 'alpaca-spark')
+  expect(steps).toHaveLength(18)
+  expect(sparks).toHaveLength(10)
+  const counts = new Set<number>()
+  for (let k = 0; k < 18; k++) {
+    const t = 7 * (1.49 / (2 * Math.PI) + k / steps.length)
+    rig.animate(t, 0.63, 0.12)
+    const step = steps[(18 - k) % steps.length]!
+    expect(step.visible).toBe(true)
+    expect(step.scale.x).toBeCloseTo(1)
+    expect(pet.position.x).toBeCloseTo(step.position.x)
+    expect(pet.position.z).toBeCloseTo(step.position.z)
+    expect(pet.position.y - step.position.y).toBeCloseTo(20.2)
+    counts.add(sparks.filter((f) => f.visible).length)
+    for (const f of sparks.filter((v) => v.visible)) {
+      expect(f.position.y).toBeGreaterThan(16)
+      expect(f.position.z).toBeLessThan(53)
+    }
+  }
+  expect(counts.has(0) && counts.has(10)).toBe(true)
+  lap('andes', 'rainbow-alpaca', 95, [
+    ['alpaca-ear', 2, 'z'], ['alpaca-jaw', 1, 'x'], ['alpaca-tail', 1, 'z'],
+    ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
+  ])
 })

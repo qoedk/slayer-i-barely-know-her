@@ -20,9 +20,12 @@ export function planes(id: Identity) {
   const base = (y: number) => 9.35 * meridian(y)
   const [smileWidth, mouthHeight, curl, tilt] = id.smile
   const dimple = (x: number, y: number) =>
-    id.detail === 'dimple'
-      ? 0.53 * falloff(x + smileWidth + 0.97, 0.62) * falloff(y - mouthHeight - curl + tilt + 0.27, 0.83)
-      : 0
+    id.detail === 'dimples'
+      ? 0.76 * falloff(abs(x) - smileWidth - 1.14, 0.72) *
+        falloff(y - mouthHeight - 0.5 * curl - Math.sign(x) * tilt, 0.93)
+      : id.detail === 'dimple'
+        ? 0.53 * falloff(x + smileWidth + 0.97, 0.62) * falloff(y - mouthHeight - curl + tilt + 0.27, 0.83)
+        : 0
   const crease = (x: number, y: number) => {
     if (id.detail !== 'laughLines') return 0
     const turn = y - mouthHeight - curl - Math.sign(x) * tilt
@@ -82,6 +85,14 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     tip = blend(skin, makeup.blush, 0.31)
   const highlight = blend(skin, 0xffefd4, 0.49)
   for (const s of [-1, 1]) {
+    if (id.detail === 'dimples') {
+      const [width, level, curl, tilt] = id.smile
+      const x = s * (width + 1.14), y = level + curl / 2 + s * tilt
+      g.line([-0.63, 0, 0.68].map((v) => {
+        const a = x + s * (0.18 * v - 0.32 * v * v)
+        return [a, y + v, p.front(a, y + v) + 0.06] as P
+      }), [0.02, 0.18, 0.02], blend(skin, makeup.contour, 0.8), 6, 8)
+    }
     if (id.detail === 'fins') {
       // The gill marks sit on the cheek, in front of the hinged fins.
       for (let k = 0; k < 4; k++) {

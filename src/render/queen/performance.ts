@@ -282,4 +282,26 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.13 * Math.sin(time * 2.45) - 0.12 * step * s, s * (-0.24 + 0.27 * flourish), s * (0.14 - 0.16 * step))
     },
   },
+  andes: {
+    // Check where the next stair falls, then lift both hands for balance.
+    pose(upper, head, time, step, flourish) {
+      const t = 1.46 * time
+      const rise = 0.5 * (1 + Math.cos(t))
+      upper.position.y += rise + 0.69 * step ** 2
+      upper.rotation.z += 0.061 * Math.sin(t) - 0.06 * step
+      head.rotation.x += 0.14 - 0.27 * rise - 0.05 * flourish
+      head.rotation.z += 0.1 * Math.sin(t + 0.3) + 0.08 * step
+      head.rotation.y += 0.22 * Math.sin(t - 1.37)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const t = 1.46 * time
+      arm.rotation.x += s * (0.27 * step + 0.21 * Math.sin(t)) - 0.09 * flourish
+      arm.rotation.y = -s * (0.19 + 0.26 * Math.cos(t + s) + 0.39 * flourish)
+      arm.rotation.z += s * (0.17 * Math.cos(t) + 0.12) - 0.24 * step
+    },
+    wrist(hand, s, time, step, flourish) {
+      const reach = 0.5 * (1 + Math.sin(1.46 * time + s))
+      hand.rotation.set(0.39 * reach + 0.27 * step, -s * (0.53 * reach + 0.35 * flourish), s * (0.62 - reach))
+    },
+  },
 }

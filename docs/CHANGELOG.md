@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Llama Del Slay and the rainbow alpaca
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance,andes}.ts Llama smiles with both dimples and raises her hands for balance on the stairs. Replaced the disconnected shoulders with one folded shawl, fringe, two coils, coloured threads and a progressively wider feather fan following IC-34 to IC-37. [All four ages](art/queens/andes.jpg) alongside the Amazon plume, Moroccan braid and Greek wings. A second side view caught hair coming through the band. Refit the backing and checked both profiles again.
+- Linked each of the [alpaca’s hops](art/queens/andes-legend.jpg) to the distance between steps. Ears, jaw, hooves and tail move separately. The former route approached the halo on 24 turns, 24 walks and 20 reveals of 120 each and crossed the moving stairs. The new path clears all 360 samples at 0.045 game units. tests/royals.test.ts follows each of the 18 steps and checks the glitter spray and its retirement.
+- Expired glitter was still travelling below the wardrobe. Retiring it removes a spurious 737 px lower overrun from the fitting measurement. src/data/wardrobe.ts now leaves 69 px above and 140 px below Legend at 720p. Reviewed the beard, medal, both sides on a foreign shore, return, crowded selections and rematch. [Render record](QUEEN_RENDER_CHECKS.md).
+- Passed 20 Legend checks, 37 character and beard checks, types, lint, build and four Chrome tests in both graphics modes including an older save. No profile, simulation, dialogue or recording changes. Casablanca passed both checks on the live 7546772. Next comes Sahara Bellum.
+
 ## 2026-12-28 · Codex · Hippolyta Hotness and her armoured panther
 
 - src/data/queenIdentity.ts, src/render/queen.ts and src/render/queen/{face,performance,amazons}.ts give Hippolyta a square jaw, a break in one brow, a high ponytail and a sprinter’s stance. She draws her fists back in opposition and steadies her head above the moving shoulders. The eagle appears on the dark breastplate and on the panther at Legend. The flags now ripple from the poles.
