@@ -187,7 +187,7 @@ export function frostholm(world: T.Group, court:Civilisation, renderer: T.WebGLR
     'carpenter' as const,
   ]
   const staff = roles.map((role, i) => {
-    const rig = makeVillager(role, 181 + i, true,court.art.villagers,false,court.art.architecture),
+    const rig = makeVillager(role, 181 + i, true, court.art.villagers, false, court.art.architecture, true),
       shade = shadow(1.38, 1.23, 0.84)
     shade.position.y = 0.045
     rig.root.add(shade)

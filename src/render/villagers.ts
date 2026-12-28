@@ -4,6 +4,7 @@ import { Batch } from './craft'
 import { Sculpt, gold } from './queen/sculpt'
 import { clothes, wardrobe, outfit, head, leather, type VillagerRole } from './folk/costume'
 import { machineBody, machineLimb } from './folk/automata'
+import { jellyBody, jellyLimb } from './folk/jellies'
 import { cargoFor } from './folk/cargo'
 
 export type { VillagerRole }
@@ -123,7 +124,15 @@ function clothedLimb(role: VillagerRole, s: number, body: Group, figure: Group, 
 
 /** The sculpt uses centimetres locally. The returned hand anchors follow the
  * wrists so handlines can stay attached through the entire catch. */
-export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool', compact = false, style = '') {
+export function makeVillager(
+  role: VillagerRole,
+  seed: number,
+  worker = false,
+  fabric = 'wool',
+  compact = false,
+  style = '',
+  rival = false,
+) {
   // Damask is also used in France. Only the kasbah workforce wears the wrapped headcloth.
   if (style === 'kasbah' && fabric === 'damask') fabric = 'kasbah'
   // Only village actors receive the owning settlement style. The troops keep their own wings.
@@ -136,19 +145,26 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
   figure.scale.setScalar(clothes[role].size * 0.01)
   const armoured = fabric === 'axiomArmour'
   const machine = armoured || (style === 'presswork' && fabric === 'axiom')
-  if (!machine) outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
-  const face = machine ? machineBody(role, body, armoured) : head(role, seed, fabric, compact).addTo(body)
+  const jelly = style === 'upfall' && fabric === 'pelagia'
+  if (!machine && !jelly) outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
+  const face = jelly
+    ? jellyBody(role, body, rival)
+    : machine
+      ? machineBody(role, body, armoured)
+      : head(role, seed, fabric, compact).addTo(body)
   const child = role === 'child'
   face.position.set(0, child ? 99 : 102, 0)
   if (child) face.scale.setScalar(1.13)
   const cargo = cargoFor(role).addTo(body)
   function limb(s: number) {
-    const { shoulder, elbow, hip } = machine
-      ? machineLimb(s, body, figure)
-      : clothedLimb(role, s, body, figure, fabric, compact)
+    const { shoulder, elbow, hip } = jelly
+      ? jellyLimb(s, body)
+      : machine
+        ? machineLimb(s, body, figure)
+        : clothedLimb(role, s, body, figure, fabric, compact)
     shoulder.position.set(s * 19.4, 75, 0)
     elbow.position.y = -19.5
-    hip.position.set(s * 9.15, 42, 0)
+    hip.position.set(s * 9.15, jelly ? 57 : 42, 0)
     const hand = new Group()
     hand.position.y = -19
     elbow.add(hand)
@@ -166,6 +182,7 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
     : undefined
   const hammer = new Group()
   if (worker || role === 'carpenter') {
+    if (jelly) hammer.name = 'pelagia-hammer'
     const b = new Batch()
     b.rod([0, 0, -8], [0, 0, 20], 1.74, 0xac6c31)
     b.box([0, 0, 16], [9.2, 16, 8], 0x754421, [0, 0, 0], 0.9)
@@ -270,6 +287,17 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
       0.19 * sin(t * 1.36 + offset) - 0.068 * stride,
       0.042 * sin(t * 1.99 + offset),
     )
+    // Contract the bell on the upstroke. Cargo, tools and handlines keep their rigid anchors.
+    const greeting = cheer || action === 'wave'
+    const pulse = jelly && moving ? sin(beat * 0.5) : breath
+    const windup = jelly && working ? (1 - reach) * (1 + 0.5 * reach) : 0
+    if (jelly) {
+      const width = (child ? 1.13 : 1) * (1 - 0.047 * pulse)
+      face.scale.set(width, (child ? 1.13 : 1) * (1 + 0.077 * pulse), width)
+      face.position.y = (child ? 99 : 102) + 2.6 * pulse + (greeting ? 4 : 3.5 * windup)
+      face.rotation.x -= 0.15 * windup
+      hammer.rotation.x = greeting ? 1.32 : 1.35 * windup
+    }
     if (loads) {
       for (const part of Object.values(loads)) part.visible = false
     }
@@ -281,14 +309,21 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
       if (prop.visible) prop.rotation.set(-0.88 + 0.38 * reach, 0, chopping ? 0.65 * (1 - reach) : 0)
     }
     for (const { s, hip, shoulder, elbow } of joints) {
-      hip.rotation.x = s * stride * (child ? 0.52 : carry ? 0.29 : 0.37)
-      // Lower the support leg through the arc so the planted boot stays on the quay.
-      const lean = hip.rotation.x
-      hip.position.y =
-        42 * cos(lean) -
-        3.29 * sin(lean) +
-        2.14 * Math.abs(lean) +
-        max(0, -s * cos(beat)) * (moving ? 6.3 : 0)
+      if (jelly) {
+        // Trail behind the direction of travel and gather the streamers up on a deep dive.
+        hip.rotation.x = (moving ? 0.43 : 0.09) + s * 0.16 * pulse - body.rotation.x
+        hip.rotation.z = s * (0.12 + 0.14 * sin(t * 3 + offset + s))
+        hip.scale.y = 1 - 0.34 * body.rotation.x
+      } else {
+        hip.rotation.x = s * stride * (child ? 0.52 : carry ? 0.29 : 0.37)
+        // Lower the support leg through the arc so the planted boot stays on the quay.
+        const lean = hip.rotation.x
+        hip.position.y =
+          42 * cos(lean) -
+          3.29 * sin(lean) +
+          2.14 * Math.abs(lean) +
+          max(0, -s * cos(beat)) * (moving ? 6.3 : 0)
+      }
       let upper = -0.076 - s * stride * 0.41,
         lower = -0.24,
         side = 0.125 + 0.037 * breath,
@@ -299,9 +334,17 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
         side = 0.12
         inward = 0.14
       } else if (cheer || (action === 'wave' && s === 1)) {
-        upper = -1.6
-        lower = -1.25 - 0.27 * sin(t * 7.9 + offset)
-        side = (cheer ? 0.51 : 0.32) + 0.24 * sin(t * 8.63 + offset + s)
+        const sway = sin(t * 7.9 + offset)
+        if (jelly) {
+          upper = -1.4 - 0.45 * sway
+          lower = -0.95 - 0.15 * sway
+          side = 0.9 + 0.15 * sin(t * 8.63 + offset + s)
+          inward = -1.34
+        } else {
+          upper = -1.6
+          lower = -1.25 - 0.27 * sway
+          side = (cheer ? 0.51 : 0.32) + 0.24 * sin(t * 8.63 + offset + s)
+        }
       } else if (action === 'aim') {
         // Keep the head inside the fixed headgear while the weapon arm extends.
         upper = s < 0 ? -1.14 : -0.78
@@ -314,13 +357,18 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
         inward = 0.64
         side = 0.03
       } else if (working) {
-        const lift = mining ? 2.54 : chopping ? 1.94 : 1.68
+        const lift = jelly ? 1.4 : mining ? 2.54 : chopping ? 1.94 : 1.68
         upper = s < 0 && !task ? -0.63 : -lift + (lift - (chopping ? 1.05 : 0.8)) * reach
         lower = s < 0 && !task ? -0.61 : -1.06 + 0.66 * reach
         // Swing the tool outside the ears and headgear, then bring it back to the same contact point.
         side = task ? -0.24 : 0.07
         if ((fabric === 'sprite' || machine) && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
         inward = task ? 0.36 : 0.56
+        // Curl out around the rim, then return to the ordinary strike point.
+        if (jelly && (task || s > 0)) {
+          side += 0.8 * windup
+          inward -= (task ? 0.95 : 1.3) * windup
+        }
       }
       shoulder.rotation.set(upper, 0, s * side, 'XZY')
       elbow.rotation.set(lower, -s * inward, 0, 'YXZ')

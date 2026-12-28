@@ -6,7 +6,7 @@ Open a nation to compare its game models. Each pair shows the earlier design on 
 | --- | --- | --- |
 | 1 | [Vikings](vikings.jpg) | |
 | 2 | [Egyptians](egypt.jpg) | |
-| 3 | [Higher Jellies](pelagia.jpg) | |
+| 3 | [Higher Jellies](pelagia.jpg) | [Villagers and portraits](pelagia-villagers.jpg) · [Jobs and outpost](pelagia-jobs.jpg) · [Tool swings and save](pelagia-tools.jpg) |
 | 4 | [Japan](japan.jpg) | |
 | 5 | [Jaguar Court](mexicana.jpg) | |
 | 6 | [China](china.jpg) | |

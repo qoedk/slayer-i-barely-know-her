@@ -2,12 +2,14 @@
 // Copy the comparison revision's src tree to output/next/before first.
 // The snapshot needs a tsconfig.json using jsxImportSource "preact" for TSX dependencies.
 // --jobs includes residents, cargo, tool and hammer poses in the same WebGL session.
+// --workers-only limits portrait updates to the workers row and includes --jobs.
 // --menus also refreshes this court's rows in the three shared command sheets.
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 const court = process.env.COURT
-const output = court ? 'output/next/' + court : 'output/p11'
+const workersOnly = process.argv.includes('--workers-only')
+const output = court ? 'output/next/' + court + (workersOnly ? '-workers' : '') : 'output/p11'
 await mkdir(output, { recursive: true })
 const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false, hmr: false } })
 await server.listen()
@@ -24,7 +26,7 @@ try {
   await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(url + 'preview.html')
   const { sheets, counts, atlas, menuRows } = await page.evaluate(
-    async ({ court, menus, jobs }) => {
+    async ({ court, menus, jobs, workersOnly }) => {
       const T = await import('/node_modules/three/build/three.module.js')
       const {
         settings: { camera: c },
@@ -43,7 +45,9 @@ try {
         { fjord: rows.fjordPortraits, delta: rows.deltaPortraits, petal: rows.portraits }[atlas] ??
         rows.lakePortraits
       const locked = ['range', 'archer', 'catapult', 'mage']
-      const keys = [
+      const civilians = ['workers', 'porter', 'baker', 'weaver', 'carpenter', 'child']
+      const references = ['vikings', 'fae', 'axiom']
+      const keys = workersOnly ? [...civilians, 'guard', 'archer', 'mage', ...references] : [
         ...portraits.filter((k) => court !== 'japan' || !['hippo', 'fjord'].includes(k)),
         ...['patrol', 'valkyrie', 'herbalist'].filter((k) => !portraits.includes(k)),
         'hangar',
@@ -79,7 +83,13 @@ try {
               2,
               rival,
             )
-          if (['workers', 'porter', 'baker', 'weaver', 'carpenter', 'child'].includes(key)) {
+          if (workersOnly && references.includes(key)) {
+            const owner = courtFor(factionSlug(key)).art
+            const actor = makeVillager('porter', 1, true, owner.villagers, false, owner.architecture)
+            if (action) actor.pose(0.32, 'carry', 1)
+            return actor.root
+          }
+          if (civilians.includes(key)) {
             const actor = makeVillager(
               key === 'workers' ? 'fisher' : key,
               1,
@@ -87,6 +97,7 @@ try {
               art.villagers,
               false,
               style,
+              rival,
             )
             if (typeof action === 'object')
               actor.animate(action.time, action.pose, 0, action.load, action.hammer, true, action.tool)
@@ -202,7 +213,7 @@ try {
       }
       renderer.setSize(64, 64)
       for (const [row, key] of portraits.entries()) {
-        if (locked.includes(key) || !keys.includes(key)) continue
+        if (locked.includes(key) || !keys.includes(key) || (workersOnly && key !== 'workers')) continue
         pen.clearRect(0, row * 64, 384, 64)
         const o = fresh(key)
         for (let j = 0; j < frames; j++) {
@@ -349,13 +360,39 @@ try {
           }
         }
         sheets.jobs = a.toDataURL()
+        if (workersOnly) {
+          // A frontal sequence makes it possible to spot a tool cutting through the face mid-stroke.
+          const motions = [
+            ...poses.filter(([, , action]) => action.pose === 'work'),
+            ['Greeting', 'carpenter', { pose: 'wave', hammer: true }],
+            ['Celebration', 'child', { pose: 'celebrate' }],
+          ]
+          const strip = canvas(6 * size, 2 * motions.length * size)
+          const paint = strip.getContext('2d')
+          for (const [i, [, key, pose]] of motions.entries()) {
+            for (const [k, make] of [old, fresh].entries()) {
+              scene.background = new T.Color(k ? 0x263645 : 0x192532)
+              for (let j = 0; j < 6; j++) {
+                const actor = make(key, false, { ...pose, time: j * 0.11 })
+                draw(actor, 0.34, 0.15, 0.92)
+                paint.drawImage(renderer.domElement, j * size, (2 * i + k) * size)
+              }
+            }
+          }
+          sheets.strokes = strip.toDataURL()
+        }
       }
       // Release the sheet renderer before opening the match on this page.
       renderer.dispose()
       renderer.forceContextLoss()
       return { sheets, counts, atlas, menuRows }
     },
-    { court, menus: process.argv.includes('--menus'), jobs: process.argv.includes('--jobs') },
+    {
+      court,
+      workersOnly,
+      menus: !workersOnly && process.argv.includes('--menus'),
+      jobs: workersOnly || process.argv.includes('--jobs'),
+    },
   )
   for (const [name, data] of Object.entries(sheets))
     await writeFile(output + '/' + name + '.png', Buffer.from(data.split(',')[1], 'base64'))

@@ -626,9 +626,11 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         ).scale.setScalar(0.78)
       for (const [j, h] of t.hands.entries()) {
         if (h.down) continue
-        const id = (2*i+Number(t.ally)) * economy.arrivals.length + j
+        const id = (2 * i + Number(t.ally)) * economy.arrivals.length + j
+        const jelly = art.architecture === 'upfall'
         if (!workers[id]) {
-          workers[id] = makeVillager('porter', 20 + id, true,art.villagers,false,art.architecture)
+          const role = jelly ? ({ grain: 'baker', timber: 'porter', ore: 'weaver' } as const)[h.kind] : 'porter'
+          workers[id] = makeVillager(role, 20 + id, true, art.villagers, false, art.architecture, !t.ally)
           root.add(workers[id]!.root)
           batches.push(crowd(root, [workers[id]!.root]))
         }
@@ -636,15 +638,16 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         a.root.visible = true
         a.root.position.set(h.position.x, 0.78, h.position.z)
         const next = h.path[0]
+        const building = jelly && t.building?.worker === j && !next && !h.load
         if (next) a.root.rotation.y = Math.atan2(next.x - h.position.x, next.z - h.position.z)
         a.animate(
           time,
           h.load ? 'carry' : next ? 'walk' : 'work',
           0,
           h.load ? h.kind : undefined,
-          false,
+          building,
           !!next,
-          h.kind,
+          building ? undefined : h.kind,
         )
       }
     }
