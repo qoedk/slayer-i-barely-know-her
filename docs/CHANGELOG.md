@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Xbox Edge handover and release check
+
+- Added [XBOX_EDGE_HANDOVER.md](XBOX_EDGE_HANDOVER.md) and linked it from [GRAPHICS.md](GRAPHICS.md). Recorded the console reports, launch codes, save precautions, retry behaviour, portrait and shader changes, relevant files, test evidence and the next console check. Documentation only. No runtime, asset, data key or save changes.
+- Confirmed the [Xbox release](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52290279579) passed 995 tests in 37 files. The [later Pages build](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52375081950) includes that fix. The public HTML for `?x`, `?x1` and `?w1` showed `050fa9f`. Earlier public Chrome gameplay checks ran on `d98a97c`. Locally reran all 16 launch parser tests, verified the preview command lists 39 Chrome cases and checked the handover links and commit references.
+- Physical Xbox Edge startup, controls and play after the CPU portrait change remain open. Record the displayed revision, final URL suffix and last working step. On failure include the pass, GL code and Basic shader result where available. This handover is a local commit with no deployment.
+
 ## 2026-12-28 · Codex · Rival spending, expansion and the play log
 
 - Worked on existing local main from `050fa9f`, preserving the extra Axiom reload check and the builder recovery work in `9204ae4`. The [balance notes](RIVAL_BALANCE.md) cover the reports, research, matched results, limits and repeat commands. In one long game 123 scout orders consumed 5,535 of 9,092 Grain. The rival had six capital buildings plus three outposts and never paid to advance. No private play logs, diagnostic ZIPs or personal notes are tracked.

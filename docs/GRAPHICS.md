@@ -1,5 +1,7 @@
 # Graphics support and recovery
 
+The [Xbox Edge handover](XBOX_EDGE_HANDOVER.md) brings together the console reports, release history, test evidence and next steps for each startup result.
+
 ## Playing
 
 Choose **Options → Graphics → Xbox** for simpler shaders. Xbox keeps the Safe pixel budget and frame target. It replaces physically based lighting with vertex lighting, uses still water and shades explored territory from the same depth and visibility map. The [harbour and wardrobe](art/xbox-scene.jpg) use short shaders on both WebGL versions. The game draws both [queen portraits](art/xbox-medals.jpg) on the CPU from the same costume models. Starting in Xbox mode also skips crowd batching and shader precompilation.
@@ -8,10 +10,11 @@ Type one of these addresses in Xbox Edge. Save any current game in a named slot 
 
 ```text
 https://qoedk.github.io/slayer-i-barely-know-her/?x
+https://qoedk.github.io/slayer-i-barely-know-her/?x1
 https://qoedk.github.io/slayer-i-barely-know-her/?w1
 ```
 
-Both start Xbox graphics on seed 73. `?x` tries WebGL 2 first. Add one character to make `?x1`, or type `?w1`, to force WebGL 1. Append S and one to six digits to choose another seed, for example `?xS981` or `?w1S981`. The short codes ignore case. `?S981` on its own uses your normal graphics settings. The original long addresses still work.
+All three start Xbox graphics on seed 73. `?x` tries WebGL 2 first. Add one character to make `?x1`, or type `?w1`, to force WebGL 1. Append S and one to six digits to choose another seed, for example `?xS981` or `?w1S981`. The short codes ignore case. `?S981` on its own uses your normal graphics settings. The original long addresses still work.
 
 The short address stays in the bar. Reloading the tab uses its matching checkpoint. A fresh visit to that address starts the test again. Use a named save to keep a particular match. If WebGL 2 fails at startup and the game reloads with `?w1`, it has switched to WebGL 1.
 
