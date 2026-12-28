@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Consolidated work and Git audit
+
+- Added [the consolidated plan](CONSOLIDATED_PLAN.md) and linked it from ROADMAP.md. Checked recent chat handoffs, the notes, primary and nested worktrees, branches, stashes, GitHub PRs, issues, publish history and served revision 050fa9f. No game files, assets, data or storage keys changed.
+- At 61071ac the independent merge previews found one conflicting file for 98b6839 and nine for f615fa0. No integration, cleanup or deployment. Local inventory stays outside Git. Browser, device, player, Hall, campaign and release checks remain open. Documentation review only.
+
 ## 2026-12-28 · Codex · Local balance checkpoint and handoff
 
 - Game changes are in `02831a0` on existing main. The [Xbox handoff](XBOX_EDGE_HANDOVER.md) in `5e4f7a9` followed during verification and changed documentation only. The local build displays `5e4f7a9`. This entry and [the verification record](RIVAL_BALANCE.md#verification-and-open-checks) add no game changes or storage keys. Nothing from this balance batch was pushed or deployed.

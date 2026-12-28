@@ -1,5 +1,7 @@
 # Roadmap and civilisation handoff
 
+Start with the [consolidated plan and Git inventory](CONSOLIDATED_PLAN.md) for the 28 December handoffs, local campaign implementation and release checks.
+
 **Public beta, 28 December 2026.** Use the [release checklist](RELEASE_STATUS.md) for the live features, [test record](RELEASE_REHEARSAL.md) for build and browser coverage, and [private playtest guide](BETA_TEST.md) for the next sessions. The [changelog](CHANGELOG.md) records each release. The earlier milestones below preserve the original development sequence.
 
 ## Play and art additions · 28 December 2026
