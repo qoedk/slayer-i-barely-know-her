@@ -3,13 +3,14 @@ import { Group, MathUtils } from 'three'
 import { Batch } from './craft'
 import { Sculpt, gold } from './queen/sculpt'
 import { clothes, wardrobe, outfit, head, leather, type VillagerRole } from './folk/costume'
+import { machineBody, machineLimb } from './folk/automata'
 import { cargoFor } from './folk/cargo'
 
 export type { VillagerRole }
 import type { Gesture as VillagerAction } from '../data/life'
 const { sin, cos, max } = Math
 
-function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric: string, compact: boolean) {
+function clothedLimb(role: VillagerRole, s: number, body: Group, figure: Group, fabric: string, compact: boolean) {
   const { skin, cloth, sash } = wardrobe(role, fabric)
   const sleeve = new Sculpt(compact),
     arm = new Sculpt(compact),
@@ -48,7 +49,6 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
     1,
   )
   const shoulder = sleeve.addTo(body)
-  shoulder.position.set(s * 19.4, 75, 0)
   arm.line(
     [
       [0, 0, 0],
@@ -83,10 +83,6 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
   arm.ball([0, -19, 0], [5.1, 6.21, 5.41], skin, 8)
   arm.ball([-s * 3.74, -16.89, 1.91], [2.28, 3.6, 2.17], skin, 6, s * 0.38)
   const elbow = arm.addTo(shoulder)
-  elbow.position.y = -19.5
-  const hand = new Group()
-  hand.position.y = -19
-  elbow.add(hand)
   leg.line(
     [
       [0, 0, 0],
@@ -122,8 +118,7 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
   leg.ball([0, -35.4, 3.1], [7.47, 5.95, 10.38], 0x653c2d, 8)
   leg.ball([0, -39.47, 3.29], [7.74, 2.6, 10.87], 0x352625, 8)
   const hip = leg.addTo(figure)
-  hip.position.set(s * 9.15, 42, 0)
-  return { s, hip, shoulder, elbow, hand }
+  return { shoulder, elbow, hip }
 }
 
 /** The sculpt uses centimetres locally. The returned hand anchors follow the
@@ -139,14 +134,28 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
   root.add(figure)
   figure.add(body)
   figure.scale.setScalar(clothes[role].size * 0.01)
-  outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
-  const face = head(role, seed, fabric, compact).addTo(body)
+  const armoured = fabric === 'axiomArmour'
+  const machine = armoured || (style === 'presswork' && fabric === 'axiom')
+  if (!machine) outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
+  const face = machine ? machineBody(role, body, armoured) : head(role, seed, fabric, compact).addTo(body)
   const child = role === 'child'
   face.position.set(0, child ? 99 : 102, 0)
   if (child) face.scale.setScalar(1.13)
   const cargo = cargoFor(role).addTo(body)
-  const right = limbs(role, -1, body, figure, fabric, compact),
-    left = limbs(role, 1, body, figure, fabric, compact)
+  function limb(s: number) {
+    const { shoulder, elbow, hip } = machine
+      ? machineLimb(s, body, figure)
+      : clothedLimb(role, s, body, figure, fabric, compact)
+    shoulder.position.set(s * 19.4, 75, 0)
+    elbow.position.y = -19.5
+    hip.position.set(s * 9.15, 42, 0)
+    const hand = new Group()
+    hand.position.y = -19
+    elbow.add(hand)
+    return { s, hip, shoulder, elbow, hand }
+  }
+  const right = limb(-1),
+    left = limb(1)
   const joints = [right, left]
   const loads = worker
     ? {
@@ -308,9 +317,9 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
         const lift = mining ? 2.54 : chopping ? 1.94 : 1.68
         upper = s < 0 && !task ? -0.63 : -lift + (lift - (chopping ? 1.05 : 0.8)) * reach
         lower = s < 0 && !task ? -0.61 : -1.06 + 0.66 * reach
-        // Swing the tool outside the leaf ears, then bring it back to the same contact point.
+        // Swing the tool outside the ears and headgear, then bring it back to the same contact point.
         side = task ? -0.24 : 0.07
-        if (fabric === 'sprite' && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
+        if ((fabric === 'sprite' || machine) && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
         inward = task ? 0.36 : 0.56
       }
       shoulder.rotation.set(upper, 0, s * side, 'XZY')

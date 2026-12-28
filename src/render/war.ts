@@ -1,3 +1,4 @@
+import { machineGear } from './axiom'
 import { equip, furnish } from './fittings'
 import { artillery, bowKit } from './artillery'
 import { pelagiaModel } from './pelagia'
@@ -425,11 +426,14 @@ export function mount(animal = 'horse') {
   return { horse, legs }
 }
 export function model(kind: Unit, rival: boolean, seed: number, art: Civilisation['art'], role = 0, compact = false) {
+  // Keep the approved Nail Technician, Chill Pill and Throwing Arm rigs intact.
+  const machine = art.units === 'axiom' && !flying(kind) &&
+    (role !== 0 || (kind !== 'archer' && kind !== 'mage' && kind !== 'catapult'))
   const rig = makeVillager(
     kind === 'guard' || (role === 4 && art.units === 'cavalry') ? 'weaver' : 'porter',
     seed,
     false,
-    art.units === 'jaguar' ? 'quilt' : art.villagers === 'wool' ? 'uniform' : art.villagers,
+    machine ? 'axiomArmour' : art.units === 'jaguar' ? 'quilt' : art.villagers === 'wool' ? 'uniform' : art.villagers,
     compact,
   )
   const egypt = art.units === 'chariot'
@@ -437,7 +441,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
   // The floating bell replaces the humanoid rig only for the two basic ranks.
   const bell = art.units === 'pelagia' && !role && (kind === 'mage' || kind === 'archer')
   if (bell) rig.root.clear()
-  const gear = art.units === 'pelagia' && (kind === 'catapult' || bell)
+  const gear = machine ? machineGear(kind, rival, role) : art.units === 'pelagia' && (kind === 'catapult' || bell)
     ? pelagiaModel(kind, rival, compact)
     : kind === 'catapult' && art.units === 'cavalry'
       ? artillery(false, rival)
@@ -464,7 +468,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
       rig.root.add(glow(0, 1.21, 0, 0.94, 0x66fffc))
     }
   }
-  if (kind !== 'ram' || (art.units !== 'cavalry' && art.units !== 'samurai'))
+  if (!machine && (kind !== 'ram' || (art.units !== 'cavalry' && art.units !== 'samurai')))
     equip(gear,art.units,kind,role,rival)
   rig.root.add(gear)
   rig.root.scale.setScalar(art.units==='procession' && kind==='berserker'?.95:kind === 'berserker' ? 1.34 : 1.16)
@@ -528,7 +532,7 @@ export function model(kind: Unit, rival: boolean, seed: number, art: Civilisatio
     equip(engine,art.units,kind,role,rival)
     rig.root.add(engine)
   }
-  if (!egypt && kind === 'chariot') {
+  if (!egypt && !machine && kind === 'chariot') {
     const cart = new Batch()
     for (const d of [-1, 1]) {
       cart.rod([d * 0.44, -0.22, -0.33], [d * 0.55, -0.22, -0.33], 0.39, 0xd19c49, 0.39, 12)
@@ -653,6 +657,7 @@ function soldier(
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
   const aiming = !role && art.units !== 'pelagia' && (kind === 'archer' || kind === 'mage')
+  const piston = kind === 'ram' && art.units === 'axiom' ? gear.getObjectByName('ram-piston') : undefined
   const lever = kind === 'catapult' ? gear.getObjectByName('throwing-arm') : undefined
   const root = new T.Group()
   let magic: T.Sprite | undefined
@@ -752,6 +757,7 @@ function soldier(
       seed,
     )
     if (role === 4 && art.units === 'cavalry') gear.scale.x = 1 + 0.088 * sin(t * 4.9)
+    if (piston) piston.position.z = 0.338 * lunge
     if (lever) lever.rotation.x = swing >= 0 && swing < 1 ? 1.56 * sin(PI * Math.sqrt(swing)) : 0
     gear.position.y = (u.moving || u.sidestep ? 0.022 : 0.008) * sin(t * 12 + u.id)
     if (art.units === 'pelagia' && !role && (kind === 'mage' || kind === 'archer' || kind === 'catapult')) {

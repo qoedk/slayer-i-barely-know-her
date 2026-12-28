@@ -29,6 +29,24 @@ export function creature(g: Batch, type: string) {
       g.box([s * 0.47, 0.42, 0], [0.28, 0.47, 1.66], 0x423e4a)
       for (const z of [-0.54, 0, 0.54]) g.rod([s * 0.59, 0.42, z], [s * 0.64, 0.42, z], 0.17, brass)
     }
+    if (type === 'axiom' || type === 'reconFerret') {
+      // Plate the mount itself, keeping the rider and saddle clear of the moving wheels.
+      for (const d of both) {
+        g.box([d * 0.49, 0.693, -0.064], [0.371, 0.144, 1.932], type === 'axiom' ? 0xf79723 : 0x7994a5)
+        for (let i = -1; i <= 1; i++) {
+          const z = i * 0.542
+          g.rod([d * 0.644, 0.374, z], [d * 0.722, 0.374, z], 0.261, ink, 0.269)
+          g.rod([d * 0.721, 0.374, z], [d * 0.754, 0.374, z], 0.178, 0xbac7cd, 0.154)
+          g.rod([d * 0.754, 0.374, z], [d * 0.793, 0.374, z], 0.104, brass, 0.077)
+        }
+        for (let j = -3; j <= 3; j++) g.box([d * 0.49, 0.149, j * 0.243], [0.379, 0.106, 0.166], ink)
+        g.box([d * 0.473, 1.163, 0.474], [0.074, 0.304, 0.281], 0xf79723)
+      }
+      if (type === 'reconFerret') {
+        g.rod([0, 0.851, 0.843], [0, 0.851, 1.171], 0.177, ink, 0.113)
+        g.rod([0, 0.851, 1.17], [0, 0.851, 1.208], 0.093, 0x6befff)
+      }
+    }
     if (type === 'kit')
       for (const s of both) g.rod([s * 0.1, 0.85, -0.6], [s * 0.68, 1.1, -1.23], 0.06, 0xbec5ce, 0.17)
     if (type === 'reconFerret' || type === 'kit') {

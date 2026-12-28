@@ -143,16 +143,38 @@ function site(k: NewCourt, style: string, kind: string, seed: number, rival: boo
             for (const s of both) {
               g.box([x + s * r * 0.65, h * 0.57, z], [r * 0.53, h * 1.14, r * 1.7], 0xe8dbc4)
               g.box([x + s * r * 0.65, h * 0.87, z + r * 0.86], [r * 0.35, h * 0.056, 0.054], c)
-              g.rod(
-                [x + s * r * 0.64, h, z - 0.33 * r],
-                [x + s * r * 0.64, h * 1.41, z - 0.33 * r],
-                r * 0.17,
-                ink,
-              )
+              if (['range', 'mine', 'yard', 'forge', 'workshop', 'store'].includes(kind)) {
+                g.rod(
+                  [x + s * r * 0.64, h, z - 0.33 * r],
+                  [x + s * r * 0.64, h * 1.41, z - 0.33 * r],
+                  r * 0.17,
+                  ink,
+                )
+              }
+              if (kind !== 'range') {
+                const side = x + s * r * 0.65
+                g.box([side, h * 0.114, z], [r * 0.601, h * 0.222, r * 1.78], 0x46475b)
+                g.box([side, h * 0.636, z + r * 0.861], [r * 0.405, h * 0.326, 0.063], ink)
+                for (let i = 0; i < 3; i++)
+                  g.box(
+                    [side, h * (0.552 + i * 0.084), z + r * 0.868 + 0.032],
+                    [r * 0.257, h * 0.029, 0.033],
+                    i === 2 ? c : 0x9cadbd,
+                  )
+                g.box([x + s * r * 0.914, h * 0.613, z - r * 0.418], [0.08, h * 0.767, r * 0.153], 0x697483)
+                g.box([side, h * 1.146, z], [r * 0.536, 0.074, r * 1.713], 0x525668)
+              }
             }
             for (let j = 0; j < 4; j++)
               g.box([x, h * 0.94, z + r * (0.51 - 0.34 * j)], [0.67 * r, 0.12, 0.15 * r], c)
             g.box([x, h * 0.29, z + r * 0.71], [0.55 * r, h * 0.58, 0.07], c)
+            if (kind !== 'range') {
+              for (const d of both)
+                g.box([x + d * r * 0.308, h * 0.335, z + r * 0.743], [0.093, h * 0.665, 0.146], 0x92acbc)
+              g.box([x, h * 0.667, z + r * 0.768], [r * 0.728, 0.112, 0.187], 0x92acbc)
+              for (let j = 1; j <= 3; j++)
+                g.box([x, h * j * 0.134, z + r * 0.72 + 0.035], [r * 0.511, 0.038, 0.034], ink)
+            }
           }
         }
       })
