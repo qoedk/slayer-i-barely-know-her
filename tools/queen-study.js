@@ -60,6 +60,9 @@ function draw(p, rig, x, y, w, h, scale, elev, rot, centre, background, grey = f
 }
 const encode = (p) => p.canvas.toDataURL('image/jpeg', 0.942)
 const { pitch, angle, normal } = settings.camera
+// The newest courts use a bright accent as their deep colour. Reserve
+// it for the in-game medal and use their shadow behind gold labels.
+const wash = (c) => ['fae', 'pelagia', 'axiom'].includes(c.id) ? c.theme.shade : c.theme.deep
 const stages = ['HEARTH', 'BANNER', 'CROWN', 'LEGEND']
 function clear(rig) {
   scene.remove(rig.root)
@@ -107,7 +110,7 @@ export async function review(id) {
             metrics.bounds.push([b.min.toArray(), b.max.toArray()])
             const ground = publicRow.createRadialGradient(363 + 250 * age, 126, 5, 363 + 250 * age, 126, 170)
             ground.addColorStop(0, '#67757a')
-            ground.addColorStop(1, c.theme.deep)
+            ground.addColorStop(1, wash(c))
             draw(publicRow, rig, 238 + 250 * age, 2, 248, 280, 61, 0.16, -0.28, 1.91, ground)
           }
           if (age === 0 || age === 1) {
@@ -120,7 +123,7 @@ export async function review(id) {
             if (version && age === 1) {
               const backdrop = close.createRadialGradient(165, 119, 10, 165, 119, 210)
               backdrop.addColorStop(0, '#859290')
-              backdrop.addColorStop(0.8, c.theme.deep)
+              backdrop.addColorStop(0.8, wash(c))
               backdrop.addColorStop(1, pine)
               draw(close, rig, 0, 0, 320, 258, special ? 148 : 245, 0.13, -0.25, head, backdrop)
               label(close, c.queen.name, 160, 287, 22, cream, true, 306)
@@ -275,7 +278,7 @@ export function film(id) {
   const scale = Math.min(109, 640 / span)
   const floor = large.createRadialGradient(320, 358, 5, 320, 350, 432)
   floor.addColorStop(0, '#67757a')
-  floor.addColorStop(0.7, c.theme.deep)
+  floor.addColorStop(0.7, wash(c))
   floor.addColorStop(1, pine)
   const smallGround = '#15333b'
   p.fillStyle = gold
@@ -287,7 +290,7 @@ export function film(id) {
   for (let n = 0; n < 3; n++) {
     const rig = makeQueen(n, { ...d, beard: false })
     scene.add(rig.root)
-    rig.animate(0.82, 0, 0, 1)
+    rig.animate(id === 'fae' ? 0.55 : 0.82, 0, 0, 1)
     draw(small, rig, 200 * n, 0, 198, 214, 56, 0.12, -0.22, 1.56, smallGround)
     clear(rig)
     label(p, stages[n], 762 + 200 * n, 673, 14, gold)

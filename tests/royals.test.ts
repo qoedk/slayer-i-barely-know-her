@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali', 'fae'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -507,4 +507,32 @@ test('Sahara’s spotted leopard walks through the centre of both treasury gates
     ['leopard-tail', 1, 'y'], ['leopard-tip', 1, 'x'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
   ])
   expect(path.some((v) => v.z < -101)).toBe(true)
+})
+
+test('Polly beats her wings at every age and releases seven wishes with a darting courier at Legend', () => {
+  const shape = courts.find((c) => c.id === 'fae')!.queen.design
+  for (const age of [0, 1, 2, 3] as const) {
+    const rig = makeQueen(age, shape)
+    expect(rig.root.getObjectsByProperty('name', 'fae-companion')).toHaveLength(age === 3 ? 1 : 0)
+    expect(rig.root.getObjectsByProperty('name', 'wish-seed')).toHaveLength(age === 3 ? 7 : 0)
+    const wings = rig.root.getObjectsByProperty('name', 'meadow-wing')
+    const feelers = rig.root.getObjectsByProperty('name', 'pollen-feeler')
+    expect(wings).toHaveLength(4)
+    expect(feelers).toHaveLength(2)
+    const rest = [...wings, ...feelers].map((j) => j.rotation.clone())
+    rig.animate(1.34, 0, 0)
+    for (const [k, j] of [...wings, ...feelers].entries()) expect(rest[k]!.equals(j.rotation)).toBe(false)
+    if (age === 3) {
+      const pet = rig.root.getObjectByName('fae-companion')!
+      rig.animate(1.21, 0, 0, 0)
+      expect(pet.scale.x).toBe(0)
+      rig.animate(1.21, 0, 0, 1)
+      expect(pet.scale.x).toBe(1)
+    }
+  }
+  const route = lap('fae', 'fae-companion', 80, [
+    ['courier-wing', 4, 'z'], ['courier-abdomen', 1, 'y'],
+  ])
+  const steps = route.slice(1).map(({ x, z }, i) => Math.hypot(route[i]!.x - x, route[i]!.z - z))
+  expect(Math.max(...steps)).toBeGreaterThan(5 * Math.min(...steps))
 })

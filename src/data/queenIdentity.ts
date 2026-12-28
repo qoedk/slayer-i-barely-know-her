@@ -276,4 +276,18 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [2.18, 4.32, 0.69, -0.39, 0.93],
     walk: [1.03, 1.31, 0.53, 1.21, -0.062, 0.74],
   },
+  // Polly pauses to judge each flower, tips forward and springs back as the pollen takes flight.
+  fae: {
+    outline: [10.38, 8.71, 0.69, 0.97, 1.26],
+    cheek: [6.23, -1.34, 1.79],
+    eye: [4.51, 1.09, 1.4, 0.69, 0.35, 0.21],
+    brow: [-0.08, 0.83, 0.68, 0.44],
+    nose: [0.91, -0.44, 0.44, 1.04, -0.11],
+    smile: [3.58, -2.36, 1.08, -0.32, 0.82, 0.49],
+    detail: 'petals',
+    lead: [1, 0, -1, 0],
+    figure: [0.86, 0.94, 1.14, 1.38, 0.83, 1.16, -0.84],
+    gesture: [-1.71, 3.48, 1.86, 0.49, 0.82],
+    walk: [0.68, 0.64, 1.84, 1.26, 0.092, 1.32],
+  },
 }

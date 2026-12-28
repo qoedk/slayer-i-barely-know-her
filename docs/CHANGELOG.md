@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Polly Nation and her invitation
+
+- src/data/queenIdentity.ts and src/render/queen/{meadow,performance,portrait}.ts give Polly petal cheeks, a short chin, a seed-shaped body, four jointed wings and paired feelers. Her hovering posture and the national outfits in src/render/queen.ts and src/render/queen/sky.ts progress from a first bud to the dandelion clock. The bee carries the letter from DAN-34. Seven wishes rise at Legend for DAN-37.
+- [Four stages](art/queens/fae.jpg) beside the Woodland leaves, Mexicana wings and Atlantean fins. Moved the flower and drew her hand aside to avoid covering her eye. Replaced the jagged honey stripes seen at wardrobe scale with even bands and softened the spiral on the other three dresses. Fitted all four ages in src/data/wardrobe.ts. tools/queen-study.js uses the court shadow colour behind the gold film captions for the three brightest courts.
+- The [bee’s independent wingbeats](art/queens/fae-legend.jpg) continue while she slows before each dash. The former rigid prop came within 0.045 game units of the bodice in 26 of 120 samples in each of turn, walk and reveal. All 360 corrected samples cleared. tests/royals.test.ts follows both sets of wings and checks reveal, feelers and changes of speed.
+- Reviewed the beard and medal, both thrones in crowds, rear view and return. Passed 20 Legend checks, 41 character and beard checks, types, lint, build and four Chrome tests covering both graphics modes, old save and rematch after the fabric correction. [Render record](QUEEN_RENDER_CHECKS.md). No profile, simulation, dialogue or recording changes. Llama passed both checks on the live a61557d. Stella Plasma follows.
+
 ## 2026-12-28 · Codex · Sahara Bellum and a walk through solid gold
 
 - src/data/queenIdentity.ts and src/render/queen/{portrait,performance,mali}.ts set a long stride, one eyebrow held low, fine smile lines and a double peak to her upper lip. Her open hand weighs an offer before she sweeps both arms out. Indigo, hammered plates, the folded wrap and finally the gates follow ML-34 to ML-37. [All four ages](art/queens/mali.jpg), compared with the Amazon panther, Indian fan and Moroccan headwear. Broke up the gold on pale ground with darker rims and suspended each ring on strands of beads. Lifted the coin arch clear of the folds.

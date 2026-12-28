@@ -50,3 +50,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Llama Del Slay | WebGL 1 | 1.63 | 37 | 17.9 | 614 | 19.7 | 271 / 17 → 270 / 17 |
 | Sahara Bellum | WebGL 2 | 2.75 | 57 | 18.0 | 802 | 29.0 | 216 / 63 → 216 / 63 |
 | Sahara Bellum | WebGL 1 | 3.64 | 57 | 18.5 | 1054 | 34.1 | 286 / 17 → 286 / 17 |
+| Polly Nation | WebGL 2 | 1.99 | 37 | 18.2 | 467 | 20.5 | 200 / 63 → 200 / 63 |
+| Polly Nation | WebGL 1 | 4.51 | 37 | 18.9 | 608 | 32.6 | 255 / 17 → 255 / 17 |

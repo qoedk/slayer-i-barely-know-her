@@ -93,6 +93,27 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
         return [a, y + v, p.front(a, y + v) + 0.06] as P
       }), [0.02, 0.18, 0.02], blend(skin, makeup.contour, 0.8), 6, 8)
     }
+    if (id.detail === 'petals') {
+      // The lobes grow out of the apple of each cheek. A regular circular
+      // earring would hide the leaf veins in profile.
+      for (let k = 0; k < 3; k++) {
+        const a = 0.72 - k * 0.62, tint = k === 1 ? 0xf3ee9c : 0xf6987d
+        const reach = 7.72 - k * 0.67
+        const petal = (t: number, w: number): P => {
+          const u = sin(t * PI) * (w - 0.5) * 4.12
+          return [s * (7.52 + reach * t * cos(a) - u * sin(a)),
+            -1.05 + reach * t * sin(a) + u * cos(a), 5.94 - 6.46 * t + 0.23 * u ** 2 + sin(t * PI)]
+        }
+        g.surface(9, 14, (u, v) => petal(v, u),
+          (u, v) => blend(makeup.blush, tint, min(1, v + 0.24 * abs(2 * u - 1))))
+        g.line([petal(0, 0.5), petal(0.52, 0.5), petal(0.93, 0.5)], [0.23, 0.15, 0.02], glint, 6)
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = s * (5.43 + k * 1.15), y = -1.18 - Math.sin(k * 1.45) * 0.83
+        g.ball([x, y, p.front(x, y) + 0.13], [0.36, 0.41, 0.33], k === 1 ? glint : 0xfffdd4, 8)
+      }
+      continue
+    }
     if (id.detail === 'fins') {
       // The gill marks sit on the cheek, in front of the hinged fins.
       for (let k = 0; k < 4; k++) {

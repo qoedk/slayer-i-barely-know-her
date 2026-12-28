@@ -325,4 +325,26 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.51 * Math.cos(t) - 0.12 * step, -s * (0.91 + 0.6 * Math.sin(t - s)), s * (0.29 * Math.sin(2 * t) + 0.23 * flourish))
     },
   },
+  fae: {
+    // A gardener inspecting a bloom. The pollen catches her mid-sniff.
+    pose(upper, head, time, step, flourish) {
+      const t = 2.26 * time
+      const peek = Math.max(0, Math.sin(t * 0.5)) ** 4
+      upper.rotation.x += 0.092 * peek + 0.034 * Math.sin(t)
+      upper.rotation.z += 0.039 * Math.sin(t + 0.15)
+      head.rotation.x += 0.24 * peek - 0.058 * Math.cos(t) - 0.14 * flourish
+      head.rotation.z += 0.087 * Math.sin(t + 0.74) + 0.09 * step
+      head.rotation.y += 0.19 * Math.cos(t - 0.38)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const t = 2.26 * time + s
+      arm.rotation.z += s * (0.18 + 0.22 * Math.sin(t) + 0.11 * step)
+      arm.rotation.x -= 0.12 + 0.22 * Math.sin(t + 1.53) + 0.14 * flourish
+      arm.rotation.y = -s * (0.06 + 0.31 * Math.cos(t))
+    },
+    wrist(hand, s, time, step, flourish) {
+      const t = 4.52 * time + s
+      hand.rotation.set(0.52 * Math.cos(t) - 0.09 * step, s * (0.31 + 0.36 * Math.sin(t)), s * (0.43 * Math.cos(t) + 0.28 * flourish))
+    },
+  },
 }
