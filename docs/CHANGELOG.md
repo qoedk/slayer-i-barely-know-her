@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Mexicana unit and building review
+
+- Stepped fire bowls flank the terraces. Fan crests, alternating canoe and ram feathers, long hummingbird tails and serpent frills carry the turquoise and ochre palette. Repeated the stress test after an outlier of 1403 baseline calls. FPS varied too much to infer a speedup. Updated src/render/fittings.ts, src/render/flight.ts and public/lake-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/mexicana.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. 300 units on High against daaf18f, FPS 8.6 → 11.9, p95 483.2 → 166.6 ms, median calls 881 → 883, triangles 2,607,663 → 2,693,985. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed japan live on 843d088 via run 52258776203 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Japan unit and building review
 
 - Blossom crests, clan banners, lanterns, taiko lacing and folded crane tails. Shinobi tower decoys share the lookout fittings. Added missing auxiliary roles to the review and preserved two unused legacy portrait slots. The 300-unit test remains slow on both builds. Updated src/render/fittings.ts, src/render/flight.ts, src/render/war.ts, tools/roster-review.mjs and public/petal-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

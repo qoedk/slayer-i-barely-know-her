@@ -122,6 +122,13 @@ export function flyer(owner: string, kind: Wing, rival: boolean, art: Civilisati
  if(id===4)Q([d*.21,.24,-1.03],[.24,.095,.91],K,[.33,-d*.29,0])
 }
   }
+  if(owner==='mexicana'){
+  for(const d of F){
+ if(id===41)L([d*1.11,.1,-1.29],[d*1.11,.1,1.29],.102,J)
+ if(id===15)L([0,.09,-.52],[d*.34,.28,-1.69],.143,J,.016)
+ if(id===14)for(let j=0;j<4;j++)L([0,.46,1.29],[d*(.85-j*.115),.38+j*.23,1.06],.113,j%2?G:J,.016)
+}
+  }
   switch (id) {
     case 34: {
       for(const d of F){
