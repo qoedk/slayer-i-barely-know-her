@@ -40,3 +40,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Autumn Attitude | WebGL 1 | 1.91 | 46 | 18.2 | 636 | 22.1 | 262 / 16 → 262 / 16 |
 | Aurora Borealness | WebGL 2 | 2.19 | 70 | 18.1 | 514 | 19.3 | 217 / 62 → 217 / 62 |
 | Aurora Borealness | WebGL 1 | 2.27 | 70 | 18.0 | 680 | 19.0 | 285 / 15 → 285 / 15 |
+| Catherine the Extra | WebGL 2 | 2.56 | 28 | 18.2 | 450 | 19.2 | 184 / 62 → 184 / 62 |
+| Catherine the Extra | WebGL 1 | 2.56 | 28 | 18.2 | 952 | 21.2 | 253 / 16 → 253 / 16 |

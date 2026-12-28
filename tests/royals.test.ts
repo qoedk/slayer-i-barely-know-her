@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -387,4 +387,27 @@ test('Aurora steadies her head while her narwhal dives and resurfaces through th
   expect(path.some((p) => p.y < 36 && p.z > 65)).toBe(true)
   expect(path.some((p) => p.pitch > 0.35)).toBe(true)
   expect(path.some((p) => p.pitch < -0.5)).toBe(true)
+})
+
+test('Catherine and the ballroom bear keep time with their wrists, steps, paws and bows', () => {
+  const shape = courts.find((c) => c.id === 'rus')!.queen.design
+  const rig = makeQueen(3, shape)
+  const wrists = rig.root.getObjectsByProperty('name', 'royal-wrist')
+  expect(wrists).toHaveLength(2)
+  const palace = rig.root.getObjectByName('turning-palace')!
+  rig.animate(0, 0, 0)
+  const start = palace.rotation.y
+  rig.animate(9, 0, 0)
+  expect(palace.rotation.y - start).toBeCloseTo(Math.PI * 2)
+  const angles = new Set<number>()
+  for (let k = 0; k < 60; k++) {
+    rig.animate((3 * k) / 60, 0, 0)
+    angles.add(Math.round((wrists[0]!.rotation.z - wrists[1]!.rotation.z) * 100))
+  }
+  expect(angles.size).toBeGreaterThan(30)
+  const turns = lap('rus', 'ballroom-bear', 81, [
+    ['bear-head', 1, 'y'], ['bear-step', 2, 'x'], ['bear-paw', 2, 'z'],
+  ])
+  expect(turns.some((v) => v.z < -104 && v.y > 112)).toBe(true)
+  expect(turns.some((v) => v.z > 78 && v.y < 34 && v.pitch > 0.61)).toBe(true)
 })

@@ -24,6 +24,7 @@ export interface Identity {
     | 'crescent'
     | 'gap'
     | 'crystal'
+    | 'heart'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -200,5 +201,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.08, 1.22, 1.2, 1.08, 0.98, 1.24, -1.67],
     gesture: [0.31, 1.41, 1.17, -0.16, 1.19],
     walk: [1.23, 0.85, 0.56, 0.74, 0.082, 0.53],
+  },
+  // Catherine marks time with her wrists, then offers a gloved hand and the smallest of nods.
+  rus: {
+    outline: [9.37, 11.06, 0.87, 1.15, 0.84],
+    cheek: [6.88, -1.59, 1.07],
+    eye: [4.27, 0.92, 1.18, 0.11, 0.34, -0.23],
+    brow: [0.44, 0.73, 0.82, 0.56],
+    nose: [0.97, 0.77, 1.31, 1.09, 0.21],
+    smile: [3.62, -3.93, 0.84, -0.41, 1.36, 0.08],
+    detail: 'heart',
+    lead: [-1, 1, 0, 0],
+    figure: [0.94, 0.84, 0.82, 1.03, 1.08, 0.94, 1.53],
+    gesture: [-0.86, 2.52, 4.87, 0.51, 0.88],
+    walk: [0.77, 1.16, 1.21, 0.97, -0.082, 1.1],
   },
 }

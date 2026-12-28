@@ -218,6 +218,16 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     mark(6.58, -2.27, 0.14, glint)
     mark(-4.99, -3.72, 0.24, ink)
   }
+  if (id.detail === 'heart') {
+    // A velvet heart patch mirrors the enamel brooch on the bodice.
+    const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.12]
+    for (const sign of [-1, 1]) {
+      const x = -6.19 + sign * 0.24
+      g.ball(inset(x, -2.35), [0.31, 0.32, 0.26], 0x311725)
+      g.line([inset(x, -2.4), inset(-6.19, -2.98)], [0.29, 0.02], 0x311725)
+    }
+    mark(5.5, -1.32, 0.2, glint)
+  }
   if (id.detail === 'crystal') {
     // A catch of ice high on the cheek, with a second, smaller reflection.
     const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.13]

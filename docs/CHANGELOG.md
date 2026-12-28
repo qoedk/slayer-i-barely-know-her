@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Catherine the Extra and a bow from the ballroom bear
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Catherine keeps a lifted, sharply tapered chin. A small heart patch mirrors the enamel brooch. Her wrists lead the three-beat swing and her shoulders follow it. Fitted gloves in src/render/queen.ts retain the chosen sleeve and ring.
+- Compared [all four ages](art/queens/rus.jpg) with the French, Arctic and Moroccan wardrobes. In src/render/queen/rus.ts lifted the Hearth cap off her eyebrows, filled the gaps in the fan and gave her a run of pinned curls, a ruby and strings of pearls. Joined the palace to the train with a music box and rotated the seven towers on its fixed base. Widened Crown and Legend in src/data/wardrobe.ts to keep the full orbit clear. Checked both thrones, crowds, medal, beard and rear outline.
+- Replaced a tilted quadruped with an upright [ballroom bear](art/queens/rus-legend.jpg) which turns twice on its way around Catherine, then takes a bow. Its steps and wrist cues share her rhythm. Suppressed the walking bounce for the bow after it raised the bear halfway through. All 360 turn, walk and reveal samples clear the costume.
+- Passed 20 Legend tests, 31 rig and beard tests including the new turn and bow in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests covering both graphics modes, wardrobe, selection, return, earlier save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). Combat build 4186fbc passed 954 local tests and all three public attack checks. No change to balance, profiles, manuscript or recordings. Casablanca Blanca is next.
+
 ## 2026-12-28 · Codex · Aurora Borealness and a diving narwhal
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Aurora balances her chin above a broad, compact silhouette. Her cheekbones catch a small ice crystal. A measured gait and a steadying hand precede the reveal.

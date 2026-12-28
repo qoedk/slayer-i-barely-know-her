@@ -217,4 +217,27 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.25 + 0.21 * Math.cos(1.74 * time), -s * 0.15, s * (0.25 + 0.17 * step))
     },
   },
+  rus: {
+    // Three beats for the bear. Her hand signals the next turn before her upper body follows.
+    pose(upper, head, time, step, flourish) {
+      const t = time * 2.15
+      const dip = Math.max(0, Math.sin(t - 0.9)) ** 3
+      upper.rotation.x += 0.11 * dip + 0.27 * flourish
+      upper.rotation.z += 0.08 * Math.cos(t - 0.55)
+      upper.rotation.y += 0.26 * Math.sin(t - 0.55) - 0.08 * step
+      head.rotation.x += 0.17 * dip - 0.05 + 0.14 * flourish
+      head.rotation.y += 0.2 * Math.sin(t + 0.36)
+      head.rotation.z -= 0.15 * Math.cos(t)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const t = time * 2.15 * s
+      arm.rotation.x -= 0.19 * Math.cos(t) + 0.05 * step
+      arm.rotation.y = -s * (0.32 + 0.29 * Math.sin(t - 0.61))
+      arm.rotation.z += s * (0.24 + 0.32 * Math.sin(t) + 0.26 * flourish)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const t = time * 2.15 * s
+      hand.rotation.set(0.47 * Math.cos(t) + 0.22 * Math.sin(3 * t), s * (0.28 + 0.45 * Math.sin(t)), -s * (0.44 + 0.34 * Math.cos(t * 3) - 0.54 * flourish))
+    },
+  },
 }

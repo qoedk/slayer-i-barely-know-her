@@ -28,7 +28,7 @@ import { bodice, braid, skirt } from './queen/gown'
 import { coronet, fur, fleet } from './queen/regalia'
 import { Sculpt, cream, glint, gold, jewel, teal, type Era, type P } from './queen/sculpt'
 
-function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number, tilt=0, paired=false) {
+function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: number, tilt=0, paired=false, gloved=false) {
   const pointing = age === 1
   // Local hand frame. The same fingers can rest on the waist or turn palm up.
   function at(i: number, j: number, k: number): P {
@@ -66,7 +66,7 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: 
       7,
     )
     g.ball(tip, [0.46, 0.46, 0.47], skin, 7)
-    if (!curl)
+    if (!curl && !gloved)
       g.ball(
         at(l - 0.18, j * 1.41, hip ? 1.27 : 1.88),
         hip ? [0.47, 0.31, 0.16] : [0.44, 0.14, 0.27],
@@ -122,8 +122,9 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
   g.line([shoulder, [s * (20+flare), 70, 2], elbow], [5.28*volume, 5.51*volume, 4.26*volume], cloth, 17, 9, 0.036)
   g.ball(elbow, [4.31*volume, 4.2*volume, 4.23*volume], cloth, 13)
   const fore = (f: number): P => elbow.map((a, i) => a + (wrist[i]! - a) * f) as P
-  g.line([elbow, fore(0.49), wrist], [3.58, 3.34, 2.12], skin, 14, 9)
-  g.ball(wrist, [2.16, 2.14, 2.3], skin, 10)
+  const glove = regalia === 'rus' ? cream : skin
+  g.line([elbow, fore(0.49), wrist], [3.58, 3.34, 2.12], glove, 14, 9)
+  g.ball(wrist, [2.16, 2.14, 2.3], glove, 10)
   g.line([elbow, fore(0.27), fore(0.51)], [4.42, 4.89, 5.21], cloth, 16, 8, 0.044)
   g.line([fore(0.42), fore(0.52), fore(0.56), fore(0.54)], [5.23, 5.41, 4.41, 2.5], age ? gold : cream, 17, 7)
   if (horizon) {
@@ -169,7 +170,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
     )
   }
   const fingers = !hip && performances[regalia]?.wrist ? new Sculpt() : g
-  hand(fingers, s, age, hip, wrist, skin, tilt, regalia === 'china')
+  hand(fingers, s, age, hip, wrist, glove, tilt, regalia === 'china', regalia === 'rus')
   const arm = g.addTo(upper, shoulder)
   if (fingers === g) return { arm }
   // Wrist coordinates in the sculpt are absolute. Keep the palm seated in its cuff.

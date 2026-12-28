@@ -26,7 +26,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Persia · Persianality Disorder | Playful side glance, relaxed sweeping turns | Winged lion strides clear of the flying carpet | [✓](art/queens/persia.jpg) | [✓](art/queens/persia-legend.jpg) |
 | Woodland · Autumn Attitude | Alert expression, grounded gait, quick changes of focus | White stag bounds with readable legs and antlers | [✓](art/queens/woodland.jpg) | [✓](art/queens/woodland-legend.jpg) |
 | Arctic · Aurora Borealness | Strong cheek planes, compact silhouette, balanced steps | Narwhal dives and resurfaces through the aurora | [✓](art/queens/arctic.jpg) | [✓](art/queens/arctic-legend.jpg) |
-| Rus · Catherine the Extra | Precise chin tilt, dancer’s carriage, emphatic wrists | Ballroom bear dances around her and clears her train | Open | Open |
+| Rus · Catherine the Extra | Precise chin tilt, dancer’s carriage, emphatic wrists | Ballroom bear dances around her and clears her train | [✓](art/queens/rus.jpg) | [✓](art/queens/rus-legend.jpg) |
 | Morocco · Casablanca Blanca | Graphic profile, sidelong smile, gliding steps | Lantern fox runs with its light visible on pale ground | Open | Open |
 | Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | Open | Open |
 | Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | Open | Open |
