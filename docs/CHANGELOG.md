@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Mali ranged art
+
+- Stacked coin shot and brass bearings distinguish the Money Spinner. Added a brush staff and striped stole for Ink Weaver, a bound ledger and drawn recurve for Ledger Ladies, and raised shooting lanes with inlaid thresholds. Updated src/render/mali.ts, src/render/war.ts and public/mali-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/mali-play.png) · [Greyscale neighbours](art/ranged/mali-family-grey.png) · [HUD](art/ranged/mali-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/mali. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 23.8 → 22.0, p95 66.7 → 66.8 ms, median calls 894 → 895, triangles 2,866,577 → 2,840,461. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed andes live on 76d51c5 via run 52192251214 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Corrected army and trackpad instructions
 
 - Two older README.md passages still described Attack-move as the starting stance. Documented Stand your ground, direct and queued movement, posting with G, the difference between approaching and returning to a post, two-finger and Control-click orders, dragging near roofs, priority targets and exposed workers.

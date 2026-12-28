@@ -1,3 +1,4 @@
+import { carriage, throwingBeam, pivot, recurve, quiver } from './workshop'
 import type { Unit } from '../data/battle'
 import { Batch } from './craft'
 import { settlement, regimentKit, both, linen, brass, ink } from './atelier'
@@ -5,6 +6,18 @@ import { settlement, regimentKit, both, linen, brass, ink } from './atelier'
 const p = [0xc48652, 0x362a88, 0xeeb837, 0x9c2735] as const
 export function banco(kind: string, seed: number, rival = false) {
   return settlement('banco', kind, seed, rival, p, (g, c) => (x, z, r, h) => {
+    if (kind === 'range')
+      for (const lane of [-1.37, 0, 1.37]) {
+        g.box([lane, 0.112, 1.36], [1.359, 0.224, 1.73], p[0])
+        for (const d of both) {
+          g.rod([lane + d * 0.44, 0.2, 1.9], [lane, 1.26, 1.31], 0.084, ink)
+          g.box([lane + d * 0.565, 0.431, 1.32], [0.144, 0.499, 1.65], p[0])
+          g.box([lane + d * 0.565, 0.697, 1.32], [0.153, 0.063, 1.65], linen)
+        }
+        for (let i = -1; i <= 1; i++)
+          g.box([lane + 0.237 * i, 0.235, 1.99], [0.151, 0.034, 0.151], i ? c : brass, [0, 0.785, 0])
+        g.rod([lane, 1.36, 1.55], [lane, 1.36, 1.62], 0.145, brass)
+      }
     const d = r * 0.84
     g.box([x, h * 0.36, z], [1.84 * r, h * 0.72, 1.52 * r], p[0])
     g.box([x, h * 0.72, z], [1.86 * r, 0.13, 1.56 * r], c)
@@ -48,16 +61,53 @@ export function savannaBuffalo(g: Batch) {
   g.rod([0, 1, -0.65], [0.24, 0.41, -1.23], 0.081, ink, 0.05)
 }
 export function goldCourtGear(kind: Unit, rival: boolean, role: number) {
-  return regimentKit(kind, rival, role, p, (g, c) => {
-    if (kind === 'ram' || kind === 'catapult') {
-      for (const s of both) g.rod([s * 0.59, 0.58, 0], [s * 0.69, 0.58, 0], 0.28, brass)
-      return
+  if (kind === 'catapult') {
+    const team = rival ? p[3] : p[1],
+      { g, arm } = carriage(0x653922, ink, team)
+    throwingBeam(arm, ink, brass)
+    for (let j = 0; j < 3; j++)
+      arm.rod([0, 0.66 + j * 0.123, -0.92], [0, 0.77 + j * 0.123, -0.92], 0.346, brass, 0.346, 10)
+    arm.rod([0, 1.018, -0.92], [0, 1.04, -0.92], 0.238, team)
+    arm.box([0, 1.046, -0.92], [0.224, 0.032, 0.224], brass, [0, 0.785, 0])
+    for (const d of both) {
+      g.rod([d * 0.49, 1.29, 0], [d * 0.63, 1.29, 0], 0.261, brass, 0.203)
+      g.rod([d * 0.63, 1.29, 0], [d * 0.68, 1.29, 0], 0.151, team, 0.092)
+      for (let i = -1; i <= 1; i++)
+        g.box([d * 0.49, 0.694, i * 0.237], [0.109, 0.302, 0.13], i ? team : brass, [0.71, 0, 0])
     }
-    g.rod([0, 0.29, 0], [0, 0.91, 0], 0.41, c, 0.31, 8)
-    g.box([0, 0.61, 0.342], [0.115, 0.46, 0.033], brass)
-    for (let i = 0; i < 3; i++)
-      g.ball([0, 1.27 + 0.088 * i, 0], [0.316 - 0.02 * i, 0.115, 0.31], i === 1 ? brass : c)
-    if (kind === 'berserker' || role === 4)
-      for (const s of both) g.ball([s * 0.32, 0.96, 0], [0.26, 0.24, 0.31], brass)
-  })
+    return pivot(g, arm)
+  }
+  return regimentKit(
+    kind,
+    rival,
+    role,
+    p,
+    (g, c) => {
+      if (kind === 'ram') {
+        for (const s of both) g.rod([s * 0.59, 0.58, 0], [s * 0.69, 0.58, 0], 0.28, brass)
+        return
+      }
+      if (!role && kind === 'archer') {
+        recurve(g, ink, brass, 0.723, 0.357)
+        quiver(g, c, linen, true)
+        g.box([0.29, 0.56, 0.27], [0.28, 0.337, 0.089], ink, [0, 0, -0.3])
+        g.box([0.29, 0.56, 0.32], [0.212, 0.257, 0.034], linen, [0, 0, -0.3])
+      } else if (!role && kind === 'mage') {
+        g.rod([-0.43, 1.46, 0.21], [-0.43, 1.81, 0.21], 0.101, brass, 0.248)
+        g.rod([-0.43, 1.81, 0.21], [-0.43, 2.185, 0.21], 0.204, ink, 0)
+        for (const d of both) {
+          g.box([d * 0.302, 0.73, -0.302], [0.211, 0.916, 0.084], linen, [0.2, 0, d * 0.28])
+          g.box([d * 0.302, 0.73, -0.354], [0.073, 0.92, 0.032], ink, [0.2, 0, d * 0.28])
+        }
+      }
+      g.rod([0, 0.29, 0], [0, 0.91, 0], 0.41, c, 0.31, 8)
+      g.box([0, 0.61, 0.342], [0.115, 0.46, 0.033], brass)
+      for (let i = 0; i < 3; i++)
+        g.ball([0, 1.27 + 0.088 * i, 0], [0.316 - 0.02 * i, 0.115, 0.31], i === 1 ? brass : c)
+      if (kind === 'berserker' || role === 4)
+        for (const s of both) g.ball([s * 0.32, 0.96, 0], [0.26, 0.24, 0.31], brass)
+    },
+    !role,
+    true,
+  )
 }

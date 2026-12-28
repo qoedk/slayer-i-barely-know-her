@@ -648,7 +648,7 @@ function soldier(
 ) {
   const { rig, gear } = shared ?? model(kind, rival, seed, art, role)
   const aiming = !role && (kind === 'archer' || kind === 'mage') &&
-    (art.units === 'cavalry' || art.units === 'chariot' || art.units === 'samurai' || art.units === 'jaguar' || art.units === 'imperial' || art.units === 'procession' || art.units === 'couture' || art.units === 'tidal' || art.units === 'bronze' || art.units === 'satrap' || art.units === 'trail' || art.units === 'floe' || art.units === 'streltsy' || art.units === 'caravan' || art.units === 'hippodrome' || art.units === 'sunbirds')
+    (art.units === 'cavalry' || art.units === 'chariot' || art.units === 'samurai' || art.units === 'jaguar' || art.units === 'imperial' || art.units === 'procession' || art.units === 'couture' || art.units === 'tidal' || art.units === 'bronze' || art.units === 'satrap' || art.units === 'trail' || art.units === 'floe' || art.units === 'streltsy' || art.units === 'caravan' || art.units === 'hippodrome' || art.units === 'sunbirds' || art.units === 'goldCourt')
   const lever = kind === 'catapult' ? gear.getObjectByName('throwing-arm') : undefined
   const root = new T.Group()
   let magic: T.Sprite | undefined
