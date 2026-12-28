@@ -37,6 +37,27 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const postHouse = {
+  gate: { x: 61, z: -36 },
+  north: -42,
+  south: -28,
+  tug: { x: 49, z: 2 },
+  barge: { x: 49, z: 8 },
+  pier: { x: 43, z: 2 },
+  steps: { x: 55, z: -26 },
+  // Directly astern at the outset. The second landing is a little further
+  // upstream to leave room for the four guards beside the Queen.
+  bow: { x: 55, z: -30 },
+  marines: 3,
+  guard: 4,
+  engines: 2,
+  archers: 3,
+  pickets: 3,
+  cable: 6,
+  fireline: 12,
+  unattended: 240,
+  pursuit: 64,
+} as const
 export const departure = {
   minGuard: 2,
   party: 4,

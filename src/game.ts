@@ -162,7 +162,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   if(campaignBook)desk.pan(campaignBook.battle?.handoff??state.position,true,choreography.mapZoom)
   // Show the actual claimed plots in the projector. The paused loop has
   // already drawn the troops. Only the viewpoint and pennants change.
-  if(campaignBook?.battle?.river)desk.survey={
+  if(campaignBook?.battle?.river || campaignBook?.battle?.postHouse)desk.survey={
     source:canvas,
     plot:key=>state.sites.find(v=>v.id===campaignBook?.battle?.works?.[key]),
     paint(p,height,time,closing){

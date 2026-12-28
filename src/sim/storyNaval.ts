@@ -95,10 +95,12 @@ export function seaOrder(b: Battle, mark: Mark): Order[] {
 }
 export function duty(b: Battle | undefined, id: number) {
   if (!b) return
+  if (b.postHouse?.boat === id && !b.landed) return 'escort'
   if (b.departure?.letters.includes(id)) return 'escort'
   if (b.pools?.raft === id && !b.pools.rescued) return 'stranded'
   if (b.flagship !== id) return
   if (b.departure) return b.phase ? 'passage' : 'escort'
+  if (b.postHouse && !b.landed) return 'towline'
   if (b.river && !b.landed) return 'ferry'
   if (b.pools && !b.landed) return b.pending === 'B' ? 'beach' : 'rescue'
   if (b.convoy && !b.landed) return b.phase ? 'freight' : 'wait'
@@ -140,18 +142,21 @@ export function beachParty(s: State, b: Battle, ship: Ship, target: Mark) {
 function tow(b: Battle, ship: Ship) {
   const sea = b.pools!
   if (!sea.wake) return
-  const wake = sea.wake
-  const tail = wake.at(-1) ?? sea.pavilion
+  payOut(ship, sea.pavilion, sea.wake, pools.cable)
+  return closeTo(sea.pavilion, at('tow'), pools.cable + campaignRules.dock)
+}
+// Both towlines record the course travelled. A turn doubles the line back
+// along the channel instead of dragging the second hull through the bank.
+export function payOut(ship: Point, follower: Point, wake: Point[], cable: number) {
+  const tail = wake.at(-1) ?? follower
   if (sq(tail, ship) > 0) wake.push({ x: ship.x, z: ship.z })
   let length = 0,
-    last = sea.pavilion
+    last = follower
   for (const p of wake) {
     length += Math.sqrt(sq(last, p))
     last = p
   }
-  if (length > pools.cable)
-    walk(sea.pavilion, wake, Math.min(length - pools.cable, campaignRules.shipSpeed / cfg.tick))
-  return closeTo(sea.pavilion, at('tow'), pools.cable + campaignRules.dock)
+  if (length > cable) walk(follower, wake, Math.min(length - cable, campaignRules.shipSpeed / cfg.tick))
 }
 function volley(s: State, b: Battle, v: Ship, blocking: boolean, saved: boolean) {
   const sea = b.pools!,

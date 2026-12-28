@@ -1,8 +1,10 @@
+import { beyondGate, postHouse, postWatch } from './storyPost'
 import { boardParty, departureWatch, harbourWatch, sketches } from './storyDeparture'
 import { factionSlug } from '../data/dynasty'
 import {
   choreography as cue,
   departure,
+  postHouse as post,
   field,
   operations as op,
   fleet,
@@ -107,12 +109,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       harbourWatch(s, b, r)
       break
     case 'byoc3':
-      b.deadline = op.fire
-      if (r.orders[1] === 'A') {
-        const v = sail(s, b, district.moorings, r.friend, cue.raft, district.berth)
-        const marines = ranksAt(s, at('guns'), op.escort, r.friend, 'foot')
-        direct(s, { type: 'realm', action: 'load', index: v.id, army: marines.map((u) => u.id) })
-      } else ranksAt(s, district.assembly, op.escort, r.friend, 'siege')
+      postHouse(s, b, r)
       break
     case 'byoc4':
       b.parade.push(procession(s, 'barge', district.mouth, cue.floodgate))
@@ -225,11 +222,20 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       sketches(s, b, r)
       warn(b, mark, mark === 'riverGate' ? 'west' : 'front', departure.alarm)
       break
-    case 'marine':
-      chief(s, b, 'post', 'bows')
+    case 'bowmen':
+      b.postHouse!.archers = garrison(s, b, 'bowmen', post.archers, r.rival, 'bows').map((u) => u.id)
       break
     case 'siege':
+      warn(b, 'siege', 'safe')
+      break
+    case 'yardGate':
+      garrison(s, b, 'yardGate', post.pickets, r.rival, 'bows')
+      break
+    case 'post':
       garrison(s, b, 'post', op.strength)
+      break
+    case 'safe':
+      warn(b, 'safe', 'siege', post.pursuit)
       break
     case 'book':
       garrison(s, b, 'book', op.escort)
@@ -618,6 +624,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
     }
   }
   if (b.departure) return departureWatch(s, b, mark, here)
+  if (b.postHouse) return postWatch(s, b, r, mark, here[0]!)
   if (mark === 'coffin') {
     if (!advanceShip(s, b, district.berth) || !b.flags[0]) return false
     const ship = crew(s, b)!
@@ -628,7 +635,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
     }
     return !!b.landed?.length
   }
-  if (mark === 'marine' || mark === 'battery' || mark === 'guns' || mark === 'boat')
+  if (mark === 'battery' || mark === 'guns' || mark === 'boat')
     return advanceShip(s, b, mark === 'guns' || mark === 'battery' ? district.moorings : district.berth)
   if (b.convoy) return portAction(s, b, r, mark)
   if (b.scenario === 'Street' && mark === 'wharf' && b.flagship && !b.landed) {
@@ -766,6 +773,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
 export function secure(s: State, r: Run, b: Battle, stage: Phase) {
   const mark = stage.targets[0]!,
     { player, out } = resolve(r)
+  if (b.postHouse) beyondGate(s, b, mark)
   const own = (m: Mark) => grant(b, m, landowner(r, m))
   const help = (m: Mark, role: Parameters<typeof support>[4], owner = player, n: number = op.escort) =>
     support(s, b, m, owner, role, n)
@@ -776,12 +784,6 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
     case 'quay':
       if (b.departure) boardParty(s, b)
       break
-    case 'marine': {
-      const v = crew(s, b)!
-      direct(s, { type: 'realm', action: 'land', index: v.id, p: at(mark) })
-      b.assists.push(mark)
-      break
-    }
     case 'book':
     case 'bird':
       b.deadline = undefined

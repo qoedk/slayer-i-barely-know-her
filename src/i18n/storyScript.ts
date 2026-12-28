@@ -21,6 +21,10 @@ const cut = (shot: Shot, text: string, effect?: Beat['effect'], delay?: number):
 })
 const line = (shot: Shot, cue: Manuscript): Beat => ({ shot, cue, text: performanceFor(cue).text })
 export const surveyText = {
+  post: 'The postmistress',
+  book: 'Dispatch book',
+  safe: 'Across the upper bridge',
+  route: 'Get both out',
   wharf: 'The wharf',
   mine: 'The silver mine',
   outpost: 'The far-bank outpost',
@@ -169,6 +173,10 @@ export function introduction(r: Run): Beat[] {
               'The marines from your river gate know your signals. Take their tow past the archers.',
             )
           : cut('siegeYard', 'Your siege crews came with you. Put the first stone through the yard gates.'),
+        cut(
+          'postRoad',
+          'Get the postmistress to the dispatch book, then get both across the upper bridge. The roof is already alight.',
+        ),
       ]
     case 'byoc4':
       return [

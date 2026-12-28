@@ -911,7 +911,7 @@ function Fleet({ d }: { d: Desk }) {
   if (!ships.length) return null
   const task = (v: (typeof ships)[number]) => duty(storyBook?.battle, v.id)
   const mobile = ships.filter((v) => task(v) !== 'stranded' && task(v) !== 'escort')
-  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue' && task(v) !== 'wait' && task(v) !== 'ferry' && task(v) !== 'passage')
+  const laden = mobile.find((v) => v.kind !== fisher && cargo(v) > 0 && task(v) !== 'rescue' && task(v) !== 'wait' && task(v) !== 'ferry' && task(v) !== 'passage' && task(v) !== 'towline')
   const crossing = laden && task(laden)
   const beach = crossing === 'beach' || crossing === 'freight' ? crossing : undefined
   const mission = one && task(one)

@@ -400,3 +400,59 @@ test('River opening returns from a paused survey to the same unplayed ferry', as
   await page.screenshot({ path: info.outputPath('onward.jpg'), type: 'jpeg', quality: 94 })
   expect(errors).toEqual([])
 })
+
+for (const river of [true, false])
+  test('Post house survey · ' + (river ? 'the tow' : 'the siege'), async ({ page }, info) => {
+    test.setTimeout(155000)
+    const { button, hud } = commander(page)
+    const run = fromRoute(river ? 'AAAAABB' : 'ABAAABB', 2)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.setViewportSize({ width: river ? 1280 : 1024, height: river ? 720 : 640 })
+    if (!river) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./?campaigns')
+    await page.evaluate(
+      ({ name, run }) =>
+        localStorage.setItem(name, JSON.stringify({ version: 1, revision: 'start', run, history: [] })),
+      { name: key(run), run },
+    )
+    await page.goto('./?story=byoc')
+    for (const shot of ['heralds', 'duplicates', 'marbleHorse', river ? 'towline' : 'siegeYard']) {
+      await page.locator('.picture canvas[data-shot=' + shot + ']').waitFor({ timeout: 55000 })
+      if (shot === 'duplicates' || !river) {
+        await page.waitForTimeout(1060)
+        await page.screenshot({ path: info.outputPath(shot + '.jpg'), type: 'jpeg', quality: 94 })
+      }
+      await button('Next').click()
+    }
+    const aerial = page.locator('.picture.survey canvas[data-shot=postRoad]')
+    const at = async (mark: string) => {
+      await expect(aerial).toHaveAttribute('data-place', mark, { timeout: 42000 })
+      await page.waitForTimeout(286)
+      await page.screenshot({ path: info.outputPath(mark + '.jpg'), type: 'jpeg', quality: 94 })
+    }
+    if (river) {
+      await at('post')
+      await button('Pause scene').click()
+      await page.waitForTimeout(1440)
+      await expect(aerial).toHaveAttribute('data-place', 'post')
+      await page.reload()
+      await expect(aerial).toHaveAttribute('data-place', 'post', { timeout: 44000 })
+      await at('book')
+      await at('safe')
+    } else await expect(button('Pause scene')).toHaveCount(0)
+    await at('route')
+    const raw = await page.evaluate((k) => localStorage.getItem(k), key(run))
+    const record = readRecord(raw!, run.story)
+    expect(record.battle).toMatchObject({ mode: 'brief', phase: 0, frame: 4 })
+    expect(decode(record.world!).state.tick).toBe(0)
+    await button('Skip scene').click()
+    await expect(aerial).toHaveCount(0)
+    await expect(hud).toHaveAttribute('data-phase', '0')
+    await expect(hud.locator('button.story-march')).toHaveCount(river ? 2 : 1)
+    await expect(hud).toContainText(river ? 'Royal barge' : 'Engines')
+    await hud.locator('button.story-march').first().click()
+    await page.waitForTimeout(760)
+    await page.screenshot({ path: info.outputPath('march.jpg'), type: 'jpeg', quality: 94 })
+    expect(errors).toEqual([])
+  })

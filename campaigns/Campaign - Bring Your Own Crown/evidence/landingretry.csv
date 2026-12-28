@@ -1,0 +1,9 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+byoc3,9,AA,A,2,1870,stores,-,1,269,962,0
+byoc3,9,AA,B,2,1870,stores,-,1,269,962,0
+byoc3,9,AB,A,3,2091,stores,-,2,490,1268,0
+byoc3,9,AB,B,3,2091,stores,-,2,490,1268,0
+byoc3,9,AA,A,3,2369,time,-,1,269,962,0
+byoc3,9,AA,B,3,2369,time,-,1,269,962,0
+byoc3,9,AB,A,4,2639,time,-,2,490,1268,0
+byoc3,9,AB,B,4,2639,time,-,2,490,1268,0

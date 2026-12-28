@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · The postmistress and the ledger
+
+- Crown chapter 3 from 37afcdb. The player steers a marine warship and tows the royal party past the rival’s archers, or escorts two engines and breaches the post yard. The postmistress, the book and the upper bridge appear in a live survey at tick zero. Two distinct escorts must get home together. The fire, losing one escort, their possible replacements and retry from the landing are independent of the later decision.
+- Added sim/storyPost, tests/storyPost.test. Updated data/{stories,storyFilm,storyMaps,storyScenery}, sim/story{Battle,Encounters,Events,Naval,Plan,Records}, game, orders, story{Film,Orders,Survey,Save}, render/story{Crown,Field,Landmarks,Naval}, i18n/{stories,storyField,storyScript}, tests/storyCuts and tools/story{Casting,Fields,Look,Retries}. The optional postHouse field in the Crown slot tracks crew and escorts, wake or gate, clerk, clock and recovery state. No change to other slots. See campaigns/SAVES.md, REVIEW.md, the Crown progress log and evidence.
+- All 760 ordered cast and choice runs, 13,596 checkpoint reads, eight defeats followed by eight wins, two opening surveys including reload, eleven field views at each of two sizes and five final small-screen retests. Corrected the coupled cast/delay generator and reran. The ledger, desk and envelopes now read at playing zoom. 225 campaign tests in 22 files, production build and typecheck passed. Removed an obsolete import and lint passed. Added campaigns/CHECKLIST.md for the live handoff. Continue the prison split, homecoming and final field and regression passes. GP approvals remain outstanding.
+
 ## 2026-12-28 · Codex · The ally takes the keys on camera
 
 - Crown chapter 2 from aa5e1f0. Guard both banks, answer incoming fire, load the queen and guard, entrust one approach, then cover the three dispatch boats and sail. The player's own siege crews take the post yard assignment in the hill branch. See campaigns/Campaign - Bring Your Own Crown/PROGRESS.md, campaigns/REVIEW.md and SAVES.md for conditions, imagery, withdrawal trials and recovery.

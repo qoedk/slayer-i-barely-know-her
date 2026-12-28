@@ -19,6 +19,7 @@ import {
   reception,
   foundation as fair,
   departure,
+  postHouse as post,
   choreography as cue,
 } from '../data/stories'
 import { locations, properties, type Mark } from '../data/storyMaps'
@@ -166,6 +167,127 @@ function validAssault(s: State, b: Battle, r: Run) {
     s.war.guards.every((u) => !x.escort.includes(u.id) && (!enemy.includes(u.id) || u.court === sari)) &&
     s.war.army.every((u) => !enemy.includes(u.id) && (!x.escort.includes(u.id) || u.court === aid))
   )
+}
+function validPost(s: State, b: Battle, r: Run) {
+  const x = b.postHouse
+  if (!x) return b.scenario !== 'byoc3'
+  const marine = r.orders[1] === 'A',
+    entered = marine ? 1 : 2
+  const first = b.phase < entered,
+    carrying = b.phase === entered + 2
+  if (
+    b.scenario !== 'byoc3' ||
+    b.entry !== (marine ? 'towline' : 'siege') ||
+    !ids(x.engines) ||
+    !ids(x.archers) ||
+    !within(x.hits, s.tick * post.engines) ||
+    !!x.hits !== !!x.shot ||
+    (x.shot && (!point(x.shot.from) || !point(x.shot.to) || !within(x.shot.tick, s.tick))) ||
+    !within(x.danger, post.unattended - 1) ||
+    (x.danger
+      ? !carrying || !b.cargo.some((c) => c.id === undefined && c.source === x.risk)
+      : x.risk !== undefined) ||
+    [x.entered, x.opened, x.found, x.rescued].some((t) => t !== undefined && (!within(t, s.tick) || !t)) ||
+    !!x.entered === first ||
+    !!x.found !== b.phase > entered ||
+    !!x.rescued !== b.phase > entered + 1 ||
+    (x.found && x.found <= x.entered!) ||
+    (x.rescued && (x.rescued <= x.found! || x.rescued > x.entered! + op.fire)) ||
+    b.deadline !== (first || x.rescued ? undefined : x.entered! + op.fire) ||
+    (b.deadline !== undefined && s.tick > b.deadline) ||
+    (b.phase === entered + 3
+      ? !x.arrived || !ids(x.arrived) || x.arrived.length !== 2
+      : x.arrived !== undefined)
+  )
+    return false
+  if (marine) {
+    const tug = s.realm.ships.find((v) => v.id === b.flagship),
+      barge = s.realm.ships.find((v) => v.id === x.boat)
+    if (
+      x.engines.length ||
+      x.opened !== undefined ||
+      b.control?.yardGate !== undefined ||
+      x.archers.length !== (!s.tick ? 0 : post.archers) ||
+      !b.flagship ||
+      !x.boat ||
+      b.crewIds?.length !== post.guard + post.marines ||
+      !ids([...b.crewIds, ...x.archers, b.flagship, x.boat]) ||
+      [...b.crewIds, ...x.archers, b.flagship, x.boat].some((n) => !n || n >= s.war.next) ||
+      s.war.guards.some(
+        (u) =>
+          b.crewIds!.includes(u.id) ||
+          (x.archers.includes(u.id) && (u.court !== r.rival || u.kind !== 'archer')),
+      ) ||
+      (tug && (tug.kind !== cue.warship || tug.court !== r.friend)) ||
+      (barge && (barge.kind !== cue.raft || barge.court !== r.hero)) ||
+      b.assists.includes('marine') === first
+    )
+      return false
+    if (!first)
+      return x.wake === undefined && x.hulls === undefined && b.landed?.join('/') === b.crewIds.join('/')
+    return (
+      !!tug?.hp &&
+      !!barge?.hp &&
+      !b.landed &&
+      !barge.path.length &&
+      !tug.drop &&
+      !barge.drop &&
+      !tug.crew.length &&
+      !barge.crew.length &&
+      !!barge.queen &&
+      !tug.queen &&
+      s.aboard === barge.id &&
+      sq(s.position, barge) === 0 &&
+      !!x.wake &&
+      path(x.wake) &&
+      sq(x.wake.at(-1) ?? barge, tug) === 0 &&
+      x.hulls?.length === 2 &&
+      x.hulls[0] === tug.hp &&
+      x.hulls[1] === barge.hp &&
+      tug.army.length === post.marines &&
+      barge.army.length === post.guard &&
+      tug.army.every((u) => u.court === r.friend) &&
+      barge.army.every((u) => u.court === r.hero) &&
+      [...tug.army, ...barge.army].every((u, i) => u.id === b.crewIds![i] && u.hp > 0)
+    )
+  }
+  const works = s.realm.works.filter((w) => w.service)
+  const gate = works.find((w) => w.kind === 'gate')
+  if (
+    !gate ||
+    x.boat !== undefined ||
+    x.wake !== undefined ||
+    x.hulls !== undefined ||
+    b.flagship !== undefined ||
+    b.crewIds ||
+    b.landed ||
+    x.archers.length ||
+    x.engines.length !== post.engines ||
+    x.engines.some((n) => !n || n >= s.war.next) ||
+    s.war.guards.some((u) => x.engines.includes(u.id)) ||
+    s.war.army.some((u) => x.engines.includes(u.id) && (u.kind !== 'catapult' || u.court !== r.hero)) ||
+    (!x.opened && !s.war.army.some((u) => x.engines.includes(u.id) && u.hp > 0)) ||
+    (!b.phase && x.hits) ||
+    (x.opened ? !x.hits || (x.entered && x.opened > x.entered) : !first) ||
+    b.control?.yardGate !== (x.opened ? r.hero : r.rival) ||
+    !!gate.rival === !!x.opened ||
+    !gate.hp ||
+    !within(gate.hp, campaignRules.workHP.gate) ||
+    (x.opened && gate.hp !== 1) ||
+    (!x.hits && gate.hp !== campaignRules.workHP.gate) ||
+    works.length !== (post.south - post.north) / region.unit + 1
+  )
+    return false
+  for (let z: number = post.north; z <= post.south; z += region.unit) {
+    const w = works.find((w) => w.x === post.gate.x && w.z === z)
+    if (
+      !w ||
+      w.access !== undefined ||
+      (z === post.gate.z ? w !== gate : !w.rival || w.kind !== 'wall' || w.hp !== campaignRules.workHP.wall)
+    )
+      return false
+  }
+  return true
 }
 function validDeparture(s: State, b: Battle, r: Run) {
   const d = b.departure
@@ -586,7 +708,8 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
-  if (!validAssault(s, b, r) || !validRiver(s, b, r) || !validDeparture(s, b, r)) return false
+  if (!validAssault(s, b, r) || !validRiver(s, b, r) || !validDeparture(s, b, r) || !validPost(s, b, r))
+    return false
   if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
   if (b.navy || b.scenario === 'takeover11') {
     const open = !b.navy || b.phase === 4

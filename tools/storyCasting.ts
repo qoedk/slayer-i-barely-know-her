@@ -14,14 +14,20 @@ let cases = 0,
   wins = 0,
   restores = 0
 console.log(
-  'scenario,hero,friend,rival,seed,delay,previous,order,result,tick,restores,army,board,launch,cleared,post,escort,health,shots',
+  'scenario,hero,friend,rival,seed,delay,previous,order,result,tick,restores,army,' +
+    (chapter === 3
+      ? 'entry,hits,opened,entered,found,rescued,escorts'
+      : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
     if (hero === friend) continue
     const rival = factions.find((id) => id !== hero && id !== friend)!
     const seed = [9, 79468, 298784][(hero + 2 * friend) % 3]!
-    const wait = [0, 30, 60, 120][(hero + 3 * friend) % 4]!
+    // The low two bits of a casting index already pick the gate. Rotate
+    // the delay independently so both landings include first-tick launches.
+    const offset = chapter === 3 ? Math.floor(hero / 5) + Math.floor(friend / 3) : 0
+    const wait = [0, 30, 60, 120][(hero + 3 * friend + offset) % 4]!
     const route =
       chapter === 8
         ? reference[(hero + friend) % 3]!
@@ -32,6 +38,25 @@ for (const hero of factions)
       let extra = 0
       const { b, s, bookmarks } = play(r, choice, true, wait, (s, b) => {
         const x = b.departure
+        const house = b.postHouse
+        if (
+          house &&
+          (house.found === s.tick ||
+            house.rescued === s.tick ||
+            house.entered === s.tick ||
+            house.opened === s.tick ||
+            (s.tick === 99 && house.boat))
+        ) {
+          atCheckpoint(s, b, r)
+          extra++
+          if (house.boat !== undefined) {
+            assert.equal(crew(s, b)?.court, friend)
+            const ship = s.realm.ships.find((v) => v.id === house.boat)
+            assert.equal(ship?.court, hero)
+            assert.equal(!!ship?.queen, !house.entered)
+          }
+          if (house.opened) assert.equal(b.control?.yardGate, hero)
+        }
         if (!x || !s.tick) return
         if (x.launch === s.tick || x.sailed === s.tick) {
           atCheckpoint(s, b, r)
@@ -50,7 +75,8 @@ for (const hero of factions)
         }
       })
       restores += bookmarks + extra
-      const x = b.departure
+      const x = b.departure,
+        house = b.postHouse
       console.log(
         [
           b.scenario,
@@ -65,13 +91,17 @@ for (const hero of factions)
           s.tick,
           bookmarks + extra,
           s.war.army.filter((u) => u.hp).length,
-          x?.board,
-          x?.launch,
-          x?.sailed,
-          x?.post,
-          b.crewIds?.length,
-          crew(s, b)?.hp,
-          x?.shots,
+          ...(house
+            ? [
+                b.entry,
+                house.hits,
+                house.opened,
+                house.entered,
+                house.found,
+                house.rescued,
+                house.arrived?.length,
+              ]
+            : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
@@ -83,6 +113,13 @@ for (const hero of factions)
           crew(s, b)!.army.map((u) => u.id),
           b.crewIds,
         )
+      }
+      if (house) {
+        assert.ok(house.entered! < house.found! && house.found! < house.rescued!)
+        assert.equal(new Set(house.arrived).size, 2)
+        assert.equal(b.entry, r.orders[1] === 'A' ? 'towline' : 'siege')
+        if (house.boat) assert.deepEqual(b.landed, b.crewIds)
+        else assert.ok(house.opened! <= house.entered!)
       }
       wins++
     }

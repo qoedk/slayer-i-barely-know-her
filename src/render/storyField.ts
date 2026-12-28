@@ -11,6 +11,7 @@ import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
 import { garden } from '../sim/storyCarpet'
 import { crew } from '../sim/storyEvents'
+import { barge } from '../sim/storyPost'
 import { crossingHeight } from '../sim/terrain'
 import { complete } from '../sim/settlement'
 import { courtFor } from '../i18n/registry'
@@ -20,7 +21,7 @@ import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { onDeck } from './storyDeck'
-import { lotusBattle, volley } from './storyNaval'
+import { lotusBattle, rope, volley } from './storyNaval'
 import { makeVillager, type VillagerRole } from './villagers'
 import { makeQueen } from './queen'
 import { townBuilding } from './town'
@@ -148,6 +149,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
     if (b.siege && (m === 'supply' || m === 'cover')) return
     if (b.departure && m === 'quay') return
+    if (b.postHouse && ['post', 'book', 'riders', 'signal', 'lock', 'quay', 'yardGate'].includes(m)) return
     const scene = m === 'fountain' && s.realm.setup.theatre === 'culvert' ? 'dryPool' : furniture[m]
     if (!scene || parts.has(m)) return
     const p = at(m),
@@ -210,6 +212,92 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.postHouse) {
+    const house = b.postHouse
+    const desk = at('post'),
+      ledger = at('book')
+    object('postOffice', { x: ledger.x, z: ledger.z - 4.085 }, y, 1.243)
+    object('stoneDesk', { x: desk.x, z: desk.z - 2.683 }, y, 1.113)
+    const book = object('book', { x: ledger.x, z: ledger.z - 1.071 }, y + 0.261, 1.621, 0.365)
+    const light = glow(0, 0.326, 0, 3.911, enamel.gold)
+    book.add(light)
+    const woman = makeVillager('weaver', 15, false, 'wool', true)
+    const local = place(woman.root, desk, y, 1.607, -0.262)
+    const letter = object('letter', desk, y + 1.36, 1.013)
+    actors.push(volley(group, b, s))
+    actors.push((t) => {
+      book.visible = !house.rescued
+      book.position.y = y + 0.323 + 0.084 * Math.sin(t * 2.628)
+      const protectedBy = b.cargo.find((c) => c.source === 'post')
+      const escort = protectedBy && s.war.army.find((u) => u.id === protectedBy.id)
+      const site = protectedBy?.at ?? (house.arrived ? at('safe') : desk)
+      const next = escort?.path[0]
+      local.position.set(
+        site.x + (protectedBy ? 1.522 : 2.292),
+        y + crossingHeight(site.x, site.z),
+        site.z + (protectedBy ? 1.375 : -0.962),
+      )
+      local.rotation.y = next ? Math.atan2(next.x - site.x, next.z - site.z) : -0.276
+      woman.animate(t, escort?.moving ? 'walk' : protectedBy && escort ? 'idle' : 'wave')
+      woman.cargo.visible = false
+      woman.rightHand.getWorldPosition(letter.position)
+      letter.rotation.y = local.rotation.y + 0.139
+      letter.position.z += 0.107
+    })
+    for (let i = 0; i < 5; i++) {
+      const side = i % 2 ? 1 : -1
+      const blaze = object(
+        'fire',
+        { x: ledger.x + (i - 2) * 1.01, z: ledger.z - 4.24 + side * 0.531 },
+        y + 3.776,
+      )
+      // The pooled die is local to this field. Do not light the ramparts
+      // or darken the fire under the palm canopy.
+      if (blaze.material instanceof T.MeshStandardMaterial) blaze.material.emissive.setHex(0xfb5213)
+      blaze.castShadow = false
+      if (i % 2) blaze.add(glow(0, 0.766, 0.681, 4.827, 0xff8a35))
+      const smoke = new Batch(true)
+      smoke.rock([0, 0, 0], [0.751, 0.853, 0.789], i % 2 ? 0x604840 : 0x746564)
+      const puff = place(smoke.mesh(), ledger)
+      actors.push((t) => {
+        const danger = b.deadline === undefined ? 0 : 1 - (b.deadline - s.tick) / op.fire
+        const rise = (t * 0.319 + i * 0.22) % 1
+        const f = 1.192 + danger * 0.966 + (i % 2 ? 0.327 : 0.083) + 0.167 * Math.sin(t * 9.335 + i * 1.613)
+        blaze.scale.setScalar(f)
+        // Sit astride the eaves. As the roof goes the flames creep
+        // down to the counter and leave the winged seal legible.
+        blaze.position.z = ledger.z - 3.451 + side * 0.441 + danger * 1.812
+        blaze.position.y = y + 3.911 - side * 0.189 - danger * 1.422
+        puff.position.set(
+          ledger.x + rise * 1.919 + (i - 2) * 0.66,
+          y + 5.186 + 3.661 * rise,
+          ledger.z - 4.339 + side * 0.286,
+        )
+        puff.scale.setScalar(
+          (0.453 + 0.697 * Math.sin(rise * Math.PI)) * Math.max(0, Math.min(1, (1 - rise) * 5.415)),
+        )
+        puff.rotation.y = t * 0.484 + i * 1.473
+      })
+    }
+    if (house.boat) {
+      const hawser = rope(group)
+      const royal = makeQueen(1, courtFor(r.hero).queen.design)
+      const guest = place(royal.root, at('berth'), y, 0.566)
+      const wing = makeQueen(1, courtFor(r.friend).queen.design)
+      const admiral = place(wing.root, at('berth'), y, 0.517)
+      actors.push((t) => {
+        const tug = crew(s, b),
+          raft = barge(s, b)
+        guest.visible = admiral.visible = !b.landed && !!tug && !!raft
+        hawser(tug ?? ledger, 0.823, raft ?? ledger, 0.851, guest.visible)
+        if (!guest.visible || !tug || !raft) return
+        royal.animate(t, 0, 0.218)
+        wing.animate(t, 0, 0.582)
+        onDeck(raft, guest, -0.854, 0.87, 0.15, 0.173)
+        onDeck(tug, admiral, 1.166, 1.03, 0.152, 0.481)
+      })
+    }
+  }
   if (b.departure) {
     const watch = b.departure
     actors.push(volley(group, b, s))
@@ -590,8 +678,8 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
     })
   }
-  if (b.scenario === 'byoc3' || b.scenario === 'byoc5') {
-    const anim = object('fire', at(b.scenario === 'byoc3' ? 'book' : 'bird'))
+  if (b.scenario === 'byoc5') {
+    const anim = object('fire', at('bird'))
     const burn = glow(0, 1.169, 0, 3.8, 0xff7907)
     anim.position.x -= 2.412
     anim.add(burn)
@@ -819,11 +907,15 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const item of carry.values()) item.visible = false
     for (const item of nimbus.values()) item.visible = false
     for (const c of b.cargo) {
+      if (b.postHouse && c.source === 'post') continue
       const kind = baggage[c.source]
       if (!kind) continue
       const key = kind + c.serial
       if (!carry.has(key)) {
-        carry.set(key, object(kind, c.at, y, b.interview ? 1.533 : kind === 'standard' ? 0.935 : 1.176))
+        carry.set(
+          key,
+          object(kind, c.at, y, b.interview || b.postHouse ? 1.533 : kind === 'standard' ? 0.935 : 1.176),
+        )
         nimbus.set(key, place(glow(0, 0, 0, 2.38, light), c.at))
       }
       const prop = carry.get(key)!,
@@ -833,7 +925,11 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
         c.at.x,
         y +
           crossingHeight(c.at.x, c.at.z) +
-          (c.id === undefined ? 0.341 : b.interview || b.train ? markers.escortHang : markers.hang) +
+          (c.id === undefined
+            ? 0.341
+            : b.interview || b.train || b.postHouse
+              ? markers.escortHang
+              : markers.hang) +
           0.094 * Math.sin(t * 3 + c.serial),
         c.at.z,
       )

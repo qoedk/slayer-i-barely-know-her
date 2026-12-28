@@ -186,6 +186,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
     if (b.navy && stage.targets.length === 2 && units.length >= evening.aisle)
       return (i % evening.aisle === 1) === (index === 1)
+    if (b.postHouse && mark === 'bowmen') return true
     if (b.convoy && stage.targets[1] === 'freight') return true
     if (b.departure && stage.targets[1] && atSea(stage.targets[1])) return true
     if (b.pools) {
@@ -206,13 +207,19 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const groups: Fighter[][] = []
   const reserve: Fighter[] = []
   for (const u of detachment) {
-    if (escort.has(u.id) || (u.id === b.lead && (mark === 'bridge' || b.train))) groups.push([u])
+    if (
+      escort.has(u.id) ||
+      (u.id === b.lead && (mark === 'bridge' || b.train)) ||
+      (b.postHouse && u.kind === 'catapult')
+    )
+      groups.push([u])
     else reserve.push(u)
   }
   for (let i = 0; i < reserve.length; i += op.echelon) groups.push(reserve.slice(i, i + op.echelon))
   const commands = groups.map((group, i): Order => {
     const [dx, dz] = op.steps[i % op.steps.length]!
-    const target = escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
+    const engine = b.postHouse && group[0]?.kind === 'catapult' && (mark === 'siege' || mark === 'yardGate')
+    const target = engine || escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
     return { type: 'march', ids: group.map((u) => u.id), target }
   })
   if (b.siege && mark === 'perimeter' && s.position.x < palace.gate.x) {
@@ -284,6 +291,7 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
   }
   if (stage.deliver) {
     if (b.interview) b.interview.arrived = b.cargo.map((c) => c.id!)
+    if (b.postHouse) b.postHouse.arrived = b.cargo.map((c) => c.id!)
     b.cargo = []
   }
   for (const key of stage.targets) if (!b.heldSites.includes(key)) b.heldSites.push(key)

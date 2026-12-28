@@ -22,7 +22,7 @@ const y: number = cfg.height
 
 // A cable is drawn from live endpoints. The scene never moves a ship, an
 // objective or a casualty. Restore at any tick, including just after impact.
-function rope(group: T.Group) {
+export function rope(group: T.Group) {
   const fibre = new Batch(true)
   fibre.rod([0, 0, 0], [0, 0, 1], 0.058, light)
   const cord = fibre.mesh()
@@ -57,8 +57,10 @@ export function volley(group: T.Group, b: Battle, s: State) {
   })
   group.add(impact, plume, ...shots)
   return () => {
-    const shot = b.pools?.last ?? b.departure?.shell
-    const age = shot ? (s.tick - shot.tick) / (b.departure ? departure.flight : pools.impactTicks) : Infinity
+    const shot = b.pools?.last ?? b.departure?.shell ?? b.postHouse?.shot
+    const age = shot
+      ? (s.tick - shot.tick) / (b.departure || b.postHouse ? departure.flight : pools.impactTicks)
+      : Infinity
     impact.visible = plume.visible = age >= 0.78 && age < 1.97
     for (const [i, ball] of shots.entries()) {
       ball.visible = age <= 1

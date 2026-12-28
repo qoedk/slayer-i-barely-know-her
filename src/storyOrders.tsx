@@ -12,6 +12,7 @@ import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { firingBank } from './sim/storyDeparture'
+import { barge, gatehouse } from './sim/storyPost'
 import { callWatch } from './sim/storyBanks'
 import { cell } from './sim/terrain'
 import { visibleOpponent } from './sim/scouting'
@@ -31,6 +32,7 @@ import {
   evening,
   banks,
   departure,
+  postHouse,
   palace,
   silver,
   interview,
@@ -114,6 +116,16 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const river = b.river
   const passage = b.departure
   const post = passage?.post
+  const office = b.postHouse
+  const landing = office?.boat && !b.landed ? barge(s, b) : undefined
+  const engines =
+    office && !office.entered && office.engines.length
+      ? s.war.army.filter((u) => u.hp && office.engines.includes(u.id))
+      : []
+  const door = engines.length ? gatehouse(s) : undefined
+  const witness = office && b.cargo.find((c) => c.source === 'post')
+  const nearBook =
+    witness && witness.id !== undefined && closeTo(witness.at, locationOf('book'), field.arrival)
   const letter = passage?.launch && s.realm.ships.find((v) => passage.letters.includes(v.id) && v.path.length)
   const queen = passage && mark === 'quay' && closeTo(s.position, locationOf('quay'), field.radius)
   const exposed = passage && firingBank(s, mark)
@@ -131,6 +143,51 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     flying && !air.path.length && b.elapsed > 0 && !closeTo(air.position, locationOf('checkpoint'), 1)
   const list = (
     <div class="story-trace">
+      {office && (
+        <>
+          {landing && ship && (
+            <>
+              {link(ship, h.tug + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
+              {link(landing, h.landingBarge + ' · ' + Math.ceil(landing.hp), landing.hp <= fleet.shot)}
+            </>
+          )}
+          {engines[0] &&
+            link(
+              engines[0].position,
+              h.guns + ' · ' + engines.length + '/' + postHouse.engines,
+              engines.length < postHouse.engines,
+            )}
+          {door && link(door, office.opened ? h.breach : h.gateStrength + ' · ' + Math.ceil(door.hp))}
+          {b.deadline !== undefined &&
+            link(
+              locationOf('book'),
+              h.postFire + ' · ' + seconds(b.deadline - s.tick),
+              b.deadline - s.tick <= op.fire / 3,
+            )}
+          {mark === 'book' &&
+            witness &&
+            !nearBook &&
+            witness.id !== undefined &&
+            link(witness.at, h.toLedger, true)}
+          {(['post', 'book'] as const).map((source) => {
+            const parcel = b.cargo.find((c) => c.source === source)
+            const at = parcel?.at ?? locationOf(source)
+            const status = !parcel
+              ? h.still
+              : parcel.id === undefined
+                ? h.separated
+                : mark === 'safe' && closeTo(at, locationOf('safe'), field.arrival)
+                  ? h.savedFromFire
+                  : h.shelter
+            return link(at, loads[source] + ' · ' + status, !!parcel && parcel.id === undefined)
+          })}
+          {!!office.danger && (
+            <span class="warning">
+              {h.inferno} {seconds(postHouse.unattended - office.danger)}
+            </span>
+          )}
+        </>
+      )}
       {passage && ship && (
         <>
           {mark === 'quay' && link(s.position, queen ? h.queenReady : h.queenPier, !queen)}
@@ -464,7 +521,10 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         ship &&
         link(ship, h.marines + ' · ' + (b.landed?.length ?? ship.army.length))}
       {mark === 'keys' && <span class="warning">{h.intercept}</span>}
-      {ship && !river && link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
+      {ship &&
+        !river &&
+        !office &&
+        link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
       {b.activeCourt !== undefined && (
         <span>{b.simultaneous ? events.both : storyName(b.activeCourt, r.story)}</span>
       )}
@@ -472,7 +532,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river || passage) && seen[0]?.position) || locationOf(b.caution),
+          ((b.siege || river || passage || office) && seen[0]?.position) || locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +

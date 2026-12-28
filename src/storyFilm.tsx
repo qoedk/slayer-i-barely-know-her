@@ -236,7 +236,7 @@ export function StoryFilm({ run, part, choice, frame = 0, remember, finish, labe
         }
       }}
     >
-      {survey && (beat.shot === 'bothBanks' || beat.shot === 'riverTitles') ? (
+      {survey && (beat.shot === 'bothBanks' || beat.shot === 'riverTitles' || beat.shot === 'postRoad') ? (
         <SurveyPicture
           camera={survey}
           key={cut}

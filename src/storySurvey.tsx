@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { after, before, exposure } from './data/storyFilm'
+import { after, before, exposure, postRoad } from './data/storyFilm'
 import type { properties } from './data/storyMaps'
 import type { Point } from './data/harbour'
 import { landowner, type Run } from './sim/stories'
@@ -33,7 +33,7 @@ function view(path: Pose[], t: number) {
 type Props = {
   camera: Survey
   run: Run
-  shot: 'bothBanks' | 'riverTitles'
+  shot: 'bothBanks' | 'riverTitles' | 'postRoad'
   paused: boolean
   reduce: boolean
   ready: () => void
@@ -47,17 +47,21 @@ export function SurveyPicture({ camera, run, paused, reduce, shot, ready }: Prop
   // player built on the preferred lot. Keep that real building in shot.
   const path = useMemo(
     () =>
-      (closing ? after : before).map(([time, key, p, h]): Pose => [
+      (shot === 'postRoad' ? postRoad : closing ? after : before).map(([time, key, p, h]): Pose => [
         time,
         key,
         key === 'wharf' || key === 'mine' || key === 'outpost' ? (camera.plot(key) ?? p) : p,
         h,
       ]),
-    [camera, closing],
+    [camera, closing, shot],
   )
   const [place, show] = useState<Place>(path[0]![1])
   const owner =
-    place === 'both' || place === 'mirror' || (!closing && place === 'crossing')
+    place === 'route' ||
+    shot === 'postRoad' ||
+    place === 'both' ||
+    place === 'mirror' ||
+    (!closing && place === 'crossing')
       ? ''
       : ' · ' + storyName(landowner(run, place), 'takeover')
   useLayoutEffect(() => () => camera.restore(), [camera])

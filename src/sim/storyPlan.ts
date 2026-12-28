@@ -62,7 +62,9 @@ export function plan(r: Run, pending?: Choice) {
       choose(hold(a ? 'hillFort' : 'riverGate', 'offing'))
       break
     case 'byoc3':
-      add(visit(was(2) ? 'marine' : 'siege'), pick('post'), pick('book'), deliver('safe'))
+      if (was(2)) add(visit('bowmen', 'towline'))
+      else add(visit('siege'), visit('yardGate'))
+      add(pick('post'), pick('book'), deliver('safe'))
       break
     case 'byoc4':
       if (was(3)) add(visit('riders'), hold('lock'))

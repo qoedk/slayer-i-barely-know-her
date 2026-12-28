@@ -37,3 +37,9 @@ See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.
 ### The rival settlement
 
 Chapter 4 keeps the earned supply route, the single delivery tick, kitchen receipts, works and their court IDs, the nine hopefuls, the mounted attack and the two withdrawals. Destruction of the Great Hall before the first hold restores the break before the convoy crosses. The unspent resources and the convoy come from that same world. After the order the checkpoint has the completed hall, a funded commission and the committed owner. The delivery cannot pay twice. A deleted kitchen stops contributing food. A hand-built replacement cannot silently undo the loss of the hall.
+
+### The post house
+
+`battle.postHouse` retains either the two hulls, crew IDs, cable path, landing and volley, or the two engines, grille damage and opening tick. Reload checks the separate commands and crews against the courts selected for that run. The two cargo records have different live escorts, or a last known position and no escort. The house stores the clerk, book and landing ticks, a danger counter for a stranded charge and the two arrival IDs. Before the landing the 80-second fire clock has not started. The last pickup tick counts. After both pickups the fire clock stops.
+
+An explicit save restores even a turn in the towline, a half-breached gate or the last tick of a rescue. After a defeat in the rescue or withdrawal, retry goes back to the successful landing or breach with the full fire window. No judgement about the letter has been made yet. That order is available only after both charges are safe and the discovery scene has played or been skipped.

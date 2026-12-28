@@ -22,7 +22,6 @@ import {
   pass,
   pier,
   push,
-  reaction,
   reachFor,
   sides,
   splash,
@@ -268,9 +267,12 @@ function market(d: Company, sold = false) {
   } else d.during((t) => d.look(tween(8.273, 3.407, ease(t, 0, 3.27)), -0.563, 1.611, 0, 0.14))
 }
 function courier(d: Company) {
-  d.set('salon', 8.916)
-  d.prop('table', 0, 0.762)
-  d.folk('weaver', 0.071, -0.378, 0.031, 'work', 1.719)
+  d.set('river', 8.916, 0, 1.417, 0, 0.23)
+  d.prop('stoneDesk', 0, 0.762)
+  const clerk = d.folk('weaver', -0.689, -0.542, 0.22, 'offer', 1.818)
+  d.during(() => {
+    d.performer(clerk).cargo.visible = false
+  })
   d.queen('hero', -2.682, 0, 0.882, 'inspect')
   d.queen('friend', 2.605, 0, -0.932, 'hesitate')
 }
@@ -713,17 +715,83 @@ export const crownShots = {
     }
   },
   duplicates(d) {
-    const pair = talk(d, 'hero', 'rival', 'lane', 'inspect', 'squint')
-    for (const [i, q] of pair.entries()) carried(d, q, 'letter', i ? -1 : 1, 1.208, -0.201)
+    d.set('lane', 8.57, 0, 1.975, 0, 0.076)
+    for (const i of sides) {
+      const q = d.queen(
+        i === -1 ? 'hero' : 'rival',
+        2.03 * i,
+        -0.1,
+        -i * 0.326,
+        i === -1 ? 'inspect' : 'squint',
+        2,
+        1.097,
+        0.386,
+      )
+      const hold = reachFor(q, -i)
+      const aim = new Vector3()
+      const paper = d.titling(ink.throne, [i * 1.632, 1.43, 1.233], 3.126, 0.513)
+      const seal = d.prop('seal', i * 2.844, 1.375, 0.778, 0, 0.804)
+      d.during((t) => {
+        const f = ease(t, i === -1 ? 0.087 : 0.394, i === -1 ? 0.799 : 1.034)
+        const height = 1.316 + 0.144 * f
+        hold(aim.set(1.34 * i, height, 0.643), 0.86)
+        paper.position.y = height
+        paper.rotation.y = -i * 0.312 * (1 - f)
+        seal.position.y = height - 0.888
+        q.pose.head.rotation.y -= i * 0.433 * ease(t, 1.46, 2.284)
+      })
+    }
+    d.during((t) => {
+      const close = ease(t, 0.254, 1.986)
+      d.look(tween(8.57, 7.374, close), 0, tween(1.927, 2.018, close), 0.781, 0.025)
+    })
   },
   marbleHorse(d) {
-    d.set('ashes', 8.443, 0, 1.613, 0, 0.109)
-    fire(d, -2.671, -3.15, 1.98)
-    lineUp(d, 'rival', 4, -2.144, 'archer')
-    d.animal(false, -1.647, 0.237, 1.231, 2.186, false, true)
-    for (const [i, role] of (['hero', 'friend'] as const).entries()) {
-      const q = d.queen(role, 3.349 - i * 1.968, 0, -0.897, 'kneel', 2, 0.958)
-      d.move(q.root, [1.212 - 1.621 * i, 0, -0.263], 0, 1.722)
+    d.set('ashes', 10.086, 0, 1.794, 0, 0.109)
+    d.prop('postOffice', -3.461, -4.641, 0.795)
+    for (const i of sides) fire(d, -3.78 + i, -4.267, 1.667, 2.268)
+    lineUp(d, 'rival', 3, -3.558, 'archer', 0, 2.521)
+    d.animal(false, -1.07, 0.411, 1.128, 2.429, false, true)
+    const friend = d.queen('friend', 1.398, 1.712, 0.549, 'kneel', 2, 0.954)
+    const hero = d.queen('hero', 3.391, 1.816, -0.512, 'kneel', 2, 0.961)
+    const pull = reachFor(friend, 1),
+      hold = reachFor(hero, -1),
+      grip = new Vector3()
+    d.during((t) => {
+      const step = ease(t, 0.096, 1.834)
+      const link = 1 - ease(t, 1.786, 2.37)
+      friend.root.position.x = 1.398 - 3.72 * step
+      friend.root.rotation.y = 0.549 - 1.026 * step
+      hero.root.position.x = 3.391 - 3.649 * ease(t, 0.271, 1.914)
+      grip.set((hero.root.position.x + friend.root.position.x) * 0.5, tween(1.374, 1.005, step), 2.013)
+      pull(grip, link)
+      hold(grip, link)
+      friend.pose.head.rotation.y += 0.566 * step
+      hero.pose.head.rotation.y += 0.814 * ease(t, 1.679, 2.669)
+      d.look(tween(10.086, 9.365, step), -0.546 * step, tween(1.794, 1.703, step), 0.591, 0.104)
+    })
+    for (let i = 0; i < 3; i++) {
+      const arrow = detail(
+        d,
+        'stoneArrow',
+        (g) => {
+          g.rod([0, 0, 0], [1.121, 0.17, -0.49], 0.033, p.bark)
+          g.rock([0, 0, 0], [0.116, 0.057, 0.056], p.iron, [0, 0.492, 0])
+          for (const y of [-1, 1])
+            g.box([1.019, 0.149 + y * 0.037, -0.438], [0.292, 0.079, 0.034], p.ruby, [0, 0.439, y * 0.294])
+        },
+        0,
+      )
+      const hit = 0.478 + 0.693 * i
+      const x = -0.259 + 0.213 * i,
+        y = 2.673 - 0.167 * i
+      d.during((t) => {
+        const f = ease(t, hit - 0.326, hit)
+        arrow.visible = t > hit - 0.326
+        arrow.position.set(tween(2.435 + i * 0.78, x, f), tween(2.269, y, f), tween(-3.276, 0.671, f))
+        arrow.rotation.z = 0.108 * Math.sin((t - hit) * 52) * (1 - ease(t, hit, hit + 0.306))
+      })
+      flash(d, [x, y, 0.765], 1.118, p.light, hit, 0.327)
     }
   },
   towline(d) {
@@ -752,43 +820,202 @@ export const crownShots = {
     gateWatch(d, 'hero', 'hero', 'catapult')
     fire(d, 2.035, -2.673, 2.098)
   },
+  postRoad(d) {
+    d.set('ashes', 12.314, 0, 1.346, 0, 0.368)
+    d.prop('postOffice', 2.485, -1.778)
+    fire(d, 1.94, -1.424, 1.827, 3.141)
+    d.prop('book', 1.814, 0.515, 2.025, 0.134, 0.286)
+    d.prop('stoneDesk', -2.551, 0.743)
+    d.folk('weaver', -1.651, -0.722, 0.397, 'wave', 1.434)
+  },
   wetBook(d) {
     courier(d)
-    d.move(d.prop('book', 0.195, 0.858, 1.284, 0.093, 2.366), [0, 1.053, 0.917], 0.238, 0.647)
-    d.during((t) => d.look(tween(7.664, 3.884, ease(t, 0, 2.536)), 0, 1.434, 0.791, 0.462))
-  },
-  threeNights(d) {
-    d.set('salon', 5.785, 0, 1.778)
-    d.prop('table', 0)
-    for (const i of [-1, 0, 1]) {
-      const page = d.titling(
-        [storyName([d.cast.hero, d.cast.friend, d.cast.rival][i + 1]!), ink.lock],
-        [0, 1.636, 0.21],
-        1.672,
-        0.613,
+    const book = d.prop('book', 0.195, 0.362, 1.316, 0.026, 1.572)
+    d.during((t) => {
+      const f = ease(t, 0.112, 0.537)
+      book.rotation.x = tween(-0.253, -turn, f)
+      book.position.set(tween(0.202, 0.054, f), tween(1.343, 1.24, f), tween(0.312, 1.406, f))
+      const read = ease(t, 0.285, 2.911)
+      d.look(tween(7.92, 3.713, read), 0, tween(1.63, 1.27, read), 0.723, tween(0.142, 1.132, read))
+    })
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.39
+      const x = Math.cos(a),
+        z = Math.sin(a)
+      const drop = detail(
+        d,
+        'stoneDrop',
+        (g) => g.ball([0, 0, 0], [0.051, 0.061, 0.051], p.ice),
+        0.498 * x,
+        0.762 + z * 0.469,
+        1,
+        0,
+        1.129,
       )
-      d.move(page, [1.713 * i, 1.627, 0.328], 0, 1.754)
+      d.move(
+        drop,
+        [1.011 * x, 1.087, 0.732 + z * 0.722],
+        0.514,
+        0.896 + i * 0.022,
+        0.366 + 0.301 * Math.abs(x),
+      )
+      d.during((t) => {
+        drop.visible = t >= 0.514
+        drop.scale.y = 1 - 0.813 * ease(t, 0.814 + i * 0.022, 0.936 + i * 0.022)
+      })
     }
   },
+  threeNights(d) {
+    // All three itineraries end at the same three empty boxes. Contrast
+    // the routes by the shape of the ink even in a monochrome frame.
+    d.set('salon', 7.482, 0, 1.644, 0, 0.004)
+    for (const i of [-1, 0, 1]) {
+      const person = [d.cast.hero, d.cast.friend, d.cast.rival][i + 1]!
+      const strokes =
+        i === -1
+          ? [-0.529, -0.645, 0.463, 0.581, -0.134, 0]
+          : i
+            ? [0.647, 0.493, -0.627, -0.451, 0.357, 0]
+            : [-0.439, 0.267, -0.269, 0.573, 0.281, 0]
+      const tint = [p.ruby, p.blue, p.spruce][i + 1]!
+      const map = detail(
+        d,
+        'itinerary.' + i,
+        (g) => {
+          g.box([0, 0, 0], [2.217, 2.327, 0.051], p.chalk)
+          for (const side of sides) {
+            g.box([side * 1.058, 0, 0.032], [0.026, 2.223, 0.019], p.bronze)
+            g.box([0, side * 1.103, 0.031], [2.105, 0.027, 0.022], p.bronze)
+          }
+          let j = 0
+          for (const x of strokes) {
+            const y = 0.594 - 0.208 * j
+            if (j) g.rod([strokes[j - 1]!, y + 0.208, 0.058], [x, y, 0.058], 0.027, tint)
+            g.rod([x, y, 0.054], [x, y, 0.081], 0.066, tint, 0.066, 8)
+            g.rod([x, y, 0.083], [x, y, 0.102], 0.031, p.light, 0.031, 8)
+            j++
+          }
+          for (const n of [-1, 0, 1]) {
+            const x = 0.551 * n
+            g.box([x, -0.802, 0.058], [0.478, 0.435, 0.031], p.bronze)
+            g.box([x, -0.802, 0.079], [0.437, 0.391, 0.021], p.plum)
+            g.rod([x, -0.802, 0.091], [x, -0.802, 0.103], 0.142, p.light, 0.142, 20)
+            g.rod([x + 0.063, -0.758, 0.105], [x + 0.063, -0.758, 0.113], 0.122, p.plum, 0.122, 20)
+          }
+        },
+        0,
+      )
+      const label = d.titling([storyName(person)], [0, 0, 0], 1.979, 0.179)
+      const share = i === 0 ? 0 : i === 1 ? 1.011 : 0.363
+      d.during((t) => {
+        const f = i ? ease(t, share, share + 0.651) : 1
+        const x = 2.327 * i * f
+        map.position.set(x, 1.826, i ? 0.17 * i - 0.23 : 0.291)
+        label.position.set(x, 2.729, map.position.z + 0.096)
+      })
+    }
+    const key = d.titling([ink.lock], [0, 0.343, 0.611], 2.273, 0.198)
+    d.during((t) => {
+      key.visible = t > 1.653
+    })
+    for (const i of [-1, 0, 1]) flash(d, [i * 2.327, 1.043, 0.891], 2.21, p.light, 1.643 + 0.143 * i, 0.671)
+  },
   herLetter(d) {
-    const q = reaction(d, 'friend', 'hesitate', 'salon')
-    carried(d, q, 'letter', -1, 0.717, -0.584)
+    d.set('salon', 6.429, 0, 1.736, 0, 0.059)
+    const q = d.queen('friend', 0.866, 0, -0.224, 'hesitate')
+    const lift = reachFor(q, -1)
+    const aim = new Vector3()
+    d.during((t) => {
+      const f = ease(t, 0.415, 1.549)
+      lift(aim.set(-0.914, 2.174, 0.662), 0.631 + 0.369 * f)
+      q.pose.head.rotation.y -= 0.453 * ease(t, 1.688, 2.47)
+      const focus = head(q)
+      d.look(tween(6.429, 4.629, f), 0.114, tween(1.579, (focus.y + 2.175) * 0.5, f), 0, 0.061)
+    })
+    const letter = carried(d, q, 'letter', -1, 1.254, -0.396, 0.223)
+    d.during((t) => {
+      letter.position.x -= 0.446
+      letter.rotation.z = tween(-0.366, 0.124, ease(t, 0.112, 1.264))
+    })
   },
   ridersAhead(d) {
     d.set('lane', 11.041)
-    d.queen('rival', -2.861, -0.876, 0.617, 'point')
+    d.queen('rival', -3.259, 1.214, 0.617, 'point')
+    lineUp(d, 'rival', 3, -2.631, 'archer', -4.431, 2.392)
     mounted(d, 'rival')
+    for (let i = 0; i < 3; i++) {
+      const x = -4.5 - 2.67 * i
+      d.move(
+        d.prop('letter', x + 0.389, 0.447 - 1.17 * i, 0.697, 0.238, 1.714),
+        [x + 8.389, 1.714, 2.017 - 1.17 * i],
+        0,
+        4,
+      )
+    }
   },
   handwriting(d) {
-    const [friend] = talk(d, 'friend', 'rival', 'lane', 'inspect', 'squint')
-    carried(d, friend, 'letter', 1, 1.229)
+    const [friend, rival] = talk(d, 'friend', 'rival', 'lane', 'inspect', 'squint')
+    const paper = carried(d, friend, 'letter', 1, 1.071, -0.113, 0.151)
+    const signal = d.prop('pennon', -1.913, 0.847, 0.723, 0.218, -2.171)
+    const wave = reachFor(friend, -1)
+    const aim = new Vector3()
+    d.during((t) => {
+      const lift = ease(t, 0.228, 0.68)
+      paper.rotation.z = -0.318 * lift
+      wave(aim.set(-2.532, 2.141, 0.498), lift)
+      d.hand(friend, -1, signal.position)
+      signal.position.add(aim.set(-0.081, -2.467 + 2.031 * lift, 0.126))
+      signal.rotation.z = lift * (0.25 + 0.079 * Math.sin(6.527 * t))
+      const suspect = ease(t, 0.717, 2.561)
+      rival.pose.head.rotation.y -= suspect * 0.361
+      rival.pose.head.rotation.z += suspect * 0.159
+      const face = head(rival)
+      d.look(
+        tween(8.771, 3.678, suspect),
+        tween(0, face.x - 0.028, suspect),
+        tween(1.877, face.y, suspect),
+        0,
+        0.037,
+      )
+    })
   },
   breakfast(d) {
-    const [q] = talk(d, 'rival', 'friend', 'garden', 'flinch', 'inspect')
-    d.prop('table', 0.129, 1.32)
-    d.prop('lunch', -0.124, 1.382, 0.781, 0, 1.05)
-    d.folk('weaver', 0.091, -0.332, 0.218, 'wave', 1.441)
-    push(d, q, 4.611, 8.35, 0.392, 1.261, 2.872)
+    d.set('garden', 7.764, 0, 1.622, 0, 0.148)
+    const rival = d.queen('rival', -1.637, -0.421, 0.486, 'flinch')
+    const aunt = d.folk('weaver', 1.125, -0.385, -0.294, 'wave', 1.798)
+    d.prop('table', 0, 1.017)
+    d.prop('lunch', 0.15, 1.03, 0.913, 0.261, 1.062)
+    const hat = detail(
+      d,
+      'auntsHat',
+      (g) => {
+        g.rod([0, 0, 0], [0, 0.064, 0], 0.643, p.plum, 0.673, 20)
+        g.rod([0, 0.058, 0], [0, 0.375, 0], 0.421, p.plum, 0.324, 16)
+        g.rod([0, 0.091, 0], [0, 0.179, 0], 0.433, p.rose, 0.411, 16)
+        for (const i of [-1, 0, 1])
+          g.ball([0.334 + 0.136 * i, 0.42, 0.077], [0.066, 0.313, 0.11], i ? p.rose : p.light, [
+            0,
+            0,
+            -0.351 - i * 0.363,
+          ])
+      },
+      1.115,
+      -0.326,
+      1,
+      0,
+      2.034,
+    )
+    d.during((t) => {
+      const beat = ease(t, 0.411, 1.517)
+      const glance = ease(t, 1.517, 2.886)
+      rival.pose.head.rotation.y += 0.591 * beat - 1.018 * glance
+      rival.pose.expression(0.816 * glance, 1.1 * glance, -0.756 * glance)
+      const face = head(rival)
+      const close = ease(t, 0.484, 2.139)
+      hat.rotation.z = -0.118 + 0.041 * Math.sin(4.197 * t)
+      hat.position.x = aunt.position.x + 0.018
+      d.look(tween(7.764, 6.531, close), -0.213, tween(1.62, face.y - 0.291, close), -0.126, 0.074)
+    })
   },
   funeral(d) {
     d.set('river', 9.437, 0, 1.513, 0, 0.235)

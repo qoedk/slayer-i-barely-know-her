@@ -48,10 +48,19 @@ export const marchSounds = {
   ],
 } as const
 
-// Chapter nine. Camera stops and the pennants that rise just ahead of them.
-type Place = 'both' | 'mirror' | 'crossing' | keyof typeof properties
+// Live field surveys. The pennants rise just ahead of the river camera.
+type Place = 'both' | 'mirror' | 'crossing' | 'post' | 'safe' | 'book' | 'route' | keyof typeof properties
 type Pose = [number, Place, Point, number]
 const wide = { x: 54, z: -23 }
+export const postRoad: Pose[] = [
+  [0, 'post', at('post'), 9],
+  [1.462, 'post', at('post'), 9],
+  [2.83, 'book', { x: 73, z: -32 }, 12],
+  [4.054, 'book', { x: 73, z: -32 }, 12],
+  [6.535, 'safe', at('safe'), 16],
+  [7.659, 'safe', at('safe'), 16],
+  [9.44, 'route', { x: 58, z: -30 }, 37],
+]
 export const before: Pose[] = [
   [0, 'mirror', at('mirror'), 14],
   [1.32, 'mirror', at('mirror'), 14],

@@ -1,0 +1,54 @@
+# Slayer… I Barely Know Her!
+
+## Both campaigns · 28 December 2026
+
+**Now working on Crown 6 · All rise.**
+
+✓ Done and checked　 ○ Still to do
+
+### Built and tested
+
+- ✓ Isolate the implementation on `codex/both-campaigns` and check the main base.
+- ✓ Build both menus, casting, chapter navigation, briefings, objectives and controls.
+- ✓ Make all 18 lead-in missions playable, with earlier decisions changing later play.
+- ✓ Implement all six earned battles, 12 tactical variants and six endings.
+- ✓ Keep the final order inside the earned battle and out of the vote.
+- ✓ Test all 4,352 order sequences in simulation, including ties and both eliminations.
+- ✓ Test all three neighbourhood ownership choices and their command changes.
+- ✓ Add separate campaign saves, checkpoints, retries, replay and ending history.
+- ✓ Run initial Chrome playthroughs to all six endings and replay each with its other tactic.
+- ✓ Stage the chosen ally’s betrayal, the signature, pigeon, missed dance and their payoffs.
+- ✓ Add captions, reduced motion, scene controls and the approved Sari recording.
+- ✓ Complete the second gameplay and visual pass on Takeover 1–11.
+- ✓ Check Crown 2 and 3 with all 380 ordered cast pairs and both orders per pair.
+- ✓ Pass 225 campaign tests, type checking and lint after the post-house changes.
+
+### Gameplay and polish
+
+- ○ **Crown 6** · Make the first rescue open a playable route through the blockade or stable court. Test all eight combinations and retries.
+- ○ **Crown 7** · Test the occupied capital, both approaches, both relief forces and both mobilisation paths together.
+- ○ **Crown 1, 4 and 5** · Finish the rescue, lock pursuit and aviary review with varied casts and deliberate losses.
+- ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
+- ○ **Takeover 12** · Finish tuning Judges, Crowd and Street with both tactics.
+- ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.
+
+### Final verification
+
+- ○ Rerun all 4,352 sequences and the live simulation, loss and checkpoint suites on the final code.
+- ○ Play all six earned routes again from the home menu in Chrome and replay all six alternate tactics.
+- ○ Check interruption, reload, stale tabs, storage failures, old saves and repeated mode switches.
+- ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
+- ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
+- ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
+
+### Recording approval needed
+
+- ○ **Sari** · GP-04, GP-07, GP-26, GP-32, GP-40
+- ○ **Producer** · GP-41
+- ○ **Carpenter** · GP-42, GP-43
+- ○ **Yrsa** · GP-44
+- ○ **Shah** · GP-45, GP-46
+
+The 11 private references have no verified release approval. Captions are in place. Sari IN-10 is approved and tested. Publishing and deployment stay with you.
+
+[Bring Your Own Crown](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Neighbourhood Takeover](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual review](REVIEW.md) · [Saves](SAVES.md)

@@ -117,6 +117,15 @@ export const instruments = {
   queenPier: 'Escort your queen',
   queenReady: 'Queen at the quay',
   royalParty: 'Royal guard',
+  landingBarge: 'Royal barge',
+  tug: 'Marine tug',
+  guns: 'Engines',
+  gateStrength: 'Gate',
+  postFire: 'Fire',
+  separated: 'Needs escort',
+  savedFromFire: 'Clear',
+  toLedger: 'Bring her to the book',
+  inferno: 'Lost in',
   letters: 'Dispatch boats',
   coverBank: 'Repair at the quay',
   ship: 'Hull',
@@ -201,6 +210,7 @@ export const instruments = {
 }
 export const passengerOrders = {
   passage: 'Sail to the marker. The royal party needs the whole ship.',
+  towline: 'The royal barge is in tow. Clear the bridge and take both crews upriver.',
   stranded: 'Rescue the crew from the bank',
   rescue: 'Keep the rescue party aboard',
   escort: 'The captain has the helm',
@@ -295,12 +305,16 @@ export const recoveryText: Record<Failure, string> = {
   time: 'Time ran out. Send a section to each marker and look for dropped cargo.',
   column: 'The column was cut off. Clear the route and keep soldiers beside it.',
   stores: 'The dispatch book burnt. Escort the postmistress straight to the ledger.',
+  custody: 'The archers took the postmistress back. Keep a second escort close to her.',
+  catapults: 'The last engine fell before the gate gave way. Send the guard ahead of your siege crews.',
   crew: 'There are too few guards for the escort. Train more before setting off.',
   stand: 'The stand gave way. Protect the crowd and clear a way out.',
   landing: 'The guard cut off the boat. Keep a force at the landing until all six are aboard.',
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'byoc3' && lost === 'ship')
+    return 'The landing party went down. Clear the archers from the bridge before you take the tow.'
   if (id === 'byoc2' && lost === 'ship')
     return pending
       ? 'Your transport went down. Clear the last battery while you sail for open water.'
@@ -381,6 +395,8 @@ export const retinue: Record<Procession['role'], string> = {
 export const approaches: Partial<Record<Mark, string>> = {
   front: 'Front gate',
   keeper: 'Guardhouse',
+  siege: 'West approach',
+  safe: 'Upper bridge',
   bridge: 'Bridge',
   orchard: 'Orchard',
   stair: 'Stair',

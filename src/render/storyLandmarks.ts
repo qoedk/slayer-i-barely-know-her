@@ -683,6 +683,71 @@ function shelter(g: Batch) {
   }
   g.box([0, 2.934, 0], [0.161, 0.154, 3.208], gold)
 }
+// The brass pigeonholes, sloping blue roof and double-sided mail sign
+// separate the office from the food pavilion and the open-sided shelter.
+function postOffice(g: Batch) {
+  g.box([0, 0.11, 0], [5.334, 0.212, 3.126], iron)
+  g.box([0, 1.389, -0.442], [4.592, 2.528, 1.927], chalk)
+  g.box([0, 1.477, 0.571], [4.362, 1.721, 0.184], teak)
+  for (let n = -3; n <= 3; n++) {
+    const x = n * 0.571
+    for (let i = 0; i < 3; i++) {
+      const y = 1.241 + i * 0.423
+      g.box([x, y, 0.688], [0.538, 0.387, 0.163], bronze)
+      g.box([x, y, 0.771], [0.446, 0.219, 0.082], bark)
+      if ((n + i) % 3 !== 0) g.box([x, y - 0.049, 0.824], [0.374, 0.103, 0.324], light, [0.09, n * 0.023, 0])
+    }
+  }
+  g.box([0, 0.541, 0.887], [4.813, 0.89, 0.543], jade)
+  g.box([0, 0.963, 0.887], [4.871, 0.128, 0.774], gold)
+  for (const i of both) {
+    for (const z of both) pillar(g, i * 2.355, z * 1.126, 2.611, ruby)
+    for (let n = -2; n <= 2; n++) {
+      g.box([n * 1.095, 2.969, 0.882 * i], [1.086, 0.134, 2.126], n % 2 ? blue : spruce, [0.453 * i, 0, 0])
+    }
+    g.box([0, 2.534, i * 1.811], [5.541, 0.132, 0.116], gold)
+    g.rod([i * 2.5, 2.623, 1.872], [i * 2.5, 3.477, 0], 0.074, bronze)
+    g.box([i * 1.849, 1.475, -1.421], [0.49, 2.16, 0.13], spruce)
+    for (let n = 0; n < 3; n++) {
+      g.rod(
+        [i * 0.683, 3.763 + n * 0.147, 0],
+        [i * (1.281 + n * 0.207), 3.857 + n * 0.227, 0],
+        0.127,
+        gold,
+        0.043,
+        7,
+      )
+    }
+    ornament(g, 'letter', [0, 3.358, i * 0.11], 1.636, [0, i === 1 ? 0 : Math.PI, 0])
+  }
+  g.box([0, 3.409, 0], [5.712, 0.207, 0.206], gold)
+  g.box([0, 1.134, -1.501], [1.305, 1.977, 0.115], bark)
+  g.box([0, 1.54, -1.594], [0.981, 0.106, 0.124], gold)
+}
+function stoneDesk(g: Batch) {
+  for (const i of both) {
+    g.box([i * 1.566, 0.472, 0], [0.47, 0.948, 1.112], iron)
+    g.box([i * 1.566, 0.124, 0], [0.722, 0.242, 1.339], ice)
+    g.box([i * 1.566, 0.718, 0], [0.508, 0.071, 1.141], gold)
+  }
+  g.box([0, 0.932, 0], [4.433, 0.219, 1.548], ice)
+  g.box([0, 1.051, 0], [4.276, 0.042, 1.396], blue)
+  for (let i = 0; i < 3; i++)
+    ornament(g, 'letter', [-1.402, 1.132 + i * 0.062, 0.293], 0.811, [-Math.PI / 2, 0.224 * i, 0])
+  // A fan of goose quills, high enough to clear the back edge at playing zoom.
+  g.rod([1.649, 1.081, -0.161], [1.649, 1.46, -0.161], 0.235, bronze, 0.168)
+  for (const i of [-1, 0, 1]) {
+    const x = 1.665 + i * 0.484
+    const h = 2.708 - (i === 0 ? 0 : 0.338)
+    const z = -0.292 + i * 0.388
+    g.rod([1.649, 1.354, -0.161], [x, h, z], 0.024, gold)
+    g.ball([x - 0.09 * i, h - 0.134, z - 0.073 * i], [0.12, 0.448, 0.072], i ? light : pearl, [
+      i * 0.352,
+      0,
+      -i * 0.413,
+    ])
+  }
+}
 // Working fittings for the two river deeds. Keep the court's actual building
 // underneath, including its material, construction, capture and damage states.
 export const fittings = {
@@ -739,6 +804,8 @@ function beacon(g: Batch) {
   g.rock([0.156, 3.476, 0.137], [0.402, 0.969, 0.327], gold, [-0.32, 0.175, 0.344])
 }
 export const sets = {
+  postOffice,
+  stoneDesk,
   windlass,
   beacon,
   gallery,
