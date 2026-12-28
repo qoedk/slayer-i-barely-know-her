@@ -101,3 +101,35 @@ test('the solar scarab banks outside the coronation wings and presents the sun',
   expect(phases.size).toBeGreaterThan(8)
   expect(rear && front).toBe(true)
 })
+
+test('Yumi gestures from the wrist while two koi trade places clear of the fan', () => {
+  const shape = courts.find((c) => c.id === 'japan')!.queen.design
+  for (const stage of [0, 1, 2, 3] as const) {
+    const rig = makeQueen(stage, shape)
+    const wrist = rig.root.getObjectByName('royal-wrist')!
+    const anchor = wrist.position.clone()
+    const rest = wrist.rotation.clone()
+    rig.animate(1.37, 0.9, 0.85)
+    expect(wrist.rotation.equals(rest)).toBe(false)
+    expect(wrist.position.equals(anchor)).toBe(true)
+    const koi = rig.root.getObjectsByProperty('name', 'pond-koi')
+    expect(koi).toHaveLength(stage === 3 ? 2 : 0)
+    if (stage !== 3) continue
+    for (const fish of koi) {
+      let front = false,
+        back = false
+      const bends = new Set<number>()
+      for (let i = 0; i < 96; i++) {
+        rig.animate((6.4 * i) / 96, 0.7, 0.12)
+        const { x, y, z } = fish.position
+        if (z > 55 && y < 53) front = true
+        if (z < -65 && y > 115) back = true
+        if (Math.abs(z) < 38) expect(Math.hypot(x, z)).toBeGreaterThan(85)
+        bends.add(Math.round(fish.children[1]!.rotation.y * 10))
+        expect(koi[0]!.position.distanceTo(koi[1]!.position)).toBeGreaterThan(145)
+      }
+      expect(front && back).toBe(true)
+      expect(bends.size).toBeGreaterThan(10)
+    }
+  }
+})

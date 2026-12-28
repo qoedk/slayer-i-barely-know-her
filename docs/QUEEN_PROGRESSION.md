@@ -16,7 +16,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | --- | --- | --- | --- | --- |
 | Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | [✓](art/queens/fjord.jpg) | [✓](art/queens/fjord-legend.jpg) |
 | Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | [✓](art/queens/horizon.jpg) | [✓](art/queens/horizon-legend.jpg) |
-| Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | Open | Open |
+| Japan · Yumi First | Precise gaze, contained footwork, expressive wrists | Two koi alternate depth and remain distinct from the fan | [✓](art/queens/japan.jpg) | [✓](art/queens/japan-legend.jpg) |
 | Mexicana · Reina Check | Bright open smile, quick pivots, strong elbows | Monarch flight separates from the butterfly mantle | Open | Open |
 | China · Jade Expectations | Long smooth turns, arched brow, economical hand gestures | Trace the dragon from head to tail through a complete coil and reveal | Open | Open |
 | India · Sari Not Sorry | Asymmetric smile, mobile eyebrows, rhythmic weight shifts | Lotus elephant passes in front of and behind the peacock display | Open | Open |

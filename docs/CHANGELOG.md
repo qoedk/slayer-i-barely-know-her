@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Yumi First, a guest's welcome and two swimming koi
+
+- src/data/queenIdentity.ts and src/render/queen/portrait.ts give Yumi a softly rounded chin, raised cheek, one dimple cut into the smiling side, a shorter stride and a compact frame. She beckons a guest into the room while looking to see who is next. New wrist articulation and court performances live in src/render/queen.ts and queen/performance.ts. The hand pivots at the cuff. No new speech, profile fields, save keys or simulation rules.
+- Compared [all four ages and the profile](art/queens/japan.jpg) with the old model and the Egyptian, Fjord and Chinese figures, including on the rival throne. The high beckoning hand and close stance distinguish her from the wider stance and lifted sleeve on the other courts. The optional beard fits the medal at all four ages.
+- The previous koi crossed the pleated fan in 46 of 120 turns, 47 walks and 42 reveal samples. src/data/queenFlights.ts and src/render/queen/companions.ts now give each shared orbit a front, side and rear radius. Both fish clear the fan with no contacts within 0.045 game units in 360 sampled poses. Each flexes its own tail. [Motion and rear views](art/queens/japan-legend.jpg). The earlier Fjord and Egyptian character and Legend sheets reproduced byte for byte with the new performance and orbit helpers.
+- Ten checks in tests/royals.test.ts and tests/beards.test.ts, typecheck, lint and production build passed. Four Chrome checks across both WebGL engines included the older save and stance, three window sizes, player, rival, return and rematch. [Render measurements](QUEEN_RENDER_CHECKS.md). Public verification and Reina follow.
+
 ## 2026-12-28 · Codex · NeverTitties, a solar scarab and room to turn in the wardrobe
 
 - Verified 5b2f008 on the public URL after run 52190773635. Both live tests passed, including the earlier Legend save, a mirrored Fjord match, return from defeat and a rematch. Preserved the independent Amazons and Andes art changes.

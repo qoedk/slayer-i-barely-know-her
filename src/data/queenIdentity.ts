@@ -60,4 +60,17 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     gesture: [-0.8, 3.25, 4.7, -0.21, 0.94],
     walk: [0.87, 0.87, 0.45, 0.73, -0.016, 0.69],
   },
+  // Yumi takes short precise steps. A single dimple gives away her private amusement.
+  japan: {
+    outline: [9.8, 9.43, 0.93, 0.68, 1.14],
+    cheek: [6.36, -1.23, 1.52],
+    eye: [4.67, 0.87, 1.28, -0.06, 0.58, 0.31],
+    brow: [-0.22, 0.65, 0.73, 0.76],
+    nose: [1.17, -0.13, 0.58, 1.38, 0.09],
+    smile: [3.96, -3.04, 1.17, -0.48, 0.96, 0.32],
+    detail: 'dimple',
+    figure: [0.9, 1, 1.1, 1.15, 0.94, 1.08, -1.1],
+    gesture: [-1.42, -2.36, 5.6, -0.52, 0.89],
+    walk: [0.68, 0.73, 0.77, 0.77, 0.014, 1.18],
+  },
 }

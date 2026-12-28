@@ -20,3 +20,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Yrsa Major | WebGL 1 | 3.07 | 28 | 17.1 | 680 | 22.6 | 269 / 18 → 269 / 18 |
 | NeverTitties | WebGL 2 | 3.53 | 28 | 17.4 | 426 | 21.8 | 169 / 63 → 169 / 63 |
 | NeverTitties | WebGL 1 | 2.80 | 28 | 22.0 | 592 | 21.1 | 238 / 17 → 238 / 17 |
+| Yumi First | WebGL 2 | 3.11 | 25 | 18.4 | 404 | 20.4 | 181 / 62 → 181 / 62 |
+| Yumi First | WebGL 1 | 2.66 | 25 | 18.4 | 891 | 20.7 | 251 / 17 → 251 / 17 |

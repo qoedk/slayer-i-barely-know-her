@@ -21,6 +21,7 @@ import { brocade, pins, robe, silk } from './queen/japan'
 import { crown, bobCut, coronation, deltaSilk } from './queen/horizon'
 import { Group } from 'three'
 import { identities } from '../data/queenIdentity'
+import { performances } from './queen/performance'
 import { tailor } from './queen/tailoring'
 import { visage } from './queen/face'
 import { bodice, braid, skirt } from './queen/gown'
@@ -81,7 +82,7 @@ function hand(g: Sculpt, s: number, age: Era, hip: boolean, [x, y, z]: P, skin: 
   g.ball(at(4.25, 3.49, 1.37), [0.59, 0.59, 0.59], skin, 8)
 }
 
-function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia']) {
+function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia']) {
   const g = new Sculpt()
   const horizon = regalia === 'horizon'
   const hip = age === 2 ? s > 0 : s < 0
@@ -162,13 +163,21 @@ function arm(s: number, age: Era, skin: number, regalia: QueenDesign['regalia'])
       s < 0,
     )
   }
-  hand(g, s, age, hip, wrist, skin, tilt)
-  return g
+  const fingers = !hip && performances[regalia]?.wrist ? new Sculpt() : g
+  hand(fingers, s, age, hip, wrist, skin, tilt)
+  const arm = g.addTo(upper, shoulder)
+  if (fingers === g) return { arm }
+  // Wrist coordinates in the sculpt are absolute. Keep the palm seated in its cuff.
+  const palm = fingers.addTo(arm, wrist)
+  palm.name = 'royal-wrist'
+  palm.position.sub(arm.position)
+  return { arm, palm }
 }
 
 export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const { complexion, beard, wig, regalia } = design
   const shape=identities[regalia]
+  const perform = performances[regalia]
   const fit=shape&&tailor(shape)
   const [stance,stride,spring,turn,lean,attention]=shape?.walk ?? [1,1,1,1,0,1]
   const horizon = regalia === 'horizon'
@@ -291,7 +300,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     if(shape)foot.fit((x,y,z)=>[x+s*11*(stance-1),y,z*stride])
     return {
       s,
-      arm: arm(s, regalia === 'plain' ? 0 : age, complexion, regalia).addTo(upper, [s * 13 * (shape?.figure[0]??1), 74, 0]),
+      ...sleeve(upper, s, regalia === 'plain' ? 0 : age, complexion, regalia),
       lock: design.head !== 'braids' ? undefined : braid(s, age).addTo(upper, [s * 9, 82, 6]),
       boot: foot.addTo(model, [s * 11 * stance, 5, 0]),
     }
@@ -311,12 +320,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
       0.136 * Math.sin(1.11 * time * attention) * turn - step * 0.046,
       design.sway * Math.cos(time * 0.99) + 0.12 * flourish,
     )
-    if (horizon) {
-      // Hold the chin still as the shoulders turn to acknowledge the wings.
-      head.rotation.y -= 0.7 * upper.rotation.y + 0.31 * flourish
-      head.rotation.z *= 0.32
-      upper.rotation.y += 0.41 * flourish
-    }
+    perform?.pose(upper, head, time, step, flourish)
     orbit?.(time,walk,flourish,reveal)
     flight?.(time,walk,flourish,reveal)
     emote(time, flourish, step)
@@ -324,13 +328,13 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
     hem.rotation.x = (age === 3 ? 0.023 : 0.039) * walk
     hem.position.y = 62 + lift + 0.35 * flourish
     train?.(time,walk,flourish,reveal)
-    for (const { s, arm, lock, boot } of sides) {
+    for (const { s, arm, palm, lock, boot } of sides) {
       const gesturing = age === 2 ? s < 0 : s > 0
       arm.rotation.x = 0.047 * Math.sin(time * 2 * attention + s) + s * step * 0.15 * turn - (gesturing ? 0.32 : 0.11) * flourish * turn
       arm.rotation.z = s * (0.039 * breath + (gesturing ? 0.32 : 0.15) * flourish * attention)
-      if (horizon && gesturing) {
-        arm.rotation.y = -s * (0.18 * Math.sin(time * 1.53) + 0.42 * flourish)
-        arm.rotation.z += s * (0.09 + 0.08 * Math.sin(time * 1.53 - 0.7))
+      if (perform && gesturing) {
+        perform.gesture(arm, s, time, step, flourish)
+        if (palm) perform.wrist?.(palm, s, time, step, flourish)
       }
       if (lock) lock.rotation.z = s * (0.034 * Math.cos(time * 2 + s) + flourish * 0.19) + 0.066 * step
       if (lock) lock.rotation.x = 0.037 * breath + 0.079 * step

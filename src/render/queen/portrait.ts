@@ -18,12 +18,17 @@ export function planes(id: Identity) {
     width * meridian(y) ** (y > 0 ? 1 : roundness) * (1 + (jaw - 1) * falloff(y + 6.6, 3.8))
   const cheek = (x: number, y: number) => falloff(abs(x) - centre, 2.77) * falloff(y - rise, 2.29)
   const base = (y: number) => 9.35 * meridian(y)
+  const [smileWidth, mouthHeight, curl, tilt] = id.smile
+  const dimple = (x: number, y: number) =>
+    id.detail === 'dimple'
+      ? 0.53 * falloff(x + smileWidth + 0.97, 0.62) * falloff(y - mouthHeight - curl + tilt + 0.27, 0.83)
+      : 0
   const relief = (x: number, y: number) =>
     full * cheek(x, y) +
     chin * falloff(x, 4.2) * falloff(y + 7.5, 2.32) +
     1.07 * falloff(x, 4.1) * falloff(y - id.smile[1], 1.78) -
     0.39 * falloff(abs(x) - space, 2.48) * falloff(y - 1.6 - level, 1.43) +
-    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37)
+    0.43 * falloff(abs(x) - space, 3.4) * falloff(y - 4.1 - level, 1.37) - dimple(x, y)
   function front(x: number, y: number) {
     const t = x / max(0.01, span(y))
     return base(y) * sqrt(max(0.006, 1 - t * t)) + relief(x, y)
@@ -168,6 +173,18 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     ]
     for (const s of [-1, 1])
       for (const [x, y, r] of dots as P[]) mark(s * x, y + s * 0.12, r, blend(ink, skin, 0.22))
+  }
+  if (id.detail === 'dimple') {
+    // Set a narrow crescent into the cheek above the raised corner of the mouth.
+    const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.09]
+    const x = -w - 0.98,
+      y = h + lift - asym - 0.27
+    g.line(
+      [inset(x + 0.14, y + 0.61), inset(x - 0.04, y + 0.11), inset(x + 0.17, y - 0.52)],
+      [0.02, 0.14, 0.02],
+      blend(edge, makeup.contour, 0.54),
+    )
+    g.line([inset(x - 0.31, y - 0.14), inset(x - 0.17, y - 0.49)], [0.07, 0.01], highlight)
   }
   if (id.detail === 'beautySpot') mark(-4.46, -3.22, 0.31, ink)
 }

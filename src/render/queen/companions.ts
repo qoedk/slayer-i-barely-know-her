@@ -1,5 +1,5 @@
 import { Group, Mesh, Sphere, Vector3 } from 'three'
-import type { QueenDesign } from '../../data/queen'
+import { flights } from '../../data/queenFlights'
 import { Sculpt, gold, glint, tau, type P } from './sculpt'
 
 const ink = 0x171628,
@@ -374,15 +374,6 @@ function lotus(parent: Group): Companion {
   }
 }
 
-type Style = Exclude<QueenDesign['regalia'], 'france' | 'atlantis' | 'greece' | 'persia' | 'woodland' | 'arctic' | 'rus' | 'morocco' | 'amazons' | 'andes' | 'mali' | 'fae' | 'pelagia' | 'axiom' | 'plain' | 'china'>
-const flights = {
-  fjord: { name: 'frost-raven', count: 1, period: 5.6, size: 0.87 },
-  horizon: { name: 'solar-scarab', count: 1, period: 7.8, size: 0.78 },
-  japan: { name: 'pond-koi', count: 2, period: 6.4, size: 1.03 },
-  mexicana: { name: 'monarch-flight', count: 3, period: 7.4, size: 1.04 },
-  india: { name: 'lotus-elephant', count: 1, period: 8.2, size: 0.94 },
-} as const
-
 // A single strip follows the same path as its owner. No sprites, new meshes or
 // point history are allocated in the frame loop, even when a preview is scrubbed.
 function wake(parent: Group, colour: number) {
@@ -418,8 +409,8 @@ function wake(parent: Group, colour: number) {
   }
 }
 
-export function companions(parent: Group, style: Style) {
-  const { name, count, period, size } = flights[style]
+export function companions(parent: Group, style: keyof typeof flights) {
+  const { name, count, period, size, path: [front, side, rear, climb] } = flights[style]
   const flock = Array.from({ length: count }, (_, i) => {
     const actor =
       style === 'fjord'
@@ -444,23 +435,19 @@ export function companions(parent: Group, style: Style) {
       lift = 0
     function path(a: number, p: Vector3) {
       const flutter = style === 'mexicana'
-      // Swing outside the figureheads or open wings, then cut in close at the front.
-      const front = Math.max(0, Math.cos(a)) ** 2
-      const clearance =
-        style === 'fjord'
-          ? 33 + 6 * Math.sin(a) ** 2 - 20 * front
-          : style === 'horizon'
-            ? 51 - 45 * front
-            : 0
-      const r = 61 + clearance + 3 * Math.sin(3 * a + clock) + lift * 3 + (flutter ? i * 3 : 0)
+      // A smooth turn out past the costume's widest point. Both koi
+      // climb behind the pleated fan and dip towards the hem at the front.
+      const c = Math.cos(a)
+      const curve = side + ((c > 0 ? front : rear) - side) * c * c
+      const r = curve + 3 * Math.sin(3 * a + clock) + lift * 3 + (flutter ? i * 3 : 0)
       const y =
         62 -
-        27 * Math.cos(a) +
-        (style === 'fjord' ? 61 : 36) * Math.max(0, -Math.cos(a)) ** 2 +
+        27 * c +
+        climb * Math.max(0, -c) ** 2 +
         6 * Math.sin(2 * a - clock * 2 + i) +
         lift * 4 +
         (flutter ? 8 * Math.sin(clock * 4 + i) - i * 3 : 0)
-      p.set(r * Math.sin(a), y, r * Math.cos(a))
+      p.set(r * Math.sin(a), y, r * c)
     }
     return (t: number, walk: number, flourish: number, reveal: number) => {
       clock = t
