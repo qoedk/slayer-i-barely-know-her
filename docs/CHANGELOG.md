@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Autumn Attitude and the bounding white stag
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Autumn has a broad jaw, a gap between the front teeth and wide attentive eyes. Her feet stay planted as she checks the path and waves with her wrist.
+- Compared [all four ages](art/queens/woodland.jpg) alongside the Fjord plaits, Arctic hood and Greek clasp. In src/render/queen/woodland.ts she wears looped plaits, a flower and a wreath that develops acorns and forked tines. The old headdress barely changed across three ceremonies. The first sleeve test hid her raised hand. Moved the leaves behind the shoulder and repeated the whole check, including the rear, medal, beard and wardrobe with new framing in src/data/wardrobe.ts.
+- [The white stag](art/queens/woodland-legend.jpg) gathers its hooves for each bound, dips the branched antlers and clears the trees. The first circuit approached the canopy or falling leaves within 0.045 game units in 31/120 turns, 31 walks and 29 reveals. All 360 new samples are clear. A dark edge on the ears, hooves and antlers separates white from pale ground.
+- Passed 20 Legend checks, 27 rig and beard checks including the new gaze, feet and antlers in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests covering both rendering modes, thrones, wardrobe, selection, return, prior save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No gameplay, wardrobe key, dialogue or recording changes. Aphrodisiac passed both public tests at 1c3cc4e. Aurora and her narwhal follow.
+
 ## 2026-12-28 · Codex · Persianality Disorder and the winged lion
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts a heart-shaped jaw, crescent, side glance and raised corner of the mouth precede a slow turn across the garden. Her narrow shoulders open to a wide hem. The leading arm changes twice.

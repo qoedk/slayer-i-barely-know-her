@@ -36,3 +36,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Aphrodisiac | WebGL 1 | 1.53 | 50 | 17.8 | 642 | 21.2 | 269 / 16 → 269 / 16 |
 | Persianality Disorder | WebGL 2 | 1.67 | 40 | 18.3 | 466 | 19.9 | 192 / 62 → 192 / 62 |
 | Persianality Disorder | WebGL 1 | 1.91 | 40 | 18.4 | 632 | 19.3 | 261 / 16 → 261 / 16 |
+| Autumn Attitude | WebGL 2 | 1.65 | 46 | 18.4 | 470 | 19.6 | 193 / 62 → 193 / 62 |
+| Autumn Attitude | WebGL 1 | 1.91 | 46 | 18.2 | 636 | 22.1 | 262 / 16 → 262 / 16 |

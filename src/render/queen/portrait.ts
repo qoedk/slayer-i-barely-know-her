@@ -181,7 +181,18 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
   g.surface(30, 6, (u, v) => mouth(u, v, 'lower'), makeup.lip, false, true)
   if (grin > 0) {
     g.surface(28, 4, (u, v) => mouth(u, v, 'open'), 0x59172e, false, true)
-    g.surface(28, 4, (u, v) => mouth(u, v, 'teeth'), 0xffefd9, false, true)
+    if (id.detail === 'gap') {
+      // Part the front teeth at the lower edge of the smile.
+      for (const sign of [-1, 1])
+        g.surface(
+          14, 4,
+          (u, v) => {
+            const inner = 0.5 + sign * (0.012 + v * 0.014)
+            return mouth(sign === 1 ? inner + u * (1 - inner) : u * inner, v, 'teeth')
+          },
+          0xffefd9, false, true,
+        )
+    } else g.surface(28, 4, (u, v) => mouth(u, v, 'teeth'), 0xffefd9, false, true)
   } else {
     g.line(
       Array.from({ length: 15 }, (_, i) => mouth(i / 14, 0, 'top')),

@@ -22,6 +22,7 @@ export interface Identity {
     | 'petals'
     | 'sunburst'
     | 'crescent'
+    | 'gap'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -170,5 +171,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [0.89, 0.94, 1.04, 1.32, 1.16, 1.1, 0.15],
     gesture: [-1.53, 0.12, 3.54, -0.42, 0.92],
     walk: [0.84, 0.72, 0.54, 1.3, -0.023, 0.71],
+  },
+  // Autumn catches every rustle. A bright look round is followed by a low, welcoming wave.
+  woodland: {
+    outline: [10.19, 10.41, 1.22, 0.96, 0.87],
+    cheek: [5.41, -1.89, 1.36],
+    eye: [4.12, 0.87, 1.49, -0.05, 0.07, -0.12],
+    brow: [0.69, 0.21, 0.86, 0.23],
+    nose: [1.44, 0.06, 0.56, 1.29, -0.12],
+    smile: [4.38, -3.3, 1.37, 0.29, 1.13, 0.83],
+    detail: 'gap',
+    lead: [1, 0, -1, 1],
+    figure: [1.08, 1.17, 1.23, 1.04, 0.95, 1.21, -1.13],
+    gesture: [1.32, -1.13, -1.57, -0.09, 1.18],
+    walk: [1.31, 1.11, 0.9, 0.86, 0.036, 1.17],
   },
 }

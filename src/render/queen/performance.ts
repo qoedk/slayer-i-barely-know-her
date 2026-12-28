@@ -178,4 +178,25 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(-0.25 - 0.29 * Math.sin(t), s * (0.48 * Math.cos(t) - 0.27), s * (0.32 - 0.43 * flourish))
     },
   },
+  woodland: {
+    // Autumn hears the approach first. Two short checks, then a welcoming wave.
+    pose(upper, head, time, step, flourish) {
+      const t = time * 1.17
+      const check = (v: number) => Math.tanh(3.1 * Math.sin(v))
+      upper.rotation.x += 0.06 * Math.sin(t * 2) + 0.08 * flourish
+      upper.rotation.y += 0.14 * check(t - 0.56) + 0.08 * step
+      head.rotation.y += 0.32 * check(t) + 0.09 * Math.cos(t * 3)
+      head.rotation.x += 0.12 * Math.cos(2 * t + 0.53) - 0.06 * flourish
+      head.rotation.z += 0.065 * check(t - 0.31)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const greet = Math.max(0, Math.sin(time * 1.17)) ** 2
+      arm.rotation.z += s * (0.18 + 0.37 * greet + 0.21 * flourish)
+      arm.rotation.y = -s * (0.26 * Math.sin(time * 2.34) + 0.095 * step)
+    },
+    wrist(hand, s, time, _step, flourish) {
+      const greet = Math.max(0, Math.sin(time * 1.17)) ** 2
+      hand.rotation.set(0.47 * Math.cos(time * 8) * greet, s * (-0.17 + 0.27 * flourish), s * (0.2 + 0.61 * greet))
+    },
+  },
 }

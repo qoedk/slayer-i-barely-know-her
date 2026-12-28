@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -353,4 +353,19 @@ test('the winged lion reaches out on each stroke and banks above the carpet frin
   expect(path.some((p) => p.y > 136 && p.z < -92)).toBe(true)
   expect(path.some((p) => p.x > 91 && p.bank > 0.28)).toBe(true)
   expect(path.some((p) => p.x < -91 && p.bank < -0.28)).toBe(true)
+})
+
+test('Autumn checks the path and the white stag gathers all four feet for a bound', () => {
+  const shape = courts.find((c) => c.id === 'woodland')!.queen.design
+  const rest = makeQueen(0, shape)
+  const head = rest.root.getObjectByName('royal-head')!
+  rest.animate(1.13, 0, 0)
+  const first = head.rotation.y
+  rest.animate(3.66, 0, 0)
+  expect(Math.abs(first - head.rotation.y)).toBeGreaterThan(0.35)
+  const path = lap('woodland', 'white-stag', 73, [
+    ['stag-antler', 2, 'x'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
+  ])
+  expect(path.some((p) => Math.abs(p.x) > 102)).toBe(true)
+  expect(path.some((p) => p.y > 127 && p.z < -74)).toBe(true)
 })
