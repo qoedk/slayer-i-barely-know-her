@@ -298,7 +298,7 @@ test('a garrison strikes within reach without chasing a worker away from the cap
   const town = s.realm.towns[0]!
   town.buildings = 0
   // No builder should leave the test route to replace the first house.
-  town.rebuild = s.tick + campaignRules.frontier.holdSeconds * settings.tick
+  town.rebuild = s.tick + campaign.hold * settings.tick
   town.army = []
   const guard = fighter('guard', s.war.next++, town)
   s.war.army = [guard]
@@ -309,7 +309,7 @@ test('a garrison strikes within reach without chasing a worker away from the cap
       hp: 1,
     })
   const at = { ...guard.position }
-  for (let i = 0; i < campaignRules.frontier.holdSeconds * settings.tick; i++) {
+  for (let i = 0; i < campaign.hold * settings.tick; i++) {
     s.chart.fill(255)
     step(s)
     expect(guard.position).toEqual(at)

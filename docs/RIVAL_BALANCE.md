@@ -1,5 +1,7 @@
 # Why the rival ran out of Grain
 
+**Update on local main.** [Capital defence and matched trials](BALANCE.md) continue this work. The original measurements below describe the earlier rival checkpoint. The full recorded switch and plain run now agree on both builds.
+
 ## A match with two tower lines
 
 The late Axiom versus Mali game on Mistbound Mount exposed a specific failure. At 52 minutes 30 seconds, Mali held **11,340 Timber, 7,064 Ore, 2,957 Gold and 23 Grain**. The player had 66 sites and 55 field troops. Mali had six completed capital sites, ten workers and ten troops at home, plus three outposts with four buildings and ten troops each. Counting the capital alone misses those outposts.

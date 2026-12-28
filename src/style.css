@@ -2366,8 +2366,34 @@ dialog.disband-check {
 #hud .raid-clock {
   max-width: 25vw;
 }
-#hud .raid-clock + .raid-clock {
-  top: 224px;
+#hud button.raid-clock {
+  padding: 7px 12px;
+  line-height: 1.25;
+  border-color: #efbd79;
+  background: #572231;
+  color: #fff3dc;
+  box-shadow: inset 4px 0 #f3bb6b, var(--border);
+}
+#hud button.raid-clock.hit {
+  background: #80271f;
+  border-color: #ffe4ad;
+}
+#hud button.raid-clock strong {
+  display: block;
+  font-weight: 600;
+  color: #ffe19a;
+}
+#hud button.raid-clock svg {
+  flex: none;
+  color: #ffda84;
+}
+.raid-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  pointer-events: none;
 }
 #hud:has(.war-report) .haus {
   max-height: calc(100vh - max(202px, 24vh) - 216px);

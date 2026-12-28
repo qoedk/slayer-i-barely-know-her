@@ -2,6 +2,8 @@
 
 **Use existing local main for all work.** The owner authorised consolidation, rival AI and capital defence. Read [the integration record](INTEGRATION.md) before returning to an older checkout. Leave the live beta, previous offline builds and working copies in place.
 
+**Integration status.** Merges `2d145d8` and `8305681` bring all 20 primary local branch tips into existing main. Read [the current balance results](BALANCE.md) and [the outstanding field checks](#ordered-work). The older branch counts below are retained for audit only.
+
 ## What the recent chats left before integration
 
 Snapshot before this document. Commit counts are relative to local main at `61071ac`. The branch names below refer to the primary repository unless stated otherwise.
@@ -28,17 +30,17 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] Before tuning, the merged game reproduced the earlier fortified switch. Plain and recorded summaries matched at 52,506 ticks. All decision ticks, 1,865 events, 88 samples, no omissions, ledger totals and difficulty changes reconciled. Preserve match log v2 and optional rivalActivity v1, paid queues and old harvest clocks.
 - [ ] **Mistbound Mount, seed 141162.** Axiom against Mali, strategic, fresh Medium and Hard, then Easy to Hard at 27:04.6. Record when pressure changes the player's plan, new sites, return after a barracks loss, scout losses, Grain, waits, age versus Hall affordability and late surplus. Compare defended homes and tower lines. Scripted wins of 12/14 Medium and 14/14 Hard and 40/40 recoveries do not predict human difficulty.
 
-### 3 · Give every main Hall a defensible response window
+### 3 · Defend every capital
 
-- [ ] **Midnight Canopy, seed 2027.** Amazons against Axiom, They Came to Slay, Medium. On the public build the last warning preceded Hall damage by 36.25 seconds. The Hall lost 1,920 HP in 20.45 seconds without siege hits. The cap worked. Several completion messages followed the alert. Reproduce a matched opening on the rival build, recording orders. Keep this trial separate from 141162.
-- [ ] Compare exposed, tower-covered and siege attacks. Measure warning, contact, first hit, half health, last reinforcement opportunity and defeat or interrupted capture. Check the final raid ramp and whether the alert stays visible and locatable amid construction and research, with sound on and muted.
-- [ ] Test stronger protection on every side, one variable at a time. Player damage caps, the rival's 12-second occupation and independent or allied capital rules need separate tests. Raising displayed rival HP alone cannot delay occupation. Keep five-second frontier holds and secondary Hall HP distinct. No target duration agreed. Cover all courts, tiers I–III, team and free-for-all, owners after capture, interrupted and competing holds, volleys, older saves, mid-attack reload and crown victory. Compare response time and stalled matches before adopting a change.
+- [x] [Compare the two openings and the Hall rules](BALANCE.md). The 20.45 seconds on the public beta was a player observation. The paired simulations use the same commands as their own baseline. Controlled tests cover exposed, tower-covered and siege attacks. A fresh Hard opening retained the party sizes, launch times and first hit. In Medium the opening forces now rise from five to seven to nine instead of five to eight to twelve on this map.
+- [x] Give starting Halls longer protection at every tier. Keep the extra Hall’s ordinary 960 base HP. Exercise all 20 home and rival courts, change of ownership, contested and broken holds, flyers, old saves, mid-attack reload, secondary courts and crown rules. The 20-second occupation applies to capitals, with five seconds for actual outposts.
+- [ ] **Human check on local main.** The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay, Medium then Hard from the start. Check whether the player sees and uses the warning, whether reserves can return in time, tower coverage, the last raid and the final result. Record build and orders. Keep the public Hard counterpart on `050fa9f` separate from the revised local game. No live update is implied.
 
 ### 4 · Finish campaign qualification on integrated main
 
 - [x] Separated the gallery and perimeter fixtures. Discovery finds 148 cases. Loaded and finished 54 generated legacy checkpoints on the original five-stop route with the saved order intact. Keep the [campaign handover](../campaigns/HANDOVER.md) for further play and visual checks.
 - [ ] Rerun `bun tools/storyCasting.ts 6` for 760 revised escapes. Compare timing, losses and retries against the 32 revised trials and eight retries. Review 14 views at two widths, four story beats, captain, throne, sound, captions and motion. Apply the [visual procedure](DESIGN.md#side-by-side-visual-review) with actual models, all four queen stages and owner-specific art.
-- [ ] Test Crown 7's eight combinations, revisit 1, 4 and 5, then both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. The 11 Takeover performances were approved in `5e62998`. Preserve manuscript IDs and check playback.
+- [ ] Test Crown 7's eight combinations, revisit 1, 4 and 5, then both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 
 ### 5 · Qualify each candidate and decide on wider release
@@ -54,6 +56,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 Use [the roadmap](ROADMAP.md) and [Phase C](PHASE-C.md) for fresh-seed seat bias, idle armies and outpost coordination, fleet recovery and AI airlifts, unresolved sieges, royal paths, spell counters, research choices and terrain bonuses. Keep creator and regalia expansion, permanent solo bonuses, diplomacy, multiplayer, hosted accounts, extra taunts and the separate Garden Party proposal outside the current acceptance checks.
 
 ## Repository inventory and cleanup decisions
+
+**Historical snapshot before the two merges.** See [the reconciliation and recovery record](INTEGRATION.md) for what reached main, how overlaps were resolved and why the remaining copies were kept.
 
 **Primary repository.** 20 local branches, eight remote heads and 17 registered worktrees. Only readiness and campaign implementation contain commits outside local main among local branches. No staged changes observed. Four missing worktrees are marked prunable, covering Xbox, menus (detached `205c4df`), all-court art and loading headlines. All four tips are ancestors. No pruning performed.
 

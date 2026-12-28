@@ -311,6 +311,9 @@ export const warlord = {
   // The first wave and how much each later wave grows.
   waveBase: [0, 3, 5, 7],
   waveGrowth: [0, 1, 1, 2],
+  // Medium land attacks may exceed the largest force actually launched
+  // at this player by two. A lost muster or a naval landing earns no places.
+  mediumRaidGrowth: 2,
   // Share of the ready army she commits; the rest guard the hall.
   commit: 0.7,
   keep: 2,
@@ -321,6 +324,9 @@ export const warlord = {
   retreat: 0.35,
   // After this many seconds a wave is left to fight on and the next one may gather.
   waveLife: 90,
+  // Stay for a short, bounded finish only while this party is hitting the Hall.
+  breachExtension: 20,
+  breachContact: 3,
   // Seconds into the match before she founds an outpost, and its price.
   outpost: [0, 480, 390, 300],
   outpostLimit: [0, 1, 3, 4],

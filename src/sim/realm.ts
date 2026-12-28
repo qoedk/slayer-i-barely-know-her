@@ -1979,6 +1979,13 @@ export function frontier(
       }
     }
     if (t.buildings) {
+      // A replacement annex can finish during occupation. A new breach
+      // starts a fresh hold, even when the same army breaks through again.
+      if (t.occupation) {
+        t.occupation = 0
+        t.occupier = undefined
+        t.hp = f.hallHP
+      }
       if (trace && power) {
         const slot = t.buildings - 1
         const before = f.structureHP - (t.damage ?? 0)
@@ -2013,7 +2020,8 @@ export function frontier(
     if (contested) holder = undefined
     t.occupation = holder ? (t.occupier === holder ? t.occupation : 0) + 1 : 0
     t.occupier = holder
-    t.hp = Math.max(0, Math.ceil(f.hallHP * (1 - t.occupation / (cfg.tick * f.holdSeconds))))
+    const duration = t.outpost ? f.holdSeconds : campaign.hold
+    t.hp = Math.max(0, Math.ceil(f.hallHP * (1 - t.occupation / (cfg.tick * duration))))
     if (!t.hp)
       for (const h of t.hands) {
         freight(t.outpost ? w.town.stock : t.stock, h.kind, -h.load, 'capture')

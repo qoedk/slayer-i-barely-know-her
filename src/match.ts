@@ -9,7 +9,7 @@ import { crops } from './data/settlement'
 import { applyLevel } from './sim/court'
 import { restoreProduction } from './sim/production'
 import { ruse } from './sim/shinobi'
-import { rules } from './data/expansion'
+import { campaign, rules } from './data/expansion'
 import { warlord } from './data/battle'
 import { campaignRules } from './data/saga'
 import { courtFor } from './i18n/registry'
@@ -229,12 +229,19 @@ export function snapshot(s: State, name: string, gameId?: string) {
     gameId,
     time: Date.now(),
     homeMax: rules.homeHP,
+    capitalHold: campaign.hold,
+    homeLimit: rules.hallDamagePerSecond[s.hallLevel - 1],
     state: {
       ...s,
       chart: Array.from(s.chart),
       memory: Array.from(s.memory),
       notices: [],
-      war: { ...s.war, town:stored, events: [] },
+      war: {
+        ...s.war,
+        largestRaid: s.realm.setup.waterfront === undefined && !s.war.largestRaid ? undefined : s.war.largestRaid,
+        town: stored,
+        events: [],
+      },
     },
   })
 }
@@ -244,6 +251,8 @@ export function decode(raw: string) {
     time: number
     gameId?: string
     homeMax?: number
+    capitalHold?: number
+    homeLimit?: number
     state: State
   }
   const s = data.state
@@ -262,7 +271,26 @@ export function decode(raw: string) {
   if (previous !== rules.homeHP) s.war.homeHP = Math.ceil((s.war.homeHP * rules.homeHP) / previous)
   s.war.ruse ??= ruse()
   s.war.enemyRuse ??= ruse()
+  // Retain the fraction spent in this second and the uninterrupted share
+  // of each occupation. Round towards the defender, never grant a capture
+  // or another free volley just because the player resumed an old match.
+  const tier = s.hallLevel - 1
+  const oldLimit = data.homeLimit ?? rules.previousHallDamage[tier]!
+  const limit = rules.hallDamagePerSecond[tier]!
   s.war.hallDamage ??= 0
+  // Old saves only counted musters. Estimate their previous Medium strength
+  // from the original wave curve and keep any party already in the field.
+  s.war.largestRaid ??= data.capitalHold === undefined && s.war.difficulty === 2 && s.war.waveCount
+    ? Math.max(warlord.waveBase[2]! + (s.war.waveCount - 1) * warlord.waveGrowth[2]!,
+        s.war.wave?.launched && s.war.wave.objective?.court === undefined ? s.war.wave.ids.length : 0)
+    : 0
+  if (oldLimit > 0 && limit && oldLimit !== limit)
+    s.war.hallDamage = Math.min(limit, Math.ceil((s.war.hallDamage * limit) / oldLimit))
+  function elapsed(ticks: number, oldSeconds: number) {
+    if (!ticks || oldSeconds <= 0 || oldSeconds === campaign.hold) return ticks
+    return Math.min(campaign.hold * settings.tick - 1, Math.floor((ticks * campaign.hold) / oldSeconds))
+  }
+  if (s.war.town.hall) s.war.occupation = elapsed(s.war.occupation, data.capitalHold ?? campaign.previousHold)
   for (const job of s.court.projects ?? []) {
     if (job.action === 'upgrade') job.level ??= (s.sites.find((v) => v.id === job.site)?.level ?? 1) + 1
     if (job.action === 'hall') job.level ??= (job.north ? s.northLevel : s.hallLevel) + 1
@@ -340,6 +368,8 @@ export function decode(raw: string) {
   s.rallies ??= {}
   s.realm ??= realm(standard)
   for (const town of s.realm.towns) {
+    if (town.hp && !town.outpost)
+      town.occupation = elapsed(town.occupation, data.capitalHold ?? campaignRules.frontier.holdSeconds)
     town.gold ??= 0
     town.stone ??= 0
     town.aether??=town.outpost?0:dynastyState().aether

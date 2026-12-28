@@ -1038,7 +1038,7 @@ test('a garrison cannot bypass intact buildings and must hold the cleared hall c
   step(s)
   expect(town.occupation).toBe(0)
   a.position = { x: town.x, z: town.z }
-  advance(s, f.holdSeconds)
+  advance(s, campaign.hold)
   expect(town.hp).toBe(0)
   expect(s.war.events).not.toContain('victory')
   start()

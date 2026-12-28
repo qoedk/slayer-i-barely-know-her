@@ -100,12 +100,12 @@ lost guards as long as she has supplies and holds the hall. Fresh browser matche
 On active levels she scouts clearings, adds houses as her workforce and army grow, researches upgrades,
 trains counters to troops in sight and sends waves towards Ravenfjord. She can settle a surveyed clearing. Shieldmaidens, Rune
 Seers, Archers, Rune catapults and Berserkers can march on her hall. A fallen queen recovers after
-one minute. Raze the other buildings and hold the door for twelve uninterrupted seconds to take Frostholm Hall.
+one minute. Raze the other buildings and hold the door for 20 uninterrupted seconds to take Frostholm Hall.
 Victory enables local training and rebuilding. A defeated Hilda can return from a watchpost she holds.
 The two villages share finite ore seams and timber groves that regrow after 80 seconds.
 Towers and upgraded halls defend each side automatically.
 Damaged main halls fire even at level I and double their volleys at half health. The home hall has
-1,920 HP with a shared incoming damage limit of 96/80/64 per simulation second by level. Additional
+1,920 HP with a shared incoming damage limit of 48/40/32 per simulation second by level. Additional
 Great Halls have 960 base HP. Frontier outposts keep their five-second capture rule.
 These delays apply to the main recruitment order. After contact, Easy waits 16 seconds between recruits. Medium normally waits 16 seconds. At Legend it waits 14 seconds if it retains 300 Grain, 200 Timber and 80 Ore after payment, or five seconds with 1,200 Grain, 750 Timber and 350 Ore. The larger reserve raises its eventual army target from 26 to 34. It favours siege engines and archers and can spend another 35 seconds gathering 18 fighters before departure. Hard waits 16 seconds after contact until the second age advance, then can order another recruit as soon as the producer is free. Every recruit still requires payment, housing and the normal training time.
 
@@ -422,8 +422,8 @@ the destroyed plot empty until the siege party can confirm the result.
 
 AI raids interrupt the targeted court's workers for 40 seconds when they fall. Skirmishes
 engage isolated troops. Sieges attack a specific building. Invasions clear remaining
-structures and occupy the hall for five uninterrupted seconds at a frontier town or twelve at
-the main court. Competing sides cannot share occupation time. An independent victory over
+structures and occupy the door for 20 uninterrupted seconds at the main court and at both
+independent and allied capitals. A founded outpost takes five seconds. Competing sides cannot share occupation time. An independent victory over
 the main rival leaves the captured hall neutral. The player must defeat all remaining enemies
 and gains no captured settlement, tribute or royal verdict from that conquest.
 
@@ -435,8 +435,18 @@ and gains no captured settlement, tribute or royal verdict from that conquest.
 | Invasion | Commit a growing force to the capital. Favour a visible weakened hall or an overwhelming advantage on open ground. Without a specific report, march towards the capital and reassess on approach. | Surviving troops press on unless recalled or broken while the wave is tracked. |
 
 A raid breaks below 60% of its starting numbers, a skirmish below 50%, a siege below 40% and
-an invasion below 35%. Limited operations have a 90-second travel and combat budget. The main
-rival can recall forces on Medium and Hard when two visible soldiers approach her keep.
+an invasion below 35%. Limited operations have a 90-second travel and combat budget. On Medium and
+Hard, an invasion can continue for up to 20 extra seconds while a surviving member keeps striking
+the home Hall. An ongoing occupation at another court can finish. Losses, direct threats and
+interruptions still matter. The main rival can recall forces on Medium and Hard when two visible
+soldiers approach her keep.
+
+In They Came to Slay, Medium starts with a ceiling of five when marching overland against the
+player. The next ceiling is two more than the largest party actually sent, with a minimum of five.
+A lost muster, a naval landing or an operation against a third court cannot inflate this record.
+Smaller raids, skirmishes, normal payment, housing, recruitment and home sentries still apply.
+The warning remains below the court button independently of speech. Clicking it centres a currently
+visible objective or the home Hall. For six seconds after a hit, the Hall takes priority.
 See `operations` and `warlord` in `src/data/battle.ts` and the planner in `src/sim/operations.ts`.
 
 In Strike a Pose, after a confirmed breach the main Medium or Hard force can try one more visible siege or hall objective with the time it has left. It needs three quarters of its original members, no home alarm and the usual route and defence checks. The optional `operation.pressed` flag prevents a second follow-up, including across reload. The original size and deadline still apply.

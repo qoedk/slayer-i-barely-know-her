@@ -1,3 +1,5 @@
+import { campaign } from '../data/expansion'
+
 export const mother = [
   {
     id: 'HAUS-01',
@@ -151,7 +153,7 @@ export const tuition = {
   ],
   capture: [
     'Claim Frostholm',
-    'Train reinforcements. Select your army and March on Frostholm. Raze every building and hold the hall door for 12 seconds. Reinforce until victory.',
+    `Train reinforcements. Select your army and March on Frostholm. Raze every building and hold the hall door for ${campaign.hold} seconds. Reinforce until victory.`,
   ],
   post: [
     'Claim a Ley Stone',

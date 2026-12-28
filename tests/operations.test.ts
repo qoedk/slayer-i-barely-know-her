@@ -356,7 +356,7 @@ test('a rival cannot inherit the player’s frontier occupation or capture a con
   const theirs = fighter('guard', w.next++, town)
   w.guards = [theirs]
   w.army = [ours]
-  town.occupation = campaignRules.frontier.holdSeconds * settings.tick - 1
+  town.occupation = campaign.hold * settings.tick - 1
   town.occupier = 'player'
   send(s, [theirs], { kind: 'invasion', court: 0, at: { x: town.x, z: town.z } })
   s.tick = 1
@@ -367,7 +367,7 @@ test('a rival cannot inherit the player’s frontier occupation or capture a con
   expect(town.occupation).toBe(1)
   expect(town.occupier).toBe('rival')
   const gold = s.realm.gold
-  for (let i = 1; i < campaignRules.frontier.holdSeconds * settings.tick; i++) battleTick(s, [])
+  for (let i = 1; i < campaign.hold * settings.tick; i++) battleTick(s, [])
   expect(town.hp).toBe(0)
   expect(s.realm.gold).toBe(gold)
   expect(w.events).not.toContain('victory')

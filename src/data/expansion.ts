@@ -120,7 +120,11 @@ export const rules = {
   legacyHomeHP: 480,
   extraHallHP: 960,
   lastStand: 0.5,
-  hallDamagePerSecond: [96, 80, 64],
+  // The armies attacking the home Hall share this budget. Ordinary buildings
+  // and a second Hall still take normal damage from every hit.
+  hallDamagePerSecond: [48, 40, 32],
+  hallWarningSeconds: 6,
+  previousHallDamage: [96, 80, 64],
   northernBeds: 2,
   // A second Great Hall houses a household and must stand this far from any other hall.
   hallBeds: 6,
@@ -137,7 +141,9 @@ export const campaign = {
   // Buildings must outlast a small raid. Playtests found three volleys razed a house.
   hitPoints: 150,
   levelHP: 75,
-  hold: 12,
+  // Capital doors use one continuous hold after their defences fall.
+  hold: 20,
+  previousHold: 12,
   range: 9,
   arrow: 4,
   armourDivisor: 10,

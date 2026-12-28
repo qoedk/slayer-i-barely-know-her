@@ -1,5 +1,95 @@
 # Frostholm balance notes
 
+## 28 December 2026 · More time to defend the capital
+
+**Local main only.** The player’s 10:32 [Medium game on the public beta](PUBLIC_HANDOFF.md) exposed two separate problems. The warning competed with other news, then the starting Hall lost all 1,920 HP in 20.45 seconds. The final warning preceded the first hit by 36.25 seconds. The nearest surviving tower was about 39 units away. No siege weapon hit the Hall. Keep that human observation separate from these new simulations.
+
+### What changes in play
+
+- **Home.** All attackers share a budget of 48, 40 or 32 damage per simulation second, down from 96, 80 or 64. That gives a full 1,920 HP Hall 40, 48 or 60 one-second budgets. An attack can begin partway through a second. Individual hits, lost attackers and the return fire matter. At 960 HP or below the Hall fires twice. Additional Great Halls still start at 960 HP and take ordinary building damage.
+- **Other capitals.** Clear the buildings and hold the door continuously with ground troops for 20 seconds. Previously the principal rival needed 12 seconds and an ally or independent court needed five. A founded outpost still needs five. A break, competing sides or a rebuilt annex interrupts the hold. Switching owners cannot carry over the previous side’s progress. The Hall bar represents the time held. Increasing its displayed maximum alone would have changed nothing. Crown victory and the story field timers are separate.
+- **Medium in They Came to Slay.** The main rival’s first overland party against the player has a ceiling of five. Above five the new ceiling is the largest Medium party actually launched plus two. A large reserve can no longer override this. A failed muster, landing or operation against another court cannot raise it. Outpost forces can still arrive separately. Hard keeps its existing army sizes.
+- **Rival follow-through.** A surviving Medium or Hard invasion still hitting the home Hall can continue for up to 20 extra seconds beyond its 90-second limit. Both a recent hit and a member striking the doorway within three seconds are required. Stale contact, heavy losses and threats at home can still end a push. No new income, free units or hidden difficulty change.
+- **Saves.** New envelopes carry `homeLimit` and `capitalHold`. The loader keeps HP, the proportion of this second’s damage already used and the uninterrupted fraction held at each door. It rounds in the defender’s favour. The old 480 HP conversion is retained. `war.homeHit` records actual damage. `war.largestRaid` records the largest Medium dispatch. Old games can only estimate the latter from the earlier wave curve and the party already in the field. After loading, only actual launches raise the record.
+
+### Can the player see the danger?
+
+[Before and after](art/capital/warnings.jpg) · [Amazons at normal zoom](art/capital/canopy.jpg) · [Muted, 1024 × 576](art/capital/muted.jpg) · [A later raid at half health](art/capital/later-raid.jpg)
+
+Read the top row first, then the bottom. The columns show a warning, a hit and half health, using the same Amazon opening on the rival checkpoint and the new build. Before, only the number changed at the first hit. The new button below Royal Court turns red and says **Hall under attack**. It takes priority for six game seconds after the last damage. A separate live announcement carries the status without reading out every HP change. After six seconds of quiet the next raid can be located even if the Hall remains below half health. **Show target** follows a currently visible objective. **Show Hall** is the fallback under fog and during an invasion. The camera moves without issuing a command. **Defend hall** still sends the selected troops.
+
+The Chrome fixture supplies a known operation and damage, allows an actual construction completion and adds routine news. It checks click, Enter, sound on and muted, selected worker, camera position, expiry and overlap at 1024 × 576, 1280 × 720 and 1920 × 1080. The comparison uses the older local build displaying `5e4f7a9` and the integrated production preview. It measures the interface separately from human reaction time.
+
+### What the same attackers could do
+
+The Midnight Canopy, seed 2027, Amazons against Axiom. Six guards, five archers and three seers start at the door. In the siege control, two catapults replace two archers. In the covered case, one tier III tower is on the closest legal tower plot, 11.51 units from the door. It has range 12 and must actually fire. These isolated formations measure the fight after contact. No claim about affording that army or tower follows from this setup.
+
+| Hall | Exposed, old → new | With siege, old → new | With tower, old → new |
+| --- | --- | --- | --- |
+| I | 19.80 → 39.60 s | 19.50 → 39.60 s | 19.95 → 39.60 s |
+| II | 23.40 → 47.25 s | 23.40 → 47.25 s | 24.00 s → held with 11 HP |
+| III | 29.70 → 59.40 s | 29.70 → 59.85 s | 30.45 s → held with 582 HP |
+
+Times run from the first HP loss to defeat. In the two holds all 14 attackers died. Testing 75% and 62.5% of the old caps in isolation gave an exposed level I Hall 26.10 and 31.50 seconds. Only the half-rate trial let the covered level II Hall survive. These are tuning choices for playtesting.
+
+### How late could help arrive?
+
+The same 14 attackers face a level I Hall. There is no tower. Four guards and eight archers are already available. The tool issues the same march to the door as **Defend hall**. The first run posts the reserve around the legal tower plot. The others use the walkway inside the port. Both use the normal pathfinder. Test the order at 0, 5, 10, 15–20, 25, 30 and 35–39 whole seconds after damage begins. Do not count orders after defeat.
+
+| Position and stance | Earlier game | Revised game |
+| --- | --- | --- |
+| Outside, immediate order | Fell before contact | Fell before contact |
+| Inside, Stand your ground | 0 of 8 held | 0 of 16 held |
+| Inside, Attack-move | 7 of 8 held, latest at 19 s | 14 of 16 held, latest at 38 s |
+
+The closest legal tower site can shoot across the gap. A soldier must walk round through the land gate. An immediate order inside brought the first combat with the reserve in 0.90 seconds. **Stand your ground** sends soldiers through the fight to their new posts. **Attack-move** lets them engage en route. At 38 seconds on the revised build the Hall survived with 96 HP and seven reinforcements. At 39 seconds it fell. Even the immediate Attack-move failed in both versions. The attackers were then at full strength. The results depend on formation, return fire and timing. Send help as soon as the situation calls for it. The game never changes stance automatically.
+
+### How soon the waves arrive
+
+These are new duels on seed 2027, terrain 4, placement 2, waterfront 1, normal speed, personality 0, player 14 and rival 19. Start on the chosen difficulty in They Came to Slay. The `walls` script plays the first game. Replay submits those exact queued orders by tick and goes idle when the original ends. Responsive runs keep choosing orders throughout. The old game uses `2d145d8`, with the same rival as `02831a0`. The player’s actual orders cannot be recovered from the public log.
+
+| Difficulty and orders | Fighters at dispatch | Last dispatch | Within 12 units | First damage | Half health | Defeat |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Medium, old | 5, 8, 12 | 384.55 | 435.30 | 441.10 | 455.70 | 469.75 |
+| Medium, saved orders | 5, 7, 9, 11, 9, 13 | 813.60 | 831.00 | 851.60 | 871.35 | 891.30 |
+| Medium, responsive | 5, 7, 9, 11, 13, 15, 17, 19, 20 | 1167.00 | 1216.55 | 1221.45 | 1241.05 | 1261.10 |
+| Hard, old | 4, 9, 15, 16, 16, 28 | 499.00 | 536.85 | 541.40 | 551.20 | 561.20 |
+| Hard, saved or responsive | 4, 9, 15, 16, 16, 28 | 499.00 | 536.85 | 541.40 | 561.10 | 581.10 |
+
+Times are game seconds, sampled immediately after each 20 Hz step. Dispatch is the simulation event that cues the warning. First dispatch and first combat contact were unchanged at 149.95 and 176.90 on Medium, 165.05 and 166.45 on Hard. Neither is the final approach to the Hall.
+
+The same 232 Medium command ticks with **only** the damage caps changed still led to the first hit at 441.10. The player survived that assault and lost on a later wave at 764.35. The smaller parties delayed the breakthrough further. With a responsive player the game lasted 21:01.10. On Hard the first 270 command ticks replayed unchanged. The last party still arrived at the same time and won after 39.70 seconds of Hall damage instead of 19.80. All six duels finished inside the 1,400-second limit. A scripted defence cannot establish whether a person sees or likes the extra time.
+
+### Mistbound Mount is a different test
+
+The [Axiom versus Mali](RIVAL_BALANCE.md) strategic game uses seed 141162 and a different script. It switches from Easy to Hard at tick 32,492. The merged game before tuning reproduced the earlier switch at 52,506 ticks. The revised game ran for 52,721 ticks. The rival still broke through 23 towers. It finished at 43:56.05 instead of 43:45.30, razed 28 structures instead of 27 and lost the same 12 scouts. Scout spending remained 3% of Grain. The first three rival promotions completed at 233.05, 730.05 and 1924.05 seconds on both builds. A longer Hall defence did not undo the economy correction in this game.
+
+Plain and recorded summaries matched on both builds. The revised recording accounted for every decision tick, 1,871 retained events with zero omitted, 88 samples, 17 main dispatches, four outposts, 61 completed studies and the change to Hard. The Grain samples and ledger agreed. The older recording contained 1,865 events with zero omitted.
+
+### Repeat locally
+
+Use [capital trials](../tools/capital-trials.ts) unchanged in an archived copy of the baseline and in current main. Save the original JSON to a private result folder before replaying. The commands below assume `$results` is a fresh, writable absolute path. Run one job at a time.
+
+```sh
+# Archived baseline
+bun tools/capital-trials.ts defence
+bun tools/capital-trials.ts relief
+bun tools/capital-trials.ts medium > "$results/medium.json"
+bun tools/capital-trials.ts hard > "$results/hard.json"
+
+# Integrated main
+bun tools/capital-trials.ts defence
+bun tools/capital-trials.ts relief
+bun tools/capital-trials.ts medium "$results/medium.json"
+bun tools/capital-trials.ts hard "$results/hard.json"
+bun tools/capital-trials.ts medium
+bun tools/capital-trials.ts hard
+bun tools/fortified-trials.ts switch
+bun tools/fortified-trials.ts switch --play-log > "$results/switch.json"
+```
+
+Record whether the warning changed a decision, the actual route, local tower range, response order, first loss of HP and the outcome. Keep build, difficulty, seed, both courts and orders together. Keep personal reports outside the repository. See [the remaining field checks](CONSOLIDATED_PLAN.md).
+
 ## 15 December 2026 · Great Hall last stand
 
 [Play the release](https://qoedk.github.io/slayer-i-barely-know-her/) · [Gameplay commit b744548](https://github.com/qoedk/slayer-i-barely-know-her/commit/b744548e4988d3e91e806364e5fe401bc3a8eadd) · [Pages run](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/49619871473)

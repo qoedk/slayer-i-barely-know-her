@@ -1,5 +1,7 @@
 # Ravenfjord release handoff · 28 December 2026
 
+**Update on local main.** Read [the integration record](INTEGRATION.md) and [capital tests](BALANCE.md). The pause, build references and Hall figures below describe the earlier public beta. Both local lines of work are already merged. Keep the public tests and release decision separate.
+
 **Paused for one person to reconcile two changesets.** The [public beta](https://qoedk.github.io/slayer-i-barely-know-her/) served **050fa9f** at the pause. The player’s latest priority is **more protection for every main Hall, including opponents’**. The rising pressure near the final Medium attack and the visibility of warnings need review with the new rival behaviour. No new Hall rule or further difficulty change was applied here.
 
 [Live feature checklist](RELEASE_STATUS.md) · [Plan](PUBLIC_READINESS.md) · [Build and browser evidence](RELEASE_REHEARSAL.md) · [Playtest guide](BETA_TEST.md) · [Changelog](CHANGELOG.md)

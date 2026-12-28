@@ -17,6 +17,7 @@ import {
   observe,
   opponents,
   partyLimit,
+  pressingHall,
   recall,
   review,
   selectParty,
@@ -186,6 +187,7 @@ export function skirmish() {
     raidTimer: 0,
     homeHP: rules.homeHP as number,
     hallDamage: 0,
+    homeHit: undefined as number | undefined,
     town: rivalTown(),
     camp: [] as Barracks[],
     army: [] as Fighter[],
@@ -213,6 +215,7 @@ export function skirmish() {
     wave: undefined as
       undefined | { objective?: Objective; ids: number[]; size: number; at: Point; launch: number; launched: boolean },
     waveCount: 0,
+    largestRaid: 0,
     hired: 0,
     hireReady: 0,
   }
@@ -685,6 +688,11 @@ function raids(s: World, trace?: MatchTrace) {
   // Use the ordinary muster if housing or recovery prevents a larger party.
   if (!strategic && mobilising(s) && ready.length < b.surplusMuster && rivalSpace(s) > warlord.keep &&
       w.raidTimer < (campaign.waves[w.difficulty]! + push.regroup) * cfg.tick) return trace?.decision?.('waitingForEscort')
+  // The old reserve share could override the wave curve, sending most of
+  // a prosperous court at once. Count only overland launches at this player.
+  const ceiling = !strategic && !s.lesson && w.difficulty === 2 && chosen.court === undefined
+    ? Math.max(warlord.waveBase[2]!, w.largestRaid + warlord.mediumRaidGrowth)
+    : Infinity
   const committed = !strategic && w.difficulty >= 2 && chosen.court === undefined && ready.length >= push.min
   const objective=committed&&chosen.kind!=='siege'?invasion():chosen
   const full = warlord.waveBase[w.difficulty]! + warlord.waveGrowth[w.difficulty]! * (w.waveCount ?? 0)
@@ -700,9 +708,10 @@ function raids(s: World, trace?: MatchTrace) {
   const desired = hard ? (overdue ? Math.min(full, Math.max(warlord.waveBase[3]!, available))
     : Math.floor(cap * push.ready)) : full
   const target = strategic ? Math.min(available,partyLimit(objective)) :
-    Math.min(desired, partyLimit(objective), committed ? available : cap)
+    Math.min(desired, partyLimit(objective), committed ? available : cap, ceiling)
   const count = Math.min(
-    ready.length - warlord.keep,
+    available,
+    ceiling,
     Math.max(target, Math.floor(ready.length * (committed?push.share:warlord.commit))),
   )
   if (count <= 0 || count < Math.min(target, armyCap(s) - warlord.keep)) return trace?.decision?.('waitingForEscort')
@@ -796,7 +805,11 @@ function advance(s: World, trace?: MatchTrace) {
     trace?.decision?.('march')
     wave.launched = true
     send(s, members, wave.objective ?? invasion())
-    if (court === undefined) w.events.push('raid')
+    if (court === undefined) {
+      if (s.realm.setup.battle !== 'strategic' && w.difficulty === 2 && !s.lesson)
+        w.largestRaid = Math.max(w.largestRaid, members.length)
+      w.events.push('raid')
+    }
     return
   }
   const op = members[0]!.operation
@@ -812,7 +825,8 @@ function advance(s: World, trace?: MatchTrace) {
     if (
       court === undefined &&
       (!wave.objective || wave.objective.kind === 'invasion') &&
-      s.tick >= wave.launch + warlord.waveLife * cfg.tick
+      s.tick >= wave.launch + warlord.waveLife * cfg.tick &&
+      !pressingHall(s, committed, wave.launch)
     ) {
       trace?.decision?.('timeout')
       // Release timed-out units for the next muster instead of leaving them marked as raiders forever.
@@ -1909,6 +1923,7 @@ function combat(s: World, trace?: MatchTrace) {
     const limit = rules.hallDamagePerSecond[s.hallLevel - 1]!
     const loss = Math.min(damage.get(rules.homeId)!, Math.max(0, limit - w.hallDamage))
     w.hallDamage += loss
+    if (loss > 0) w.homeHit = s.tick
     trace?.resolve(
       rules.homeId,
       { ...meadow.hall, side: 'ours', id: rules.homeId, kind: 'capital' },
@@ -1961,6 +1976,7 @@ function combat(s: World, trace?: MatchTrace) {
   }
   const atDoor = (u: Fighter) =>
     u.hp &&
+    !flying(u.kind) &&
     u.raid &&
     close(u.position, b.door, 2) &&
     (!u.operation || (u.operation.objective.court === 'main' && u.operation.objective.kind === 'invasion'))

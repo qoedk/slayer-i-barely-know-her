@@ -7,9 +7,11 @@ import { complete } from './sim/settlement'
 import { coast } from './i18n/coast'
 import { saga } from './i18n/saga'
 import { clean } from './match'
-import { campaign } from './data/expansion'
+import { meadow } from './data/settlement'
+import { cell } from './sim/terrain'
 import { useState } from 'preact/hooks'
 import {
+  campaign,
   gowns,
   powers,
   research,
@@ -336,18 +338,37 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   const rite = rites[c.era],
     next = c.era + 1
   const incoming = (u: (typeof w.guards)[number]) =>
-    u.operation && u.operation.objective.court === undefined
+    u.raid && u.hp > 0 && u.operation && u.operation.objective.court === undefined
   const operation =
     (w.wave?.objective?.court === undefined ? w.wave?.objective : undefined) ??
     w.guards.find(incoming)?.operation?.objective ??
     s.realm.towns.find((town) => !town.ally && town.army.some(incoming))
       ?.army.find(incoming)?.operation?.objective
-  const raiding = w.guards.some((u) => u.raid && !u.operation)
+  const raiding = w.guards.some((u) => u.raid && u.hp && !u.operation)
   const wait = campaign.waves[w.difficulty]! * settings.tick - w.raidTimer
   const lastStand = w.homeHP > 0 && w.homeHP <= rules.homeHP * rules.lastStand
   const warning = s.contest ? format.defence : operation
     ? t.operations[operation.kind]
     : raiding ? t.incoming : s.realm.setup.battle==='strategic' ? (w.wave?t.mobilising:format.scouting) : wait <= 0 ? t.mobilising : t.wave + ' ' + seconds(wait)
+  // The alert lives outside the speech queue. A ceremony, a new unit or a
+  // completed tower must not displace a warning, even with sound disabled.
+  const playing = !s.realm.setup.theatre && !s.contest && w.homeHP > 0
+  const struck = w.homeHit !== undefined && s.tick - w.homeHit < rules.hallWarningSeconds * settings.tick
+  const refuge = w.refuge >= 0 ? (w.returned ? saga.raiders : saga.returning) + ' ' + coast.names[w.refuge] : ''
+  const danger = playing && (struck || lastStand || !!operation || raiding)
+  // Low health can last the rest of the game. Keep showing the bonus
+  // without hiding later raids or stacking another clock over the minimap.
+  const threat = struck ? t.hallAttack : operation ? warning : refuge || (raiding ? t.incoming : '')
+  const alert = threat || t.lastStand
+  // Only a player-visible objective may supply a camera destination. Never
+  // follow a hidden raider or turn the click into an order for selected units.
+  const focus = !struck && operation && operation.kind !== 'invasion' &&
+    s.chart[cell(operation.at)] === 255 ? operation.at : undefined
+  const locate = focus ? t.showTarget : t.showHall
+  function showThreat() {
+    d.tracking.value = false
+    d.pan(focus && s.chart[cell(focus)] === 255 ? focus : meadow.hall, true)
+  }
   const close = () => (d.council.value = false)
   return (
     <>
@@ -359,16 +380,18 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
           <small>{t.title}{display('court')?' · '+display('court'):''}</small>
         </span>
       </button>
-      {!s.realm.setup.theatre && w.refuge >= 0 && (
-        <div class="raid-clock">
-          {w.returned ? saga.raiders : saga.returning} {coast.names[w.refuge]}
-        </div>
-      )}
-      {!s.realm.setup.theatre&&!s.contest&&(w.aggressive || operation || lastStand) && (
-        <div class="raid-clock">
-          {lastStand ? t.lastStand : warning} · {w.homeHP}/{rules.homeHP}
-        </div>
-      )}
+      {playing && <span class="raid-announcement" role="alert" aria-atomic="true">{danger ? alert : ''}</span>}
+      {danger ? (
+        <button type="button" class={struck ? 'raid-clock hit' : 'raid-clock'} onClick={showThreat}>
+          <Icon id="centre" />
+          <span>
+            <strong>{lastStand ? (threat ? threat + ' · ' : '') + locate : alert}</strong>
+            <span>{lastStand ? t.lastStand : locate} · {w.homeHP}/{rules.homeHP}</span>
+          </span>
+        </button>
+      ) : playing && (refuge || w.aggressive) ? (
+        <div class="raid-clock">{refuge || warning + ' · ' + w.homeHP + '/' + rules.homeHP}</div>
+      ) : null}
       {d.council.value && (w.homeHP > 0||s.contest) && (
         <div class="court-veil" onClick={close}>
           <section

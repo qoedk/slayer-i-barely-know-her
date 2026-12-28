@@ -160,13 +160,21 @@ For a repeatable opening, use `?battle=strategic&seed=141162&terrain=mount&facti
 
 She needs supplies and a suitable surveyed clearing to found an outpost. On Medium and Hard, look for workers switching jobs after a delivery, scouts skirting a tower line and outposts sending troops to join an attack. Cutting off a resource can force the rival to buy it at the market. If you hold her capital, her remaining outposts can still send patrols.
 
-Red dots track raiders on the minimap. Select your army and choose **Defend hall**. Losing your home hall ends the
-match. Untick raids to call off a wave.
+Red dots track raiders on the minimap. Select your army and choose **Defend hall**. This follows your
+current stance. Choose **Attack-move** at the War Table first if you want the army to fight on the way.
+A squad inside the harbour can return much faster than one across the water. Losing your home hall ends
+the match. Untick raids to call off a wave.
 
-Your starting Great Hall or Palace has **1,920 HP**. All attackers together can deal up to 96 damage
-per simulation second at level I, 80 at level II and 64 at level III. Even a level I hall fires back once
+Your starting Great Hall or Palace has **1,920 HP**. All attackers together can deal up to 48 damage
+per simulation second at level I, 40 at level II and 32 at level III. Even a level I hall fires back once
 damaged. At half health the **Last stand** warning appears and the hall fires twice each second.
-Use the time to recall troops. Additional Great Halls start at 960 HP and do not share the home damage limit.
+Additional Great Halls start at 960 HP and take ordinary building damage.
+
+Use **Show Hall** or **Show target** below the Royal Court button to see where help is needed. It keeps
+your selection and orders intact. A hit on the Hall takes priority, even with sound muted. On Medium in
+**They Came to Slay**, the main rival's first overland attack on you has at most five fighters. Each
+new ceiling is five or two above the largest previous Medium party, whichever is greater. Outpost forces can arrive separately.
+See [capital defence and the matched trials](docs/BALANCE.md).
 
 On Medium, a second production building can train troops alongside the first at Legend. On Hard, up to three can train at once from Banner. Each order needs a free building, housing, supplies and the usual training time. See [the difficulty trials](docs/RIVAL_BALANCE.md).
 
@@ -184,7 +192,7 @@ On Medium, a second production building can train troops alongside the first at 
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
 5. Yrsa fights automatically if you move her into the courtyard. Yrsa recovers for a minute after her crown is returned.
-   Raze every building except the hall, then keep an attacking unit at the door for twelve uninterrupted seconds. The rival hall fires back and doubles its volleys at half health.
+   Raze every building except the hall, then keep an attacking ground unit at the door for 20 uninterrupted seconds. Allied and independent capitals also need 20 seconds. Founded outposts need five. The rival hall fires back and doubles its volleys at half health.
    Banish Hilda, demand her stores or recruit her for 25% extra army power. If she holds a post you can
    let her escape. Reclaim her refuge to stop new raids.
    Click the captured hall to train villagers locally. Both halls draw from the same supplies and train independently.

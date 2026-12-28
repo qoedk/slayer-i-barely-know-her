@@ -264,6 +264,24 @@ export function reinforcing(s:State, member:Fighter, goal:Objective) {
     w.guards.filter(g=>g.hp && g.raid && wave.ids.includes(g.id)).length>=intel.breachParty)
 }
 
+// A longer defence should not make a healthy assault turn around mid-volley.
+// Require this party's recent strike at the door. A nearby skirmish or a
+// different army's attack cannot keep a stale invasion alive.
+export function pressingHall(s: State, group: Fighter[], started: number) {
+  if (
+    s.war.difficulty < 2 ||
+    !s.war.homeHP ||
+    s.war.homeHit === undefined ||
+    s.tick - s.war.homeHit > warlord.breachContact * settings.tick ||
+    s.tick - started >= (warlord.waveLife + warlord.breachExtension) * settings.tick
+  ) return false
+  return group.some((u) =>
+    u.hp && u.raid && u.attack >= started &&
+    s.tick - u.attack <= warlord.breachContact * settings.tick &&
+    sq(u.aim, meadow.drop) === 0 && near(u.position, meadow.drop, ranks[u.kind].range),
+  )
+}
+
 // Reassess on approach. Once committed, finish the local task or break off.
 export function review(s: State, group: Fighter[], report?: Report) {
   const op = group[0]?.operation
@@ -286,7 +304,8 @@ export function review(s: State, group: Fighter[], report?: Report) {
     return goal.kind !== 'invasion' || !held || !group.some((u) => near(u.position, goal.at, radius))
   }
   if (goal.kind === 'invasion') {
-    if(s.realm.setup.battle==='strategic') return s.tick-op.started>=warlord.waveLife*settings.tick
+    if (s.realm.setup.battle === 'strategic')
+      return s.tick - op.started >= warlord.waveLife * settings.tick && !pressingHall(s, group, op.started)
     // A full army committed to a rival hall need not split up for a passing scout.
     if (court !== undefined && group.length >= tuning.overwhelming) return false
     if (
