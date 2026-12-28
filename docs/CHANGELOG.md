@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Axiom workers, saved openings and recovery after a reload
+
+- Confirmed the six starting robots on the [Motherboard coast](art/workers/axiom-home.jpg). On public 610c269, a selected worker delivered five ore and reload kept the same game and stock. Chrome passed on Low WebGL 2 and Xbox graphics with WebGL 2 and 1. The first attempt read the match ID from the short-link history entry. The corrected test checked the ordinary game URL. The public Axiom, Pelagia and Fae garden checks also passed on 610c269.
+- [Worker guide](FANTASY_WORKERS.md) records separate 15-second Low samples on the 8 GB Mac. The 60-versus-60 Axiom match averaged 60.0 FPS on both 832ffca and 610c269. The 300-guard forest march averaged 59.3 and 60.0 FPS. Visibility changed during the march. These timings do not establish battery endurance or performance on another laptop.
+- [Baseline playtest](PLAYTEST-COURTS-2026-12-28.md) and three CSVs in `docs/release` record 144 trials matching 72 saved openings, 54 fantasy trials and eight paired stance checks. Audited delivery, debits and cargo. A controlled ambush on 610c269 also reproduced the lost builder and barracks on Medium. [The repair](AFTER_RAIDS.md) shipped in 9204ae4.
+- In `tests/rebuilding.spec.ts`, added an Axiom Medium replay and checked the browser's cleared `war.town.capitalRaid` alongside the uninterrupted simulation. The new case passed on public 9204ae4 in Chrome. It confirmed a surviving worker took over construction, the court rebuilt one barracks and restored both lost workers. No game code or save keys changed in this batch.
+- Keep the full in-frame crossing separate from the tracking measurements. Physical Xbox Edge, IdeaPad, independent worker recognition and unscripted player feedback remain open.
+
 ## 2026-12-28 · Codex · Medium and Hard can repair a barracks after losing their builder
 
 - In `src/sim/rival.ts`, Medium and Hard can reassign an empty-handed survivor if a lost builder has no bed and no incoming replacement. Keep critical supply routes open, shelter and paid work intact. Restore paid opening and expansion plots after a siege, even if an independent opponent destroyed them. Hard may sell surplus timber for Banner grain after settling an outpost. It keeps 2,455 timber for ages, Hall upgrades and its existing surplus threshold.

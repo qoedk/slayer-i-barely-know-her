@@ -33,9 +33,11 @@ function resume(raw: string) {
 }
 for (const [slug, temper] of [
   ['vikings', 2],
+  ['axiom', 2],
   ['axiom', 3],
 ] as const) {
-  test(slug + ' recovers from losing the builder and barracks after a reload', async ({ page }) => {
+  const title = slug + ' recovers from losing the builder and barracks after a reload'
+  test(title + (temper === 2 ? ' on Medium' : ' on Hard'), async ({ page }) => {
     test.setTimeout(150000)
     const errors = await driver(page, 'webgl2')
     const rival = factionSlug(slug)!
@@ -104,6 +106,7 @@ for (const [slug, temper] of [
           return {
             tick: s.tick,
             count: sites.length,
+            capitalRaid: t.capitalRaid,
             kind: sites[0]!.kind,
             builder: t.builderIndex,
             stock: { ...t.stock },
@@ -120,6 +123,7 @@ for (const [slug, temper] of [
     expect(town.capitalRaid).toBe(false)
     expect(resumed).toMatchObject({
       count: 1,
+      capitalRaid: false,
       kind: 'barracks',
       builder: handoff.builder,
       stock: town.stock,

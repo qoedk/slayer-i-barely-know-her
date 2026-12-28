@@ -42,6 +42,23 @@ These counts come from drawing each of the nine poses once at the same scale on 
 
 The game batches groups of workers on WebGL 2. A full battle also draws the settlement, opponents and the rest of the map. The geometry comparison alone cannot establish a frame rate or energy saving.
 
+## Motherboard in a match · 28 December 2026
+
+[Six starting robots on the Viking coast](art/workers/axiom-home.jpg) · [Ground cover](GROUND_COVER.md) · [Rival recovery](PLAYTEST-COURTS-2026-12-28.md)
+
+On public 610c269, a click selected one worker and a right-click sent it to the ore seam. The first delivery raised the stock from zero to five. Reloading preserved the match and its ore. This passed in Chrome on Low with WebGL 2 and in Xbox graphics mode on WebGL 2 and 1. Both portraits appeared. A physical Xbox Edge check remains open.
+
+The short samples below used an Axiom mirror match, seed 0, on the 8 GB Apple A18 Pro Mac. Chrome 159 used Metal and WebGL 2 at 1280 × 720, Low graphics, sound off and macOS Low Power Mode on battery. Each build ran in its own session. The earlier build already had the robots. The comparison covers the gardens and the plate fix together.
+
+| Scene | Build | FPS | p95 frame interval | Last-frame draws | Last-frame triangles |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 60 versus 60 | 832ffca | 60.0 | 16.8 ms | 438 | 1,674,090 |
+| 60 versus 60 | 610c269 | 60.0 | 16.7 ms | 443 | 1,674,100 |
+| 300-guard forest march | 832ffca | 59.3 | 16.8 ms | 370 | 1,984,221 |
+| 300-guard forest march | 610c269 | 60.0 | 16.7 ms | 370 | 1,984,221 |
+
+The [performance scenes](../tools/performance.mjs) used Motherboard on both sides in place of Vikings. Each sample ran for 15 seconds after the camera settled. The earlier battle ran first, then the newer battle, the newer march and the earlier march. Both fights lost 53 friendly troops and 52 opponents over 301 ticks. All 300 guards were still moving at the end of the marches. The tracking camera showed 255 to 277 friendly centres at the two sample endpoints. Machine load varied, including another unit test starting during the last run. One sample per build cannot establish a speed gain or sustained battery performance.
+
 ## Reproduce the comparison
 
 The earlier view starts before the latest Fae and Axiom roster work. The initial comparison on 11cb415 shows the complete change from three shared outfits. Repeat against 512e136 to inspect the subsequent motion, haulers and jellies alone. The following commands run in the repository root with the usual Bun dependencies and a local Chrome installation.
