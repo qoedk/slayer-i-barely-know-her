@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { houses } from '../src/data/dynasty'
 import { berths } from '../src/data/expansion'
 import { text } from '../src/i18n/court'
@@ -623,3 +623,74 @@ test('Build stays on the chosen ground after a pan, across House and Harbour ret
   await page.keyboard.press('Escape')
   await stable()
 })
+
+for (const width of [1280, 1024]) {
+  test('Library keyboard orders, refunds and a completion during Cancel at ' + width, async ({ page, browserName }) => {
+    const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+    await page.setViewportSize({ width, height: width * 9 / 16 })
+    await open(page, 2)
+    await page.keyboard.press('u')
+    const library = page.locator('.library-list')
+    const rooms = library.locator('select')
+    const cancel = library.locator('.study-cancel')
+    const jobs = () => page.evaluate(() =>
+      window.__game.desk.state.court.projects.map((p) => p.action === 'research' ? p.study : p.action))
+    await expect(rooms).toHaveValue('2')
+    const tab = async (target: Locator, reverse = false) => {
+      for (let i = 0; i < 80; i++) {
+        if (await target.evaluate((button) => button === document.activeElement)) break
+        await page.keyboard.press(reverse ? 'Shift+' + next : next)
+      }
+      await expect(target).toBeFocused()
+      await expect.poll(() => target.evaluate((button) => {
+        const b = button.getBoundingClientRect()
+        return button.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))
+      })).toBe(true)
+    }
+    await tab(rooms)
+    // The native menu uses OS-level keys on macOS. Its built-in letter
+    // search cycles Room 2 and Room 6 without leaving the document.
+    await page.keyboard.press('r')
+    await expect(rooms).toHaveValue('6')
+    const stock = () => page.evaluate(() => ({ ...window.__game.desk.state.stock }))
+    const before = await stock()
+    const worker = library.locator('[data-tech="study-worker"]')
+    await tab(worker)
+    await page.keyboard.press('Space')
+    await expect(cancel).toHaveCount(1)
+    await expect(worker).toBeFocused()
+    await tab(cancel.first(), true)
+    await expect(cancel.first()).toHaveAttribute('aria-description', /Refund/)
+    await page.keyboard.press('Enter')
+    await expect(cancel).toHaveCount(0)
+    expect(await stock()).toEqual(before)
+    await tab(rooms, true)
+    await page.keyboard.press('r')
+    await expect(rooms).toHaveValue('2')
+    for (const [i, key] of ['worker', 'boat', 'guard'].entries()) {
+      const row = library.locator('[data-tech="study-' + key + '"]')
+      await tab(row)
+      await page.keyboard.press('Enter')
+      await expect(cancel).toHaveCount(i + 1)
+      // Let the test, not the browser's rendering speed, decide when work completes.
+      await page.evaluate(() => {
+        for (const job of window.__game.desk.state.court.projects) job.left = job.total = 12000
+      })
+    }
+    expect(await jobs()).toEqual(['worker', 'boat', 'guard'])
+    await tab(cancel.nth(1), true)
+    const target = await cancel.nth(1).boundingBox()
+    expect(target).not.toBeNull()
+    await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2)
+    await page.mouse.down()
+    await page.evaluate(() => { window.__game.desk.state.court.projects[0]!.left = 1 })
+    await expect(cancel).toHaveCount(2)
+    const tick = await page.evaluate(() => window.__game.desk.state.tick)
+    await page.mouse.up()
+    await page.waitForFunction((t) => window.__game.desk.state.tick > t + 3, tick)
+    expect(await jobs()).toEqual(['boat', 'guard'])
+    await cancel.nth(1).click()
+    await expect(cancel).toHaveCount(1)
+    expect(await jobs()).toEqual(['boat'])
+  })
+}

@@ -1,6 +1,6 @@
 # Roadmap and civilisation handoff
 
-**Integration status, 18 December 2026.** The 14 December planning pause and two-court snapshot are historical. See the [changelog](CHANGELOG.md) for the scope of each release. Local work can be ahead of Pages.
+**Public beta, 28 December 2026.** Use the [release checklist](RELEASE_STATUS.md) for the live features, [test record](RELEASE_REHEARSAL.md) for build and browser coverage, and [private playtest guide](BETA_TEST.md) for the next sessions. The [changelog](CHANGELOG.md) records each release. The earlier milestones below preserve the original development sequence.
 
 ## WIP campaigns
 
@@ -8,7 +8,7 @@ Develop each [WIP campaign](../campaigns/README.md) in its own folder under `cam
 
 [The Garden Party](GARDEN_PARTY.md) is the earlier nine-mission production proposal. It remains separate from the two WIP stories.
 
-## Next review
+## Earlier milestones and review questions
 
 [Three new courts](THREE_COURTS.md) records the first visual terraforming pass. Test boundary effects, regeneration, repair rates and transport balance separately before adding area bonuses.
 

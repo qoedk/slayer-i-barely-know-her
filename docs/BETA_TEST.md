@@ -27,6 +27,21 @@ Use the same tested build and desktop for both attempts in a pair. Keep the cour
 6. First watch how the player moves troops without naming a stance. When they stop, ask where the player expected them to fight and what they would do to pursue a moving target. Record the displayed stance before and after each attempt, the first direct attack and any War Table change. Restoring a saved game may restore a different stance. This mattered in the [scripted comparison](RELEASE_TRIALS.md#other-starts-and-the-stance-control).
 7. If time permits, try Snatch Her Weave. Ask the player to identify the home stand, find a scout and explain what they would do if both crowns were missing. Check the same cues muted.
 
+## Five first visits to a Library
+
+Use the first visit by each of A through D and one extra short session with someone who has never played. The extra visit contributes only to the Library check. Use a disposable 1280 × 720 game with two completed Reading Rooms, a Forge, a Workshop, a house, enough resources and a visibly locked study. Start with no building selected. Give the same tasks before helping anyone.
+
+| Task | Count as an unaided success when the player… |
+| --- | --- |
+| Find the building for upgrades | Selects a Reading Room. Note the very first click separately. |
+| Explain a locked upgrade | Identifies the illustrated building, its current and next levels and the missing requirement. |
+| Add a study at the other room | Picks the other room by occupancy and pays exactly once. |
+| Cancel the middle of three jobs | Removes only that job, checks the refund and leaves the other room’s queue untouched. |
+
+Record four separate counts out of five. Aim for at least four unaided successes on each task and zero unintended purchases or cancellations. Then repeat using keyboard controls, and once with larger text. Keep those follow-up results separate from the first attempts.
+
+After recording the unaided results, try the same controls by keyboard. Press U to reach the first Reading Room. Tab to the room menu and check the number of jobs beside each room. In the English version, pressing R with the selector focused cycles the two Room entries. Tab to a study and press Space or Enter to buy it. Shift+Tab leads back to the queue. Check the room number, study name and refund on the intended Cancel button before using it. To inspect an upgrade free of charge, focus its row and press L.
+
 ## Keep the record short
 
 | Field | Observation |
@@ -55,6 +70,12 @@ Leave their system settings as they found them. Use a disposable match, a large 
 | Try a different court on foreign terrain. Inspect the Library and open all wardrobe ages. Turn the queen and return to the battle. | Ask which building each upgrade affects and what it will cost. Check the Legend companion against the back of the outfit, and that the preview changed neither the age nor the rival. |
 
 For a real drive check, keep an empty local slot on both devices. Make a **throwaway** match, save it in a new vault, and wait for the drive provider to finish syncing. On the second device restore with the password, advance the match, save it, and wait for sync. On the first device verify the later state with the recovery key. If testing an offline conflict, make separate copies before reconnecting. Retain both versions until the player has verified them. Record only the outcome, whether the later order survived, and whether both versions were recoverable. Never include a path, player name, credential, recovery key or file in the record. [Vault guide](CLOUD_SAVES.md)
+
+## Listen on the target laptops
+
+Keep a local copy of the [music coverage sheet](SCORE_COVERAGE.csv). For each of the 20 scores check two whole loops in play on each laptop. The [playback table](SCORE_PLAYBACK.csv) gives the length of one loop in seconds. Use a court on foreign terrain and keep dialogue, captions and warnings enabled. Check both joins, a spoken response, a warning over battle sounds, mute and resume. Record the court, equipment class, build, issue and time into the loop. Skip personal identifiers.
+
+Compare the displayed Credits with the music and voice sources. Check the [harbour names](CREATURES.md) by ear, including clean names. Keep any distribution permissions and original production records private. Leave a missing permission open even if the recording plays perfectly.
 
 ## Release blockers
 

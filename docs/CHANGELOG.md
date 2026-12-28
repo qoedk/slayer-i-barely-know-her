@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Library keyboard, cancellation and release evidence
+
+- Added two browser cases in tests/commands.spec.ts. Use U, Tab, native room selection, Space and Enter to buy and refund in the other room, then fill the first room. Hold down Cancel while the leading study finishes. Releasing after the shift keeps the two surviving jobs, and a fresh deliberate click removes the intended one. No gameplay, save keys, wording or art changed.
+- Arrow Down alone left a native select unchanged in the first two headless Mac runs, also reproduced outside the game. Letter search worked in the plain control. Both widths then passed on local production 86491f2 in Chrome, Firefox and WebKit and on the public URL in Chrome. Typecheck, lint and the focused Library test passed. The two viewports check 1280 × 720 and 1024 × 576 CSS pixels. Text-only enlargement and five first visits with actual players remain open.
+- Added docs/RELEASE_REHEARSAL.md, updated docs/RELEASE_STATUS.md, docs/ROADMAP.md and docs/BETA_TEST.md. The complete Chrome runs passed 274/274 on 24d0dee and 5eaa085. Recorded the 240 earlier encrypted save checks and live follow-up after 86491f2, including both two-tab cancellations, a transfer through offline Firefox, the older research save and all three public modes. Local document links checked. Remaining technical checks include the expanded full suite, paired laptop timings, long games and final deployment rehearsal. Physical input, unplugged power, two-device sync, listening and rights require separate review.
+
 ## 2026-12-28 · Codex · Cancel an automatic save before the drive commits it
 
 - Reproduced a pending automatic update replacing the file after the player pressed Stop automatic updates. In src/vault/drive.ts, each opt-in owns its queued writes. A revoked opt-in cannot be revived by relinking. Stop or Lock withdraws a pending Web Lock request immediately. Staged data is discarded before close. Already committed bytes are checked without reinstating the link. Other linked slots continue. The status stays busy until the last outstanding update. No change to Ravenfjord/1, save keys or passwords.
