@@ -8,6 +8,7 @@ import {
   type Story,
   recordLimits as size,
   field,
+  banks,
   fleet,
   operations as op,
   pools,
@@ -163,6 +164,105 @@ function validAssault(s: State, b: Battle, r: Run) {
     [...x.escort, ...enemy].every((id) => id > 0 && id < s.war.next) &&
     s.war.guards.every((u) => !x.escort.includes(u.id) && (!enemy.includes(u.id) || u.court === sari)) &&
     s.war.army.every((u) => !enemy.includes(u.id) && (!x.escort.includes(u.id) || u.court === aid))
+  )
+}
+function validRiver(s: State, b: Battle, r: Run) {
+  const c = b.river
+  if (!c) return b.scenario !== 'takeover9'
+  if (b.scenario !== 'takeover9') return false
+  const water = r.owner !== 'Autumn',
+    joint = r.owner === 'Both'
+  const beach = joint ? 0 : 1,
+    build = beach + 1,
+    last = build + 1
+  const queen = landowner(r, 'wharf')
+  const elapsed = [c.under, c.sentry, c.ashore, c.horn, c.cleared, c.called]
+  if (
+    b.entry !== (water ? 'ferry' : 'hedge') ||
+    !ids(c.builders) ||
+    c.builders.length !== banks.settlers ||
+    c.builders.some((id, i) => id !== i) ||
+    !ids(c.relief) ||
+    c.relief.length !== banks.detachment ||
+    !ids(c.riders) ||
+    c.riders.length !== banks.charge ||
+    !ids([...c.riders, ...c.relief, ...(b.crewIds ?? [])]) ||
+    [...c.riders, ...c.relief, ...(b.crewIds ?? [])].some((id) => !id || id >= s.war.next) ||
+    elapsed.some((t) => t !== undefined && (!t || !within(t, s.tick))) ||
+    !within(c.vacated, banks.empty - 1) ||
+    (c.vacated && b.phase !== last) ||
+    (c.sentry && !joint) ||
+    (c.waiting !== undefined && typeof c.waiting !== 'boolean') ||
+    (c.waiting && (!joint || c.under || b.phase !== 0)) ||
+    (joint && c.under && (!c.sentry || c.sentry > c.under)) ||
+    (b.phase < last && (c.horn || c.cleared || c.called)) ||
+    (b.phase === last &&
+      b.wave &&
+      (b.caution !== 'mirror' ||
+        b.warning !== 'crossing' ||
+        b.reserve?.join('/') !== c.riders.join('/') ||
+        b.sent !== c.horn ||
+        b.elapsed >= banks.drums !== !!c.horn ||
+        (b.held && !c.cleared))) ||
+    (c.cleared &&
+      (!c.horn || c.horn > c.cleared || s.war.guards.some((g) => g.hp && c.riders.includes(g.id)))) ||
+    (b.phase > last && (!c.cleared || b.control?.crossing !== landowner(r, 'crossing'))) ||
+    s.war.guards.some(
+      (u) => c.relief.includes(u.id) || (c.riders.includes(u.id) && u.court !== factionSlug('amazons')),
+    ) ||
+    s.war.army.some((u) => c.riders.includes(u.id) || (c.relief.includes(u.id) && u.court !== queen))
+  )
+    return false
+  for (const key of ['wharf', 'mine', 'outpost'] as const) {
+    const owner = landowner(r, key)
+    const lot = s.sites.find((v) => v.id === b.works?.[key])
+    if (key === 'outpost' && b.phase < last && b.works?.outpost === undefined) continue
+    if (
+      !lot ||
+      lot.kind !== properties[key].kind ||
+      (lot.court ?? s.realm.setup.faction) !== owner ||
+      (key === 'outpost' && b.phase < build) ||
+      ((key !== 'outpost' || b.phase >= last) && (!complete(lot) || b.control?.[key] !== owner))
+    )
+      return false
+  }
+  if (!water)
+    return (
+      b.flagship === undefined &&
+      !b.landed &&
+      !b.crewIds &&
+      !c.under &&
+      !c.ashore &&
+      (!b.phase || b.control?.hedge === queen) &&
+      (b.phase < build || b.control?.gap === queen)
+    )
+  const ship = s.realm.ships.find((v) => v.id === b.flagship)
+  if (
+    !b.flagship ||
+    b.crewIds?.length !== banks.escort ||
+    (ship && ship.court !== queen) ||
+    (b.phase < beach && (c.under || c.ashore)) ||
+    (b.phase >= build &&
+      (!b.landed || b.control?.lookout !== queen || (joint && b.control?.toll !== landowner(r, 'toll'))))
+  )
+    return false
+  if (!b.landed)
+    return (
+      !c.ashore &&
+      !!ship?.hp &&
+      !!ship.queen &&
+      s.aboard === ship.id &&
+      ship.crew.join('/') === c.builders.join('/') &&
+      c.builders.every((i) => s.workers[i]?.aboard === ship.id) &&
+      ship.army.map((u) => u.id).join('/') === b.crewIds.join('/') &&
+      ship.army.every((u) => u.court === queen)
+    )
+  return (
+    !!c.under &&
+    !!c.ashore &&
+    c.under <= c.ashore &&
+    (!joint || (!!c.sentry && c.sentry <= c.ashore)) &&
+    b.crewIds.join('/') === b.landed.join('/')
   )
 }
 function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
@@ -409,7 +509,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
-  if (!validAssault(s, b, r)) return false
+  if (!validAssault(s, b, r) || !validRiver(s, b, r)) return false
   if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
   if (b.navy || b.scenario === 'takeover11') {
     const open = !b.navy || b.phase === 4

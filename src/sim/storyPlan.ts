@@ -130,7 +130,10 @@ export function plan(r: Run, pending?: Choice) {
       add(visit('ridge'), visit('checkpoint', 'switchback'), visit('carpet'), hold('gate'))
       break
     case 'takeover9':
-      add(visit(water ? 'ferry' : 'hedge'), hold('outpost'), hold('outpost', 'crossing'))
+      if (r.owner === 'Yrsa') add(visit('upriver'), visit('ferry'))
+      else if (r.owner === 'Autumn') add(visit('hedge'), visit('gap'))
+      else add(visit('ferry', 'toll'))
+      add(hold('outpost'), hold('outpost', 'crossing'))
       break
     case 'takeover10':
       add(visit(was(7) ? 'pass' : 'music'), visit('ready'), {

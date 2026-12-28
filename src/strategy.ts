@@ -951,6 +951,7 @@ export function commandDesk(
     setPoint,
     producer,
     pan,
+    survey: undefined as import('./storySurvey').Survey | undefined,
     queue: (list:Order[])=>orders.push(...list),
     lesson: (action: import('./sim/haus').LessonOrder['action']) => orders.push({type:'lesson', action}),
     issue: (d: import('./sim/realm').Directive | Extract<import('./sim/settlement').Command, {type:'replant'}>) => orders.push(d),

@@ -8,6 +8,7 @@ import { chapterKey, type Run } from './sim/stories'
 import type { Choice } from './data/stories'
 import type { Shot } from './render/storyDirection'
 import type { cinema } from './render/storyCinema'
+import { SurveyPicture, type Survey } from './storySurvey'
 
 type Projector = Awaited<ReturnType<typeof cinema>>
 function motion() {
@@ -164,6 +165,7 @@ function Caption({
   )
 }
 type Props = {
+  survey?: Survey
   run: Run
   part: Part
   choice?: Choice
@@ -172,7 +174,7 @@ type Props = {
   finish: () => void
   label: string
 }
-export function StoryFilm({ run, part, choice, frame = 0, remember, finish, label }: Props) {
+export function StoryFilm({ run, part, choice, frame = 0, remember, finish, label, survey }: Props) {
   const id = chapterKey(run)
   const lines = useMemo(() => script(run, part, choice), [id, part, choice])
   const [i, set] = useState(Math.max(0, Math.min(frame, lines.length - 1)))
@@ -234,7 +236,19 @@ export function StoryFilm({ run, part, choice, frame = 0, remember, finish, labe
         }
       }}
     >
-      <Picture run={cast} shot={beat.shot} take={take} paused={stop} exposed={show} />
+      {survey && (beat.shot === 'bothBanks' || beat.shot === 'riverTitles') ? (
+        <SurveyPicture
+          camera={survey}
+          key={cut}
+          run={run}
+          shot={beat.shot}
+          paused={stop}
+          reduce={reduced}
+          ready={() => show(cut)}
+        />
+      ) : (
+        <Picture run={cast} shot={beat.shot} take={take} paused={stop} exposed={show} />
+      )}
       <Caption key={cut} beat={beat} ready={exposed === cut} stop={stop} reduce={reduced} />
       <footer class="film-controls">
         <small>

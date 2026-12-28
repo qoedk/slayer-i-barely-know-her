@@ -229,3 +229,97 @@ for (const opener of ['AAA', 'AAB'])
     await expect(page.locator('.film-caption [role=alert]')).toHaveCount(0)
     expect(errors).toEqual([])
   })
+
+test('River survey uses the live holdings, stops on pause and restores the projector', async ({
+  page,
+}, info) => {
+  test.setTimeout(155000)
+  const { button } = commander(page)
+  const route = fromRoute('AAAAAAABBBB', 8)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize({ width: 1024, height: 640 })
+  await closing(page, route, 'B')
+  const aerial = page.locator('.picture.survey canvas')
+  await expect(aerial).toHaveAttribute('data-shot', 'riverTitles')
+  const record = () => page.evaluate((k) => localStorage.getItem(k), key(route))
+  const before = await record()
+  for (const [view, court] of [
+    ['wharf', 'Yrsa Major'],
+    ['mine', 'Autumn Attitude'],
+    ['outpost', 'Autumn Attitude'],
+    ['crossing', 'Yrsa Major'],
+    ['both', 'Both sides of the river'],
+  ] as const) {
+    await expect(aerial).toHaveAttribute('data-place', view, { timeout: 27000 })
+    await expect(page.locator('.picture.survey small')).toContainText(court)
+    if (view === 'mine') await button('Pause scene').click()
+    await page.waitForTimeout(view === 'mine' ? 1700 : 440)
+    await page.screenshot({ path: info.outputPath(view + '.jpg'), type: 'jpeg', quality: 94 })
+    if (view === 'mine') {
+      await expect(aerial).toHaveAttribute('data-place', 'mine')
+      await button('Resume scene').click()
+    }
+  }
+  expect(await record()).toBe(before)
+  await button('Next').click()
+  await page.locator('canvas[data-shot=marketBridge]').waitFor()
+  await button('Previous').click()
+  await expect(aerial).toHaveAttribute('data-place', 'wharf')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(aerial).toHaveAttribute('data-place', 'both')
+  await expect(button('Pause scene')).toHaveCount(0)
+  await page.reload()
+  await expect(aerial).toHaveAttribute('data-place', 'both', { timeout: 44000 })
+  await button('Next').click()
+  await page.locator('canvas[data-shot=marketBridge]').waitFor()
+  await button('Next').click()
+  await page.locator('canvas[data-shot=stillMirror]').waitFor()
+  await button('Next').click()
+  await page.locator('canvas[data-shot=toll]').waitFor()
+  await page.screenshot({ path: info.outputPath('sign.jpg'), type: 'jpeg', quality: 94 })
+  expect(errors).toEqual([])
+})
+test('River opening returns from a paused survey to the same unplayed ferry', async ({ page }, info) => {
+  test.setTimeout(155000)
+  const { button, hud } = commander(page)
+  const run = fromRoute('AAAAAAABBBB', 8)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize({ width: 1024, height: 640 })
+  await page.goto('./?campaigns')
+  await page.evaluate(
+    ({ name, run }) =>
+      localStorage.setItem(
+        name,
+        JSON.stringify({
+          version: 1,
+          revision: 'start',
+          run,
+          history: [],
+        }),
+      ),
+    { name: key(run), run },
+  )
+  await page.goto('./?story=takeover')
+  await page.locator('.picture canvas[data-shot=oneMirror]').waitFor({ timeout: 55000 })
+  await button('Next').click()
+  const aerial = page.locator('.picture.survey canvas[data-shot=bothBanks]')
+  await expect(aerial).toHaveAttribute('data-place', 'mirror')
+  await button('Pause scene').click()
+  await page.screenshot({ path: info.outputPath('opening.jpg'), type: 'jpeg', quality: 94 })
+  await page.reload()
+  await expect(aerial).toHaveAttribute('data-place', 'mirror', { timeout: 44000 })
+  await expect(aerial).toHaveAttribute('data-place', 'crossing', { timeout: 26000 })
+  await expect(aerial).toHaveAttribute('data-place', 'both', { timeout: 26000 })
+  await page.screenshot({ path: info.outputPath('banks.jpg'), type: 'jpeg', quality: 94 })
+  await button('Skip scene').click()
+  await expect(hud).toHaveAttribute('data-phase', '0')
+  await expect(hud.locator('button.story-march')).toHaveCount(2)
+  await expect(aerial).toHaveCount(0)
+  await hud.locator('button.story-march').first().click()
+  await page.waitForTimeout(730)
+  await expect(hud).toHaveAttribute('data-phase', '0')
+  await page.screenshot({ path: info.outputPath('onward.jpg'), type: 'jpeg', quality: 94 })
+  expect(errors).toEqual([])
+})

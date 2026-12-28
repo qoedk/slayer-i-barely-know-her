@@ -3,6 +3,7 @@ import { district, locationOf, properties, fieldLots } from '../data/storyMaps'
 import { settings as cfg, type Point } from '../data/harbour'
 import { campaignRules } from '../data/saga'
 import { plans, type Plan } from '../data/settlement'
+import { flying } from '../data/flight'
 import { factionSlug } from '../data/dynasty'
 import type { State } from './harbour'
 import { voyage, sq, cell } from './terrain'
@@ -15,6 +16,7 @@ import type { Battle } from './storyBattle'
 import type { Blockade } from './storyNaval'
 import type { Convoy } from './storySilver'
 import type { Siege } from './storyPalace'
+import type { Crossing } from './storyBanks'
 import type { Interview } from './storyWitness'
 import type { Rank } from './storyReception'
 import type { Foundation } from './storyFoundation'
@@ -31,10 +33,14 @@ export type Failure =
   | 'thief'
   | 'barge'
   | 'routed'
+  | 'trailGuard'
+  | 'riverGuard'
   | 'fallen'
   | 'witness'
   | 'evidence'
   | 'food'
+  | 'deed'
+  | 'settlers'
   | 'time'
   | 'column'
   | 'stores'
@@ -89,6 +95,7 @@ export type Events = {
   pools?: Blockade
   convoy?: Convoy
   siege?: Siege
+  river?: Crossing
   interview?: Interview
   late?: number
   caution?: Mark
@@ -260,6 +267,22 @@ export function travel(s: State, p: Procession, speed: number, escorted: boolean
   if ((guard || !attack) && s.tick >= (p.pause ?? 0)) walk(p.at, p.path, speed / cfg.tick)
   p.arrived = !p.path.length
 }
+// A garrison is removed from the field army. So are troops on a ship or
+// carpet. They can all return to duty and must survive a command change.
+export function companyAt(s: State, court?: number): Point | undefined {
+  const ready = (u: Fighter) => u.hp > 0 && !flying(u.kind) && (court === undefined || u.court === court)
+  const foot = s.war.army.find(ready)
+  if (foot) return foot.position
+  for (const u of s.war.army) if (u.hp && u.passengers?.some(ready)) return u.position
+  for (const ship of s.realm.ships) if (ship.hp && ship.army.some(ready)) return { x: ship.x, z: ship.z }
+  for (const v of s.sites) if (v.garrison?.some(ready)) return { x: v.x, z: v.z }
+}
+export function mustering(s: State) {
+  return (
+    s.war.camp.some((c) => c.queue.some((u) => !flying(u))) ||
+    s.realm.recruits.some((q) => q.unit.hp && !flying(q.unit.kind))
+  )
+}
 export function soldier(s: State, p: Point, kind: Fighter['kind'], owner?: number, foe = false) {
   const u = fighter(kind, s.war.next++, landing(p, s.sites).target)
   u.court = owner
@@ -363,6 +386,7 @@ export function found(s: State, b: Battle, key: Mark, p: Point) {
     }
   }
   const site = s.sites.find((a) => a.id === works[key] && a.kind === kind)
+  if (b.river && key === 'outpost' && works.outpost !== undefined && !site) return false
   // A razed foundation fails the defence. Do not silently place a second
   // hall on the tick between demolition and the mission's loss check.
   if (key === 'settle' && works.settle !== undefined && !site) return false
@@ -402,8 +426,12 @@ export function found(s: State, b: Battle, key: Mark, p: Point) {
       if (s.nextSite !== id) {
         works[key] = id
         b.engineer = undefined
-        if (b.shift || b.foundation)
-          s.sites.find((v) => v.id === id)!.court = b.shift ? factionSlug('woodland') : b.control?.[key]
+        if (b.shift || b.foundation || b.river)
+          s.sites.find((v) => v.id === id)!.court = b.shift
+            ? factionSlug('woodland')
+            : b.river
+              ? s.realm.setup.faction
+              : b.control?.[key]
       }
       return false
     }

@@ -106,6 +106,16 @@ const views: View[] = [
   ['takeHall', 'BBBBBBBBBBB', 11, 'B', 'throne', 118],
   ['lastBeat', 'BAAAAAAAAAA', 11, 'B', 'throne', 270],
   ['ferry', 'AAAAAAABBBB', 9, 'B', 'ferry', 31],
+  ['mirror', 'AABAAAABBBB', 9, 'B', 'upriver', 44, 'Three armies', 'Yrsa'],
+  ['feint', 'AAAAAAABBBB', 9, 'A', 'upriver', 54, 'Yrsa’s ferry', 'Yrsa'],
+  ['lookout', 'AABAAAABBBB', 9, 'B', 'ferry', 219, undefined, 'Yrsa'],
+  ['waitForAutumn', 'AABAAAABBBB', 9, 'B', 'ferry', 125, 'Waiting for Autumn'],
+  ['toll', 'AAAAAAABBBB', 9, 'B', 'toll', 137],
+  ['ashore', 'AABAAAABBBB', 9, 'B', 'outpost', 83, 'Landing party'],
+  ['privet', 'AAAAAAABBBB', 9, 'A', 'hedge', 83, undefined, 'Autumn'],
+  ['farGap', 'AABAAAABBBB', 9, 'B', 'gap', 76, undefined, 'Autumn'],
+  ['watchmen', 'AAAAAAABBBB', 9, 'A', 'crossing', 42, 'Send archers'],
+  ['charge', 'AABAAAABBBB', 9, 'B', 'crossing', 159, 'Counterattack'],
   ['return', 'AAAAAAABBBB', 9, 'B', 'crossing', 128],
   ['ready', 'AAAAAAABBBB', 10, 'B', 'ready', 32, 'Jade'],
   ['command', 'AAAAAAABBBB', 10, 'B', 'siegeCrew', 99],
@@ -196,6 +206,10 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
     }
     await shot('survey')
+    if (name === 'watchmen') {
+      await expect(hud.getByText('Regroup the wharf guard')).toBeVisible({ timeout: 26000 })
+      await shot('relief')
+    }
     const bounds = await hud.boundingBox()
     expect(bounds!.y + bounds!.height).toBeLessThan(page.viewportSize()!.height / 2 - 24)
     const stocks = await page.locator('#hud .supplies').boundingBox()

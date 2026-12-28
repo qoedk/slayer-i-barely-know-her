@@ -92,8 +92,6 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   switchback: 'barrier',
   carpet: 'carpet',
   gate: 'gate',
-  ferry: 'barrel',
-  hedge: 'grove',
   pass: 'door',
   music: 'trumpet',
   ready: 'pennant',

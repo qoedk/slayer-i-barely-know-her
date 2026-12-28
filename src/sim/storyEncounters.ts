@@ -16,6 +16,7 @@ import type { Phase } from './storyPlan'
 import { jointCommand, landowner, resolve, type Run } from './stories'
 import {
   advanceShip,
+  companyAt,
   closeTo,
   crew,
   evade,
@@ -35,10 +36,11 @@ import {
 import { direct } from './realm'
 import { palaceAssault, palaceGate, occupation, unlock } from './storyPalace'
 import { admissions, crossing, embark, openGate, palaceWall } from './storyCarpet'
+import { bothBanks, riverFront } from './storyBanks'
 import { plans } from '../data/settlement'
 import { harbourFacing } from './ports'
 import { settings as cfg } from '../data/harbour'
-import { route } from './paths'
+import { landing, route } from './paths'
 import { settlementCommand } from './settlement'
 import { voyage } from './terrain'
 import { boarding } from './storyBarge'
@@ -149,11 +151,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       palaceWall(s, b, false)
       break
     case 'takeover9':
-      if (water) {
-        const v = sail(s, b, district.moorings, yrsa, cue.raft, district.berth)
-        const raiders = ranksAt(s, at('guns'), op.escort, yrsa, 'foot')
-        direct(s, { type: 'realm', action: 'load', index: v.id, army: raiders.map((u) => u.id) })
-      }
+      bothBanks(s, b, r)
       break
     case 'takeover10':
       // Combatants waiting on commands are visible in their batteries before the clock.
@@ -253,8 +251,6 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'stage':
     case 'pass':
     case 'music':
-    case 'hedge':
-    case 'ferry':
       b.entry = mark
       break
     case 'keeper':
@@ -416,8 +412,11 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       warn(b, mark, 'throne', cue.tempo)
       break
     case 'outpost':
-      if (stage.targets.length > 1) warn(b, 'crossing', 'orchard')
-      else garrison(s, b, mark, op.escort)
+      if (b.river && stage.targets.length > 1) {
+        b.warning = 'crossing'
+        b.caution = 'mirror'
+        b.reserve = [...b.river.riders]
+      }
       break
     case 'ready':
       b.warning = 'ready'
@@ -536,7 +535,7 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
       target,
       force,
       b.warning === 'outpost' && b.scenario === 'Street' ? sari : undefined,
-      b.scenario === 'takeover9' || b.train ? 'horse' : 'foot',
+      b.train ? 'horse' : 'foot',
     )
     if (b.convoy) {
       troops.push(...mineRoad(s, b))
@@ -635,7 +634,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
     }
     return !!b.landed?.length
   }
-  if (mark === 'marine' || mark === 'battery' || mark === 'guns' || mark === 'ferry' || mark === 'boat')
+  if (mark === 'marine' || mark === 'battery' || mark === 'guns' || mark === 'boat')
     return advanceShip(s, b, mark === 'guns' || mark === 'battery' ? district.moorings : district.berth)
   if (b.convoy) return portAction(s, b, r, mark)
   if (b.scenario === 'Street' && mark === 'wharf' && b.flagship && !b.landed) {
@@ -732,6 +731,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
                 : 'column'
   }
   if (b.siege && !occupation(s, b, mark)) return false
+  if (b.river && !riverFront(s, b, r, stage, here)) return false
   if (mark === 'bird') {
     const keeper = b.cargo.find((c) => c.source === 'keeper')
     if (keeper?.id === undefined || !closeTo(keeper.at, at(mark), field.arrival)) return false
@@ -895,9 +895,10 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
         if (ship?.army.length) direct(s, { type: 'realm', action: 'land', index: ship.id, p: at(mark) })
       }
       break
-    case 'ferry': {
-      const ship = crew(s, b)!
-      direct(s, { type: 'realm', action: 'land', index: ship.id, p: at(mark) })
+    case 'ferry':
+    case 'hedge':
+    case 'gap': {
+      for (const m of stage.targets) own(m === 'ferry' ? 'lookout' : m)
       break
     }
     case 'checkpoint':
@@ -966,14 +967,14 @@ export function handover(s: State, b: Battle, r: Run) {
   const change = command.activeCourt !== b.activeCourt
   Object.assign(b, command)
   if (change) {
-    const arriving = s.war.army.find((u) => u.court === b.activeCourt && u.hp)
+    const arriving = companyAt(s, b.activeCourt)
     if (!arriving) {
       b.lost = 'routed'
       b.mode = 'lost'
       return
     }
     b.partner = { ...s.position }
-    b.handoff = { ...arriving.position }
+    b.handoff = landing(arriving, s.sites).target
     s.position = { ...b.handoff }
     s.path = []
     s.waypoints = []

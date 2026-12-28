@@ -11,6 +11,7 @@ import { closeTo, crew } from './sim/storyEvents'
 import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
+import { callWatch } from './sim/storyBanks'
 import { cell } from './sim/terrain'
 import { visibleOpponent } from './sim/scouting'
 import { lockWindow } from './sim/storyBarge'
@@ -27,6 +28,7 @@ import {
   operations as op,
   choreography as cue,
   evening,
+  banks,
   palace,
   silver,
   interview,
@@ -107,6 +109,8 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const head = b.train && s.war.army.find((u) => u.id === b.lead && u.hp)
   const stopped = b.train?.find((row) => row.danger)
   const tail = stopped ?? b.train?.at(-1)
+  const river = b.river
+  const relief = river && callWatch(s, b)
   function link(at: Point, text: string, danger = false) {
     return (
       <button class={danger ? 'warning' : ''} onClick={() => d.pan(at)}>
@@ -120,6 +124,51 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     flying && !air.path.length && b.elapsed > 0 && !closeTo(air.position, locationOf('checkpoint'), 1)
   const list = (
     <div class="story-trace">
+      {river && (
+        <>
+          {!river.horn && mark !== 'outpost' && link(locationOf('mirror'), h.mirror)}
+          {ship &&
+            !b.landed &&
+            link(
+              ship,
+              river.waiting ? h.awaitSignal : h.pilot + ' · ' + ship.army.length + ' + ' + ship.crew.length,
+              !!river.waiting,
+            )}
+          {(mark === 'hedge' || mark === 'gap') && (
+            <span>
+              {h.pioneers} · {b.progress ?? 0}/{banks.settlers}
+            </span>
+          )}
+          {b.landed &&
+            !b.heldSites.includes('outpost') &&
+            link(locationOf('lookout'), h.lookBelow + ' · ' + b.landed.length)}
+          {mark === 'ferry' && b.flags[1] && <span>{h.toll}</span>}
+          {mark === 'outpost' &&
+            site &&
+            !complete(site) &&
+            link(site, Math.floor((site.progress * 100) / (plans[site.kind].seconds * cfg.tick)) + '%')}
+          {!!relief?.length && (
+            <button
+              class={!b.flags[1] ? 'warning' : ''}
+              onClick={() => {
+                d.queue(relief)
+                d.selectArmy(relief.flatMap((o) => (o.type === 'march' ? o.ids : [])))
+                d.pan(locationOf('crossing'))
+              }}
+            >
+              {river.called ? h.relief : h.watch}
+            </button>
+          )}
+          {!!river.vacated &&
+            link(locationOf('outpost'), h.watchLeft + ' · ' + seconds(banks.empty - river.vacated), true)}
+          {b.warning === 'crossing' && !river.horn && (
+            <span class="warning">
+              {h.sounding} {seconds(banks.drums - b.elapsed)}
+            </span>
+          )}
+          {river.cleared && <span>{h.sentBack}</span>}
+        </>
+      )}
       {b.navy && !flying && link(s.position, h.shah + ' · ' + Math.ceil(s.war.yrsa.hp))}
       {air &&
         mark === 'ridge' &&
@@ -392,7 +441,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         ship &&
         link(ship, h.marines + ' · ' + (b.landed?.length ?? ship.army.length))}
       {mark === 'keys' && <span class="warning">{h.intercept}</span>}
-      {ship && link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
+      {ship && !river && link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
       {b.activeCourt !== undefined && (
         <span>{b.simultaneous ? events.both : storyName(b.activeCourt, r.story)}</span>
       )}
@@ -400,7 +449,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          (b.siege && seen[0]?.position) || locationOf(b.caution),
+          ((b.siege || river) && seen[0]?.position) || locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +
@@ -596,21 +645,24 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const bearers = phase.pick
                 ? Math.min(phase.pick, here.filter((u) => !b.cargo.some((c) => c.id === u.id)).length)
                 : 0
-              const state = b.flags[i]
-                ? silenced
-                  ? h.cut
-                  : afloat
-                    ? h.moored
-                    : b.held
-                      ? h.holding
-                      : h.cleared
-                : b.contested?.[i]
-                  ? h.blocked
-                  : coming
-                    ? h.advance
-                    : b.started
-                      ? h.lost
-                      : h.idle
+              const state =
+                b.river?.waiting && m === 'ferry'
+                  ? h.underGate
+                  : b.flags[i]
+                    ? silenced
+                      ? h.cut
+                      : afloat
+                        ? h.moored
+                        : b.held
+                          ? h.holding
+                          : h.cleared
+                    : b.contested?.[i]
+                      ? h.blocked
+                      : coming
+                        ? h.advance
+                        : b.started
+                          ? h.lost
+                          : h.idle
               return (
                 <div
                   class="story-target"
@@ -621,7 +673,13 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   <button class="story-seek" title={h.ground} onClick={() => d.pan(p)}>
                     <span class="ordinal">{i + 1}</span>{' '}
                     <span>
-                      {captionFor(id, m)}
+                      {b.river && m === 'outpost' && b.heldSites.includes('outpost')
+                        ? r.owner === 'Both'
+                          ? h.rightBank
+                          : h.secureFort
+                        : b.river && m === 'crossing' && r.owner === 'Both'
+                          ? h.westBank
+                          : captionFor(id, m)}
                       <small class={b.contested?.[i] ? 'warning' : ''}>
                         {state}
                         {phase.pick
@@ -635,7 +693,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   <button
                     class="story-march"
                     disabled={silenced}
-                    title={afloat ? h.sailHint : h.ground}
+                    title={
+                      afloat
+                        ? b.river
+                          ? r.owner === 'Both'
+                            ? h.bridgeOrders
+                            : h.ferryOrders
+                          : h.sailHint
+                        : h.ground
+                    }
                     onClick={() => march(i)}
                   >
                     {lift ? h.fly : beachhead(m) && !b.landed ? h.unload : afloat ? h.sail : t.march}

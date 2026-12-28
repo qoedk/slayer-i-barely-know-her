@@ -4,7 +4,7 @@ export function commander(page: Page) {
   const hud = page.locator('aside.chronicle.orders')
   const dialog = page.locator('dialog.dispatch')
   async function pace(value = '2×') {
-    await button('March').first().waitFor({ timeout: 20000 })
+    await hud.locator('button.story-march').first().waitFor({ timeout: 20000 })
     await page.keyboard.press('p')
     await button(value).click({ timeout: 3500 })
     await expect(button(value)).toHaveAttribute('aria-pressed', 'true')

@@ -20,6 +20,14 @@ const cut = (shot: Shot, text: string, effect?: Beat['effect'], delay?: number):
   delay,
 })
 const line = (shot: Shot, cue: Manuscript): Beat => ({ shot, cue, text: performanceFor(cue).text })
+export const surveyText = {
+  wharf: 'The wharf',
+  mine: 'The silver mine',
+  outpost: 'The far-bank outpost',
+  crossing: 'The toll bridge',
+  both: 'Both sides of the river',
+  mirror: 'The last three',
+}
 export const inscriptions = {
   throne: ['To the rightful ruler of all kingdoms.', 'Your throne awaits.', 'Please bring your own crown.'],
   seat: ['Guest', 'Hostess'],
@@ -458,7 +466,12 @@ export function introduction(r: Run): Beat[] {
             owner +
             ' already ' +
             (r.owner === 'Both' ? 'have' : 'has') +
-            ' the wharf and the silver mine.',
+            ' the wharf and the silver mine. ' +
+            (r.owner === 'Both'
+              ? 'Sail Yrsa’s ferry under the bridge. Autumn must have the toll gate before the ferryman comes out the other side.'
+              : r.owner === 'Yrsa'
+                ? 'Feint upriver. When the lookout turns to watch, bring the pioneers back under the bridge.'
+                : 'Take two settlers through the gaps in the old hedge. Come at the bridge from behind.'),
         ),
       ]
     case 'takeover10':
@@ -1035,11 +1048,17 @@ export function curtain(r: Run, choice: Choice): Beat[] {
     case 'takeover9':
       return [
         cut(
-          a ? 'clearBridge' : 'marketBridge',
+          'riverTitles',
           'The flags go up, one after another. The wharf, the mine, the outpost, the roads and both banks belong to ' +
             owner +
             '.',
         ),
+        a
+          ? cut(
+              'clearBridge',
+              'One immaculate road for the official procession. The heralds are already practising.',
+            )
+          : cut('marketBridge', 'The first trader sells oranges. The second sells a way through.'),
         cut(
           'stillMirror',
           'The only bit of the neighbourhood still under dispute is the bit with a mirror on it.',

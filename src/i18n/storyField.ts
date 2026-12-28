@@ -79,6 +79,23 @@ export const instruments = {
   unload: 'Beach',
   sailHint: 'Send your warship to this marker. Give the shore party its own order.',
   callRiders: 'Send the mounted company to the second marker',
+  pilot: 'Yrsa’s ferry',
+  awaitSignal: 'Waiting for Autumn above',
+  underGate: 'Under the bridge',
+  lookBelow: 'Landing party',
+  mirror: 'Three armies, one mirror',
+  pioneers: 'Settlers',
+  watch: 'Send archers to the bridge',
+  relief: 'Regroup the wharf guard',
+  toll: 'Autumn has the road',
+  watchLeft: 'Outpost falling',
+  rightBank: 'Autumn · Outpost',
+  westBank: 'Yrsa · Bridge',
+  secureFort: 'Guard the outpost',
+  sentBack: 'Charge repelled',
+  sounding: 'Cavalry in',
+  bridgeOrders: 'Sail Yrsa’s ferry under the bridge. Land when Autumn has the toll gate.',
+  ferryOrders: 'Keep Yrsa and her pioneers aboard until the landing below the lookout.',
   ashore: 'Crew ashore',
   stranded: 'Crew stranded',
   moored: 'At anchor',
@@ -182,6 +199,7 @@ export const passengerOrders = {
   escort: 'The captain has the helm',
   beach: 'Land at the grandstand',
   wait: 'Hold the landing party until the carts pass',
+  ferry: 'Sail to the marker. The crew will land below the lookout.',
   freight: 'Land at the wharf',
 }
 export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>> = {
@@ -208,7 +226,12 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
     carpet: 'Garden landing',
     gate: 'Open the service gate',
   },
-  takeover9: { outpost: 'Found the outpost' },
+  takeover9: {
+    outpost: 'Found the outpost',
+    hedge: 'Lead the settlers to the gap',
+    gap: 'Bring the settlers across',
+    crossing: 'Hold the bridge',
+  },
   Street: { outpost: 'Outpost', crossing: 'Bridge', wharf: 'Wharf', arch: 'Lower the beam together' },
   takeover6: {
     lane: 'Run the ore carts',
@@ -234,6 +257,8 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
 }
 export const captionFor = (id: Scenario, mark: Mark) => fieldNames[id]?.[mark] ?? places[mark]
 export const recoveryText: Record<Failure, string> = {
+  deed: 'A holding fell. Leave a guard at the outpost and signal the wharf for reinforcements.',
+  settlers: 'The pioneers are lost. Lead the settlers through both gaps with a screen of Trail Guards.',
   welcome:
     'The party went past. Ride straight to the first marker, then hold your chosen entrance until both parties arrive.',
   shah: 'Shah was cut off. Ride ahead with the guard and lead her in once the road is clear.',
@@ -244,6 +269,8 @@ export const recoveryText: Record<Failure, string> = {
   thief: 'The thief escaped with the crown. Get your scout to the head of the chase.',
   barge: 'The coffin went through the last lock. Close it in time or signal a boarding party.',
   routed: 'Your escort fell. Protect the last company or train more troops.',
+  trailGuard: 'Autumn lost the last of her Trail Guards. Keep a company back to defend the outpost.',
+  riverGuard: 'Yrsa lost the river company. Save the wharf archers for the cavalry charge.',
   fallen: 'Your hall fell. Keep a company at home while you advance.',
   foundation:
     'The hopefuls levelled the rival hall. Bring the escort across with the timber and defend the builders.',

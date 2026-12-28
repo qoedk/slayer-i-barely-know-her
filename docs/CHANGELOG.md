@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · The toll now runs both ways
+
+- From 67e0789, Takeover 9 uses a manned ferry, two settler crossings, over-and-under joint navigation, a working outpost, seven riders and an optional signal to the three archers on duty. The camera visits live properties. Seated judges miss the hedge moving behind them. Only Yrsa alone gets GP-44.
+- New sim/storyBanks, storySurvey and tests/tools/storyBanks. The existing campaign slot gains battle.river with crew, sentry, crossing, relief and charge state, validated against the world. See data/story{Maps,Film,Scenery}, data/stories, sim/story{Battle,Encounters,Events,Plan,Records,Naval}, sim/stories, game, strategy, orders, story UI, i18n and render/story{Field,Landmarks,Pageant}. New recruits keep their court across handover. Troops on watch and in transports still count. No save keys, dependencies or skirmish rules changed.
+- 212 campaign tests passed. Typecheck, lint and production build passed. 144/144 river wins with 2,256 checkpoint reads, both withdrawal retries, 15 Chrome field checks and two camera tests. Review and Takeover progress include the working models, owner comparisons, screenshots and seeds. Next work is the Crown field pass, then combined regression, performance and earned runs. The GP recordings still need approval.
+
 ## 2026-12-28 · Codex · Sari kept the keys
 
 - On 2653f05, Takeover 11 now uses a standing garrison, the opened service gate, Shah herself, a guarded breach and two counterattack routes. The stair delivers five loads once each. The covered approach brings the landowner's archers. Losing either Shah or her guard interrupts occupation. The band starts on the first step, with a separate second bar at the Crowd finale. The door taps three times. Mute and pause keep one player for IN-10.

@@ -1,3 +1,6 @@
+import type { Point } from './harbour'
+import { locationOf as at, properties } from './storyMaps'
+
 export const lighting = {
   supper: { wall: 0x471933, floor: 0x622134, trim: 0x993449, sky: 0xffae75 },
   salon: { wall: 0x163951, floor: 0x17424b, trim: 0x1e635f, sky: 0xaad7cb },
@@ -44,3 +47,32 @@ export const marchSounds = {
     [1960, 'rune'],
   ],
 } as const
+
+// Chapter nine. Camera stops and the pennants that rise just ahead of them.
+type Place = 'both' | 'mirror' | 'crossing' | keyof typeof properties
+type Pose = [number, Place, Point, number]
+const wide = { x: 54, z: -23 }
+export const before: Pose[] = [
+  [0, 'mirror', at('mirror'), 14],
+  [1.32, 'mirror', at('mirror'), 14],
+  [3.48, 'crossing', at('crossing'), 19],
+  [4.1, 'crossing', at('crossing'), 19],
+  [6.8, 'both', wide, 49],
+]
+export const after: Pose[] = [
+  [0, 'wharf', properties.wharf, 14],
+  [1.25, 'wharf', properties.wharf, 14],
+  [3.23, 'mine', properties.mine, 15],
+  [4.11, 'mine', properties.mine, 15],
+  [6.08, 'outpost', properties.outpost, 16],
+  [6.984, 'outpost', properties.outpost, 16],
+  [8.242, 'crossing', at('crossing'), 21],
+  [9.034, 'crossing', at('crossing'), 21],
+  [11.027, 'both', wide, 49],
+]
+export const colours = {
+  wharf: { rise: 0.113, x: -2.64, z: -0.34 },
+  mine: { rise: 2.873, x: -2.33, z: 1.66 },
+  outpost: { rise: 5.688, x: -2.54, z: 1.46 },
+  crossing: { rise: 7.817, x: -1.74, z: 1.96 },
+}

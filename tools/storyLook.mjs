@@ -24,7 +24,9 @@ try {
   await page.evaluate(async () => {
     const T = await import('/node_modules/three/build/three.module.js')
     const { propModel, dies } = await import('/src/render/storyProps.ts')
-    const { landmark, sets } = await import('/src/render/storyLandmarks.ts')
+    const { landmark, sets, fittings } = await import('/src/render/storyLandmarks.ts')
+    const { bark } = await import('/src/render/woodland.ts')
+    const { fjordSite } = await import('/src/render/ravenfjord.ts')
     const { courtFor } = await import('/src/i18n/registry.ts')
     const { makeQueen } = await import('/src/render/queen.ts')
     const { factions } = await import('/src/data/dynasty.ts')
@@ -63,7 +65,28 @@ try {
       ['bridge', 'highBridge', 'culvert', 'shoal', 'stairs', 'barrier'],
       ['cart', 'dray', 'tipper', 'beam', 'oven', 'barrier'],
       ['stairs', 'shelter', 'gate', 'gallery', 'dais', 'grandstand'],
+      ['grove', 'privet', 'door', 'lookingGlass', 'mast', 'tollBoard'],
+      ['tower', 'beacon', 'watchpost', 'windlass', 'mill', 'barrel'],
     ]
+    // Both courts, old and new, using exactly the homestead models and scales.
+    const works = [true, false].map((wood) =>
+      [false, true].flatMap((fitted) =>
+        ['mine', 'outpost'].map((key) => (compact) => {
+          const item = new T.Group()
+          const home = wood ? bark(key, key === 'mine' ? 10 : 0) : fjordSite(key, false)
+          if (!wood && key === 'mine') home.scale.setScalar(0.62)
+          item.add(home)
+          if (fitted) {
+            const { kind, x, z, facing } = fittings[key]
+            const gear = landmark(kind, compact)
+            gear.position.set(x, 0, z)
+            gear.rotation.y = facing
+            item.add(gear)
+          }
+          return item
+        }),
+      ),
+    )
     function rows(list) {
       return list.map((row) =>
         row.map((name) => (compact) => (dies[name] ? propModel(name, compact) : landmark(name, compact))),
@@ -110,6 +133,17 @@ try {
       for (const rear of [false, true]) {
         const tag = (close ? 'studio' : 'field') + (rear ? '-rear' : '-front')
         const pitch = close ? 0.263 : c.pitch
+        await sheet(
+          'works-' + tag,
+          works,
+          close ? 373 : 189,
+          close ? 293 : 212,
+          close ? 47 : scale,
+          pitch,
+          rear,
+          !close,
+          !rear,
+        )
         await sheet(
           'props-' + tag,
           rows(props),

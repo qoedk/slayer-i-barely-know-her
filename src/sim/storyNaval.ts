@@ -97,6 +97,7 @@ export function duty(b: Battle | undefined, id: number) {
   if (!b) return
   if (b.pools?.raft === id && !b.pools.rescued) return 'stranded'
   if (b.flagship !== id) return
+  if (b.river && !b.landed) return 'ferry'
   if (b.pools && !b.landed) return b.pending === 'B' ? 'beach' : 'rescue'
   if (b.convoy && !b.landed) return b.phase ? 'freight' : 'wait'
   if (

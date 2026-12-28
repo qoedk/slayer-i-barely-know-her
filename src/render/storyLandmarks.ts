@@ -423,6 +423,50 @@ function grove(g: Batch) {
   }
   g.rock([0, 2.937, 0], [1.172, 0.918, 0.988], green)
 }
+function privet(g: Batch) {
+  for (const i of [-2, -1, 0, 1, 2]) {
+    const x = i * 0.724
+    g.rod([x, 0, 0], [x, 1.19, 0], 0.106, teak, 0.077)
+    g.rock([x, 0.794, 0], [0.659, 0.669, 0.531], i % 2 ? jade : spruce)
+    g.rock([x, 1.148, 0], [0.618, 0.529, 0.517], i % 2 ? green : jade)
+    for (const z of both) {
+      g.ball([x - 0.207, 1.166, z * 0.434], [0.124, 0.137, 0.1], pearl)
+      g.ball([x + 0.124, 0.965, z * 0.415], [0.148, 0.116, 0.147], ruby)
+    }
+  }
+}
+function lookingGlass(g: Batch) {
+  for (const i of both) {
+    g.box([i * 0.723, 0.158, 0], [0.227, 0.315, 0.811], oak)
+    pillar(g, i * 0.725, 0, 2.428, bronze, 0.09)
+    g.ball([i * 0.725, 2.437, 0], [0.144, 0.187, 0.144], gold)
+  }
+  g.box([0, 1.452, 0], [1.339, 2.275, 0.192], gold)
+  g.rock([0, 2.578, 0], [0.655, 0.36, 0.158], gold)
+  g.rock([0, 2.669, 0.108], [0.177, 0.179, 0.077], mint)
+  g.box([0, 1.451, 0.111], [1.192, 2.144, 0.069], ice)
+  g.box([0, 1.451, -0.109], [1.192, 2.144, 0.069], grape)
+  g.rock([0, 1.436, -0.139], [0.416, 0.635, 0.066], gold)
+  for (const y of [1.608, 1.804]) g.box([0, y, 0.147], [1.15, 0.048, 0.025], pearl, [0, 0, 0.628])
+}
+function tollBoard(g: Batch) {
+  g.box([0, 0.086, 0], [0.582, 0.181, 0.614], oak)
+  g.rod([0, 0.141, 0], [0, 2.084, 0], 0.104, teak, 0.087)
+  g.ball([0, 2.066, 0], [0.145, 0.147, 0.145], gold)
+  for (const side of both) {
+    const y = 1.264 + side * 0.289
+    g.box([-0.144 * side, y, 0], [1.935, 0.489, 0.144], side < 0 ? spruce : grape)
+    for (const z of both) {
+      g.box([-0.071 * side, y, z * 0.091], [1.642, 0.065, 0.037], gold)
+      for (const i of both)
+        g.box([0.681 * side, y + 0.091 * i, z * 0.096], [0.308, 0.061, 0.041], light, [
+          0,
+          0,
+          -0.669 * i * side,
+        ])
+    }
+  }
+}
 function door(g: Batch) {
   for (const j of [0, 1])
     g.box([0, 1.467, -j * 0.105], [3.192 + j * 0.35, 2.964 + j * 0.184, 0.343], j ? gold : grape)
@@ -639,8 +683,68 @@ function shelter(g: Batch) {
   }
   g.box([0, 2.934, 0], [0.161, 0.154, 3.208], gold)
 }
+// Working fittings for the two river deeds. Keep the court's actual building
+// underneath, including its material, construction, capture and damage states.
+export const fittings = {
+  mine: { kind: 'windlass', x: 1.997, z: 0.452, facing: 0.329 },
+  outpost: { kind: 'beacon', x: 2.058, z: -0.237, facing: 0 },
+} as const
+function windlass(g: Batch) {
+  for (const i of both) {
+    g.box([0.03, 0.14, 0.217 * i], [1.764, 0.294, 0.211], bark)
+    for (const j of both) g.rod([i * 0.746, 0, j * 0.229], [0, 2.184, j * 0.229], 0.115, oak, 0.085, 6)
+    g.box([0, 1.125, i * 0.235], [1.105, 0.144, 0.152], teak)
+  }
+  g.rod([0, 2.103, -0.496], [0, 2.103, 0.738], 0.131, iron)
+  loop(g, [0, 2.103, 0.404], 0.744, 0.102, bronze)
+  loop(g, [0, 2.103, 0.476], 0.724, 0.046, light)
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4
+    g.rod([0, 2.103, 0.405], [0.717 * Math.cos(a), 2.103 + 0.717 * Math.sin(a), 0.405], 0.042, gold)
+  }
+  g.rod([0, 2.103, 0.513], [0, 2.103, 0.626], 0.217, iron)
+  g.rod([0.752, 2.146, 0.406], [0.752, 1.112, 0.406], 0.037, light)
+  for (const i of both) g.rod([0.752, 1.126, 0.406], [0.752 + i * 0.281, 0.792, 0.406], 0.028, gold)
+  g.rod([0.752, 0.271, 0.405], [0.752, 0.791, 0.405], 0.236, teak, 0.353, 8)
+  loop(g, [0.752, 0.791, 0.405], 0.353, 0.042, iron, true)
+  for (let i = 0; i < 5; i++)
+    g.rock(
+      [0.741 + 0.135 * Math.cos(i * 3.13), 0.821, 0.37 + 0.096 * Math.sin(i * 2.31)],
+      [0.188, 0.109 + i * 0.043, 0.167],
+      i % 2 ? ice : pearl,
+    )
+}
+function beacon(g: Batch) {
+  for (const i of both) {
+    for (const j of both) {
+      g.rod([i * 0.606, 0, j * 0.606], [i * 0.456, 2.633, j * 0.456], 0.127, teak, 0.105, 6)
+      g.rod([i * 0.566, 0.321, j * 0.567], [-i * 0.457, 2.14, j * 0.457], 0.075, oak)
+      g.box([i * 0.621, 2.767, j * 0.621], [0.294, 0.611, 0.294], iron)
+      g.box([i * 0.621, 3.094, j * 0.621], [0.333, 0.093, 0.333], gold)
+    }
+    g.rod([i * 0.229, 0, 1.27], [i * 0.229, 2.35, 0.684], 0.047, oak)
+  }
+  for (let j = 0; j < 8; j++)
+    g.rod(
+      [-0.235, 0.26 * (j + 1), 1.201 - j * 0.066],
+      [0.235, 0.26 * (j + 1), 1.201 - j * 0.066],
+      0.036,
+      bread,
+    )
+  g.box([0, 2.287, 0], [1.674, 0.198, 1.674], teak)
+  g.box([0, 2.544, 0], [1.446, 0.363, 1.446], bronze)
+  g.rod([0, 2.718, 0], [0, 3.116, 0], 0.251, iron, 0.486, 8)
+  loop(g, [0, 3.122, 0], 0.482, 0.049, gold, true)
+  g.rock([0, 3.447, 0], [0.707, 1.184, 0.525], flame, [0.245, 0, -0.146])
+  g.rock([0.156, 3.476, 0.137], [0.402, 0.969, 0.327], gold, [-0.32, 0.175, 0.344])
+}
 export const sets = {
+  windlass,
+  beacon,
   gallery,
+  privet,
+  lookingGlass,
+  tollBoard,
   shelter,
   bridge,
   highBridge,

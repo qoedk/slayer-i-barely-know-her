@@ -37,6 +37,19 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const banks = {
+  quayside: { x: 43, z: -26 },
+  sentries: { x: 39, z: -8 },
+  gathering: { x: 37, z: -16 },
+  approach: { x: 71, z: -24 },
+  settlers: 2,
+  escort: 5,
+  detachment: 3,
+  charge: 7,
+  flank: 3,
+  drums: 100,
+  empty: 220,
+} as const
 export const palace = {
   gate: { x: 65, z: -20 },
   pass: { x: 63, z: -20 },

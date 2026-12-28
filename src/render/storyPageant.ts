@@ -356,20 +356,12 @@ function mirror(d: Company) {
     d.queen(role, x, -0.543, -x * 0.269, 'inspect')
     for (const a of sides) d.troop(role, 'guard', x + 1.14 * a, -1.636, -x * 0.291)
   }
-  detail(
-    d,
-    'glass',
-    (g) => {
-      g.box([0, 1.265, 0], [1.256, 2.416, 0.171], p.gold)
-      g.box([0, 1.281, 0.104], [1.15, 2.217, 0.053], p.ice)
-      for (const i of sides) g.box([0.637 * i, 0.179, 0], [0.167, 0.364, 0.417], p.teak)
-      g.box([0, 1.73, 0.143], [0.931, 0.049, 0.016], p.pearl, [0, 0, 0.627])
-    },
-    0.932,
-    1.073,
-    0.938,
-    0.483,
-  )
+  const glass = d.prop('lookingGlass', 0.969, 1.073, 0.883, 0.456)
+  d.during((t) => {
+    const nudge = ease(t, 0.44, 1.557) - ease(t, 2.573, 3.8)
+    glass.position.x = 0.969 - 0.826 * nudge
+    glass.rotation.y = 0.456 - 0.993 * nudge
+  })
 }
 function pearlScreen(d: Company, i: number) {
   return detail(
@@ -1546,6 +1538,9 @@ export const pageantShots = {
   bothBanks(d) {
     bothBanks(d)
   },
+  riverTitles(d) {
+    bothBanks(d)
+  },
   clearBridge(d) {
     bothBanks(d)
     owner(d)
@@ -1556,7 +1551,7 @@ export const pageantShots = {
   },
   stillMirror(d) {
     mirror(d)
-    d.during((t) => d.look(tween(11.138, 5.321, ease(t, 0, 2.819)), 0.363, 1.768, 0, 0.098))
+    d.during((t) => d.look(tween(11.138, 6.328, ease(t, 0, 2.819)), 0.363, 1.889, 0, 0.098))
   },
   yrsaDeeds(d) {
     bothBanks(d)
@@ -1565,20 +1560,31 @@ export const pageantShots = {
     push(d, q, 5.051, 11.685, 0, 1.12, 3.139)
   },
   hedgeMove(d) {
-    d.set('garden', 11.864, 0, 1.573, 0, 0.333)
-    d.judges(0.878)
-    d.move(d.queen('autumn', 4.547, -0.986, -1.374, 'march').root, [1.459, 0, -1.293], 0, 2.886)
-    d.move(d.prop('grove', 3.261, -1.916, 0.99), [0.07, 0, -1.346], 0, 2.886)
+    d.set('garden', 11.864, 0, 1.573, 0, 0.526)
+    for (const [i, who] of (['never', 'yumi', 'joan'] as const).entries()) {
+      const { seat, q } = banquetChair(d, (i - 1) * 2.497, 0.823, 0, who)
+      seat.rotation.y = q.root.rotation.y = -0.51
+      q.root.position.x -= 0.271
+      d.during((t) => (q.pose.head.rotation.y = -0.498 * ease(t, i * 0.137, 0.566 + i * 0.137)))
+    }
+    d.move(d.queen('autumn', 4.694, -1.973, -1.374, 'march').root, [1.699, 0, -1.793], 0.694, 2.886)
+    d.move(d.prop('privet', 1.808, -1.815, 1.033), [-1.187, 0, -1.746], 0.694, 2.886)
   },
   toll(d) {
-    bridge(d)
-    const [a, b] = owner(d)
-    if (a && b) {
-      d.move(a.root, [-0.947, 0.084, 0.013], 0, 1.21)
-      d.move(b.root, [0.947, 0.084, 0.013], 0, 1.21)
+    d.set('river', 9.633, 0, 1.432, 0, 0.204)
+    d.prop('bridge', 0)
+    for (const i of sides) {
+      const queen = d.queen(i === -1 ? 'yrsa' : 'autumn', 3.467 * i, 0, -1.341 * i, 'march', 2, 1, 0.092)
+      d.move(queen.root, [1.334 * i, 0.092, 0], 0.07, 1.433)
+      d.during((t) => (queen.root.rotation.y = -i * (1.341 - 0.912 * ease(t, 1.227, 2.483))))
     }
-    const sign = d.titling([ink.otherSide], [0, 1.218, 1.245], 2.326, 0.296)
-    d.during((t) => (sign.rotation.y = -1.52 * (1 - ease(t, 1.16, 2.108))))
+    const board = d.prop('tollBoard', 0, 0.887, 0.989, 0.274, 0.098)
+    const sign = d.titling([ink.otherSide], [0, 0.755, 1.143], 2.125, 0.269)
+    d.during((t) => {
+      board.rotation.y = 0.274 + (Math.PI - 0.274) * ease(t, 1.344, 2.299)
+      sign.visible = t >= 2.329
+      sign.rotation.y = -1.52 * (1 - ease(t, 2.329, 2.701))
+    })
   },
   peace(d) {
     d.set('lane', 11.613)

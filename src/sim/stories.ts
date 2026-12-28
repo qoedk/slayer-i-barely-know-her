@@ -42,7 +42,8 @@ export function valid(r: Run) {
 export function landowner(r: Run, site: Mark) {
   const river =
     r.owner === 'Yrsa' ||
-    (r.owner === 'Both' && (site === 'wharf' || site === 'crossing' || site === 'ferry'))
+    (r.owner === 'Both' &&
+      (site === 'wharf' || site === 'crossing' || site === 'ferry' || site === 'lookout'))
   return factionSlug(river ? 'vikings' : 'woodland')!
 }
 export function resolve(r: Run) {
@@ -132,7 +133,7 @@ export function jointCommand(id: Scenario, owner: Run['owner'], phase: number) {
     id === 'Street' ? (phase > 0 && phase < 4) || phase >= 5 : phase >= (id === 'takeover9' ? 1 : 2)
   const simultaneous =
     (id === 'takeover6' && phase === 3) ||
-    (id === 'takeover9' && phase === 2) ||
+    (id === 'takeover9' && (phase === 0 || phase === 2)) ||
     (id === 'Street' && (phase === 3 || phase === 6))
   return { activeCourt: factionSlug(shift ? 'woodland' : 'vikings')!, shift, simultaneous }
 }

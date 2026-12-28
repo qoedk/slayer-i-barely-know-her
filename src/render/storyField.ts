@@ -3,6 +3,7 @@ import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
+import { colours } from '../data/storyFilm'
 import { plans } from '../data/settlement'
 import { maps, field, palace, evening, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
@@ -11,11 +12,12 @@ import { plan, point, type Battle } from '../sim/storyBattle'
 import { garden } from '../sim/storyCarpet'
 import { crew } from '../sim/storyEvents'
 import { crossingHeight } from '../sim/terrain'
+import { complete } from '../sim/settlement'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import { Batch, glow } from './craft'
 import { propModel, enamel, dies, type Prop } from './storyProps'
-import { landmark, type Landmark } from './storyLandmarks'
+import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { onDeck } from './storyDeck'
 import { lotusBattle } from './storyNaval'
@@ -192,6 +194,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       for (const stage of plan(r, choice).stages) for (const m of stage.targets) site(m)
     }
     for (const m of districts[maps[b.scenario]]) {
+      if (b.river && !['rose', 'jewels'].includes(m)) continue
       if ((b.navy || b.scenario === 'takeover11') && !['gate', 'throne'].includes(m)) continue
       if (b.foundation && (m === 'gate' || m === 'carpet')) continue
       if ((b.foundation || b.train || b.scenario === 'takeover1') && ['fountain', 'kitchen'].includes(m))
@@ -205,6 +208,74 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.convoy || b.river || b.scheme)
+    for (const key of ['mine', 'outpost'] as const) {
+      const fitting = fittings[key]
+      const mesh = object(fitting.kind, at(key), y, 1, fitting.facing)
+      actors.push(() => {
+        const building = s.sites.find((v) => v.id === b.works?.[key])
+        mesh.visible = !!building && complete(building)
+        if (building) mesh.position.set(building.x + fitting.x, y, building.z + fitting.z)
+      })
+    }
+  if (b.river) {
+    const river = b.river
+    const ground = at('mirror')
+    const mirror = object('lookingGlass', ground, y, 1.214, 0.442)
+    for (const [i, id] of [cast.contender, cast.hippolyta, cast.jade].entries()) {
+      const court = courtFor(id)
+      const guest = makeQueen(2, court.queen.design)
+      const dx = (i - 1) * 3.211
+      place(guest.root, { x: ground.x + dx, z: ground.z - 2.612 }, y, 0.878, -dx * 0.211)
+      const guard = model('guard', true, 1, court.art).rig.root
+      for (const side of [-1, 1])
+        place(guard.clone(), { x: ground.x + dx + side * 1.092, z: ground.z - 4.08 }, y, 0.894, -dx * 0.226)
+      actors.push((t) => {
+        guest.animate(t, 0, 0.082)
+        guest.root.rotation.y = -dx * 0.211 - (river.horn ? 0.216 : 0) + Math.cos(t * 2.176 + i) * 0.094
+      })
+    }
+    actors.push(() => {
+      const moved = river.horn ? Math.min(1, (s.tick - river.horn) / cfg.tick) : 0
+      mirror.position.x = ground.x + 1.538 * moved
+      mirror.rotation.y = 0.442 - moved * 1.438
+    })
+    if (b.flagship) {
+      const captain = makeQueen(1, courtFor(cast.yrsa).queen.design)
+      const sailor = place(captain.root, at('ferry'), y, 0.539)
+      const herald = object('pennon', at('ferry'), y, 0.577)
+      actors.push((t) => {
+        const boat = crew(s, b)
+        sailor.visible = herald.visible = !!boat?.queen && !b.landed
+        if (!boat || !sailor.visible) return
+        captain.animate(t, 0, 0.05)
+        onDeck(boat, sailor, 0.954, 0.817, 0, Math.PI / 2)
+        onDeck(boat, herald, -0.964, 0.86)
+      })
+      const ridge = at('lookout')
+      object('watchpost', { x: ridge.x + 3.777, z: ridge.z + 1.492 }, y, 0.862, 0.287)
+    }
+    if (r.owner === 'Autumn') {
+      for (const gap of ['hedge', 'gap'] as const) {
+        const path = at(gap)
+        for (const side of [-1, 1]) {
+          const x = path.x + (gap === 'hedge' ? side * 4.782 : 0)
+          const z = path.z + (gap === 'hedge' ? 4.022 : side * 4.649)
+          object('privet', { x, z }, y, 1.114, gap === 'hedge' ? 0 : Math.PI / 2)
+        }
+      }
+    }
+    const gate = at('toll')
+    const top = y + crossingHeight(gate.x, gate.z)
+    object('gate', gate, top, 0.854, Math.PI / 2)
+    const bar = object('beam', gate, top + markers.beam * 0.854, 0.854, Math.PI / 2)
+    const sign = object('tollBoard', { x: gate.x - 0.849, z: gate.z + 1.994 }, top, 1.037, -0.257)
+    actors.push(() => {
+      bar.position.y =
+        top + markers.beam * 0.854 + (river.sentry || b.control?.crossing !== undefined ? 0.622 : 0)
+      sign.rotation.y = b.control?.crossing !== undefined ? -0.257 : 1.324
+    })
+  }
   if (b.siege) {
     const siege = b.siege
     const floor = at('throne')
@@ -646,7 +717,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   group.add(lane)
   let lastPhase = -1
   let stage = plan(r, b.pending).stages[b.phase]
-  return (t: number) => {
+  return (t: number, ceremony?: number) => {
     if (lastPhase !== b.phase || !stage) {
       lastPhase = b.phase
       stage = plan(r, b.pending).stages[b.phase]
@@ -696,8 +767,23 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const p = at(mark)
       p.x += 1.969
       p.z -= 1.991
+      if (b.river) {
+        const offset = colours[mark as keyof typeof colours]
+        if (offset) {
+          const site = s.sites.find((v) => v.id === b.works?.[mark]) ?? at(mark)
+          Object.assign(p, { x: site.x + offset.x, z: site.z + offset.z })
+        }
+      }
       owners.set(mark, { owner: court, mesh: place(emblem(court), p, y + crossingHeight(p.x, p.z)) })
     }
+    if (b.river)
+      for (const [mark, { mesh }] of owners) {
+        const start = colours[mark as keyof typeof colours]?.rise ?? colours.crossing.rise
+        const f = ceremony === undefined ? 1 : Math.min(1, Math.max(0, (ceremony - start) * 2.276))
+        const height = ceremony === undefined ? 1 : 1.474
+        mesh.scale.set(height, height * f, height)
+        mesh.visible = f > 0
+      }
     for (const item of carry.values()) item.visible = false
     for (const item of nimbus.values()) item.visible = false
     for (const c of b.cargo) {

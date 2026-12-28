@@ -111,6 +111,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
           <StoryFilm
             key={mode}
             part={mode}
+            survey={d.survey}
             run={r}
             frame={b.frame}
             remember={rememberFrame}

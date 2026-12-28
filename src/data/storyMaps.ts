@@ -282,8 +282,13 @@ export const locations = {
   switchback: [55, -42],
   carpet: [73, -28],
   gate: [67, -20],
-  ferry: [55, -6],
+  upriver: [49, -42],
+  ferry: [49, -6],
+  lookout: [55, -6],
+  toll: [51, -12],
   hedge: [37, -36],
+  gap: [55, -36],
+  mirror: [77, -18],
   outpost: [63, -8],
   crossing: [49, -12],
   pass: [55, -36],
@@ -319,7 +324,8 @@ export const locations = {
 export type Mark = keyof typeof locations
 export const locationOf = (m: Mark): Point => ({ x: locations[m][0], z: locations[m][1] })
 export const beachhead = (m: Mark) => (m === 'beach' ? 'seats' : m === 'freight' ? 'wharf' : undefined)
-export const atSea = (m: Mark) => m === 'screen' || m === 'tether' || m === 'tow' || !!beachhead(m)
+export const atSea = (m: Mark) =>
+  m === 'screen' || m === 'tether' || m === 'tow' || m === 'upriver' || m === 'ferry' || !!beachhead(m)
 
 // These are the cadastral lots, offset from the control points so a company
 // can stand in front of the building after it has gone up.

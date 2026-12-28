@@ -22,8 +22,9 @@ import { centre, sq } from './terrain'
 import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, limit, type Phase } from './storyPlan'
-import { soldier, found, closeTo, crew, type Events } from './storyEvents'
+import { soldier, found, closeTo, crew, companyAt, mustering, type Events } from './storyEvents'
 import { garden } from './storyCarpet'
+import { throughHedge } from './storyBanks'
 import { atAnchor, reserved, seaOrder } from './storyNaval'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
 
@@ -171,7 +172,9 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const patrol = watch?.length && units.some((u) => !watch.includes(u.id))
   const rear = b.train && b.phase === 1 && !onlyCargo ? units.filter((u) => b.guards?.includes(u.id)) : []
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
+  const watchFree = b.river && units.some((u) => !b.river!.relief.includes(u.id))
   const detachment = units.filter((u, i) => {
+    if (watchFree && b.river?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)
     if (b.navy && b.landed) return b.landed.includes(u.id)
     if (rear.includes(u)) return false
@@ -188,6 +191,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     }
     if (stage.deliver && escort.has(u.id)) return index === 0
     if (b.simultaneous && stage.targets.length > 1) {
+      if (b.river) return (u.court === factionSlug('woodland')) === (mark === 'outpost' || mark === 'toll')
       if (stage.targets.length === 2) return (u.court === factionSlug('woodland')) === (index === 1)
       const isLand = u.court === factionSlug('woodland')
       return isLand ? index === 2 : index === i % 2
@@ -225,6 +229,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   } else if ((b.navy || b.siege) && !index) commands.push({ type: 'move', target: dest })
   if (rear.length)
     commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
+  if (b.river && (mark === 'hedge' || mark === 'gap')) commands.push(throughHedge(s, mark))
   return commands
 }
 function carriers(b: Battle, units: Fighter[]) {
@@ -309,6 +314,9 @@ export function advance(s: State, r: Run, b: Battle) {
     encounter(s, r, b, stage)
   }
   b.elapsed++
+  // Ordinary skirmish training leaves the court implicit. In a joint
+  // company bind it once, while the commissioning queen is still in charge.
+  if (b.activeCourt !== undefined) for (const u of s.war.army) u.court ??= b.activeCourt
   const units = s.war.army.filter(available),
     used = carriers(b, units)
   const targets = stage.targets.map((m) => point(b, m))
@@ -349,12 +357,7 @@ export function advance(s: State, r: Run, b: Battle) {
   b.held = qualifies ? b.held + 1 : 0
   if (b.held) b.started = true
   if (!s.war.homeHP) b.lost = 'fallen'
-  if (
-    !units.length &&
-    !s.war.army.some((u) => u.passengers?.length) &&
-    !s.realm.ships.some((v) => v.army.length)
-  )
-    b.lost = 'routed'
+  if (!b.lost && !units.length && !companyAt(s) && !mustering(s)) b.lost = 'routed'
   if (b.lost) b.mode = 'lost'
   else if (b.held >= stage.ticks) completePhase(s, b, r, stage, ready)
   else if (b.elapsed >= limit(stage, b.scenario)) {
