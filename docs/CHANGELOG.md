@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Corrected army and trackpad instructions
+
+- Two older README.md passages still described Attack-move as the starting stance. Documented Stand your ground, direct and queued movement, posting with G, the difference between approaching and returning to a post, two-finger and Control-click orders, dragging near roofs, priority targets and exposed workers.
+- Checked the actual action names, acquisition and return distances in src/data/battle.ts, the movement rules in src/sim/battle.ts and docs/DESIGN.md. The three Chrome stance checks for Vikings, Pelagia and Axiom all passed in the full run, including flyers and a different saved stance. The guide deployment 826d182 passed Pages and its revision was served. No game code or data changes. Physical input checks remain open.
+
 ## 2026-12-28 · Codex · Player guide and physical checks for the public beta
 
 - Added shortcuts and links to the twenty portraits and eighty stages in README.md. docs/THREE_COURTS.md now separates the released figures and aircraft from the original workshop concepts. docs/DESIGN.md distinguishes today’s wardrobe choices from future character creation. docs/CIVILISATION_TEMPLATE.md covers a fitted national beard, moving companion, Library images and aircraft.

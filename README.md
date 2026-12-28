@@ -124,7 +124,7 @@ fog for 16 units around it. **Drop anchor** stops the selected ships.
 - Open **P → New skirmish** for an untimed duel, three-queen free-for-all or 2 vs 2 with an AI ally. Fresh matches roll a seed. Use **Roll new starts** or type a seed to replay a layout. Seed 0 keeps the classic starts. In new games with a nonzero seed, either main hall can start in any quadrant. To repeat a new layout, use the same map, mode and seed. Older saves keep their original placement rules. Reloading or restarting keeps the same seed. Add `?seed=0` to the game URL for the classic opening. Select a raid difficulty, personality and principal patron.
 - **Realm** changes speed and lets you trade. Ore deliveries yield gold and stone. Select villagers and drag roads or bridges. Click once to start a wall, release, then click its endpoint. Place gates and temples with a click. Villagers repair damaged buildings on right-click for a shared timber cost.
 - **Fleet** lists every ship. Ships are easier to steer directly (see Ships above). Transports hold 12 population, longships 6. Archers fire from deck. All passengers are lost on sinking.
-- **Army** offers line, block and column formations, and the March, Attack-move (the default), Patrol and Defend stances. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
+- **Army** starts in **Stand your ground** in a new match. Loaded games keep the saved stance. At the War Table, choose March, Attack-move, Patrol, Defend or Stand your ground for the army. Choose line, block or column for the formation. Use Ctrl or Command plus a digit to store a group, then press that digit to recall it. Recruit specialists at Banner with a completed barracks.
 - **Divine** offers a patron per new age, the Valkyrie at Crown and a storm at Legend. Victories, outposts, temples, worshippers and visits to workers earn Favour. If Yrsa falls, recover her crown with villagers or troops to start her resurrection. Defeat any thief first.
 - **Court** locates other villages and offers flirting, truces and betrayal. The additional AI villages run a simpler economy and army than Frostholm. Losing the home hall ends play immediately.
 - Each queen has ten exclusive click replies, shuffled without replacement. The ElevenLabs performances ship with the game. Adjust voice volume in Options. If a recording cannot play, the game shows the file name. Include it when reporting the problem.
@@ -166,8 +166,8 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
    and takes five seconds. A barracks queues up to eight. Click **×** beside any unfinished unit
    to cancel it and recover its cost. Even upgraded buildings take at least five seconds to train a unit.
 3. Press **T** to select and follow the army, or select a smaller group by clicking, Shift-clicking
-   or dragging a box. Right-click land to move. **Hold** stops the group where it stands.
-   **Recall** sends it back to the meadow.
+   or dragging a box. Right-click land to move. Hold **Shift** to queue another destination.
+   **G** posts the selected troops here. **Recall** sends them back to the meadow.
 4. Choose **March on Frostholm** to fight through the defenders and take the Great Hall. You can
    also right-click the crown on the map or a specific rival or the hall in the village. Try six
    Shieldmaidens and two Rune Seers against a fully garrisoned Frostholm.
@@ -222,13 +222,15 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
   again, keeping clear of hostile halls. The rider returns home when there is no reachable ground left to explore.
 - At Legend, build a second **Great Hall** on open ground at least 34 units from your other halls. It houses six,
   takes every kind of delivery, trains villagers at its own door with its own rally flag and shoots raiders.
-- Raiders strike villagers in the open. A villager has 45 health and recovers slowly out of combat. Your idle troops
-  pick off Frostholm's harvesters in reach, and Hilda replaces them after 40 seconds.
-- Any unit that is struck, together with its comrades within nine units, answers the attacker until it escapes.
-  Damage to a building calls defenders from further away. Idle troops, and troops moving under the default
-  Attack-move stance, engage any enemy within seven units and bring their neighbours. A recall, or the plain March
-  stance, walks through. Struck villagers and those working beside them swing back at the raider, which also calls
-  nearby troops. New troops sent to a rally flag fall in side by side rather than on one spot.
+- Towers, wall turrets and their archers on both sides fire at hostile troops first. If none are in range,
+  they target exposed enemy villagers. A worker at home or aboard a transport is protected.
+- Right-click an enemy soldier, queen or exposed worker to order an attack. Your troops follow a moving
+  target while they can see it. Once it falls or disappears, they resume their queue or defend their post.
+  Click normally to select your own soldier when the two sides overlap.
+- **Stand your ground** lets troops finish their moves and defend the final destination. Posted soldiers
+  engage enemies within seven units of their post. They return when the area clears or the target moves
+  beyond eight units. Flyers hover and fire within range. Scouts can still explore and carry crowns.
+  Choose **Attack-move** to engage on the way. A recall sends the group straight back.
 - Double-click a completed building to select matching buildings in view. Triple-click to extend across the map. Group training uses each eligible producer. A group upgrade applies to as many eligible sites as you can afford. Wall turrets and towers each respect their permanent choice of volley. Demolition remains individual.
 - **H** arms a house at the current view. **B** opens Build, **I** finds an idle worker, **J** selects the home hall and **N** recruits. **Q** selects your queen, then centres her on a second press. **F** centres immediately.
 - Press **U** for the Reading Room and **L** for the technology tree. Use the upgrade button on the building or the matching national icon and level in the Library.
@@ -310,6 +312,9 @@ Your queen, outfits and remaining Renown are stored in this browser.
 
 - Move the pointer to a screen edge, drag with the right or middle button, hold **Space** and drag,
   or use **WASD** or the arrow keys to pan. Left-drag selects a group.
+- On a Mac, two-finger click or **Control-click** to give an order. Slight drift uses the point where
+  you pressed. A deliberate secondary drag pans. To select a group near buildings, start a normal drag
+  on the roof and sweep across the troops or workers. Hold **Shift** to extend the selection.
 - Scrolling pans by default. Hold **Shift** to scroll sideways. Pinch or hold **Alt/Option** while
   scrolling to zoom around the pointer.
 - Press **?** to disable edge scrolling, switch the wheel to zoom, or choose **High** (default),
