@@ -29,7 +29,7 @@ export type Order =
   | MilitaryOrder
   | { type: 'assist' }
   | { type: 'stopQueen' }
-  | { type: 'move'; target: Point; escort?: number[]; append?: boolean }
+  | { type: 'move'; target: Point; escort?: number[]; append?: boolean; waitForGuard?: boolean }
   | { type: 'age'; age: Age }
 export function start(setup: Setup = standard) {
   const rules=battleType(setup)

@@ -68,6 +68,7 @@ try {
       ['grove', 'privet', 'door', 'lookingGlass', 'mast', 'tollBoard'],
       ['tower', 'beacon', 'watchpost', 'windlass', 'mill', 'barrel'],
       ['shelter', 'postOffice', 'watchpost', 'table', 'stoneDesk', 'low'],
+      ['tipper', 'shoreGun', 'shelter', 'stables', 'capstan', 'barrel'],
     ]
     // Both courts, old and new, using exactly the homestead models and scales.
     const works = [true, false].map((wood) =>

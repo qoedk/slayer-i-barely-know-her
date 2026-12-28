@@ -5,6 +5,7 @@ import { panel } from '../data/storyGuests'
 import {
   field,
   evening,
+  breakout,
   palace,
   interview,
   silver,
@@ -23,6 +24,7 @@ import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, afterOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, crew, companyAt, mustering, type Events } from './storyEvents'
+import { followGuard } from './storyBreakout'
 import { garden } from './storyCarpet'
 import { throughHedge } from './storyBanks'
 import { atAnchor, reserved, seaOrder } from './storyNaval'
@@ -51,15 +53,17 @@ export function prepare(s: State, r: Run): Battle {
   const joint = jointCommand(id, r.owner, 0)
   const p = flank
     ? locationOf('marine')
-    : id === 'takeover2'
-      ? locationOf('front')
-      : id === 'takeover6'
-        ? r.owner === 'Autumn'
-          ? locationOf('witness')
-          : silver.rally
-        : id === 'takeover7'
-          ? interview.rally
-          : district.assembly
+    : id === 'byoc6'
+      ? breakout.supper
+      : id === 'takeover2'
+        ? locationOf('front')
+        : id === 'takeover6'
+          ? r.owner === 'Autumn'
+            ? locationOf('witness')
+            : silver.rally
+          : id === 'takeover7'
+            ? interview.rally
+            : district.assembly
   const b: Battle = {
     scenario: id,
     key: chapterKey(r),
@@ -241,6 +245,10 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
   if (b.river && (mark === 'hedge' || mark === 'gap')) commands.push(throughHedge(s, mark))
   if (b.departure && mark === 'quay') commands.push({ type: 'move', target: dest })
+  if (b.breakout && !onlyCargo) {
+    const posts: Partial<Record<Mark, typeof dest>> = breakout.guardPosts
+    commands.push({ type: 'move', target: posts[mark] ?? dest, waitForGuard: !!posts[mark] })
+  }
   return commands
 }
 function carriers(b: Battle, units: Fighter[]) {
@@ -292,6 +300,7 @@ function completePhase(s: State, b: Battle, r: Run, stage: Phase, ready: Fighter
   if (stage.deliver) {
     if (b.interview) b.interview.arrived = b.cargo.map((c) => c.id!)
     if (b.postHouse) b.postHouse.arrived = b.cargo.map((c) => c.id!)
+    if (b.breakout) b.breakout.arrived = b.cargo.map((c) => c.id!)
     b.cargo = []
   }
   for (const key of stage.targets) if (!b.heldSites.includes(key)) b.heldSites.push(key)
@@ -396,6 +405,7 @@ export function filterCommands(s: State, b: Battle, orders: Order[]) {
     orders.length = 0
     return
   }
+  if (b.breakout) followGuard(b, orders)
   for (let i = orders.length - 1; i >= 0; i--) {
     const cmd = orders[i]!
     if (reserved(s, b, cmd)) {

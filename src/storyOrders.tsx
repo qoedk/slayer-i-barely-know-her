@@ -13,6 +13,7 @@ import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { firingBank } from './sim/storyDeparture'
 import { barge, gatehouse } from './sim/storyPost'
+import { blockadeShip } from './sim/storyBreakout'
 import { callWatch } from './sim/storyBanks'
 import { cell } from './sim/terrain'
 import { visibleOpponent } from './sim/scouting'
@@ -33,6 +34,7 @@ import {
   banks,
   departure,
   postHouse,
+  breakout,
   palace,
   silver,
   interview,
@@ -116,6 +118,9 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const river = b.river
   const passage = b.departure
   const post = passage?.post
+  const escape = b.breakout
+  const cutter = escape && blockadeShip(s, b)
+  const officer = escape && closeTo(s.position, locationOf(mark), field.radius)
   const office = b.postHouse
   const landing = office?.boat && !b.landed ? barge(s, b) : undefined
   const engines =
@@ -143,6 +148,65 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     flying && !air.path.length && b.elapsed > 0 && !closeTo(air.position, locationOf('checkpoint'), 1)
   const list = (
     <div class="story-trace">
+      {escape && (
+        <>
+          {link(
+            s.position,
+            (officer ? h.escaped : escape.follow ? h.queenWaiting : s.path.length ? h.forward : h.queenPier) +
+              ' · ' +
+              s.war.yrsa.hp,
+            !officer && !escape.follow && !s.path.length && !!b.flags[0],
+          )}
+          {mark === 'tables' &&
+            link(
+              breakout.screen,
+              h.cloth + ' · ' + s.war.army.filter((u) => u.hp && escape.cover.includes(u.id)).length,
+            )}
+          {mark === 'seal' && link(locationOf('seal'), h.signet)}
+          {mark === 'gallery' && link(breakout.gallery, h.sideGate)}
+          {mark === 'orchestra' &&
+            link(
+              locationOf(mark),
+              h.shortCut + ' · ' + Math.floor(b.held / breakout.beat) + '/' + breakout.beats,
+            )}
+          {(['admirals', 'cavalry'] as const).map((key) => {
+            const party = b.cargo.find((c) => c.source === key)
+            return link(
+              party?.at ?? locationOf(key),
+              loads[key]! +
+                (party
+                  ? ' · ' +
+                    (party.id === undefined
+                      ? h.separated
+                      : closeTo(party.at, locationOf(mark), field.arrival)
+                        ? h.arrive
+                        : h.procession)
+                  : ''),
+              !!party && party.id === undefined,
+            )
+          })}
+          {mark === 'turnGuns' &&
+            (escape.sunk ? (
+              <span>{h.drowned}</span>
+            ) : cutter && s.chart[cell(cutter)] === 255 ? (
+              link(cutter, h.frigate + ' · ' + Math.ceil(cutter.hp), true)
+            ) : (
+              link(breakout.blockade, h.frigate)
+            ))}
+          {mark === 'stableCourt' && link(breakout.gate, b.held ? h.armed : h.lever)}
+          {escape.opened && b.phase === 4 && <span>{b.pending === 'A' ? h.drowned : h.passageClear}</span>}
+          {!!b.deadline && (
+            <span>
+              {h.custody} · {seconds(b.deadline - s.tick)}
+            </span>
+          )}
+          {!!escape.danger && (
+            <span class="warning">
+              {h.unguarded} {seconds(breakout.loose - escape.danger)}
+            </span>
+          )}
+        </>
+      )}
       {office && (
         <>
           {landing && ship && (
@@ -532,7 +596,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river || passage || office) && seen[0]?.position) || locationOf(b.caution),
+          ((b.siege || river || passage || office || escape) && seen[0]?.position) || locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +
@@ -654,19 +718,21 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
         : h.lift
       : b.deadline === undefined || b.deadline - s.tick > until
         ? h.timer
-        : id === 'byoc3'
-          ? h.smoke
-          : id === 'byoc5'
-            ? h.dinner
-            : id === 'takeover3'
-              ? b.pending
-                ? h.serving
-                : h.sauce
-              : id === 'Judges'
-                ? h.intercept
-                : id === 'takeover1'
-                  ? h.guests
-                  : h.trunk
+        : id === 'byoc6'
+          ? h.custody
+          : id === 'byoc3'
+            ? h.smoke
+            : id === 'byoc5'
+              ? h.dinner
+              : id === 'takeover3'
+                ? b.pending
+                  ? h.serving
+                  : h.sauce
+                : id === 'Judges'
+                  ? h.intercept
+                  : id === 'takeover1'
+                    ? h.guests
+                    : h.trunk
   function march(index: number) {
     const commands = dispatch(s, r, b, index)
     if (atSea(phase.targets[index]!) && b.flagship !== undefined) d.selectFleet([b.flagship])
@@ -777,13 +843,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     class="story-march"
                     disabled={silenced}
                     title={
-                      afloat
-                        ? b.river
-                          ? r.owner === 'Both'
-                            ? h.bridgeOrders
-                            : h.ferryOrders
-                          : h.sailHint
-                        : h.ground
+                      b.breakout && Object.hasOwn(breakout.guardPosts, m)
+                        ? h.bringingUp
+                        : afloat
+                          ? b.river
+                            ? r.owner === 'Both'
+                              ? h.bridgeOrders
+                              : h.ferryOrders
+                            : h.sailHint
+                          : h.ground
                     }
                     onClick={() => march(i)}
                   >

@@ -19,6 +19,7 @@ import type { Siege } from './storyPalace'
 import type { Crossing } from './storyBanks'
 import type { HarbourWatch } from './storyDeparture'
 import type { PostHouse } from './storyPost'
+import type { Breakout } from './storyBreakout'
 import type { Interview } from './storyWitness'
 import type { Rank } from './storyReception'
 import type { Foundation } from './storyFoundation'
@@ -50,6 +51,7 @@ export type Failure =
   | 'stores'
   | 'catapults'
   | 'custody'
+  | 'hostage'
   | 'crew'
   | 'stand'
   | 'landing'
@@ -90,6 +92,7 @@ export type Procession = {
 export type Events = {
   departure?: HarbourWatch
   postHouse?: PostHouse
+  breakout?: Breakout
   lead?: number
   train?: Rank[]
   foundation?: Foundation

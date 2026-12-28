@@ -20,9 +20,10 @@ import {
   foundation as fair,
   departure,
   postHouse as post,
+  breakout,
   choreography as cue,
 } from '../data/stories'
-import { locations, properties, type Mark } from '../data/storyMaps'
+import { locations, locationOf, properties, type Mark } from '../data/storyMaps'
 import {
   type Run,
   valid,
@@ -166,6 +167,129 @@ function validAssault(s: State, b: Battle, r: Run) {
     [...x.escort, ...enemy].every((id) => id > 0 && id < s.war.next) &&
     s.war.guards.every((u) => !x.escort.includes(u.id) && (!enemy.includes(u.id) || u.court === sari)) &&
     s.war.army.every((u) => !enemy.includes(u.id) && (!x.escort.includes(u.id) || u.court === aid))
+  )
+}
+function validBreakout(s: State, b: Battle, r: Run) {
+  const x = b.breakout
+  if (!x) return b.scenario !== 'byoc6'
+  const cover = r.orders[4] === 'A',
+    gallery = r.orders[0] === 'B',
+    naval = b.pending === 'A'
+  const freed = b.phase >= 3,
+    opened = b.phase >= 4,
+    saved = b.phase >= 5
+  const queue = naval ? ['admirals', 'cavalry'] : ['cavalry', 'admirals']
+  const assists = [
+    ...(cover ? ['tables'] : b.phase ? ['seal'] : []),
+    ...(!gallery && b.phase >= 2 ? ['orchestra'] : []),
+    ...(freed ? [queue[0]] : []),
+  ]
+  const guardPosts: Partial<Record<Mark, Point>> = breakout.guardPosts
+  const mark = plan(r, b.pending).stages[b.phase]?.targets[0]
+  if (
+    b.scenario !== 'byoc6' ||
+    !s.war.yrsa.hp ||
+    b.entry !== (cover ? 'tables' : 'seal') ||
+    b.released.join('/') !== queue.slice(0, saved ? 2 : freed ? 1 : 0).join('/') ||
+    b.assists.join('/') !== assists.join('/') ||
+    b.control?.admirals !== (b.released.includes('admirals') ? r.rival : r.friend) ||
+    b.control.cavalry !== (b.released.includes('cavalry') ? r.hero : r.friend) ||
+    b.control.gallery !== (gallery ? (b.phase >= 2 ? r.hero : r.friend) : undefined) ||
+    b.control.turnGuns !== (freed && naval ? (opened ? r.hero : r.friend) : undefined) ||
+    b.control.stableCourt !== (freed && !naval ? (opened ? r.hero : r.friend) : undefined) ||
+    (x.follow !== undefined &&
+      (!point(x.follow) ||
+        !mark ||
+        !guardPosts[mark] ||
+        sq(x.follow, guardPosts[mark]!) !== 0 ||
+        !b.elapsed)) ||
+    [x.freed, x.opened, x.saved, x.sunk].some((n) => n !== undefined && (!within(n, s.tick) || !n)) ||
+    !!x.freed !== freed ||
+    !!x.opened !== opened ||
+    !!x.saved !== saved ||
+    (opened && x.opened! <= x.freed!) ||
+    (saved && (x.saved! <= x.opened! || x.saved! > x.freed! + breakout.capture)) ||
+    b.deadline !== (freed && !saved ? x.freed! + breakout.capture : undefined) ||
+    (b.deadline !== undefined && s.tick > b.deadline) ||
+    !within(x.danger, breakout.loose - 1) ||
+    (x.danger ? !b.cargo.some((c) => c.id === undefined && c.source === x.risk) : x.risk !== undefined) ||
+    !ids(x.cover) ||
+    x.cover.length !== (cover ? breakout.guard : 0) ||
+    !ids(x.relief) ||
+    x.relief.length !== (freed ? breakout.relief : 0) ||
+    !ids([...x.relief, ...x.cover]) ||
+    [...x.relief, ...x.cover].some(
+      (id) => !id || id >= s.war.next || s.war.guards.some((u) => u.id === id),
+    ) ||
+    s.war.army.some(
+      (u) =>
+        (x.cover.includes(u.id) && (u.court !== r.rival || u.kind !== 'archer')) ||
+        (x.relief.includes(u.id) &&
+          (naval ? u.court !== r.rival || u.kind !== 'archer' : u.court !== r.hero || u.role !== 2)),
+    ) ||
+    (b.phase === 6
+      ? !x.arrived ||
+        !ids(x.arrived) ||
+        x.arrived.length !== 2 ||
+        x.arrived.some(
+          (id) =>
+            !s.war.army.some(
+              (u) => u.hp && u.id === id && sq(u.position, locationOf('quay')) <= field.arrival ** 2,
+            ),
+        )
+      : x.arrived !== undefined)
+  )
+    return false
+  const works = s.realm.works.filter((w) => w.service)
+  let count = 0
+  for (const stable of [false, true]) {
+    if (stable ? !freed || naval : !gallery) continue
+    const gate = stable ? breakout.gate : breakout.gallery
+    const start = stable ? breakout.west : breakout.north,
+      stop = stable ? breakout.east : breakout.south
+    for (let i: number = start; i <= stop; i += region.unit) {
+      count++
+      const position = stable ? { x: i, z: gate.z } : { x: gate.x, z: i }
+      const door = sq(position, gate) === 0
+      const w = works.find((a) => sq(a, position) === 0)
+      if (
+        !w ||
+        !w.hp ||
+        w.kind !== (door ? 'gate' : 'wall') ||
+        !!w.rival === (door && (stable ? opened : b.phase >= 2))
+      )
+        return false
+    }
+  }
+  if (
+    works.length !== count ||
+    !within(x.shots, s.tick) ||
+    !!x.shots !== !!x.shot ||
+    x.shot?.tick !== b.salvo
+  )
+    return false
+  if (!freed || !naval) return !x.shots && x.sunk === undefined && x.cutter === undefined
+  const ship = s.war.town.ships.find((v) => v.id === x.cutter)
+  if (
+    !x.cutter ||
+    !within(x.cutter, s.war.next - 1) ||
+    !!ship?.hp === !!x.sunk ||
+    (ship && (ship.kind !== cue.warship || ship.court !== r.friend)) ||
+    (opened && (!x.sunk || x.sunk > x.opened!)) ||
+    (x.sunk && x.sunk <= x.freed!)
+  )
+    return false
+  const shot = x.shot
+  return (
+    !shot ||
+    (point(shot.from) &&
+      point(shot.to) &&
+      sq(shot.from, locationOf('turnGuns')) === 0 &&
+      within(shot.tick, x.sunk ?? s.tick) &&
+      shot.tick > x.freed! + (x.shots - 1) * breakout.salvo &&
+      (shot.hit === undefined
+        ? (x.sunk ?? s.tick) - shot.tick < breakout.flight
+        : typeof shot.hit === 'boolean' && s.tick - shot.tick >= breakout.flight))
   )
 }
 function validPost(s: State, b: Battle, r: Run) {
@@ -708,7 +832,13 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
-  if (!validAssault(s, b, r) || !validRiver(s, b, r) || !validDeparture(s, b, r) || !validPost(s, b, r))
+  if (
+    !validAssault(s, b, r) ||
+    !validRiver(s, b, r) ||
+    !validDeparture(s, b, r) ||
+    !validPost(s, b, r) ||
+    !validBreakout(s, b, r)
+  )
     return false
   if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
   if (b.navy || b.scenario === 'takeover11') {

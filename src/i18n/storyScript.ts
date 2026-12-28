@@ -1237,7 +1237,7 @@ export function battleBrief(r: Run) {
     byoc5:
       'Escort the keeper to the cage. Bring them both to the postmistress before the bird reaches the kitchen.',
     byoc6:
-      'Break out, then release both companies and get them to the quay. The first group can help free the other.',
+      'March sends the guard ahead of your queen. Free one company and use its help to reach the other in 80 seconds. Bring both to the quay.',
     byoc7: 'Follow the plan to the hall and retake it. Keep the six villagers alive.',
     Crown:
       'Take the signal tower. Occupy the palace for twelve uninterrupted seconds while keeping the tower. If either falls, the count starts over.',

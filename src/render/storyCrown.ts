@@ -1,3 +1,4 @@
+import {insignia} from './storyCaptain'
 import { PointLight, Vector3 } from 'three'
 import { storyName } from '../i18n/storyCast'
 import { courtFor } from '../i18n/registry'
@@ -338,32 +339,10 @@ export function captain(
 ) {
   const root = d.folk('fisher', x, z, turn, receiving ? 'aim' : 'idle', size, y, 'friend')
   const person = d.performer(root)
-  const colours = courtFor(d.cast.friend).theme
-  const rank = detail(
-    d,
-    'captainStripes',
-    (g) => {
-      g.rod([0, -0.032, 0], [0, 0.128, 0], 0.078, colours.field)
-      for (let i = 0; i < 3; i++) g.rod([0, i * 0.05, 0], [0, i * 0.05 + 0.019, 0], 0.084, p.gold)
-    },
-    x,
-    z,
-    size,
-  )
-  const position = new Vector3()
-  const medal = detail(
-    d,
-    'shipBadge',
-    (g) => {
-      g.box([0, 0.062, 0], [0.103, 0.136, 0.021], colours.field)
-      for (const i of sides) g.box([i * 0.047, 0.067, 0.008], [0.012, 0.147, 0.022], colours.accent)
-      loop(g, [0, -0.052, 0], 0.083, 0.021, p.gold)
-      g.rock([0, -0.052, 0], [0.092, 0.112, 0.047], colours.field)
-    },
-    x,
-    z,
-    size,
-  )
+  const decoration=insignia(d.cast.friend)
+  const rank=detail(d,'captainStripes',decoration.cuff,x,z,size)
+  const position=new Vector3()
+  const medal=detail(d,'shipBadge',decoration.badge,x,z,size)
   d.fit(() => {
     root.localToWorld(medal.position.set(0.113, 0.684, 0.162))
     root.getWorldQuaternion(medal.quaternion)

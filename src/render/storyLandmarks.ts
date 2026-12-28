@@ -803,7 +803,83 @@ function beacon(g: Batch) {
   g.rock([0, 3.447, 0], [0.707, 1.184, 0.525], flame, [0.245, 0, -0.146])
   g.rock([0.156, 3.476, 0.137], [0.402, 0.969, 0.327], gold, [-0.32, 0.175, 0.344])
 }
+// The shore pieces pivot towards the ship. A wide blue carriage, open
+// bronze muzzle, trunnions and low wheels keep the barrel legible above.
+function shoreGun(g: Batch) {
+  g.box([0, 0.453, 0], [1.28, 0.305, 1.843], teak)
+  for (const d of both) {
+    for (const z of [-0.697, 0.632]) {
+      const centre: V = [d * 0.68, 0.346, z]
+      g.rod(centre, [d * 0.867, 0.346, z], 0.346, iron, 0.346, 10)
+      g.rod([d * 0.87, 0.346, z], [d * 0.936, 0.346, z], 0.242, oak, 0.242, 10)
+      g.rod([d * 0.94, 0.346, z], [d * 0.99, 0.346, z], 0.079, light)
+    }
+    g.box([d * 0.498, 0.735, 0], [0.236, 0.678, 1.743], blue, [-0.193, 0, 0])
+    g.box([d * 0.506, 0.991, 0], [0.239, 0.126, 1.82], gold, [-0.193, 0, 0])
+  }
+  g.rod([-0.815, 1.096, 0], [0.815, 1.096, 0], 0.213, bronze, 0.213, 10)
+  g.ball([0, 0.963, -0.625], [0.484, 0.46, 0.484], iron)
+  g.rod([0, 0.98, -0.621], [0, 1.543, 1.617], 0.438, iron, 0.292, 12)
+  g.rod([0, 1.496, 1.454], [0, 1.567, 1.741], 0.37, gold, 0.454, 12)
+  g.rod([0, 1.569, 1.746], [0, 1.591, 1.833], 0.279, 0x15152b, 0.286, 12)
+  for (const z of [-0.621, 0.042, 0.97]) {
+    const r = 0.427 - 0.064 * z
+    g.rod([0, 1.137 + 0.25 * z, z], [0, 1.171 + 0.25 * z, z + 0.114], r, bronze, r, 12)
+  }
+  g.rod([0, 1.302, -0.663], [0, 1.56, -0.938], 0.046, bread)
+  g.ball([0, 1.56, -0.938], [0.097, 0.097, 0.097], flame)
+}
+function stables(g: Batch) {
+  // Open stalls below a steep split ridge, with hay, tack and gilded
+  // horseshoes on the two ends facing each side of the court.
+  for (const i of both) {
+    for (const z of both) {
+      g.box([2.037 * i, 1.083, z * 1.164], [0.195, 2.214, 0.196], teak)
+      for (const h of [0.319, 0.624, 1.211]) g.box([2.034 * i, h, 0], [0.179, 0.178, 2.355], oak)
+    }
+    g.box([i * 1.021, 2.706, 0], [2.929, 0.198, 3.456], ruby, [0, 0, -0.52 * i])
+    g.box([i * 2.293, 2.022, 0], [0.095, 0.252, 3.598], gold)
+    for (const j of [-2, -1, 0, 1, 2])
+      g.box([i * 1.037, 2.817, j * 0.702], [2.674, 0.097, 0.093], rose, [0, 0, -0.52 * i])
+    g.box([0, 2.127, i * 1.237], [4.342, 0.244, 0.234], teak)
+    g.box([0, 2.299, 1.716 * i], [1.562, 1.405, 0.153], spruce, [0, 0, Math.PI / 4])
+    g.box([0, 2.299, 1.801 * i], [1.376, 1.218, 0.069], blue, [0, 0, Math.PI / 4])
+    for (let n = 0; n < 10; n++) {
+      const a = (n - 5) * 0.436,
+        f = a + 0.436
+      g.rod(
+        [0.467 * Math.sin(a), 2.441 - 0.512 * Math.cos(a), 1.88 * i],
+        [0.467 * Math.sin(f), 2.441 - 0.512 * Math.cos(f), 1.88 * i],
+        0.102,
+        light,
+        0.102,
+      )
+    }
+    for (const side of both) g.ball([0.368 * side, 2.741, i * 1.878], [0.161, 0.098, 0.106], gold)
+    for (const j of [-1, 0, 1]) {
+      g.box([1.37 * i, 0.284, j * 0.571], [0.773, 0.567, 0.561], j ? bread : gold)
+      g.box([1.37 * i, 0.289, j * 0.571], [0.787, 0.596, 0.08], bronze)
+    }
+  }
+  g.rod([0, 3.421, -1.873], [0, 3.421, 1.873], 0.126, gold)
+}
+function capstan(g: Batch) {
+  g.rod([0, 0, 0], [0, 0.219, 0], 0.811, iron, 0.766, 10)
+  g.rod([0, 0.193, 0], [0, 1.262, 0], 0.487, teak, 0.369)
+  for (let n = 0; n < 5; n++) loop(g, [0, 0.396 + n * 0.127, 0], 0.481, 0.071, bread, true)
+  g.rod([0, 1.019, 0], [0, 1.288, 0], 0.579, ruby, 0.579, 10)
+  for (let n = 0; n < 6; n++) {
+    const a = (n * Math.PI) / 3
+    const end: V = [1.196 * Math.sin(a), 1.092, 1.196 * Math.cos(a)]
+    g.rod([0, 1.227, 0], end, 0.083, bronze)
+    g.ball(end, [0.147, 0.144, 0.146], light)
+  }
+  g.rock([0, 1.349, 0], [0.241, 0.274, 0.247], gold)
+}
 export const sets = {
+  shoreGun,
+  stables,
+  capstan,
   postOffice,
   stoneDesk,
   windlass,

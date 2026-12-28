@@ -1,6 +1,7 @@
 import {
   field,
   palace,
+  breakout,
   deployment,
   pools,
   operations as op,
@@ -74,8 +75,19 @@ export function plan(r: Run, pending?: Choice) {
       add(visit(was(4) ? 'front' : 'stair'), pick('keeper'), pick('bird'), deliver('postmistress'))
       break
     case 'byoc6':
-      add(visit(was(5) ? 'tables' : 'seal'), visit(was(1) ? 'orchestra' : 'gallery'))
-      choose(pick(a ? 'admirals' : 'cavalry'), pick(a ? 'cavalry' : 'admirals'), deliver('quay'))
+      add(
+        { ...visit(was(5) ? 'tables' : 'seal'), ticks: was(5) ? breakout.tavern : field.visit },
+        {
+          ...visit(was(1) ? 'orchestra' : 'gallery'),
+          ticks: was(1) ? breakout.beats * breakout.beat : breakout.galleryHold,
+        },
+      )
+      choose(
+        pick(a ? 'admirals' : 'cavalry'),
+        { ...visit(a ? 'turnGuns' : 'stableCourt'), ticks: a ? field.visit : breakout.stableHold },
+        pick(a ? 'cavalry' : 'admirals'),
+        deliver('quay'),
+      )
       break
     case 'byoc7':
       add(visit(was(2) ? 'mill' : 'quarry'), visit(was(6) ? 'battery' : 'breach'))

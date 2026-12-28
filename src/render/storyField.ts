@@ -20,6 +20,7 @@ import { Batch, glow } from './craft'
 import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
+import { prisoners } from './storyPrison'
 import { onDeck } from './storyDeck'
 import { lotusBattle, rope, volley } from './storyNaval'
 import { makeVillager, type VillagerRole } from './villagers'
@@ -146,6 +147,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const route = processions(group, s, r, b)
   const seen = new Set<string>()
   function site(m: Mark) {
+    if (b.breakout) return
     if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
     if (b.siege && (m === 'supply' || m === 'cover')) return
     if (b.departure && m === 'quay') return
@@ -212,6 +214,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.breakout) actors.push(prisoners(group, s, r, b, object))
   if (b.postHouse) {
     const house = b.postHouse
     const desk = at('post'),

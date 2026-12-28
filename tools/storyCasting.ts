@@ -15,9 +15,11 @@ let cases = 0,
   restores = 0
 console.log(
   'scenario,hero,friend,rival,seed,delay,previous,order,result,tick,restores,army,' +
-    (chapter === 3
-      ? 'entry,hits,opened,entered,found,rescued,escorts'
-      : 'board,launch,cleared,post,escort,health,shots'),
+    (chapter === 6
+      ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
+      : chapter === 3
+        ? 'entry,hits,opened,entered,found,rescued,escorts'
+        : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
@@ -26,7 +28,7 @@ for (const hero of factions)
     const seed = [9, 79468, 298784][(hero + 2 * friend) % 3]!
     // The low two bits of a casting index already pick the gate. Rotate
     // the delay independently so both landings include first-tick launches.
-    const offset = chapter === 3 ? Math.floor(hero / 5) + Math.floor(friend / 3) : 0
+    const offset = chapter === 3 || chapter === 6 ? Math.floor(hero / 5) + Math.floor(friend / 3) : 0
     const wait = [0, 30, 60, 120][(hero + 3 * friend + offset) % 4]!
     const route =
       chapter === 8
@@ -39,6 +41,14 @@ for (const hero of factions)
       const { b, s, bookmarks } = play(r, choice, true, wait, (s, b) => {
         const x = b.departure
         const house = b.postHouse
+        const jail = b.breakout
+        if (jail && [jail.freed, jail.opened, jail.saved, jail.sunk, jail.shot?.tick].includes(s.tick)) {
+          atCheckpoint(s, b, r)
+          extra++
+          assert.equal(b.released[0], choice === 'A' ? 'admirals' : 'cavalry')
+          assert.equal(b.control?.[b.released[0]!], choice === 'A' ? rival : hero)
+          if (jail.opened) assert.equal(b.control?.[choice === 'A' ? 'turnGuns' : 'stableCourt'], hero)
+        }
         if (
           house &&
           (house.found === s.tick ||
@@ -76,7 +86,8 @@ for (const hero of factions)
       })
       restores += bookmarks + extra
       const x = b.departure,
-        house = b.postHouse
+        house = b.postHouse,
+        jail = b.breakout
       console.log(
         [
           b.scenario,
@@ -91,17 +102,29 @@ for (const hero of factions)
           s.tick,
           bookmarks + extra,
           s.war.army.filter((u) => u.hp).length,
-          ...(house
+          ...(jail
             ? [
                 b.entry,
-                house.hits,
-                house.opened,
-                house.entered,
-                house.found,
-                house.rescued,
-                house.arrived?.length,
+                r.orders[0] === 'A' ? 'orchestra' : 'gallery',
+                b.released[0],
+                jail.freed,
+                jail.opened,
+                jail.saved,
+                jail.shots,
+                jail.arrived?.length,
+                s.war.yrsa.hp,
               ]
-            : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
+            : house
+              ? [
+                  b.entry,
+                  house.hits,
+                  house.opened,
+                  house.entered,
+                  house.found,
+                  house.rescued,
+                  house.arrived?.length,
+                ]
+              : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
@@ -120,6 +143,14 @@ for (const hero of factions)
         assert.equal(b.entry, r.orders[1] === 'A' ? 'towline' : 'siege')
         if (house.boat) assert.deepEqual(b.landed, b.crewIds)
         else assert.ok(house.opened! <= house.entered!)
+      }
+      if (jail) {
+        assert.ok(jail.freed! < jail.opened! && jail.opened! < jail.saved!)
+        assert.deepEqual(b.released, choice === 'A' ? ['admirals', 'cavalry'] : ['cavalry', 'admirals'])
+        assert.equal(new Set(jail.arrived).size, 2)
+        assert.equal(!!jail.sunk, choice === 'A')
+        assert.equal(b.entry, r.orders[4] === 'A' ? 'tables' : 'seal')
+        assert.ok(s.war.yrsa.hp > 0)
       }
       wins++
     }

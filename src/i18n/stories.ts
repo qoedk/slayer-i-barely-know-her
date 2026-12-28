@@ -71,11 +71,11 @@ export const scenes: Record<Scenario, { title: string; orders: [OrderCopy, Order
     orders: [
       [
         'Free the admirals first',
-        'They turn the harbour guns on the blockade. Their ships will cover your landing at home.',
+        'Escort them to the guns. Sink the blockade and get the riders out. Their ships will cover your landing at home.',
       ],
       [
         'Send your riders home first',
-        'They open the stable court for the prisoners, then ride ahead to organise an uprising at your walls.',
+        'Hold the winch with the riders to let the admirals out. The riders go ahead to organise an uprising at your walls.',
       ],
     ],
   },
@@ -348,6 +348,8 @@ export const places: Record<import('../data/stories').Mark, string> = {
   gallery: 'Breach the gallery',
   admirals: 'Free the admirals',
   cavalry: 'Free the riders',
+  turnGuns: 'Turn the harbour guns',
+  stableCourt: 'Lift the stable grille',
   mill: 'Mill race',
   quarry: 'Quarry',
   battery: 'Silence the guns',

@@ -1,9 +1,11 @@
+import { prison, release, breakoutWatch, warders } from './storyBreakout'
 import { beyondGate, postHouse, postWatch } from './storyPost'
 import { boardParty, departureWatch, harbourWatch, sketches } from './storyDeparture'
 import { factionSlug } from '../data/dynasty'
 import {
   choreography as cue,
   departure,
+  breakout,
   postHouse as post,
   field,
   operations as op,
@@ -117,6 +119,9 @@ export function setPiece(s: State, r: Run, b: Battle) {
     case 'byoc5':
       b.deadline = op.fig
       break
+    case 'byoc6':
+      prison(s, b, r)
+      break
     case 'byoc7':
       grant(b, 'hall', r.friend)
       if (r.orders[0] === 'A') {
@@ -215,7 +220,7 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'quay':
       if (id === 'byoc2') warn(b, 'quay', 'bridge')
-      else if (id === 'byoc6') warn(b, 'quay', 'orchard')
+      else if (id === 'byoc6') warn(b, 'quay', 'cavalry', breakout.alarm)
       break
     case 'riverGate':
     case 'hillFort':
@@ -257,8 +262,6 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       break
     case 'front':
     case 'stair':
-    case 'seal':
-    case 'orchestra':
     case 'lane':
     case 'wings':
     case 'stage':
@@ -273,15 +276,14 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       garrison(s, b, 'bird', op.patrol)
       break
     case 'tables':
-      garrison(s, b, 'tables', op.patrol)
-      break
+    case 'seal':
+    case 'orchestra':
     case 'gallery':
-      garrison(s, b, 'gallery', op.strength)
-      chief(s, b, 'gallery', 'bows')
-      break
     case 'admirals':
     case 'cavalry':
-      garrison(s, b, mark, b.released.length ? op.escort : op.guard)
+    case 'turnGuns':
+    case 'stableCourt':
+      warders(s, b, r, mark)
       break
     case 'mill':
     case 'quarry':
@@ -535,8 +537,9 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
     b.sent = s.tick
     const score = b.warning === 'score'
     const screened = b.warning === 'arch' && b.pending === 'B'
-    const force =
-      b.scenario === 'Courts' || b.scenario === 'Crown'
+    const force = b.breakout
+      ? breakout.chase
+      : b.scenario === 'Courts' || b.scenario === 'Crown'
         ? cue.counter
         : score || screened
           ? op.patrol
@@ -624,6 +627,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
     }
   }
   if (b.departure) return departureWatch(s, b, mark, here)
+  if (b.breakout) return breakoutWatch(s, b, mark)
   if (b.postHouse) return postWatch(s, b, r, mark, here[0]!)
   if (mark === 'coffin') {
     if (!advanceShip(s, b, district.berth) || !b.flags[0]) return false
@@ -718,8 +722,9 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
   if (b.foundation && !founding(s, b, mark)) return false
   if (b.interview && !testimony(s, b)) return false
   if (b.deadline !== undefined && s.tick > b.deadline) {
-    b.lost =
-      b.scenario === 'takeover1'
+    b.lost = b.breakout
+      ? 'hostage'
+      : b.scenario === 'takeover1'
         ? 'welcome'
         : b.scenario === 'byoc3'
           ? 'stores'
@@ -774,6 +779,7 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
   const mark = stage.targets[0]!,
     { player, out } = resolve(r)
   if (b.postHouse) beyondGate(s, b, mark)
+  if (b.breakout) release(s, b, r, mark)
   const own = (m: Mark) => grant(b, m, landowner(r, m))
   const help = (m: Mark, role: Parameters<typeof support>[4], owner = player, n: number = op.escort) =>
     support(s, b, m, owner, role, n)
@@ -799,20 +805,6 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
     case 'front':
     case 'stair':
       help(mark, 'bows', mark === 'front' ? player : r.rival)
-      break
-    case 'tables':
-      help(mark, 'foot', r.rival)
-      break
-    case 'seal':
-      b.assists.push(mark)
-      break
-    case 'orchestra':
-      help(mark, 'foot')
-      break
-    case 'admirals':
-    case 'cavalry':
-      b.released.push(mark)
-      if (b.released.length === 1) help(mark, mark === 'admirals' ? 'bows' : 'horse', r.rival, op.strength)
       break
     case 'workers':
       for (const w of s.workers.slice(0, fleet.passengers)) delete w.captive

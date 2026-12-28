@@ -37,6 +37,45 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const breakout = {
+  supper: { x: 71, z: -6 },
+  gallery: { x: 73, z: -38 },
+  north: -44,
+  south: -32,
+  screen: { x: 65, z: -26 },
+  balcony: { x: 79, z: -42 },
+  // The escort gets first contact. Send the queen to the near side
+  // of the post, within reach of the prisoner or the handwheel.
+  guardPosts: {
+    gallery: { x: 77, z: -36 },
+    admirals: { x: 57, z: -34 },
+    cavalry: { x: 67, z: -10 },
+    turnGuns: { x: 57, z: -32 },
+    stableCourt: { x: 65, z: -16 },
+  },
+  blockade: { x: 49, z: -20 },
+  // The stable grille runs from the water side to the gallery side.
+  west: 57,
+  east: 69,
+  gate: { x: 63, z: -20 },
+  // Four beats from the old captain. A broken formation starts again.
+  beat: 16,
+  galleryHold: 100,
+  tavern: 75,
+  stableHold: 80,
+  alarm: 122,
+  relief: 4,
+  ward: 3,
+  chase: 5,
+  beats: 4,
+  guard: 2,
+  gunDamage: 73,
+  flight: 16,
+  salvo: 42,
+  loose: 240,
+  capture: 1600,
+} as const
+
 export const postHouse = {
   gate: { x: 61, z: -36 },
   north: -42,

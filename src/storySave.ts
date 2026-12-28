@@ -169,6 +169,9 @@ function safe(b: Battle, s: State) {
     // Rescue both from the same landing. Recovering a dropped book
     // should never be the player's only way out of a burning building.
     !b.postHouse?.found &&
+    // The vote belongs to the split. Losing either escort later must not
+    // strand the player on the wrong side of the grille or ask twice.
+    (!b.breakout || b.phase <= 2) &&
     (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
     (b.deadline === undefined ||
       b.deadline - s.tick >= (b.scenario === 'takeover1' ? reception.retry : recordLimits.reloadMargin))

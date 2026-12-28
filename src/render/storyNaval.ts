@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import { district, locationOf as at } from '../data/storyMaps'
-import { departure, pools } from '../data/stories'
+import { breakout, departure, pools } from '../data/stories'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import type { State } from '../sim/harbour'
@@ -57,9 +57,10 @@ export function volley(group: T.Group, b: Battle, s: State) {
   })
   group.add(impact, plume, ...shots)
   return () => {
-    const shot = b.pools?.last ?? b.departure?.shell ?? b.postHouse?.shot
+    const shot = b.pools?.last ?? b.departure?.shell ?? b.postHouse?.shot ?? b.breakout?.shot
     const age = shot
-      ? (s.tick - shot.tick) / (b.departure || b.postHouse ? departure.flight : pools.impactTicks)
+      ? (s.tick - shot.tick) /
+        (b.breakout ? breakout.flight : b.departure || b.postHouse ? departure.flight : pools.impactTicks)
       : Infinity
     impact.visible = plume.visible = age >= 0.78 && age < 1.97
     for (const [i, ball] of shots.entries()) {

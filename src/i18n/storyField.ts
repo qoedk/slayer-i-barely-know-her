@@ -115,6 +115,21 @@ export const instruments = {
   dangerHull: 'Hull hit',
   unopposed: 'Next volley',
   queenPier: 'Escort your queen',
+  queenWaiting: 'Queen awaits the signal',
+  forward: 'Queen on the way',
+  escaped: 'Queen in position',
+  shortCut: 'Captain looking away',
+  signet: 'Show the signet',
+  cloth: 'Covering fire',
+  sideGate: 'Gallery doors',
+  custody: 'Cordon closes',
+  lever: 'Hold the winch',
+  passageClear: 'Grille raised',
+  drowned: 'Blockade broken',
+  frigate: 'Blockade',
+  unguarded: 'Recapture in',
+  armed: 'Riders at the lever',
+  bringingUp: 'Send the guard first. The queen follows when the post is clear.',
   queenReady: 'Queen at the quay',
   royalParty: 'Royal guard',
   landingBarge: 'Royal barge',
@@ -305,6 +320,8 @@ export const recoveryText: Record<Failure, string> = {
   time: 'Time ran out. Send a section to each marker and look for dropped cargo.',
   column: 'The column was cut off. Clear the route and keep soldiers beside it.',
   stores: 'The dispatch book burnt. Escort the postmistress straight to the ledger.',
+  hostage:
+    'The warders took the prisoners back. Keep the first party close and free the other before the cordon closes.',
   custody: 'The archers took the postmistress back. Keep a second escort close to her.',
   catapults: 'The last engine fell before the gate gave way. Send the guard ahead of your siege crews.',
   crew: 'There are too few guards for the escort. Train more before setting off.',
@@ -313,6 +330,8 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'byoc6' && lost === 'royal')
+    return 'Your queen fell in the escape. Clear the route with the guard before moving her.'
   if (id === 'byoc3' && lost === 'ship')
     return 'The landing party went down. Clear the archers from the bridge before you take the tow.'
   if (id === 'byoc2' && lost === 'ship')
@@ -403,6 +422,7 @@ export const approaches: Partial<Record<Mark, string>> = {
   bird: 'North road',
   hall: 'Great hall',
   prison: 'Prison',
+  cavalry: 'Stables',
   rose: 'Rose arch',
   jewels: 'Elephant lane',
   gate: 'Outer gate',
