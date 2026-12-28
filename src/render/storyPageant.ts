@@ -1403,11 +1403,34 @@ export const pageantShots = {
     })
   },
   admission(d) {
-    gateWatch(d, 'sari', 'sari')
-    if (d.cast.hostess === d.cast.sari) d.prop('sash', -1.071, 0.224, 1.411, 0.057, 0.695)
-    else
-      for (let i = 0; i < 5; i++)
-        d.prop('cloak', -1.619 + 0.634 * i, -1.056 - 0.577 * i, 1.167, 0.135, 0.101).rotation.x = -turn
+    if (d.cast.hostess === d.cast.sari) {
+      gateWatch(d, 'sari', 'sari')
+      d.prop('sash', -1.071, 0.224, 1.411, 0.057, 0.695)
+      const desk = d.prop('dessert', 1.588, 0.829, 0.693)
+      const roll = d.prop('book', 1.588, 0.829, 0.954, 0.101, 0.721)
+      d.folk('porter', desk.position.x, -0.193, -0.394, 'work', 1.307)
+      d.during((t) => {
+        roll.rotation.y = 0.101 + 0.138 * Math.sin(t * 7.42)
+      })
+      return
+    }
+    // The operator follows the train until the hem arrives at lunch.
+    d.set('lane', 10.96, -1.803, 1.3, 0, 0.266)
+    arch(d, -2.811, -2.773)
+    d.queen('sari', -3.392, 0.226, -0.503, 'show')
+    for (let i = 0; i < 5; i++) {
+      const skirt = d.prop('cloak', -2.614 + i * 1.471, 0.233 + 0.197 * Math.sin(i), 1.409, -turn, 0.131)
+      skirt.rotation.order = 'YXZ'
+      skirt.rotation.x = -turn
+    }
+    d.folk('weaver', 2.441, -0.983, 0.641, 'celebrate', 1.337)
+    d.folk('baker', 4.68, -0.821, -0.814, 'idle', 1.317)
+    d.prop('table', 4.024, 0.178, 0.77)
+    d.prop('cloche', 3.874, 0.208, 0.868, 0, 0.81)
+    d.during((t) => {
+      const walk = ease(t, 0.461, 3.911)
+      d.look(9.493 + 3.683 * Math.sin(Math.PI * walk), -2.096 + 5.164 * walk, 1.637 - 0.537 * walk, 0, 0.278)
+    })
   },
   doubleGuard(d) {
     reaction(d, 'sari', 'point', 'lane')
@@ -1415,25 +1438,96 @@ export const pageantShots = {
   },
   shade(d) {
     d.set('garden', 9.95, 0, 1.582)
-    d.queen('never', 0, -0.139, 0.056, 'smile')
-    const carpet = d.prop('carpet', -4.654, -0.06, 0.821, 0.151, 3.682)
-    d.move(carpet, [3.486, 3.682, -0.06], 0, 4.573)
-    d.move(d.queen('shah', -4.643, 0, 0.431, 'sit', 2, 0.76, 3.754).root, [3.497, 3.754, 0], 0, 4.573)
+    const n = d.queen('never', 0, -0.139, 0.056, 'point')
+    const protest = d.prop('letter', 0, 0, 0.918)
+    const grasp = reachFor(n, -1)
+    const grip = protest.position.clone()
+    const carpet = d.prop('carpet', -4.654, -0.06, 0.997, 1.571, 3.682)
+    d.move(carpet, [9.713, 3.682, -0.06], 0, 4.514)
+    const rider = d.queen('shah', -4.643, 0, 0.489, 'sit', 2, 0.76, 3.816)
+    d.move(rider.root, [9.724, 3.816, 0], 0, 4.514)
     d.during((t) => {
-      const f = ease(t, 0, 1.473) - ease(t, 3.146, 4.428)
-      d.sun.intensity = 2.49 - 1.21 * f
-      d.look(14.175, 0, 2.699, 0, -0.041)
+      const f = ease(t, 0.641, 1.634) - ease(t, 1.797, 2.818)
+      const appeal = ease(t, 1.615, 2.873)
+      const bob = 0.163 * Math.sin(t * 2.15)
+      carpet.position.y += bob
+      rider.root.position.y += bob
+      d.sun.intensity = 2.49 - 1.89 * f
+      n.pose.head.rotation.y += f * carpet.position.x * 0.345
+      n.pose.head.rotation.x -= f * 0.534
+      n.pose.expression(appeal * 0.435, 1.121 * appeal, -1.082 * appeal)
+      grasp(grip.set(-1.064, 1.384 + 0.954 * appeal, 0.37), 1)
+      protest.position.copy(d.hand(n, -1))
+      protest.rotation.z = 0.2 - 0.487 * appeal
+      protest.rotation.y = -0.185
+      protest.position.x -= 0.178
+      protest.position.y -= 0.234
+      const zoom = ease(t, 2.526, 4.129)
+      d.look(14.842 - 9.167 * zoom, -0.24 * zoom, 2.853 - 0.505 * zoom, 0, 0.069)
     })
   },
   carpetRoad(d) {
-    gateWatch(d, 'shah', 'shah')
-    d.audience(6, -2.613)
+    d.set('lane', 10.015, 0, 1.519, 0, 0.257)
+    arch(d, 0, -1.873)
+    const runner = d.prop('carpet', 0, 1.498, 1.215)
+    const shah = d.queen('shah', 0, -0.57, -0.453, 'march')
+    d.move(shah.root, [-2.8, 0, 1.154], 0, 2.203)
+    for (const i of sides) {
+      d.troop('shah', 'guard', i * 3.095, -1.214, -i * 0.764)
+      for (let j = 0; j < 3; j++) {
+        const guest = d.folk(
+          j === 0 ? 'weaver' : j === 1 ? 'fisher' : 'baker',
+          i * 0.719,
+          -2.847 - 1.243 * j,
+          0,
+          'walk',
+          1.23,
+        )
+        d.move(guest, [i * 0.724, 0.169, 1.39 - 1.339 * j], 1.193 + 0.327 * j, 3.907 + 0.217 * j)
+      }
+    }
+    d.during((t) => {
+      runner.scale.z = 1.215 * ease(t, 0.107, 1.673)
+      runner.position.z = -1.396 + runner.scale.z * 1.873
+    })
   },
   builders(d) {
-    d.set('lane', 9.44)
+    d.set('lane', 9.44, 0, 1.574, 0, 0.227)
     arch(d)
-    for (const i of sides) d.folk('carpenter', i * 1.575, -0.314, -i * 0.336, 'work', 1.554)
-    d.prop('saw', 0, 1.077, 1.231, 0.112, 0.699)
+    for (const i of sides) {
+      d.folk('carpenter', i * 1.246, -0.132, -i * 0.283, 'work', 1.554)
+      const timber = detail(
+        d,
+        'garden.post',
+        (g) => {
+          g.box([0, 1.091, 0], [0.197, 2.182, 0.217], p.oak)
+          g.box([0, 2.16, 0], [0.301, 0.16, 0.284], p.bronze)
+          g.box([0, 0.169, 0], [0.34, 0.36, 0.351], p.teak)
+        },
+        i * 2.507,
+        0.766,
+      )
+      d.during((t) => (timber.scale.y = 0.025 + ease(t, i < 0 ? 0.25 : 0.956, 2.151)))
+    }
+    const lintel = detail(
+      d,
+      'garden.lintel',
+      (g) => {
+        g.box([0, 0, 0], [5.522, 0.204, 0.267], p.oak)
+        for (const i of sides) g.box([i * 2.53, 0, 0], [0.211, 0.247, 0.29], p.gold)
+      },
+      0,
+      0.77,
+      1,
+      0,
+      0.129,
+    )
+    d.move(lintel, [0, 2.392, 0.77], 2.116, 3.247)
+    const saw = d.prop('saw', 0.283, 0.783, 1.187, 0, 0.199)
+    d.during((t) => {
+      saw.position.x = 0.203 + 0.277 * Math.sin(t * 11)
+      saw.visible = t < 2.113
+    })
   },
   steward(d) {
     d.set('lane', 7.666)

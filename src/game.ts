@@ -1,4 +1,5 @@
-import { captionFor } from './i18n/storyField'
+import { royalLift } from './sim/storyCarpet'
+import { captionFor, instruments as fieldHints } from './i18n/storyField'
 import { storyField } from './render/storyField'
 import { courtPalette } from './theme'
 import {storyName} from './i18n/storyCast'
@@ -343,6 +344,13 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   function findQueen(focus=true,time=performance.now()) {
         if (!state.war.yrsa.hp) {endPress();return say(controlText.recovering)}
         if (state.aboard) {
+          const travel=campaignBook?.battle
+          const air=travel?.navy===state.aboard && royalLift(state,travel)
+          if (air) {
+            desk.selectArmy([air.id])
+            desk.pan(air.position)
+            return say(fieldHints.onCarpet)
+          }
           const boat=state.realm.ships.find(v=>v.id===state.aboard)
           if (boat) {
             const again=desk.fleet.value.includes(boat.id) && time-queenPress<=cam.input.queenDoubleMs
@@ -529,7 +537,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   canvas.oncontextmenu = secondaryEvent
   canvas.onauxclick = secondaryEvent
   function selectDefences(e:ClickPoint,multiple=false,acrossMap=false) {
-    const works=state.realm.works.filter(v=>!v.rival && (v.kind==='wall'||v.kind==='gate'))
+    const works=state.realm.works.filter(v=>!v.rival && !v.service && (v.kind==='wall'||v.kind==='gate'))
     let section:typeof works[number]|undefined
     let best=innerHeight/zoomHeight
     for (const v of works) for (const h of v.arrows?[.8,1.6,2.4,3.2]:[.8,1.6,2.4]) {
@@ -1118,18 +1126,21 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       else view.world.add(hero.group)
       updateCamera = true
     }
+    const aboard = campaignBook?.battle
+    const passenger = !display && state.aboard && aboard?.navy === state.aboard ? royalLift(state, aboard) : undefined
     hero.draw(
       pos,
       clock,
-      display ? 0 : walk,
+      display || passenger ? 0 : walk,
       Math.min(
         clamp((clock - reveal) / cfg.revealTime, 0, 1),
         display ? 1 : (state.tick - state.war.yrsa.attack) / (cfg.tick * 0.73),
       ),
       display ? turn : heading,
       Number(display),
-      desk.queenSelected.value,
+      !passenger && desk.queenSelected.value,
       state.path.at(-1),
+      passenger,
     )
     let edgeX = 0,
       edgeZ = 0
@@ -1206,7 +1217,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     }
     returning = !!state.war.yrsaReturn
     if (returning || state.aboard) hero.marker.visible = false
-    hero.group.visible = display || (!state.aboard && !!state.war.yrsa.hp)
+    hero.group.visible = display || ((!state.aboard || !!passenger) && !!state.war.yrsa.hp)
     desk.status()
     if (!display) desk.draw(clock, desk.plan.value && cursor ? ground(cursor.x, cursor.y) : undefined)
     const line = aimOrder.value

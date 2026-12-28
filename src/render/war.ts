@@ -3,6 +3,7 @@ import { pelagiaModel } from './pelagia'
 import { mountedUnit } from '../selection'
 import {flyer} from './flight'
 import { wingMotion } from './sky-wings'
+import {evening} from '../data/stories'
 import {flight,flying} from '../data/flight'
 import { newCourt, gearFor } from './newCourts'
 import {creature} from './critters'
@@ -716,6 +717,7 @@ function soldier(
         m.rotation.x = u.moving || u.sidestep ? phase * 0.49 * Math.sin(t * 12) : 0
     }
     if (cart) rig.root.position.set(-0.65 * sin(face), 0, -0.65 * cos(face))
+    if (kind==='airlift' && s.realm.setup.theatre) rig.root.scale.setScalar(s.aboard===u.id ? evening.canopy : flight.scale)
     rig.root.position.y = flying(kind)?flight.height+.14*sin(t*2.7+u.id)-(kind==='bomber'?.42*lunge:0):tusker ? 1.53 : cart
       ? 0.63
       : mounted

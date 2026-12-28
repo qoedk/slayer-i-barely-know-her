@@ -18,7 +18,7 @@ import { saga } from './i18n/saga'
 import { clean } from './match'
 import { active as storyBook } from './storySave'
 import { duty } from './sim/storyNaval'
-import { passengerOrders } from './i18n/storyField'
+import { passengerOrders, instruments as fieldHints } from './i18n/storyField'
 import { beachhead, locationOf } from './data/storyMaps'
 import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
@@ -705,7 +705,9 @@ function Training({ d }: { d: Desk }) {
 function Army({ d }: { d: Desk }) {
   void d.revision.value
   const units = d.state.war.army.filter((u) => d.soldiers.value.includes(u.id))
-  const lifts=units.filter(u=>u.kind==='airlift')
+  const charter=storyBook?.battle
+  const chartered=charter?.navy
+  const lifts=units.filter(u=>u.kind==='airlift' && u.id!==chartered)
   const loaded=lifts.reduce((n,u)=>n+loadSize(u),0)
   const canDrop=lifts.some(u=>loadSize(u)&&dropZone(d.state,u))
   const action = units[0]?.action
@@ -717,6 +719,12 @@ function Army({ d }: { d: Desk }) {
     <>
       <div class="focus-label">
         <strong>{units.length === 1 ? soldierLabel(d.state, units[0]!, clean.value) ?? troopName(units[0]!) : units.length + ' ' + war.troops}</strong>
+        {chartered && units.some(u=>u.id===chartered) && (
+          <small>
+            <br />
+            {charter?.landed ? fieldHints.inside : d.state.aboard===chartered ? fieldHints.onCarpet : fieldHints.prepareFlight}
+          </small>
+        )}
         {!!d.ids.value.length && <small>{ui.workers} ×{d.ids.value.length}</small>}
         {!!d.fleet.value.length && <small>{t.fleet} ×{d.fleet.value.length}</small>}
         <em>

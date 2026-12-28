@@ -4,6 +4,7 @@ import { factionSlug } from '../data/dynasty'
 import { panel } from '../data/storyGuests'
 import {
   field,
+  evening,
   interview,
   silver,
   staging,
@@ -21,6 +22,7 @@ import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, crew, type Events } from './storyEvents'
+import { garden } from './storyCarpet'
 import { atAnchor, reserved, seaOrder } from './storyNaval'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
 
@@ -160,10 +162,8 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   if (atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
-  if (mark === 'carpet' && b.navy && !onlyCargo) {
-    const air = s.war.army.find((u) => u.id === b.navy)
-    if (air?.passengers?.length) return [{ type: 'march', ids: [air.id], target: dest }]
-  }
+  if (mark === 'carpet' && b.navy && !b.landed)
+    return [{ type: 'march', ids: [b.navy], target: garden(s) ?? dest }]
   const escort = new Set(b.cargo.map((c) => c.id))
   const units = s.war.army.filter((u) => controlled(b, u))
   const watch = b.interview?.watch
@@ -172,11 +172,14 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
   const detachment = units.filter((u, i) => {
     if (onlyCargo) return dropped || escort.has(u.id)
+    if (b.navy && b.landed) return b.landed.includes(u.id)
     if (rear.includes(u)) return false
     // Keep the volunteer screen in place while the main escort is alive.
     // A direct order or a recovery signal can always call them over.
     if (patrol && watch!.includes(u.id) && !escort.has(u.id)) return false
     if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
+    if (b.navy && stage.targets.length === 2 && units.length >= evening.aisle)
+      return (i % evening.aisle === 1) === (index === 1)
     if (b.convoy && stage.targets[1] === 'freight') return true
     if (b.pools) {
       if (b.phase) return true
@@ -204,6 +207,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     const target = escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
     return { type: 'march', ids: group.map((u) => u.id), target }
   })
+  if (b.navy && !index) commands.push({ type: 'move', target: dest })
   if (rear.length)
     commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
   return commands
@@ -366,15 +370,7 @@ export function filterCommands(s: State, b: Battle, orders: Order[]) {
       orders.splice(i, 1)
       continue
     }
-    if (!b.delegation && !b.pools?.guard.length && (b.activeCourt === undefined || b.simultaneous)) continue
-    const ours = (id: number) =>
-      !b.delegation?.ids.includes(id) &&
-      !b.pools?.guard.includes(id) &&
-      (b.activeCourt === undefined ||
-        b.simultaneous ||
-        b.bearerGuard?.includes(id) ||
-        s.war.army.some((u) => u.id === id && u.court === b.activeCourt))
-    if (
+    const military =
       cmd.type === 'march' ||
       cmd.type === 'assault' ||
       cmd.type === 'halt' ||
@@ -383,8 +379,23 @@ export function filterCommands(s: State, b: Battle, orders: Order[]) {
       cmd.type === 'embarkAir' ||
       cmd.type === 'landAir' ||
       cmd.type === 'decoy'
-    )
-      cmd.ids = cmd.ids.filter(ours)
+
+    if (b.navy && (!b.landed || cmd.type === 'embarkAir')) {
+      // The charter includes Shah. Reserve loading and unloading for the
+      // rendezvous and the garden, even for a stale selection or hotkey.
+      const canFly = s.aboard === b.navy && (cmd.type === 'march' || cmd.type === 'halt')
+      if (!canFly && military) cmd.ids = cmd.ids.filter((id) => id !== b.navy)
+      if (cmd.type === 'realm' && cmd.army) cmd.army = cmd.army.filter((id) => id !== b.navy)
+    }
+    if (!b.delegation && !b.pools?.guard.length && (b.activeCourt === undefined || b.simultaneous)) continue
+    const ours = (id: number) =>
+      !b.delegation?.ids.includes(id) &&
+      !b.pools?.guard.includes(id) &&
+      (b.activeCourt === undefined ||
+        b.simultaneous ||
+        b.bearerGuard?.includes(id) ||
+        s.war.army.some((u) => u.id === id && u.court === b.activeCourt))
+    if (military) cmd.ids = cmd.ids.filter(ours)
     if (cmd.type === 'realm' && cmd.army) cmd.army = cmd.army.filter(ours)
   }
 }

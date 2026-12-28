@@ -58,7 +58,7 @@ import {
 export type Structure = keyof typeof c.building
 export type Turret = { lookout?: number; volley?: 'rapid' | 'heavy' }
 export type Work = Point &
-  Turret & { rival?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
+  Turret & { rival?: boolean; service?: boolean; kind: Structure; hp: number; access?: number; arrows?: boolean }
 export type Ship = Point & {
   court?:number
   id: number
@@ -679,7 +679,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     if (job.unit.myth) change(r, 'favour', c.summonCost.favour, 'refund:special')
   }
   pathOrder(s, action, i)
-  const work = p && r.works.find((a) => !a.rival && sq(a, p) === 0)
+  const work = p && r.works.find((a) => !a.rival && !a.service && sq(a, p) === 0)
   if (action === 'dismantle' && work && (work.kind === 'wall' || work.kind === 'gate')) {
     trace?.dismantle({ ...work, id: work.x + ',' + work.z })
     r.works = r.works.filter((a) => a !== work)

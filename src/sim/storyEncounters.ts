@@ -33,7 +33,7 @@ import {
   travel,
 } from './storyEvents'
 import { direct } from './realm'
-import { airTransfer } from './airlift'
+import { admissions, crossing, embark, openGate, palaceWall } from './storyCarpet'
 import { plans } from '../data/settlement'
 import { harbourFacing } from './ports'
 import { settings as cfg } from '../data/harbour'
@@ -144,11 +144,9 @@ export function setPiece(s: State, r: Run, b: Battle) {
     case 'takeover7':
       b.interview = { witness: 0, bag: 0, watch: [] }
       break
-    case 'takeover8': {
-      const carpet = soldier(s, at('checkpoint'), 'airlift', shah)
-      b.navy = carpet.id
+    case 'takeover8':
+      palaceWall(s, b, false)
       break
-    }
     case 'takeover9':
       if (water) {
         const v = sail(s, b, district.moorings, yrsa, cue.raft, district.berth)
@@ -161,6 +159,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       b.parade.push(procession(s, 'cavalry', at('horses'), at('ready')))
       break
     case 'takeover11':
+      palaceWall(s, b, true)
       grant(b, 'throne', sari)
       b.entry = r.orders[0] === 'A' ? 'rose' : 'jewels'
       break
@@ -412,15 +411,10 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       warn(b, mark, 'bridge', interview.notice)
       break
     case 'ridge':
-      garrison(s, b, 'checkpoint', op.guards)
+      admissions(s, b, r)
       break
-    case 'carpet': {
-      const air = s.war.army.find((u) => u.id === b.navy)
-      if (!air) b.lost = 'column'
-      break
-    }
     case 'gate':
-      warn(b, mark, 'keeper')
+      warn(b, mark, 'throne', cue.tempo)
       break
     case 'outpost':
       if (stage.targets.length > 1) warn(b, 'crossing', 'orchard')
@@ -761,16 +755,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
     b.progress = saved.length
     if (b.progress !== fleet.passengers) return false
   }
-  if (mark === 'carpet') {
-    const v = s.war.army.find((u) => u.id === b.navy)
-    if (!v) b.lost = 'column'
-    if (!v || !closeTo(v.position, at('carpet'), field.radius) || v.path.length) return false
-    if (v.passengers?.length) {
-      b.landed = v.passengers.map((u) => u.id)
-      airTransfer(s, [v.id], true)
-    }
-    if (!b.landed?.some((id) => here[0]!.some((u) => u.id === id))) return false
-  }
+  if (b.navy && !crossing(s, b, mark, here)) return false
   if (mark === 'ballroom' && b.flags[0]) {
     b.turns = (b.turns ?? 0) + 1
     if (b.turns < op.turn) return false
@@ -921,7 +906,10 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       break
     }
     case 'checkpoint':
-      if (b.navy) airTransfer(s, [b.navy], false)
+      embark(s, b)
+      break
+    case 'gate':
+      openGate(s, b)
       break
     case 'fan':
     case 'escort':

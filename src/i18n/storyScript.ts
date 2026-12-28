@@ -1025,7 +1025,7 @@ export function curtain(r: Run, choice: Choice): Beat[] {
       ]
     case 'takeover8':
       return [
-        cut('shade', 'Shah’s carpet casts enough shade for NeverTitties to finish her drink.'),
+        cut('shade', 'NeverTitties lodges a formal objection to the temporary removal of the sun.'),
         a
           ? cut('carpetRoad', 'The audience walks into the palace behind Shah.')
           : cut('builders', 'The builders get the gate while Sari’s guard is on the road.'),

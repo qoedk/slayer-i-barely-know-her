@@ -982,7 +982,7 @@ function fly(
     if (site) return fire(site, (ours ? -1000 : -2000) - site.id)
     const wall = nearestOf(
       u.position,
-      s.realm.works.filter((v) => !!v.rival === ours && (v.kind === 'wall' || v.kind === 'gate')),
+      s.realm.works.filter((v) => !v.service && !!v.rival === ours && (v.kind === 'wall' || v.kind === 'gate')),
       (v) => v,
       rank.range,
     )
@@ -1049,7 +1049,7 @@ function faceOff(
     if (!worker) return nextManoeuvre(s, u)
     const rank = ranks[u.kind]
     if (!flying(u.kind)) {
-      const wall = s.realm.works.find(a => a.rival && close(u.position, a, campaign.wallReach))
+      const wall = s.realm.works.find(a => a.rival && !a.service && close(u.position, a, campaign.wallReach))
       if (wall) return breakWall(s, u, wall, trace)
     }
     const p = worker.position
@@ -1075,7 +1075,9 @@ function faceOff(
   }
   if(ranks[u.kind].range<=2 && enemies.some(v=>flying(v.kind)))enemies=enemies.filter(v=>!flying(v.kind))
   if (attacker && u.kind !== 'scout' && u.kind !== 'queen' && (u.action === 'attack' || u.path.length)) {
-    const wall = s.realm.works.find(a => a.rival && close(u.position,a,Math.max(campaign.wallReach,ranks[u.kind].range)))
+    // The palace service wall has a working gate operated from inside.
+    // Troops on the approach must not stop to knock down its masonry.
+    const wall = s.realm.works.find(a => a.rival && !a.service && close(u.position,a,Math.max(campaign.wallReach,ranks[u.kind].range)))
     if (wall) {
       if (!u.cool) {
         const hit = strength(s,u,true,undefined,true)
@@ -1238,7 +1240,7 @@ function faceOff(
         close(v, u.position, rank.range + 1)) : undefined
   if (u.raid && !enemy) {
     const wall = s.realm.works.find(
-      (a) => !a.rival && (a.kind === 'gate' || a.kind === 'wall') && close(a, u.position,
+      (a) => !a.rival && !a.service && (a.kind === 'gate' || a.kind === 'wall') && close(a, u.position,
         goal?.kind === 'siege' && sq(goal.at,a) === 0 ? Math.max(campaign.wallReach, rank.range) : campaign.wallReach),
     )
     if (wall) return breakWall(s, u, wall, trace)

@@ -126,7 +126,7 @@ export function plan(r: Run, pending?: Choice) {
       add(pick('witness'), pick('bag'), deliver(was(6) ? 'silver' : 'docks'))
       break
     case 'takeover8':
-      add(visit('ridge'), visit('checkpoint'), visit('carpet'), hold('gate'))
+      add(visit('ridge'), visit('checkpoint', 'switchback'), visit('carpet'), hold('gate'))
       break
     case 'takeover9':
       add(visit(water ? 'ferry' : 'hedge'), hold('outpost'), hold('outpost', 'crossing'))

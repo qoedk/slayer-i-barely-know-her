@@ -9,6 +9,7 @@ import type { Run } from './sim/stories'
 import { landowner, resolve } from './sim/stories'
 import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
+import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { cell } from './sim/terrain'
@@ -25,6 +26,7 @@ import {
   fleet,
   operations as op,
   choreography as cue,
+  evening,
   silver,
   interview,
 } from './data/stories'
@@ -110,8 +112,33 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       </button>
     )
   }
+  const air = b.navy && !b.landed ? royalLift(s, b) : undefined
+  const flying = air && s.aboard === air.id
+  const approach =
+    flying && !air.path.length && b.elapsed > 0 && !closeTo(air.position, locationOf('checkpoint'), 1)
   const list = (
     <div class="story-trace">
+      {b.navy && !flying && link(s.position, h.shah + ' · ' + Math.ceil(s.war.yrsa.hp))}
+      {air &&
+        mark === 'ridge' &&
+        (resolve(r).hostess === 'Sari' ? link(evening.picket, h.double) : link(evening.train, h.trainRoad))}
+      {air && mark === 'checkpoint' && (
+        <>
+          {link(air.position, h.queueGuard + ' · ' + boardingParty(s, b).length)}
+          <span>{h.prepareFlight}</span>
+        </>
+      )}
+      {flying && (
+        <>
+          {link(air.position, h.onCarpet + ' · ' + (air.passengers?.length ?? 0))}
+          {link(
+            locationOf('carpet'),
+            !garden(s) ? h.blockedGarden : approach ? h.circle : h.roll,
+            !!approach,
+          )}
+        </>
+      )}
+      {b.navy && b.landed && link(locationOf(mark), mark === 'gate' ? h.gate : h.inside)}
       {id === 'takeover1' && link(locationOf(conceded), h.concede + ' · ' + places[conceded])}
       {head && link(head.position, h.lead + ' · ' + Math.ceil(head.hp))}
       {tail &&
@@ -536,11 +563,14 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const here = afloat
                 ? []
                 : s.war.army.filter((u) => controlled(b, u) && closeTo(u.position, p, field.radius))
-              const coming = ship
-                ? ship.path.length && closeTo(ship.path.at(-1)!, p, field.radius)
-                : s.war.army.some(
-                    (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
-                  )
+              const lift = m === 'carpet' && !b.landed && royalLift(s, b)
+              const coming = lift
+                ? lift.path.length && closeTo(lift.path.at(-1)!, p, field.radius)
+                : ship
+                  ? ship.path.length && closeTo(ship.path.at(-1)!, p, field.radius)
+                  : s.war.army.some(
+                      (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
+                    )
               const silenced = !!phase.parallel && !!b.flags[i]
               const bearers = phase.pick
                 ? Math.min(phase.pick, here.filter((u) => !b.cargo.some((c) => c.id === u.id)).length)
@@ -587,7 +617,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     title={afloat ? h.sailHint : h.ground}
                     onClick={() => march(i)}
                   >
-                    {beachhead(m) && !b.landed ? h.unload : afloat ? h.sail : t.march}
+                    {lift ? h.fly : beachhead(m) && !b.landed ? h.unload : afloat ? h.sail : t.march}
                   </button>
                 </div>
               )

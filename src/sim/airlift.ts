@@ -17,7 +17,7 @@ export function flightPoint(p: Point) {
 export function loadSize(u: Fighter) {
   return u.passengers?.reduce((n, v) => n + weight(v.kind), 0) ?? 0
 }
-export function dropZone(s: State, u: Fighter) {
+export function dropZone(s: State, u: Pick<Fighter, 'position' | 'path'>) {
   const p = u.position
   if (water(p) || u.path.length) return
   const q = homeTerritory(p) ? { ...p } : centre(cell(p))

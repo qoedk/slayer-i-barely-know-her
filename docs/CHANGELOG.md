@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · An objection to the temporary removal of the sun
+
+- Follow-up to 28ee707, still on codex/both-campaigns. In Takeover 8 ride around Sari’s picket, take Shah and her actual mounted guards over the palace wall and keep them together to lift the service gate. Carry that open grille into 11. The two Hostess outcomes change the deployment. The garden checks the real terrain and the player can halt, divert or repeat a missed approach.
+- New sim/storyCarpet, data/{stories,storyMaps,storyScenery}, sim/{storyBattle,storyEncounters,storyPlan,storyEvents,storyRecords}, airlift, battle and realm. Work.service belongs to the palace only. In the existing private campaign slot, navy identifies the carpet, crewIds its original passengers, landed its discharged party and State.aboard tracks Shah. Reject altered manifests and inconsistent gates. No new storage keys.
+- Rendered the actual Persian airframe under Shah, marked its garden and added the train’s lunch, moving shadow, complaint, carpet roll and builders. See render/{war,realms,royal,storyField,storyPageant}, game, orders, storyOrders and the story i18n modules. Tests and playing-zoom comparisons in Takeover PROGRESS. The original paper covered NeverTitties’ face and the masonry drew automatic attacks away from Shah. Both fixed.
+- 196 campaign tests, 144/144 flights with 1,980 checkpoint reads and nine Chrome fixtures after adjusting shots which outlasted the landing. Repeated the focused tests after the last HUD and command cleanup. Project verification and final journeys remain. The eleven unapproved GP leads stay private and captioned, including Sari GP-26 and Shah GP-45. No release or deployment.
+
 ## 2026-12-28 · Codex · Grace in defeat, and the nine uninvited siege crews
 
 - Follow-up to a757717 on codex/both-campaigns. Chapter 4 now secures a kitchen cart or working elephant haul before founding an actual fourth-age hall. Receive supplies on arrival. Repel the nine hopefuls through the existing operations AI, fund the public stand or neighbour’s yard, meet the roof deadline and repel cavalry. Accept hand-placed construction and protect depleted-stock retries. Updated data/{stories,storyMaps,storyGuests,storyScenery}, sim/story{Battle,Events,Encounters,Foundation,Records}, storyOrders and the story text. New optional foundation fields in the unreleased campaign world, same two campaign keys and unchanged ordinary matches.

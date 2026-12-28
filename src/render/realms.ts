@@ -586,7 +586,7 @@ export function realms(root: T.Group, home: Civilisation['art'], rival: Civilisa
         if (gate) {
           section.rotation.y = mask & 10 ? Math.PI / 2 : 0
           const near = (a: { position: Point }) => Math.hypot(a.position.x - v.x, a.position.z - v.z) < 2.6
-          const open = v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
+          const open = v.service ? !v.rival && v.access !== 2 : v.rival ? s.war.guards.some(near) || s.war.town.hands.some(near) :
             v.access !== 2 &&
             ((s.war.yrsa.hp && near(s)) ||
               s.workers.some((w) => !w.aboard && near(w)) ||

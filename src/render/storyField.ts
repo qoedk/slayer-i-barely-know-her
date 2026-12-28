@@ -4,10 +4,11 @@ import { markers, districts, furniture, baggage, type Scenic } from '../data/sto
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
 import { plans } from '../data/settlement'
-import { maps, field, operations as op, choreography as cue, silver } from '../data/stories'
+import { maps, field, evening, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
+import { garden } from '../sim/storyCarpet'
 import { crew } from '../sim/storyEvents'
 import { crossingHeight } from '../sim/terrain'
 import { courtFor } from '../i18n/registry'
@@ -76,9 +77,9 @@ function rosette() {
     lastScale = 0
   return {
     root,
-    draw(p: Point, clear: boolean, busy: boolean, fraction: number) {
+    draw(p: Point, clear: boolean, busy: boolean, fraction: number, sea = false) {
       const size = root.scale.x
-      root.position.set(p.x, size === 1 ? y : 0.201, p.z)
+      root.position.set(p.x, sea ? 0.201 : y, p.z)
       // Draw the capture ring on each plank. The centre of a high
       // crossing is well above both banks. Fleet rings stay on the water.
       if (p.x !== lastX || p.z !== lastZ || lastScale !== size) {
@@ -142,6 +143,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const route = processions(group, s, r, b)
   const seen = new Set<string>()
   function site(m: Mark) {
+    if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
     const scene = m === 'fountain' && s.realm.setup.theatre === 'culvert' ? 'dryPool' : furniture[m]
     if (!scene || parts.has(m)) return
     const p = at(m),
@@ -189,6 +191,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       for (const stage of plan(r, choice).stages) for (const m of stage.targets) site(m)
     }
     for (const m of districts[maps[b.scenario]]) {
+      if ((b.navy || b.scenario === 'takeover11') && !['gate', 'throne'].includes(m)) continue
       if (b.foundation && (m === 'gate' || m === 'carpet')) continue
       if ((b.foundation || b.train || b.scenario === 'takeover1') && ['fountain', 'kitchen'].includes(m))
         continue
@@ -201,6 +204,43 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.navy) {
+    // Landing is on the garden side of the real working grille. Match
+    // the rosette to its smaller legal radius, even after a diversion.
+    const carpet = parts.get('carpet')!
+    const judge = makeQueen(1, courtFor(cast.never).queen.design)
+    place(judge.root, { x: 69.628, z: -26.411 }, y, 0.812, 0.739)
+    const paper = object('letter', at('carpet'), y, 1.015)
+    const wrist = judge.pose.sides[1]!
+    const grip = new T.Vector3(...wrist.wrist).sub(wrist.arm.position)
+    const table = object('table', { x: 55, z: -32.741 }, y, 0.768)
+    table.rotation.y = 1.571
+    object('book', { x: 55, z: -32.741 }, y + 0.791, 0.894)
+    object('standard', { x: 53.223, z: -34.635 }, y, 1.156)
+    if (cast.hostess !== cast.sari) {
+      const road = { x: evening.train.x, z: evening.train.z - 4 }
+      for (let i = 0; i < 5; i++) {
+        const at = { x: road.x + 0.408 * Math.sin(i), z: road.z + 1.874 * i }
+        const hem = object('cloak', at, y + 0.12, 1.733, Math.PI)
+        hem.rotation.x = -Math.PI / 2
+        figure('weaver', { x: at.x + (i % 2 ? -1.384 : 1.415), z: at.z }, 'idle')
+      }
+      object('table', { x: 55, z: -13.786 }, y, 0.865)
+      object('cloche', { x: 55, z: -13.786 }, y + 0.951, 1.187)
+    }
+    actors.push((t) => {
+      const target = garden(s) ?? at('carpet')
+      carpet.position.set(target.x, y, target.z)
+      carpet.visible = b.phase < 3
+      const now = s.aboard === b.navy && s.position.x >= evening.wall
+      judge.animate(t, 0, now || b.landed ? 1 : 0)
+      judge.root.rotation.y = now
+        ? Math.atan2(s.position.x - judge.root.position.x, s.position.z - judge.root.position.z)
+        : 0.739
+      paper.visible = now || !!b.landed
+      if (paper.visible) wrist.arm.localToWorld(paper.position.copy(grip))
+    })
+  }
   if (b.foundation) {
     const stand = parts.get('stand')!
     const stove = object('oven', at('settle'), y, 0.793)
@@ -563,8 +603,15 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const m = stage?.targets[i]
       q.root.visible = !!m && b.mode === 'play'
       if (stage && m) {
-        q.root.scale.setScalar(atSea(m) ? campaignRules.dock / field.radius : 1)
-        q.draw(point(b, m), !!b.flags[i], !!b.contested?.[i], b.held / stage.ticks)
+        const radius = atSea(m)
+          ? campaignRules.dock
+          : m === 'carpet'
+            ? evening.garden
+            : m === 'gate' && b.navy
+              ? evening.approach
+              : field.radius
+        q.root.scale.setScalar(radius / field.radius)
+        q.draw(point(b, m), !!b.flags[i], !!b.contested?.[i], b.held / stage.ticks, atSea(m))
       }
     }
     warning.visible = lane.visible = !!(b.warning && b.caution && !b.sent)

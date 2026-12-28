@@ -1,10 +1,13 @@
 // Seeded render checks, distinct from the uninterrupted journeys. Each
 // checkpoint comes from a normal march through the preceding objectives.
 import { test, expect } from '@playwright/test'
-import { fromRoute, play } from '../tests/storyPlay'
+import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
 import { splitEscort } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
+import { evening } from '../src/data/stories'
+import { step, type Order } from '../src/sim/harbour'
+import { advance, filterCommands } from '../src/sim/storyBattle'
 import { plan } from '../src/sim/storyPlan'
 import { readRecord } from '../src/sim/storyRecords'
 import type { Choice, Mark } from '../src/data/stories'
@@ -86,7 +89,15 @@ const views: View[] = [
   ['interview', 'AAAAAAABBBB', 7, 'A', 'silver', 105],
   ['picket', 'BBBBBBBBBBB', 7, 'B', 'docks', 98],
   ['workersGuard', 'AABAABBBBBB', 7, 'B', 'docks', 73, 'Dockworkers', 'Autumn'],
-  ['air', 'AAAAAAABBBB', 8, 'A', 'carpet', 36],
+  ['couriers', 'AAAAAAABBBB', 8, 'A', 'checkpoint', 135],
+  ['picketLine', 'AABAAAABBBB', 8, 'B', 'switchback', 162],
+  ['admission', 'AAAAAAABBBB', 8, 'A', 'ridge', 45, 'Sari’s train'],
+  ['air', 'AAAAAAABBBB', 8, 'A', 'carpet', 45, 'Shah is aboard'],
+  ['goAround', 'AABAAAABBBB', 8, 'B', 'carpet', 8, 'Select Fly again'],
+  ['banking', 'AABAAAABBBB', 8, 'B', 'carpet', 58, 'Shah is aboard'],
+  ['garden', 'AABAAAABBBB', 8, 'B', 'carpet', 64],
+  ['service', 'AAAAAAABBBB', 8, 'A', 'gate', 88],
+  ['opened', 'BBBBBBBBBBB', 11, 'B', 'perimeter', 38],
   ['ferry', 'AAAAAAABBBB', 9, 'B', 'ferry', 31],
   ['return', 'AAAAAAABBBB', 9, 'B', 'crossing', 128],
   ['ready', 'AAAAAAABBBB', 10, 'B', 'ready', 32, 'Jade'],
@@ -114,6 +125,33 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         !plan(r, b.pending).stages[b.phase]?.targets.includes(goal)
       )
         return
+      if (name === 'air' || name === 'banking' || name === 'garden') {
+        // A live halt prevents the camera or slow screenshot from
+        // outlasting the 16-tick window between unloading and capture.
+        const cp = atCheckpoint(s, b, r)
+        s = cp.s
+        b = cp.b
+        const ids = [b.navy!]
+        const cmd: Order[] = [{ type: 'halt', ids }]
+        filterCommands(s, b, cmd)
+        step(s, cmd)
+        advance(s, r, b)
+        expect(s.aboard).toBe(b.navy)
+      }
+      if (name === 'goAround') {
+        const cp = atCheckpoint(s, b, r)
+        s = cp.s
+        b = cp.b
+        const target = { x: evening.wall, z: evening.gate }
+        const cmd: Order[] = [{ type: 'march', ids: [b.navy!], target }]
+        filterCommands(s, b, cmd)
+        for (let i = 0; i < 80; i++) {
+          step(s, i ? [] : cmd)
+          advance(s, r, b)
+        }
+        expect(s.position).toEqual(target)
+        expect(s.aboard).toBe(b.navy)
+      }
       atTick = s.tick
       const prior = s.realm.setup.speed
       s.realm.setup.speed = 0
@@ -177,6 +215,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     expect(blocked).toEqual([])
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
+    if (name === 'goAround') {
+      await expect(hud).toHaveAttribute('data-phase', '3', { timeout: 24000 })
+      await expect(hud).toContainText('Hold inside with Shah and her guard')
+      await shot('landed')
+    }
     console.log(
       name,
       initial.battle?.scenario,

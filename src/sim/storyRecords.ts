@@ -1,4 +1,6 @@
 import { houses, factionSlug } from '../data/dynasty'
+import { flight } from '../data/flight'
+import { region } from '../data/realm'
 import { hopefuls, panel } from '../data/storyGuests'
 import { ranks } from '../data/battle'
 import { campaignRules } from '../data/saga'
@@ -11,6 +13,7 @@ import {
   pools,
   silver,
   interview,
+  evening,
   reception,
   foundation as fair,
   choreography as cue,
@@ -348,6 +351,61 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
+  if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
+  if (b.navy || b.scenario === 'takeover11') {
+    const open = !b.navy || b.phase === 4
+    const owner = factionSlug(open ? 'persia' : 'india')
+    const wall = s.realm.works.filter((w) => w.service)
+    if (wall.length !== (evening.south - evening.north) / region.unit + 1 || b.control?.gate !== owner)
+      return false
+    for (let z: number = evening.north; z <= evening.south; z += region.unit) {
+      const door = z === evening.gate
+      const w = wall.find((a) => a.x === evening.wall && a.z === z)
+      if (
+        !w ||
+        w.kind !== (door ? 'gate' : 'wall') ||
+        w.hp !== campaignRules.workHP[w.kind] ||
+        !!w.rival !== (door ? !open : true) ||
+        w.access !== undefined
+      )
+        return false
+    }
+    if (b.navy) {
+      const air = s.war.army.find((u) => u.id === b.navy)
+      const flying = b.phase === 2 && !b.landed
+      if (
+        !s.war.yrsa.hp ||
+        (air && (air.kind !== 'airlift' || air.court !== factionSlug('persia'))) ||
+        (!b.landed && !air?.hp) ||
+        (s.aboard === b.navy) !== flying ||
+        b.phase >= 2 !== !!b.crewIds ||
+        (b.phase < 2 && b.landed) ||
+        (b.phase > 2 && !b.landed) ||
+        (b.phase < 2 && air?.passengers?.length) ||
+        (b.phase === 2 && b.held && !b.landed)
+      )
+        return false
+      if (b.crewIds) {
+        if (
+          b.crewIds.length < evening.escort ||
+          b.crewIds.length > flight.capacity ||
+          b.crewIds.includes(b.navy) ||
+          (b.landed &&
+            (b.landed.join('/') !== b.crewIds.join('/') ||
+              !s.war.army.some((u) => u.hp && b.landed!.includes(u.id)))) ||
+          (flying &&
+            (!air ||
+              sq(s.position, air.position) !== 0 ||
+              s.path.length ||
+              air.passengers?.map((u) => u.id).join('/') !== b.crewIds.join('/') ||
+              !air.passengers?.every(
+                (u) => u.role === 2 && u.court === air.court && u.kind !== 'scout' && u.hp > 0,
+              )))
+        )
+          return false
+      }
+    }
+  }
   if (b.roll?.length) {
     const ship = s.realm.ships.find((v) => v.id === b.flagship)
     if (!ship || !b.roll.every((id) => ship.crew.includes(id) && s.workers[id]!.aboard === ship.id))

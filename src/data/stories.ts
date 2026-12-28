@@ -37,6 +37,31 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const evening = {
+  wall: 65,
+  north: -40,
+  south: -12,
+  picket: { x: 55, z: -36 },
+  train: { x: 55, z: -20 },
+  canopy: 1.53,
+  aisle: 3,
+  gate: -20,
+  escort: 2,
+  garden: 2.92,
+  approach: 3.14,
+  site: { x: 61, z: -26 },
+  alternate: [
+    [0, 0],
+    [0, -2],
+    [2, 0],
+    [0, 2],
+    [-2, 0],
+    [-2, -2],
+    [-2, 2],
+    [2, -2],
+    [2, 2],
+  ],
+} as const
 export const reception = {
   admission: 960,
   retry: 520,

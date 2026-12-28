@@ -23,6 +23,8 @@ export type Failure =
   | 'rear'
   | 'foundation'
   | 'roof'
+  | 'shah'
+  | 'guard'
   | 'ship'
   | 'workers'
   | 'thief'
