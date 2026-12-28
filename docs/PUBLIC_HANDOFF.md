@@ -1,4 +1,4 @@
-# Ravenfjord release handoff · 28 December 2026
+# Slayer… I Barely Know Her! · Release handoff · 28 December 2026
 
 **Update on local main.** Read [the integration record](INTEGRATION.md) and [capital tests](BALANCE.md). The pause, build references and Hall figures below describe the earlier public beta. Both local lines of work are already merged. Keep the public tests and release decision separate.
 

@@ -1,31 +1,36 @@
 import { signal } from '@preact/signals'
+import { filePrefix, gameTitle } from '../i18n/title'
 import { onLocalSave } from '../match'
 import { encrypt, maxFile, type Unlock } from './crypto'
 import { localEntry, type Archive, type Options } from './saves'
 
-const extension = '.ravenfjord'
+const extension = '.slayer'
+const fileName = filePrefix + '-Saves' + extension
+// Keep existing synced files in place. Only new files get the new extension.
+const readable = [extension, '.ravenfjord']
+export const vaultAccept = readable.join(',')
 const type = 'application/octet-stream'
-const config = {
-  types: [{ description: 'Ravenfjord', accept: { [type]: [extension] } }],
+const config = (extensions: string[]) => ({
+  types: [{ description: gameTitle, accept: { [type]: extensions } }],
   excludeAcceptAllOption: true,
-}
+})
 type Pickers = {
-  showSaveFilePicker?: (options: typeof config & { suggestedName: string }) => Promise<FileSystemFileHandle>
-  showOpenFilePicker?: (options: typeof config & { multiple: false }) => Promise<FileSystemFileHandle[]>
+  showSaveFilePicker?: (options: ReturnType<typeof config> & { suggestedName: string }) => Promise<FileSystemFileHandle>
+  showOpenFilePicker?: (options: ReturnType<typeof config> & { multiple: false }) => Promise<FileSystemFileHandle[]>
 }
 const pickers = () => window as Window & Pickers
 export const linkedFiles = () => !!pickers().showSaveFilePicker && !!pickers().showOpenFilePicker
 export const pickNew = () =>
-  pickers().showSaveFilePicker!({ ...config, suggestedName: 'Ravenfjord' + extension })
+  pickers().showSaveFilePicker!({ ...config([extension]), suggestedName: fileName })
 export async function pickExisting() {
-  const [handle] = await pickers().showOpenFilePicker!({ ...config, multiple: false })
+  const [handle] = await pickers().showOpenFilePicker!({ ...config(readable), multiple: false })
   if (!handle) throw Error()
   return handle
 }
 export function download(raw: string) {
   const url = URL.createObjectURL(new Blob([raw], { type }))
   const link = document.createElement('a')
-  link.download = 'Ravenfjord' + extension
+  link.download = fileName
   link.href = url
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60000)

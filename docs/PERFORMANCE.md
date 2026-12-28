@@ -1,4 +1,4 @@
-# Ravenfjord performance checks
+# Slayer… I Barely Know Her! · Performance checks
 
 ## 28 December 2026 · Public beta on the Mac
 

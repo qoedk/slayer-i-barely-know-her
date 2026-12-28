@@ -74,6 +74,7 @@ async function take(page) {
   const download = page.waitForEvent('download')
   await choose(page, 'Download encrypted copy')
   const file = await download
+  assert.equal(file.suggestedFilename(), 'Slayer-Saves.slayer')
   const buffer = await readFile(await file.path())
   await file.delete()
   assert(!buffer.includes('Disposable round trip'))
@@ -83,7 +84,7 @@ async function open(page, buffer, secret, key = false) {
   await choose(page, 'Unlock a vault')
   await page
     .locator('input[type=file]')
-    .setInputFiles({ name: 'Test.ravenfjord', mimeType: 'application/octet-stream', buffer })
+    .setInputFiles({ name: 'Slayer-Saves.slayer', mimeType: 'application/octet-stream', buffer })
   if (key) await choose(page, 'Use recovery key')
   await page.getByLabel(key ? 'Recovery key' : 'Vault password', { exact: true }).fill(secret)
   await choose(page, 'Unlock')

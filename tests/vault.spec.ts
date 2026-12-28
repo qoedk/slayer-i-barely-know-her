@@ -17,7 +17,7 @@ async function seed(page: Page) {
   )
   await page.reload()
   await button(page, 'Cloud saves').click()
-  await expect(page.getByText('Ravenfjord keeps', { exact: false })).toBeVisible()
+  await expect(page.getByText('Slayer… I Barely Know Her! keeps', { exact: false })).toBeVisible()
   await button(page, 'Create a vault').click()
   await page.locator('input[autocomplete="new-password"]').first().fill(pass)
   await page.locator('input[autocomplete="new-password"]').last().fill(pass)
@@ -26,6 +26,33 @@ async function seed(page: Page) {
   return key
 }
 
+test('menu credits and the synced file picker use the game title and accept both save extensions', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showOpenFilePicker', {
+      value: async (config: unknown) => {
+        sessionStorage.setItem('testOpenOptions', JSON.stringify(config))
+        const folder = await navigator.storage.getDirectory()
+        return [await folder.getFileHandle('older.ravenfjord', { create: true })]
+      },
+    })
+  })
+  await page.goto('./?menu')
+  await button(page, 'Credits').click()
+  const credits = page.locator('section:has(a.licences)')
+  await expect(credits).toContainText('Slayer… I Barely Know Her!')
+  await expect(credits).not.toContainText('Ravenfjord')
+  await page.screenshot({path: info.outputPath('credits.png')})
+  await button(page, 'Back').click()
+  await button(page, 'Cloud saves').click()
+  await button(page, 'Unlock a vault').click()
+  await button(page, 'Choose synced file').click()
+  await expect(page.getByText('older.ravenfjord')).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('testOpenOptions')!))).toMatchObject({
+    types: [{description: 'Slayer… I Barely Know Her!', accept: { 'application/octet-stream': ['.slayer', '.ravenfjord'] }}],
+    multiple: false,
+  })
+})
+
 test('encrypted transfer to a fresh browser, recovery, password change, safe restore and play', async ({
   page,
   browser,
@@ -33,7 +60,9 @@ test('encrypted transfer to a fresh browser, recovery, password change, safe res
   const recovery = await seed(page)
   const file = page.waitForEvent('download')
   await button(page, 'Download encrypted copy').click()
-  const raw = await readFile(await (await file).path(), 'utf8')
+  const copy = await file
+  expect(copy.suggestedFilename()).toBe('Slayer-Saves.slayer')
+  const raw = await readFile(await copy.path(), 'utf8')
   expect(raw).not.toContain('Private match')
   expect(await page.context().cookies()).toEqual([])
   const device = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -42,6 +71,7 @@ test('encrypted transfer to a fresh browser, recovery, password change, safe res
     await button(device, 'Cloud saves').click()
     await device.screenshot({ path: info.outputPath('privacy.png') })
     await button(device, 'Unlock a vault').click()
+    await expect(device.locator('input[type=file]')).toHaveAttribute('accept', '.slayer,.ravenfjord')
     await device.locator('input[type=file]').setInputFiles({
       name: 'one.ravenfjord',
       mimeType: 'application/octet-stream',
@@ -87,14 +117,20 @@ test('synced folder path updates an opted-in named slot in play and refuses a ch
   // Exercise an actual Chromium file and writer. Only replace the native picker.
   await page.addInitScript(() => {
     Object.defineProperty(window, 'showSaveFilePicker', {
-      value: async () =>
-        (await navigator.storage.getDirectory()).getFileHandle('save.ravenfjord', { create: true }),
+      value: async (config: unknown) => {
+        sessionStorage.setItem('testSaveOptions', JSON.stringify(config))
+        return (await navigator.storage.getDirectory()).getFileHandle('save.ravenfjord', { create: true })
+      },
     })
   })
   await seed(page)
   await page.getByLabel('Update this file').check()
   await button(page, 'Save in synced folder').click()
   await expect(page.getByText(/File verified/)).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('testSaveOptions')!))).toMatchObject({
+    suggestedName: 'Slayer-Saves.slayer',
+    types: [{ description: 'Slayer… I Barely Know Her!', accept: { 'application/octet-stream': ['.slayer'] } }],
+  })
   const read = () =>
     page.evaluate(async () => {
       const handle = await (await navigator.storage.getDirectory()).getFileHandle('save.ravenfjord')
@@ -203,7 +239,9 @@ test('name, profile and update choices apply only to the selected slot', async (
   await names.check()
   const file = page.waitForEvent('download')
   await button(page, 'Download encrypted copy').click()
-  const raw = await readFile(await (await file).path(), 'utf8')
+  const copy = await file
+  expect(copy.suggestedFilename()).toBe('Slayer-Saves.slayer')
+  const raw = await readFile(await copy.path(), 'utf8')
   const contents = JSON.parse((await unlock(raw, pass, 'password')).contents)
   expect(contents.entries).toHaveLength(1)
   expect(contents.entries[0].slot).toBe(2)

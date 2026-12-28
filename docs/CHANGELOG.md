@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Use the game title on player screens and downloads
+
+- `src/i18n/{title,en,menu,diagnostics,vault}.ts`, `src/{diagnosticReport,telemetry}.ts` and `src/vault/{drive.ts,panel.tsx}` now use **Slayer… I Barely Know Her!** on credits, file choices, privacy and reports. The downloads are `Slayer-Saves.slayer`, `Slayer-Playlog-YYYY-MM-DD.json` and `Slayer-Performance-YYYY-MM-DD.zip`. Kept Ravenfjord as the Viking settlement and retained earlier storage keys, file format, locks and linked files. Both old and new save extensions are accepted.
+- Updated the licence heading, public report template, README, test and save guides, export examples, offline and transfer tools and new study headings. Earlier reports retain their actual filenames. No change to previous packages or to the contents of encrypted files.
+- On the production build all seven targeted browser tests passed in `tests/{vault,harbour,diagnostics}.spec.ts`. Checked the actual credit and privacy panels at 1280 × 720, both picker configurations, the old extension, new downloads, synthetic save transfer, recovery, an existing linked file and match IDs across JSON and ZIP. Real provider sync, live travel and hardware remain under [release checks](CONSOLIDATED_PLAN.md#ordered-work).
+
 ## 2026-12-29 · Codex · Fixed queen colours and national name rolls
 
 - The old blue-green filter in `src/render/royal.ts` left every Amazon dress unchanged at playing zoom. `src/data/wardrobe.ts`, `src/render/queen.ts` and the court-specific models now apply the unlocked finish to the actual cloth, enamel or lights. Preserved original recipes, prices, ownership and the `fjord`, `wine`, `aurora` and `ravenfjord.royal.v1` identifiers. The wallet says which finish is worn and which are already owned.

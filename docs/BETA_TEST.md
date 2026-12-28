@@ -1,4 +1,4 @@
-# A private playtest for Ravenfjord
+# Slayer… I Barely Know Her! · Private playtest
 
 Run eight sessions of 30–60 minutes. Choose four people new to the game and four returning players. Keep the notes below local. Do not collect names, contact details, account identifiers, locations or IP addresses. A player can stop at any point. Do not record their password, recovery key, screen, browser storage or encrypted file.
 

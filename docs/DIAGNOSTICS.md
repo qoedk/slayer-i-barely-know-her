@@ -1,5 +1,7 @@
 # Gameplay performance reports
 
+New downloads are named `Slayer-Playlog-YYYY-MM-DD.json` and `Slayer-Performance-YYYY-MM-DD.zip`. Earlier files beginning with `ravenfjord-playlog-` or `Ravenfjord-Performance-` still work. Pair files by their recorded match ID, build and setup. A date or a download suffix alone cannot identify a game.
+
 Recording starts with the match. The overlay starts hidden. Open **Performance & diagnostics** in the guide or **Pause → Diagnostics** to change either setting. Turning recording off keeps existing measurements until reset or page exit. The overlay resets between matches. The recording preference persists and the local play log retains summaries of recorded matches.
 
 * Press **F3** to toggle FPS. The detailed overlay also shows draw calls, triangles, simulation time per tick, draw submission time per frame and player soldiers. These values update about once a second.
@@ -32,7 +34,7 @@ Open **Pause → Diagnostics → Play log → Download play log**. Find the matc
 * Follow a `sighting` into a `muster`, `attack`, `retarget` or `attackEnded`. A launch does not prove a hit. Check `firstContact` for the first combat anywhere and `damage` for hits on a specific structure. A `townAttack` is a separate dispatch. Ship events distinguish boarding from embarkation. Training and losses exclude units moving between transports, garrisons and the field. A player disband order appears as `disbanded` in the main events.
 * A `decision` records a change in what the main army is doing or waiting for. For example, `noFreshTarget` means its reports expired, `noViableAttack` means the current force found no suitable attack and `homeAlarm` means enemies threatened the capital. The rival can continue building while the army waits. Divide each entry of `decisionTicks` by 20 to get the recorded game seconds spent in that state. A `reassigned` event follows a worker changing resources or taking over as builder. During a siege, `recovery.damageTicks` and `recovery.quietTicksLeft` separate the damage delay from the wait for the remaining attackers to withdraw. The `frontier` list keeps active outposts visible after the capital falls.
 
-For a quick comparison run `bun tools/playlog.ts path/to/ravenfjord-playlog.json`. The rival table includes the Scout share of Grain spending, main hall tier, capital sites, outposts, army launches and latest decision. A blank cell means the recording has no value for that field.
+For a quick comparison run `bun tools/playlog.ts path/to/Slayer-Playlog-YYYY-MM-DD.json`. The rival table includes the Scout share of Grain spending, main hall tier, capital sites, outposts, army launches and latest decision. A blank cell means the recording has no value for that field.
 
 Ticks run at 20 per game second. The archive keeps the first 200 activity rows and the latest 2,200 when full. `counts` includes the omitted middle rows and `omitted` gives their number. A reload starts a new recording with the current balances and units. It cannot reconstruct earlier decisions. The recorder observes the game and never supplies intelligence to the AI.
 

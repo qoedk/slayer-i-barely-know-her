@@ -1,5 +1,5 @@
 ---
-name: Ravenfjord game report
+name: Slayer… I Barely Know Her! · Game report
 about: Report a bug or a confusing interaction in a match
 title: ''
 labels: ''

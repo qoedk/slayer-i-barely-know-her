@@ -1,9 +1,10 @@
+import { gameTitle } from './title'
 export const vaultText = {
   title: 'Cloud saves',
   lead: 'Keep your games in a private, encrypted file. Choose a folder your device already syncs, such as iCloud Drive or OneDrive. Open the same file on another computer to continue.',
   privacy: 'Your storage and privacy',
   notice:
-    'Ravenfjord keeps local saves and settings in this browser. The game sets no login or tracking cookies and asks for no email or location. GitHub Pages logs visitor IP addresses for security on the public site.',
+    gameTitle + ' keeps local saves and settings in this browser. The game sets no login or tracking cookies and asks for no email or location. GitHub Pages logs visitor IP addresses for security on the public site.',
   more: 'How file sync works',
   details:
     'Only the slots you select go into the encrypted file. The game never sends the file, password or key to a game server. Your drive service handles sync and sees the file name, size and timing. Wait for sync before changing devices.',
@@ -31,7 +32,7 @@ export const vaultText = {
   forgot: 'Use recovery key',
   remember: 'Use password',
   unlock: 'Unlock',
-  invalid: 'Could not open this file. Check the password or recovery key and use a complete Ravenfjord file.',
+  invalid: 'Could not open this file. Check the password or recovery key and use a complete encrypted save file.',
   fileError: 'Could not write the file. Check access and free space. Your local saves are unchanged.',
   exists: 'Choose a new file name. Unlock an existing vault first to update it.',
   status: {
@@ -64,7 +65,7 @@ export const vaultText = {
     'Choose Download encrypted copy after making changes. Restored saves remain in this browser when the vault locks.',
   autoTip:
     'Automatic updates work while this vault is unlocked. Closing or refreshing the tab locks it. Restored local saves remain on this device.',
-  chooseFile: 'Choose a .ravenfjord file first.',
+  chooseFile: 'Choose an encrypted save file first.',
   cancel: 'Cancel',
   offline:
     'This browser uses manual transfers. Download the encrypted file to your synced folder. Open it again after changing devices.',

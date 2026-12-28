@@ -1,4 +1,4 @@
-// Run with bun tools/playlog.ts path/to/ravenfjord-playlog.json. Summarises the
+// Run with bun tools/playlog.ts path/to/Slayer-Playlog.json. Summarises the
 // play logs downloaded from the pause menu, one row per match, then the pooled
 // figures that most often point at balance problems.
 import { readFileSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { insights, type PlayLog } from '../src/telemetry'
 
 const file = process.argv[2]
 if (!file) {
-  console.error('Usage: bun tools/playlog.ts ravenfjord-playlog.json')
+  console.error('Usage: bun tools/playlog.ts Slayer-Playlog.json')
   process.exit(1)
 }
 const data = JSON.parse(readFileSync(file, 'utf8')) as { matches: PlayLog[] }

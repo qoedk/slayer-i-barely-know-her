@@ -1,11 +1,11 @@
-// Run from the repository with node tools/check-offline.mjs path/to/Ravenfjord.pyz
+// Run from the repository with node tools/check-offline.mjs path/to/Slayer.pyz
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { chromium } from '@playwright/test'
 
 const archive = process.argv[2]
-assert(archive?.endsWith('.pyz'), 'Provide a built Ravenfjord archive')
+assert(archive?.endsWith('.pyz'), 'Provide a built Slayer archive')
 const child = spawn('python3', [archive], { stdio: ['ignore', 'pipe', 'inherit'] })
 let browser
 try {

@@ -18,7 +18,7 @@ export const menu = {
   credits: 'Credits',
   voices: 'Queen voices recorded with ElevenLabs',
   scores: 'Court music · Suno and OpenAI Sound',
-  art: 'Opening film and artwork · Ravenfjord game models',
+  art: 'Opening film and artwork · In-game models',
   software: 'Three.js · Preact · fflate',
   licences: 'Software and font licences',
   type: 'Typefaces · Jost and Georgia',

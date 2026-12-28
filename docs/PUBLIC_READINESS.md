@@ -1,4 +1,4 @@
-# Ravenfjord public release plan
+# Slayer… I Barely Know Her! · Public release plan
 
 **[Open the implementation checklist and release evidence](RELEASE_STATUS.md)** for completed changes, player instructions and outstanding work. The original targets below describe the starting build.
 

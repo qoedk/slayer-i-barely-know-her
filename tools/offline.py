@@ -1,7 +1,7 @@
 """Pack the production game into a self-contained Python 3 archive.
 
-Build with python3 tools/offline.py path/to/Ravenfjord.pyz after bun run build.
-Run using python3 path/to/Ravenfjord.pyz. Only the files in the archive are served.
+Build with python3 tools/offline.py path/to/Slayer.pyz after bun run build.
+Run using python3 path/to/Slayer.pyz. Only the files in the archive are served.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -120,11 +120,11 @@ class Game(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if not sys.argv[0].endswith(".pyz"):
         if len(sys.argv) != 2:
-            sys.exit("Usage: python3 tools/offline.py /path/to/Ravenfjord.pyz")
+            sys.exit("Usage: python3 tools/offline.py /path/to/Slayer.pyz")
         package(Path(sys.argv[1]))
     else:
         with ZipFile(sys.argv[0]) as game, ThreadingHTTPServer((HOST, PORT), Game) as server:
-            print(f"Play Ravenfjord at http://{HOST}:{PORT}/  ·  Press Ctrl+C here to stop.", flush=True)
+            print(f"Play Slayer… I Barely Know Her! at http://{HOST}:{PORT}/  ·  Press Ctrl+C here to stop.", flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:

@@ -54,7 +54,9 @@ test('local report, shortcuts, privacy, reset and end-of-match controls', async 
   const pending = page.waitForEvent('download')
   await page.getByText(t.save, { exact: true }).click()
   const download = await pending
+  expect(download.suggestedFilename()).toMatch(/^Slayer-Performance-\d{4}-\d{2}-\d{2}\.zip$/)
   const files = unzipSync(await readFile(await download.path()))
+  expect(strFromU8(files['summary.html']!)).toContain('Slayer… I Barely Know Her! · Performance report')
   await page.context().setOffline(false)
   for (const path of [
     'summary.html',

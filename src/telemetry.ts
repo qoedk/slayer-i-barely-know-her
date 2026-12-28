@@ -1,3 +1,4 @@
+import { filePrefix } from './i18n/title'
 import {battleType} from './data/modes'
 import {format} from './i18n/modes'
 import { historyLimits as limits } from './data/diagnostics'
@@ -563,7 +564,7 @@ export function download() {
   )
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }))
-  a.download = 'ravenfjord-playlog-' + new Date().toISOString().slice(0, 10) + '.json'
+  a.download = filePrefix + '-Playlog-' + new Date().toISOString().slice(0, 10) + '.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

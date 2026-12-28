@@ -1,6 +1,7 @@
+import { gameTitle } from './title'
 import { script } from './yrsa'
 export const en = {
-  title: 'Slayer… I Barely Know Her!',
+  title: gameTitle,
   location: 'Ravenfjord',
   type: 'Viking harbour',
   queen: 'Yrsa Major',

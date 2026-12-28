@@ -12,6 +12,7 @@ import {
   lockRevision,
   driveStatus,
   linkedFiles,
+  vaultAccept,
   pickNew,
   pickExisting,
   permit,
@@ -284,7 +285,7 @@ function VaultSession({ refresh, close, revision }: Controls & { revision: numbe
               ref={file}
               type="file"
               hidden
-              accept=".ravenfjord"
+              accept={vaultAccept}
               onChange={(e) => {
                 const next = fileInput(e.currentTarget)
                 if (next) setSource(next)

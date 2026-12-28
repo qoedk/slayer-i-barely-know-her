@@ -1,3 +1,4 @@
+import { filePrefix } from './i18n/title'
 import { activeLog } from './telemetry'
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js'
 import type { WebGLRenderer } from 'three'
@@ -178,7 +179,7 @@ export function saveReport(data: Snapshot, renderer: WebGLRenderer, settings: Se
     new Blob([new Uint8Array(zipSync(files, { level: 1 }))], { type: 'application/zip' }),
   )
   a.href = url
-  a.download = 'Ravenfjord-Performance-' + new Date().toISOString().slice(0, 10) + '.zip'
+  a.download = filePrefix + '-Performance-' + new Date().toISOString().slice(0, 10) + '.zip'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), limits.detailMs)
 }

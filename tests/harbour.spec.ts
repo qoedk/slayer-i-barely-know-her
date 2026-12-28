@@ -1005,6 +1005,7 @@ test('tower map logs both difficulty changes and the live rival economy in the d
   const ready = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download play log' }).click()
   const file = await ready
+  expect(file.suggestedFilename()).toMatch(/^Slayer-Playlog-\d{4}-\d{2}-\d{2}\.json$/)
   const log = JSON.parse((await readFile(await file.path(), 'utf8'))).matches.at(-1)
   expect(log.setup).toMatchObject(setup)
   expect(log.difficulty).toBe(3)

@@ -34,6 +34,7 @@ try {
     const { makeVillager: old } = await import('/output/workers/before/src/render/villagers.ts')
     const { makeVillager: current } = await import('/src/render/villagers.ts')
     const { courtFor } = await import('/src/i18n/registry.ts')
+    const { gameTitle } = await import('/src/i18n/title.ts')
     const { factionSlug } = await import('/src/data/dynasty.ts')
     const { settings } = await import('/src/data/harbour.ts')
     const { lakePortraits } = await import('/src/data/portraits.ts')
@@ -286,7 +287,7 @@ try {
         g.textAlign = 'left'
         g.font = '600 26px system-ui'
         g.fillStyle = '#ffedcd'
-        g.fillText('Ravenfjord   /   Workers of the three courts', 27, 45)
+        g.fillText(gameTitle + '   /   Workers of the three courts', 27, 45)
         g.fillStyle = '#abd8e9'
         g.font = '600 17px system-ui'
         g.textAlign = 'center'

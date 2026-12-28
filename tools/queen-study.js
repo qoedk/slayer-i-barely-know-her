@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { courts } from '../src/i18n/registry'
+import { gameTitle } from '../src/i18n/title'
 import { settings } from '../src/data/harbour'
 import { fitting } from '../src/data/wardrobe'
 import { rivalQueen } from '../src/render/frostholm'
@@ -265,10 +266,10 @@ export function finish() {
   const faces = card(24 + columns * 326, 90 + 318 * Math.ceil(family.length / columns))
   const play = card(1376, family.length * 632)
   const neutral = card(1000, family.length * 202)
-  label(sheet, 'Ravenfjord   ·   The four ages', sheet.canvas.width / 2, 43, 33)
+  label(sheet, gameTitle + '   ·   The four ages', sheet.canvas.width / 2, 43, 33)
   label(
     faces,
-    'The queens of Ravenfjord',
+    gameTitle + '   ·   Queens of the courts',
     faces.canvas.width / 2,
     53,
     35,

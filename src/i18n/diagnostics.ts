@@ -1,3 +1,4 @@
+import { gameTitle } from './title'
 export const diagnosticsText = {
   title: 'Performance & diagnostics',
   monitor: 'Record performance',
@@ -46,7 +47,7 @@ export const diagnosticsText = {
   soldiers: 'Soldiers',
   ms: 'ms',
   heap: 'JS heap (MiB)',
-  report: 'Ravenfjord performance report',
+  report: gameTitle + ' · Performance report',
   chart: 'Horizontal axis shows active play time in seconds. Each chart uses its own vertical scale.',
   fields:
     'Frame percentiles and the slowest 1% and 0.1% FPS estimates use millisecond bins capped at 5,000 ms. CPU and simulation times are wall-clock measurements. Draw submission includes CPU work and possible GPU waits. GPU time is unavailable. Blank heap readings indicate unsupported browsers.',

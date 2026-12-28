@@ -211,7 +211,7 @@ On Medium, a second production building can train troops alongside the first at 
 3. Travel on to The Narrows, Saltwick and Grudge Hall. A patrol can send an unsupported group back
    towards the meadow. Supply caches can be collected once each.
 4. Click the minimap or regional chart to look around. **Home** returns the camera to the settlement.
-   **F** selects Yrsa and centres the camera. **K** frames all of Ravenfjord. **V** switches to the harbour close-up.
+   **F** selects Yrsa and centres the camera. **K** frames your settlement. **V** switches to the harbour close-up.
 
 ### Grow the village
 
@@ -324,10 +324,10 @@ combat upgrades add 35% power. Individual buildings gain beds, cargo, storage bo
 or boat capacity at each level.
 
 Press **Space** to rename your queen, roll a stage name, choose pronouns, toggle the beard or change
-her appearance. Stella’s choices change her filaments and lights. Dee’s change the metalwork and enamel on her hovering motherboard.
+her appearance. Each roll stays within your queen’s court and skips her current name. Stella’s choices change her filaments and lights. Dee’s change the metalwork and enamel on her hovering motherboard.
 In Ravenfjord the Hostess boosts harvests, the Oracle sees farther and the Valkyrie deals more magic damage.
-Earn Renown from finished buildings, ages, battles, watchposts and Frostholm. Spend it on a new look.
-Your queen, outfits and remaining Renown are stored in this browser.
+Earn Renown from finished buildings, ages, battles, watchposts and Frostholm. The two extra colours cost 25 and 60 Renown. Once you own a colour, you can wear it at all four ages and switch back for free. For the Amazons, try Crimson and Obsidian alongside the original Bronze.
+Your queen, outfits and remaining Renown are stored in this browser for each court.
 
 ### Harbour life
 
@@ -362,7 +362,7 @@ See the [setup and regression checklist](docs/WORKFLOW.md) before changing court
 
 Develop each [WIP campaign](campaigns/README.md) in its own folder under `campaigns/`. The index links to the stories, decision trees, endings and implementation briefs.
 
-Pushes to `main` run the checks in [Publish Ravenfjord](.github/workflows/pages.yml).
+Pushes to `main` run the checks in [the publication workflow](.github/workflows/pages.yml).
 GitHub Pages serves the production build from `dist` after verification.
 
 - `bun run verify` runs strict type checking, lint, simulation tests and a production build.
@@ -375,7 +375,7 @@ GitHub Pages serves the production build from `dist` after verification.
   (the default), each match includes its own performance timeline. For hardware and recent frame times
   also download **Performance & diagnostics → Download performance report** before leaving the match.
   Compare the ZIP's `session.json` matchId with the JSON match id. A reload starts a separate recording.
-  `bun tools/playlog.ts ravenfjord-playlog-<date>.json` pools a download into balance findings.
+  `bun tools/playlog.ts Slayer-Playlog-<date>.json` pools a download into balance findings.
 - `bun run test:e2e` exercises the harbour, economy, expedition and army controls at 1280×720. Playwright starts or
   reuses the local server on port 5187. It uses Chrome by default. Set `PW_BROWSER=chromium` for Playwright's installed Chromium.
 - After `bun run build`, use the [production browser checks](docs/GRAPHICS.md#production-browser-checks) to test
