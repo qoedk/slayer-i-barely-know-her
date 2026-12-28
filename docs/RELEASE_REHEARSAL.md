@@ -136,6 +136,14 @@ After [89b0776 reached GitHub Pages](https://github.com/qoedk/slayer-i-barely-kn
 
 In 20 more public Chrome games at 1280 × 720, one per court, the two building sheets were ready at first inspection of Build and the aircraft sheet was ready at first inspection of the Airfield in every game. Of those 60 observations, 59 decoded within the same rounded millisecond and one took 5 ms. The network requests had started earlier. These are measurements of the delay on opening the menu. Download time depends on the connection. Each test visited all four wardrobe stages, toggled the beard, chose the court's own blueprint at Crown and queued its three aircraft at Legend. All 60 aircraft entered play in the selected order. These test games supplied resources, advanced the ages and shortened training times.
 
+## Worker bodies and capture
+
+[Compare the three workforces](FANTASY_WORKERS.md) against the shared outfits in 11cb415 and the Pelagia update in f87beea. The first mirror comparison gave friendly and rival sprites identical wings and machines identical bodywork. They now follow the rose colour on the opposing jelly bells. The outpost also shows the correct trade models and hammer on each team. A vertex check caught the hammer inside the face on the upward stroke. The new arc keeps the point of contact and clears the housing.
+
+On a combined preview, 22 focused model checks passed. The moving portraits matched all 18 frames. The pointer replay exercised all 20 courts at 1024, 1280 and 1440 pixels wide and at camera spans 14, 28 and 34. All 1,620 checks passed, including reverse and edge drags, empty space and workers close to a roof. The final jelly greeting changed during integration. The 144 comparison frames for carrying and working remained byte-identical.
+
+With f87beea integrated, local verification passed 1,031 checks including four in the power harness. On the combined production build, Chrome WebGL 2, Chrome WebGL 1, Firefox and WebKit each passed the three court cases. They selected one worker, then all six behind an outpost, changed the owner twice and checked the visible group. These are isolated visual fixtures. The simulation tests separately cover founding a settlement, occupation and restoring a saved match.
+
 ## Disband units
 
 Select a mixed force and choose **Disband**. The first number counts only the units that can leave. The game freezes while the second step lists villagers, army, ships, carried goods at risk and the protected count. The first keyboard action keeps all units. Confirming discards goods without a refund, clears any departing villagers from the escort and frees population. A dock in Balanced redistributes the surviving boats. **End escort** on the map only separates the group.
@@ -146,6 +154,7 @@ Select a mixed force and choose **Disband**. The first number counts only the un
 - Looking at the screenshots exposed a crowded manifest at 1024 px. The mixed bar can use the space alongside the camera, with wider cells for the load and stance buttons and enough room for larger type. Repeating the narrow trial with an 18 px minimum in Firefox exposed two more overflow cases. Widening those cells and letting the bar grow vertically fixed both.
 - [Disband and lethal hits](art/disband-effects.jpg) compares two renderers in a local Vite replay with the same simulation. In the top row an order dismissed a villager and a guard at tick 67. The 8cb8b9e renderers on the left played two death effects. The new renderers on the right played none. Neither run charged any losses. In the bottom row attackers killed the same pair. Both versions recorded two losses and played two effects. The colour and greyscale review used 1280 × 720, span 22, Viking coast, seed 0, tick 76.
 - After integrating the Mali artwork from 11cb415, 41 Chrome production cases passed across the 20 nations. Eight additional checks covered the mixed selection, Disband and the keyboard controls in Firefox, WebKit and the applicable large-type cases.
+- With the new Fae artwork from a86ddcc, the focused Chrome rerun passed the Fae selection, Disband and mixed group cases. [Pages run 52336143912](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52336143912) deployed df14afb. The live revision and five script and stylesheet files matched the built copy. The two public group cases passed in Chrome, Firefox, Firefox with a minimum 18 px font and WebKit. All eight passed without a retry.
 
 ## Harbour collection
 

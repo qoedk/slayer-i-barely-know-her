@@ -5,6 +5,8 @@ import { Sculpt, gold } from './queen/sculpt'
 import { clothes, wardrobe, outfit, head, leather, type VillagerRole } from './folk/costume'
 import { machineBody, machineLimb } from './folk/automata'
 import { jellyBody, jellyLimb } from './folk/jellies'
+import { spriteBody } from './folk/sprites'
+import { hauler } from './folk/hauler'
 import { cargoFor } from './folk/cargo'
 
 export type { VillagerRole }
@@ -84,6 +86,7 @@ function clothedLimb(role: VillagerRole, s: number, body: Group, figure: Group, 
   arm.ball([0, -19, 0], [5.1, 6.21, 5.41], skin, 8)
   arm.ball([-s * 3.74, -16.89, 1.91], [2.28, 3.6, 2.17], skin, 6, s * 0.38)
   const elbow = arm.addTo(shoulder)
+  if (fabric === 'sprite') return { shoulder, elbow, hip: undefined }
   leg.line(
     [
       [0, 0, 0],
@@ -146,15 +149,28 @@ export function makeVillager(
   const armoured = fabric === 'axiomArmour'
   const machine = armoured || (style === 'presswork' && fabric === 'axiom')
   const jelly = style === 'upfall' && fabric === 'pelagia'
-  if (!machine && !jelly) outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
-  const face = jelly
-    ? jellyBody(role, body, rival)
-    : machine
-      ? machineBody(role, body, armoured)
-      : head(role, seed, fabric, compact).addTo(body)
+  // Armoured troops keep the walker. Porters and carpenters carry a lifting frame on tracks.
+  const crawler =
+    machine && !armoured && (role === 'porter' || role === 'carpenter')
+      ? hauler(body, figure, role, compact, rival)
+      : undefined
+  if (machine && !armoured) body.name = 'work-machine'
+  const flutter = fabric === 'sprite' ? spriteBody(body, role, compact, rival) : undefined
+  if (!machine && !jelly && !flutter) outfit(role, fabric, compact, style).addTo(body, [0, 0, 0], 0.82, true)
+  const face =
+    crawler?.face ??
+    (jelly
+      ? jellyBody(role, body, rival)
+      : machine
+        ? machineBody(role, body, armoured, rival)
+        : head(role, seed, fabric, compact).addTo(body))
+  if (flutter) face.name = 'sprite-face'
+  else if (machine && !armoured && !crawler) face.name = 'walker-display'
   const child = role === 'child'
-  face.position.set(0, child ? 99 : 102, 0)
-  if (child) face.scale.setScalar(1.13)
+  if (!crawler) {
+    face.position.set(0, child ? 99 : 102, 0)
+    if (child) face.scale.setScalar(1.13)
+  }
   const cargo = cargoFor(role).addTo(body)
   function limb(s: number) {
     const { shoulder, elbow, hip } = jelly
@@ -164,14 +180,14 @@ export function makeVillager(
         : clothedLimb(role, s, body, figure, fabric, compact)
     shoulder.position.set(s * 19.4, 75, 0)
     elbow.position.y = -19.5
-    hip.position.set(s * 9.15, jelly ? 57 : 42, 0)
+    hip?.position.set(s * 9.15, jelly ? 57 : 42, 0)
     const hand = new Group()
     hand.position.y = -19
     elbow.add(hand)
     return { s, hip, shoulder, elbow, hand }
   }
-  const right = limb(-1),
-    left = limb(1)
+  const right = crawler?.right ?? limb(-1),
+    left = crawler?.left ?? limb(1)
   const joints = [right, left]
   const loads = worker
     ? {
@@ -282,11 +298,15 @@ export function makeVillager(
       body.rotation.y = (chopping ? 0.94 : 0.32) * (0.5 - reach)
       body.position.y -= reach * (mining ? 7 : 3)
     }
+    flutter?.(t, offset, moving, reach)
+    crawler?.move(t, moving, reach)
     face.rotation.set(
       (casting || working ? 0.14 : -0.18) - 0.19 * pull + 0.026 * breath,
       0.19 * sin(t * 1.36 + offset) - 0.068 * stride,
       0.042 * sin(t * 1.99 + offset),
     )
+    // Keep eyes visible beneath the front petal at playing zoom.
+    if (flutter && !casting && !working) face.rotation.x -= 0.24
     // Contract the bell on the upstroke. Cargo, tools and handlines keep their rigid anchors.
     const greeting = cheer || action === 'wave'
     const pulse = jelly && moving ? sin(beat * 0.5) : breath
@@ -309,12 +329,12 @@ export function makeVillager(
       if (prop.visible) prop.rotation.set(-0.88 + 0.38 * reach, 0, chopping ? 0.65 * (1 - reach) : 0)
     }
     for (const { s, hip, shoulder, elbow } of joints) {
-      if (jelly) {
+      if (hip && jelly) {
         // Trail behind the direction of travel and gather the streamers up on a deep dive.
         hip.rotation.x = (moving ? 0.43 : 0.09) + s * 0.16 * pulse - body.rotation.x
         hip.rotation.z = s * (0.12 + 0.14 * sin(t * 3 + offset + s))
         hip.scale.y = 1 - 0.34 * body.rotation.x
-      } else {
+      } else if (hip) {
         hip.rotation.x = s * stride * (child ? 0.52 : carry ? 0.29 : 0.37)
         // Lower the support leg through the arc so the planted boot stays on the quay.
         const lean = hip.rotation.x
@@ -362,8 +382,13 @@ export function makeVillager(
         lower = s < 0 && !task ? -0.61 : -1.06 + 0.66 * reach
         // Swing the tool outside the ears and headgear, then bring it back to the same contact point.
         side = task ? -0.24 : 0.07
-        if ((fabric === 'sprite' || machine) && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
         inward = task ? 0.36 : 0.56
+        if ((flutter || (machine && !armoured)) && s > 0) {
+          // Keep the handle outside the face until late in the downstroke.
+          const swing = (1 - reach) * (1 + (task ? 0.5 : 1.18) * reach)
+          side += (task ? 0.77 : 0.94) * swing
+          inward -= (task ? 0.6 : 1.16) * swing
+        } else if (armoured && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
         // Curl out around the rim, then return to the ordinary strike point.
         if (jelly && (task || s > 0)) {
           side += 0.8 * windup

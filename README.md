@@ -17,6 +17,8 @@ Press **Space** in a match, or double-click your queen. Press **1–4** to previ
 - [Take Stella Plasma to Factory Settings](https://qoedk.github.io/slayer-i-barely-know-her/?faction=pelagia&rival=axiom&seed=981). The Higher Jellies travel on crescent gliders and build over violet pools.
 - [Lead Dee Frag against the Fae](https://qoedk.github.io/slayer-i-barely-know-her/?faction=axiom&rival=fae&seed=981). Watch copper tracks spread from your workshops and recruit discounted siege engines.
 
+Watch a villager carry timber or swing a hammer. The Fae worker floats on lacewings. A jelly’s bell pulses as it moves. Motherboard’s builders and porters travel on tracks. [See the three workforces side by side](docs/FANTASY_WORKERS.md).
+
 See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship names, harbour jokes and workshop ideas.
 
 ## Start and pause

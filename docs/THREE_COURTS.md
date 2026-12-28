@@ -2,6 +2,8 @@
 
 ## In the game · 28 December 2026
 
+See the [workers in action](FANTASY_WORKERS.md) at the same camera height. The Dandy Lions hover on lacewings, the Higher Jellies use two arms and six trailing tendrils, and Motherboard has walking machines and tracked haulers. These silhouettes follow each crew’s owner even on another court’s terrain.
+
 All three courts have a [national Airfield and three aircraft](AIR_WINGS.md). Press **Space** during a match to see the current wardrobe. Press **4** to preview Legend and drag to turn the queen.
 
 | Court | Four stages from the actual game | Moving Legend companion |

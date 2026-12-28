@@ -1,4 +1,5 @@
-import { type Sculpt, type P, tau } from '../queen/sculpt'
+import type { Group } from 'three'
+import { Sculpt, type P, tau } from '../queen/sculpt'
 import type { Role } from '../../data/life'
 
 const ink = 0x185358,
@@ -13,10 +14,46 @@ export const petals = {
   carpenter: 0xbc6028,
 }
 
-// Attach the two wing pairs to the moving shoulder blades, leaving both hands free.
-// Curved opaque patches share the tunic draw and remain legible on dark ground.
-export function lacewings(g: Sculpt, role: Role) {
+// A hanging seed pod and two pointed sepals replace the cloth skirt and boots.
+// The hands and the hammer still use the same local centimetres as the other jobs.
+export function spriteBody(body: Group, role: Role, compact: boolean, rival: boolean) {
+  const shell = new Sculpt(compact)
+  shell.ball([0, 64, 0], [20, 25, 16], ink, 10)
+  shell.ball([0, 60, 6], [17, 20, 12], petals[role], 10)
+  shell.ball([0, 44, -7], [15, 17, 13], 0x87bf28, 8)
+  for (let j = 0; j < 6; j++) {
+    const a = (j * tau) / 6
+    shell.line(
+      [
+        [11 * Math.sin(a), 80, 11 * Math.cos(a)],
+        [18 * Math.sin(a), 71, 16 * Math.cos(a)],
+        [16 * Math.sin(a), 55, 15 * Math.cos(a)],
+      ],
+      [3, 6.6, 0.3],
+      j % 2 ? nectar : petals[role],
+      6,
+      4,
+    )
+  }
   for (const d of [-1, 1]) {
+    const vein = (v: number, x: number): P => [
+      d * (4 + 19 * v + x * 10 * Math.sin(v * Math.PI)),
+      50 - 35 * v - 8 * Math.sin(v * Math.PI),
+      -1 - 29 * v * v + 5 * x * x,
+    ]
+    shell.surface(
+      7,
+      4,
+      (u, v) => vein(u, 2 * v - 1),
+      (u, v) => (v === 0 || v === 1 ? ink : u < 0.7 ? 0x44a775 : 0xb3df3b),
+    )
+    shell.line([vein(0, 0), vein(0.5, 0), vein(1, 0)], [1.8, 1.1, 0.2], nectar, 4, 6)
+  }
+  shell.ball([0, 72, -19], [7, 10, 7], nectar, 6)
+  shell.addTo(body)
+  // Keep the wings distinct in a swinging pose, even when seen from high above.
+  const wings = [-1, 1].map((d) => {
+    const g = new Sculpt(compact)
     for (const upper of [true, false]) {
       function wing(u: number, v: number): P {
         const spread = Math.sin(Math.PI * u) ** 0.72
@@ -28,7 +65,19 @@ export function lacewings(g: Sculpt, role: Role) {
         ]
       }
       g.surface(9, 5, wing, (u, v) =>
-        v === 0 || v === 1 || u > 0.96 ? ink : u < 0.24 ? 0x3eaaa4 : upper ? pearl : 0x76d7e8,
+        v === 0 || v === 1 || u > 0.96
+          ? ink
+          : u < 0.24
+            ? rival
+              ? 0xb2245b
+              : 0x3eaaa4
+            : upper
+              ? rival
+                ? 0xff8da4
+                : pearl
+              : rival
+                ? 0xe53b79
+                : 0x76d7e8,
       )
       for (const v of [0.09, 0.52])
         g.line([wing(0, v), wing(0.39, v), wing(0.76, v), wing(1, v)], [1.73, 1.51, 1.08, 0.48], ink, 4, 5)
@@ -37,8 +86,18 @@ export function lacewings(g: Sculpt, role: Role) {
       g.ball([x, y, z], [3.3, 5.1, 2.1], upper ? petals[role] : nectar, 6, d * (upper ? -0.75 : 0.95))
     }
     g.ball([d * 11, 70, -16], [7, 13, 6], ink, 6, -d * 0.49)
+    const hinge = g.addTo(body, [d * 7, 72, -14])
+    hinge.name = 'lacewing'
+    return { d, hinge }
+  })
+  return (t: number, offset: number, travel: boolean, reach: number) => {
+    const flutter = t * (travel ? 24 : 14) + offset
+    const fold = 0.16 + 0.26 * Math.sin(flutter)
+    body.position.y += (travel ? 5 : 2.5) + 2.4 * Math.sin(4.3 * t + offset) - 2 * reach
+    for (const { hinge, d } of wings) {
+      hinge.rotation.set(-body.rotation.x - 0.09, d * fold, d * (0.14 * Math.cos(flutter) - 0.07), 'XYZ')
+    }
   }
-  g.ball([0, 72, -19], [7, 10, 7], nectar, 6)
 }
 
 export function sprout(g: Sculpt, role: Role, skin: number) {

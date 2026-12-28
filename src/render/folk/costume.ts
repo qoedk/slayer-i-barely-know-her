@@ -1,4 +1,4 @@
-import { lacewings, petals, sprout } from './sprites'
+import { petals, sprout } from './sprites'
 
 import { workwear } from '../fittings'
 import { Sculpt, cream, gold, glint, shade, tau, type P } from '../queen/sculpt'
@@ -83,7 +83,6 @@ function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number
 
 export function outfit(role: VillagerRole, fabric = 'wool', compact = false, style = '') {
   const g = new Sculpt(compact)
-  if (fabric === 'sprite') lacewings(g, role)
   const trim = workwear(style)
   if(trim && role!=='child'){
     const [cloth,button,cord]=trim

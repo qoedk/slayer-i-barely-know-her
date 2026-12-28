@@ -27,9 +27,9 @@ function attach(g: Batch, parent: Group) {
   return part
 }
 
-export function machineBody(role: Role, body: Group, armoured: boolean) {
+export function machineBody(role: Role, body: Group, armoured: boolean, rival = false) {
   const g = new Batch(true),
-    paint = armoured ? steel : enamel[role]
+    paint = armoured ? steel : rival ? 0xe53b79 : enamel[role]
   g.box([0, 44, 0], [32, 11, 22], ink)
   g.rod([0, 47, 0], [0, 62, 0], 10, steel)
   g.rod([0, 51, 0], [0, 56, 0], 13, copper)
