@@ -5,6 +5,12 @@ A desktop browser real-time strategy game where every faction is led by a queen.
 
 [Play in your browser](https://qoedk.github.io/slayer-i-barely-know-her/) · Desktop with WebGL 2 · [WebGL 1 compatibility and recovery](docs/GRAPHICS.md) · [Beta checklist](docs/RELEASE_STATUS.md)
 
+## Meet the queens
+
+[All 20 portraits](docs/art/queens/gallery.jpg) · [Hearth to Legend for every court](docs/art/queens/ages.jpg) · [Beard styles](docs/art/queens/beards.jpg)
+
+Press **Space** in a match, or double-click your queen. Press **1–4** to preview the ages and drag to turn. Each Legend has a moving companion. Look for the dragon behind Jade, the comet jelly beside Stella and the mechanical bat banking past Dee’s gears. Press **Escape** to return. A preview never changes the age of your settlement.
+
 ## Three new courts
 
 - [Ride with Polly Nation in Wishwick](https://qoedk.github.io/slayer-i-barely-know-her/?faction=fae&rival=pelagia&seed=981). Watch for dandelions around a finished house. Click Dot Comma twice at the pier.
@@ -295,9 +301,10 @@ combat upgrades add 35% power. Individual buildings gain beds, cargo, storage bo
 or boat capacity at each level.
 
 Press **Space** to rename your queen, roll a stage name, choose pronouns, toggle the beard or change
-hair and court silks. The Hostess boosts harvests, the Oracle sees farther and the Valkyrie deals more
-magic damage. Earn Renown from finished buildings, ages, battles, watchposts and Frostholm. Spend it
-on Mulberry and Aurora silks. Your queen, silks and remaining Renown are stored in this browser.
+her appearance. Stella’s choices change her filaments and lights. Dee’s change the metalwork and enamel on her hovering motherboard.
+In Ravenfjord the Hostess boosts harvests, the Oracle sees farther and the Valkyrie deals more magic damage.
+Earn Renown from finished buildings, ages, battles, watchposts and Frostholm. Spend it on a new look.
+Your queen, outfits and remaining Renown are stored in this browser.
 
 ### Harbour life
 

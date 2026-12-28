@@ -19,6 +19,8 @@ The first command writes two editable TypeScript files. It refuses to overwrite 
 
 For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages run from 0 to 3. Check idle, walk, flourish and reveal from the gameplay camera and in the wardrobe. The plain rig has no braids, crown or culture-specific train. In `src/data/queen.ts`, head controls hair, regalia controls costume and crown, scale controls face proportions, complexion sets skin, and stance sets head tilt. Body scales the rig, stride sets step cadence, sway controls head movement, and makeup sets iris, blush, contour, lid, lip, shadow and winged liner. Wig and beard are profile defaults. All courts generate their portrait from the current outfit. Add new geometry in `render/queen` and wire it through `render/queen.ts`. Check the rival in `render/frostholm.ts` and the portrait crop in `render/medal.ts` too.
 
+Compare the new figure with the [existing cast](QUEEN_PROGRESSION.md) before registering a court. Fit the optional national beard to its attachment and check its medal with the player’s saved colours. Verify the rival independently. Give the Legend companion its own articulated motion and a path clear of the queen while turning, walking and revealing. Measure all four wardrobe frames with `tools/wardrobe-bounds.ts` at the supported panel widths. Use a fitting creature or machine anatomy when the character calls for it.
+
 ## Authoring checklist
 
 | Area | Fill in the draft | Check in play |
@@ -30,6 +32,8 @@ For a fitting, call `makeQueen(age, draft.queen.design)` from the renderer. Ages
 | Town | Recruit names, replies, every town key with label and two interactions | Starting workers, new hires, idle chatter, children, vendors, animals, catches, deliveries and empty states |
 | Economy | Buildings, puns, completion comments and opening plans | Build cards, hints, cost errors, placement, construction, benefits, upgrades, repairs, capture, destruction and refunds |
 | Army and fleet | Unit names, AI roster, champion and three ship names | Recruit queues, scouts, troop tips, research, unit selection, enemy hover, transport, sinking, landing and summon limits |
+| Air wing | [National Airfield](AIR_WINGS.md), flying archer, bomber and transport | Building upgrades, group production, embarkation, landing, hover height, owner after capture and earlier queues after reload |
+| Library | National thumbnails and local names | Compare each with the actual building at playing zoom, read both levels and check the queue, cost and refund |
 | Progression | Chapters, three spells, six powers, trait | Research paths, unlocks, shrines, resources, cooldowns, status text, spell effects and distinctive bonus |
 | Art | Worker clothing, architecture, ships, units, icons and effects | Silhouette at game zoom, construction stages, flags, colours, projectiles, terrain contrast and rival markings |
 | Rival | Review the same identity from the other side | Raids, contact, defeat, retreat, return, outposts, diplomacy, secondary courts and victory |

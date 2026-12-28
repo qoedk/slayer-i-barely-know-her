@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Player guide and physical checks for the public beta
+
+- Added shortcuts and links to the twenty portraits and eighty stages in README.md. docs/THREE_COURTS.md now separates the released figures and aircraft from the original workshop concepts. docs/DESIGN.md distinguishes today’s wardrobe choices from future character creation. docs/CIVILISATION_TEMPLATE.md covers a fitted national beard, moving companion, Library images and aircraft.
+- docs/BETA_TEST.md now records stance switches, first pursuit, native trackpad presses, early Control release, drift, queued waypoints, drag selection beside buildings, turret groups and a two-device recovery exercise with no personal details. The earlier trial record 4124c35 passed Pages and its revision was served.
+- Checked the actual keyboard handlers, wardrobe keys and shipped models. Verified local reference targets and ran git diff --check. No runtime, dialogue, recording, data or save changes. Keep physical trackpads, device sync, independent play and listening reviews open.
+
 ## 2026-12-28 · Codex · Rival difficulty evidence through Stand Ground and direct orders
 
 - Summarised the [matched trials](RELEASE_TRIALS.md) and 66 linked CSVs in docs/release/. Kept historical openings, held-out games, both seats, other formats and crown data separate. Rival wins on Stand Ground were 20/36 completed raids and 16/39 completed strategic games at Medium, 37/40 and 21/37 at Hard. All 60 crown games finished. Difficulty separated those main duels more reliably than the crown and held-out samples. These are scripted results.

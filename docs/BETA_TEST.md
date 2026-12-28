@@ -24,7 +24,8 @@ Use the same tested build and desktop for both attempts in a pair. Keep the cour
 3. Ask the player to find the building that improves every house. Record the first building or control they choose. Ask which building the illustrated upgrade affects, what it costs and what the next level does. Ask for three queued jobs, then cancellation of only the middle one. A prepared save on the same build can provide a second Reading Room and armed towers for group upgrades.
 4. Save, leave the match and resume it. Compare job progress with what the player expected. Use a disposable game for any encrypted backup exercise. A player using a personal drive should complete all secret entry and file selection privately.
 5. Play the paired opening twice. At the first warning, ask what the opponent knows, where it may attack and what the player can do. Ask whether they could recover from an early mistake. Record why a match ended, including a session that ran out of time.
-6. If time permits, try Snatch Her Weave. Ask the player to identify the home stand, find a scout and explain what they would do if both crowns were missing. Check the same cues muted.
+6. First watch how the player moves troops without naming a stance. When they stop, ask where the player expected them to fight and what they would do to pursue a moving target. Record the displayed stance before and after each attempt, the first direct attack and any War Table change. Restoring a saved game may restore a different stance. This mattered in the [scripted comparison](RELEASE_TRIALS.md#other-starts-and-the-stance-control).
+7. If time permits, try Snatch Her Weave. Ask the player to identify the home stand, find a scout and explain what they would do if both crowns were missing. Check the same cues muted.
 
 ## Keep the record short
 
@@ -34,12 +35,26 @@ Use the same tested build and desktop for both attempts in a pair. Keep the cour
 | Battle, format, seed, terrain and both courts | |
 | First Library choice, expected price, result of Cancel | |
 | Pan, drag, double-click and first keyboard action after return | |
+| Starting stance, stance changes, first pursuit or missed attack | |
 | First attempt, warning, player's response, time, outcome, stated difficulty | |
 | Second attempt, warning, player's response, time, outcome, stated difficulty | |
 | What made another attempt feel winnable or unwinnable | |
 | Blocker, exact reproduction steps and voluntary issue reference | |
 
 Treat these sessions as observations of control clarity and possible blockers. They cannot establish a player win rate. If the player wants to share an issue, **Pause → Diagnostics → Report a problem** prepares a draft for review. A diagnostic ZIP is optional. Public issue reports are visible to other people. Never paste secrets into them.
+
+## Checks with the person holding the laptop
+
+Leave their system settings as they found them. Use a disposable match, a large patch of visible ground and two groups of five units. Record the build, browser, input method, display size and in-game camera settings. Keep the notes local.
+
+| Try it | What to check |
+| --- | --- |
+| Make ten short two-finger clicks, then ten Control-clicks on the Mac. Release Control early on some. Repeat the equivalent secondary clicks on the IdeaPad. | Count destinations reached, unrequested camera movements, duplicate waypoints and missed orders. An ordinary movement order should leave the group selected. |
+| Hold Shift and mark three corners. Repeat with the minimap and full chart. Follow with a deliberate right drag, a pinch and a two-finger scroll. | Record the route in order. A pan should move the view without adding an order. Note momentum after lifting both fingers and contact with the screen edge or system dock. |
+| At playing zoom drag from a building through a worker and a soldier. Repeat in reverse and grazing the outer unit. Double-click one soldier, then a turret. | Record the visible and selected counts. Look for an unexpected switch to buildings. Check that the selected turret group all receive the chosen affordable upgrade. |
+| Try a different court on foreign terrain. Inspect the Library and open all wardrobe ages. Turn the queen and return to the battle. | Ask which building each upgrade affects and what it will cost. Check the Legend companion against the back of the outfit, and that the preview changed neither the age nor the rival. |
+
+For a real drive check, keep an empty local slot on both devices. Make a **throwaway** match, save it in a new vault, and wait for the drive provider to finish syncing. On the second device restore with the password, advance the match, save it, and wait for sync. On the first device verify the later state with the recovery key. If testing an offline conflict, make separate copies before reconnecting. Retain both versions until the player has verified them. Record only the outcome, whether the later order survived, and whether both versions were recoverable. Never include a path, player name, credential, recovery key or file in the record. [Vault guide](CLOUD_SAVES.md)
 
 ## Release blockers
 

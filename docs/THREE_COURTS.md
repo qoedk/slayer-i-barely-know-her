@@ -1,5 +1,17 @@
 # The Dandy Lions, Pelagia and Axiom
 
+## In the game · 28 December 2026
+
+All three courts have a [national Airfield and three aircraft](AIR_WINGS.md). Press **Space** during a match to see the current wardrobe. Press **4** to preview Legend and drag to turn the queen.
+
+| Court | Four stages from the actual game | Moving Legend companion |
+| --- | --- | --- |
+| The Dandy Lions | [Polly’s petal cheeks, garden dress and wings](art/queens/fae.jpg) | [Bumblebee with an invitation](art/queens/fae-legend.jpg) |
+| The Higher Jellies | [Stella’s bell, blinking lenses and trailing streamers](art/queens/pelagia.jpg) | [Comet jelly with a pulsing jet](art/queens/pelagia-legend.jpg) |
+| The Motherboard | [Dee’s screen, power rails and hovering chassis](art/queens/axiom.jpg) | [Mechanical bat and two counter-rotating gears](art/queens/axiom-legend.jpg) |
+
+The workshop brief below retains the original concepts, including unused costumes and animations. See [all 80 stages](art/queens/ages.jpg) for the released versions.
+
 ## Implementation status · 18 December 2026
 
 The original workshop brief follows this section. This table describes the first playable implementation on the release branch. The workshop’s additional mechanics and animation beats remain proposals.

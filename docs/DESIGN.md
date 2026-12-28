@@ -285,12 +285,14 @@ spells and are the steel answer to magic.
 
 ### Queens
 
-**Wardrobe.** Space opens the wardrobe. Beard toggles one optional 3D sculpt for the selected queen’s court, regardless of map, rival, age or player name. The existing profile flag is sufficient. Show the style name by Hair. Hair plaits use the selected wig colour. Metalwork, stone, fins, cables and tendrils keep their own materials when a gown changes. The fitted medal leaves room for the tip below the chin. Use `node tools/beard-review.mjs output/beards [earlier-sheets]` to compare all four ages. `node tools/beard-gallery.mjs output/beards` renders the labelled collection.
+**Wardrobe.** Space opens the wardrobe. Beard toggles one optional 3D sculpt for the selected queen’s court, regardless of map, rival, age or player name. The existing profile flag is sufficient. Show the style beside Hair, Filaments or Metalwork as appropriate. Hair plaits use the selected wig colour. Metalwork, stone, fins, cables and tendrils keep their own materials when a gown changes. The fitted medal leaves room for the tip below the chin. Use `node tools/beard-review.mjs output/beards [earlier-sheets]` to compare all four ages. `node tools/beard-gallery.mjs output/beards` renders the labelled collection.
+
+**Current figures.** The [character and Legend studies](QUEEN_PROGRESSION.md) show all twenty courts from Hearth onwards. Use an individual sculpt, stance and movement for each queen. Polly’s wings move from the first stage. Stella is a jelly with a translucent bell and mobile streamers. Dee is a hovering motherboard at every age, with a working display, fan and tool joints. Keep her wholly mechanical. Preserve the player's wardrobe and the rival’s independent appearance. In the current game the player chooses cosmetics, name, pronouns and persona. The underlying body and facial structure belong to the court.
 
 Start with a named, dressed queen ready to play. Keep her name, roll a new one or type your own. Save her
 per faction and let the player rename her later. Anyone can be queen, including a man performing in drag.
 
-- **Appearance.** Choose build, face, facial hair, pronouns, hair and make-up freely. These carry no bonuses.
+- **Longer-term appearance options.** Explore choices of build, face, facial hair, pronouns, hair and make-up within each character’s design. These carry no bonuses.
   Use the materials and craft of each civilisation. Move from period elegance at Hearth to extravagant fantasy
   drag at Legend. Keep modern clothes and accessories out of the wardrobe.
 - **Personality.** Each selectable personality has its own perks, gestures, entrance, voice and signature
