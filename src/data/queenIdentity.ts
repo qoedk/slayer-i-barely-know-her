@@ -23,6 +23,7 @@ export interface Identity {
     | 'sunburst'
     | 'crescent'
     | 'gap'
+    | 'crystal'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -185,5 +186,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.08, 1.17, 1.23, 1.04, 0.95, 1.21, -1.13],
     gesture: [1.32, -1.13, -1.57, -0.09, 1.18],
     walk: [1.31, 1.11, 0.9, 0.86, 0.036, 1.17],
+  },
+  // Aurora watches the horizon with a steady chin. Her shoulders settle over her feet before she turns.
+  arctic: {
+    outline: [10.01, 10.05, 1.09, 1.01, 1.06],
+    cheek: [6.36, -0.58, 1.56],
+    eye: [4.42, 0.98, 1.07, -0.3, -0.09, 0.13],
+    brow: [-0.09, -0.6, 1.02, 0.37],
+    nose: [1.14, 0.87, 1.03, 1.21, -0.14],
+    smile: [3.77, -3.61, 0.64, -0.28, 1.11, 0.19],
+    detail: 'crystal',
+    lead: [0, 1, -1, 0],
+    figure: [1.08, 1.22, 1.2, 1.08, 0.98, 1.24, -1.67],
+    gesture: [0.31, 1.41, 1.17, -0.16, 1.19],
+    walk: [1.23, 0.85, 0.56, 0.74, 0.082, 0.53],
   },
 }

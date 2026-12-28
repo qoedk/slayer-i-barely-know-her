@@ -38,3 +38,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Persianality Disorder | WebGL 1 | 1.91 | 40 | 18.4 | 632 | 19.3 | 261 / 16 → 261 / 16 |
 | Autumn Attitude | WebGL 2 | 1.65 | 46 | 18.4 | 470 | 19.6 | 193 / 62 → 193 / 62 |
 | Autumn Attitude | WebGL 1 | 1.91 | 46 | 18.2 | 636 | 22.1 | 262 / 16 → 262 / 16 |
+| Aurora Borealness | WebGL 2 | 2.19 | 70 | 18.1 | 514 | 19.3 | 217 / 62 → 217 / 62 |
+| Aurora Borealness | WebGL 1 | 2.27 | 70 | 18.0 | 680 | 19.0 | 285 / 15 → 285 / 15 |

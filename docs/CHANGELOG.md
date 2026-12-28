@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Aurora Borealness and a diving narwhal
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Aurora balances her chin above a broad, compact silhouette. Her cheekbones catch a small ice crystal. A measured gait and a steadying hand precede the reveal.
+- Compared [all four ages](art/queens/arctic.jpg) with the Woodland braids, Horizon headdress and Atlantis fins. Gave the hood in src/render/queen/arctic.ts a single swept lock, a star on the back, a lamp clasp and icicles. Adjusted the fringe and neck trim after the first portrait review. Checked dark and light backgrounds, rear view, bearded medal, crowds and both thrones. Reframed Crown and Legend in src/data/wardrobe.ts to keep the longest turn clear of the panel.
+- The [narwhal](art/queens/arctic-legend.jpg) dives, banks and surfaces, with a spiral tusk, raised spots, flukes and two separate fin strokes. Previously 35 turns, 35 walks and 26 reveals out of 120 each came within 0.045 game units of the outfit. All 360 corrected samples cleared it.
+- Passed 20 Legend checks, 29 rig and beard checks including the new full circuit and fin strokes in tests/royals.test.ts, typecheck, lint, production build and four Chrome tests with both graphics modes, wardrobe, selection, return, earlier save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No gameplay, profile key, manuscript or audio changes. Next comes Catherine the Extra.
+
 ## 2026-12-28 · Codex · Target a moving enemy with a secondary click
 
 - Reproduced the broken order in all three game formats. A raid was handled as a march to the last position and soldiers of a secondary town had no hit target. In src/game.ts and src/strategy.ts the primary click still selects our own fighter when the two overlap, while the secondary click chooses a visible enemy. A deliberate attack takes priority over Stand Ground. A march still returns to guard duty.

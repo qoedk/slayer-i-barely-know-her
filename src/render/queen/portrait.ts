@@ -218,6 +218,17 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     mark(6.58, -2.27, 0.14, glint)
     mark(-4.99, -3.72, 0.24, ink)
   }
+  if (id.detail === 'crystal') {
+    // A catch of ice high on the cheek, with a second, smaller reflection.
+    const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.13]
+    for (let k = 0; k < 3; k++) {
+      const x = 0.73 * cos(k * PI / 3), y = 0.83 * sin(k * PI / 3)
+      g.line([inset(-6 - x, -1.52 - y), inset(-6, -1.52), inset(-6 + x, -1.52 + y)], [0.05, 0.19, 0.05], 0xc3fafd)
+    }
+    mark(-6, -1.52, 0.25, 0xe7fff9)
+    mark(-7.26, -0.75, 0.19, glint)
+    mark(5.8, -1.72, 0.21, 0xc3fafd)
+  }
   if (id.detail === 'sunburst') {
     // Leaf gold radiates from each outer corner and follows the cheekbone.
     for (const s of [-1, 1]) {

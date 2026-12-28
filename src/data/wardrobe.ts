@@ -17,6 +17,7 @@ const adjustments: Partial<Record<QueenDesign['regalia'], Fitting>> = {
   greece: { 2: [1.23, 4.27], 3: [1.76, 6.74] },
   persia: { 2: [1.22, 4.17], 3: [1.94, 6.83] },
   woodland: { 2: [1.19, 4.08], 3: [1.79, 6.12] },
+  arctic: { 2: [1.19, 4.05], 3: [1.39, 5.53] },
 }
 const regular: Frame = [1.13, settings.camera.inspection]
 const legend: Frame = [1.44, settings.camera.legend * 1.11]

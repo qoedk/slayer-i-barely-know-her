@@ -199,4 +199,22 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.47 * Math.cos(time * 8) * greet, s * (-0.17 + 0.27 * flourish), s * (0.2 + 0.61 * greet))
     },
   },
+  arctic: {
+    // Shift her weight before looking out past the lamp. The hands counterbalance.
+    pose(upper, head, time, step, flourish) {
+      const t = 0.87 * time
+      upper.rotation.z += 0.07 * step + 0.053 * Math.sin(t)
+      upper.rotation.y -= 0.16 * Math.cos(t + 0.63)
+      head.rotation.z -= 0.93 * upper.rotation.z
+      head.rotation.y += 0.37 * Math.sin(t - 0.42) - 0.09 * step
+      head.rotation.x -= 0.12 * Math.cos(t * 2) + 0.28 * flourish
+    },
+    gesture(arm, s, time, step, flourish) {
+      arm.rotation.z += s * (0.12 + 0.12 * Math.sin(1.74 * time - 0.21 * s)) - 0.18 * step
+      arm.rotation.y = -s * (0.28 + 0.18 * Math.sin(0.87 * time) - 0.31 * flourish)
+    },
+    wrist(hand, s, time, step) {
+      hand.rotation.set(0.25 + 0.21 * Math.cos(1.74 * time), -s * 0.15, s * (0.25 + 0.17 * step))
+    },
+  },
 }

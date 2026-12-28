@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -368,4 +368,23 @@ test('Autumn checks the path and the white stag gathers all four feet for a boun
   ])
   expect(path.some((p) => Math.abs(p.x) > 102)).toBe(true)
   expect(path.some((p) => p.y > 127 && p.z < -74)).toBe(true)
+})
+
+test('Aurora steadies her head while her narwhal dives and resurfaces through the lights', () => {
+  const shape = courts.find((c) => c.id === 'arctic')!.queen.design
+  const rig = makeQueen(0, shape)
+  const head = rig.root.getObjectByName('royal-head')!
+  const gaze: number[] = []
+  for (let k = 0; k < 60; k++) {
+    rig.animate(k / 10, 0.96, 0)
+    gaze.push(head.rotation.y)
+  }
+  expect(Math.max(...gaze) - Math.min(...gaze)).toBeGreaterThan(0.55)
+  const path = lap('arctic', 'narwhal', 73, [
+    ['narwhal-flukes', 1, 'x'], ['narwhal-fin', 2, 'z'], ['narwhal-fin', 2, 'y'],
+  ])
+  expect(path.some((p) => p.y > 112 && p.z < -74)).toBe(true)
+  expect(path.some((p) => p.y < 36 && p.z > 65)).toBe(true)
+  expect(path.some((p) => p.pitch > 0.35)).toBe(true)
+  expect(path.some((p) => p.pitch < -0.5)).toBe(true)
 })
