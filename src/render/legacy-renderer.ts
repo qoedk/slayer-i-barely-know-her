@@ -9,8 +9,8 @@ function depthTarget(gl: WebGLRenderingContext) {
   const fb = gl.createFramebuffer()
   const rgb = gl.createTexture(),
     depth = gl.createTexture()
-  if (!fb || !rgb || !depth) throw new GraphicsUnavailable('framebuffer allocation')
   try {
+    if (!fb || !rgb || !depth) throw new GraphicsUnavailable('framebuffer allocation')
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
     for (const t of [rgb, depth]) {
       gl.bindTexture(gl.TEXTURE_2D, t)
@@ -53,14 +53,14 @@ function depthTarget(gl: WebGLRenderingContext) {
 }
 
 export function legacyRenderer(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
-  for (const id of [
-    'OES_element_index_uint',
-    'ANGLE_instanced_arrays',
-    'OES_standard_derivatives',
-  ])
-    if (!gl.getExtension(id)) throw new GraphicsUnavailable(id)
+  for (const [id, issue] of [
+    ['OES_element_index_uint', 'GL1-INDEX'],
+    ['ANGLE_instanced_arrays', 'GL1-INSTANCES'],
+    ['OES_standard_derivatives', 'GL1-SLOPE'],
+  ] as const)
+    if (!gl.getExtension(id)) throw new GraphicsUnavailable(id, issue)
   if (!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision)
-    throw new GraphicsUnavailable('fragment highp')
+    throw new GraphicsUnavailable('fragment highp', 'GL1-PRECISION')
   try {
     if (!gl.getExtension('WEBGL_depth_texture')) throw new GraphicsUnavailable('WEBGL_depth_texture')
     depthTarget(gl)

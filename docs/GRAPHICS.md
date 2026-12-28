@@ -17,17 +17,40 @@ The short address stays in the bar. Reloading the tab uses its matching checkpoi
 
 If Edge reports `GL_RENDERER = Disabled` and `getContext returned null`, the game could not get a graphics context. Close the other WebGL tabs, fully quit Edge and reopen it. Try `?x` in a fresh tab. Xbox mode lets the browser choose the graphics processor and tries default context attributes if the first request fails. It cannot turn WebGL on if the browser keeps it disabled.
 
-The Xbox Edge 150 test of 7fa10cb reported failed shader links with empty logs on both APIs. The new screen includes the drawing pass and shader name or material type, the vertex and fragment compile results, link failure, context status and GL error. Photograph both entries if present. A zero GL error can accompany a failed shader link.
+The Xbox Edge 150 test of 7fa10cb reported failed shader links with empty logs on both APIs. The new screen includes the drawing pass and shader name or material type, the vertex and fragment compile results, link failure, context status and GL error. The [startup codes](#graphics-startup-codes) explain each step.
 
-Choose **Options → Graphics → Safe** for a 1280 × 720 pixel budget and a 30 FPS target. Safe uses 8-bit colour and skips shadow maps, multisampling, harbour reflections, contact shading and lens blur. It retains fog of war. On a WebGL 1 driver without a working depth texture, the game selects Safe and draws depth into colour in a separate pass. This costs additional draw calls.
+Choose **Options → Graphics → Safe** for a 1280 × 720 pixel budget and a 30 FPS target. Safe uses 8-bit colour and skips shadow maps, multisampling, harbour reflections, contact shading and lens blur. It retains fog of war. On a WebGL 1 driver without a working depth texture, the game draws depth into colour in a separate pass using Xbox if selected, or Safe otherwise. This costs additional draw calls.
 
 Try [Safe with automatic driver selection](https://qoedk.github.io/slayer-i-barely-know-her/?safe&seed=73) or [Safe with WebGL 1](https://qoedk.github.io/slayer-i-barely-know-her/?webgl1&seed=73). Both start a fresh test skirmish. Save any existing match in a named slot before testing. These links leave the saved graphics preference alone.
 
-If WebGL 2 cannot create a context, the game requests WebGL 1 directly. A WebGL 2 renderer construction or shader link failure before the first successful frame triggers one fresh page with the same setup or slot in WebGL 1 Xbox mode. The retry needs session storage. If both attempts fail, photograph the error details including the driver messages. WebGL 1 still needs fragment high precision, instancing, derivatives and 32-bit element indices. The new mode still needs a console retest.
+If neither WebGL 2 context request works, the game tries WebGL 1. A WebGL 2 renderer construction or shader link failure before the first successful frame triggers one fresh page with the same setup or slot in WebGL 1 Xbox mode. The retry needs session storage. If both attempts fail, the technical details show the two results. Keep the driver messages private. WebGL 1 still needs fragment high precision, instancing, derivatives and 32-bit element indices. The new mode still needs a console retest.
 
 If the renderer stops during play, let the browser restore it. The game freezes, clears held keys and saves a local checkpoint if browser storage is available. If restoration succeeds, a paused game remains paused. If it fails, choose **Reload match**. An unsaved input waiting for its first simulation tick survives automatic restoration but cannot be part of a checkpoint yet. A storage warning means reloading could lose progress. Keep a named backup before long sessions.
 
 If a game file fails to load, **Try again** requests the same setup or slot. **Retry music** reopens the current score without replacing the match or starting a second track. A message naming a missing voice recording identifies the line for the project owner. Please report the name together with the build number.
+
+## Graphics startup codes
+
+[Compare the nine startup cases](art/graphics-startup.jpg) · [Test record and limitations](RELEASE_REHEARSAL.md#graphics-startup-and-retry)
+
+Use the short code and version in the dialogue to report where startup stopped. If a shader fails, the dialogue also names the drawing pass and program, gives the two compile results, link status, context and GL error. A GL error of 0x0000 can accompany a failed link. Open **Technical details on this device** to inspect the first and second driver messages when needed. These messages can include device details. Review them before sharing. The game sends no report. A file download problem and an interruption that the browser can restore have separate messages.
+
+Unless WebGL 1 is explicitly requested, the game asks for WebGL 2 first. Outside Xbox mode, if the browser declines the high-performance request or throws, the game retries the same framebuffer requirements without choosing a GPU. Xbox mode starts with the default power preference and retries without any explicit context attributes. If both requests fail it tries WebGL 1 in the same order. A later renderer or shader failure before play can still start a separate WebGL 1 Xbox attempt. A working first request still takes one call. The [WebGL specification](https://registry.khronos.org/webgl/specs/latest/1.0/) describes the power preference as a hint. Returning no context does not identify a particular cause.
+
+| Code | What the game observed |
+| --- | --- |
+| GL-CONTEXT | Neither WebGL 2 nor WebGL 1 opened. The game could not run any capability checks. |
+| GL1-CONTEXT | The start required WebGL 1, which did not open. |
+| GL1-INDEX | WebGL 1 opened without `OES_element_index_uint`. |
+| GL1-INSTANCES | WebGL 1 opened without `ANGLE_instanced_arrays`. |
+| GL1-SLOPE | WebGL 1 opened without `OES_standard_derivatives`. |
+| GL1-PRECISION | The fragment shader cannot use high precision floats. |
+| GL1-RENDER or GL2-RENDER | The indicated context opened, but starting the renderer or drawing a frame failed. |
+| GL1-SHADER or GL2-SHADER | A shader failed to link on the indicated renderer. |
+
+The fallback for a missing depth extension, a failed depth allocation or an incomplete 16 × 16 test target keeps Xbox mode if selected and otherwise chooses Safe. Both can draw the fog with depth packed into colour.
+
+**Xbox Edge remains unverified.** On build 843d088 the report showed the same message for context refusal, a missing feature and shader failure. Two cube tests on Edge 150 succeeded. On 7fa10cb both Safe attempts and the separate forced WebGL 1 test failed to link a shader without driver details. The Xbox preset in b41f109 simplifies scene lighting, water and fog. Later photos showed the renderer disabled and no context, so those two attempts never reached a shader. Build 600970c added compact links and the default-attributes retry. A [console check](BETA_TEST.md#xbox-edge) after restarting Edge is still needed to confirm that the harbour opens.
 
 ## Implementation and test record · 27 December 2026
 

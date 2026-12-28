@@ -470,8 +470,9 @@ export function startGame(root: Element, loader: Loader) {
       game = play(canvas, renderer)
       startSound(courtFor(game.desk.state.realm.setup.faction).audio.music)
     } catch (err) {
-      if (graphicsFailure(canvas, err, creating || err instanceof GraphicsUnavailable)) return
-      graphicsFault.value = creating || err instanceof GraphicsUnavailable ? 'renderer' : 'load'
+      const failed = err instanceof GraphicsUnavailable || (creating && !!canvas.dataset.api)
+      if (failed && graphicsFailure(canvas, err, true)) return
+      graphicsFault.value = failed ? 'renderer' : 'load'
       console.error(err)
     }
   })

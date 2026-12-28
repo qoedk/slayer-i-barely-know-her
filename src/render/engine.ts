@@ -1,4 +1,5 @@
 import type {Civilisation} from '../i18n/civilisation'
+import { en } from '../i18n/en'
 import { passName } from './xbox'
 import { GraphicsUnavailable } from './backend'
 import { wilds } from './wilds'
@@ -19,22 +20,30 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art']) {
   // Three normally just logs a shader link failure and continues with a
   // blank pass. Let the recovery screen preserve the last playable slot.
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    const t = en.shader
+    // Capture the driver's state before any diagnostic calls can change it.
+    const fault = gl.getError()
+    const lost = gl.isContextLost()
     const log = [gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment), gl.getProgramInfoLog(program)]
       .filter(Boolean).join(' ').trim()
-    const source = gl.getShaderSource(fragment) ?? ''
+    const source = gl.getShaderSource(fragment) || gl.getShaderSource(vertex) || ''
     const label = (key: string) => source.match(new RegExp('#define SHADER_' + key + '[ \\t]+(\\w+)'))?.[1]
-    const name = label('NAME') || label('TYPE') || 'unknown'
-    const status = (shader: WebGLShader) => {
-      const compiled = gl.getShaderParameter(shader, gl.COMPILE_STATUS)
-      return compiled === true ? 'OK' : compiled === false ? 'failed' : 'unknown'
-    }
-    const detail = [
+    const name = label('NAME') || label('TYPE') || t.unknown
+    const status = (value: unknown) => value === true ? t.ok : value === false ? t.failed : t.unknown
+    const summary = [
       (passName.get(renderer) ?? 'startup') + ' / ' + name,
-      'Vertex ' + status(vertex) + ', fragment ' + status(fragment) + ', link failed',
-      (gl.isContextLost() ? 'Context lost' : 'Context active') + ', GL 0x' + gl.getError().toString(16),
-      log,
-    ]
-    throw new GraphicsUnavailable(detail.filter(Boolean).join('\n'))
+      [
+        t.vertex + ' ' + status(gl.getShaderParameter(vertex, gl.COMPILE_STATUS)),
+        t.fragment + ' ' + status(gl.getShaderParameter(fragment, gl.COMPILE_STATUS)),
+        t.link + ' ' + status(gl.getProgramParameter(program, gl.LINK_STATUS)),
+      ].join(', '),
+      (lost ? t.lost : t.active) + ', GL 0x' + fault.toString(16).toUpperCase().padStart(4, '0'),
+    ].join('\n')
+    throw new GraphicsUnavailable(
+      [summary, log].filter(Boolean).join('\n'),
+      canvas.dataset.api === 'webgl' ? 'GL1-SHADER' : 'GL2-SHADER',
+      summary,
+    )
   }
   renderer.shadowMap.enabled = true
   renderer.localClippingEnabled = true

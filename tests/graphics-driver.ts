@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-type Driver = 'webgl2' | 'webgl' | 'no-depth' | 'unavailable'
+type Driver = 'webgl2' | 'webgl' | 'no-depth' | 'unavailable' | 'default-2' | 'default-1' | 'denied'
 
 export async function driver(page: Page, api: Driver) {
   const errors: string[] = []
@@ -23,7 +23,12 @@ export async function driver(page: Page, api: Driver) {
       ...args: unknown[]
     ) {
       if (this.id === 'harbour') {
-        if (target === 'unavailable' || (target !== 'webgl2' && id === 'webgl2')) return null
+        const high = (args[0] as WebGLContextAttributes | undefined)?.powerPreference === 'high-performance'
+        if (target === 'denied') throw new DOMException('Private driver message', 'SecurityError')
+        if (target === 'unavailable') return null
+        if (id === 'webgl2' && target !== 'webgl2' && target !== 'default-2') return null
+        if (high && target === 'default-2') return null
+        if (high && target === 'default-1') throw new TypeError('Unsupported preference')
       }
       return Reflect.apply(native, this, [id, ...args])
     } as typeof native

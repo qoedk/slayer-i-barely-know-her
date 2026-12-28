@@ -111,15 +111,157 @@ for (const api of ['webgl2', 'webgl', 'no-depth'] as const) {
   })
 }
 
-for (const api of ['unavailable'] as const) {
+for (const [mode, api] of [['default-2', 'webgl2'], ['default-1', 'webgl']] as const) {
+  test(api + ' uses browser defaults if the preferred GPU is refused', async ({ page }) => {
+    const errors = await driver(page, mode)
+    await page.goto(quick)
+    await start(page, errors)
+    await expect(page.locator('#harbour')).toHaveAttribute('data-api', api)
+    const p = await page.evaluate(() => window.__game.worker(4)!)
+    await page.mouse.click(p.x, p.y)
+    expect(await page.evaluate(() => window.__game.stats().selected)).toEqual([4])
+    expect(errors).toEqual([])
+  })
+}
+
+async function fault(page: Page, code: keyof typeof en.graphicsIssues) {
+  const box = page.locator('dialog.restore-game')
+  await expect(box).toContainText(en.error, { timeout: 35000 })
+  await expect(box).toContainText(en.graphicsIssues[code])
+  await expect(box.locator('pre')).toBeHidden()
+  expect(await box.innerText()).not.toContain('Private driver message')
+  await expect(box.locator('samp')).toContainText(code)
+  await expect(box.locator('samp')).toContainText((await page.locator('#revision').innerText()).trim())
+  const retry = box.getByRole('button', { name: en.retry })
+  await expect(retry).toBeInViewport({ ratio: 1 })
+  await expect(retry).toBeFocused()
+  expect(await page.evaluate(() => localStorage.getItem('ravenfjord.saga.2.4'))).toBe('retain')
+}
+
+for (const api of ['unavailable', 'denied'] as const) {
   test(api + ' explains unsupported graphics without overwriting a save', async ({ page }) => {
     await driver(page, api)
     await page.addInitScript(() => localStorage.setItem('ravenfjord.saga.2.4', 'retain'))
     await page.goto(quick)
-    await expect(page.locator('dialog.restore-game')).toContainText(en.error, { timeout: 35000 })
+    await fault(page, 'GL-CONTEXT')
     await page.locator('dialog.restore-game button').last().click()
     await page.waitForURL(/\?menu/)
     expect(await page.evaluate(() => localStorage.getItem('ravenfjord.saga.2.4'))).toBe('retain')
+  })
+}
+
+test('a forced WebGL 1 start reports only that API and keeps driver messages private', async ({ page, browserName }) => {
+  await driver(page, 'denied')
+  await page.addInitScript(() => localStorage.setItem('ravenfjord.saga.2.4', 'retain'))
+  await page.goto(quick + '&xbox&webgl1')
+  await fault(page, 'GL1-CONTEXT')
+  const box = page.locator('dialog.restore-game')
+  const details = box.locator('summary')
+  await page.keyboard.press('Shift+Tab')
+  await expect(details).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(box.locator('pre')).toBeVisible()
+  await expect(box.locator('pre')).toContainText('Private driver message')
+  await expect(box.locator('pre')).not.toContainText('WebGL 2')
+  await page.keyboard.press('Enter')
+  // macOS WebKit includes buttons with Option+Tab under its default settings.
+  const next = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  await page.keyboard.press(next)
+  await expect(box.getByRole('button', { name: en.retry })).toBeFocused()
+})
+
+for (const [failure, code] of [
+  ['OES_element_index_uint', 'GL1-INDEX'],
+  ['ANGLE_instanced_arrays', 'GL1-INSTANCES'],
+  ['OES_standard_derivatives', 'GL1-SLOPE'],
+  ['precision', 'GL1-PRECISION'],
+] as const) {
+  test('WebGL 1 identifies a missing capability · ' + failure, async ({ page }) => {
+    await driver(page, 'webgl')
+    await page.addInitScript((missing) => {
+      localStorage.setItem('ravenfjord.saga.2.4', 'retain')
+      const gl = WebGLRenderingContext.prototype
+      const extension = gl.getExtension
+      gl.getExtension = function (this: WebGLRenderingContext, id: string) {
+        return id === missing ? null : Reflect.apply(extension, this, [id])
+      } as typeof extension
+      if (missing === 'precision') gl.getShaderPrecisionFormat = () => null
+    }, failure)
+    await page.goto(quick)
+    await fault(page, code)
+  })
+}
+
+test('interrupted WebGL 1 download keeps its file retry and original battle', async ({ page }) => {
+  test.setTimeout(120000)
+  const errors = await driver(page, 'webgl')
+  const legacy = /\/(?:src\/render\/legacy-renderer\.ts|assets\/legacy-renderer-[\w-]+\.js)(?:\?.*)?$/
+  await page.route(legacy, (route) => route.abort())
+  await page.goto(quick + '&webgl1')
+  const box = page.locator('dialog.restore-game')
+  await expect(box).toContainText(en.loadFailed, { timeout: 35000 })
+  await expect(box.locator('samp')).toHaveCount(0)
+  await page.unroute(legacy)
+  const url = page.url()
+  errors.length = 0
+  await page.getByRole('button', { name: en.retry, exact: true }).click()
+  await page.waitForURL((u) => u.href !== url)
+  await start(page, errors)
+  expect(new URL(page.url()).searchParams.has('webgl1')).toBe(true)
+  await expect(page.locator('#harbour')).toHaveAttribute('data-api', 'webgl')
+  expect(await page.evaluate(() => window.__game.desk.state.realm.setup)).toMatchObject({
+    seed: 73, battle: 'crown', faction: 0, rival: 1,
+  })
+})
+
+// Exercise a real compile failure in each pass while the driver logs are
+// completely empty. The automatic second attempt changes both API and preset.
+for (const [part, stage] of [
+  ['Water', 'fragment'],
+  ['Fog', 'vertex'],
+  ['Scene', 'fragment'],
+] as const) {
+  test('blank driver logs identify the ' + part + ' shader on both attempts', async ({ page }) => {
+    test.setTimeout(120000)
+    await driver(page, 'webgl2')
+    await page.setViewportSize({ width: 1024, height: 576 })
+    await page.addInitScript(({ part, stage }) => {
+      localStorage.setItem('ravenfjord.saga.2.4', 'retain')
+      for (const gl of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+        const original = gl.shaderSource
+        gl.shaderSource = function (shader, source) {
+          const type = stage === 'vertex' ? this.VERTEX_SHADER : this.FRAGMENT_SHADER
+          const match = part === 'Scene'
+            ? (source.includes('#define SHADER_TYPE MeshStandardMaterial') && !source.includes('HarbourWater')) ||
+              source.includes('#define SHADER_NAME XboxScene')
+            : source.includes('#define SHADER_NAME Harbour' + part) ||
+              source.includes('#define SHADER_NAME Xbox' + part)
+          const reject = match && this.getShaderParameter(shader, this.SHADER_TYPE) === type
+          original.call(this, shader, reject ? source + '\n#error test rejection\n' : source)
+        }
+        gl.getProgramInfoLog = () => ''
+        gl.getShaderInfoLog = () => ''
+      }
+    }, { part, stage })
+    await page.goto(quick + '&safe')
+    const box = page.locator('dialog.restore-game')
+    await expect(box).toBeVisible({ timeout: 60000 })
+    await fault(page, 'GL1-SHADER')
+    const report = box.locator('.shader-state')
+    await expect(report).toBeVisible()
+    await expect(report).toContainText('Xbox' + part)
+    await expect(report).toContainText(stage === 'vertex' ? 'Vertex failed' : 'Vertex OK')
+    await expect(report).toContainText(stage === 'fragment' ? 'fragment failed' : 'fragment OK')
+    await expect(report).toContainText('link failed')
+    await expect(report).toContainText('Context active')
+    await expect(report).toContainText(/GL 0x[0-9A-F]{4}/)
+    await box.locator('summary').click()
+    const evidence = box.locator('pre')
+    await expect(evidence).toContainText('WebGL 2: ')
+    await expect(evidence).toContainText('WebGL 1: ')
+    await expect(evidence).toContainText(part === 'Scene' ? 'MeshStandardMaterial' : 'Harbour' + part)
+    await expect(evidence).not.toContainText('#define')
+    await expect(evidence).not.toContainText('test rejection')
   })
 }
 
@@ -142,11 +284,17 @@ for (const both of [true, false]) test('shader rejection retries WebGL 1, both f
   if (!both) {
     await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', {timeout: 65000})
     await expect(page.locator('#harbour')).toHaveAttribute('data-api', 'webgl')
+    expect(await page.evaluate(() => window.__game.stats().graphics)).toBe('xbox')
     expect(await page.evaluate(() => window.__game.desk.state.realm.setup)).toMatchObject({seed: 73, battle: 'crown'})
     return
   }
   await expect(page.locator('dialog.restore-game')).toContainText('test driver rejection', { timeout: 55000 })
-  await expect(page.locator('dialog.restore-game')).toContainText('WebGL 1: ANGLE_instanced_arrays')
+  await fault(page, 'GL1-INSTANCES')
+  const box = page.locator('dialog.restore-game')
+  await expect(box.locator('pre')).toBeHidden()
+  await box.locator('summary').click()
+  await expect(box.locator('pre')).toContainText('WebGL 1: ANGLE_instanced_arrays')
+  await expect(box.locator('pre')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('ravenfjord.saga.2.4'))).toBe('retain')
 })
 
