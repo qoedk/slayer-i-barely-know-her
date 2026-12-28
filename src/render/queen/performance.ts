@@ -240,4 +240,26 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.47 * Math.cos(t) + 0.22 * Math.sin(3 * t), s * (0.28 + 0.45 * Math.sin(t)), -s * (0.44 + 0.34 * Math.cos(t * 3) - 0.54 * flourish))
     },
   },
+  morocco: {
+    // A quick look over her glasses, then a slow invitation to sit beside her.
+    pose(upper, head, time, step, flourish) {
+      const t = 1.07 * time
+      const peek = Math.max(0, Math.cos(t)) ** 4
+      upper.rotation.y += 0.21 * Math.cos(t - 0.61) - 0.05 * step
+      upper.rotation.z += 0.055 * Math.sin(t)
+      head.rotation.z += 0.17 * Math.cos(t + 0.25)
+      head.rotation.x += 0.26 * peek - 0.07 * flourish
+      head.rotation.y += 0.17 * Math.cos(t * 2)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const offer = (Math.sin(time * 1.07 - 1.55) + 1) * 0.5
+      arm.rotation.x += 0.28 * offer + 0.06 * step
+      arm.rotation.y = -s * (0.32 + 0.72 * offer - 0.18 * flourish)
+      arm.rotation.z += s * (0.39 * offer - 0.07)
+    },
+    wrist(hand, s, time, step, flourish) {
+      const t = time * 1.07
+      hand.rotation.set(0.52 * Math.cos(t) + 0.27 * flourish, s * (0.21 * Math.sin(2 * t) + 0.06 * step), s * (0.43 * Math.cos(t - 0.73) - 0.06))
+    },
+  },
 }

@@ -42,3 +42,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Aurora Borealness | WebGL 1 | 2.27 | 70 | 18.0 | 680 | 19.0 | 285 / 15 → 285 / 15 |
 | Catherine the Extra | WebGL 2 | 2.41 | 28 | 17.8 | 450 | 19.9 | 184 / 62 → 184 / 62 |
 | Catherine the Extra | WebGL 1 | 2.21 | 28 | 18.2 | 616 | 19.8 | 254 / 17 → 254 / 17 |
+| Casablanca Blanca | WebGL 2 | 2.13 | 36 | 17.8 | 470 | 20.4 | 189 / 62 → 189 / 62 |
+| Casablanca Blanca | WebGL 1 | 2.16 | 36 | 18.1 | 636 | 21.3 | 257 / 15 → 257 / 15 |

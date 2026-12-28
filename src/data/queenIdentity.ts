@@ -25,6 +25,7 @@ export interface Identity {
     | 'gap'
     | 'crystal'
     | 'heart'
+    | 'specs'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -215,5 +216,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [0.94, 0.84, 0.82, 1.03, 1.08, 0.94, 1.53],
     gesture: [-0.86, 2.52, 4.87, 0.51, 0.88],
     walk: [0.77, 1.16, 1.21, 0.97, -0.082, 1.1],
+  },
+  // Casablanca studies the room over her mint spectacles, offers a seat, then draws the guest towards her.
+  morocco: {
+    outline: [10.42, 10.36, 0.98, 1.21, 1.13],
+    cheek: [5.87, -1.23, 1.39],
+    eye: [4.58, 0.94, 1.03, 0.32, 0.21, 0.33],
+    brow: [0.32, -0.43, 0.94, 1.11],
+    nose: [0.92, 0.46, 0.7, 1.51, -0.23],
+    smile: [4.17, -3.69, 1.09, 0.73, 1.07, 0.41],
+    detail: 'specs',
+    lead: [1, -1, 1, 0],
+    figure: [1.21, 1.11, 1.16, 1.27, 1.13, 0.99, 0.56],
+    gesture: [1.76, 2.1, 1.22, 0.18, 1.11],
+    walk: [1.08, 0.88, 0.36, 1.23, 0.031, 0.88],
   },
 }

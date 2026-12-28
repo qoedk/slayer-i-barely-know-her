@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Casablanca Blanca and the seventh lantern
+
+- In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Casablanca glances over her half-rimmed mint spectacles before inviting the visitor in. Broad shoulders and a high cheek meet an asymmetric smile. Her shoulders turn a beat behind her hands.
+- Compared [all four ages](art/queens/morocco.jpg) with the Persian veil, Rus curls and Indian jewels. Reshaped the plait and rear rose in src/render/queen/morocco.ts and crossed a silver cord through the player's chosen hair at Banner to reflect MA-35. Revised the first zigzag to wind round the full braid. Studs open into a fan of cut emeralds. Checked front, rear, medal, beard and crowded views on both sides. Adjusted Crown and Legend in src/data/wardrobe.ts.
+- Six pierced lamps frame the [fox carrying its own light](art/queens/morocco-legend.jpg). The ears, paws, brush and lantern move independently. Previously 53 turns, 53 walks and 40 reveals of 120 each came within 0.045 game units of the wheel or lamps. All 360 corrected samples cleared them. Dark caps and open ribs keep the light visible on pale ground.
+- Passed 20 Legend checks, 33 character and beard checks, types, lint, production build and four Chrome tests with both graphics modes, wardrobe, selection, return, older save and rematch. [Render record](QUEEN_RENDER_CHECKS.md). tests/royals.test.ts now samples 127 points for joint movement, avoiding a repeated set of only 20 phases for six jumps per lap. No profile, simulation, dialogue or recording changes. Next comes Hippolyta Hotness.
+
 ## 2026-12-28 · Codex · Countable rubies for Catherine
 
 - The final caption check found the invitation to count rubies at Crown (TS-36). src/render/queen/rus.ts now sets seven in pale gold, still visible at Legend. Banner keeps its turquoise studs. The voice catalogue and profile keys are unchanged.

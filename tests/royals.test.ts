@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -332,8 +332,11 @@ function lap(id: string, subject: string, radius: number, joints: [string, numbe
   })
   let front = false, rear = false
   const track = []
-  for (let k = 0; k < 120; k++) {
-    rig.animate((7 * k) / 120, 0.63, 0.12)
+  // A prime sample count avoids seeing the same 20 phases of six strides
+  // per lap when a fox jumps through the six lights.
+  const samples = 127
+  for (let k = 0; k < samples; k++) {
+    rig.animate((7 * k) / samples, 0.63, 0.12)
     const { x, y, z } = pet.position
     if (z > 51 && y < 58) front = true
     if (z < -51 && y > 90) rear = true
@@ -410,4 +413,21 @@ test('Catherine and the ballroom bear keep time with their wrists, steps, paws a
   ])
   expect(turns.some((v) => v.z < -104 && v.y > 112)).toBe(true)
   expect(turns.some((v) => v.z > 78 && v.y < 34 && v.pitch > 0.61)).toBe(true)
+})
+
+test('Casablanca offers a seat while the fox carries a swinging lantern around the wheel', () => {
+  const shape = courts.find((c) => c.id === 'morocco')!.queen.design
+  const rig = makeQueen(3, shape)
+  const hand = rig.root.getObjectByName('royal-wrist')!
+  const yaw: number[] = []
+  for (let k = 0; k < 60; k++) {
+    rig.animate((6 * k) / 60, 0, 0)
+    yaw.push(hand.rotation.y)
+  }
+  expect(Math.max(...yaw) - Math.min(...yaw)).toBeGreaterThan(0.39)
+  const turns = lap('morocco', 'lantern-fox', 90, [
+    ['fox-light', 1, 'x'], ['fox-brush', 1, 'y'], ['fox-ear', 2, 'z'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
+  ])
+  expect(turns.some((v) => v.z < -93 && v.y > 112)).toBe(true)
+  expect(turns.some((v) => v.z > 93 && v.y < 39)).toBe(true)
 })

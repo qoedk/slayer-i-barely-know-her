@@ -218,6 +218,26 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     mark(6.58, -2.27, 0.14, glint)
     mark(-4.99, -3.72, 0.24, ink)
   }
+  if (id.detail === 'specs') {
+    // Half-height reading glasses. Fine gold across the top leaves her glance clear.
+    const mint = 0x006d69
+    for (const s of [-1, 1]) {
+      const rim = (t: number): P => {
+        const a = PI * t
+        const x = 4.85 - 3.64 * cos(a)
+        return [s * x, 0.32 - 2.26 * sin(a) - 0.52 * cos(a), 11.84 - 0.043 * x * x]
+      }
+      g.line(Array.from({ length: 19 }, (_, k) => rim(k / 18)), 0.34, mint, 8, 24)
+      g.line(Array.from({ length: 11 }, (_, k) => {
+        const [x, y, z] = rim((k + 3) / 17)
+        return [x, y - 0.31, z] as P
+      }), 0.17, gold, 6, 12)
+      g.line([rim(0), [s * 4.1, 0.14, 11.21], [s * 6.71, 0.4, 10.08], rim(1)], 0.145, glint)
+      g.line([rim(1), [s * 10.49, 1.54, 7.59], [s * 10.82, 0.6, -0.36]], [0.46, 0.39, 0.21], mint)
+      g.ball(rim(1), [0.52, 0.57, 0.5], glint, 8)
+    }
+    g.line([[-1.28, -0.2, 11.72], [0, 0.41, 12.32], [1.28, -0.2, 11.72]], 0.24, gold)
+  }
   if (id.detail === 'heart') {
     // A velvet heart patch mirrors the enamel brooch on the bodice.
     const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.12]
