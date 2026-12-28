@@ -87,6 +87,8 @@ export type Site = Point &
       build: number
       hull?: number
       trade: boolean
+      balanced?: true
+      tripLoads?: ('grain' | 'timber' | null)[]
       waters?: Point[]
       // Keep the active hull and remaining ticks readable by older saves.
       ticket?: number

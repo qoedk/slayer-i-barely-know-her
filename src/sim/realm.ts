@@ -337,6 +337,70 @@ export function boats(s: State, site: Site, rival = false) {
   return (site.fleet?.trips.length ?? 0) + ships.filter((v) => v.kind === fisher && v.port === site.id).length
 }
 type Fleet = NonNullable<Site['fleet']>
+// The original trade flag still describes the two single-resource modes.
+// Balanced pairs work opposite grounds. Only an unpaired boat swaps after
+// delivering, so a first-level harbour brings back both resources too.
+export type Collection = 'fish' | 'wood' | 'balanced'
+export function collection(f: Fleet): Collection {
+  return f.balanced ? 'balanced' : f.trade ? 'wood' : 'fish'
+}
+
+export function tripWood(f: Fleet, index: number) {
+  return f.balanced && index % 2 === 1 ? !f.trade : f.trade
+}
+
+function fishers(s: State, site: Site) {
+  return s.realm.ships.filter((v) => v.kind === fisher && v.port === site.id && v.hp > 0)
+    .sort((a, b) => a.id - b.id)
+}
+
+function assignGround(site: Site, v: Ship, index: number, wood: boolean) {
+  const f = site.fleet!
+  const patches = f.waters ??= coastalWaters(site, site.level)
+  const slot = f.balanced ? Math.floor(index / 2) : index
+  const side = Number(wood)
+  const next = patches[slot * 2 + side] ?? patches[side] ?? patches[0]
+  const changed = !next || !v.grounds || sq(next, v.grounds) > 0 || (v.driftwood ?? f.trade) !== wood
+  v.driftwood = f.balanced ? wood : undefined
+  v.grounds = next
+  // The next job can change while a full boat is on its way home.
+  if (!changed || v.catch) return
+  v.path = []
+  v.timer = 0
+}
+
+export function setCollection(s: State, site: Site, mode: Collection) {
+  const f = site.fleet!
+  if (f.trips.some(Boolean)) {
+    // Abstract boats from early saves have no ship object to carry cargo.
+    f.tripLoads = f.trips.map((age, i) => age ? f.tripLoads?.[i] ?? (tripWood(f, i) ? 'timber' : 'grain') : null)
+  }
+  f.trade = mode === 'wood'
+  if (mode === 'balanced') f.balanced = true
+  else delete f.balanced
+  for (const [i, v] of fishers(s, site).entries()) {
+    const index = i + f.trips.length
+    assignGround(site, v, index, tripWood(f, index))
+  }
+}
+
+export function balanceBoats(s: State, site: Site) {
+  if (site.fleet?.balanced) setCollection(s, site, 'balanced')
+}
+
+// A manual order changes its partner's next job, never its current cargo.
+function balancePartner(s: State, v: Ship) {
+  const site = s.sites.find((p) => p.id === v.port)
+  if (!site?.fleet?.balanced) return
+  const ships = fishers(s, site)
+  const offset = site.fleet.trips.length
+  const i = offset + ships.indexOf(v)
+  const other = i % 2 ? i - 1 : i + 1
+  const partner = ships[other - offset]
+  if (partner) assignGround(site, partner, other, !v.driftwood)
+  else if (other < offset) site.fleet.trade = !v.driftwood
+}
+
 export function shipOrders(fleet: Fleet) {
   return fleet.build ? [{ hull: fleet.hull ?? fisher, ticket: fleet.ticket ?? 0 }, ...(fleet.waiting ?? [])] : []
 }
@@ -403,10 +467,11 @@ export function launch(s: State, port: Port & { id: number }, kind: number, riva
     port: port.id,
   }
   if (kind === fisher) {
-    const dock = !rival && s.sites.find((a) => a.id === port.id)?.fleet
+    const site = rival ? undefined : s.sites.find((a) => a.id === port.id)
+    const dock = site?.fleet
     const used = fleet.filter((a) => a.kind === fisher && a.port === port.id).length
     if (dock) {
-      const patches = dock.waters ??= coastalWaters(port)
+      const patches = dock.waters ??= coastalWaters(port, site?.level)
       const route = Number(dock.trade)
       v.grounds = patches[2 * used + route] ?? patches[route] ?? patches[0]
     }
@@ -432,6 +497,10 @@ export function launch(s: State, port: Port & { id: number }, kind: number, riva
     }
   } else if (!rival && s.rallies[port.id]) v.path = voyage(position, s.rallies[port.id]!)
   fleet.push(v)
+  if (!rival && kind === fisher) {
+    const dock = s.sites.find((a) => a.id === port.id)
+    if (dock) balanceBoats(s, dock)
+  }
   return v
 }
 // Fishing boats shuttle between their grounds and their harbour on their own.
@@ -441,7 +510,13 @@ function fish(s: State, v: Ship, rival = false) {
   const port =
     sites.find((a) => a.id === v.port && a.fleet && complete(a)) ?? sites.find((a) => a.fleet && complete(a))
   if (!port) return
-  v.port = port.id
+  if (v.port !== port.id) {
+    v.port = port.id
+    if (!rival) {
+      if (port.fleet!.balanced) balanceBoats(s, port)
+      else assignGround(port, v, boats(s, port) - 1, port.fleet!.trade)
+    }
+  }
   const home = mooring(port)
   if (!home) return
   const load = (rival ? s.war.town : s.court).studied.includes('boat') ? boat.improved : boat.cargo
@@ -459,6 +534,11 @@ function fish(s: State, v: Ship, rival = false) {
         s.realm.delivered[kind] += v.catch!
       }
       v.catch = 0
+      if (!rival && port.fleet!.balanced && (kind === 'timber') === !!v.driftwood) {
+        const group = fishers(s, port)
+        const n = group.length + port.fleet!.trips.length
+        if (n % 2 && group.at(-1) === v) assignGround(port, v, n - 1, !v.driftwood)
+      }
     } else if (due) v.path = voyage(v, home)
     return
   }
@@ -794,6 +874,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         if (!patches || n < 0) continue
         v.driftwood = n % 2 === 1
         v.grounds = patches[n]
+        balancePartner(s, v)
         break
       }
     }

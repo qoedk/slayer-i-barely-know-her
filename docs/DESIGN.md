@@ -13,8 +13,10 @@ previews all four ages. The pause menu offers three named browser saves and a tw
 The 224 by 124 region has a navigable map, fog of war, five supply caches and four guarded posts.
 Hold each with any three villagers or troops to claim it. Villagers build and gather on clear, explored mainland tiles.
 Harbours mark reachable schools of fresh tilapia and floating driftwood. Fishing boats gather
-tilapia for Grain or driftwood for Timber. Switch routes at the harbour or right-click a patch
-with a fishing boat selected. Cargo already aboard keeps its original type.
+tilapia for Grain or driftwood for Timber. Each harbour remembers Fish, Wood or Balanced. A balanced pair takes one job each.
+An odd boat changes jobs after it delivers, including when it is the only one. Choose a harbour
+setting for all of its current and future fishing boats. Right-click a resource patch to
+steer a boat and switch its partner to the other job. Cargo aboard keeps its original type.
 
 Each court has a fixed starting village. The plans in `src/data/geography.ts` shape both
 banks, place the great hall and its stairs, and turn houses to face their own waterfront.

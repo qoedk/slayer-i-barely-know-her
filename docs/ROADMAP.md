@@ -2,16 +2,16 @@
 
 **Public beta, 28 December 2026.** Use the [release checklist](RELEASE_STATUS.md) for the live features, [test record](RELEASE_REHEARSAL.md) for build and browser coverage, and [private playtest guide](BETA_TEST.md) for the next sessions. The [changelog](CHANGELOG.md) records each release. The earlier milestones below preserve the original development sequence.
 
-## Later play and art reviews · 28 December 2026
+## Play and art additions · 28 December 2026
 
-These five items are planned separately from the [current public beta](RELEASE_STATUS.md).
+These five requests are part of the [current public beta](RELEASE_STATUS.md). Check the status column before testing.
 
-| Area | What happens in the beta | What to try next |
+| Area | Status | What to check |
 | --- | --- | --- |
 | Villagers | Clothing and tools vary. The three fantasy workforces still use the common villager body and limbs. | Give the Dandy Lions faerie workers, the Higher Jellies floating jelly workers and the Motherboard machines. Check workers from behind, idle, building and carrying each cargo. Compare both owners at home and in occupied and newly founded towns. Keep the selection outline aligned with each body. |
 | Ground cover | A finished fantasy building can reveal an individual patch. The patch grows briefly on completion and scales with improvements. | Start small, spread over time and join neighbouring patches until the original ground between them is covered. Compare 35% and 50% beyond the footprint at the same playing zoom. Check isolated and adjoining sites, demolition and capture before choosing. [Ground rules under consideration](THREE_COURTS.md) remain separate. |
 | Disband | **Disband party** ends the escort arrangement and leaves the members alive. | Offer a separate action to remove a single unit or several, including spare transport ships. Show the eligible count before confirming. Protect loaded transports and passengers, and recheck eligibility when confirming. |
-| Harbour collection | Each harbour can switch its fleet between fish and driftwood. Individual boats accept a manual route. Returning boats deliver the cargo already on board. | Add **Fish**, **Wood** and **Balanced** per dock. Assign both existing boats and new completions. In Balanced keep the two counts within one boat. Check odd and even fleets, losses, cargo in transit, a second harbour, changed settings and reloading. |
+| Harbour collection | ✓ [Fish, Wood and Balanced](../README.md#ships) apply to existing boats and new launches per dock. A single boat alternates its loads in Balanced. | Try two docks, a manual route and a change during a return trip. Confirm that the boat delivers its original load and the dock remembers the setting after reload. |
 | Medium and Hard | [Scripted results](RELEASE_TRIALS.md) cover several openings. They do not establish how the rival feels to a person. | Replay the [operations](PLAYTEST-OPERATIONS-2026-12-16.md) and [Hard rematch](PLAYTEST-HARD-REMATCH-2026-12-16.md) scenarios. Record expansions, actual contacts, construction, unused stock and rebuilding after a defeat. Compare collection rates, Great Hall tiers and age prices together. Include real player feedback. |
 
 ## WIP campaigns

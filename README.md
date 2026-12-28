@@ -110,14 +110,15 @@ Hall recruits sent to a known resource start harvesting it. A second Great Hall 
 
 ### Ships
 
-Each Harbour queues up to eight ships in order. Mix transports, warships and fishing boats. A queued fishing boat reserves its berth. Cancel a ticket at its own Harbour to refund the purchase. Double-click a Harbour to order across all completed Harbours. Double-click a ship to select that kind across the map.
+Each Harbour queues up to eight ships in order. Mix transports, warships and fishing boats. A queued fishing boat reserves its berth. Cancel a ticket at its own Harbour to refund the purchase. Double-click a Harbour to order across all completed Harbours. A quantity beside a ship shows how many you can order now. The price below it covers the whole order. Double-click a ship to select that kind across the map.
 
 Click a ship to select it, Shift-click to add another, or drag a box over the water. Right-click the sea to sail,
 right-click the shore to put a transport's passengers ashore, or right-click an enemy to close on it. With troops or
 villagers selected, right-click a transport or warship and they walk to the water's edge and climb aboard.
 Select your queen and right-click a transport to board. She takes one place and can use her powers again once ashore.
-A selected harbour builds fishing boats, transports and warships. Fishing boats sail to their own fishing grounds,
-fill their hold and bring the catch home on their own; right-click the sea to move a boat's grounds. Warships fire
+Select a harbour to set **Fish** for grain, **Wood** for timber or **Balanced** for both. The numbers show the next jobs of the fishing boats. A tick marks the chosen setting. A dash means some of the selected harbours use it. Changing a group applies the choice to each harbour independently.
+
+Balanced sends one boat to each resource per pair. An unpaired boat alternates after deliveries, so even one boat brings back both resources. New fishing boats join automatically. Boats already carrying a load deliver it before switching jobs. Right-click a patch to direct a boat. In Balanced its partner takes the other resource. Right-click open water to move its grounds. Warships fire
 three arrows of their own, more with archers aboard, and bombard hostile buildings in reach. Every ship lifts the
 fog for 16 units around it. **Drop anchor** stops the selected ships.
 
@@ -237,7 +238,7 @@ See the [balance results](docs/BALANCE.md) for all 24 rematches.
 - **H** arms a house at the current view. **B** opens Build, **I** finds an idle worker, **J** selects the home hall and **N** recruits. **Q** selects your queen, then centres her on a second press. **F** centres immediately.
 - Press **U** for the Reading Room and **L** for the technology tree. Use the upgrade button on the building or the matching national icon and level in the Library.
 - Click a finished building to upgrade it or choose **Tear down**. Confirm to recover half its base materials,
-  rounded down, and the full cost of orders still in training. Completed boats leave with their harbour.
+  rounded down, and the full cost of orders still in training. Launched ships stay afloat. Fishing boats can use another finished harbour.
   Existing workers and troops stay if housing falls. Build more space to resume recruitment.
   The two halls and decorative buildings are permanent.
 
@@ -272,8 +273,7 @@ Mines and lumber yards improve matching deposits within 16 units. Each grove yie
 and regrows 80 seconds after depletion. Each seam yields 2,500 Ore and stays empty once mined.
 Both villages draw from these deposits. The expanded chart marks known timber in green, ore in pale blue and grain in yellow.
 Villagers, troops, scouts and queued recruits share up to 200 population. Barracks add ten beds. There is no separate army cap. Berserkers and cavalry cost two population, catapults three and Valkyries four.
-Each harbour starts with room for one fishing boat, one more per level. Choose **Trade timber** or **Fish for grain**
-to switch what its boats bring home. Fishing boats work on their own and can be steered to new grounds.
+Each harbour starts with room for one fishing boat, one more per level. Choose [Fish, Wood or Balanced](#ships) to set the next loads.
 
 ### Royal Court and Bring Your Own Crown
 

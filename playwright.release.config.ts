@@ -23,7 +23,7 @@ export default defineConfig({
     {
       name: 'firefox-large',
       testMatch: ['**/commands.spec.ts', '**/groups.spec.ts'],
-      grep: /Library large text|Library keyboard orders|Royal Library shows|mixed selection lists|Shift-drag from a roof|box from a tower/,
+      grep: /Library large text|Library keyboard orders|Royal Library shows|mixed selection lists|Shift-drag from a roof|box from a tower|harbour collection/,
       use: {
         browserName: 'firefox',
         launchOptions: { firefoxUserPrefs: { 'font.minimum-size.x-western': 18, 'font.minimum-size.x-unicode': 18 } },

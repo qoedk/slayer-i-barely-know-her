@@ -2028,6 +2028,54 @@ dd {
   width: max-content;
   min-height: 52px;
 }
+/* Keep the launch prices on the panel beside the three route buttons.
+   At narrow widths the whole command bar already scales to 78%. */
+.desk.site:has(> .catch-policy) > .act { padding-inline: 3px }
+@media (max-width: 1250px) {
+  .desk.site:has(> .catch-policy) {
+    max-width: calc(100vw + 18px);
+    > .focus-label { flex-basis: 172px; }
+    > .act { line-height: 1.05 }
+    > .act em { line-height: 1.1 }
+  }
+}
+#hud[data-large-type] .desk.site:has(> .catch-policy) {
+  > .act strong { display: none }
+  > .act .voxel-icon { width: 30px; height: 30px }
+  > .act em { line-height: 1.08 }
+  > .focus-label { flex-basis: 190px }
+  > .focus-label strong { line-height: 1 }
+  > .property { max-width: 48vw }
+}
+/* One column keeps all three routes visible as boats launch or unload. */
+.desk .catch-policy {
+  flex: 0 0 136px;
+  height: 118px;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+  padding-inline: 5px;
+}
+.desk .catch-policy button {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #dabc855e;
+  border-radius: 6px;
+  background: #100f17a6;
+  color: #fff3da;
+  font: 600 16px/1 Jost;
+  padding: 2px 6px;
+}
+.desk .catch-policy button[aria-pressed='true'] {
+  background: #f6d697;
+  color: #231a14;
+  border-color: #ffe9b7;
+}
+.desk .catch-policy button[aria-pressed='mixed'] { border-color: var(--gold) }
+.desk .catch-policy button:hover { box-shadow: inset 0 0 0 2px #e6a14e }
+.desk .catch-policy button:focus-visible { outline-offset: 0 }
 .desk .property button {
   line-height: 1.15;
 }

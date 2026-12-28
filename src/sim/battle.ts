@@ -33,7 +33,7 @@ import {elephantLoss} from '../data/dynasty'
 import {rankCost} from '../data/battle'
 import { has, magic, faction, mana, spellHit } from './dynasty'
 import { dynasty as dyn } from '../data/dynasty'
-import { fortifyRival, frontier, warship, settle, type Work } from './realm'
+import { balanceBoats, fisher, fortifyRival, frontier, warship, settle, type Work } from './realm'
 import { campaignRules as c } from '../data/saga'
 import { campaign, weaponBonus, elite } from '../data/expansion'
 import { rideFrontier } from './scouting'
@@ -1872,6 +1872,10 @@ function combat(s: World, trace?: MatchTrace) {
     for(const v of w.town.ships)if(v.hp<=0&&v.catch)freight(w.town.stock,v.freight??'grain',-v.catch,'sinking')
     for(const v of s.realm.ships)if(v.hp<=0&&v.catch)freight(s.stock,v.freight??'grain',-v.catch,'sinking')
     w.town.ships = w.town.ships.filter(v => v.hp > 0)
+    for (const ship of s.realm.ships) if (ship.hp <= 0 && ship.kind === fisher) {
+      const port = s.sites.find((p) => p.id === ship.port)
+      if (port) balanceBoats(s, port)
+    }
     s.realm.ships = s.realm.ships.filter((v) => v.hp > 0)
     for (const v of s.sites)
       if (complete(v)) {

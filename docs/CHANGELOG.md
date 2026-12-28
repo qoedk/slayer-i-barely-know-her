@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Choose the next load at each harbour
+
+- src/orders.tsx, src/i18n/court.ts and src/style.css add Fish, Wood and Balanced for each completed harbour. The count shows each next job, the tick and dashes distinguish one policy from a mixed group. The launch quantity and combined price cover the docks and stock available. [Compare the old and new panels](art/harbour-collection.jpg).
+- src/sim/realm.ts, court.ts, settlement.ts and battle.ts assign existing boats and new launches, pair opposite jobs, rotate a spare boat and rebalance after a loss or a change of harbour. A manual order changes the partner’s next job. The order can pass trade.collection. Optional fleet.balanced and fleet.tripLoads preserve the original trade flag, toggle orders, legacy trips, live catches and save format.
+- Added tests/collection.test.ts, extended tests/commands.spec.ts and included the narrow harbour case in playwright.release.config.ts. Fixed clipped ship prices at 1024 px and larger type. [Test record](RELEASE_REHEARSAL.md#harbour-collection) covers the earlier failures, deposits, named saves and reruns. Nine fleet and queue tests, ten cross-browser cases, 24 final layout checks and a serial local verification with 1,005 tests passed, including four developer-only power tests awaiting the performance handoff.
+- README, DESIGN, ROADMAP and RELEASE_STATUS cover the controls and current plan. Next check the public revision, then finish the separate unit removal, three fantasy workers, ground cover, opponent trials and the remaining hardware and release checks.
+
 ## 2026-12-28 · Codex · Andes unit and building review
 
 - Condor rafters, woven entrance markers, signal horn and raised outpost flags separate the terraces. The Step Counter has a suspended stone head and the mounted slinger carries a stone pouch. Added a wool hood for the healer. Extended worker pose review, released the sheet renderer before the match and used Low graphics. The interrupted 300-unit run was incomplete. Switched to serial low-priority checks with a smaller matched scene to keep the shared Mac responsive. Updated src/render/fittings.ts, src/render/flight.ts, public/reading-rooms.png, public/airfields.png, public/air-wings.png, src/render/andes.ts, tools/roster-review.mjs and public/andes-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

@@ -26,7 +26,7 @@ import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
 import { buildingLevel, projectSite, projectTask, refusal, boats, type Decree } from './sim/court'
-import { berthAvailable, cargo, fisher, shipOrders } from './sim/realm'
+import { berthAvailable, cargo, collection, fisher, shipOrders, tripWood } from './sim/realm'
 import { salvage, type Site } from './sim/settlement'
 import { text as t, forgeEffect, listCost } from './i18n/court'
 import { en } from './i18n/en'
@@ -310,6 +310,7 @@ type ActionProps = {
   muted?: boolean
   reason?: string
   count?: number
+  batch?: number
 }
 function Action({
   technology,
@@ -323,9 +324,11 @@ function Action({
   action,
   muted,
   count,
+  batch,
   reason,
 }: ActionProps) {
-  const hint = [...new Set([tip ?? title, detail, reason ?? (muted ? ui.unavailable : '')])]
+  const quantity = batch && batch > 1 ? ' ×' + batch : ''
+  const hint = [...new Set([(tip ?? title) + quantity, detail, reason ?? (muted ? ui.unavailable : '')])]
     .filter(Boolean)
     .join(' · ')
   const disabled = !!(muted || reason)
@@ -346,7 +349,7 @@ function Action({
         </sup>
       )}
       {nickname && <strong>{nickname}</strong>}
-      <span>{title}</span>
+      <span>{title}{quantity}</span>
       {detail && <em>{detail}</em>}
     </button>
   )
@@ -1004,21 +1007,38 @@ function Fleet({ d }: { d: Desk }) {
 }
 function Port({ d, site }: { d: Desk; site: Site }) {
   void d.revision.value
-  const fleet = site.fleet!
   const ports = d.state.sites.filter((v) =>
     (d.siteGroup.value.length ? d.siteGroup.value.includes(v.id) : v.id === site.id) && v.fleet && complete(v),
   )
   const fishing = ports.filter((v) => !refusal(d.state, { action: 'launch', site: v.id }))
+  // The number and the combined price must reflect the orders we can pay for now.
+  const offer = (kind: number, docks: number) => {
+    const { timber, ore } = campaignRules.ships[kind]!
+    const batch = Math.min(docks,
+      timber ? Math.floor(d.state.stock.timber / timber) : Infinity,
+      ore ? Math.floor(d.state.stock.ore / ore) : Infinity)
+    const n = Math.max(1, batch)
+    return { batch, detail: listCost({ grain: 0, timber: timber * n, ore: ore * n }) }
+  }
+  const fleetOrder = offer(fisher, fishing.length)
   const cargo = d.state.court.studied.includes('boat') ? boat.improved : boat.cargo
+  const total = ports.reduce((n, p) => n + boats(d.state, p), 0)
+  const slots = ports.reduce((n, p) => n + (p.level ?? 1), 0)
+  const wood = ports.reduce((n, p) => {
+    const f = p.fleet!
+    return n + f.trips.filter((_, i) => tripWood(f, i)).length +
+      d.state.realm.ships.filter((v) => v.kind === fisher && v.port === p.id && (v.driftwood ?? f.trade)).length
+  }, 0)
+  const modes = new Set(ports.map((p) => collection(p.fleet!)))
   return (
     <>
       <div class="focus-label">
         <strong>{clean.value ? ui.harbour : saga.puns.harbour}</strong>
         <em>
-          {t.fleet} · {boats(d.state, site)}/{site.level ?? 1}
+          {t.fleet} · {total}/{slots}
         </em>
         <em>
-          {cargo} {fleet.trade ? t.driftwood : t.tilapia}
+          {t.fish}&nbsp;{total - wood} · {t.trade}&nbsp;{wood}
         </em>
       </div>
       <Rally d={d} />
@@ -1027,25 +1047,28 @@ function Port({ d, site }: { d: Desk; site: Site }) {
         voxel="fish"
         title={t.launch}
         nickname={clean.value ? undefined : captions.ships[fisher]}
-        detail={listCost(boat.cost)}
+        {...fleetOrder}
         tip={t.launch + ' · ' + boat.seconds + 's'}
         reason={fishing.length ? undefined : ports.length && ports.every(v => shipOrders(v.fleet!).length >= battle.queue) ? t.error.portFull : blocked(d, { action: 'launch', site: site.id })}
-        action={() => fishing.forEach((v) => d.change({ action: 'launch', site: v.id }))}
+        action={() => fishing.slice(0, fleetOrder.batch).forEach((v) => d.change({ action: 'launch', site: v.id }))}
       />
-      <Action
-        kind={fleet.trade ? 'grain' : 'timber'}
-        voxel={fleet.trade ? 'fish' : undefined}
-        title={fleet.trade ? t.fish : t.trade}
-        tip={t.catchTip}
-        action={() => ports.filter((v) => v.fleet?.trade === fleet.trade)
-          .forEach((v) => d.change({ action: 'trade', site: v.id }))}
-      />
+      <div role="group" aria-label={t.collection} class="catch-policy">
+        {(['fish', 'wood', 'balanced'] as const).map((mode) => {
+          const selected = modes.has(mode) && (modes.size > 1 ? 'mixed' : true)
+          const hint = [mode === 'balanced' ? t.balancedTip : t.catchTip, cargo + ' ' + t.perLoad, t.finishCargo].join(' · ')
+          return (
+            <button key={mode} aria-pressed={selected} data-hint={hint} aria-description={hint}
+              onClick={() => ports.forEach((v) => d.change({ action: 'trade', site: v.id, collection: mode }))}>
+              <span aria-hidden="true">{selected === 'mixed' ? '–' : selected ? '✓' : ''}</span>
+              {mode === 'wood' ? t.trade : t[mode]}
+            </button>
+          )
+        })}
+      </div>
       {[0, 1].map((kind) => {
         const spec = campaignRules.ships[kind]!
         const ready = ports.filter((v) => berthAvailable(d.state, v, kind))
-        const count = Math.min(ready.length,
-          spec.timber ? Math.floor(d.state.stock.timber / spec.timber) : Infinity,
-          spec.ore ? Math.floor(d.state.stock.ore / spec.ore) : Infinity)
+        const order = offer(kind, ready.length)
         return (
           <Action
             kind={kind ? 'attack' : 'harbour'}
@@ -1053,7 +1076,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
             voxel="sail"
             title={captions.kinds[kind]!}
             nickname={clean.value ? undefined : captions.ships[kind]}
-            detail={(count > 1 ? '×' + count + ' · ' : '') + listCost({ grain: 0, timber: spec.timber, ore: spec.ore })}
+            {...order}
             tip={captions.navy + ' · ' + campaignRules.shipSeconds[kind] + 's'}
             reason={
               !ready.length && ports.every((v) => shipOrders(v.fleet!).length >= battle.queue)
@@ -1066,7 +1089,7 @@ function Port({ d, site }: { d: Desk; site: Site }) {
                       ? deficit('ore', spec.ore - d.state.stock.ore)
                       : undefined
             }
-            action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: ready.map((v) => v.id) })}
+            action={() => d.issue({ type: 'realm', action: 'ship', index: kind, crew: ready.slice(0, order.batch).map((v) => v.id) })}
           />
         )
       })}

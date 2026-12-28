@@ -27,7 +27,7 @@ import {
 import { resources, type Plan } from '../data/settlement'
 import type { State } from './harbour'
 import { complete } from './settlement'
-import { coastalWaters, finishShip, launch, fisher, berthAvailable, orderShip } from './realm'
+import { boats, coastalWaters, finishShip, launch, fisher, berthAvailable, orderShip, setCollection, tripWood, type Collection } from './realm'
 export { boats } from './realm'
 
 export type Gown = keyof typeof gowns
@@ -87,7 +87,8 @@ export type Decree =
   | { action: 'outfit'; gown: Gown }
   | { action: 'look'; patch: Partial<Look> }
   | { action: 'raids'; on: boolean; difficulty?: number }
-  | { action: 'launch' | 'trade'; site: number }
+  | { action: 'launch'; site: number }
+  | { action: 'trade'; site: number; collection?: Collection }
 
 export function buildingLevel(s: State, kind: Plan) {
   return kind === 'hall' ? s.hallLevel : s.court.levels[kind] ?? 1
@@ -321,18 +322,7 @@ export function decree(s: State, d: Decree) {
       break
     case 'trade': {
       const site = s.sites.find((v) => v.id === d.site)!
-      const fleet = site.fleet!
-      fleet.trade = !fleet.trade
-      const patches = fleet.waters ??= coastalWaters(site, site.level)
-      let slot = Number(fleet.trade)
-      for (const ship of s.realm.ships) {
-        if (ship.kind !== fisher || ship.port !== site.id) continue
-        ship.driftwood = undefined
-        ship.grounds = patches[slot] ?? patches[Number(fleet.trade)] ?? patches[0]
-        slot += 2
-        ship.timer = 0
-        if (!ship.catch) ship.path = []
-      }
+      setCollection(s, site, d.collection ?? (site.fleet!.trade ? 'fish' : 'wood'))
       break
     }
     case 'outfit':
@@ -432,11 +422,16 @@ export function courtTick(s: State) {
       if (age >= boat.trip * cfg.tick * (tides?.haul ?? 1)) {
         change(
           s.stock,
-          fleet.trade ? 'timber' : 'grain',
+          fleet.tripLoads?.[i] ?? (tripWood(fleet, i) ? 'timber' : 'grain'),
           c.studied.includes('boat') ? boat.improved : boat.cargo,
           'legacy:fish',
         )
         fleet.trips[i] = 0
+        if (fleet.tripLoads) {
+          fleet.tripLoads[i] = null
+          if (!fleet.tripLoads.some(Boolean)) delete fleet.tripLoads
+        }
+        if (fleet.balanced && i % 2 === 0 && i === boats(s, v) - 1) fleet.trade = !fleet.trade
       } else fleet.trips[i] = age
     }
   }

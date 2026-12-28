@@ -48,7 +48,7 @@ async function check(page: Page) {
     const problems: string[] = []
     const elements = [
       ...document.querySelectorAll<HTMLElement>(
-        '.desk > .act,.desk > .focus-label,.desk > .research,.desk > .property,.rally-point,.unit-jobs,.library-list,.minimap,.camera .tool,.supplies,.blueprints,.profile,.top-left,.court-key,.raid-clock,.tools,.exchange,#hud:has(.library-list) .briefings .speech,.war-report,.haus,.command-hint',
+        '.desk > .act,.catch-policy button,.desk > .focus-label,.desk > .research,.desk > .property,.rally-point,.unit-jobs,.library-list,.minimap,.camera .tool,.supplies,.blueprints,.profile,.top-left,.court-key,.raid-clock,.tools,.exchange,#hud:has(.library-list) .briefings .speech,.war-report,.haus,.command-hint',
       ),
     ].filter((e) => e.offsetWidth)
     const label = (e: Element) => e.getAttribute('aria-label') || e.className
@@ -57,7 +57,7 @@ async function check(page: Page) {
       if (a.left < 0 || a.right > innerWidth || a.top < 0 || a.bottom > innerHeight)
         problems.push(label(e) + ' off screen')
       if (
-        e.matches('.act,.focus-label,.library-list') &&
+        e.matches('.act,.focus-label,.library-list,.catch-policy button') &&
         (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
       )
         problems.push(
@@ -80,7 +80,7 @@ async function check(page: Page) {
           problems.push(label(e) + ' overlaps ' + label(f))
       }
     }
-    const rects = [...document.querySelectorAll('.desk > .act')].map((e) => {
+    const rects = [...document.querySelectorAll('.desk > .act,.catch-policy button')].map((e) => {
       const { left, right, top, bottom } = e.getBoundingClientRect()
       if (document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('button') !== e)
         problems.push(label(e) + ' obscured')
@@ -98,6 +98,10 @@ for (const [faction, house] of houses.entries()) {
     await open(page, faction)
     const acts = page.locator('.desk > .act')
     const cancel = page.locator('.unit-job button')
+    await page.setViewportSize({ width: 1024, height: 720 })
+    await page.evaluate(() => window.__game.desk.click({ type: 'site', id: 1 }, false, false))
+    await expect(page.locator('.catch-policy button')).toHaveCount(3)
+    await check(page)
     for (const [width, height] of [
       [1280, 720],
       [1366, 800],
@@ -106,7 +110,8 @@ for (const [faction, house] of houses.entries()) {
     ] as const) {
       await page.setViewportSize({ width, height })
       await page.evaluate(() => window.__game.desk.click({ type: 'site', id: 1 }, false, false))
-      await expect(acts).toHaveCount(5)
+      await expect(acts).toHaveCount(4)
+      await expect(page.locator('.catch-policy button')).toHaveCount(3)
       const bounds = await check(page)
       const parked = await acts.nth(1).getAttribute('aria-label')
       const timber = await page.evaluate(() => window.__game.desk.state.stock.timber)
@@ -410,9 +415,15 @@ test('group orders use every free harbour and the Reading Room upgrades a whole 
   expect(await page.evaluate(() => window.__game.desk.siteGroup.value)).toEqual([1,11])
   await expect(page.locator('.property [data-tech]')).toHaveCount(0)
   const ships = page.getByRole('button', {name:'Warship',exact:true})
+  await expect(ships).toContainText('×2')
+  await expect(ships.locator('em')).toHaveText('130 Timber · 40 Ore')
+  const before = await page.evaluate(() => window.__game.desk.state.stock)
   await page.screenshot({path:'output/orders/ports.png'})
   await ships.click()
   await page.waitForFunction(() => window.__game.desk.state.sites.filter((v) => v.fleet?.hull === 1).length === 2)
+  await expect.poll(() => page.evaluate(() => window.__game.desk.state.stock)).toMatchObject({
+    timber: before.timber - 130, ore: before.ore - 40,
+  })
   await page.keyboard.press('u')
   await expect(page.locator('.library-list')).toBeVisible()
   await page.locator('.catalogue-levels').filter({ hasText: ui.house }).locator('button').first().click()
@@ -517,13 +528,13 @@ test('fresh tilapia and driftwood have visible grounds and distinct harbour orde
     return Math.abs(d.project(d.state.sites[0]!.fleet!.waters![0]!).x - innerWidth / 2) < 3
   })
   await page.getByRole('button', {name:text.trade, exact:true}).click()
-  await expect(page.getByRole('button', {name:text.fish, exact:true})).toBeVisible()
+  await expect(page.getByRole('button', {name:text.trade, exact:true})).toHaveAttribute('aria-pressed','true')
   await page.mouse.move(350,150)
   await page.screenshot({path:'output/orders/grounds.png'})
   await page.locator('canvas').first().evaluate((el) => { el.style.filter = 'grayscale(1)' })
   await page.screenshot({path:'output/orders/grey.png'})
   await page.getByRole('button', {name:text.fish, exact:true}).click()
-  await expect(page.getByRole('button', {name:text.trade, exact:true})).toBeVisible()
+  await expect(page.getByRole('button', {name:text.fish, exact:true})).toHaveAttribute('aria-pressed','true')
 })
 
 test('Royal Library shows local buildings and cancels only the named study in its own room', async ({page}) => {
@@ -845,3 +856,97 @@ for (const width of [1280, 1024]) {
     expect(await jobs()).toEqual(['boat'])
   })
 }
+
+test('harbour collection assigns boats per dock and shows mixed settings after a reload', async ({
+  page,
+}, info) => {
+  const issues: string[] = []
+  page.on('pageerror', (e) => issues.push(e.message))
+  await open(page, 18, false)
+  const policy = page.getByRole('group', { name: text.collection })
+  const choose = (name: string) => policy.getByRole('button', { name, exact: true })
+  const launch = page.getByRole('button', { name: text.launch, exact: true })
+  const point = { x: 20, z: 1.5 }
+  await page.evaluate(
+    ({ port, point }) => {
+      const d = window.__game.desk,
+        s = d.state
+      s.sites[0]!.level = 2
+      s.sites.push({
+        kind: 'harbour',
+        id: s.nextSite++,
+        ...port,
+        progress: 999,
+        level: 2,
+        fleet: { trips: [], build: 0, trade: false },
+      })
+      d.pan(point, true)
+    },
+    { port: berths[1]!, point },
+  )
+  const view = async () => {
+    await page.waitForFunction((p) => Math.abs(window.__game.desk.project(p).x - innerWidth / 2) < 5, point)
+    return page.evaluate((ports) => ports.map((p) => window.__game.desk.project(p, 1)), berths)
+  }
+  const [a, b] = await view()
+  await expect(choose(text.fish)).toHaveAttribute('aria-pressed', 'true')
+  await choose(text.balanced).focus()
+  await page.keyboard.press('Enter')
+  await expect(choose(text.balanced)).toHaveAttribute('aria-pressed', 'true')
+  for (let i = 1; i <= 2; i++) {
+    await launch.click()
+    await page.waitForFunction(() => !!window.__game.desk.state.sites[0]!.fleet!.build)
+    await page.evaluate(() => (window.__game.desk.state.sites[0]!.fleet!.build = 1))
+    await page.waitForFunction((n) => window.__game.desk.state.realm.ships.length === n, i)
+  }
+  await expect(page.locator('.desk > .focus-label')).toContainText('Fish 1 · Wood 1')
+  await page.mouse.move(350, 150)
+  await check(page)
+  await page.screenshot({ path: info.outputPath('balanced.jpg') })
+  await page.mouse.click(b!.x, b!.y)
+  await expect(choose(text.fish)).toHaveAttribute('aria-pressed', 'true')
+  await choose(text.trade).click()
+  await expect(choose(text.trade)).toHaveAttribute('aria-pressed', 'true')
+  await launch.click()
+  await page.waitForFunction(() => !!window.__game.desk.state.sites.at(-1)!.fleet!.build)
+  await page.evaluate(() => (window.__game.desk.state.sites.at(-1)!.fleet!.build = 1))
+  await page.waitForFunction(() => window.__game.desk.state.realm.ships.length === 3)
+  await page.mouse.dblclick(a!.x, a!.y)
+  await expect(choose(text.trade)).toHaveAttribute('aria-pressed', 'mixed')
+  await expect(choose(text.balanced)).toHaveAttribute('aria-pressed', 'mixed')
+  await expect(page.locator('.desk > .focus-label')).toContainText('Fish 1 · Wood 2')
+  await page.mouse.move(350, 150)
+  await page.screenshot({ path: info.outputPath('mixed.jpg') })
+  await page.keyboard.press('p')
+  const button = (name: string) => page.locator('.match').getByRole('button', { name, exact: true }).first()
+  await button('Save game').click()
+  await page.getByLabel('Chronicle 1').fill('Two harbours')
+  await button('Save').click()
+  await expect(button('Saved')).toBeVisible()
+  await button('Back').click()
+  await button('Load game').click()
+  await button('Load').click()
+  await Promise.all([page.waitForEvent('load'), button('Confirm').click()])
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+  const settings = await page.evaluate((p) => {
+    const d = window.__game.desk
+    d.pan(p, true)
+    return d.state.sites
+      .filter((v) => v.fleet)
+      .map((v) => (v.fleet!.balanced ? 'balanced' : v.fleet!.trade ? 'wood' : 'fish'))
+  }, point)
+  expect(settings).toEqual(['balanced', 'wood'])
+  const [again] = await view()
+  await page.mouse.dblclick(again!.x, again!.y)
+  await expect(choose(text.balanced)).toHaveAttribute('aria-pressed', 'mixed')
+  await choose(text.trade).click()
+  await expect(page.locator('.desk > .focus-label')).toContainText('Fish 0 · Wood 3')
+  await expect(choose(text.trade)).toHaveAttribute('aria-pressed', 'true')
+  await choose(text.fish).click()
+  await expect(page.locator('.desk > .focus-label')).toContainText('Fish 3 · Wood 0')
+  await page.mouse.move(350, 150)
+  await page.setViewportSize({ width: 1024, height: 720 })
+  await check(page)
+  await page.screenshot({ path: info.outputPath('two-ports.jpg') })
+  expect(issues).toEqual([])
+})
