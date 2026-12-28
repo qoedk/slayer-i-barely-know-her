@@ -1,8 +1,8 @@
 # Ravenfjord public beta checklist
 
-[Play on GitHub Pages](https://qoedk.github.io/slayer-i-barely-know-her/) · [Original release plan](PUBLIC_READINESS.md) · [Browser and release checks](RELEASE_REHEARSAL.md) · [Changelog](CHANGELOG.md)
+[Play on GitHub Pages](https://qoedk.github.io/slayer-i-barely-know-her/) · [28 December handoff](PUBLIC_HANDOFF.md) · [Original release plan](PUBLIC_READINESS.md) · [Browser and release checks](RELEASE_REHEARSAL.md) · [Changelog](CHANGELOG.md)
 
-**Current release · public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The release plan has eight sections. The table below separates the specific requests players can try. The following two lists explain which checks are still running and which need independent players or equipment.
+**Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The table covers the live build checked on 28 December at 050fa9f. Work paused before integrating the separate rival changes or changing Hall protection. The last two sections list outstanding engineering and independent checks.
 
 ## Live features
 
@@ -35,10 +35,11 @@
 
 ## Remaining engineering checks
 
-| In progress | Next decision |
+| Paused | Next decision |
 | --- | --- |
-| Laptop performance | Repeat matched idle, active and GPU measurements and run the Fae forest and Atlantis economy through hour-long sessions. Verify a save reload at the end of each run. |
-| Release rehearsal | The [whole-build checks](RELEASE_REHEARSAL.md#whole-build-verification) passed on 24d0dee and 5eaa085. Repeat the full Chrome suite after the vault update and verify the final public and offline copies. |
+| Main Hall protection and Medium pressure | [Review each capital rule](PUBLIC_HANDOFF.md#main-halls-and-raid-warnings) against the separate rival checkpoint. Measure time to react, readability and capture on both sides. |
+| Laptop performance | [Matched samples and caveats](LAPTOP_REHEARSAL.md) are recorded. Repeat the busy samples on a quiet machine. Run the Fae forest and Atlantis economy for a real hour each with a reload. Both 72,000-tick simulation controls passed on 9204ae4. |
+| Release rehearsal | The [whole-build checks](RELEASE_REHEARSAL.md#whole-build-verification) passed on 24d0dee and 5eaa085. Rebuild and repeat the full browser suite after integration. Check previous saves and verify both the new public and offline copies. |
 
 ## Wider launch decision
 

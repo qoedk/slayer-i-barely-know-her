@@ -1,5 +1,15 @@
 # Ravenfjord performance checks
 
+## 28 December 2026 · Public beta on the Mac
+
+The [laptop test record](LAPTOP_REHEARSAL.md) covers the original 1e8a294 build and 86491f2, including the revised courts and private save controls. The following test and documentation release, 6866fdd, left the runtime unchanged. See [the release checks](RELEASE_REHEARSAL.md) for supported browsers, graphics recovery and older saves.
+
+Across the default and controlled camera comparisons, Chrome delivered all 108 worker selections. The updated pause loop requested zero animation callbacks in every measured pause and Options window. The music clock kept running. The [nine battery pause trials](LAPTOP_REHEARSAL.md#one-minute-on-pause-on-battery) confirm lower browser work while paused. Whole-machine power ranges overlap. The active harbour series stopped after four of nine measurements. Battery life remains unverified.
+
+On 9204ae4 the [36 active samples](LAPTOP_REHEARSAL.md#active-scenes-on-9204ae4) included seven long frames during the final forest runs on a shared machine. Repeat under quiet conditions before drawing conclusions. Both [fixed-tick games](LAPTOP_REHEARSAL.md#rechecking-the-two-games-on-9204ae4) passed. Their full hour-long browser counterparts are pending.
+
+Use the current matched-save procedure for build comparisons. Earlier march reports used a synthetic grid extending inland from the jetty, with most of the starting positions outside valid routes. The controlled comparison places all 300 guards on verified meadow cells. The separate forest start uses the original walkable regional tiles.
+
 ## 18 December 2026 · Strategic zoom
 
 Match 1797617258289 paired build 801a1b8 with seed 558068, Fae versus Vikings on Coast. It ended on Medium. Its export lacks the orders to reproduce the 59-minute victory. The 17-court working tree is based on 43f2b10 and has new shorelines. Tested local production builds there with Atlantis and separately on an isolated copy of 801a1b8 with Fae. The isolated copy used the game code and the relevant UI atlases with audio disabled.

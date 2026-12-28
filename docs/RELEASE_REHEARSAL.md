@@ -148,6 +148,8 @@ Using [the rollback procedure](AFTER_RAIDS.md#checking-a-return-to-the-previous-
 
 In a separate transfer, 60 ordinary saves from each version opened on the other. Every court and battle type included a flying archer and a queued transport. Both the password and the recovery key opened each encrypted file. The restored simulations matched the originals at load and 100 ticks later. All 120 transfers omitted the test profile and local match identity.
 
+On 9204ae4 GitHub Pages served the expected revision. All five JavaScript and stylesheet files matched the locally rebuilt release byte for byte. All 18 cases above passed again on the public URL in Chrome, Firefox and WebKit.
+
 ## Spreading ground cover
 
 [Matched views and decisions](GROUND_COVER.md) use the old release 832ffca, the 35% alternative and the selected 50% spread at the same camera and ticks. The preview left the ground unchanged. Two completed houses formed a continuous strip on clear ground, and demolition restored the original surface. A rapid replacement no longer inherited the old house’s collapse.
