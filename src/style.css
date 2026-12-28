@@ -948,9 +948,21 @@ dd {
   padding: 1px;
   border-color: #31231c;
 }
+/* Chrome and WebKit can reuse the blurred shadow in a moving group.
+   Leave Firefox's compositor alone. Its frame times varied more with this hint. */
+@supports not (-moz-appearance: none) {
+  .work-pin.health.layered {
+    will-change: transform;
+  }
+}
 .work-pin.health div {
   height: 4px;
   margin: 0;
+}
+/* Pixel rounding must not make a surviving unit look dead or a wound look fully healed. */
+.work-pin i.damaged {
+  min-width: 1px;
+  max-width: calc(100% - 1px);
 }
 .work-pin.health i,
 .training-line i {

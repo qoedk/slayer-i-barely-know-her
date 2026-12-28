@@ -2,6 +2,7 @@ import {scoutLabel} from './i18n/animals'
 import {scoutInService} from './sim/battle'
 import {display,hint} from './bindings'
 import {flight} from './data/flight'
+import { healthLayers } from './data/graphics'
 import {loadSize,dropZone} from './sim/airlift'
 import {airLabels} from './i18n/flight'
 import { crops, plans as farmPlans } from './data/settlement'
@@ -1374,16 +1375,25 @@ export function Orders({ desk: d }: { desk: Desk }) {
 }
 export function Markers({ desk: d }: { desk: Desk }) {
   const rect = d.box.value
+  const pins = d.pins.value
+  const layered = useRef(false)
+  const threshold = layered.current ? healthLayers.leave : healthLayers.enter
+  let bars = 0
+  if (pins.length >= threshold) {
+    for (const p of pins) if (p.health && !p.label && ++bars >= threshold) break
+  }
+  layered.current = bars >= threshold
+  const healthClass = layered.current ? ' health layered' : ' health'
   return (
     <>
       {d.setting.value && <div class="setting-point">{saga.placePoint}</div>}
-      {d.pins.value.map((p) => (
+      {pins.map((p) => (
         <div
           key={p.key}
           class={
             p.progress === undefined
               ? 'idle-pin'
-              : 'work-pin' + (p.health && !p.label ? ' health' : '') + (p.enemy ? ' hostile' : '')
+              : 'work-pin' + (p.health && !p.label ? healthClass : '') + (p.enemy ? ' hostile' : '')
           }
           style={{ left: p.x + 'px', top: p.y + 'px' }}
         >
@@ -1391,7 +1401,10 @@ export function Markers({ desk: d }: { desk: Desk }) {
             <>
               {p.label && <span>{p.label}</span>}
               <div>
-                <i style={{ width: p.progress * 100 + '%' }} />
+                <i
+                  class={p.health && p.progress > 0 && p.progress < 1 ? 'damaged' : undefined}
+                  style={{ width: p.progress * 100 + '%' }}
+                />
               </div>
             </>
           )}
