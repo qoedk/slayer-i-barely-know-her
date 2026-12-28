@@ -1,4 +1,4 @@
-// bun tools/storyRetries.ts [scenario filter]. Uses a process-local save store.
+// bun tools/storyRetries.ts [scenario filter] [withdrawal phase]. Uses a process-local save store.
 // Never reads a browser profile or advances a scenario outside the simulation.
 import { runRetry } from '../tests/storyRetry'
 import { reference, fromRoute } from '../tests/storyPlay'
@@ -28,7 +28,7 @@ for (const route of reference) {
       const id = resolve(r).id
       if (!filter.test(id)) continue
       try {
-        console.log(runRetry(r, choice))
+        console.log(runRetry(r, choice, process.argv[3] ? Number(process.argv[3]) : undefined))
         count++
       } catch (e) {
         errors++

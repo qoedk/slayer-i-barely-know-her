@@ -89,9 +89,11 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
           ? t.orders
           : mode === 'reveal'
             ? t.reveal
-            : mode === 'won'
-              ? t.won
-              : t.lost
+            : mode === 'pledge'
+              ? t.pledge
+              : mode === 'won'
+                ? t.won
+                : t.lost
   const goal = stage?.targets.map((m) => captionFor(id, m)).join(' + ')
   if (paused.value || mode !== 'play')
     return (
@@ -107,7 +109,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
         <h2 id="story-title">{title}</h2>
         <small>{cast(r)}</small>
         <Warning />
-        {(mode === 'brief' || mode === 'reveal' || mode === 'won') && (
+        {(mode === 'brief' || mode === 'reveal' || mode === 'won' || mode === 'pledge') && (
           <StoryFilm
             key={mode}
             part={mode}
@@ -116,14 +118,22 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
             frame={b.frame}
             remember={rememberFrame}
             choice={b.pending}
-            label={mode === 'brief' ? t.play : mode === 'reveal' ? t.orders : ending ? t.menu : t.continue}
+            label={
+              mode === 'brief' || mode === 'pledge'
+                ? t.play
+                : mode === 'reveal'
+                  ? t.orders
+                  : ending
+                    ? t.menu
+                    : t.continue
+            }
             finish={() => {
               if (b.mode !== mode) return
               if (mode === 'won') {
                 closeChapter()
                 return
               }
-              if (mode === 'brief') resume(r, b)
+              if (mode === 'brief' || mode === 'pledge') resume(r, b)
               else {
                 b.frame = 0
                 b.mode = 'order'

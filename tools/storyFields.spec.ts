@@ -24,6 +24,15 @@ type View = [
   owner?: Run['owner'],
 ]
 const views: View[] = [
+  ['raiders', 'BAAAABB', 2, 'A', 'east', 45, 'Next volley'],
+  ['signals', 'AAAAABB', 2, 'B', 'west', 81],
+  ['salvo', 'AAAAABB', 2, 'B', 'west', 211, 'Hull'],
+  ['meeting', 'AAAAABB', 2, 'A', 'quay', 50, 'Escort your queen'],
+  ['mooring', 'AAAAABB', 2, 'B', 'berth', 75],
+  ['relief', 'BAAAABB', 2, 'A', 'hillFort', 102, 'River gate'],
+  ['gunner', 'AAAAABB', 2, 'B', 'riverGate', 121],
+  ['sketches', 'BAAAABB', 2, 'A', 'offing', 15, 'Dispatch boats'],
+  ['guest', 'AAAAABB', 2, 'B', 'offing', 92, 'Hull'],
   ['dock', 'AAAAAAABBBB', 3, 'A', 'boat', 1, 'Hull'],
   ['handoff', 'AAAAAAABBBB', 3, 'A', 'orchardGate', 78, 'Lunch'],
   ['terrace', 'AABAAAAABBB', 3, 'B', 'service', 36, 'Lunch'],
@@ -134,7 +143,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    play(r, tactic, false, 30, (s, b) => {
+    play(r, tactic, false, name === 'salvo' ? 240 : 30, (s, b) => {
       if (
         record ||
         b.mode !== 'play' ||

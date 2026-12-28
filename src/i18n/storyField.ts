@@ -113,6 +113,12 @@ export const instruments = {
   rescued: 'Rescuers ashore',
   launch: 'Rescuers aboard',
   dangerHull: 'Hull hit',
+  unopposed: 'Next volley',
+  queenPier: 'Escort your queen',
+  queenReady: 'Queen at the quay',
+  royalParty: 'Royal guard',
+  letters: 'Dispatch boats',
+  coverBank: 'Repair at the quay',
   ship: 'Hull',
   aboard: 'Boarding party',
   grappled: 'Alongside',
@@ -194,6 +200,7 @@ export const instruments = {
   hide: 'Hide field orders',
 }
 export const passengerOrders = {
+  passage: 'Sail to the marker. The royal party needs the whole ship.',
   stranded: 'Rescue the crew from the bank',
   rescue: 'Keep the rescue party aboard',
   escort: 'The captain has the helm',
@@ -210,7 +217,11 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
     bells: 'Hold the music pavilion',
     wine: 'Win the high terrace',
   },
-  byoc2: { quay: 'Quay · protect the dispatch boat' },
+  byoc2: {
+    quay: 'Bring your party to the quay',
+    hillFort: 'Hold the hill fort',
+    riverGate: 'Guard the river gate',
+  },
   byoc6: { quay: 'Quay · extract both companies' },
   takeover4: {
     timber: 'Free the kitchen cart',
@@ -269,6 +280,8 @@ export const recoveryText: Record<Failure, string> = {
   thief: 'The thief escaped with the crown. Get your scout to the head of the chase.',
   barge: 'The coffin went through the last lock. Close it in time or signal a boarding party.',
   routed: 'Your escort fell. Protect the last company or train more troops.',
+  royal: 'Your queen was cut off. Escort her to the quay with her guard.',
+  dispatch: 'The sketches went overboard. Hold the shore until the last dispatch boat is clear.',
   trailGuard: 'Autumn lost the last of her Trail Guards. Keep a company back to defend the outpost.',
   riverGuard: 'Yrsa lost the river company. Save the wharf archers for the cavalry charge.',
   fallen: 'Your hall fell. Keep a company at home while you advance.',
@@ -288,6 +301,10 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'byoc2' && lost === 'ship')
+    return pending
+      ? 'Your transport went down. Clear the last battery while you sail for open water.'
+      : 'The raiders sank the royal transport. Put a company on each bank and bring the ship to the quay.'
   if (id === 'takeover11' && lost === 'shah')
     return 'Sari’s guard cut Shah off. Take the gate with the guard in front, then escort Shah inside.'
   if (id === 'takeover4' && lost === 'column')

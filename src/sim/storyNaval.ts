@@ -95,8 +95,10 @@ export function seaOrder(b: Battle, mark: Mark): Order[] {
 }
 export function duty(b: Battle | undefined, id: number) {
   if (!b) return
+  if (b.departure?.letters.includes(id)) return 'escort'
   if (b.pools?.raft === id && !b.pools.rescued) return 'stranded'
   if (b.flagship !== id) return
+  if (b.departure) return b.phase ? 'passage' : 'escort'
   if (b.river && !b.landed) return 'ferry'
   if (b.pools && !b.landed) return b.pending === 'B' ? 'beach' : 'rescue'
   if (b.convoy && !b.landed) return b.phase ? 'freight' : 'wait'

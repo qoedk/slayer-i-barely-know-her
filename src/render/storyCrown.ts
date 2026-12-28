@@ -1,5 +1,6 @@
 import { PointLight, Vector3 } from 'three'
 import { storyName } from '../i18n/storyCast'
+import { courtFor } from '../i18n/registry'
 import { inscriptions as ink } from '../i18n/storyScript'
 import { enamel as p, loop } from './storyProps'
 import { type Company, ease, tween } from './storyStage'
@@ -334,20 +335,36 @@ export function captain(
   receiving = false,
 ) {
   const root = d.folk('fisher', x, z, turn, receiving ? 'aim' : 'idle', size, y, 'friend')
-  const person = [...d.villagers.values()].find((v) => v.root === root)!
+  const person = d.performer(root)
+  const colours = courtFor(d.cast.friend).theme
   const rank = detail(
     d,
     'captainStripes',
     (g) => {
-      g.rod([0, -0.032, 0], [0, 0.12, 0], 0.067, p.blue)
-      for (let i = 0; i < 3; i++) g.rod([0, i * 0.042, 0], [0, i * 0.042 + 0.022, 0], 0.071, p.gold)
+      g.rod([0, -0.032, 0], [0, 0.128, 0], 0.078, colours.field)
+      for (let i = 0; i < 3; i++) g.rod([0, i * 0.05, 0], [0, i * 0.05 + 0.019, 0], 0.084, p.gold)
     },
     x,
     z,
     size,
   )
   const position = new Vector3()
+  const medal = detail(
+    d,
+    'shipBadge',
+    (g) => {
+      g.box([0, 0.062, 0], [0.103, 0.136, 0.021], colours.field)
+      for (const i of sides) g.box([i * 0.047, 0.067, 0.008], [0.012, 0.147, 0.022], colours.accent)
+      loop(g, [0, -0.052, 0], 0.083, 0.021, p.gold)
+      g.rock([0, -0.052, 0], [0.092, 0.112, 0.047], colours.field)
+    },
+    x,
+    z,
+    size,
+  )
   d.fit(() => {
+    root.localToWorld(medal.position.set(0.113, 0.684, 0.162))
+    root.getWorldQuaternion(medal.quaternion)
     person.rightHand.localToWorld(rank.position.set(0, 5, 0))
     person.rightHand.getWorldQuaternion(rank.quaternion)
   })
@@ -371,7 +388,7 @@ function entrust(d: Company, keys: boolean) {
     item.position.y -= keys ? 0.927 : 0.048
     item.position.z += 0.103
     const zoom = ease(t, 0.089, 1.178) - ease(t, 2.025, 3.126)
-    d.look(tween(7.475, 5.283, zoom), 0, tween(1.562, 1.241, zoom), 0, 0.126)
+    d.look(tween(8.017, 6.616, zoom), 0, tween(1.676, 1.588, zoom), 0, 0.126)
   })
 }
 export function standards(d: Company) {
@@ -517,8 +534,16 @@ export const crownShots = {
     d.initialling(0, 1.387, 0.683, 1.132)
   },
   riverGate(d) {
-    safeWay(d, true)
-    d.troop('friend', 'guard', 1.984, 0.631, -0.55)
+    d.set('river', 12.538, 0, 1.607, 0, 0.269)
+    pier(d, 3.407)
+    d.ship('friend', -2.873, -0.061, -0.081, 0.714, false, true)
+    d.prop('gate', 3.13, -1.318, 0.87, 0, 0.264)
+    d.prop('beam', 3.13, -1.282, 0.84, 0, 2.652)
+    for (const i of sides) {
+      const marine = d.troop('friend', 'guard', 3.127 + i * 0.783, 0.608, -0.467, true)
+      marine.position.y = 0.276
+      d.move(marine, [marine.position.x, 0.276, 1.321], 0.371, 2.438)
+    }
   },
   hillGate(d) {
     gateWatch(d, 'friend', 'friend', 'catapult')
@@ -526,13 +551,13 @@ export const crownShots = {
   spareKeys(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'deck', 'show', 'smile')
     pass(d, 'keys', hero, friend, 0.998, -0.856)
-    d.during((t) => d.look(tween(7.548, 4.217, ease(t, 0.28, 2.576)), 0, 1.794, 0, 0.164))
+    d.during((t) => d.look(tween(7.548, 4.736, ease(t, 0.28, 2.576)), 0, 1.866, 0, 0.164))
   },
   captainKeys(d) {
     entrust(d, true)
   },
   guestBoat(d) {
-    d.set('river', 10.18, 0, 1.631, 0, 0.318)
+    d.set('river', 10.966, 0, 1.617, 0, 0.318)
     pier(d, 3.717)
     const ship = d.ship('hero', -1.625, -0.492, 0, 0.967, false, true)
     const host = d.queen('hero', -2.147, 0.124, 0.752, 'smile', 2, 0.703, 0.894)
@@ -567,19 +592,99 @@ export const crownShots = {
   dispatches(d) {
     d.set('river', 9.637, 0, 0.986, 0, 0.467)
     for (let i = 0; i < 3; i++) {
-      const x = 3 - i * 2.84,
+      const x = 3.651 - i * 2.736,
         z = i * 0.437
       d.move(d.ship('friend', x, z, 0.113, 1.084, true), [x - 2, 0.192, z], 0, 3.512)
-      d.move(d.print('sketch', x, z, 0.764, 0.081, 0.441), [x - 2, 0.441, z], 0, 3.512)
+      const card = d.print('sketch', x, z + 0.497, 1.106, 0.154, 0.617)
+      d.move(card, [x - 2, 0.617, z + 0.497], 0, 3.512)
+      d.during((t) => {
+        card.rotation.x = -0.178 + 0.061 * Math.cos(t * 2.56 + i)
+      })
     }
   },
   rowers(d) {
-    d.set('river', 9.624, 0, 1.226, 0, 0.252)
-    d.ship('rival', 0, 0, 0, 1.175, false, true)
-    d.queen('rival', -1.824, 0.231, 0.218, 'show', 2, 0.788, 0.961)
+    d.set('river', 15.627, 0, 1.663, 0, 0.26)
+    const fog = d.room.fog as import('three').Fog
+    fog.color.setHex(0xacc5cf)
+    fog.far = 21.4
+    for (const i of sides) {
+      d.ship('rival', i * 5.712, -3.336, 0.417 * i, 0.672)
+      d.ship('rival', i * 1.951, -5.24, 0.18 * i, 0.467)
+    }
+    const galley = d.ship('rival', 0, 0, 0, 1.175, false, true)
+    const queen = d.queen('rival', -1.824, 0.111, 0.216, 'show', 2, 0.751, 0.961)
+    d.during((t) => {
+      fog.near = tween(6.517, 14.562, ease(t, 0.024, 2.151))
+      const closing = ease(t, 0.611, 3.177)
+      queen.root.position.y = galley.position.y + 1.027
+      d.look(tween(15.627, 10.502, closing), 0, 1.492, 0, 0.252)
+    })
     for (let i = -1; i <= 1; i++) {
-      d.folk('porter', 0.498 + i * 1.092, 0.716, 0.11, 'work', 0.851, 1, 'rival')
-      d.prop('cloak', 0.498 + i * 1.092, 1.077, 0.724, 0, 0.551)
+      const x = 0.724 + i * 1.347
+      const sailor = d.folk('porter', x, 0.728, -0.917, 'work', 1.184, 1, 'rival')
+      const sack = d.performer(sailor).cargo
+      const velvet = detail(
+        d,
+        'trainOfState',
+        (g) => {
+          // A broad ermine hem trails over the gunwale and into the water.
+          const path = [
+            [0, 0, 0],
+            [0.19, -0.218, 0.13],
+            [0.31, -0.601, 0.268],
+            [0.42, -1.044, 0.412],
+            [0.585, -1.378, 0.672],
+            [0.693, -1.444, 1.042],
+            [0.828, -1.458, 1.352],
+          ] as const
+          for (let n = 1; n < path.length; n++) {
+            const a = path[n - 1]!,
+              b = path[n]!
+            for (let rib = -4; rib <= 4; rib++) {
+              const edge = Math.abs(rib) === 4
+              const width = 0.05 + n * 0.009
+              g.rod(
+                [a[0] + rib * (width - 0.009), a[1] + (rib % 2) * 0.022, a[2]],
+                [b[0] + rib * width, b[1] + (rib % 2) * 0.022, b[2]],
+                width * 0.72,
+                edge ? p.gold : n > 5 ? p.pearl : p.ruby,
+                width * 0.82,
+                6,
+              )
+              if (n === 6 && rib % 2)
+                g.ball([b[0] + rib * width, b[1] + 0.066, b[2]], [0.03, 0.043, 0.065], p.iron)
+            }
+          }
+        },
+        x,
+        0.917,
+        1,
+        0,
+        1.604,
+      )
+      const oar = detail(
+        d,
+        'paradeOar',
+        (g) => {
+          g.rod([0, 0, 0], [-0.148, -1.412, 1.337], 0.04, p.oak)
+          g.rod([-0.123, -0.881, 0.858], [-0.148, -1.462, 1.404], 0.093, p.gold, 0.137, 6)
+        },
+        x - 0.324,
+        0.837,
+        1,
+        0,
+        1.394,
+      )
+      d.during((t) => {
+        const pull = Math.sin(3.553 * t)
+        sack.visible = false
+        sailor.position.y = galley.position.y + 0.947
+        sailor.rotation.x = 0.143 * pull
+        velvet.position.y = 1.575 + 0.043 * Math.sin(t * 1.891)
+        velvet.rotation.y = 0.037 * Math.sin(t * 2.18 + i)
+        oar.rotation.z = -0.124 + 0.313 * pull
+        oar.rotation.x = 0.126 * Math.cos(3.553 * t)
+      })
     }
   },
   heralds(d) {

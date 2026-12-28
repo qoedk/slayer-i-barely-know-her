@@ -1051,7 +1051,10 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     const started = measuring ? performance.now() : 0
     const initialTick = state.tick
     const playing = !result.value
-    if (!result.value) accum += dt * campaignRules.speed[state.realm.setup.speed]!
+    // The loader needs a rendered frame before it mounts the HUD. A restored
+    // scene or decision must reach that frame without advancing its world.
+    if (!result.value && (!campaignBook || (ready.peek() && campaignBook.battle?.mode === 'play')))
+      accum += dt * campaignRules.speed[state.realm.setup.speed]!
     clock += dt
     while (accum >= period) {
       Object.assign(old, state.position)

@@ -21,7 +21,7 @@ import type { Fighter } from './battle'
 import { centre, sq } from './terrain'
 import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
-import { plan, beforeOrder, limit, type Phase } from './storyPlan'
+import { plan, beforeOrder, afterOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, crew, companyAt, mustering, type Events } from './storyEvents'
 import { garden } from './storyCarpet'
 import { throughHedge } from './storyBanks'
@@ -38,7 +38,7 @@ export type Battle = Events & {
   elapsed: number
   held: number
   pending?: Choice
-  mode: 'brief' | 'play' | 'order' | 'won' | 'lost' | 'reveal'
+  mode: 'brief' | 'play' | 'order' | 'won' | 'lost' | 'reveal' | 'pledge'
   wave: boolean
   flags: boolean[]
   frame?: number
@@ -119,9 +119,10 @@ export function point(b: Battle, m: Mark) {
   return b.focus && b.source === m ? b.focus : locationOf(m)
 }
 export function resume(r: Run, b: Battle) {
-  if (b.mode !== 'brief' || !valid(r) || b.key !== chapterKey(r) || resolve(r).done) return
+  if ((b.mode !== 'brief' && b.mode !== 'pledge') || !valid(r) || b.key !== chapterKey(r) || resolve(r).done)
+    return
   b.frame = 0
-  b.mode = plan(r).decision === 0 ? 'order' : 'play'
+  b.mode = b.mode === 'brief' && plan(r).decision === 0 ? 'order' : 'play'
 }
 export function order(r: Run, b: Battle, key: string, c: Choice) {
   if (
@@ -137,7 +138,7 @@ export function order(r: Run, b: Battle, key: string, c: Choice) {
     return false
   b.pending = c
   b.frame = 0
-  b.mode = plan(r, c).stages.length === b.phase ? 'won' : 'play'
+  b.mode = plan(r, c).stages.length === b.phase ? 'won' : afterOrder.includes(b.scenario) ? 'pledge' : 'play'
   return true
 }
 function available(u: Fighter) {
@@ -172,9 +173,10 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const patrol = watch?.length && units.some((u) => !watch.includes(u.id))
   const rear = b.train && b.phase === 1 && !onlyCargo ? units.filter((u) => b.guards?.includes(u.id)) : []
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
-  const watchFree = b.river && units.some((u) => !b.river!.relief.includes(u.id))
+  const watchPost = b.departure ?? b.river
+  const watchFree = watchPost && units.some((u) => !watchPost.relief.includes(u.id))
   const detachment = units.filter((u, i) => {
-    if (watchFree && b.river?.relief.includes(u.id)) return false
+    if (watchFree && watchPost?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)
     if (b.navy && b.landed) return b.landed.includes(u.id)
     if (rear.includes(u)) return false
@@ -185,6 +187,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     if (b.navy && stage.targets.length === 2 && units.length >= evening.aisle)
       return (i % evening.aisle === 1) === (index === 1)
     if (b.convoy && stage.targets[1] === 'freight') return true
+    if (b.departure && stage.targets[1] && atSea(stage.targets[1])) return true
     if (b.pools) {
       if (b.phase) return true
       if (riding) return b.pools.riders.includes(u.id) === (index === 1)
@@ -230,6 +233,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   if (rear.length)
     commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
   if (b.river && (mark === 'hedge' || mark === 'gap')) commands.push(throughHedge(s, mark))
+  if (b.departure && mark === 'quay') commands.push({ type: 'move', target: dest })
   return commands
 }
 function carriers(b: Battle, units: Fighter[]) {
@@ -357,7 +361,9 @@ export function advance(s: State, r: Run, b: Battle) {
   b.held = qualifies ? b.held + 1 : 0
   if (b.held) b.started = true
   if (!s.war.homeHP) b.lost = 'fallen'
-  if (!b.lost && !units.length && !companyAt(s) && !mustering(s)) b.lost = 'routed'
+  // A sealed royal party cannot come ashore to retake a battery.
+  const sealed = b.departure?.launch ? b.flagship : undefined
+  if (!b.lost && !units.length && !companyAt(s, undefined, sealed) && !mustering(s)) b.lost = 'routed'
   if (b.lost) b.mode = 'lost'
   else if (b.held >= stage.ticks) completePhase(s, b, r, stage, ready)
   else if (b.elapsed >= limit(stage, b.scenario)) {

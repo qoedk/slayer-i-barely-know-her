@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import { district, locationOf as at } from '../data/storyMaps'
-import { pools } from '../data/stories'
+import { departure, pools } from '../data/stories'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import type { State } from '../sim/harbour'
@@ -35,7 +35,7 @@ function rope(group: T.Group) {
     cord.lookAt(b.x, h, b.z)
   }
 }
-function volley(group: T.Group, b: Battle, s: State) {
+export function volley(group: T.Group, b: Battle, s: State) {
   const plume = glow(0, 0, 0, 5)
   const sparks = new Batch(true)
   for (let i = 0; i < 11; i++) {
@@ -57,8 +57,8 @@ function volley(group: T.Group, b: Battle, s: State) {
   })
   group.add(impact, plume, ...shots)
   return () => {
-    const shot = b.pools!.last
-    const age = shot ? (s.tick - shot.tick) / pools.impactTicks : Infinity
+    const shot = b.pools?.last ?? b.departure?.shell
+    const age = shot ? (s.tick - shot.tick) / (b.departure ? departure.flight : pools.impactTicks) : Infinity
     impact.visible = plume.visible = age >= 0.78 && age < 1.97
     for (const [i, ball] of shots.entries()) {
       ball.visible = age <= 1

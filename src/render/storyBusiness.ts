@@ -322,6 +322,17 @@ export function gateWatch(
   side: Character,
   kind: 'guard' | 'catapult' | 'archer' = 'guard',
 ) {
+  if (kind === 'catapult') {
+    d.set('lane', 12.489, 0, 1.625, 0, 0.276)
+    d.town('hero', 0, -4.278, 0.341)
+    arch(d, 0, -1.751)
+    d.queen(who, 0, 0.276, 0.241, 'point')
+    for (const i of sides) {
+      const wheels = d.troop(side, kind, i * 3.682, -0.216, -i * 0.375)
+      d.move(wheels, [i * 3.252, 0, 1.028], 0.422, 2.118)
+    }
+    return
+  }
   d.set('lane', 10.27, 0, 1.72, 0, 0.221)
   arch(d, -1.02, -1)
   d.queen(who, -1.019, -0.411, 0.182, 'point')

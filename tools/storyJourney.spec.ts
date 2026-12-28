@@ -23,6 +23,10 @@ const manualShots = new Set([
   'pretend',
   'herFlag',
   'twoOffcuts',
+  'spareKeys',
+  'captainKeys',
+  'guestBoat',
+  'dispatches',
   'oneMirror',
   'bothBanks',
   'riverTitles',
@@ -181,6 +185,11 @@ async function runThrough(
           continue
         }
         const part = await film.getAttribute('data-part', { timeout: 4000 }).catch(() => null)
+        if (part === 'pledge') {
+          await scene()
+          await button('Take command').click()
+          continue
+        }
         if (part === 'reveal') {
           await scene()
           await button('Give the order').click()

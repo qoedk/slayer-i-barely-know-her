@@ -18,6 +18,7 @@ import {
   palace,
   reception,
   foundation as fair,
+  departure,
   choreography as cue,
 } from '../data/stories'
 import { locations, properties, type Mark } from '../data/storyMaps'
@@ -33,7 +34,7 @@ import {
 } from './stories'
 import { processionRoles } from './storyEvents'
 import { lineEnd } from './storyReception'
-import { plan, beforeOrder, limit } from './storyPlan'
+import { plan, beforeOrder, afterOrder, limit } from './storyPlan'
 import type { State } from './harbour'
 import type { Battle } from './storyBattle'
 import type { Point } from '../data/harbour'
@@ -166,6 +167,80 @@ function validAssault(s: State, b: Battle, r: Run) {
     s.war.army.every((u) => !enemy.includes(u.id) && (!x.escort.includes(u.id) || u.court === aid))
   )
 }
+function validDeparture(s: State, b: Battle, r: Run) {
+  const d = b.departure
+  if (!d) return b.scenario !== 'byoc2'
+  const ship = s.realm.ships.find((v) => v.id === b.flagship)
+  const aboard = b.phase >= 2
+  const launched = b.phase > 2 || (b.phase === 2 && !!b.elapsed)
+  if (
+    b.scenario !== 'byoc2' ||
+    !ship?.hp ||
+    ship.court !== r.hero ||
+    ship.kind !== cue.raft ||
+    ship.drop ||
+    ship.crew.length ||
+    !ids(d.letters) ||
+    !ids(d.relief) ||
+    !within(d.shots, s.tick) ||
+    d.next <= s.tick ||
+    !within(d.next, s.tick + departure.grace) ||
+    [d.board, d.launch, d.sailed].some((n) => n !== undefined && (!n || !within(n, s.tick))) ||
+    !!d.shots !== !!d.shell ||
+    !!d.shots !== !!b.salvo ||
+    (d.shell &&
+      (!point(d.shell.from) ||
+        !point(d.shell.to) ||
+        d.shell.tick !== b.salvo ||
+        !within(d.shell.tick, s.tick) ||
+        s.tick - d.shell.tick >= departure.flight !== (typeof d.shell.hit === 'boolean'))) ||
+    aboard !== !!d.board ||
+    launched !== !!d.launch ||
+    (d.sailed && !launched) ||
+    aboard !== !!ship.queen ||
+    aboard !== (s.aboard === ship.id)
+  )
+    return false
+  if (aboard) {
+    if (
+      !b.crewIds ||
+      b.crewIds.length < departure.minGuard ||
+      b.crewIds.length > departure.party ||
+      ship.army.map((u) => u.id).join('/') !== b.crewIds.join('/')
+    )
+      return false
+  } else if (ship.army.length || b.crewIds) return false
+  if (!launched)
+    return !d.letters.length && !d.relief.length && !d.post && !b.control?.hillFort && !b.control?.riverGate
+  const post = b.pending === 'A' ? 'riverGate' : 'hillFort'
+  return (
+    d.post === post &&
+    b.control?.[post] === r.friend &&
+    d.board! < d.launch! &&
+    d.relief.length === departure.relief &&
+    !s.war.army.some((u) => d.relief.includes(u.id) && u.court !== r.friend) &&
+    !s.war.guards.some((u) => d.relief.includes(u.id)) &&
+    d.letters.length === departure.channels.length &&
+    !d.letters.includes(ship.id) &&
+    ids([...d.letters, ...d.relief, ...b.crewIds!, ship.id]) &&
+    d.letters.every((id, i) =>
+      s.realm.ships.some(
+        (v) =>
+          v.id === id &&
+          v.hp > 0 &&
+          v.court === r.friend &&
+          v.kind === cue.raft &&
+          !v.queen &&
+          !v.army.length &&
+          !v.crew.length &&
+          !v.drop &&
+          (!d.sailed || (!v.path.length && sq(v, departure.channels[i]!.to) === 0)),
+      ),
+    ) &&
+    (!d.sailed || d.sailed >= d.launch!) &&
+    (!(b.held || b.phase > 2) || !!d.sailed)
+  )
+}
 function validRiver(s: State, b: Battle, r: Run) {
   const c = b.river
   if (!c) return b.scenario !== 'takeover9'
@@ -274,7 +349,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     resolve(r).done ||
     b.key !== chapterKey(r) ||
     b.scenario !== resolve(r).id ||
-    !['brief', 'play', 'order', 'reveal', 'won'].includes(b.mode) ||
+    !['brief', 'play', 'order', 'reveal', 'pledge', 'won'].includes(b.mode) ||
     (b.pending !== undefined && !['A', 'B'].includes(b.pending)) ||
     !within(b.frame ?? 0, size.frame) ||
     !within(b.elapsed, size.steps) ||
@@ -297,6 +372,8 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
       return false
   } else if (b.mode === 'brief') {
     if (b.phase || b.pending || b.elapsed) return false
+  } else if (b.mode === 'pledge') {
+    if (!b.pending || b.phase !== decision || b.elapsed || !afterOrder.includes(b.scenario)) return false
   } else if (b.mode === 'order' || b.mode === 'reveal') {
     if (
       b.pending ||
@@ -509,7 +586,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
-  if (!validAssault(s, b, r) || !validRiver(s, b, r)) return false
+  if (!validAssault(s, b, r) || !validRiver(s, b, r) || !validDeparture(s, b, r)) return false
   if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
   if (b.navy || b.scenario === 'takeover11') {
     const open = !b.navy || b.phase === 4

@@ -12,7 +12,7 @@ export type Beat = {
   effect?: 'tor' | 'splash' | 'clash' | 'rune' | 'float'
   delay?: number
 }
-export type Part = 'brief' | 'reveal' | 'won'
+export type Part = 'brief' | 'reveal' | 'won' | 'pledge'
 const cut = (shot: Shot, text: string, effect?: Beat['effect'], delay?: number): Beat => ({
   shot,
   text,
@@ -168,10 +168,7 @@ export function introduction(r: Run): Beat[] {
               'towline',
               'The marines from your river gate know your signals. Take their tow past the archers.',
             )
-          : cut(
-              'siegeYard',
-              'The guard left on the hill gave you their engines. Put the first stone through the yard gates.',
-            ),
+          : cut('siegeYard', 'Your siege crews came with you. Put the first stone through the yard gates.'),
       ]
     case 'byoc4':
       return [
@@ -659,6 +656,22 @@ export function revelation(r: Run): Beat[] {
       return []
   }
 }
+// The player has picked the gate but the royal party is still in danger.
+// Save this page separately from both the offer and the result.
+export function pledge(r: Run, choice: Choice): Beat[] {
+  if (resolve(r).id !== 'byoc2') return []
+  const a = choice === 'A'
+  return [
+    cut(
+      a ? 'riverGate' : 'hillGate',
+      a ? 'Your friend’s marines take the river gate.' : 'Her gunners take the hill fort.',
+    ),
+    cut('spareKeys', 'You put your spare palace keys into her hand yourself.'),
+    cut('captainKeys', 'She passes them down to her captain.'),
+    cut('guestBoat', 'Your friend comes aboard your ship as your guest.'),
+    cut('dispatches', 'A little fleet of dispatch boats slips out ahead with sketches of the handover.'),
+  ]
+}
 export function curtain(r: Run, choice: Choice): Beat[] {
   const { id } = resolve(r),
     after = { ...r, orders: r.orders + choice },
@@ -682,14 +695,6 @@ export function curtain(r: Run, choice: Choice): Beat[] {
       ]
     case 'byoc2':
       return [
-        cut(
-          a ? 'riverGate' : 'hillGate',
-          a ? 'Your friend’s marines take the river gate.' : 'Her gunners take the hill fort.',
-        ),
-        cut('spareKeys', 'You put your spare palace keys into her hand yourself.'),
-        cut('captainKeys', 'She passes them down to her captain.'),
-        cut('guestBoat', 'Your friend comes aboard your ship as your guest.'),
-        cut('dispatches', 'A little fleet of dispatch boats slips out ahead with sketches of the handover.'),
         cut(
           'rowers',
           'On the last morning of the voyage a flotilla appears out of the mist. Your rival’s ship is so elaborately dressed for a coronation that the rowers are wearing trains.',
@@ -1218,7 +1223,7 @@ export function battleBrief(r: Run) {
     byoc1:
       'Cut off the thief with your scout. Carry the crown across the bridge and back to the quay before the thief escapes.',
     byoc2:
-      'Clear both banks together, then defend the quay. Lose the dispatch boat and the party cannot sail.',
+      'Clear both banks together before the raiders sink your ship. Bring your queen and her guard to the quay. Sail the ship down to meet them.',
     byoc3: 'Get the postmistress and her ledger out together before the fire reaches the book.',
     byoc4: 'Board the funeral barge before it clears the last lock.',
     byoc5:
@@ -1283,5 +1288,5 @@ export function script(run: Run, part: Part, choice?: Choice) {
   if (part === 'brief') return [...introduction(run), cut('ordersMap', battleBrief(run))]
   if (part === 'reveal') return revelation(run)
   if (!choice) throw Error()
-  return curtain(run, choice)
+  return part === 'pledge' ? pledge(run, choice) : curtain(run, choice)
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { beforeOrder } from '../src/sim/storyPlan'
+import { beforeOrder, afterOrder } from '../src/sim/storyPlan'
 import { resolve, type Run } from '../src/sim/stories'
 import { script, curtain, introduction, revelation, inscriptions } from '../src/i18n/storyScript'
 import { storyName } from '../src/i18n/storyCast'
@@ -48,7 +48,9 @@ test('every line has a camera, and every scripted business cue is reachable', ()
         for (const choice of ['A', 'B'] as const) {
           const result = curtain(run, choice)
           const final = resolve({ ...run, orders: orders + choice })
-          const all = [...brief, ...mid, ...result]
+          const promise = afterOrder.includes(id) ? script(run, 'pledge', choice) : []
+          if (!!promise.length !== afterOrder.includes(id)) throw Error(id)
+          const all = [...brief, ...mid, ...promise, ...result]
           if (
             !result.length ||
             all.some((b) => !b.text || /undefined|[{}]|—/.test(b.text) || !Object.hasOwn(direction, b.shot))

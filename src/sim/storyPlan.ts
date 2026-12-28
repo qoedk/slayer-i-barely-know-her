@@ -24,6 +24,7 @@ const pick = (target: Mark, count = 1): Phase => ({ ...visit(target), pick: coun
 const deliver = (target: Mark): Phase => ({ ...hold(target), deliver: true })
 const occupy = (...targets: Mark[]): Phase => ({ ...hold(...targets), ticks: field.hold })
 export const beforeOrder: Scenario[] = ['byoc1', 'byoc3', 'byoc4', 'byoc5', 'byoc7', 'takeover7']
+export const afterOrder: Scenario[] = ['byoc2']
 export function limit(stage: Phase, id: Scenario) {
   return (
     stage.limit ?? (['byoc3', 'byoc4', 'byoc5', 'takeover3'].includes(id) ? deployment.short : field.limit)
@@ -57,7 +58,8 @@ export function plan(r: Run, pending?: Choice) {
       add({ ...pick('orchard'), limit: deployment.escape }, hold('bridge'), deliver('quay'))
       break
     case 'byoc2':
-      add(hold('west', 'east'), hold('quay'))
+      add(hold('west', 'east'), hold('quay', 'berth'))
+      choose(hold(a ? 'hillFort' : 'riverGate', 'offing'))
       break
     case 'byoc3':
       add(visit(was(2) ? 'marine' : 'siege'), pick('post'), pick('book'), deliver('safe'))

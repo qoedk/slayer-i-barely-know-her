@@ -56,6 +56,10 @@ export function play(
   resume(r, b)
   const id = resolve(r).id
   while (s.tick < 11000 && b.mode !== 'won' && b.mode !== 'lost') {
+    if (b.mode === 'pledge') {
+      mark()
+      resume(r, b)
+    }
     if (b.mode === 'reveal') {
       mark()
       b.mode = 'order'

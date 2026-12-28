@@ -17,6 +17,7 @@ import type { Blockade } from './storyNaval'
 import type { Convoy } from './storySilver'
 import type { Siege } from './storyPalace'
 import type { Crossing } from './storyBanks'
+import type { HarbourWatch } from './storyDeparture'
 import type { Interview } from './storyWitness'
 import type { Rank } from './storyReception'
 import type { Foundation } from './storyFoundation'
@@ -35,6 +36,8 @@ export type Failure =
   | 'routed'
   | 'trailGuard'
   | 'riverGuard'
+  | 'royal'
+  | 'dispatch'
   | 'fallen'
   | 'witness'
   | 'evidence'
@@ -82,6 +85,7 @@ export type Procession = {
   pause?: number
 }
 export type Events = {
+  departure?: HarbourWatch
   lead?: number
   train?: Rank[]
   foundation?: Foundation
@@ -269,12 +273,13 @@ export function travel(s: State, p: Procession, speed: number, escorted: boolean
 }
 // A garrison is removed from the field army. So are troops on a ship or
 // carpet. They can all return to duty and must survive a command change.
-export function companyAt(s: State, court?: number): Point | undefined {
+export function companyAt(s: State, court?: number, sealed?: number): Point | undefined {
   const ready = (u: Fighter) => u.hp > 0 && !flying(u.kind) && (court === undefined || u.court === court)
   const foot = s.war.army.find(ready)
   if (foot) return foot.position
   for (const u of s.war.army) if (u.hp && u.passengers?.some(ready)) return u.position
-  for (const ship of s.realm.ships) if (ship.hp && ship.army.some(ready)) return { x: ship.x, z: ship.z }
+  for (const ship of s.realm.ships)
+    if (ship.id !== sealed && ship.hp && ship.army.some(ready)) return { x: ship.x, z: ship.z }
   for (const v of s.sites) if (v.garrison?.some(ready)) return { x: v.x, z: v.z }
 }
 export function mustering(s: State) {

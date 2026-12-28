@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { commander } from './storyBrowser'
 import { play, fromRoute } from './storyPlay'
 import { readRecord } from '../src/sim/storyRecords'
-import { snapshot } from '../src/match'
+import { decode, snapshot } from '../src/match'
 import type { Run } from '../src/sim/stories'
 
 const key = (r: Run) => 'ravenfjord.campaign.1.' + r.story
@@ -34,6 +34,83 @@ async function closing(page: Page, r: Run, choice: 'A' | 'B') {
     .click()
   await page.locator('.picture canvas[data-shot]').waitFor({ timeout: 55000 })
 }
+for (const choice of ['A', 'B'] as const)
+  test('Keys handed over · ' + choice, async ({ page }, info) => {
+    test.setTimeout(175000)
+    const r = { ...fromRoute('AAAAABB', 1), hero: 12, friend: 17 }
+    const { button, choose, hud, pace, control } = commander(page)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    let file = '',
+      tick = 0
+    play(r, choice, true, 30, (s, b) => {
+      if (b.mode !== 'order' || file) return
+      file = JSON.stringify({
+        version: 1,
+        revision: 'promise',
+        run: r,
+        battle: b,
+        world: snapshot(s, ''),
+        history: [],
+      })
+      tick = s.tick
+    })
+    expect(tick).toBeGreaterThan(0)
+    const book = async () =>
+      readRecord((await page.evaluate((k) => localStorage.getItem(k), key(r)))!, r.story)
+    const shot = async (id: string) => {
+      await expect(page.locator('.picture canvas')).toHaveAttribute('data-shot', id, { timeout: 42000 })
+    }
+    await page.setViewportSize({ width: 1024, height: 640 })
+    if (choice === 'B') await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./?campaigns')
+    await page.evaluate(({ key, file }) => localStorage.setItem(key, file), { key: key(r), file })
+    await page.goto('./?story=byoc')
+    await button('Confirm order').waitFor({ timeout: 46000 })
+    expect(decode((await book()).world!).state.tick).toBe(tick)
+    await choose(choice === 'A' ? 0 : 1)
+    const gate = choice === 'A' ? 'riverGate' : 'hillGate'
+    await shot(gate)
+    await button('Next').click()
+    await shot('spareKeys')
+    await page.waitForTimeout(1400)
+    await page.screenshot({ path: info.outputPath('promise.jpg'), type: 'jpeg', quality: 94 })
+    await page.reload()
+    await shot('spareKeys')
+    const promise = await book()
+    expect(promise.run.orders).toBe('A')
+    expect(promise.battle).toMatchObject({ mode: 'pledge', pending: choice, frame: 1 })
+    expect(decode(promise.world!).state.tick).toBe(tick)
+    expect(promise.battle!.departure!.letters).toEqual([])
+    await button('Previous').click()
+    await shot(gate)
+    for (const id of ['spareKeys', 'captainKeys', 'guestBoat', 'dispatches']) {
+      await button('Next').click()
+      await shot(id)
+    }
+    expect(decode((await book()).world!).state.tick).toBe(tick)
+    await button('Take command').click()
+    await expect(hud).toHaveAttribute('data-phase', '2')
+    await pace()
+    await control()
+    await shot('rowers')
+    await page.waitForTimeout(2850)
+    await page.screenshot({ path: info.outputPath('arrival.jpg'), type: 'jpeg', quality: 94 })
+    const atSea = decode((await book()).world!).state.tick
+    await page.reload()
+    await shot('rowers')
+    const won = await book()
+    expect(won.run.orders).toBe('A' + choice)
+    expect(decode(won.world!).state.tick).toBe(atSea)
+    expect(won.battle?.departure?.sailed).toBeGreaterThan(tick)
+    expect(won.history).toEqual([])
+    await button('Next chapter').click()
+    await shot('heralds')
+    expect(decode((await book()).world!).state.tick).toBe(0)
+    expect((await book()).run.orders).toBe('A' + choice)
+    expect(errors).toEqual([])
+  })
+
 test('Library, cast preview, focus and a reload before the first order', async ({ page }, info) => {
   test.setTimeout(165000)
   const errors: string[] = []

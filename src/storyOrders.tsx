@@ -11,6 +11,7 @@ import { closeTo, crew } from './sim/storyEvents'
 import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
+import { firingBank } from './sim/storyDeparture'
 import { callWatch } from './sim/storyBanks'
 import { cell } from './sim/terrain'
 import { visibleOpponent } from './sim/scouting'
@@ -29,6 +30,7 @@ import {
   choreography as cue,
   evening,
   banks,
+  departure,
   palace,
   silver,
   interview,
@@ -110,6 +112,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const stopped = b.train?.find((row) => row.danger)
   const tail = stopped ?? b.train?.at(-1)
   const river = b.river
+  const passage = b.departure
+  const post = passage?.post
+  const letter = passage?.launch && s.realm.ships.find((v) => passage.letters.includes(v.id) && v.path.length)
+  const queen = passage && mark === 'quay' && closeTo(s.position, locationOf('quay'), field.radius)
+  const exposed = passage && firingBank(s, mark)
   const relief = river && callWatch(s, b)
   function link(at: Point, text: string, danger = false) {
     return (
@@ -124,6 +131,22 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     flying && !air.path.length && b.elapsed > 0 && !closeTo(air.position, locationOf('checkpoint'), 1)
   const list = (
     <div class="story-trace">
+      {passage && ship && (
+        <>
+          {mark === 'quay' && link(s.position, queen ? h.queenReady : h.queenPier, !queen)}
+          {mark === 'quay' && (
+            <span class={(b.progress ?? 0) < departure.minGuard ? 'warning' : ''}>
+              {h.royalParty} · {Math.min(departure.minGuard, b.progress ?? 0)}/{departure.minGuard}
+            </span>
+          )}
+          {post && link(locationOf(post), storyName(r.friend) + ' · ' + places[post])}
+          {letter && link(letter, h.letters + ' · ' + passage.letters.length)}
+          {exposed && link(locationOf(exposed), h.unopposed + ' · ' + seconds(passage.next - s.tick), true)}
+          {!!passage.shots && !passage.board && !exposed && ship.hp < departure.repair && (
+            <span>{h.coverBank}</span>
+          )}
+        </>
+      )}
       {river && (
         <>
           {!river.horn && mark !== 'outpost' && link(locationOf('mirror'), h.mirror)}
@@ -449,7 +472,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river) && seen[0]?.position) || locationOf(b.caution),
+          ((b.siege || river || passage) && seen[0]?.position) || locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +

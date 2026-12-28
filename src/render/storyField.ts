@@ -20,7 +20,7 @@ import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { onDeck } from './storyDeck'
-import { lotusBattle } from './storyNaval'
+import { lotusBattle, volley } from './storyNaval'
 import { makeVillager, type VillagerRole } from './villagers'
 import { makeQueen } from './queen'
 import { townBuilding } from './town'
@@ -147,6 +147,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   function site(m: Mark) {
     if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
     if (b.siege && (m === 'supply' || m === 'cover')) return
+    if (b.departure && m === 'quay') return
     const scene = m === 'fountain' && s.realm.setup.theatre === 'culvert' ? 'dryPool' : furniture[m]
     if (!scene || parts.has(m)) return
     const p = at(m),
@@ -157,6 +158,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       elevated = scene === 'throne'
     p.z -= key ? 0.31 : flat ? 0.05 : markers.landmarkOffset
     if (p.x === district.river && m !== 'heralds') p.x -= district.halfWidth + 2
+    if (b.departure && m === 'riverGate') p.x -= 2.374
     if (elevated) object('dais', p)
     const scale = isProp(scene)
       ? scene === 'seal'
@@ -208,6 +210,36 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.departure) {
+    const watch = b.departure
+    actors.push(volley(group, b, s))
+    for (const [i, id] of [r.hero, r.friend].entries()) {
+      const queen = makeQueen(1, courtFor(id).queen.design)
+      const side = i === 0 ? -1 : 1
+      const guest = place(queen.root, at('berth'), y, 0.493)
+      actors.push((t) => {
+        const ship = crew(s, b)
+        guest.visible = !!(ship?.queen && watch.board && b.pending)
+        if (!ship || !guest.visible) return
+        queen.animate(t, 0, watch.sailed ? 0.25 : 0)
+        onDeck(ship, guest, side * 0.971, 0.848, 0, -side * 1.117)
+      })
+    }
+    // The courier boats and their letters share an id, even after reloading.
+    const papers = new Map<number, T.Object3D>()
+    actors.push(() => {
+      for (const id of watch.letters) {
+        const v = s.realm.ships.find((a) => a.id === id)
+        if (!papers.has(id)) papers.set(id, object('letter', at('berth'), y, 1.205))
+        const paper = papers.get(id)!
+        paper.visible = !!v?.hp
+        if (v) {
+          onDeck(v, paper, 0.882, 1.392, 0.08)
+          paper.rotation.set(-0.489, 0.449, 0)
+        }
+      }
+    })
+  }
   if (b.convoy || b.river || b.scheme)
     for (const key of ['mine', 'outpost'] as const) {
       const fitting = fittings[key]

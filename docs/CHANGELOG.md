@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · The ally takes the keys on camera
+
+- Crown chapter 2 from aa5e1f0. Guard both banks, answer incoming fire, load the queen and guard, entrust one approach, then cover the three dispatch boats and sail. The player's own siege crews take the post yard assignment in the hill branch. See campaigns/Campaign - Bring Your Own Crown/PROGRESS.md, campaigns/REVIEW.md and SAVES.md for conditions, imagery, withdrawal trials and recovery.
+- New sim/storyDeparture, tests/storyDeparture.test and tools/storyCasting. Updated data/{stories,storyMaps,storyScenery}, sim/story{Battle,Encounters,Events,Naval,Plan,Records}, i18n and render/story{Business,Crown,Field,Naval}, orders, stories, storyOrders and the movement, retry, journey and playback checks. Existing book adds battle.departure and the pledge scene. No new key. In game.ts a campaign's first render now waits for the HUD before accumulating simulation time. This fixes two extra ticks on loading an order, film or result.
+- 217 campaign tests across 21 files, typecheck, lint and build passed. 760/760 chapter 2 simulations with 9,880 reads across all ordered cast pairs. Four loss and retry runs. Both handovers in Chrome passed with reloads at the keys and the win, and eighteen field views passed across two sizes.
+- Still in progress are Crown landings, the escape and return, finale review, end-to-end reruns and project regressions. Eleven private GP recordings still need approval. Only Sari’s existing IN-10 ships for that cue sheet.
+
 ## 2026-12-28 · Codex · The toll now runs both ways
 
 - From 67e0789, Takeover 9 uses a manned ferry, two settler crossings, over-and-under joint navigation, a working outpost, seven riders and an optional signal to the three archers on duty. The camera visits live properties. Seated judges miss the hedge moving behind them. Only Yrsa alone gets GP-44.

@@ -54,10 +54,10 @@ for (const t of ['A', 'B'] as const) {
   for (const r of ['ABAAABA', 'ABAAABB', 'AAABAAA', 'AAABAAB', 'AABAAAA', 'AABAAAB'])
     for (const f of [1, 17]) run(r, 7, t, 'Both', f)
   for (const r of ['AAAAAAA', 'BBBBBBB', 'BAABAAB', 'ABABABA', 'BABABAB', 'BBAAAAB', 'AAAABAB', 'AAAABBA'])
-    for (const n of [2, 3, 4, 5, 6]) run(r, n, t)
+    for (const n of [0, 1, 2, 3, 4, 5, 6]) run(r, n, t)
   for (const owner of ['Both', 'Yrsa', 'Autumn'] as const) {
     for (const r of ['AAAAAAABBBB', 'AABAAAAABBB', 'BBBBBBBBBBB', 'AAABBAABABA'])
-      for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10]) run(r, n, t, owner)
+      for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) run(r, n, t, owner)
     for (const start of ['AAA', 'AAB'])
       for (const end of ['AAAABBBB', 'AAAAABBB', 'BAAAABBB']) run(start + end, 11, t, owner)
   }

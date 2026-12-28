@@ -45,7 +45,7 @@ const withdraw: Record<Scenario, number> = {
   Crowd: 7,
   Street: 6,
 }
-export function runRetry(input: Run, choice: Choice) {
+export function runRetry(input: Run, choice: Choice, phase?: number) {
   const { id, ending } = resolve(input)
   const { story } = input
   enterStory(story, decode)
@@ -59,8 +59,12 @@ export function runRetry(input: Run, choice: Choice) {
   assert.ok(saveStory(s, snapshot))
   function drive(world: State, lose: boolean) {
     const b = active!.battle!
-    const point = Math.min(withdraw[id], plan(r, choice).stages.length - 1)
+    const point = Math.min(phase ?? withdraw[id], plan(r, choice).stages.length - 1)
     while (world.tick < 20000 && b.mode !== 'won' && b.mode !== 'lost') {
+      if (b.mode === 'pledge') {
+        resume(r, b)
+        assert.ok(saveStory(world, snapshot))
+      }
       if (b.mode === 'reveal') b.mode = 'order'
       if (b.mode === 'order') {
         assert.ok(order(r, b, id, choice))

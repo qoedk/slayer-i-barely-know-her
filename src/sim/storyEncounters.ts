@@ -1,6 +1,8 @@
+import { boardParty, departureWatch, harbourWatch, sketches } from './storyDeparture'
 import { factionSlug } from '../data/dynasty'
 import {
   choreography as cue,
+  departure,
   field,
   operations as op,
   fleet,
@@ -102,7 +104,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       break
     }
     case 'byoc2':
-      sail(s, b, district.mouth, player, cue.raft, district.berth)
+      harbourWatch(s, b, r)
       break
     case 'byoc3':
       b.deadline = op.fire
@@ -217,6 +219,11 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'quay':
       if (id === 'byoc2') warn(b, 'quay', 'bridge')
       else if (id === 'byoc6') warn(b, 'quay', 'orchard')
+      break
+    case 'riverGate':
+    case 'hillFort':
+      sketches(s, b, r)
+      warn(b, mark, mark === 'riverGate' ? 'west' : 'front', departure.alarm)
       break
     case 'marine':
       chief(s, b, 'post', 'bows')
@@ -610,20 +617,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
       return item?.id !== undefined && closeTo(item.at, at(mark), field.arrival)
     }
   }
-  if (b.scenario === 'byoc2') {
-    const ship = crew(s, b)
-    if (!ship) b.lost = 'ship'
-    else if (
-      s.tick >= cue.startGrace &&
-      s.tick % cue.broadsidePeriod === 0 &&
-      b.contested?.some((q, i) => q && !here[i]?.length)
-    ) {
-      ship.hp -= fleet.shot
-      b.salvo = s.tick
-      if (ship.hp <= 0) b.lost = 'ship'
-    }
-    if (mark === 'quay') return advanceShip(s, b, district.berth)
-  }
+  if (b.departure) return departureWatch(s, b, mark, here)
   if (mark === 'coffin') {
     if (!advanceShip(s, b, district.berth) || !b.flags[0]) return false
     const ship = crew(s, b)!
@@ -780,7 +774,7 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       b.parade = b.parade.filter((p) => p.role !== 'thief')
       break
     case 'quay':
-      if (b.scenario === 'byoc2') crew(s, b)!.path = voyage(crew(s, b)!, district.mouth)
+      if (b.departure) boardParty(s, b)
       break
     case 'marine': {
       const v = crew(s, b)!

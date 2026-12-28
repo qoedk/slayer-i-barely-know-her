@@ -37,6 +37,24 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const departure = {
+  minGuard: 2,
+  party: 4,
+  // There is time to see the landing, order the guard out and steer the
+  // transport before the first volley. A cleared post cannot fire.
+  grace: 220,
+  interval: 110,
+  shot: 16,
+  flight: 17,
+  repair: 79,
+  relief: 4,
+  alarm: 80,
+  channels: [
+    { from: { x: 47, z: 4 }, to: { x: 35, z: 10 } },
+    { from: { x: 49, z: 6 }, to: { x: 55, z: 10 } },
+    { from: { x: 51, z: 4 }, to: { x: 67, z: 10 } },
+  ],
+} as const
 export const banks = {
   quayside: { x: 43, z: -26 },
   sentries: { x: 39, z: -8 },

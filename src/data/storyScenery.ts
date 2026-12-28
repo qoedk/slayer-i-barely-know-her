@@ -19,6 +19,8 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   quay: 'cart',
   west: 'tower',
   east: 'barrier',
+  riverGate: 'gate',
+  hillFort: 'tower',
   marine: 'pennant',
   siege: 'cart',
   post: 'table',
