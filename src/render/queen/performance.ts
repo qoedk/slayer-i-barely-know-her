@@ -304,4 +304,25 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.39 * reach + 0.27 * step, -s * (0.53 * reach + 0.35 * flourish), s * (0.62 - reach))
     },
   },
+  mali: {
+    // A quiet appraisal, one open palm, and a sweeping presentation of the treasury.
+    pose(upper, head, time, step, flourish) {
+      const t = 0.97 * time
+      upper.rotation.y += 0.27 * Math.sin(t) + 0.04 * step
+      upper.rotation.x += 0.04 * Math.cos(t) + 0.07 * flourish
+      head.rotation.y += 0.21 * Math.sin(t + 0.69) - 0.15 * step
+      head.rotation.z += 0.14 * Math.cos(t - 0.42)
+      head.rotation.x += 0.18 * Math.sin(2 * t) + 0.06
+    },
+    gesture(arm, s, time, step, flourish) {
+      const offer = 0.5 + 0.5 * s * Math.cos(time * 0.97)
+      arm.rotation.x += 0.36 - 0.51 * offer + 0.13 * s * step
+      arm.rotation.y = -s * (0.66 + 0.47 * Math.sin(time * 0.97) + 0.16 * flourish)
+      arm.rotation.z += s * (0.45 * offer + 0.14 * flourish - 0.15)
+    },
+    wrist(hand, s, time, step, flourish) {
+      const t = time * 0.97
+      hand.rotation.set(0.51 * Math.cos(t) - 0.12 * step, -s * (0.91 + 0.6 * Math.sin(t - s)), s * (0.29 * Math.sin(2 * t) + 0.23 * flourish))
+    },
+  },
 }

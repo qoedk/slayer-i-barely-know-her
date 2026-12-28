@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Sahara Bellum and a walk through solid gold
+
+- src/data/queenIdentity.ts and src/render/queen/{portrait,performance,mali}.ts set a long stride, one eyebrow held low, fine smile lines and a double peak to her upper lip. Her open hand weighs an offer before she sweeps both arms out. Indigo, hammered plates, the folded wrap and finally the gates follow ML-34 to ML-37. [All four ages](art/queens/mali.jpg), compared with the Amazon panther, Indian fan and Moroccan headwear. Broke up the gold on pale ground with darker rims and suspended each ring on strands of beads. Lifted the coin arch clear of the folds.
+- The [spotted golden leopard](art/queens/mali-legend.jpg) plants its paws in sequence, with a low striped tail following the shoulders. Turned both openings across the sloping path. tests/royals.test.ts follows the animal through each centre in the right direction and checks all six moving joints. Previously it approached the hoops or coins within 0.045 game units in 47 turns, 47 walks and 38 reveals per 120 samples. All 360 new samples clear. Removed the last unused fixed route and stride from src/render/queen/regent.ts.
+- Adjusted all four frames in src/data/wardrobe.ts. Reviewed the beard, portrait, wings of the throne, rear, two armies and crowds. Passed 20 Legend checks, 39 character and beard checks, types, lint, build and four Chrome tests in both graphics modes including return, rematch and a previous save. [Render record](QUEEN_RENDER_CHECKS.md). No profile, simulation, dialogue or recording changes. Hippolyta passed both public checks on 7174120. Polly Nation is next.
+
 ## 2026-12-28 · Codex · Llama Del Slay and the rainbow alpaca
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance,andes}.ts Llama smiles with both dimples and raises her hands for balance on the stairs. Replaced the disconnected shoulders with one folded shawl, fringe, two coils, coloured threads and a progressively wider feather fan following IC-34 to IC-37. [All four ages](art/queens/andes.jpg) alongside the Amazon plume, Moroccan braid and Greek wings. A second side view caught hair coming through the band. Refit the backing and checked both profiles again.

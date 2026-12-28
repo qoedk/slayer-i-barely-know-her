@@ -173,7 +173,9 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
     const a = 2 * u - 1,
       b = 1 - a * a,
       x = w * a,
-      bow = 0.63 + 0.23 * sin(7 * abs(a))
+      bow = id.detail === 'cupid'
+        ? 0.34 + 0.71 * falloff(abs(a) - 0.27, 0.19) + 0.28 * abs(a)
+        : 0.63 + 0.23 * sin(7 * abs(a))
     const line = h + lift * a * a + asym * a
     const gap = grin * b
     const y =
@@ -218,6 +220,20 @@ export function sculptFace(g: Sculpt, design: QueenDesign, id: Identity) {
   const mark = (x: number, y: number, r: number, colour: number) =>
     g.ball([x, y, p.front(x, y) + 0.046], [r, r, r * 0.79], colour, 8)
   const ink = blend(makeup.contour, 0x3c2025, 0.67)
+  if (id.detail === 'cupid') {
+    // A pinprick of light on one peak of her lip, and the folds of a knowing smile.
+    g.ball(mouth(0.37, 0.55, 'top'), [0.26, 0.11, 0.1], glint, 8, 0.14)
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 2; k++) {
+        const corner = (v: number): P => {
+          const x = s * (6.84 + v * 1.65)
+          const y = 0.48 - k * 0.42 - v * (0.25 + 0.33 * k)
+          return [x, y, p.front(x, y) + 0.09]
+        }
+        g.line([corner(0), corner(0.47), corner(1)], [0.034, 0.109, 0.026], ink, 5)
+      }
+    }
+  }
   if (id.detail === 'crescent') {
     // A small crescent and diamond catch the light as she glances over her shoulder.
     const inset = (x: number, y: number): P => [x, y, p.front(x, y) + 0.12]

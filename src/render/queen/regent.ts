@@ -105,32 +105,21 @@ export function quadruped(colour: number, trim: number, details: (g: Sculpt) => 
         return { j, d, s }
       }),
     )
-    return {
-      root,
-      legs,
-      stride(t: number) {
-        for (const { j, d, s } of legs) j.rotation.x = 0.58 * Math.sin(t * 7 + s + d)
-      },
-    }
+    return { root, legs }
   }
 }
 // Distances in sculpt units. Blend the arcs at their tangents so the animal
 // can pass a wide mantle without a jump in speed at either shoulder.
 type Circuit = { front: number; flank: number; rear: number; low: number; high: number }
-export function orbit(root: Group, t: number, reveal: number, path?: Circuit) {
+export function orbit(root: Group, t: number, reveal: number, path: Circuit) {
   const a = 1.49 - (t * tau) / 7
   const c = Math.cos(a), s = Math.sin(a)
-  if (path) {
-    const { front, flank, rear, low, high } = path
-    const radius = flank + ((c > 0 ? front : rear) - flank) * c * c
-    const y = low + (high - low) * (1 - c) * 0.5
-    root.position.set(radius * s, y + 3 * Math.sin(t * 4), radius * c)
-    const tangent = Math.atan2(2 * (flank - (c > 0 ? front : rear)) * s * c, radius)
-    root.rotation.set(0.39 * s - 0.08 * Math.cos(t * 4), a - Math.PI / 2 - tangent, 0.17 * s, 'YXZ')
-  } else {
-    root.position.set(64 * s, 78 - 43 * c + 4 * Math.sin(t * 4), 61 * c)
-    root.rotation.set(-0.31 * s, a - Math.PI / 2, 0.11 * Math.cos(t * 3), 'YXZ')
-  }
+  const { front, flank, rear, low, high } = path
+  const radius = flank + ((c > 0 ? front : rear) - flank) * c * c
+  const y = low + (high - low) * (1 - c) * 0.5
+  root.position.set(radius * s, y + 3 * Math.sin(t * 4), radius * c)
+  const tangent = Math.atan2(2 * (flank - (c > 0 ? front : rear)) * s * c, radius)
+  root.rotation.set(0.39 * s - 0.08 * Math.cos(t * 4), a - Math.PI / 2 - tangent, 0.17 * s, 'YXZ')
   root.scale.setScalar(reveal)
   return a
 }

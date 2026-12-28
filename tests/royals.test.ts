@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons', 'andes', 'mali'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -484,4 +484,27 @@ test('Llama’s alpaca lands above each step and retires its glitter between arc
     ['alpaca-ear', 2, 'z'], ['alpaca-jaw', 1, 'x'], ['alpaca-tail', 1, 'z'],
     ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
   ])
+})
+
+test('Sahara’s spotted leopard walks through the centre of both treasury gates', () => {
+  const shape = courts.find((c) => c.id === 'mali')!.queen.design
+  const rig = makeQueen(3, shape)
+  const cat = rig.root.getObjectByName('golden-leopard')!
+  const gates = rig.root.getObjectsByProperty('name', 'treasury-gate')
+  expect(gates).toHaveLength(2)
+  for (const gate of gates) {
+    const side = Math.sign(gate.position.x)
+    const t = 7 * ((1.49 - side * Math.PI / 2) / (2 * Math.PI) + 1)
+    rig.animate(t - 0.16, 0, 0)
+    expect(side * cat.position.z).toBeLessThan(-10)
+    rig.animate(t, 0, 0)
+    expect(gate.position.distanceTo(cat.position)).toBeLessThan(0.01)
+    expect(cat.rotation.x).toBeCloseTo(side * gate.rotation.x)
+    rig.animate(t + 0.16, 0, 0)
+    expect(side * cat.position.z).toBeGreaterThan(10)
+  }
+  const path = lap('mali', 'golden-leopard', 80, [
+    ['leopard-tail', 1, 'y'], ['leopard-tip', 1, 'x'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
+  ])
+  expect(path.some((v) => v.z < -101)).toBe(true)
 })

@@ -30,7 +30,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Morocco · Casablanca Blanca | Graphic profile, sidelong smile, gliding steps | Lantern fox runs with its light visible on pale ground | [✓](art/queens/morocco.jpg) | [✓](art/queens/morocco-legend.jpg) |
 | Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | [✓](art/queens/amazons.jpg) | [✓](art/queens/amazons-legend.jpg) |
 | Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | [✓](art/queens/andes.jpg) | [✓](art/queens/andes-legend.jpg) |
-| Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | Open | Open |
+| Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | [✓](art/queens/mali.jpg) | [✓](art/queens/mali-legend.jpg) |
 | Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | Open | Open |
 | Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | Open | Open |
 | Axiom · Dee Frag | Fully mechanical sovereign with a display, articulated plates and a machine chassis. Keep the cable beard. Remove all human anatomy | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |

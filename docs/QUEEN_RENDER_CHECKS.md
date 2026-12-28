@@ -48,3 +48,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Hippolyta Hotness | WebGL 1 | 1.62 | 30 | 18.2 | 611 | 20.3 | 248 / 15 → 248 / 15 |
 | Llama Del Slay | WebGL 2 | 1.68 | 36 | 18.2 | 458 | 21.9 | 201 / 62 → 200 / 62 |
 | Llama Del Slay | WebGL 1 | 1.63 | 37 | 17.9 | 614 | 19.7 | 271 / 17 → 270 / 17 |
+| Sahara Bellum | WebGL 2 | 2.75 | 57 | 18.0 | 802 | 29.0 | 216 / 63 → 216 / 63 |
+| Sahara Bellum | WebGL 1 | 3.64 | 57 | 18.5 | 1054 | 34.1 | 286 / 17 → 286 / 17 |

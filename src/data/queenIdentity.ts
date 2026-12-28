@@ -28,6 +28,7 @@ export interface Identity {
     | 'specs'
     | 'notch'
     | 'dimples'
+    | 'cupid'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -260,5 +261,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.08, 0.94, 0.88, 1.19, 1.02, 1.16, 0.37],
     gesture: [0.83, 1.64, 4.14, 0.42, 0.98],
     walk: [0.79, 0.87, 1.51, 0.85, -0.038, 1.39],
+  },
+  // Sahara has an unhurried stride. She weighs an offer with one hand and answers with both.
+  mali: {
+    outline: [9.92, 11.44, 1.04, 1.28, 1.08],
+    cheek: [6.68, -0.46, 1.02],
+    eye: [4.74, 0.94, 0.85, -0.37, 0.11, -0.29],
+    brow: [0.57, -0.29, 1.31, -0.58],
+    nose: [1.04, 0.64, 1.13, 1.26, 0.2],
+    smile: [4.53, -3.76, 0.66, 0.42, 1.33, 0],
+    detail: 'cupid',
+    lead: [1, -1, 0, 0],
+    figure: [1.18, 0.97, 1.03, 0.96, 1.08, 1.02, 2.1],
+    gesture: [2.18, 4.32, 0.69, -0.39, 0.93],
+    walk: [1.03, 1.31, 0.53, 1.21, -0.062, 0.74],
   },
 }
