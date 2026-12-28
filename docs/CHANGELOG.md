@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Mali unit and building review
+
+- Stepped treasury, striped market shade, stacked gold, signal beacon and cowrie marks for the banco buildings, goldCourt forces and riverPirogue fleet. Replaced the solid cart and exposed ball of the Debt Collector with a suspended log, bronze collars, spoke wheels and a striped head, then checked for clipping. Moved the cowrie clear of the headwrap, inset contrasting shield centres, separated the healer from the Scribe and checked woven shoulders with work poses. Added quill and binding details to the aircraft. Updated src/render/fittings.ts, src/render/flight.ts, public/reading-rooms.png, public/airfields.png, public/air-wings.png, src/render/mali.ts, src/render/folk/costume.ts and public/mali-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/mali.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. Verified five menu sprites and checked that other courts’ shared rows and all four approved portraits kept identical pixels. Rechecked the combined build after integrating upstream. 90 units on Low, one page at a time, against 8cb8b9e, FPS 60.0 → 60.0, p95 16.7 → 16.7 ms, median calls 407 → 409, triangles 2,382,961 → 2,423,243. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed andes live on 7f6a364 via run 52330639291 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Choose the next load at each harbour
 
 - src/orders.tsx, src/i18n/court.ts and src/style.css add Fish, Wood and Balanced for each completed harbour. The count shows each next job, the tick and dashes distinguish one policy from a mixed group. The launch quantity and combined price cover the docks and stock available. [Compare the old and new panels](art/harbour-collection.jpg).

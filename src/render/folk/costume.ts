@@ -88,6 +88,12 @@ export function outfit(role: VillagerRole, fabric = 'wool', compact = false, sty
     g.ball([10,55,18],[4,4,2],button,5)
     g.ball([17,44,12],[8,9,6],leather,6)
     g.line([[11,48,17],[21,48,15]],1.8,button)
+    if (style === 'banco') {
+      // Keep the folded shoulder cloth on the back, clear of the cargo and hammer.
+      g.ball([-10, 77, -11], [17, 7, 9], cloth, 7, 0.26)
+      for (let i = 0; i < 3; i++)
+        g.line([[-20 + i * 6, 74, -15], [-25 + i * 7, 57 - 4 * i, -17]], 2.45, i === 1 ? button : cord, 5, 1)
+    }
   }
   const { cloth, sash, skin } = wardrobe(role, fabric)
   const dress = role === 'baker' || role === 'weaver'

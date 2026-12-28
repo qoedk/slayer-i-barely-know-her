@@ -61,6 +61,18 @@ export function savannaBuffalo(g: Batch) {
   g.rod([0, 1, -0.65], [0.24, 0.41, -1.23], 0.081, ink, 0.05)
 }
 export function goldCourtGear(kind: Unit, rival: boolean, role: number) {
+  if (role === 1 && kind === 'seer') {
+    // The healer carries a gourd and a woven sling. The Scribe keeps the full disc.
+    const cloth = rival ? p[3] : p[1]
+    const g = new Batch(true)
+    g.rod([0, 0.12, 0], [0, 0.91, 0], 0.412, cloth, 0.233)
+    g.box([0, 0.734, 0.296], [0.119, 0.836, 0.098], linen, [0, 0, 0.69])
+    g.rod([0, 1.28, 0], [0, 1.44, 0], 0.402, linen, 0.246)
+    g.rod([-0.415, 0.16, 0.24], [-0.415, 1.386, 0.24], 0.048, ink)
+    g.ball([-0.415, 1.39, 0.24], [0.228, 0.241, 0.22], 0x94bb4b)
+    g.rod([-0.415, 1.547, 0.24], [-0.415, 1.794, 0.24], 0.12, brass, 0.067)
+    return g.mesh()
+  }
   if (kind === 'catapult') {
     const team = rival ? p[3] : p[1],
       { g, arm } = carriage(0x653922, ink, team)
@@ -77,16 +89,37 @@ export function goldCourtGear(kind: Unit, rival: boolean, role: number) {
     }
     return pivot(g, arm)
   }
+  if (kind === 'ram') {
+    // The Debt Collector hangs from two straps between the trestles.
+    const g = new Batch(true),
+      team = rival ? p[3] : p[1],
+      wood = 0x874624
+    g.rod([0, 0.813, -1.08], [0, 0.813, 1.423], 0.238, wood, 0.257, 8)
+    for (const z of [-1.03, 1.151]) g.rod([0, 0.813, z], [0, 0.813, z + 0.13], 0.278, ink, 0.278, 8)
+    for (const d of both) {
+      g.box([d * 0.478, 0.438, 0], [0.19, 0.201, 2.013], wood)
+      g.box([d * 0.574, 0.45, 0], [0.041, 0.09, 1.991], brass)
+    }
+    for (const z of [-0.625, 0.625]) {
+      g.rod([-0.667, 0.335, z], [0.667, 0.335, z], 0.097, ink)
+      g.rod([0, 0.813, z - 0.07], [0, 0.813, z + 0.07], 0.27, brass, 0.27, 8)
+      for (const d of both) {
+        g.box([d * 0.244, 1.06, z], [0.063, 0.511, 0.129], brass)
+        g.rod([d * 0.57, 0.335, z], [d * 0.716, 0.335, z], 0.334, ink, 0.334, 10)
+        g.rod([d * 0.716, 0.335, z], [d * 0.733, 0.335, z], 0.267, wood, 0.267, 10)
+        for (let j = 0; j < 3; j++)
+          g.box([d * 0.733, 0.335, z], [0.036, 0.066, 0.487], team, [(j * Math.PI) / 3, 0, 0])
+        g.rod([d * 0.734, 0.335, z], [d * 0.812, 0.335, z], 0.105, brass, 0.078)
+      }
+    }
+    return g.mesh()
+  }
   return regimentKit(
     kind,
     rival,
     role,
     p,
     (g, c) => {
-      if (kind === 'ram') {
-        for (const s of both) g.rod([s * 0.59, 0.58, 0], [s * 0.69, 0.58, 0], 0.28, brass)
-        return
-      }
       if (!role && kind === 'archer') {
         recurve(g, ink, brass, 0.723, 0.357)
         quiver(g, c, linen, true)

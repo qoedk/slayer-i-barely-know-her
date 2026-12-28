@@ -901,6 +901,116 @@ const kits: Craft[] = [
         for (const d of sides) g.rod([d * 0.3, 0.952, -0.25], [d * 0.427, 1.84, -0.437], 0.048, wood, 0.081)
     },
   },
+  {
+    land: 'banco',
+    army: 'goldCourt',
+    fleet: 'riverPirogue',
+    sidePiers: true,
+    staffGuard: true,
+    cloth: 0x362a88,
+    edge: 0xefb933,
+    frame: 0x5a2c1f,
+    light: 0xfde7ba,
+    crest(g, x, y, z, r, c) {
+      g.rock([x, y, z], [r * 0.89, r * 1.174, r * 0.337], c)
+      for (const d of sides)
+        g.rock([x + d * r * 0.247, y, z + r * 0.238], [r * 0.288, r * 0.874, r * 0.229], 0xffedc7, [
+          0,
+          0,
+          d * 0.08,
+        ])
+      g.box([x, y, z + r * 0.338], [r * 0.119, r * 1.127, r * 0.11], 0x513524)
+    },
+    special(g, k, c) {
+      const gold = 0xffbc2b,
+        tim = 0x5b301f,
+        cream = 0xffedc7
+      if (k === 'hall') {
+        // A recessed upper court behind the three earthen buttresses.
+        for (let j = 0; j < 3; j++) {
+          const h = 2.552 + j * 0.334
+          g.box([0, h, -1.194], [3.173 - j * 0.51, 0.357, 1.836 - j * 0.323], j === 1 ? c : 0xde9d56)
+          g.box([0, h + 0.179, -1.194], [3.286 - j * 0.51, 0.066, 1.884 - j * 0.323], gold)
+        }
+        for (const d of sides) {
+          g.rod([d * 0.686, 3.319, -1.18], [d * 0.686, 3.686, -1.18], 0.27, tim, 0.417)
+          g.rock([d * 0.686, 3.98, -1.18], [0.324, 0.537, 0.315], gold)
+        }
+      }
+      if (k === 'house' || k === 'outpost') {
+        const market = k === 'outpost',
+          x = market ? 1.372 : 0.836,
+          z = market ? -0.977 : -0.531,
+          h = market ? 2.36 : 1.55
+        for (const d of sides)
+          for (const a of sides) g.rod([d * x, 0.8, z + a * 0.449], [d * x, h, z + a * 0.449], 0.066, tim)
+        if (market) {
+          for (let j = -3; j <= 3; j++)
+            for (const d of sides)
+              g.box([j * 0.43, h + 0.152, z + d * 0.304], [0.423, 0.089, 0.764], j % 2 ? c : cream, [
+                d * 0.45,
+                0,
+                0,
+              ])
+          for (let j = -3; j <= 3; j++)
+            g.box([j * 0.43, h - 0.121, z + 0.646], [0.418, 0.225, 0.061], j % 2 ? c : cream)
+        } else {
+          for (let j = -1; j <= 1; j++) g.rod([-x, h, z + j * 0.36], [x, h, z + j * 0.36], 0.068, tim)
+          for (let j = -1; j <= 1; j++) g.box([j * 0.361, h + 0.086, z], [0.327, 0.067, 1.069], j ? c : cream)
+        }
+      }
+      if (k === 'tower') {
+        g.rod([0, 2.573, -0.32], [0, 4.527, -0.32], 0.143, tim)
+        g.rod([0, 4.212, -0.32], [0, 4.493, -0.32], 0.318, gold, 0.569)
+        g.rock([0, 4.802, -0.32], [0.351, 0.725, 0.356], 0xff6929)
+      }
+      if (k === 'store')
+        for (let j = -1; j <= 1; j++) {
+          for (let i = 0; i < 3; i++)
+            g.box([j * 0.558, 1.702 + i * 0.191, -1.477], [0.476, 0.198, 0.731], i === 1 ? 0xc47718 : gold)
+        }
+      if (k === 'ram') {
+        for (const d of sides) {
+          for (const z of [-0.715, 0.724]) g.rod([d * 0.495, 0.487, z], [d * 0.39, 1.271, z], 0.086, tim)
+          g.box([d * 0.385, 1.281, 0], [0.2, 0.133, 1.829], gold)
+        }
+        for (let j = -2; j <= 2; j++) g.box([0, 1.328, j * 0.335], [0.943, 0.14, 0.319], j % 2 ? tim : c)
+        for (let i = 0; i < 3; i++)
+          g.rod(
+            [0, 0.813, 1.347 + i * 0.137],
+            [0, 0.813, 1.484 + i * 0.137],
+            0.42 - i * 0.033,
+            i === 1 ? tim : gold,
+          )
+        g.box([0, 0.813, 1.763], [0.312, 0.312, 0.13], tim, [0, 0, 0.785])
+      }
+      if (k === 'guard' || k === 'warden') {
+        g.rod([-0.421, 1.438, 0.238], [-0.421, 1.854, 0.277], 0.145, gold, 0.008, 4)
+        g.rod([0.3, 0.73, 0.44], [0.3, 0.73, 0.478], 0.131, c, 0.121, 6)
+        g.box([0.3, 0.73, 0.482], [0.106, 0.106, 0.026], cream, [0, 0, 0.785])
+        const size = k === 'warden' ? 0.438 : 0.271
+        for (const d of sides)
+          g.box([0.301 + d * size * 0.327, 0.739, 0.399], [size * 0.21, size * 1.54, 0.069], gold, [
+            0,
+            0,
+            -d * 0.426,
+          ])
+        if (k === 'warden')
+          for (const d of sides)
+            g.rock([d * 0.314, 1.273, -0.183], [0.182, 0.465, 0.143], cream, [0.45, 0, -d * 0.678])
+      }
+      if (k === 'seer')
+        for (const d of sides) {
+          g.rod([d * 0.247, 0.641, -0.371], [d * 0.349, 1.225, -0.375], 0.118, cream)
+          g.rod([d * 0.281, 0.841, -0.373], [d * 0.298, 0.947, -0.373], 0.132, c)
+        }
+      if (k === 'warship')
+        for (const d of sides) {
+          g.rod([d * 2.39, 0.67, 0], [d * 2.39, 1.506, 0], 0.088, tim)
+          g.box([d * 2.661, 1.376, 0], [0.601, 0.37, 0.056], c)
+        }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -1155,7 +1265,7 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
         b([d * 0.241, 0.67, -0.309], [0.301, 0.812, 0.123], c, [0.235, 0, d * 0.212])
         b([d * 0.314, 0.913, 0.022], [0.294, 0.096, 0.52], e, [0, 0, -d * 0.252])
       }
-      crest(g, 0, 1.33, 0.157, 0.234, e)
+      crest(g, 0, 1.33, army === 'goldCourt' ? 0.302 : 0.157, 0.234, e)
       break
     case 'ram':
       if (army === 'procession') {
