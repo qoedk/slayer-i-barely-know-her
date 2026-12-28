@@ -2,7 +2,7 @@
 
 ## Playing
 
-Choose **Options → Graphics → Xbox** for simpler shaders. Xbox keeps the Safe pixel budget and frame target. It replaces physically based lighting with vertex lighting, uses still water and shades explored territory from the same depth and visibility map. Starting in Xbox mode also skips crowd batching and shader precompilation. Turn it on before a match to get all these changes.
+Choose **Options → Graphics → Xbox** for simpler shaders. Xbox keeps the Safe pixel budget and frame target. It replaces physically based lighting with vertex lighting, uses still water and shades explored territory from the same depth and visibility map. The [harbour and wardrobe](art/xbox-scene.jpg) use short shaders on both WebGL versions. The game draws both [queen portraits](art/xbox-medals.jpg) on the CPU from the same costume models. Starting in Xbox mode also skips crowd batching and shader precompilation.
 
 Type one of these addresses in Xbox Edge. Save any current game in a named slot first. A fresh launch replaces Continue once the match renders.
 
@@ -17,7 +17,7 @@ The short address stays in the bar. Reloading the tab uses its matching checkpoi
 
 If Edge reports `GL_RENDERER = Disabled` and `getContext returned null`, the game could not get a graphics context. Close the other WebGL tabs, fully quit Edge and reopen it. Try `?x` in a fresh tab. Xbox mode lets the browser choose the graphics processor and tries default context attributes if the first request fails. It cannot turn WebGL on if the browser keeps it disabled.
 
-The Xbox Edge 150 test of 7fa10cb reported failed shader links with empty logs on both APIs. The new screen includes the drawing pass and shader name or material type, the vertex and fragment compile results, link failure, context status and GL error. The [startup codes](#graphics-startup-codes) explain each step.
+If startup stops, look for the [short code and build](#graphics-startup-codes). For shader problems, include the drawing pass and program, both compile results, link result, context and GL status. If the driver gave no explanation and the context is active, the game tries a tiny separate program on that same context. Record the **Basic shader** result too.
 
 Choose **Options → Graphics → Safe** for a 1280 × 720 pixel budget and a 30 FPS target. Safe uses 8-bit colour and skips shadow maps, multisampling, harbour reflections, contact shading and lens blur. It retains fog of war. On a WebGL 1 driver without a working depth texture, the game draws depth into colour in a separate pass using Xbox if selected, or Safe otherwise. This costs additional draw calls.
 
@@ -33,7 +33,7 @@ If a game file fails to load, **Try again** requests the same setup or slot. **R
 
 [Compare the nine startup cases](art/graphics-startup.jpg) · [Test record and limitations](RELEASE_REHEARSAL.md#graphics-startup-and-retry)
 
-Use the short code and version in the dialogue to report where startup stopped. If a shader fails, the dialogue also names the drawing pass and program, gives the two compile results, link status, context and GL error. A GL error of 0x0000 can accompany a failed link. Open **Technical details on this device** to inspect the first and second driver messages when needed. These messages can include device details. Review them before sharing. The game sends no report. A file download problem and an interruption that the browser can restore have separate messages.
+Use the short code and version in the dialogue to report where startup stopped. If a shader fails, the dialogue also names the drawing pass and program, gives the two compile results, link status, context and GL error. A failed link can show `0x0000`. A pending `0x0501` means `INVALID_VALUE`. It does not identify the call responsible. **Basic shader linked** means the context could still compile and link a minimal pair of shaders at that moment. **Basic shader also failed** means even that check failed. The check never runs on successful starts. Open **Technical details on this device** to inspect the first and second driver messages when needed. These messages can include device details. Review them before sharing. The game sends no report. A file download problem and an interruption that the browser can restore have separate messages.
 
 Unless WebGL 1 is explicitly requested, the game asks for WebGL 2 first. Outside Xbox mode, if the browser declines the high-performance request or throws, the game retries the same framebuffer requirements without choosing a GPU. Xbox mode starts with the default power preference and retries without any explicit context attributes. If both requests fail it tries WebGL 1 in the same order. A later renderer or shader failure before play can still start a separate WebGL 1 Xbox attempt. A working first request still takes one call. The [WebGL specification](https://registry.khronos.org/webgl/specs/latest/1.0/) describes the power preference as a hint. Returning no context does not identify a particular cause.
 
@@ -50,7 +50,7 @@ Unless WebGL 1 is explicitly requested, the game asks for WebGL 2 first. Outside
 
 The fallback for a missing depth extension, a failed depth allocation or an incomplete 16 × 16 test target keeps Xbox mode if selected and otherwise chooses Safe. Both can draw the fog with depth packed into colour.
 
-**Xbox Edge remains unverified.** On build 843d088 the report showed the same message for context refusal, a missing feature and shader failure. Two cube tests on Edge 150 succeeded. On 7fa10cb both Safe attempts and the separate forced WebGL 1 test failed to link a shader without driver details. The Xbox preset in b41f109 simplifies scene lighting, water and fog. Later photos showed the renderer disabled and no context, so those two attempts never reached a shader. Build 600970c added compact links and the default-attributes retry. A [console check](BETA_TEST.md#xbox-edge) after restarting Edge is still needed to confirm that the harbour opens.
+**Xbox Edge remains unverified.** On build 843d088 the report showed the same message for context refusal, a missing feature and shader failure. Two cube tests on Edge 150 succeeded. On 7fa10cb both Safe attempts and the separate forced WebGL 1 test failed to link a shader without driver details. The Xbox preset in b41f109 simplifies scene lighting, water and fog. Later photos showed the renderer disabled and no context, so those two attempts never reached a shader. Build 600970c added compact links and the default-attributes retry. The next console photos of `?x` after retry and `?x1` showed active contexts and failed vertex, fragment and link status at `Portrait / XboxScene`. WebGL 2 reported `0x0000` and WebGL 1 reported `0x0501`. Neither gave a compiler log. Xbox mode now avoids that GPU portrait pass entirely. A [console check](BETA_TEST.md#xbox-edge) is still needed to confirm that the harbour opens and plays.
 
 ## Implementation and test record · 27 December 2026
 

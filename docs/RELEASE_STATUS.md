@@ -44,7 +44,7 @@ Keep the public build available as a beta. A green build establishes that its au
 | Evidence still required | Acceptance |
 | --- | --- |
 | Physical laptops | Test actual trackpad momentum, pinch, edge pan, system dock and low-battery play on both target laptops. Repeat the same scenes three times on battery. Record brightness, refresh, thermal state, power mode and energy units. |
-| Xbox Edge | Retest [the simplified Xbox mode](BETA_TEST.md#xbox-edge) on the console. Both Safe renderers in 7fa10cb failed to link a shader on Edge 150. Later attempts reported disabled graphics before reaching the shader. |
+| Xbox Edge | Retest [the simplified Xbox mode](BETA_TEST.md#xbox-edge) on the console. Edge 150 reached `Portrait / XboxScene` and failed both stages on both APIs after earlier context refusals. Xbox now draws the portraits on the CPU and uses compact shaders in play. Physical retest pending. |
 | Two devices on a synced drive | Confirm full provider sync, open on the second device with both recovery methods, transfer back and retain both divergent copies after offline edits. Browser file tests cannot observe a provider’s remote completion. |
 | Human usability | [Eight 30–60 minute new and returning player sessions](BETA_TEST.md). Alternate difficulty order. For the [five first Library visits](BETA_TEST.md#five-first-visits-to-a-library) include one extra short session. Record first clicks, readability, recovery and second attempts. Separate voluntary feedback from game diagnostics. |
 | Listening and credits | [Listen to two full loops per score](BETA_TEST.md#listen-on-the-target-laptops) with voices and alerts on both laptops, then review animal names aloud. Check release rights for all masters and voice takes before wider promotion. |

@@ -14,9 +14,11 @@ export function Recovery({ problem, started }: { problem: 'lost' | 'load' | 'ren
   const issue = problem === 'renderer' ? graphicsIssue.value : undefined
   const hint = issue?.disabled
     ? en.graphicsDisabled
-    : issue?.code.startsWith('GL1-') && issue.code !== 'GL1-CONTEXT'
-      ? en.graphicsUpgrade
-      : en.graphicsHelp
+    : issue?.code.endsWith('-SHADER')
+      ? en.graphicsShaderHelp
+      : issue?.code.startsWith('GL1-') && issue.code !== 'GL1-CONTEXT'
+        ? en.graphicsUpgrade
+        : en.graphicsHelp
   const box = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = box.current!

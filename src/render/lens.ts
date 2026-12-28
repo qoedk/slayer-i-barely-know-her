@@ -151,30 +151,31 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
   distant.name = 'WideFog'
   // Preserve the same depth reconstruction and chart, with a single
   // colour sample and opaque unexplored cells. No lighting or noise loop.
-  const xbox = new T.ShaderMaterial({
+  const xbox = new T.RawShaderMaterial({
     name: 'XboxFog',
     uniforms: { ...uniforms, chartMatrix: uniforms.inverse },
     depthWrite: false,
     depthTest: false,
-    vertexShader: shader.vertexShader,
+    vertexShader: 'precision highp float; attribute vec3 position; attribute vec2 uv;' + shader.vertexShader,
     fragmentShader: `
+      precision highp float;
       varying vec2 coord;
       uniform sampler2D survey, colour, depth;
       uniform mat4 chartMatrix;
       uniform vec4 bounds;
       uniform float unit, portrait;
-      ${packed ? '#include <packing>' : ''}
       void main(){
         float seen=1.;
         if(portrait<.5){
-          float z=${packed ? 'unpackRGBAToDepth(texture2D(depth,coord))' : 'texture2D(depth,coord).r'};
+          float z=${packed ? 'dot(texture2D(depth,coord).rg,vec2(1.,1./255.))' : 'texture2D(depth,coord).r'};
           vec4 p=chartMatrix*vec4(coord*2.-1., z*2.-1., 1.);
           seen=texture2D(survey, ((p.xz-bounds.xy)/unit+.5)/bounds.zw).r;
         }
         vec3 light=texture2D(colour,coord).rgb;
         float visibility=.31*smoothstep(.04,.31,seen)+.69*smoothstep(.44,.94,seen);
-        gl_FragColor=vec4(mix(vec3(.029,.059,.079),light,visibility),1.);
-        #include <colorspace_fragment>
+        vec3 rgb=mix(vec3(.029,.059,.079),light,visibility);
+        vec3 srgb=mix(rgb*12.92,1.055*pow(rgb,vec3(1./2.4))-.055,step(vec3(.0031308),rgb));
+        gl_FragColor=vec4(srgb,1.);
       }
     `,
   })
@@ -219,16 +220,20 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
     uniforms.height.value = camera.top * 2
     uniforms.focus.value = focus - camera.near
     uniforms.portrait.value = portrait
-    if (packed) {
+    const consoleMode = graphicsMode.peek() === 'xbox'
+    if (packed && !(consoleMode && portrait)) {
       packed.setSize(size.x, size.y)
       const original = scene.overrideMaterial
       const background = scene.background
       try {
         scene.background = new T.Color(0xffffff)
-        scene.overrideMaterial = depthMaterial
         renderer.setRenderTarget(packed)
-        passName.set(renderer, 'Packed depth')
-        renderer.render(scene, camera)
+        if (consoleMode) drawScene(renderer, scene, camera, 'Packed depth', true)
+        else {
+          scene.overrideMaterial = depthMaterial
+          passName.set(renderer, 'Packed depth')
+          renderer.render(scene, camera)
+        }
       } finally {
         scene.overrideMaterial = original
         scene.background = background
@@ -236,11 +241,14 @@ export function lens(renderer: T.WebGLRenderer, camera: T.OrthographicCamera) {
       }
     }
     renderer.setRenderTarget(buffer)
-    drawScene(renderer, scene, camera, portrait ? 'Wardrobe' : 'Harbour')
-    renderer.setRenderTarget(null)
+    try {
+      drawScene(renderer, scene, camera, portrait ? 'Wardrobe' : 'Harbour')
+    } finally {
+      renderer.setRenderTarget(null)
+    }
     quad.material = !portrait && camera.top * 2 >= wideView.enter &&
       uniforms.tapCount.value > wideView.depthSamples ? distant : shader
-    if (graphicsMode.peek() === 'xbox') quad.material = xbox
+    if (consoleMode) quad.material = xbox
     passName.set(renderer, 'Fog')
     quad.render(renderer)
   }

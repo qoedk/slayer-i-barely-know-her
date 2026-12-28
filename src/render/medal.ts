@@ -1,10 +1,12 @@
+import { medalSize as size } from '../data/graphics'
+import { graphicsMode } from '../graphics'
+import { paintMedal } from './paintMedal'
 import { drawScene } from './xbox'
 import * as T from 'three'
 
 // Photograph the current rig only when the wardrobe changes. Share its geometry
-// and materials and use the game's existing WebGL context.
+// and materials. Xbox keeps portraits off the game's WebGL context.
 export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, background: string) {
-  const size = 192
   const scene = new T.Scene()
   scene.background = new T.Color(background)
   const terminal = model.name === 'axiom'
@@ -37,6 +39,15 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
   const camera = new T.OrthographicCamera(-radius, radius, radius, -radius, 0.1, 10)
   camera.position.set(0, centre - extra, 4)
   scene.add(figure, key, rim, new T.HemisphereLight(0xfffaff, 0xffc5ac, 1.64))
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const image = ctx.createImageData(size, size)
+  if (graphicsMode.peek() === 'xbox') {
+    paintMedal(figure, camera, scene.background, image.data)
+    ctx.putImageData(image, 0, 0)
+    return canvas.toDataURL()
+  }
   const target = new T.WebGLRenderTarget(size, size, { colorSpace: T.SRGBColorSpace })
   const previous = renderer.getRenderTarget()
   const pixels = new Uint8Array(size * size * 4)
@@ -49,10 +60,6 @@ export function medal(renderer: T.WebGLRenderer, model: T.Group, age: number, ba
     renderer.setRenderTarget(previous)
     target.dispose()
   }
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const ctx = canvas.getContext('2d')!
-  const image = ctx.createImageData(size, size)
   const stride = size * 4
   for (let i = 0; i < size; i++)
     image.data.set(pixels.subarray(i * stride, (i + 1) * stride), (size - 1 - i) * stride)

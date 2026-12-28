@@ -233,7 +233,7 @@ for (const [part, stage] of [
           const type = stage === 'vertex' ? this.VERTEX_SHADER : this.FRAGMENT_SHADER
           const match = part === 'Scene'
             ? (source.includes('#define SHADER_TYPE MeshStandardMaterial') && !source.includes('HarbourWater')) ||
-              source.includes('#define SHADER_NAME XboxScene')
+              source.includes('#define SHADER_NAME XboxLit')
             : source.includes('#define SHADER_NAME Harbour' + part) ||
               source.includes('#define SHADER_NAME Xbox' + part)
           const reject = match && this.getShaderParameter(shader, this.SHADER_TYPE) === type
@@ -249,7 +249,7 @@ for (const [part, stage] of [
     await fault(page, 'GL1-SHADER')
     const report = box.locator('.shader-state')
     await expect(report).toBeVisible()
-    await expect(report).toContainText('Xbox' + part)
+    await expect(report).toContainText(part === 'Scene' ? 'XboxLit' : 'Xbox' + part)
     await expect(report).toContainText(stage === 'vertex' ? 'Vertex failed' : 'Vertex OK')
     await expect(report).toContainText(stage === 'fragment' ? 'fragment failed' : 'fragment OK')
     await expect(report).toContainText('link failed')
@@ -513,4 +513,6 @@ test('Xbox identifies the fog pass and failed stage even with empty driver logs'
   }
   await expect(box).toContainText('Vertex OK, fragment failed, link failed')
   await expect(box).toContainText('Context active')
+  await expect(box.locator('.shader-state')).toContainText(en.shader.basicPass)
+  await page.screenshot({path: 'test-results/xbox-fog-errors.png'})
 })

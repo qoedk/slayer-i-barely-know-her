@@ -40,7 +40,22 @@ export function crowd(world: T.Group, actors: T.Group[]) {
       }
       return { mesh, parts }
     })
+  let batched = true
   return () => {
+    // Switching profiles in a paused match must also switch the rigs.
+    // The compact Xbox program has no draw-ID or batch matrix textures.
+    const useBatches = graphicsMode.peek() !== 'xbox'
+    if (batched !== useBatches) {
+      batched = useBatches
+      for (const { mesh, parts } of batches) {
+        mesh.visible = batched
+        for (const part of parts) {
+          if (batched) part.layers.disableAll()
+          else part.layers.enable(0)
+        }
+      }
+    }
+    if (!batched) return
     world.updateWorldMatrix(true, false)
     inverse.copy(world.matrixWorld).invert()
     for (const actor of actors) actor.updateWorldMatrix(true, true)

@@ -30,6 +30,25 @@ Failure text and the build code are visible immediately. The optional details ma
 
 In Chrome the first 27 graphics checks passed, including a complete WebGL 1 Crown duel. The first dedicated keyboard run passed eight of nine checks across the three engines. The WebKit return described above then passed on each engine. All 38 targeted Firefox and WebKit checks passed before the short-link integration. With the new short addresses from 600970c, Chrome passed all 35 console link and graphics tests. Firefox and WebKit each passed the 15 selected recovery and short-link tests. These runs used the production bundles on the Mac. The simulated driver responses do not establish console support.
 
+### Xbox portraits and compact shaders
+
+The next two console photos showed active contexts and no compiler messages. The first draw to fail on both graphics APIs was `Portrait / XboxScene`. The two separate cube tests had worked. These are observations on one Xbox running Edge 150.
+
+[Compare the scene and wardrobe](art/xbox-scene.jpg) and [all 80 queen portraits](art/xbox-medals.jpg). In the portrait sheet read each group left to right, from Hearth to Legend. The first four images show the previous GPU pass and the next four show the CPU version, with matching models and poses. The CPU rasteriser uses the rig's vertex colours and lighting. Fine fabric detail and translucent edges can differ. The largest mean absolute channel difference in these 192 × 192 comparisons was 4.65 on a scale of 255.
+
+Desktop Chrome at 1280 × 720, seed 73, Viking coast against Egypt. Each row counts the actual strings submitted to `shaderSource` up to the first harbour frames. The new build used the working tree on 461ac6f. The counts measure compiler input. Console frame rate remains unknown.
+
+| Xbox mode | Programs | Shader characters | Portrait readbacks | Draw calls | Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 600970c, WebGL 2 | 22 | 650,589 | 2 | 352 | 945,325 |
+| 600970c, WebGL 1 | 22 | 767,318 | 2 | 352 | 945,325 |
+| Compact, WebGL 2 | 13 | 17,725 | 0 | 352 | 945,325 |
+| Compact, WebGL 1 | 13 | 17,725 | 0 | 352 | 945,325 |
+
+[Compare simulated shader failures](art/xbox-shader-check.jpg). The first panel shows the earlier desktop advice. The centre panel shows the updated browser advice after the fog test rejected the fragment stage and the small independent program linked. On the right, the test rejected both stages in every program and deliberately left a separate invalid viewport error on WebGL 1. Both tests withheld driver logs. That reproduces the reported status without assuming the cause. The old Continue slot survived the two failed startup attempts.
+
+On both APIs a separate run confirmed changes to the sail and the animated ornaments for Greece, Atlantis, the Amazons and Pelagia. Also checked context loss during play and pause, the paid training order, worker selection, ship and aircraft selection, occupation and zoom. Physical Xbox confirmation is open.
+
 ## Input and combat
 
 - The Mac-oriented secondary click changes in 18a8a67 passed three scenarios in each of Chrome, Firefox and WebKit, then the three scenarios on the public URL in Chrome. They exercised drift, early release of Control, changes of target, missing or duplicated browser events, minimap and full chart orders. A broader run initially passed 61 of 62. The edge-pan case now waits for the view to settle and checks for movement in the intended direction. It passed three repeats. A physical click on the trackpad still needs the [hands-on check](BETA_TEST.md#checks-with-the-person-holding-the-laptop).

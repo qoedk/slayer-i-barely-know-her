@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { graphicsMode } from '../graphics'
 import { canvasTexture, shadow } from './craft'
 
 // A neutral cyclorama for turning the costume. Both views use the same rig.
@@ -13,6 +14,39 @@ export function studio() {
     ctx.fillRect(0, 0, 512, 512)
   })
   room.background = paper
+  // Use the same gradient without asking Three for its background shader
+  // when entering the wardrobe on a console.
+  const backdrop = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.RawShaderMaterial({
+      name: 'XboxStudio',
+      uniforms: { paper: { value: paper } },
+      depthWrite: false,
+      depthTest: false,
+      vertexShader: `
+      precision highp float;
+      attribute vec3 position;
+      attribute vec2 uv;
+      varying vec2 coord;
+      void main(){coord=uv; gl_Position=vec4(position.xy,0.,1.);}
+    `,
+      fragmentShader: `
+      precision highp float;
+      varying vec2 coord;
+      uniform sampler2D paper;
+      void main(){gl_FragColor=texture2D(paper,coord);}
+    `,
+    }),
+  )
+  backdrop.frustumCulled = false
+  backdrop.visible = false
+  backdrop.renderOrder = -1
+  room.add(backdrop)
+  room.onBeforeRender = () => {
+    backdrop.visible = !room.overrideMaterial && graphicsMode.peek() === 'xbox'
+    if (room.overrideMaterial) return
+    room.background = backdrop.visible ? null : paper
+  }
   const light = new T.HemisphereLight(0xfff6f1, 0xf2c5ad, 1.67)
   const key = new T.DirectionalLight(0xffead1, 2.23)
   key.position.set(-5, 7, 5)

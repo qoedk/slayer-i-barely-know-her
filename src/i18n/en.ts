@@ -96,8 +96,12 @@ export const en = {
   },
   graphicsHelp: 'Close other games and try again. If this continues, try a desktop browser with WebGL 2.',
   graphicsUpgrade: 'Try a desktop browser with WebGL 2 and graphics acceleration enabled.',
+  graphicsShaderHelp: 'Close other games or 3D tabs and try again. If this keeps happening, restart the browser.',
   graphicsDetails: 'Technical details on this device',
   shader: {
+    basicPass: 'Basic shader linked. No driver log.',
+    basicFail: 'Basic shader also failed. No driver log.',
+    basicAllocation: 'Could not allocate a basic shader.',
     vertex: 'Vertex',
     fragment: 'fragment',
     link: 'link',

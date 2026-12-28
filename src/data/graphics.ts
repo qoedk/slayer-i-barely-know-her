@@ -1,4 +1,6 @@
 export const graphicsTestSeed = 73
+export const medalSize = 192
+export const xboxLight = { direction: [-0.44, 0.78, 0.44], ambient: 0.62, strength: 0.76 } as const
 export const graphicsModes = ['high', 'medium', 'low', 'safe', 'xbox'] as const
 export type GraphicsMode = (typeof graphicsModes)[number]
 
