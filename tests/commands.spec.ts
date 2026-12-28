@@ -6,7 +6,7 @@ import { courtFor } from '../src/i18n/registry'
 import { ui } from '../src/i18n/strategy'
 import { enrol } from '../src/sim/haus'
 
-async function open(page: Page, faction: number) {
+async function open(page: Page, faction: number, tutorial = faction === 0) {
   await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
   await page.goto('./?seed=0&terrain=vikings&rival=egypt&faction=' + houses[faction]!.slug)
   await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
@@ -36,7 +36,7 @@ async function open(page: Page, faction: number) {
       d.click({ type: 'site', id: 1 }, false, false)
       return s.realm.setup.faction
     },
-    { port: berths[0]!, lesson: faction === 0 ? enrol() : undefined },
+    { port: berths[0]!, lesson: tutorial ? enrol() : undefined },
   )
   expect(actual).toBe(faction)
   await page.locator('.desk.site > .act').first().waitFor()
@@ -48,7 +48,7 @@ async function check(page: Page) {
     const problems: string[] = []
     const elements = [
       ...document.querySelectorAll<HTMLElement>(
-        '.desk > .act,.desk > .focus-label,.desk > .research,.desk > .property,.rally-point,.unit-jobs,.library-list,.minimap,.camera .tool,.supplies,.blueprints,.profile,.top-left,.court-key,.raid-clock,.tools,.exchange,.war-report,.haus,.command-hint',
+        '.desk > .act,.desk > .focus-label,.desk > .research,.desk > .property,.rally-point,.unit-jobs,.library-list,.minimap,.camera .tool,.supplies,.blueprints,.profile,.top-left,.court-key,.raid-clock,.tools,.exchange,#hud:has(.library-list) .briefings .speech,.war-report,.haus,.command-hint',
       ),
     ].filter((e) => e.offsetWidth)
     const label = (e: Element) => e.getAttribute('aria-label') || e.className
@@ -557,6 +557,85 @@ test('Royal Library shows local buildings and cancels only the named study in it
     j.action === 'research' ? j.study : j.action))).toEqual(['improve','boat'])
 })
 
+const largerTextCourts = process.env.LIBRARY_COURTS === 'all' ? houses.keys() : [2]
+for (const faction of largerTextCourts) test('Library large text keeps prices, jobs and controls readable for ' +
+  houses[faction]!.slug, async ({ page }, info) => {
+  await open(page, faction, false)
+  await page.keyboard.press('u')
+  const library = page.locator('.library-list')
+  await library.locator('[data-tech="upgrade-house-2"]').click()
+  await library.locator('[data-tech="study-worker"]').click()
+  await library.locator('[data-tech="study-boat"]').click()
+  await expect(library.locator('.study-cancel')).toHaveCount(3)
+  await page.evaluate(() => {
+    const s = window.__game.desk.state
+    for (const job of s.court.projects) job.left = job.total = 12000
+    s.stock = { grain: 15000, timber: 15000, ore: 15000 }
+    s.realm.gold = 15000
+  })
+  // The production Firefox profile applies its native minimum to all text.
+  // Also exercise a mid-game change and reset in the ordinary browser suite.
+  const sheet = info.project.name === 'firefox-large' ? null : await page.addStyleTag({ content:
+    '.supplies :is(b,i,sup), .desk.site :is(button,select,em,small,span) {font-size:18px!important}',
+  })
+  await expect(page.locator('#hud')).toHaveAttribute('data-large-type', '')
+  await expect(page.locator('.supplies strong').first()).toHaveText('9999+')
+  for (const width of [1280, 1024]) {
+    await page.setViewportSize({ width, height: width * 9 / 16 })
+    await page.mouse.move(10, 100)
+    const list = library.locator('.catalogue-scroll')
+    await list.evaluate(el => { el.scrollTop = 0 })
+    const back = library.getByRole('button', { name: ui.previousPage })
+    const forward = library.getByRole('button', { name: ui.nextPage })
+    await expect(back).toHaveAttribute('aria-disabled', 'true')
+    await forward.click()
+    await expect(back).toHaveAttribute('aria-disabled', 'false')
+    await expect.poll(() => list.evaluate(el => el.scrollTop > 0)).toBe(true)
+    await back.click()
+    await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0)
+    const worker = library.locator('[data-tech="study-worker"]')
+    await worker.focus()
+    await expect(worker).toBeInViewport({ ratio: 0.99 })
+    await worker.hover()
+    await expect(page.getByRole('tooltip')).toContainText('30 Grain')
+    await check(page)
+    await library.locator('.study-cancel').nth(1).hover()
+    await expect(page.getByRole('tooltip')).toContainText(ui.refund)
+    await check(page)
+    const problems = await page.evaluate(() => {
+      const bad: string[] = []
+      const elements = document.querySelectorAll<HTMLElement>(
+        '.supplies, .supplies > *, .study-queue, .study-header, .study-slots > div, .study-name, ' +
+        '.catalogue-scroll button, .catalogue-scroll small, .catalogue-scroll .study-title',
+      )
+      for (const el of elements) {
+        if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+          bad.push([el.className || el.nodeName, el.textContent, el.scrollWidth, el.scrollHeight,
+            el.clientWidth, el.clientHeight].join(' '))
+      }
+      for (const button of document.querySelectorAll('.study-queue button,.study-header select,.supplies button')) {
+        const {x, y, width, height} = button.getBoundingClientRect()
+        if (document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button,select') !== button)
+          bad.push('obscured ' + button.textContent)
+      }
+      return bad
+    })
+    expect.soft(problems, String(width)).toEqual([])
+    const property = page.locator('.desk > .property')
+    await property.getByRole('button', { name: text.remove }).click()
+    await check(page)
+    await property.getByRole('button', { name: text.keep, exact: true }).click()
+    await expect(library.locator('.study-cancel')).toHaveCount(3)
+  }
+  await library.locator('.study-cancel').nth(1).click()
+  await expect(library.locator('.study-cancel')).toHaveCount(2)
+  if (sheet) {
+    await sheet.evaluate(el => { el.parentNode?.removeChild(el) })
+    await expect(page.locator('#hud')).not.toHaveAttribute('data-large-type', '')
+    await check(page)
+  }
+})
+
 test('Build stays on the chosen ground after a pan, across House and Harbour retries, Shift and direct clicks',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('ravenfjord.graphics','low'))
   await page.goto('./?seed=0&terrain=vikings&rival=egypt&faction=vikings')
@@ -655,12 +734,21 @@ for (const width of [1280, 1024]) {
     const stock = () => page.evaluate(() => ({ ...window.__game.desk.state.stock }))
     const before = await stock()
     const worker = library.locator('[data-tech="study-worker"]')
+    const readHint = async (label: string) => {
+      // Firefox may deliver the catalogue scroll after focus has already
+      // moved to the fixed queue. Inspect the hint after that layout pass.
+      await page.evaluate(() => new Promise<void>(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+      await expect(page.getByRole('tooltip')).toContainText(label)
+    }
     await tab(worker)
+    await readHint('30 Grain')
     await page.keyboard.press('Space')
     await expect(cancel).toHaveCount(1)
     await expect(worker).toBeFocused()
     await tab(cancel.first(), true)
     await expect(cancel.first()).toHaveAttribute('aria-description', /Refund/)
+    await readHint(ui.refund)
     await page.keyboard.press('Enter')
     await expect(cancel).toHaveCount(0)
     expect(await stock()).toEqual(before)

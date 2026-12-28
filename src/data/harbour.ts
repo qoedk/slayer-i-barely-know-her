@@ -64,4 +64,5 @@ export const settings = {
   pickupRadius: 1.04,
   revealTime: 1.44,
   speechTime: 2.55,
+  compactLabelHeight: 16,
 } as const

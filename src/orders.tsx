@@ -20,7 +20,7 @@ import { captions } from './i18n/realm'
 import { TowerOrders, aimOrder, aimStart, table } from './realm'
 import { campaignRules } from './data/saga'
 import { forgeTracks, siegeStudies, tech, elite, armourCosts, campaign, research, rites } from './data/expansion'
-import { useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Powers, ProjectProgress, Studies } from './court'
 import { industry, recruits, requires, boat, hallUpgrades, upgrades } from './data/expansion'
 import { workplace } from './sim/production'
@@ -40,6 +40,7 @@ import type { Desk } from './strategy'
 import { villagers, population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
 import { cost, deficit, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
+import './large-type.css'
 
 type Art =
   | Plan
@@ -357,8 +358,23 @@ export function Supply({ desk: d }: { desk: Desk }) {
   void d.revision.value
   const s = d.state
   const working = crews(s)
+  const bar = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // A minimum font size can enlarge text without changing the viewport.
+    // The first label keeps the same one-line metrics in both layouts.
+    const label = bar.current!.querySelector('b')!
+    const hud = label.closest('#hud')!
+    const size = () => hud.toggleAttribute('data-large-type', label.offsetHeight > settings.compactLabelHeight)
+    const observer = new ResizeObserver(size)
+    observer.observe(label)
+    size()
+    return () => {
+      observer.disconnect()
+      hud.removeAttribute('data-large-type')
+    }
+  }, [])
   return (
-    <div class="supplies" aria-label={ui.stores}>
+    <div ref={bar} class="supplies" aria-label={ui.stores}>
       {resources.map((k) => (
         <div
           title={
@@ -806,11 +822,26 @@ function Library({ d, site }: { d: Desk; site: Site }) {
   const s = d.state
   const list = s.sites.filter(complete)
   const library = site.id
+  const pages = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState<'start' | 'middle' | 'end'>('start')
+  function page(direction: number) {
+    const list = pages.current!
+    list.scrollBy({ top: direction * list.clientHeight, behavior: 'instant' })
+  }
   const kinds = blueprints.filter((kind) => kind === 'hall' || list.some((v) => v.kind === kind))
   return (
     <section class="library-list royal-panel">
       <ProjectProgress d={d} building={library} />
-      <div class="catalogue-scroll" onFocusIn={e => {
+      <div class="catalogue-pages">
+        <button aria-label={ui.previousPage} title={ui.previousPage} aria-disabled={edge === 'start'}
+          onClick={() => page(-1)}><Icon id="right" /></button>
+        <button aria-label={ui.nextPage} title={ui.nextPage} aria-disabled={edge === 'end'}
+          onClick={() => page(1)}><Icon id="right" /></button>
+      </div>
+      <div ref={pages} class="catalogue-scroll" onScroll={e => {
+        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
+        setEdge(scrollTop <= 0 ? 'start' : Math.ceil(scrollTop + clientHeight) >= scrollHeight ? 'end' : 'middle')
+      }} onFocusIn={e => {
         const node = (e.target as HTMLElement).closest<HTMLElement>('[data-tech]')?.dataset.tech
         if (node) d.studyNode.value = node
       }}>

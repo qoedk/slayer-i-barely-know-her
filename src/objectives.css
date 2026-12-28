@@ -19,9 +19,6 @@
 #hud:has(.library-list) .objective {
   display: none;
 }
-#hud:has(.library-list) .briefings {
-  top: 92px;
-}
 #hud .objective {
   display: flex;
   align-items: center;
@@ -167,4 +164,29 @@
   #hud .objective-title {
     font-size: 16px;
   }
+}
+
+/* Announcements can arrive during an opening line. Keep both captions
+   above the queue, out of the side controls, even in a short window. */
+#hud:has(.library-list) .briefings {
+  top: 83px;
+  inset-inline: 198px max(28vw, 294px);
+  transform: none;
+  gap: 4px;
+}
+#hud:has(.library-list) .briefings .exchange,
+#hud:not(.studio):has(.library-list) .briefings .speech {
+  max-width: min(720px, 100%);
+  padding: 4px 10px;
+  line-height: 1.12;
+}
+#hud:has(.library-list) .exchange > span {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+}
+#hud:has(.library-list) .exchange strong {
+  display: inline;
+  margin-right: 10px;
+  line-height: 1.12;
 }

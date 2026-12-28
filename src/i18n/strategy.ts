@@ -57,6 +57,8 @@ export const ui = {
   armour: 'Armour',
   armourHint: 'Queen and army take 10% less damage per tier up to III',
   catalogue: 'Upgrade all current and future buildings of each type',
+  previousPage: 'Previous Library page',
+  nextPage: 'Next Library page',
   group: 'Selected',
   tier: ['Arrows', 'Cannon', 'Flaming cannon · burns for 4s'],
   batch: 'Upgrade selected',

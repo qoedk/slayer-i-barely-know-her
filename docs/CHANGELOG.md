@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Larger Library text, controls and resource counters
+
+- A real 18-pixel minimum in Firefox exposed overlapping price cards, clipped queue names and resource counters over the pause controls. src/orders.tsx measures a single rendered supply label. src/data/harbour.ts adds settings.compactLabelHeight. There is no stored preference, screen measurement sent to a service, new save key or simulation change.
+- src/large-type.css, src/style.css and src/objectives.css keep eight counters, room choice, three jobs, costs and the building footer in view. Full-page arrows in the larger layout use ui.previousPage and ui.nextPage from src/i18n/strategy.ts. src/command-hints.ts also keeps keyboard prices and refunds visible during list scrolling. Firefox had been sending the scroll of the previous row after Shift+Tab had focused Cancel.
+- Expanded tests/commands.spec.ts and added the focused firefox-large project in playwright.release.config.ts. docs/GRAPHICS.md, docs/BETA_TEST.md, docs/RELEASE_STATUS.md and docs/RELEASE_REHEARSAL.md include the procedure and evidence. Compared the same three paid jobs at span 28 against the earlier release at both sizes in colour and greyscale in docs/art/library-type.jpg and docs/art/library-type-plain.jpg.
+- The national minimum-text sweep went from 16 to 18 to 20 of 20 as long names and salvage confirmations were corrected. The four-profile keyboard and layout run went from 14 to 13 to 16 of 16 after adding the standard-text counter case. Final national run 20/20 and separate size checks 80/80. bun run verify passed typecheck, lint, 977 tests across 36 files (including two local laptop-meter tests outside this commit) and the production build. Physical keyboards, laptop trackpads, other font settings and reader feedback remain open.
+
 ## 2026-12-28 · Codex · Library keyboard, cancellation and release evidence
 
 - Added two browser cases in tests/commands.spec.ts. Use U, Tab, native room selection, Space and Enter to buy and refund in the other room, then fill the first room. Hold down Cancel while the leading study finishes. Releasing after the shift keeps the two surviving jobs, and a fresh deliberate click removes the intended one. No gameplay, save keys, wording or art changed.

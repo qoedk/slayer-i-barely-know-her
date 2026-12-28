@@ -20,9 +20,21 @@ export function useCommandHints() {
       hint.textContent = target.dataset.hint
       if (!hint.isConnected) document.body.append(hint)
       const r = target.getBoundingClientRect()
+      const area = target.closest('.library-list, .blueprints')
+      const panel = area?.getBoundingClientRect()
+      const gap = 10
+      // The map and raid clock can fill the right gutter. Let a price
+      // or refund wrap in the space to the left of the Library.
+      hint.style.removeProperty('max-width')
+      if (panel && area?.matches('.library-list')) {
+        const room = Math.floor(panel.left - 2 * gap)
+        if (room > 0 && room < hint.offsetWidth) {
+          hint.style.maxWidth = room + 'px'
+          hint.textContent = target.dataset.hint.replaceAll(' · ', '\n')
+        }
+      }
       const w = hint.offsetWidth,
-        h = hint.offsetHeight,
-        gap = 10
+        h = hint.offsetHeight
       const x = Math.max(gap, Math.min(innerWidth - w - gap, r.left + (r.width - w) / 2))
       const y = Math.max(gap, Math.min(innerHeight - h - gap, r.top + (r.height - h) / 2))
       const obstacles = [
@@ -30,7 +42,6 @@ export function useCommandHints() {
           '.unit-jobs, .property, .minimap, .camera .tool, .haus, .exchange, .speech, .war-report, .library-list, .desk, .raid-clock, .supplies, .tools, .realm-toggle, .court-key, .profile, .war-table',
         ),
       ].map((e) => e.getBoundingClientRect())
-      const panel = target.closest('.library-list, .blueprints')?.getBoundingClientRect()
       const above = Math.min(
         ...obstacles
           .filter((b) => b.left < x + w && b.right > x && b.top > innerHeight / 2)
@@ -63,6 +74,19 @@ export function useCommandHints() {
       }
       hint.remove()
     }
+    function scroll(event: Event) {
+      // Tab can scroll a focused study into view after focusin. Preserve its
+      // hint only while the whole card is visible in the new scroll position.
+      const list = event.target
+      if (!target || !(list instanceof HTMLElement) || !list.contains(target)) return
+      if (document.activeElement === target && list.closest('.library-list')) {
+        const card = target.getBoundingClientRect()
+        const frame = list.getBoundingClientRect()
+        if (Math.round(card.top) >= Math.round(frame.top) && Math.round(card.bottom) <= Math.round(frame.bottom))
+          return place()
+      }
+      hide()
+    }
     const observer = new MutationObserver(place)
     function show(event: Event) {
       const next = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-hint]') : null
@@ -83,7 +107,7 @@ export function useCommandHints() {
     root.addEventListener('focusin', show)
     root.addEventListener('pointerleave', hide)
     root.addEventListener('focusout', hide)
-    root.addEventListener('scroll', hide, true)
+    root.addEventListener('scroll', scroll, true)
     window.addEventListener('resize', hide)
     window.addEventListener('keydown', hide, true)
     window.addEventListener('pointerdown', hide, true)
@@ -94,7 +118,7 @@ export function useCommandHints() {
       root.removeEventListener('focusin', show)
       root.removeEventListener('pointerleave', hide)
       root.removeEventListener('focusout', hide)
-      root.removeEventListener('scroll', hide, true)
+      root.removeEventListener('scroll', scroll, true)
       window.removeEventListener('resize', hide)
       window.removeEventListener('keydown', hide, true)
       window.removeEventListener('pointerdown', hide, true)

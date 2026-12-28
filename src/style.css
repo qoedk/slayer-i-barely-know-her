@@ -592,17 +592,31 @@ dd {
 }
 .supplies {
   top: 22px;
-  padding: 7px 12px;
-  gap: 8px;
+  padding: 7px 6px;
+  gap: 2px;
 }
 .supplies > div,
 .supplies > button {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 5px;
   text-align: left;
-  min-width: 105px;
+  min-width: 0;
+}
+/* Allow every resource to reach its five-character counter without pushing
+   Army under Pause. Smaller screens already reserve less room for the crest. */
+@media (max-width: 1340px) {
+  #hud:not([data-large-type]) .supplies { left: 49.5% }
+}
+@media (max-width: 1260px) {
+  #hud:not([data-large-type]) .supplies {
+    left: 46.5%;
+    > * > .voxel-icon { display: none }
+  }
+}
+@media (max-width: 1110px) {
+  #hud:not([data-large-type]) .supplies { left: 43.5% }
 }
 .supplies > :not(:first-child),
 .desk > .act:not(:first-of-type) {
@@ -614,6 +628,7 @@ dd {
   display: block;
 }
 .supplies b {
+  white-space: nowrap;
   font: 500 10px/1.35 Jost;
   letter-spacing: 1.55px;
   color: var(--gold);
@@ -650,7 +665,8 @@ dd {
 }
 .stock-art .crew-count {
   top: -6px;
-  left: 20px;
+  left: auto;
+  right: -3px;
 }
 .carving {
   width: 34px;
@@ -983,14 +999,6 @@ dd {
   gap: 3px;
 }
 @media (max-width: 1220px) {
-  .supplies {
-    gap: 3px;
-  }
-  .supplies > div,
-  .supplies > button {
-    padding: 0 7px;
-    min-width: 89px;
-  }
   .war-report {
     top: 94px;
   }
@@ -1021,14 +1029,6 @@ dd {
 @media (min-width: 1111px) and (max-width: 1450px) {
   .location h1 {
     font-size: clamp(23px, 2.1vw, 30px);
-  }
-  .supplies {
-    gap: 4px;
-  }
-  .supplies > div,
-  .supplies > button {
-    padding: 0 9px;
-    min-width: 94px;
   }
 }
 .scroll-choice {
@@ -1746,8 +1746,7 @@ dd {
   overflow: auto;
 }
 #revision { position:fixed; bottom:2px; right:6px; z-index:9999; pointer-events:none; font:11px monospace; color:#f6e5bb; background:#102126da; padding:1px 5px; border-radius:3px }
-.supplies .coins { color:var(--gold); min-width:68px }
-.supplies .mana { min-width:86px }
+.supplies .coins { color:var(--gold) }
 .supplies .mana i { font:12px Jost }
 .blueprints { grid-template-columns:repeat(5,minmax(140px,1fr)); max-height:76vh }
 .blueprints section + section { border-left:1px solid #bf9a5d59 }
@@ -1856,6 +1855,10 @@ dd {
 
 .library-list .research {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.library-list .research small {
+  margin-top: 0;
+  line-height: 1.12;
 }
 .library-list .research button {
   display: grid;
@@ -2144,6 +2147,8 @@ dd {
   border: 1px solid var(--rim);
   border-radius: 8px;
   max-width: 255px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
   padding: 9px 13px;
   box-shadow: 0 4px 14px #0008;
 }
@@ -2344,4 +2349,9 @@ body:has(.library-list) .exchange { top: 104px }
   background: #102928f5;
   font-size: .85rem;
   pointer-events: auto;
+}
+
+/* Keep the right-hand controls beside the Library at 125% browser zoom. */
+@media (max-width: 1090px) {
+  #hud .desk.site:has(.library-list) { left: 46% }
 }

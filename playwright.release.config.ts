@@ -20,6 +20,15 @@ export default defineConfig({
       },
     },
     { name: 'firefox', use: { browserName: 'firefox' } },
+    {
+      name: 'firefox-large',
+      testMatch: '**/commands.spec.ts',
+      grep: /Library large text|Library keyboard orders|Royal Library shows/,
+      use: {
+        browserName: 'firefox',
+        launchOptions: { firefoxUserPrefs: { 'font.minimum-size.x-western': 18, 'font.minimum-size.x-unicode': 18 } },
+      },
+    },
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: {

@@ -29,6 +29,20 @@ The production preview on 86491f2 passed the new tests in Chrome, Firefox and We
 
 The initial Chrome attempts at both sizes stopped at the room selector. Arrow Down alone also left a plain control unchanged in all three headless Mac browsers. Typing R while focused cycled the Room entries in that separate check and in the game. WebKit used Option+Tab for button focus. No browser settings or gameplay changes were needed.
 
+### Larger text and narrow windows
+
+The original 86491f2 bundle in Firefox with a minimum font of 18 pixels had overlapping supply counters, clipped job names, stacked price labels and a demolition control that could reach the catalogue. Both keyboard orders still completed. Those results are why the [new visual comparison](art/library-type.jpg) checks what the player can read at the same time as what they can click. Each pair uses Japan against Egypt, Coast, seed 0, Crown, Low graphics and span 28. The first pair shows the study list at 1280 × 720, the second shows a building at 1024 × 576. The lower pairs show the same views in greyscale. Both builds have three paid jobs, two rooms and synthetic stocks above 9,999. [The standard-text pairs](art/library-type-plain.jpg) use the same positions and jobs. No building model, court icon, research cost or simulation order changed.
+
+The layout responds to the actual height of a one-line supply label and resets with the browser setting. In the larger layout the header holds the room selector and three job slots, the page arrows move a full set of rows, and building actions share a footer. The left margin can show a price or refund while the minimap and raid notice occupy the right. A focused study retains its hint as the keyboard brings it into view.
+
+The first all-court pass caught long hall names in Atlantis, Greece, Persia and the Andes. Placing the icon beside the label made room for those names. The next pass included demolition confirmation and exposed two long text descriptions in the Viking and Fae footers. The confirmation now keeps the building name visible beside its salvage value and choices.
+
+A keyboard regression also appeared in both Firefox profiles at 1280 × 720. The price was still visible when Tab focused the study. On the way back, a delayed scroll from the previous element removed the newly focused Cancel button’s refund. The event trace showed a five-millisecond gap between focus and the stale scroll. The hint now follows scrolls of its own list and ignores unrelated scrolling.
+
+After restoring the usual text size, four-digit resources at their display limit could cover the Army and Pause buttons at 1024 × 576. A separate local layout check filled a copy of the active resource bar with `9999+` counters, long job counts, 200 / 200 housing and a multi-digit Aether rate. It measured 20 window sizes from 1024 × 576 through 1920 × 1080 across Chrome, Firefox, WebKit and the Firefox profile with larger text. All 80 windows had room between the bar and both side controls. Rounded minimum gaps were 11 pixels on the banner side and 15 on the Pause side. Every badge stayed at least three pixels from its label.
+
+In the final local preview, all 16 cases passed across Chrome, Firefox, WebKit and the Firefox profile with 18-pixel minimum text. A separate larger-text pass covered all 20 courts, including the longer hall names. The screenshots extend study time to 600 seconds to hold the same three jobs on screen during capture. Live study times are unchanged.
+
 ## Airfields and encrypted saves
 
 - On the public build b8486d3, nine Chrome scenarios passed. The Fjord, Pelagia and Axiom tests placed two Airfields, selected them by double-click, paid for group upgrades, reloaded and trained from both sites. The six aircraft scenarios included the three latest courts. The paired Airfield scenarios for Pelagia and Axiom also passed in local production Firefox and WebKit.
