@@ -13,16 +13,18 @@ export type NewCourt = keyof typeof colours
 export function newCourt(k: string): k is NewCourt {
   return Object.hasOwn(colours, k)
 }
-function blossom(g: Batch, x: number, y: number, z: number, r: number, c: number) {
+function blossom(g: Batch, x: number, y: number, z: number, r: number, c: number, small = false) {
+  // At head scale each petal needs only the silhouette of a faceted seed.
+  const petal = small ? g.rock.bind(g) : g.ball.bind(g)
   for (let j = 0; j < 8; j++) {
     const t = (j * Math.PI) / 4
-    g.ball(
+    petal(
       [x + r * 0.54 * Math.cos(t), y, z + r * 0.54 * Math.sin(t)],
       [r * 0.52, r * 0.29, r * 0.52],
       j % 2 ? c : linen,
     )
   }
-  g.ball([x, y + 0.18 * r, z], [r * 0.55, r * 0.42, r * 0.55], brass)
+  petal([x, y + 0.18 * r, z], [r * 0.55, r * 0.42, r * 0.55], brass)
 }
 function garden(g: Batch, k: NewCourt, kind: string, seed: number) {
   if (kind === 'bridge' || kind === 'road') return
@@ -35,7 +37,25 @@ function garden(g: Batch, k: NewCourt, kind: string, seed: number) {
       z = d * Math.sin(a)
     if (kind === 'harbour' && z > 0) continue
     if (k === 'fae') {
-      g.ball([x, 0.014, z], [r * 0.39, 0.065, r * 0.35], j % 2 ? 0x88ba45 : 0x74a143)
+      if (kind === 'range') g.ball([x, 0.014, z], [r * 0.39, 0.065, r * 0.35], j % 2 ? 0x88ba45 : 0x74a143)
+      else {
+        const dx = Math.cos(a) * r,
+          dz = Math.sin(a) * r
+        g.rock(
+          [x, 0.014, z],
+          [r * (0.328 + (j % 4) * 0.041), 0.118, r * (j % 2 ? 0.247 : 0.318)],
+          j % 2 ? 0x72a63b : 0x529342,
+          [0, -a, 0],
+        )
+        g.rod(
+          [x - dx * 0.328, 0.094, z - dz * 0.328],
+          [x + dx * 0.313, 0.101, z + dz * 0.313],
+          0.037,
+          0xc5d75d,
+          0.014,
+          4,
+        )
+      }
       const h = 0.28 + 0.38 * (j % 3)
       g.rod([x, 0.02, z], [x + 0.07, h, z], 0.024, 0x548129)
       if (j % 3 === 2) {
@@ -156,6 +176,55 @@ export const upfall = (kind: string, seed: number, rival = false) =>
 export const presswork = (kind: string, seed: number, rival = false) =>
   site('axiom', 'presswork', kind, seed, rival)
 export function gearFor(k: NewCourt, kind: Unit, rival: boolean, role: number) {
+  if (k === 'fae' && kind === 'ram') {
+    // Split beetle cases over a thorn shaft. Six angled struts serve as the axles.
+    const g = new Batch(),
+      team = rival ? colours.fae[3] : colours.fae[1]
+    g.rod([0, 0.706, -1.16], [0, 0.706, 1.399], 0.171, 0x56391e, 0.266)
+    g.rod([0, 0.706, 1.145], [0, 0.706, 1.318], 0.346, brass, 0.387)
+    g.rod([0, 0.706, 1.32], [0, 0.706, 1.565], 0.402, ink, 0.363, 10)
+    g.rod([0, 0.706, 1.56], [0, 0.706, 1.778], 0.311, brass, 0.154, 6)
+    for (const d of both) {
+      g.box([d * 0.354, 0.622, -0.064], [0.157, 0.205, 1.957], 0x345430)
+      g.ball([d * 0.328, 0.991, -0.188], [0.389, 0.436, 1.066], d < 0 ? 0x027675 : 0x009889, [
+        0,
+        0,
+        -d * 0.37,
+      ])
+      for (let j = -1; j <= 1; j++) {
+        const z = j * 0.663 - 0.078
+        g.rod([d * 0.25, 0.748, z], [d * 0.748, 0.332, z], 0.113, ink, 0.096)
+        g.rod([d * 0.645, 0.315, z], [d * 0.809, 0.315, z], 0.314, 0x704126, 0.304, 10)
+        g.rod([d * 0.81, 0.315, z], [d * 0.852, 0.315, z], 0.232, team, 0.188, 8)
+        g.rod([d * 0.847, 0.315, z], [d * 0.934, 0.315, z], 0.124, ink, 0.033)
+        g.ball([d * 0.414, 1.358 - 0.131 * Math.abs(j), z * 0.81 - 0.077], [0.143, 0.082, 0.148], team)
+      }
+      g.rod([d * 0.274, 0.781, 0.676], [d * 0.527, 1.126, 1.073], 0.188, 0x305029, 0.133)
+      g.rod([d * 0.527, 1.126, 1.073], [d * 0.257, 1.404, 1.534], 0.139, linen, 0.009)
+    }
+    for (const z of [-0.74, 0.592]) g.rod([-0.459, 0.729, z], [0.459, 0.729, z], 0.107, brass)
+    return g.mesh()
+  }
+  if (k === 'fae' && kind === 'seer' && role === 1) {
+    // A curled fern and hood distinguish the healer from the winged Fortune Tellerpillar.
+    const g = new Batch(true),
+      team = rival ? colours.fae[3] : colours.fae[1]
+    g.rod([0, 0.16, 0], [0, 0.85, 0], 0.363, 0x458e56, 0.257)
+    g.rod([0, 1.198, 0], [0, 1.407, 0], 0.402, team, 0.136)
+    g.rod([-0.391, 0.173, 0.208], [-0.391, 1.385, 0.208], 0.049, 0x274938)
+    g.rope(
+      [
+        [-0.391, 1.37, 0.208],
+        [-0.558, 1.595, 0.208],
+        [-0.738, 1.488, 0.208],
+        [-0.718, 1.31, 0.208],
+      ],
+      0.056,
+      0x77c538,
+    )
+    g.rock([-0.71, 1.29, 0.209], [0.168, 0.185, 0.168], 0xc8f8c5)
+    return g.mesh()
+  }
   if (k === 'fae' && kind === 'catapult') {
     const g = new Batch(),
       arm = new Batch(),
@@ -233,10 +302,30 @@ export function gearFor(k: NewCourt, kind: Unit, rival: boolean, role: number) {
           }
           for (const d of both) g.rod([0, 0.81, -0.19], [d * 0.666, 1.43, -0.309], 0.028, 0x57adda)
         }
-        if (kind === 'guard' || kind === 'warden') {
-          g.ball([-0.39, 0.69, 0.32], [0.39, 0.51, 0.22], 0xe32d29)
+        if (kind === 'seer') {
+          // A striped caterpillar arches over the shoulders, clear of the face.
+          for (let i = 0; i < 7; i++) {
+            const t = (i - 3) * 0.43
+            g.rock(
+              [0.608 * Math.sin(t), 1 + 0.693 * Math.cos(t), -0.281],
+              [0.247, 0.246, 0.274],
+              i % 2 ? 0x3b8138 : 0xbce83d,
+            )
+          }
+          for (const d of both) {
+            g.rock([d * 0.095, 1.726, -0.047], [0.054, 0.074, 0.056], ink)
+            g.rod([d * 0.092, 1.818, -0.268], [d * 0.261, 2.067, -0.265], 0.037, ink, 0.017)
+            g.rock([d * 0.261, 2.066, -0.265], [0.066, 0.071, 0.067], brass)
+          }
+        } else if (kind === 'warden') {
+          for (const d of both) {
+            g.rod([-0.414, 1.285, 0.205], [-0.637 + d * 0.227, 1.83, 0.273], 0.066, 0x663817, 0.034)
+            g.rock([-0.648 + d * 0.243, 1.877, 0.273], [0.095, 0.233, 0.077], 0x549737, [0, 0, -d * 0.63])
+          }
+        } else if (kind === 'guard') {
+          g.ball([0.32, 0.702, 0.393], [0.381, 0.469, 0.201], 0xe32d29)
           for (const s of both)
-            for (const y of [0.51, 0.83]) g.ball([-0.39 + s * 0.14, y, 0.52], [0.067, 0.067, 0.04], ink)
+            for (const y of [0.51, 0.83]) g.rock([0.32 + s * 0.14, y, 0.561], [0.067, 0.067, 0.04], ink)
         } else if (kind === 'berserker') {
           g.ball([0, 1.24, 0], [0.4, 0.32, 0.38], 0x34335f)
           for (const s of both) g.rod([0, 1.44, 0.22], [s * 0.21, 1.96, 0.5], 0.1, brass, 0.012)
@@ -245,7 +334,7 @@ export function gearFor(k: NewCourt, kind: Unit, rival: boolean, role: number) {
             g.ball([s * 0.43, 1.05, -0.28], [0.39, 0.53, 0.09], kind === 'witch' ? 0xfe81a3 : 0xc2ffff)
             g.ball([s * 0.38, 0.59, -0.3], [0.29, 0.26, 0.081], kind === 'witch' ? 0x9b58df : linen)
           }
-        blossom(g, 0, 1.33, 0, 0.24, c)
+        blossom(g, 0, 1.33, 0, 0.24, c, !!role || (kind !== 'archer' && kind !== 'mage'))
       } else if (k === 'pelagia') {
         g.ball([0, 1.38, 0], [0.47, 0.24, 0.43], c)
         if (kind === 'berserker')

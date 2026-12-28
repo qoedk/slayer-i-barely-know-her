@@ -1011,6 +1011,164 @@ const kits: Craft[] = [
         }
     },
   },
+  {
+    land: 'dandelion',
+    army: 'fae',
+    fleet: 'lilypad',
+    sidePiers: true,
+    staffGuard: true,
+    cloth: 0xf9bd26,
+    edge: 0x60a633,
+    frame: 0x31532b,
+    light: 0xfff3c4,
+    crest(g, x, y, z, r, c) {
+      for (const d of sides) {
+        g.rock([x + d * r * 0.403, y + r * 0.38, z], [r * 0.39, r * 0.748, r * 0.214], c, [0, 0, -d * 0.62])
+        g.rock([x + d * r * 0.391, y - r * 0.27, z], [r * 0.541, r * 0.261, r * 0.161], 0x41bdb2, [
+          0,
+          0,
+          -d * 1.04,
+        ])
+      }
+      g.rock([x, y, z + r * 0.178], [r * 0.148, r * 0.69, r * 0.186], 0x31532b)
+    },
+    special(g, k, c) {
+      const leaf = 0x53962b,
+        stem = 0x25552e,
+        cream = 0xfff6d2,
+        honey = 0xf49b1a
+      function bud(x: number, y: number, z: number, r: number) {
+        for (const d of sides)
+          g.rock([x + d * r * 0.41, y, z], [r * 0.482, r * 1.009, r * 0.468], leaf, [0, 0, d * 0.27])
+        g.rock([x, y + r * 0.297, z], [r * 0.682, r * 1.242, r * 0.641], c)
+      }
+      if (k === 'hall') {
+        // Radiating sepals and two handrails carry the eye to the main clock above the entrance.
+        for (let j = 0; j < 10; j++) {
+          const a = (j * Math.PI) / 5
+          g.rod(
+            [0, 1.71, -0.55],
+            [Math.sin(a) * 2.712, 2.77, -0.55 + Math.cos(a) * 2.712],
+            0.277,
+            j % 2 ? leaf : stem,
+            0.029,
+          )
+        }
+        for (const d of sides) {
+          g.rod([d * 0.918, 0.167, 2.626], [d * 0.847, 1.55, 1.161], 0.089, stem)
+          g.rod([d * 0.918, 0.248, 2.625], [d * 0.918, 0.814, 2.625], 0.084, leaf)
+          bud(d * 0.918, 0.884, 2.625, 0.238)
+          g.rod([0, 3.187, -0.55], [d * 1.068, 4.241, -0.69], 0.143, stem, 0.024)
+          g.rock([d * 0.744, 3.966, -0.674], [0.352, 0.771, 0.196], leaf, [0, 0, -d * 0.816])
+        }
+        for (let i = 0; i < 11; i++) {
+          const a = (i * Math.PI * 2) / 11
+          const x = Math.sin(a) * 1.472,
+            z = -0.55 + Math.cos(a) * 1.472,
+            y = 5.416 + 0.473 * Math.cos(a * 3)
+          g.rod([0, 5.292, -0.55], [x, y, z], 0.046, cream, 0.019)
+          g.rock([x, y, z], [0.221, 0.275, 0.232], i % 3 ? cream : c)
+        }
+        g.rock([0, 5.292, -0.551], [0.42, 0.43, 0.327], honey)
+      }
+      if (k === 'house' || k === 'tower' || k === 'outpost') {
+        const tower = k === 'tower',
+          h = tower ? 3.045 : k === 'house' ? 1.278 : 1.961,
+          z = k === 'outpost' ? -0.55 : 0
+        g.rod([0, h - 0.291, z], [0, h + 0.421, z], 0.106, stem)
+        if (tower) {
+          g.rod([0, h + 0.2, z], [0, h + 0.41, z], 0.514, stem, 0.663)
+          for (const d of sides) {
+            g.rod([d * 0.431, h + 0.38, z], [d * 0.431, h + 0.979, z], 0.067, leaf)
+            g.rock([d * 0.432, h + 0.962, z], [0.291, 0.657, 0.279], leaf, [0, 0, -d * 0.33])
+          }
+          g.rock([0, h + 0.934, z], [0.4, 0.697, 0.407], 0xa6fafa)
+        } else if (k === 'house') bud(0, h + 0.59, z, 0.457)
+        else
+          for (const d of sides) {
+            g.rod([0, h + 0.15, z], [d * 1.862, h + 1.577, z], 0.139, stem, 0.046)
+            g.rock([d * 1.189, h + 1.063, z], [0.585, 1.341, 0.257], stem, [0, 0, -d * 0.927])
+            g.rock([d * 1.219, h + 1.085, z], [0.414, 1.138, 0.289], 0x78edce, [0, 0, -d * 0.927])
+            g.rock([d * 1.497, h + 1.296, z], [0.284, 0.352, 0.314], c)
+            g.rock([d * 1.36, h + 0.541, z + 0.159], [0.723, 0.27, 0.198], leaf, [0, 0, -d * 0.16])
+          }
+      }
+      if (k === 'store') {
+        for (let j = -1; j <= 1; j++) {
+          g.rod([j * 1.36, 1.292, 1.21], [j * 1.36, 1.504, 1.21], 0.544, stem, 0.575)
+          g.rod([j * 1.36, 1.504, 1.21], [j * 1.36, 1.601, 1.21], 0.477, honey, 0.419)
+          g.rock([j * 1.36 + 0.07, 1.35, 1.695], [0.15, 0.356, 0.115], honey)
+        }
+      }
+      if (k === 'barracks')
+        for (const d of sides)
+          for (let i = 0; i < 4; i++)
+            g.rod(
+              [d * 1.27, 1.344 + i * 0.293, 0],
+              [d * 1.27, 1.635 + i * 0.293, 0],
+              0.851 - i * 0.154,
+              i % 2 ? honey : stem,
+              0.741 - i * 0.143,
+              6,
+            )
+      if (k === 'harbour' || k === 'boathouse') {
+        for (const d of sides) {
+          const z = k === 'harbour' ? 1.851 : 1.433
+          g.rod([d * 1.683, 0.338, z], [d * 1.683, 1.291, z], 0.064, stem)
+          bud(d * 1.683, 1.476, z, 0.269)
+        }
+      }
+      if (k === 'guard') {
+        g.rod([0.32, 0.334, 0.509], [0.32, 0.684, 0.595], 0.023, iron)
+        g.rod([0.32, 0.684, 0.595], [0.32, 1.092, 0.515], 0.023, iron)
+        g.rod([-0.391, 0.312, 0.165], [-0.42, 1.478, 0.243], 0.044, stem)
+        g.rod([-0.42, 1.422, 0.237], [-0.42, 1.862, 0.291], 0.119, stem, 0.012, 4)
+      }
+      if (k === 'warden') {
+        g.rod([0.29, 0.732, 0.393], [0.29, 0.732, 0.448], 0.464, stem, 0.419)
+        for (let i = -1; i <= 1; i++)
+          for (const d of sides)
+            g.rod(
+              [0.292, 0.658 + i * 0.17, 0.46],
+              [0.291 + d * (0.338 - Math.abs(i) * 0.07), 0.795 + i * 0.17, 0.46],
+              0.042,
+              cream,
+              0.014,
+            )
+        g.rod([0.291, 0.316, 0.46], [0.291, 1.159, 0.46], 0.037, leaf)
+      }
+      if (k === 'warlock' || k === 'witch')
+        for (const d of sides) {
+          const dark = k === 'warlock'
+          g.rock(
+            [d * 0.635, 1.061, -0.402],
+            [0.312, dark ? 0.815 : 0.597, 0.122],
+            dark ? 0x4a277d : 0xf64387,
+            [0, 0, -d * (dark ? 0.719 : 0.491)],
+          )
+          g.rock([d * 0.807, 1.297, -0.422], [0.166, 0.2, 0.137], dark ? honey : cream)
+        }
+      if (k === 'wizard')
+        for (const d of sides)
+          g.rock([d * 0.422, 0.618, -0.392], [0.174, 0.408, 0.163], 0xe9fa5c, [0, 0, d * 0.376])
+      if (k === 'berserker') {
+        g.rod([-0.514, 1.821, 0.17], [-0.514, 2.084, 0.17], 0.234, stem, 0.052)
+        for (const d of sides) g.rod([-0.514, 1.811, 0.17], [-0.515 + d * 0.341, 2.123, 0.17], 0.14, c, 0.014)
+      }
+      if (k === 'warship')
+        for (const d of sides) {
+          g.rod([d * 1.984, 0.412, 0], [d * 2.444, 1.19, 0], 0.077, stem)
+          bud(d * 2.452, 1.371, 0, 0.33)
+        }
+      if (k === 'ferry' || k === 'fish')
+        for (const d of sides)
+          g.rock([d * 0.807, 0.418, 0.35], [0.157, 0.179, 0.484], k === 'fish' ? honey : cream, [
+            0,
+            d * 0.411,
+            0,
+          ])
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -1268,6 +1426,7 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
       crest(g, 0, 1.33, army === 'goldCourt' ? 0.302 : 0.157, 0.234, e)
       break
     case 'ram':
+      if (army === 'fae') break
       if (army === 'procession') {
         for (const d of sides) {
           b([d * 0.57, 0.81, 0], [0.062, 0.524, 1.18], c, [0, 0, d * 0.123])

@@ -1,6 +1,7 @@
 // COURT=morocco node tools/roster-review.mjs --match --menus
 // Copy the comparison revision's src tree to output/next/before first.
 // The snapshot needs a tsconfig.json using jsxImportSource "preact" for TSX dependencies.
+// --jobs includes residents, cargo, tool and hammer poses in the same WebGL session.
 // --menus also refreshes this court's rows in the three shared command sheets.
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
@@ -23,7 +24,7 @@ try {
   await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(url + 'preview.html')
   const { sheets, counts, atlas, menuRows } = await page.evaluate(
-    async ({ court, menus }) => {
+    async ({ court, menus, jobs }) => {
       const T = await import('/node_modules/three/build/three.module.js')
       const {
         settings: { camera: c },
@@ -58,6 +59,7 @@ try {
         'baker',
         'weaver',
         'carpenter',
+        ...(jobs ? ['child'] : []),
       ]
       async function factory(path) {
         const { model, mount } = await import(path + '/war.ts')
@@ -77,16 +79,18 @@ try {
               2,
               rival,
             )
-          if (['workers', 'porter', 'baker', 'weaver', 'carpenter'].includes(key)) {
+          if (['workers', 'porter', 'baker', 'weaver', 'carpenter', 'child'].includes(key)) {
             const actor = makeVillager(
               key === 'workers' ? 'fisher' : key,
               1,
-              true,
+              key !== 'child',
               art.villagers,
               false,
               style,
             )
-            if (action) actor.pose(0.32, key === 'carpenter' || key === 'workers' ? 'work' : 'carry', 1)
+            if (typeof action === 'object')
+              actor.animate(action.time, action.pose, 0, action.load, action.hammer, true, action.tool)
+            else if (action) actor.pose(0.32, key === 'carpenter' || key === 'workers' ? 'work' : 'carry', 1)
             return actor.root
           }
           if (['airbow', 'bomber', 'airlift'].includes(key)) return flyer(owner, key, rival, art)
@@ -310,12 +314,48 @@ try {
           sheets.grey = a.toDataURL()
         }
       }
+      if (jobs) {
+        const poses = [
+          ['Timber', 'porter', { pose: 'carry', load: 'timber' }],
+          ['Grain', 'baker', { pose: 'carry', load: 'grain' }],
+          ['Ore', 'weaver', { pose: 'carry', load: 'ore' }],
+          ['Building', 'carpenter', { pose: 'work', hammer: true }],
+          ['Chopping', 'porter', { pose: 'work', tool: 'timber' }],
+          ['Hoeing', 'baker', { pose: 'work', tool: 'grain' }],
+          ['Mining', 'weaver', { pose: 'work', tool: 'ore' }],
+          ['Fishing', 'workers', { pose: 'fish' }],
+          ['Running', 'child', { pose: 'walk' }],
+        ]
+        const size = 192,
+          row = size * 2 + 32,
+          a = canvas(6 * size, 3 * row),
+          ctx = a.getContext('2d')
+        ctx.fillStyle = '#192532'
+        ctx.fillRect(0, 0, a.width, a.height)
+        ctx.font = 'bold 15px sans-serif'
+        renderer.setSize(size, size)
+        for (const [i, [name, key, pose]] of poses.entries()) {
+          const x = (i % 3) * size * 2,
+            y = Math.floor(i / 3) * row
+          ctx.fillStyle = '#fff'
+          ctx.fillText(name + '    ·    before    /    after', x + 12, y + 22)
+          for (const [j, time] of [0.12, 0.42].entries()) {
+            scene.background = new T.Color(j ? 0xc7d6d3 : 0x263645)
+            for (const [k, make] of [old, fresh].entries()) {
+              const actor = make(key, !!j, { ...pose, time })
+              draw(actor, 0.43, j ? Math.PI + 0.6 : pose.pose === 'work' ? 0.83 : -0.46, 0.97)
+              ctx.drawImage(renderer.domElement, x + k * size, y + 32 + j * size, size - 1, size - 1)
+            }
+          }
+        }
+        sheets.jobs = a.toDataURL()
+      }
       // Release the sheet renderer before opening the match on this page.
       renderer.dispose()
       renderer.forceContextLoss()
       return { sheets, counts, atlas, menuRows }
     },
-    { court, menus: process.argv.includes('--menus') },
+    { court, menus: process.argv.includes('--menus'), jobs: process.argv.includes('--jobs') },
   )
   for (const [name, data] of Object.entries(sheets))
     await writeFile(output + '/' + name + '.png', Buffer.from(data.split(',')[1], 'base64'))

@@ -1,3 +1,4 @@
+import { lacewings, petals, sprout } from './sprites'
 
 import { workwear } from '../fittings'
 import { Sculpt, cream, gold, glint, shade, tau, type P } from '../queen/sculpt'
@@ -14,6 +15,8 @@ export const clothes = {
 }
 export function wardrobe(role: VillagerRole, fabric: string) {
   const local = clothes[role]
+  if (fabric === 'sprite')
+    return { ...local, cloth: petals[role], sash: 0xffed87, skin: 0x88daa2, hair: 0x185358 }
  if(fabric==='fae')return {...local,cloth:role==='porter'?0x609938:0xffd12f,sash:0xfffad4,hair:0xeccba3}
  if(fabric==='pelagia')return {...local,cloth:0x6543be,sash:0x83f4ff,skin:0x9a8bff}
  if(fabric==='axiom')return {...local,cloth:0x343543,sash:0xff9a32,skin:0xad9585}
@@ -80,6 +83,7 @@ function ring(g: Sculpt, y: number, w: number, d: number, h: number, col: number
 
 export function outfit(role: VillagerRole, fabric = 'wool', compact = false, style = '') {
   const g = new Sculpt(compact)
+  if (fabric === 'sprite') lacewings(g, role)
   const trim = workwear(style)
   if(trim && role!=='child'){
     const [cloth,button,cord]=trim
@@ -354,6 +358,10 @@ export function head(role: VillagerRole, seed: number, fabric = 'wool', compact 
       5,
     )
     if (role === 'weaver' || role === 'baker') g.ball([s * 19, -5.37, 2], [1.44, 2.18, 1.62], gold, 6)
+  }
+  if (fabric === 'sprite') {
+    sprout(g, role, skin)
+    return g
   }
   if(fabric==='damask'){
  g.ball([0,7,-4],[21,11,20],hair)

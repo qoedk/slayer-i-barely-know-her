@@ -131,6 +131,8 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
 export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool', compact = false, style = '') {
   // Damask is also used in France. Only the kasbah workforce wears the wrapped headcloth.
   if (style === 'kasbah' && fabric === 'damask') fabric = 'kasbah'
+  // Only village actors receive the owning settlement style. The troops keep their own wings.
+  if (style === 'dandelion' && fabric === 'fae') fabric = 'sprite'
   const root = new Group(),
     figure = new Group(),
     body = new Group()
@@ -306,7 +308,9 @@ export function makeVillager(role: VillagerRole, seed: number, worker = false, f
         const lift = mining ? 2.54 : chopping ? 1.94 : 1.68
         upper = s < 0 && !task ? -0.63 : -lift + (lift - (chopping ? 1.05 : 0.8)) * reach
         lower = s < 0 && !task ? -0.61 : -1.06 + 0.66 * reach
+        // Swing the tool outside the leaf ears, then bring it back to the same contact point.
         side = task ? -0.24 : 0.07
+        if (fabric === 'sprite' && s > 0) side += (task ? 0.65 : 0.27) * (1 - reach)
         inward = task ? 0.36 : 0.56
       }
       shoulder.rotation.set(upper, 0, s * side, 'XZY')
