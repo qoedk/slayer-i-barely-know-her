@@ -213,56 +213,87 @@ test('name, profile and update choices apply only to the selected slot', async (
   await expect(profile).not.toBeChecked()
 })
 
-test('the player can lock immediately while a file update waits its turn', async ({ page }, info) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'showSaveFilePicker', {
-      value: async () =>
-        (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord', { create: true }),
+for (const stop of [false, true]) {
+  const name = stop
+    ? 'stopping one automatic update cancels the waiting write and leaves the vault open'
+    : 'the player can lock immediately while a file update waits its turn'
+  test(name, async ({ page }, info) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'showSaveFilePicker', {
+        value: async () =>
+          (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord', { create: true }),
+      })
     })
-  })
-  await seed(page)
-  await button(page, 'Save in synced folder').click()
-  await expect(page.getByText(/File verified/)).toBeVisible()
-  const read = () =>
-    page.evaluate(async () => {
-      const handle = await (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord')
-      return (await handle.getFile()).text()
-    })
-  const before = await read()
-  // Hold a real Web Lock, like another tab. The pending writer must
-  // recheck the session after it gets the lock.
-  await page.evaluate(
-    () =>
-      new Promise<void>((ready) => {
-        void navigator.locks.request(
-          'ravenfjord-drive',
-          () =>
-            new Promise<void>((release) => {
-              window.addEventListener('release-test-drive', () => release(), { once: true })
-              ready()
-            }),
-        )
-      }),
-  )
-  await button(page, 'Update this vault').click()
-  await button(page, 'Update this vault').click()
-  await expect
-    .poll(() =>
+    await seed(page)
+    if (stop) await page.getByLabel('Update this file').check()
+    await button(page, 'Save in synced folder').click()
+    await expect(page.getByText(/File verified/)).toBeVisible()
+    const read = () =>
+      page.evaluate(async () => {
+        const handle = await (await navigator.storage.getDirectory()).getFileHandle('waiting.ravenfjord')
+        return (await handle.getFile()).text()
+      })
+    const before = await read()
+    if (stop) {
+      await button(page, 'Back').click()
+      await page.getByRole('button', { name: /Continue/ }).click()
+      await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 60000 })
+      await page.keyboard.press('p')
+      await button(page, 'Save game').click()
+    }
+    // Keep a second same-origin tab on the lock throughout cancellation.
+    const other = await page.context().newPage()
+    await other.goto('./?menu')
+    await other.evaluate(
+      () =>
+        new Promise<void>((ready) => {
+          void navigator.locks.request(
+            'ravenfjord-drive',
+            () =>
+              new Promise<void>((release) => {
+                window.addEventListener('release-test-drive', () => release(), { once: true })
+                ready()
+              }),
+          )
+        }),
+    )
+    await page.bringToFront()
+    if (stop) {
+      await button(page, 'Save').click()
+      await button(page, 'Confirm').click()
+      await expect(button(page, 'Saved')).toBeVisible()
+      await button(page, 'Cloud saves').click()
+    } else {
+      await button(page, 'Update this vault').click()
+      await button(page, 'Update this vault').click()
+    }
+    const waiting = () =>
       page.evaluate(async () =>
         (await navigator.locks.query()).pending?.some((l) => l.name === 'ravenfjord-drive'),
-      ),
-    )
-    .toBe(true)
-  await page.screenshot({ path: info.outputPath('waiting.png') })
-  const lock = button(page, 'Lock vault')
-  await expect(lock).toBeEnabled({ timeout: 3000 })
-  await lock.click()
-  await expect(button(page, 'Unlock a vault')).toBeVisible()
-  await page.evaluate(async () => {
-    window.dispatchEvent(new Event('release-test-drive'))
-    await navigator.locks.request('ravenfjord-drive', () => {})
+      )
+    await expect.poll(waiting).toBe(true)
+    await page.screenshot({ path: info.outputPath('waiting.png') })
+    const cancel = button(page, stop ? 'Stop automatic updates' : 'Lock vault')
+    await expect(cancel).toBeEnabled({ timeout: 3000 })
+    await cancel.click()
+    // The pending request must disappear before the other tab releases the lock.
+    await expect.poll(waiting, { timeout: 3000 }).toBe(false)
+    if (stop) await expect(page.getByText('Unlocked on this device')).toBeVisible()
+    else await expect(button(page, 'Unlock a vault')).toBeVisible()
+    await other.evaluate(async () => {
+      window.dispatchEvent(new Event('release-test-drive'))
+      await navigator.locks.request('ravenfjord-drive', () => {})
+    })
+    await other.close()
+    expect(await read()).toBe(before)
+    await expect(page.getByText(/File verified/)).toHaveCount(0)
+    if (stop) {
+      await expect(button(page, 'Stop automatic updates')).toHaveCount(0)
+      await button(page, 'Update this vault').click()
+      await expect(page.getByLabel('Update this file')).not.toBeChecked()
+      await button(page, 'Update this vault').click()
+      await expect(page.getByText(/File verified/)).toBeVisible()
+      expect(JSON.parse((await unlock(await read(), pass, 'password')).contents).revision).toBe(2)
+    } else await expect(button(page, 'Unlock a vault')).toBeVisible()
   })
-  expect(await read()).toBe(before)
-  await expect(button(page, 'Unlock a vault')).toBeVisible()
-  await expect(page.getByText(/File verified/)).toHaveCount(0)
-})
+}

@@ -1,7 +1,8 @@
 // bun tools/save-probes.ts write <new folder>, then run this same script
 // with "read" against a proposed rollback checkout and the same folder.
 // Pass --flight to write and read to carry a paid air wing from its old producer.
-// Only generated matches. No browser storage, user saves or vault secrets.
+// On a vault-enabled checkout, add --vault to read through both unlock methods.
+// Only generated matches. No browser storage, user saves or real credentials.
 import { strict as assert } from 'node:assert'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -23,6 +24,42 @@ const task = process.argv[2],
   folder = process.argv[3]
 if ((task !== 'write' && task !== 'read') || !folder) throw Error('Use read or write and a test directory')
 if (task === 'write') mkdirSync(folder, { recursive: true })
+// Load these only for the current reader. The original fixture generators
+// predate the encrypted archive and must still run on their own revision.
+async function makeTransfer() {
+  const { provision, encrypt, unlock, recoveryKey } = await import('../src/vault/crypto')
+  const { localEntry, parseArchive, restoreEntry } = await import('../src/vault/saves')
+  const { slotKey } = await import('../src/match')
+  const password = crypto.randomUUID()
+  const key = recoveryKey()
+  const session = await provision(password, key)
+  return async (raw: string) => {
+    const data = JSON.parse(raw)
+    assert.equal(data.state.court.profile.name, '')
+    data.state.court.profile.name = 'Omit this name'
+    data.gameId = 'local only'
+    const values = new Map([[slotKey(1), JSON.stringify(data)]])
+    const storage = {
+      getItem: (id: string) => values.get(id) ?? null,
+      setItem: (id: string, value: string) => values.set(id, value),
+    } as unknown as Storage
+    const entry = localEntry(1, { names: false, profile: false }, storage)
+    const file = await encrypt(session, JSON.stringify({ format: 1, revision: 1, entries: [entry] }))
+    const first = await unlock(file, password, 'password')
+    const second = await unlock(file, key, 'recovery')
+    assert.equal(first.contents, second.contents)
+    const copy = parseArchive(second.contents).entries[0]!
+    restoreEntry(copy, 2, null, undefined, storage)
+    const backedUp = values.get(slotKey(2))!
+    const recovered = decode(backedUp)
+    assert.equal(recovered.gameId, undefined)
+    assert.equal(recovered.name, '')
+    assert.equal(recovered.state.court.profile.name, '')
+    assert.equal(copy.profile, undefined)
+    return backedUp
+  }
+}
+const transfer = task === 'read' && process.argv.includes('--vault') ? await makeTransfer() : undefined
 function capture(s: State) {
   return JSON.parse(snapshot(s, 'probe')).state
 }
@@ -101,8 +138,8 @@ for (const faction of factions)
       writeFileSync(file, JSON.stringify({ raw, expected: restored(raw) }), { flag: 'wx' })
     } else {
       const { raw, expected } = JSON.parse(readFileSync(file, 'utf8'))
-      assert.deepEqual(restored(raw), expected, file)
+      assert.deepEqual(restored(transfer ? await transfer(raw) : raw), expected, file)
     }
     checked++
   }
-console.log(task, checked, 'generated fixtures')
+console.log(task, checked, 'generated fixtures', transfer ? 'via password and recovery key' : '')

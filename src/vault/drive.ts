@@ -42,6 +42,12 @@ export async function permit(handle: Writer) {
   if (handle.requestPermission && (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted')
     throw Error()
 }
+// A second tab can hold a Web Lock indefinitely. Stop waiting as soon
+// as this vault closes or the selected slot loses consent.
+const waiting = new Map<AbortController, () => boolean>()
+function cancelStopped() {
+  for (const [controller, current] of waiting) if (!current()) controller.abort()
+}
 export async function writeFile(
   handle: FileSystemFileHandle,
   expected: string,
@@ -70,9 +76,15 @@ export async function writeFile(
     }
     if ((await readFile(await handle.getFile())) !== raw) throw new Conflict()
   }
-  if (typeof navigator !== 'undefined' && navigator.locks)
-    await navigator.locks.request('ravenfjord-drive', write)
-  else await write()
+  if (typeof navigator === 'undefined' || !navigator.locks) return write()
+  requireCurrent()
+  const controller = new AbortController()
+  waiting.set(controller, current)
+  try {
+    await navigator.locks.request('ravenfjord-drive', { signal: controller.signal }, write)
+  } finally {
+    waiting.delete(controller)
+  }
 }
 
 type Active = {
@@ -91,54 +103,74 @@ export const lockRevision = signal(0)
 export function lock() {
   lockRevision.value++
   activeVault.value = undefined
+  cancelStopped()
   driveStatus.value = 'idle'
 }
 export function connect(session: Unlock, contents: Archive, raw: string, handle?: FileSystemFileHandle) {
   activeVault.value = { session, contents, raw, handle, links: new Map() }
+  cancelStopped()
   driveStatus.value = 'idle'
 }
 export function follow(slot: number, options?: Options) {
   const a = activeVault.peek()
   if (!a) return
-  if (options) a.links.set(slot, options)
-  else a.links.delete(slot)
-  activeVault.value = { ...a }
+  // A new opt-in is distinct even when the choices are identical.
+  const links = new Map(a.links)
+  if (options) links.set(slot, { ...options })
+  else links.delete(slot)
+  activeVault.value = { ...a, links }
+  cancelStopped()
 }
 // Queue writes outside the simulation. Each write re-reads the latest
 // archive and checks the chosen file before replacing a byte.
-export function update(slot: number, options: Options) {
+export function update(slot: number, options: Options, automatic = false) {
   const session = activeVault.peek()?.session
-  if (!session) return Promise.resolve()
+  if (!session || driveStatus.peek() === 'changed') return Promise.resolve()
+  const current = () => {
+    const a = activeVault.peek()
+    return a?.session === session && (!automatic || a.links.get(slot) === options)
+  }
   driveStatus.value = 'busy'
-  tail = tail
+  let outcome: 'idle' | 'saved' | 'downloaded' = 'idle'
+  const task: Promise<void> = tail
     .then(async () => {
       const a = activeVault.peek()
-      if (!a || a.session !== session || driveStatus.peek() === 'changed') return
+      if (!a || !current() || driveStatus.peek() === 'changed') return
       const entry = localEntry(slot, options)
       const entries = [...a.contents.entries.filter((e) => e.slot !== slot), entry].sort(
         (a, b) => a.slot - b.slot,
       )
       const contents: Archive = { format: 1, entries, revision: a.contents.revision + 1 }
       const raw = await encrypt(a.session, JSON.stringify(contents))
-      if (activeVault.peek()?.session !== session) return
-      if (a.handle) await writeFile(a.handle, a.raw, raw, () => activeVault.peek()?.session === session)
+      if (!current()) return
+      if (a.handle) await writeFile(a.handle, a.raw, raw, current)
       else download(raw)
-      if (activeVault.peek()?.session !== session) return
-      activeVault.value = { ...a, contents, raw }
-      driveStatus.value = a.handle ? 'saved' : 'downloaded'
+      const now = activeVault.peek()
+      if (now?.session !== session) return
+      // close() has committed. Retain the verified bytes even if a link
+      // was turned off during the final read, without restoring that link.
+      activeVault.value = { ...now, contents, raw }
+      outcome = a.handle ? 'saved' : 'downloaded'
     })
     .catch((error) => {
       if (activeVault.peek()?.session !== session) return
+      if (error instanceof DOMException && error.name === 'AbortError' && !current()) return
       driveStatus.value = error instanceof Conflict ? 'changed' : 'failed'
       const a = activeVault.peek()!
       activeVault.value = { ...a, links: new Map() }
     })
-  return tail
+    .finally(() => {
+      // Only the last queued task can make editing available again.
+      if (tail === task && activeVault.peek()?.session === session && driveStatus.peek() === 'busy')
+        driveStatus.value = outcome
+    })
+  tail = task
+  return task
 }
 onLocalSave.add((slot) => {
   const a = activeVault.peek()
   const options = a?.links.get(slot)
-  if (a?.handle && options) void update(slot, options)
+  if (a?.handle && options) void update(slot, options, true)
 })
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', lock)

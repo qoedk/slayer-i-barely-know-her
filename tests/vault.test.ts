@@ -1,12 +1,12 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { start, step } from '../src/sim/harbour'
 import { standard } from '../src/sim/realm'
 import { factions } from '../src/data/dynasty'
-import { decode, snapshot, slotKey } from '../src/match'
+import { decode, snapshot, slotKey, onLocalSave } from '../src/match'
 import { profileKey } from '../src/profile'
 import { encrypt, provision, recoveryKey, unlock } from '../src/vault/crypto'
 import { localEntry, parseArchive, restoreEntry } from '../src/vault/saves'
-import { Conflict, writeFile } from '../src/vault/drive'
+import { activeVault, connect, Conflict, driveStatus, follow, lock, writeFile } from '../src/vault/drive'
 
 function store() {
   const values = new Map<string, string>()
@@ -141,4 +141,123 @@ test('locking a vault before the write commits discards the temporary file', asy
   expect(aborted).toBe(true)
   await expect(writeFile(handle, 'old', 'new', () => open)).rejects.toMatchObject({ name: 'AbortError' })
   expect(attempts).toBe(1)
+})
+
+function notifySave(slot: number) {
+  for (const listener of onLocalSave) listener(slot)
+}
+
+async function linkedSlots(beforeClose: () => void, afterClose?: () => void) {
+  const local = store()
+  const s = start()
+  const options = { names: false, profile: false }
+  local.setItem(slotKey(1), snapshot(s, 'Original'))
+  const session = await provision(pass, recoveryKey())
+  const contents = { format: 1 as const, revision: 1, entries: [localEntry(1, options, local)] }
+  const original = await encrypt(session, JSON.stringify(contents))
+  let bytes = original
+  let aborted = 0
+  let closed = 0
+  const handle = {
+    getFile: async () => new File([bytes], 'file.ravenfjord'),
+    createWritable: async () => {
+      let temp = ''
+      return {
+        write: async (raw: string) => {
+          temp = raw
+          if (!aborted && !closed) beforeClose()
+        },
+        abort: async () => {
+          aborted++
+        },
+        close: async () => {
+          bytes = temp
+          closed++
+          if (closed === 1) afterClose?.()
+        },
+      }
+    },
+  } as unknown as FileSystemFileHandle
+  vi.stubGlobal('localStorage', local)
+  connect(session, contents, original, handle)
+  follow(1, options)
+  follow(2, options)
+  try {
+    step(s)
+    local.setItem(slotKey(1), snapshot(s, 'Updated'))
+    local.setItem(slotKey(2), snapshot(s, 'Another'))
+    notifySave(1)
+    await vi.waitFor(() => expect(driveStatus.peek()).not.toBe('busy'), { timeout: 5000 })
+    const archive = parseArchive((await unlock(bytes, pass, 'password')).contents)
+    expect(activeVault.peek()?.raw).toBe(bytes)
+    expect(activeVault.peek()?.contents.revision).toBe(archive.revision)
+    return {
+      aborted,
+      closed,
+      unchanged: bytes === original,
+      revision: archive.revision,
+      slots: archive.entries.map((e) => [e.slot, decode(e.save).state.tick]),
+      linked: [...activeVault.peek()!.links.keys()],
+      status: driveStatus.peek(),
+    }
+  } finally {
+    lock()
+    vi.unstubAllGlobals()
+  }
+}
+
+test('stop automatic updates discards staged and queued writes for that slot only', async () => {
+  const result = await linkedSlots(() => {
+    notifySave(1)
+    notifySave(2)
+    follow(1)
+  })
+  expect(result).toEqual({
+    aborted: 1,
+    closed: 1,
+    unchanged: false,
+    revision: 2,
+    slots: [
+      [1, 0],
+      [2, 1],
+    ],
+    linked: [2],
+    status: 'saved',
+  })
+})
+
+test('relinking a slot does not revive its previous automatic update', async () => {
+  const result = await linkedSlots(() => {
+    notifySave(1)
+    follow(1)
+    follow(1, { names: false, profile: false })
+  })
+  expect(result).toEqual({
+    aborted: 1,
+    closed: 0,
+    unchanged: true,
+    revision: 1,
+    slots: [[1, 0]],
+    linked: [2, 1],
+    status: 'idle',
+  })
+})
+
+test('a write already committed remains verified when automatic updates stop', async () => {
+  const result = await linkedSlots(
+    () => {},
+    () => {
+      follow(1)
+      notifySave(1)
+    },
+  )
+  expect(result).toEqual({
+    aborted: 0,
+    closed: 1,
+    unchanged: false,
+    revision: 2,
+    slots: [[1, 1]],
+    linked: [2],
+    status: 'saved',
+  })
 })
