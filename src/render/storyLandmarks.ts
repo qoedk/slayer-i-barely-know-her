@@ -593,7 +593,55 @@ function champagne(g: Batch) {
   g.rod([0.128, 1.261, 0], [0.324, 1.715, 0], 0.168, gold, 0.061)
   g.rod([0.303, 1.683, 0], [0.342, 1.762, 0], 0.098, light)
 }
+function gallery(g: Batch) {
+  // The missing front wall leaves room for the formation and hold ring.
+  g.box([0, -0.041, 0], [7.19, 0.12, 6.14], light)
+  for (let i = -3; i <= 3; i++)
+    for (let j = -2; j <= 2; j++) {
+      const main = i === 0 || Math.abs(i) === 1
+      g.box(
+        [i * 1.013, 0.022, j * 1.192],
+        [0.994, 0.041, 1.173],
+        main ? (j % 2 ? plum : silk) : (i + j) % 2 ? chalk : bread,
+      )
+      if (main)
+        g.box([i * 1.013, 0.046, j * 1.192], [0.217, 0.024, 0.218], j % 2 ? gold : rose, [0, 0.785, 0])
+    }
+  for (const side of both) {
+    g.box([side * 1.531, 0.061, 0], [0.096, 0.06, 5.975], gold)
+    for (const z of [-2.912, -0.559, 1.79]) {
+      const x = side * 3.47
+      pillar(g, x, z, 2.669, pearl, 0.204)
+      g.box([x, 2.712, z], [0.714, 0.228, 0.715], gold)
+      g.rock([x, 2.99, z], [0.568, 0.608, 0.575], ruby)
+      g.ball([x, 3.319, z], [0.152, 0.19, 0.152], gold)
+    }
+    g.box([side * 3.47, 2.571, -0.539], [0.449, 0.236, 4.963], grape)
+    for (let i = 0; i < 5; i++) {
+      const t = side * (1.305 + 0.452 * i)
+      g.box([t, 1.337, -3.104], [0.488, 2.639, 0.137], i % 2 ? silk : plum)
+      g.rock([t, 2.461, -2.974], [0.434, 0.727, 0.218], gold)
+    }
+    g.rod([side * 3.382, 2.754, -3.053], [0, 3.341, -3.053], 0.158, gold)
+  }
+}
+function shelter(g: Batch) {
+  for (const i of both) {
+    for (const z of both) pillar(g, i * 1.81, z * 0.976, 2.187, oak, 0.127)
+    g.box([i * 1.812, 1.439, 0], [0.122, 1.518, 1.984], teak)
+    for (let n = -2; n <= 2; n++) {
+      const col = (n + 2) % 2 ? spruce : jade
+      g.box([i * 0.985, 2.545, n * 0.578], [2.217, 0.104, 0.577], col, [0, 0, -0.316 * i])
+      g.rock([i * 2.013, 2.073, n * 0.578], [0.121, 0.556, 0.541], n % 2 ? gold : mint)
+    }
+    g.rod([0, 2.883, i * 1.538], [0, 3.22, i * 1.538], 0.102, gold, 0.013)
+    g.box([i * 1.051, 0.144, 0], [0.389, 0.253, 3.398], oak)
+  }
+  g.box([0, 2.934, 0], [0.161, 0.154, 3.208], gold)
+}
 export const sets = {
+  gallery,
+  shelter,
   bridge,
   highBridge,
   shoal,

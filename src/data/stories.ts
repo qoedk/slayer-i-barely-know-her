@@ -37,6 +37,35 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const palace = {
+  gate: { x: 65, z: -20 },
+  pass: { x: 63, z: -20 },
+  turn: { x: 57, z: -20 },
+  aisle: { x: 75, z: -22 },
+  escapeRose: [
+    { x: 57, z: -12 },
+    { x: 65, z: -10 },
+    { x: 73, z: -12 },
+    { x: 73, z: -22 },
+  ],
+  escapeJewel: [
+    { x: 55, z: -36 },
+    { x: 59, z: -48 },
+    { x: 67, z: -48 },
+    { x: 75, z: -42 },
+  ],
+  stair: 50,
+  relay: 10,
+  grain: 16,
+  timber: 28,
+  ore: 8,
+  charge: 5,
+  pickets: 2,
+  valets: 4,
+  ward: 3,
+  band: 12,
+  cymbal: 24,
+} as const
 export const evening = {
   wall: 65,
   north: -40,

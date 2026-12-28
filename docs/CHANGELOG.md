@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Sari kept the keys
+
+- On 2653f05, Takeover 11 now uses a standing garrison, the opened service gate, Shah herself, a guarded breach and two counterattack routes. The stair delivers five loads once each. The covered approach brings the landowner's archers. Losing either Shah or her guard interrupts occupation. The band starts on the first step, with a separate second bar at the Crowd finale. The door taps three times. Mute and pause keep one player for IN-10.
+- New sim/storyPalace, storyPercussion, data/{stories,storyMaps,storyFilm}, sim/{storyBattle,storyEncounters,storyEvents,storyPlan,storyRecords}, render/story{Business,Field,Landmarks,Pageant}, i18n/story{Field,Script}, storyOrders, storySave, storyFilm, sound and game. Existing campaign keys only. Battle.siege stores the companies, approach, grain relay, breach and arrival ticks. Battle.bar and turns survive reload. A failed assault retries the breach. No shared save migration.
+- 202 focused tests in 19 files, typecheck, lint and build passed. Nine live Chrome field views at 1024 × 640 and three playback checks passed, including the actual public Sari IN-10 through interruptions on both eliminations. See Takeover/PROGRESS.md, campaigns/REVIEW.md, tests/story{Edges,Palace,Cuts} and tools/story{Palace,Look,Fields}. The full palace run exercised 576 wins, 6,948 restored checkpoints and 36 interruptions. Both withdrawal tests recovered.
+- Still open on the branch at this checkpoint are the river, Crown and finale passes, fresh browser journeys and the full project regressions. All eleven GP approvals remain outstanding. No private takes copied.
+
 ## 2026-12-28 · Codex · An objection to the temporary removal of the sun
 
 - Follow-up to 28ee707, still on codex/both-campaigns. In Takeover 8 ride around Sari’s picket, take Shah and her actual mounted guards over the palace wall and keep them together to lift the service gate. Carry that open grille into 11. The two Hostess outcomes change the deployment. The garden checks the real terrain and the player can halt, divert or repeat a missed approach.

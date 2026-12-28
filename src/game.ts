@@ -1,3 +1,4 @@
+import { palaceBeat } from './storyPercussion'
 import { royalLift } from './sim/storyCarpet'
 import { captionFor, instruments as fieldHints } from './i18n/storyField'
 import { storyField } from './render/storyField'
@@ -1042,6 +1043,9 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
       accum -= period
       checkMatch(state)
       if(campaignBook)changeCommand()
+      const scene=campaignBook?.battle
+      const beat=scene?.siege && palaceBeat(scene,state.tick)
+      if(beat)harbourSound(beat)
       const shot=campaignBook?.battle?.pools?.last
       if(shot?.tick===state.tick)harbourSound(shot.hit==='timber'?'knock':'clash')
       playlog.observe(result.value, orders, before)

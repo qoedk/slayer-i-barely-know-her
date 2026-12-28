@@ -5,6 +5,7 @@ import { panel } from '../data/storyGuests'
 import {
   field,
   evening,
+  palace,
   interview,
   silver,
   staging,
@@ -207,7 +208,21 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     const target = escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
     return { type: 'march', ids: group.map((u) => u.id), target }
   })
-  if (b.navy && !index) commands.push({ type: 'move', target: dest })
+  if (b.siege && mark === 'perimeter' && s.position.x < palace.gate.x) {
+    // Put the guard through the open grille in single file. Reform on
+    // the garden side. The Queen follows at the rear of the column.
+    for (const cmd of commands) if (cmd.type === 'march') cmd.append = true
+    const crossing: Order[] = detachment.map((u) => ({ type: 'march', ids: [u.id], target: palace.gate }))
+    commands.unshift(
+      ...crossing,
+      { type: 'move', target: palace.turn },
+      { type: 'move', target: palace.pass, append: true },
+      { type: 'move', target: palace.gate, append: true },
+    )
+    commands.push({ type: 'move', target: dest, append: true })
+  } else if (b.siege && mark === 'throne' && !closeTo(s.position, dest, field.radius)) {
+    commands.push({ type: 'move', target: palace.aisle }, { type: 'move', target: dest, append: true })
+  } else if ((b.navy || b.siege) && !index) commands.push({ type: 'move', target: dest })
   if (rear.length)
     commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
   return commands

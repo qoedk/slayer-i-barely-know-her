@@ -163,3 +163,69 @@ test('Only IN-10 is fetched, and interruptions and failures leave captions intac
   await page.waitForURL(/story=takeover/)
   await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'brief', { timeout: 60000 })
 })
+for (const opener of ['AAA', 'AAB'])
+  test(opener + ' · approved palace line plays through pause and mute once', async ({ page }) => {
+    test.setTimeout(155000)
+    const { button } = commander(page)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('request', (req) => {
+      if (/GP-\d+|output\//.test(req.url())) errors.push(new URL(req.url()).pathname)
+    })
+    // Listen to the native media element. A clip lives offscreen, so the
+    // non-bubbling events cannot be handled on document. Keep playback real.
+    await page.addInitScript(() => {
+      const clips = new WeakSet<HTMLMediaElement>()
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        if (this.src.endsWith('/sari/IN-10.mp3') && !clips.has(this)) {
+          clips.add(this)
+          const log = document.documentElement.dataset
+          log.clips = String(Number(log.clips || '0') + 1)
+          this.addEventListener('playing', () => {
+            log.line = 'running'
+          })
+          this.addEventListener('pause', () => {
+            log.line = 'quiet'
+            log.still = String(this.currentTime)
+          })
+          this.addEventListener('ended', () => {
+            log.line = 'done'
+            log.duration = String(this.duration)
+          })
+          this.addEventListener('timeupdate', () => {
+            log.position = String(this.currentTime)
+          })
+        }
+        return play.call(this)
+      }
+    })
+    await closing(page, fromRoute(opener + 'AAAABBBB', 10), opener === 'AAA' ? 'A' : 'B')
+    const root = page.locator('html')
+    await button('Next').click()
+    await expect(root).not.toHaveAttribute('data-clips', /.+/)
+    await button('Next').click()
+    await expect(page.locator('canvas[data-shot=keptKeys]')).toBeVisible()
+    await expect(page.locator('.passage')).toContainText('She won the palace. I kept the keys.')
+    await expect(root).toHaveAttribute('data-line', 'running')
+    await expect.poll(async () => Number(await root.getAttribute('data-position'))).toBeGreaterThan(0.06)
+    await button('Pause scene').click()
+    await expect(root).toHaveAttribute('data-line', 'quiet')
+    const still = Number(await root.getAttribute('data-still'))
+    expect(still).toBeGreaterThan(0)
+    await button('Resume scene').click()
+    await expect(root).toHaveAttribute('data-line', 'running')
+    await button('Mute').click()
+    await expect(root).toHaveAttribute('data-line', 'quiet')
+    expect(Number(await root.getAttribute('data-still'))).toBeGreaterThanOrEqual(still)
+    await button('Sound on').click()
+    await expect(root).toHaveAttribute('data-line', 'done', { timeout: 8500 })
+    expect(Number(await root.getAttribute('data-duration'))).toBeGreaterThan(2.6)
+    await button('Pause scene').click()
+    await button('Resume scene').click()
+    await button('Next').click()
+    await expect(page.locator('canvas[data-shot=tapThree]')).toBeVisible()
+    await expect(root).toHaveAttribute('data-clips', '1')
+    await expect(page.locator('.film-caption [role=alert]')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })

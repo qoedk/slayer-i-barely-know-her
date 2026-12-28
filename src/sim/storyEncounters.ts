@@ -33,6 +33,7 @@ import {
   travel,
 } from './storyEvents'
 import { direct } from './realm'
+import { palaceAssault, palaceGate, occupation, unlock } from './storyPalace'
 import { admissions, crossing, embark, openGate, palaceWall } from './storyCarpet'
 import { plans } from '../data/settlement'
 import { harbourFacing } from './ports'
@@ -161,7 +162,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
     case 'takeover11':
       palaceWall(s, b, true)
       grant(b, 'throne', sari)
-      b.entry = r.orders[0] === 'A' ? 'rose' : 'jewels'
+      palaceAssault(s, b, r)
       break
   }
 }
@@ -252,8 +253,6 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'stage':
     case 'pass':
     case 'music':
-    case 'supply':
-    case 'cover':
     case 'hedge':
     case 'ferry':
       b.entry = mark
@@ -429,10 +428,8 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
       garrison(s, b, 'siegeCrew', op.patrol, jade)
       break
     case 'perimeter':
-      garrison(s, b, mark, b.heldSites.includes('cover') ? op.patrol : op.guard)
-      break
     case 'throne':
-      warn(b, 'throne', r.orders[0] === 'A' ? 'rose' : 'jewels', cue.tempo)
+      palaceGate(b)
       break
     case 'heralds':
       paradeGuard(s, b, mark, player)
@@ -734,10 +731,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
                 ? 'judges'
                 : 'column'
   }
-  if (mark === 'throne') {
-    if (b.held && (!b.flags[0] || !defended)) b.turns = (b.turns ?? 0) + 1
-    b.bar = b.flags[0] && defended ? b.held + 1 : 0
-  }
+  if (b.siege && !occupation(s, b, mark)) return false
   if (mark === 'bird') {
     const keeper = b.cargo.find((c) => c.source === 'keeper')
     if (keeper?.id === undefined || !closeTo(keeper.at, at(mark), field.arrival)) return false
@@ -838,6 +832,7 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       help(mark, 'foot', player, op.strength)
       break
     case 'hall':
+    case 'perimeter':
     case 'throne':
       grant(b, mark, player)
       break
@@ -916,11 +911,8 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
       takeFan(s, b, r, mark)
       break
     case 'supply':
-      replenish(s, b, mark)
-      help('perimeter', 'foot', player, op.guard)
-      break
     case 'cover':
-      help(mark, 'bows', landowner(r, 'gate'))
+      unlock(s, b, r, mark)
       break
     case 'heralds':
     case 'reverse':

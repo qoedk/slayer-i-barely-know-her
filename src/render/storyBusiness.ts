@@ -4,7 +4,7 @@ import { enamel as p, loop } from './storyProps'
 import { type Company, ease, tween } from './storyStage'
 import type { Character } from '../i18n/storyCast'
 import type { Scenic } from '../data/storyScenery'
-import type { Backdrop } from '../data/storyFilm'
+import { marchSounds, type Backdrop } from '../data/storyFilm'
 import { inscriptions as ink } from '../i18n/storyScript'
 
 export type Blocking = Record<string, (d: Company) => void>
@@ -394,8 +394,8 @@ export function bridge(d: Company, carts = false) {
 }
 export function door(d: Company, x = 0, z = -1) {
   const frame = d.prop('door', x, z)
-  for (let i = 0; i < 3; i++) {
-    const t = 0.449 + i * 0.413
+  for (const [ms] of marchSounds.knocks) {
+    const t = ms / 1000
     flash(d, [x + 0.75, 1.54, z + 0.42], 0.836, p.light, t, 0.306)
   }
   d.during((t) => (frame.rotation.z = 0.022 * Math.sin(t * 35) * (ease(t, 0.35, 0.55) - ease(t, 1.37, 1.56))))

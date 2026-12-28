@@ -56,6 +56,12 @@ export const instruments = {
   onCarpet: 'Shah is aboard with her guard',
   inside: 'Shah in the garden',
   raised: 'Service gate open',
+  stair: 'Loads on the stair',
+  sheltered: 'Covered by the neighbour’s archers',
+  theatre: 'Band waiting for Shah',
+  ticks: 'ticks',
+  relay: 'Supplies',
+  jewel: 'Sari has the keys',
   prepareFlight: 'Shah boards with two guards or more',
   circle: 'Select Fly again to line up the landing',
   blockedGarden: 'Clear a space in the garden',
@@ -219,7 +225,12 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
     docks: 'Dockworkers’ passage',
   },
   takeover10: { ready: 'Line up · starts 30 seconds' },
-  takeover11: { throne: 'Occupy the hall' },
+  takeover11: {
+    supply: 'Lead Shah to the supply stair',
+    cover: 'Bring Shah under cover',
+    perimeter: 'Break the perimeter',
+    throne: 'Hold the hall with Shah',
+  },
 }
 export const captionFor = (id: Scenario, mark: Mark) => fieldNames[id]?.[mark] ?? places[mark]
 export const recoveryText: Record<Failure, string> = {
@@ -250,6 +261,8 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'takeover11' && lost === 'shah')
+    return 'Sari’s guard cut Shah off. Take the gate with the guard in front, then escort Shah inside.'
   if (id === 'takeover4' && lost === 'column')
     return 'The timber never arrived. Follow the convoy over the bridge and clear the picket on the far bank.'
   if (id === 'takeover7' && lost === 'witness')

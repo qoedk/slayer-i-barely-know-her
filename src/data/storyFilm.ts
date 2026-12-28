@@ -23,13 +23,19 @@ export const exposure = {
 }
 
 // Offsets in milliseconds for the band’s percussion, using the existing
-// harbour effects. Keep this on the presentation clock, away from orders.
+// harbour effects. Only the Crowd ending gets the second bar. In the
+// palace use the corresponding simulation ticks, so pausing also stops it.
 export const marchSounds = {
   first: [
     [0, 'knock'],
     [325, 'clash'],
     [660, 'knock'],
     [982, 'knock'],
+  ],
+  knocks: [
+    [449, 'knock'],
+    [862, 'knock'],
+    [1275, 'knock'],
   ],
   next: [
     [1305, 'clash'],

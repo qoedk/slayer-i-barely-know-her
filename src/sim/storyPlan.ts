@@ -1,5 +1,6 @@
 import {
   field,
+  palace,
   deployment,
   pools,
   operations as op,
@@ -140,7 +141,11 @@ export function plan(r: Run, pending?: Choice) {
       })
       break
     case 'takeover11':
-      add(visit(was(8) ? 'supply' : 'cover'), visit('perimeter'), occupy('throne'))
+      add(
+        was(8) ? { ...visit('supply'), ticks: palace.stair } : visit('cover'),
+        visit('perimeter'),
+        occupy('throne'),
+      )
       break
     case 'Judges':
       add(visit(hostess === 'Sari' ? 'keys' : 'guards'))

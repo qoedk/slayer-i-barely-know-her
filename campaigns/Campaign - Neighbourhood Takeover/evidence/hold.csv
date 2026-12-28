@@ -1,0 +1,3 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+takeover11,9,AAAAAAABBB,A,2,565,shah,-,1,220,773,0
+takeover11,9,AAAAAAABBB,B,2,565,shah,-,1,220,773,0

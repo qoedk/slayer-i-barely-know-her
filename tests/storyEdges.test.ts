@@ -45,6 +45,12 @@ test('reset palace on contested tick 240 and protect exact reload boundary', () 
   b.wave = true
   b.held = 239
   const p = point(b, 'throne')
+  s.position = { ...p }
+  s.war.yrsa.position = { ...p }
+  b.bar = b.held
+  // The actual garrison is present from chapter entry. Clear it before
+  // comparing a single last-tick interruption against the quiet control.
+  s.war.guards = []
   s.war.army[0]!.position = { ...p }
   const saved = decode(snapshot(s, '')).state
   const copy = structuredClone(b)

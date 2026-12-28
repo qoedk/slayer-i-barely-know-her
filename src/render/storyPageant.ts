@@ -157,15 +157,18 @@ function rewind(d: Company, write = false) {
     d.during((t) => (watch.rotation.z = ease(t, 0, 1.876) * Math.PI * 4.68))
   }
 }
-export function band(d: Company, gather = false) {
+export function band(d: Company, gather = false, waiting = false) {
   d.set('lane', 12.683, 0, 1.187, 0, 0.474)
   d.prop('bower', 0.045, -1.736, 0.84)
   for (let i = 0; i < 12; i++) {
     const x = ((i % 6) - 2.5) * 1.839 + (i < 6 ? -0.432 : 0.432),
       z = Math.floor(i / 6) * 2.336 - 1.071
-    d.folk(i % 2 ? 'fisher' : 'porter', x, z, 0.087, 'work', 1.218)
+    d.folk(i % 2 ? 'fisher' : 'porter', x, z, 0.087, waiting ? 'idle' : 'work', 1.218)
     const horn = d.prop(i % 3 ? 'trumpet' : 'bell', x - 0.09, z + 0.299, 0.784, 0.185, 1.012)
-    d.during((t) => (horn.rotation.z = 0.043 + 0.197 * Math.sin(7.361 * t + (gather ? 0 : i % 3))))
+    if (waiting) {
+      horn.rotation.x = 0.998
+      horn.position.y -= 0.271
+    } else d.during((t) => (horn.rotation.z = 0.043 + 0.197 * Math.sin(7.361 * t + (gather ? 0 : i % 3))))
   }
 }
 export function banquetChair(
@@ -1647,7 +1650,14 @@ export const pageantShots = {
     d.during((t) => (key.rotation.z = -turn * ease(t, 1.119, 1.868)))
   },
   firstBar(d) {
-    band(d, true)
+    band(d, true, true)
+    const conductor = d.folk('weaver', 0, 2.413, 2.912, 'wave', 1.112)
+    const baton = d.prop('rule', -0.44, 2.409, 0.494, 0.092, 1.356)
+    d.during((t) => {
+      const wait = ease(t, 0.387, 1.287)
+      baton.rotation.z = 0.95 - 0.547 * wait
+      conductor.rotation.y = 2.912 - 0.785 * ease(t, 1.152, 2.824)
+    })
   },
   chairBack(d) {
     reaction(d, 'sari', 'surrender', 'jewel')
@@ -1658,19 +1668,31 @@ export const pageantShots = {
     d.prop('throne', 1.361, -1.008, 1.167, -0.156)
   },
   supplyStair(d) {
-    d.set('lane', 10.583)
+    d.set('lane', 8.929, 0, 1.796, 0, 0.199)
     d.prop('stairs', 0)
-    for (let n = 0; n < 4; n++)
-      d.folk('porter', n * 0.867 - 1.333, 1.59 - n * 0.608, 1.225, 'carry', 1.287, (1 + n) * 0.321 + 0.052)
+    for (let n = 0; n < 5; n++) {
+      const z = 1.5 - n * 0.608,
+        h = (n + 1) * 0.321 + 0.052,
+        side = n % 2 ? 1 : -1
+      d.folk(n % 2 ? 'fisher' : 'porter', 0.594 * side, z, -1.346 * side, 'work', 1.08, h)
+      const box = d.prop('lunch', 0, z, 0.968, 0, h + 0.749)
+      d.during((t) => {
+        const take = ease(t, n * 0.544, n * 0.544 + 0.511)
+        box.visible = t >= n * 0.544
+        box.position.y = h + 0.427 + take * 0.367
+        box.position.x = side * 0.32 * (1 - take)
+      })
+    }
   },
   coveredWay(d) {
     d.set('lane', 10.882)
-    arch(d, 0, -0.257)
+    d.prop('shelter', 0, -0.514, 1.214)
     for (const i of sides) d.prop('barrier', 2.828 * i, 0.348, 0.918, 1.222 * i)
     lineUp(d, 'shah', 3, 0.011, 'guard', 1.157)
   },
   address(d) {
-    d.set('lane', 11.063, 0, 1.948)
+    d.set('lane', 12.392, 0, 2.158)
+    d.prop('gallery', 0, -0.558, 1.064)
     d.prop('dais', 0, -0.453, 1.546)
     d.queen('hostess', 0, -0.671, -0.183, 'show', 2, 1.015, 1.153)
     d.audience(9, 1.438)

@@ -14,6 +14,7 @@ import { fighter, type Fighter } from './battle'
 import type { Battle } from './storyBattle'
 import type { Blockade } from './storyNaval'
 import type { Convoy } from './storySilver'
+import type { Siege } from './storyPalace'
 import type { Interview } from './storyWitness'
 import type { Rank } from './storyReception'
 import type { Foundation } from './storyFoundation'
@@ -87,6 +88,7 @@ export type Events = {
   landed?: number[]
   pools?: Blockade
   convoy?: Convoy
+  siege?: Siege
   interview?: Interview
   late?: number
   caution?: Mark

@@ -14,6 +14,7 @@ import {
   silver,
   interview,
   evening,
+  palace,
   reception,
   foundation as fair,
   choreography as cue,
@@ -105,6 +106,63 @@ function assignments(a: unknown, accept: (v: number) => boolean) {
     typeof a === 'object' &&
     !Array.isArray(a) &&
     Object.entries(a).every(([k, n]) => Object.hasOwn(locations, k) && typeof n === 'number' && accept(n))
+  )
+}
+function validAssault(s: State, b: Battle, r: Run) {
+  const x = b.siege
+  if (!x) return b.scenario !== 'takeover11'
+  if (b.scenario !== 'takeover11' || !s.war.yrsa.hp) return false
+  const stair = r.orders[7] === 'A'
+  const first = stair ? 'supply' : 'cover'
+  const entry = r.orders[0] === 'A' ? 'rose' : 'jewels'
+  const shah = factionSlug('persia')!,
+    sari = factionSlug('india')!
+  const aid = stair ? shah : landowner(r, 'gate')
+  const loads = stair ? palace.stair / palace.relay : 0
+  if (
+    x.stair !== stair ||
+    b.entry !== entry ||
+    b.control?.[first] !== aid ||
+    b.control[entry] !== sari ||
+    b.control.keys !== sari ||
+    b.control.throne !== (b.phase === 3 ? shah : sari) ||
+    b.control.perimeter !== (b.phase >= 2 ? shah : sari) ||
+    !within(x.loads, loads) ||
+    (b.phase ? x.loads !== loads : stair && x.loads < Math.floor(b.held / palace.relay)) ||
+    b.phase > 0 !== b.assists.includes(first) ||
+    b.phase > 0 !== (x.sent !== undefined) ||
+    (x.sent !== undefined && !within(x.sent, s.tick)) ||
+    (x.entered !== undefined &&
+      (b.phase < 2 ||
+        !within(x.entered, s.tick) ||
+        x.entered <= x.sent! ||
+        x.entered + (b.bar ?? 0) > s.tick + 1)) ||
+    ((b.turns || b.bar) && !x.entered) ||
+    b.bar !== (b.phase === 3 ? field.hold : b.phase === 2 && b.wave ? b.held : undefined) ||
+    (b.phase &&
+      b.wave &&
+      (b.warning !== 'throne' ||
+        b.caution !== entry ||
+        b.sent !== x.sent ||
+        b.reserve?.join('/') !== x.advance.join('/'))) ||
+    !ids(x.escort) ||
+    x.escort.length !== (b.phase ? (stair ? palace.valets : op.escort) : 0) ||
+    !ids(x.advance) ||
+    x.advance.length !== palace.charge ||
+    !ids(x.perimeter) ||
+    x.perimeter.length !== (stair ? op.guard : palace.pickets) ||
+    !ids(x.vanguard) ||
+    x.vanguard.length !== palace.ward ||
+    !ids(x.arrived) ||
+    x.arrived.some((id) => !x.advance.includes(id) || !x.entered)
+  )
+    return false
+  const enemy = [...x.perimeter, ...x.advance, ...x.vanguard]
+  return (
+    ids([...x.escort, ...enemy]) &&
+    [...x.escort, ...enemy].every((id) => id > 0 && id < s.war.next) &&
+    s.war.guards.every((u) => !x.escort.includes(u.id) && (!enemy.includes(u.id) || u.court === sari)) &&
+    s.war.army.every((u) => !enemy.includes(u.id) && (!x.escort.includes(u.id) || u.court === aid))
   )
 }
 function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
@@ -351,6 +409,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     new Set(troops.map((u) => u.id)).size !== troops.length
   )
     return false
+  if (!validAssault(s, b, r)) return false
   if (b.navy === 0 || (b.navy !== undefined) !== (b.scenario === 'takeover8')) return false
   if (b.navy || b.scenario === 'takeover11') {
     const open = !b.navy || b.phase === 4

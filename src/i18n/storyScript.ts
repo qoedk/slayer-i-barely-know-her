@@ -487,7 +487,7 @@ export function introduction(r: Run): Beat[] {
       return [
         cut(
           'firstBar',
-          'Sari has the palace. Shah has the service gate. A twelve-piece band has learnt the first bar of the victory march and very little else.',
+          'Sari has the palace. Shah has the service gate. A twelve-piece band has learnt the first bar of the victory march and very little else. The conductor is watching for Shah’s first foot inside.',
         ),
         line('chairBack', 'GP-32'),
         line('wantThrone', 'GP-46'),

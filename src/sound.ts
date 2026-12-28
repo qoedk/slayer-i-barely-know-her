@@ -372,7 +372,10 @@ export function filmVoice(folder: string, id: string, failed: () => void){
     pause: () => clip?.pause(),
     resume() {
       if (clip && voice === clip && !clip.ended && audible.peek() && voiceVolume.peek())
-        void clip.play().catch(() => { if (clip === voice) failed() })
+        void clip.play().catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === 'AbortError') return
+          if (clip === voice && audible.peek() && voiceVolume.peek()) failed()
+        })
     },
     stop(){
       if (clip && voice === clip) {

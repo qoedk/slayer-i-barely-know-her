@@ -62,6 +62,7 @@ try {
       ['grandstand', 'ruins', 'watchpost', 'tower', 'mast', 'stairs'],
       ['bridge', 'highBridge', 'culvert', 'shoal', 'stairs', 'barrier'],
       ['cart', 'dray', 'tipper', 'beam', 'oven', 'barrier'],
+      ['stairs', 'shelter', 'gate', 'gallery', 'dais', 'grandstand'],
     ]
     function rows(list) {
       return list.map((row) =>

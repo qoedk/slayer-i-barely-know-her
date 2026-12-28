@@ -4,7 +4,7 @@ import { markers, districts, furniture, baggage, type Scenic } from '../data/sto
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
 import { plans } from '../data/settlement'
-import { maps, field, evening, operations as op, choreography as cue, silver } from '../data/stories'
+import { maps, field, palace, evening, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
 import { plan, point, type Battle } from '../sim/storyBattle'
@@ -144,6 +144,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const seen = new Set<string>()
   function site(m: Mark) {
     if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
+    if (b.siege && (m === 'supply' || m === 'cover')) return
     const scene = m === 'fountain' && s.realm.setup.theatre === 'culvert' ? 'dryPool' : furniture[m]
     if (!scene || parts.has(m)) return
     const p = at(m),
@@ -204,6 +205,51 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.siege) {
+    const siege = b.siege
+    const floor = at('throne')
+    object('gallery', floor, y, 1.207)
+    if (siege.stair) {
+      const road = at('supply')
+      const a = { x: road.x - 0.537, z: road.z - 3.082 }
+      object('stairs', a)
+      for (let i = 0; i < 5; i++) {
+        const step = { x: a.x + 0.432 * (i % 2 ? -1 : 1), z: a.z + 1.5 - i * 0.608 }
+        const porter = figure(i % 2 ? 'fisher' : 'porter', step, 'work')
+        porter.position.y += (i + 1) * 0.321
+        porter.rotation.y = 1.557 * (i % 2 ? 1 : -1)
+        const box = object('lunch', step, porter.position.y + 0.652, 0.963)
+        actors.push((t) => {
+          box.visible = i < siege.loads
+          box.position.x = a.x + 0.084 * Math.sin(t * 5.621 + i)
+          box.position.y = porter.position.y + 0.664 + 0.054 * Math.sin(t * 3.771 + i)
+        })
+      }
+    } else {
+      const cover = at('cover')
+      for (let i = 0; i < 2; i++)
+        object('shelter', { x: cover.x - 3.819 + i * 3.067, z: cover.z - 1.719 }, y, 1.039, 1.571)
+      for (const side of [-1, 1]) {
+        const builder = figure('carpenter', { x: cover.x + side * 2.514, z: cover.z + 0.702 }, 'work')
+        builder.rotation.y = -side * 1.253
+      }
+    }
+    const arch = at(b.entry!)
+    object(b.entry === 'rose' ? 'bower' : 'gate', { x: arch.x, z: arch.z - 1.867 })
+    if (b.entry === 'jewels') {
+      object('diamonds', { x: arch.x + 2.724, z: arch.z + 1.184 }, y, 1.715)
+      object('beam', { x: arch.x, z: arch.z - 1.867 }, y + markers.beam)
+    }
+    const lock = at('keys')
+    const prisoner = { x: lock.x + 1.778, z: lock.z }
+    object('door', prisoner, y, 1.31)
+    const keys = object('keys', prisoner, y + 1.43, 1.26)
+    keys.position.x += 0.472
+    keys.position.z += 0.431
+    actors.push((t) => {
+      keys.rotation.z = 0.075 * Math.sin(5.411 * t)
+    })
+  }
   if (b.navy) {
     // Landing is on the garden side of the real working grille. Match
     // the rosette to its smaller legal radius, even after a diversion.
@@ -568,15 +614,21 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   }
   if (b.scenario === 'takeover11' || b.scenario === 'Crowd') {
     const from = b.scenario === 'takeover11' ? at('throne') : at('brass')
-    for (let n = 0; n < 12; n++) {
-      const p = { x: from.x - 4.387 + (n % 3) * 0.98, z: from.z - Math.floor(n / 3) * 1.024 }
+    for (let n = 0; n < palace.band; n++) {
+      const p = b.siege
+        ? { x: from.x - 6.57 + (n % 2) * 0.938, z: from.z + 2.141 - Math.floor(n / 2) * 1.023 }
+        : { x: from.x - 4.387 + (n % 3) * 0.98, z: from.z - Math.floor(n / 3) * 1.024 }
       const horn = object('trumpet', p, y + 0.854, 0.45, 1.012)
       const player = figure('fisher', p, 'idle')
       player.rotation.y = 1.012
       horn.position.x += 0.355
       actors.push((t) => {
         horn.visible = player.visible = !b.heldSites.includes('brass')
-        horn.rotation.x = b.bar ? -0.195 + 0.104 * Math.sin(t * 7) : 0.654
+        const tempo =
+          b.siege?.entered === undefined ? 0 : b.turns ? (b.bar ?? 0) : s.tick - b.siege.entered + 1
+        const playing = tempo > 0 && tempo <= palace.cymbal
+        horn.rotation.x = playing ? -0.195 + 0.104 * Math.sin(t * 7) : 0.654
+        horn.position.y = y + (playing ? 1.132 : 0.854)
       })
     }
   }

@@ -165,6 +165,7 @@ function safe(b: Battle, s: State) {
     b.elapsed === 0 &&
     (!b.pools || b.phase < 3) &&
     (!b.train || b.phase !== 1) &&
+    (!b.siege || b.phase < 2) &&
     (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
     (b.deadline === undefined ||
       b.deadline - s.tick >= (b.scenario === 'takeover1' ? reception.retry : recordLimits.reloadMargin))

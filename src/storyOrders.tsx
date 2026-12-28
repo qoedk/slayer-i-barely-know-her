@@ -1,8 +1,7 @@
 import { approaches } from './i18n/storyField'
 import { direct } from './sim/realm'
 import { checkpoint } from './match'
-import { marchCue } from './storyFilm'
-import { useEffect, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import { createPortal } from 'preact/compat'
 import type { Desk } from './strategy'
 import type { Run } from './sim/stories'
@@ -13,6 +12,7 @@ import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { cell } from './sim/terrain'
+import { visibleOpponent } from './sim/scouting'
 import { lockWindow } from './sim/storyBarge'
 import { complete, durability } from './sim/settlement'
 import { plans } from './data/settlement'
@@ -27,6 +27,7 @@ import {
   operations as op,
   choreography as cue,
   evening,
+  palace,
   silver,
   interview,
 } from './data/stories'
@@ -65,6 +66,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     ship = crew(s, b),
     id = b.scenario
   const alive = s.war.guards.filter((g) => g.hp && b.reserve?.includes(g.id) && !b.distracted?.includes(g.id))
+  const seen = alive.filter((g) => visibleOpponent(s, g))
   const convoy = b.convoy
   const team = b.interview
   const workers = team && s.war.army.filter((u) => u.hp && team.watch.includes(u.id))
@@ -336,7 +338,25 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           {h.originals} · {b.saved?.length ?? 0}/6
         </span>
       )}
-      {b.started && !b.held && id === 'takeover11' && <span class="warning">{events.reset}</span>}
+      {b.siege && (
+        <>
+          {link(s.position, h.shah + ' · ' + Math.ceil(s.war.yrsa.hp))}
+          {!b.phase && link(palace.gate, h.raised)}
+          {mark === 'supply' && (
+            <span>
+              {h.stair} · {b.siege.loads}/{palace.stair / palace.relay}
+            </span>
+          )}
+          {mark === 'cover' && <span>{h.sheltered}</span>}
+          {mark === 'perimeter' && link(locationOf('keys'), h.jewel)}
+          {mark === 'throne' &&
+            (b.started && !b.held ? (
+              <span class="warning">{events.reset}</span>
+            ) : (
+              <span>{b.siege.entered ? events.march : h.theatre}</span>
+            ))}
+        </>
+      )}
       {mark === 'ballroom' && b.turns && b.flags[0] ? <span>{h.turn}</span> : null}
       {mark === 'score' && (
         <>
@@ -380,11 +400,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          locationOf(b.caution),
+          (b.siege && seen[0]?.position) || locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
             (approaches[b.caution] ?? captionFor(id, b.caution)) +
-            (b.sent ? ' · ' + alive.length : ''),
+            (b.sent && seen.length ? ' · ' + seen.length : ''),
           true,
         )}
       {b.otherLane &&
@@ -484,10 +504,6 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     s = d.state
   const phase = plan(r, b.pending).stages[b.phase]!
   const [fold, hide] = useState(false)
-  const interrupted = id === 'takeover11' && !!b.started && !b.held
-  useEffect(() => {
-    if (interrupted) return marchCue()
-  }, [interrupted])
   const until = limit(phase, id) - b.elapsed
   const building = b.foundation && b.pending && !b.foundation.riders.length
   const remaining = Math.min(
@@ -526,7 +542,12 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     d.queue(commands)
     d.pan(point(b, phase.targets[index]!))
   }
-  const progress = (b.held / cfg.tick).toFixed(1) + ' / ' + phase.ticks / cfg.tick + t.tick
+  const progress =
+    (mark === 'throne' ? b.held + '/' + phase.ticks + ' ' + h.ticks + ' · ' : '') +
+    (b.held / cfg.tick).toFixed(mark === 'throne' ? 2 : 1) +
+    ' / ' +
+    phase.ticks / cfg.tick +
+    t.tick
   return createPortal(
     <>
       <aside

@@ -82,13 +82,10 @@ export function Picture({ run, shot, take = 0, paused = false, staticPose = fals
     </div>
   )
 }
-export function marchCue(second = false) {
-  const ids = [...marchSounds.first, ...(second ? marchSounds.next : [])].map(([time, kind]) =>
-    setTimeout(() => {
-      if (!document.hidden) harbourSound(kind)
-    }, time),
-  )
-  return () => ids.forEach(clearTimeout)
+function effects(beat: Beat): readonly (readonly [number, string])[] {
+  if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
+  if (beat.shot === 'tapThree') return marchSounds.knocks
+  return beat.effect ? [[0, beat.shot === 'cancel' ? 'knock' : beat.effect]] : []
 }
 function Caption({
   beat,
@@ -106,7 +103,6 @@ function Caption({
   const [late, set] = useState(!!beat.delay && !reduce)
   const [missed, error] = useState(false)
   const remaining = useRef((beat.delay ?? 0) * 1000)
-  const previous = useRef(stop)
   const reader = useRef<ReturnType<typeof filmVoice> | undefined>(undefined)
   useEffect(() => {
     if (!ready || stop || !late) return
@@ -121,27 +117,40 @@ function Caption({
       remaining.current = Math.max(0, remaining.current - performance.now() + began)
     }
   }, [stop, reduce, ready, late])
+  // The cut key changes on an explicit replay. Keep the same recording
+  // through mute, pausing and visibility changes within that cut.
+  useLayoutEffect(
+    () => () => {
+      reader.current?.stop()
+    },
+    [],
+  )
+  const live = ready && !stop && audible.value
   useLayoutEffect(() => {
-    if (!ready || !cue || !speech?.folder || !audible.value) return
-    const player = filmVoice(speech.folder, cue, () => error(true))
-    reader.current = player
-    return () => {
-      reader.current = undefined
-      player.stop()
-    }
-  }, [ready, cue, audible.value])
-  useLayoutEffect(() => {
-    if (stop) reader.current?.pause()
-    else if (previous.current) reader.current?.resume()
-    previous.current = stop
-  }, [stop, ready, audible.value])
-  const sounded = useRef(false)
+    if (!live) reader.current?.pause()
+    else if (reader.current) reader.current.resume()
+    else if (cue && speech?.folder) reader.current = filmVoice(speech.folder, cue, () => error(true))
+  }, [live, cue])
+  const elapsed = useRef(0)
+  const sounded = useRef(0)
   useEffect(() => {
-    if (!ready || stop || !audible.value || sounded.current) return
-    sounded.current = true
-    if (beat.shot === 'firstBar' || beat.shot === 'secondBar') return marchCue(beat.shot === 'secondBar')
-    if (beat.effect) harbourSound(beat.shot === 'cancel' ? 'knock' : beat.effect)
-  }, [ready, stop, audible.value])
+    if (!ready || stop) return
+    const began = performance.now()
+    const ids = effects(beat).map(([time, kind], i) => {
+      if (i < sounded.current) return
+      return setTimeout(
+        () => {
+          sounded.current = i + 1
+          if (!document.hidden && audible.peek()) harbourSound(kind)
+        },
+        Math.max(0, time - elapsed.current),
+      )
+    })
+    return () => {
+      elapsed.current += performance.now() - began
+      ids.forEach(clearTimeout)
+    }
+  }, [ready, stop])
   return (
     <div class="film-caption" aria-live="polite" aria-atomic="true">
       {missed && <small role="alert">{copy.missed}</small>}
