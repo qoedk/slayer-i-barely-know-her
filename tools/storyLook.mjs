@@ -177,7 +177,7 @@ try {
       ]) {
         const stages = subset.map((id) =>
           [0, 1, 2, 3].map((era) => () => {
-            const q = makeQueen(era, courtFor(id).queen.design)
+            const q = makeQueen(era, courtFor(id).queen.design, true)
             q.animate(0.924, walk, pose === 'salute' ? 1 : 0)
             return q.root
           }),

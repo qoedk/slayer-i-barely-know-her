@@ -37,6 +37,17 @@ try {
   })
   await page.addInitScript(() => localStorage.setItem('ravenfjord.graphics', 'low'))
   await page.goto(url)
+  // The Library requests these only when the player opens a campaign.
+  for (const story of ['byoc', 'takeover']) {
+    const cover = await page.evaluate(async (id) => {
+      const response = await fetch('./stories/' + id + '.webp')
+      const image = await createImageBitmap(await response.blob())
+      const valid = image.width > 0 && image.height > 0
+      image.close()
+      return [response.status, response.headers.get('Content-Type'), valid]
+    }, story)
+    assert.deepEqual(cover, [200, 'image/webp', true], story + ' cover')
+  }
   await page.waitForFunction(() => !!document.querySelector('video')?.currentTime)
   await page.getByRole('button', { name: 'New skirmish' }).waitFor()
   await page.getByRole('button', { name: 'Cloud saves', exact: true }).click()
@@ -63,7 +74,7 @@ try {
   assert(loaded.has('/music/fae.mp3'))
   assert.deepEqual(await page.context().cookies(), [])
   assert.deepEqual(failures, [])
-  console.log('Offline film, vault, score and match restored', before, after, loaded.size, 'local resources')
+  console.log('Offline campaign covers, film, vault, score and match restored', before, after, loaded.size, 'local resources')
   if (process.argv.includes('--travel')) {
     await browser.close()
     browser = undefined

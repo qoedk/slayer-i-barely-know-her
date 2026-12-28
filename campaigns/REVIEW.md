@@ -1,5 +1,22 @@
 # Campaign art and performance review
 
+## Current campaign rigs on integrated main
+
+[All courts at playing zoom](evidence/integration/all-front.jpg) · [Unlabelled walking view from behind](evidence/integration/all-rear-grey.jpg)
+
+Read across each quartet from Hearth to Legend. The left group runs from courts 0 to 9, the right from 10 to 19. These use the actual stage models, the game’s normal 720p camera scale and pitch, matched light and the same animation time. The ordinary and story renderers share the court designs. The stage also needs two moving points to carry and transfer props.
+
+| Check | What to compare |
+| --- | --- |
+| [Standing](evidence/integration/field-still.jpg) and [walking away in grey](evidence/integration/field-walk-grey.jpg) | The first quartet is the pre-merge skirmish model from `2d145d8`. The second is the integrated story rig. Compare the Vikings, Amazons, Fae, Pelagia and Axiom down the page. The two unchanged controls show the earlier wrist system. |
+| [Gesture detail](evidence/integration/gesture.jpg) | Each pair of rows shows two moments in the same flourish. The left four use ordinary play and the right four use story mode. Hippolyta’s plumed helm and two standards, Stella’s trailing arms and orbit, and Dee Frag’s display, drive and gear retain different outlines. The streamers on the story jelly are intentional. |
+| [Prop exchange](evidence/integration/exchange.jpg) | Before, during and after a reach. Compare a hand against a mechanical tool, a streamer against a hand, a tool against a streamer, then the original Viking and Fae pair. Each pair was animated through the scene before sampling. The centre poses brought the two grips within 0.16–0.28 world units in these four pairings. |
+| [Vessels](evidence/integration/fleet.jpg) and [grey view](evidence/integration/fleet-grey.jpg) | Read the paired skiff, longship and fishing boat before and after the merge. The last column is the moored version. The sail is down by the quay. The owner’s bow, fittings and oars remain. The tall masts and the outer Legend effects have extra space in the comparison cells. |
+
+The render checks used real models with no new textures, portraits, costume designs or audio. Do not infer completion of every story shot or every owner’s field playthrough from these comparisons. In particular, check moving crews, the prison and the last two fields in their live scenes. `tools/storyLook.mjs` now requests the same stage rig as the campaign director.
+
+## Earlier campaign worktree
+
 Local Chrome on macOS, 28 December 2026. The shared base is 1c3cc4e. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) and [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) for field and save results. The contact sheets here contain spoilers.
 
 ## Survey at normal zoom

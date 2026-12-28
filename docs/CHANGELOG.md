@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Checked the campaign models and corrected offline packaging
+
+- On top of `8305681`, found two Library covers omitted by the old offline file type list. Updated `tools/offline.py` to pack and serve WebP. Updated `tools/check-offline.mjs` to request both story covers, verify their responses and decode both before the existing offline checks. The host, archive scope, save keys and public site are unchanged.
+- `tools/storyLook.mjs` now samples the same story rig as the director. See [the comparison sheets](../campaigns/REVIEW.md#current-campaign-rigs-on-integrated-main) in `campaigns/evidence/integration`, the [handover](../campaigns/HANDOVER.md) and [merge record](INTEGRATION.md). Compared all 20 courts through four ages, earlier and integrated models at playing zoom, grey walking views, detailed gestures, four two-person exchanges and owner-specific ships with working and moored rigs. Widened the evidence cells to keep the masts and outer effects in frame.
+- Type checks, lint, script syntax and the production preview passed. The two WebP covers are present in the preview. Exercise the packaged build from the committed candidate and keep wider campaign, audio and device checks separate.
+
 ## 2026-12-28 · Codex · Preserved the worktrees and integrated both campaigns on existing main
 
 - Joined `f615fa0` to `2d145d8` with both histories. See [integration decisions and recovery copies](INTEGRATION.md), the [updated plan](CONSOLIDATED_PLAN.md) and [campaign handover](../campaigns/HANDOVER.md). Retained every prior changelog section from both parents, all branches, stashes, trial repositories, original working files and offline packages. No publication.

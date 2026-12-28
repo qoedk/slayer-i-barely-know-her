@@ -2,7 +2,7 @@
 
 **Continue in existing local main.** The [integration record](../docs/INTEGRATION.md) updates the earlier branch instructions below. Both campaigns and the revised Crown 6 escape from `e257903` came across with the trial records in `f615fa0`.
 
-The gallery and perimeter fixtures now have distinct titles. Both old and new Crown 6 saves are supported. The six browser journeys reached their endings on earlier builds. The [remaining work](#remaining-work-when-the-owner-resumes) includes new visual, sound and complete journey checks.
+See the [integration model comparisons](REVIEW.md#current-campaign-rigs-on-integrated-main). The offline packer recognises both WebP covers. The gallery and perimeter fixtures now have distinct titles. Both old and new Crown 6 saves are supported. The six browser journeys reached their endings on earlier builds. The [remaining work](#remaining-work-when-the-owner-resumes) includes new visual, sound and complete journey checks.
 
 [Checklist](CHECKLIST.md) · [Crown log](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Takeover log](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual evidence](REVIEW.md) · [Saves](SAVES.md) · [Changelog](../docs/CHANGELOG.md)
 

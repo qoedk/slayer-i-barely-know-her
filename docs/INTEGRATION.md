@@ -5,7 +5,7 @@ Work from the existing main checkout. In the original project folder, run `git w
 ## How to verify the integration
 
 - `git merge-base --is-ancestor 98b6839 main` checks the laptop and reporting work. Merge `2d145d8` also retains the [rival changes](RIVAL_BALANCE.md), [Xbox handover](XBOX_EDGE_HANDOVER.md) and [consolidated plan](CONSOLIDATED_PLAN.md). Its game and public assets match `d57dfd4`. Both sides of the diagnostics guide and both changelog histories survive.
-- `git merge-base --is-ancestor f615fa0 main` checks both stories, their implementation, approved recordings and escape trial records. See the [campaign notes](../campaigns/HANDOVER.md). Keep the original story branch as a historical checkpoint.
+- Merge `8305681` retained the campaign history. `git merge-base --is-ancestor f615fa0 main` checks both stories, their implementation, approved recordings and escape trial records. See the [campaign notes](../campaigns/HANDOVER.md). Keep the original story branch as a historical checkpoint.
 - `git branch --no-merged main` checks the remaining local branch tips in the primary repository. Use `git status -sb` in each worktree for its separate working state. These checks do not cover the separate trial repositories.
 - The public revision at the start of this work was `050fa9f`. Local integration does not publish a release. Pushing main starts the Pages workflow.
 
