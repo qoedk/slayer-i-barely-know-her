@@ -1,4 +1,7 @@
-// Optional pre-change src snapshot at output/p11/before for matched A/B rows.
+// COURT=morocco node tools/roster-review.mjs --match --menus
+// Copy the comparison revision's src tree to output/next/before first.
+// The snapshot needs a tsconfig.json using jsxImportSource "preact" for TSX dependencies.
+// --menus also refreshes this court's rows in the three shared command sheets.
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -19,13 +22,13 @@ try {
   const url = server.resolvedUrls.local[0]
   await page.route('**/preview.html', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(url + 'preview.html')
-  const { sheets, counts, atlas } = await page.evaluate(
-    async ({ court }) => {
+  const { sheets, counts, atlas, menuRows } = await page.evaluate(
+    async ({ court, menus }) => {
       const T = await import('/node_modules/three/build/three.module.js')
       const {
         settings: { camera: c },
       } = await import('/src/data/harbour.ts')
-      const { courtFor } = await import('/src/i18n/registry.ts')
+      const { courtFor, courts } = await import('/src/i18n/registry.ts')
       const { houses, factionSlug } = await import('/src/data/dynasty.ts')
       const { mountedUnit } = await import('/src/selection.ts')
       const rows = await import('/src/data/portraits.ts')
@@ -72,8 +75,18 @@ try {
               2,
               rival,
             )
-          if (['workers', 'porter', 'baker'].includes(key))
-            return makeVillager(key === 'workers' ? 'fisher' : key, 1, true, art.villagers, false, style).root
+          if (['workers', 'porter', 'baker'].includes(key)) {
+            const actor = makeVillager(
+              key === 'workers' ? 'fisher' : key,
+              1,
+              true,
+              art.villagers,
+              false,
+              style,
+            )
+            if (action) actor.pose(0.32, 'work', 1)
+            return actor.root
+          }
           if (['airbow', 'bomber', 'airlift'].includes(key)) return flyer(owner, key, rival, art)
           if (['wall', 'gate', 'stoneWall', 'turret'].includes(key))
             return rampart(
@@ -198,6 +211,63 @@ try {
         }
       }
       sheets.atlas = sheet.toDataURL()
+      // Airframe rows follow the aircraft catalogue. Buildings use the court registry.
+      // Paint only the requested owner's row, keeping the other courts intact.
+      const menuRows = {}
+      if (menus) {
+        const { airframes, wings } = await import('/src/data/flight.ts')
+        const buildings = courts.map((entry) => entry.id)
+        const strip = canvas(96 * 5, 96)
+        let column = 0
+        for (const [file, ids, keys] of [
+          ['reading-rooms', buildings, ['library']],
+          ['airfields', buildings, ['hangar']],
+          ['air-wings', Object.keys(airframes), wings],
+        ]) {
+          const row = ids.indexOf(owner)
+          const base = new Image()
+          base.src = '/' + file + '.png'
+          await base.decode()
+          if (row < 0 || base.width !== 96 * keys.length || base.height !== 96 * ids.length)
+            throw Error('Unexpected layout for ' + file)
+          const dest = canvas(base.width, base.height)
+          const ctx = dest.getContext('2d')
+          ctx.drawImage(base, 0, 0)
+          ctx.clearRect(0, 96 * row, base.width, 96)
+          if (file === 'airfields') {
+            scene.clear()
+            const key = new T.DirectionalLight(0xffe0b3, 2.67)
+            const rim = new T.DirectionalLight(0xc1e8ff, 1.4)
+            key.position.set(-9, 14, 6)
+            rim.position.set(1, 4, -8)
+            scene.add(key, rim, new T.HemisphereLight(0xd3e7ff, 0xd1a6a0, 1.58))
+            renderer.toneMapping = T.ACESFilmicToneMapping
+            renderer.toneMappingExposure = 1.05
+          }
+          renderer.setSize(288, 288)
+          for (const [j, key] of keys.entries()) {
+            const model = fresh(key)
+            const ground = model.getObjectByName('court-ground')
+            if (ground) ground.visible = false
+            const [pitch, angle] =
+              key === 'library'
+                ? [Math.atan2(11, Math.hypot(4, 8)), Math.atan2(4, 8)]
+                : key === 'hangar'
+                  ? [c.pitch, c.angle]
+                  : [0.44, 0.54]
+            draw(model, pitch, angle, 1, true)
+            ctx.drawImage(renderer.domElement, j * 96, row * 96, 96, 96)
+          }
+          strip.getContext('2d').drawImage(dest, 0, row * 96, base.width, 96, column * 96, 0, base.width, 96)
+          column += keys.length
+          menuRows[file] = row
+          sheets[file] = dest.toDataURL()
+        }
+        sheets.menus = strip.toDataURL()
+        scene.clear()
+        scene.add(sun, new T.HemisphereLight(0xfffaff, 0xffdddd, 2.2))
+        renderer.toneMappingExposure = 1
+      }
       renderer.toneMapping = T.ACESFilmicToneMapping
       for (const [name, size] of [
         ['play', 160],
@@ -231,19 +301,24 @@ try {
         }
         sheets[name] = a.toDataURL()
         if (name === 'play') {
+          ctx.fillStyle = '#192532'
+          for (let i = 0; i < lines; i++) ctx.fillRect(0, i * (size + 22) + size, a.width, 22)
           ctx.filter = 'grayscale(1)'
           ctx.drawImage(a, 0, 0)
           sheets.grey = a.toDataURL()
         }
       }
-      return { sheets, counts, atlas }
+      return { sheets, counts, atlas, menuRows }
     },
-    { court },
+    { court, menus: process.argv.includes('--menus') },
   )
   for (const [name, data] of Object.entries(sheets))
     await writeFile(output + '/' + name + '.png', Buffer.from(data.split(',')[1], 'base64'))
   await writeFile(output + '/counts.json', JSON.stringify(counts, null, 2))
   await writeFile('public/' + atlas + '-atlas.png', Buffer.from(sheets.atlas.split(',')[1], 'base64'))
+  await writeFile(output + '/menuRows.json', JSON.stringify(menuRows))
+  for (const file of Object.keys(menuRows))
+    await writeFile('public/' + file + '.png', Buffer.from(sheets[file].split(',')[1], 'base64'))
   if (process.argv.includes('--match'))
     for (const faction of court ? [court] : ['vikings', 'egypt', 'pelagia']) {
       const rival = faction === 'vikings' ? 'egypt' : 'vikings'

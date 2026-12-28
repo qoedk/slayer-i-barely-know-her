@@ -11,6 +11,9 @@ type Craft = {
   edge: number
   frame: number
   light: number
+  // Some hulls launch down the centre between piers. Keep the waterway clear.
+  sidePiers?: boolean
+  staffGuard?: boolean
   special?: (g: Batch, kind: string, c: number) => void
   crest: (g: Batch, x: number, y: number, z: number, r: number, c: number) => void
 }
@@ -601,6 +604,80 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'kasbah',
+    sidePiers: true,
+    staffGuard: true,
+    army: 'caravan',
+    fleet: 'felucca',
+    cloth: 0x086f68,
+    edge: 0xfdb839,
+    frame: 0x713322,
+    light: 0xfff1cf,
+    crest(g, x, y, z, r, c) {
+      for (const d of sides) {
+        g.box([x + d * r * 0.51, y, z], [r * 0.824, r * 0.824, r * 0.34], c, [0, 0, Math.PI / 4])
+        g.box([x, y + d * r * 0.513, z], [r * 0.73, r * 0.73, r * 0.32], 0x2078a7, [0, 0, Math.PI / 4])
+      }
+      g.rock([x, y, z + r * 0.17], [r * 0.54, r * 0.52, r * 0.31], 0xffc241)
+    },
+    special(g, k, c) {
+      const brass = 0xf5b73f,
+        cedar = 0x642e1e,
+        cream = 0xffebc5
+      if (k === 'house' || k === 'store') {
+        const h = k === 'store' ? 2.16 : 1.04,
+          z = k === 'store' ? 0.07 : 0.86,
+          w = k === 'store' ? 1.61 : 0.883
+        for (const d of sides) g.rod([d * w, 0, z + 1.05], [d * w, h, z + 1.05], 0.059, cedar)
+        for (let j = -3; j <= 3; j++) {
+          const x = j * w * 0.32
+          g.box([x, h + 0.127, z + 0.512], [w * 0.32, 0.076, 1.278], j % 2 ? c : cream, [0.21, 0, 0])
+          g.box([x, h - 0.083, z + 1.127], [w * 0.316, 0.216, 0.063], j % 2 ? c : cream)
+        }
+      }
+      if (k === 'tower' || k === 'outpost') {
+        const h = k === 'tower' ? 3.69 : 2.17,
+          z = k === 'tower' ? 0 : -0.55
+        g.rod([0, h - 0.65, z], [0, h + 0.64, z], 0.081, cedar)
+        if (k === 'tower') {
+          g.rod([0, h + 0.06, z], [0, h + 0.31, z], 0.334, brass, 0.55)
+          g.rock([0, h + 0.56, z], [0.361, 0.678, 0.374], 0xff6524)
+        } else {
+          g.box([0.49, h + 0.31, z], [1.02, 0.609, 0.056], c)
+          g.box([0.448, h + 0.132, z], [1.063, 0.09, 0.062], cream)
+        }
+      }
+      if (k === 'guard') {
+        g.rock([-0.426, 1.48, 0.246], [0.115, 0.33, 0.079], cream, [0, 0, 0.187])
+        g.box([-0.44, 1.252, 0.249], [0.331, 0.066, 0.086], brass)
+        g.box([0.302, 0.727, 0.465], [0.184, 0.184, 0.044], c, [0, 0, 0.785])
+      }
+      if (k === 'ram') {
+        for (const d of sides) {
+          for (const z of [-0.68, 0.64]) g.rod([d * 0.515, 0.46, z], [d * 0.527, 1.245, z], 0.056, cedar)
+          g.box([d * 0.292, 1.325, -0.026], [0.687, 0.105, 1.77], c, [0, 0, -d * 0.325])
+          for (const z of [-0.691, 0.633])
+            g.box([d * 0.292, 1.384, z], [0.712, 0.065, 0.114], brass, [0, 0, -d * 0.325])
+        }
+        g.rod([0, 0.823, 1.25], [0, 0.823, 1.563], 0.366, cedar, 0.407)
+        g.rod([0, 0.823, 1.55], [0, 0.823, 1.789], 0.41, brass, 0.228)
+      }
+      for (const d of sides) {
+        if (k === 'hall' || k === 'library') {
+          const x = d * (k === 'hall' ? 2.126 : 1.11),
+            z = k === 'hall' ? 1.588 : -0.42,
+            h = k === 'hall' ? 3.51 : 2.31
+          g.rod([x, h - 0.145, z], [x, h + 0.305, z], 0.36, cedar, 0.324)
+          g.rod([x, h + 0.3, z], [x, h + 0.823, z], 0.637, c, 0.053, 4)
+          g.ball([x, h + 0.862, z], [0.113, 0.162, 0.113], brass)
+        }
+        if (k === 'warship') g.rod([d * 2.634, 1.09, 0], [d * 2.98, 1.795, 0], 0.118, c, 0.041)
+        if (k === 'warden' || k === 'seer')
+          g.box([d * 0.245, 1.038, -0.224], [0.276, 0.228, 0.357], c, [0.17, 0, -d * 0.48])
+      }
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -712,6 +789,18 @@ export function furnish(root: Group, style: string, kind: string, rival: boolean
       break
     case 'house':
     case 'boathouse':
+      if (kind === 'boathouse' && kit.sidePiers) {
+        for (const d of sides) {
+          const x = d * 1.66
+          // Cradles for spare oars sit along the outer edges of the slip.
+          for (const z of [-0.5, 0.94]) b([x, 0.54, z], [0.48, 0.39, 0.132], f)
+          for (const off of [-0.116, 0.116]) {
+            rod([x + off, 0.758, -0.83], [x + off, 0.758, 1.35], 0.046, l)
+            b([x + off, 0.758, 1.45], [0.153, 0.082, 0.499], c)
+          }
+        }
+        break
+      }
       for (const d of sides) {
         b([d * 0.716, 0.248, 1.48], [0.469, 0.49, 0.617], f)
         for (let j = -1; j <= 1; j++)
@@ -763,7 +852,8 @@ export function furnish(root: Group, style: string, kind: string, rival: boolean
         for (let j = 0; j < 3; j++)
           rod([d * 1.678, 0.695 + j * 0.109, 1.851], [d * 1.678, 0.783 + j * 0.109, 1.851], 0.179, l)
       }
-      crate(-0.759, 1.61, 0.33)
+      if (kit.sidePiers) crate(-1.68, 0.635, 0.35)
+      else crate(-0.759, 1.61, 0.33)
       break
     case 'forge':
       b([1.178, 0.396, 1.545], [0.62, 0.793, 0.579], f)
@@ -822,6 +912,8 @@ export function equip(root: Object3D, army: string, kind: string, role: number, 
     rod = g.rod.bind(g)
   switch (['', 'herbalist', 'mounted', 'patrol', 'valkyrie'][role] || kind) {
     case 'guard':
+      // This guard's existing staff carries the new blade.
+      if (kit.staffGuard) break
       if (army === 'procession') {
         b([0, 0.756, -0.25], [0.513, 0.714, 0.069], c, [0.17, 0, 0])
         b([0, 0.465, -0.32], [0.55, 0.098, 0.073], e)

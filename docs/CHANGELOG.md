@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Morocco unit and building review
+
+- Striped awnings, watch beacon, reinforced Door Knocker and brass-tipped stork bags. Selected the wrapped kasbah headcloth only for Moroccan workers. Separated the healer from the Tile Reader and moved cargo and spare oars onto the piers after review. Added optional single-court command sheets and label-free greyscale to the review tool. First benchmark timed out during a system load spike, completed on repeat. Updated src/render/fittings.ts, src/render/flight.ts, public/reading-rooms.png, public/airfields.png, public/air-wings.png, src/render/folk/costume.ts, src/render/villagers.ts, src/render/morocco.ts, tools/roster-review.mjs and public/morocco-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/morocco.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. Verified five menu sprites and checked that other courts’ shared rows and all four approved portraits kept identical pixels. 300 units on High against 89b0776, FPS 40.0 → 41.9, p95 33.4 → 33.4 ms, median calls 911 → 912, triangles 3,268,282 → 3,337,672. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed rus live on 231a654 via run 52281738717 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Prepare the national icons and finish resizing before changing the Library layout
 
 - In src/voxel-icon.tsx and orders.tsx, start the two existing building images during quiet time after the first playable frame and the aircraft sheet at Crown. Use one low priority request per sheet and keep normal menu loading if the player opens it earlier. Leave the downloads to the menus when the browser requests Data Saver. Added settings.portraitIdleMs to src/data/harbour.ts. No new artwork, settings, save keys or simulation changes.

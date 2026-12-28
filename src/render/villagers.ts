@@ -129,6 +129,8 @@ function limbs(role: VillagerRole, s: number, body: Group, figure: Group, fabric
 /** The sculpt uses centimetres locally. The returned hand anchors follow the
  * wrists so handlines can stay attached through the entire catch. */
 export function makeVillager(role: VillagerRole, seed: number, worker = false, fabric = 'wool', compact = false, style = '') {
+  // Damask is also used in France. Only the kasbah workforce wears the wrapped headcloth.
+  if (style === 'kasbah' && fabric === 'damask') fabric = 'kasbah'
   const root = new Group(),
     figure = new Group(),
     body = new Group()

@@ -67,6 +67,20 @@ export function sandCat(g: Batch) {
   )
 }
 export function caravanGear(kind: Unit, rival: boolean, role: number) {
+  if (kind === 'seer' && role === 1) {
+    // The healer carries mint and a stoppered bottle instead of the Tile Reader's disc.
+    const g = new Batch(true)
+    const cloth = rival ? p[3] : p[1]
+    g.rod([0, 0.12, 0], [0, 0.81, 0], 0.392, linen, 0.229)
+    g.rod([0, 1.28, 0], [0, 1.47, 0], 0.362, cloth, 0.246)
+    g.rod([-0.38, 0.21, 0.17], [-0.38, 1.43, 0.17], 0.048, ink)
+    g.rod([-0.38, 1.34, 0.17], [-0.38, 1.6, 0.17], 0.213, 0x86c64e, 0.106)
+    g.rod([-0.38, 1.59, 0.17], [-0.38, 1.67, 0.17], 0.106, brass)
+    for (const d of both) {
+      g.rock([d * 0.15, 1.56, -0.084], [0.138, 0.312, 0.089], 0x659939, [0.42, 0, -d * 0.69])
+    }
+    return g.mesh()
+  }
   if (kind === 'catapult') {
     const team = rival ? p[3] : p[1]
     const { g: base, arm } = carriage(0x653422, brass, team)
