@@ -53,7 +53,9 @@ The open room now reads the same status updates as the rest of the orders panel.
 
 The [colour and greyscale comparison](art/library-refresh.jpg) uses the Japanese Scroll house against Egypt at Crown, Coast, seed 0, span 28, Low graphics and an 18-pixel minimum in Firefox. The right-hand build was made locally on top of cf7fddd, so both version labels show that base. On the first pair the down arrow stays active when the window shrinks. Both examples at level II give the extra bed. Only the corrected card shows the next upgrade for 60 timber and 25 ore. The last pair shows the **Queued** label during the paid first study. The capture brings the remaining time down to one tick after taking that frame. No costs, stock deductions or level rules changed.
 
-The two new tests passed on all four browser profiles against the corrected production preview. All 24 Library scenarios then passed in one run across the four profiles. The expanded 25-case Firefox run with the larger font minimum covered all 20 courts.
+The two new tests passed on all four browser profiles against the corrected production preview. All 24 Library scenarios then passed in one run across the four profiles. The expanded 25-case Firefox run with the larger font minimum covered all 20 courts. All 25 also passed using the standard Chrome profile, which enlarges the supply and study text and resets it during the same match.
+
+The [bd8a7d8 deployment](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52239033699) passed all 25 public checks with the 18-pixel minimum in Firefox. Chrome passed six additional public checks, including the two new cases, normal text, enlarged text, restoring the original layout, the two keyboard sizes and a named refund.
 
 ## Airfields and encrypted saves
 
@@ -63,6 +65,8 @@ The two new tests passed on all four browser profiles against the corrected prod
 - 926d39c passed 870 automated tests. Both sides of all 20 courts were tested against workers. Three pointer checks for Egypt, Axiom and Japan passed in Chrome, Firefox and WebKit at the deployment path, then again on the public site in Chrome. Each check used a visible worker in front of an enemy building.
 - With b8486d3 on the public URL and in the local archive, Chrome saved a synthetic match with a moving scout at tick 13. A fresh Firefox profile unlocked that file with its password, continued to tick 24 offline and wrote a new backup. A fresh WebKit profile on the public URL opened the newer file with the recovery key. The game used no cookies. This checks file interoperability. Timing and conflict behaviour on a real cloud drive still need a two-device test.
 - After the vault cancellation fix the same test passed again on 86491f2. Chrome on the public site saved the travelling scout at tick 12. Offline Firefox continued to tick 23 and saved a new file. WebKit on the public site opened the later file with the recovery key. None of the three isolated profiles contained cookies. A separate public session opened the Cloud saves controls, restored the pre-integration research queue on seed 981, opened the Library and launched all three battle types on seed 73. The scout button selected one soldier. The Library sheet and the three new score files returned HTTP 200. No console, page or HTTP errors were reported.
+
+On bd8a7d8 the online Chrome profile saved a marching scout at tick 8. Firefox opened it from the local Python archive, continued to tick 19 and created a new file. WebKit unlocked the later save on GitHub Pages with its recovery key. All three profiles were cookie-free. The local archive passed its ZIP integrity test with 1,408 game files. A separate public Chrome profile opened the previous seed 981 research slot, loaded the Library atlas and the Fae, Pelagia and Axiom music, and started each ruleset with WebGL 2 without a console or network error. This test transfers an encrypted file directly. It does not measure a drive provider’s sync.
 
 ## Stopping an automatic file update
 
@@ -77,6 +81,10 @@ The fix in 86491f2 passed the eight focused tests and all 975 automated checks. 
 - On 24d0dee the four fixtures from 1e8a294 matched their original state after stepping forward from tick 101 to 601. Another 180 earlier saves matched, including the next 100 ticks. They covered 60 setups from 5173e7c, 60 paid Workshop queues from 2364e0b and 60 paid Airfield queues from b8486d3. In reverse, I created 60 fresh slots on 24d0dee and checked them on the same build and two earlier ones, 4186fbc and 860289c. All three builds matched at load and after 100 ticks, including two ship orders, a paid air wing, four studies in two Libraries and a carried crown in crown games.
 - I also sent each of the 240 generated slots above through the [in-memory vault transfer test](CLOUD_SAVES.md#rehearse-a-save-migration). The password and recovery key both opened the same contents. Each file restored into another slot with the custom name, title and local match ID omitted. The simulation again matched at load and after 100 ticks.
 - Those fixtures cover all 20 courts and three battle types, with the player format and map varied by court. They do not establish that every older build supports later orders or structures. For example, a version from before b8486d3 does not know about Airfields. Keep a second copy, test a representative save against any proposed destination build and favour a repair on the current line.
+
+## Spoken recordings
+
+The production preview of bd8a7d8 passed the [recording checks](MUSIC.md#queen-voices-exchanges-and-tutorial--28-december-2026) for the courts, rival exchanges and tutorial. Each browser decoded 1,350 different MP3s. The additional tutorial case verifies all 36 files by the identifiers in the lessons. No file was missing or silent in these checks. A signal in a recording cannot tell whether a person can follow the joke during battle.
 
 ## Whole-build verification
 

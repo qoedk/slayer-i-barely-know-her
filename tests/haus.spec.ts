@@ -48,7 +48,7 @@ test('Mother teaches timber, resumes at housing and lets the player graduate', a
   await expect(card).toHaveCount(0)
 })
 
-test('all Mother recordings decode in Chrome with an audible signal', async ({ page }) => {
+test('all Mother recordings decode with an audible signal', async ({ page }) => {
   await page.goto('./?menu')
   const peaks = await page.evaluate(
     async (ids) => {

@@ -91,3 +91,18 @@ bun run build
 bun run test:e2e --config playwright.release.config.ts --project chrome \
   tests/score-loops.spec.ts tests/music.spec.ts -g 'two complete loops|one court loop'
 ```
+
+## Queen voices, exchanges and tutorial · 28 December 2026
+
+The [local playback record](release/voice-decoding.csv) groups the results by browser and recording folder. The production preview of bd8a7d8 contained 988 court clips, 326 exchanges and 36 tutorial clips. The 20 music masters are measured separately above.
+
+```sh
+bun tools/civilisation.ts check
+bun run build
+bun run test:e2e --config playwright.release.config.ts --workers=1 \
+  tests/recordings.spec.ts tests/haus.spec.ts -g 'recordings decode'
+```
+
+The first command checks the registered court names, dialogue IDs, manuscript entries and required files. The browser cases enumerate the shipped voice folders, load the MP3s from a loopback production preview and decode each at 44.1 kHz in an offline context. Each clip must have a positive duration and a peak above 0.01 of full scale. A different case checks the 36 IDs referenced by the tutorial. The test only reads the audio samples. It never uses the speakers, microphone or a speech generator.
+
+All 1,350 distinct files passed in each of Chrome, Firefox and WebKit. All 326 exchange files were shorter than the 11-second guard against stalled playback. The longest exchange file was JP-38 at just under 5.49 seconds in WebKit. JEL-01 was the longest court recording at just under 9.20 seconds. The table reports the duration each decoder returned, including differences of a few frames at file boundaries. The lowest peak in each folder describes its quietest peak measurement. It does not rate intelligibility, acting, synchronisation with captions or audibility under battle alerts. Leave the [listening and rights checks](BETA_TEST.md#listen-on-the-target-laptops) open until a person has done them.

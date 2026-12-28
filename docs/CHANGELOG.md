@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Verify every shipped voice file on three playback engines
+
+- tests/recordings.spec.ts enumerates the 20 registered court voice folders, banter and haus, decodes the files in an offline 44.1 kHz browser context, checks non-zero duration and signal, and verifies that rival lines finish within the exchange timer. The tutorial ID check still lives in tests/haus.spec.ts. Its name no longer assumes a browser. No recording, manuscript ID, caption, audio preference or save field changed.
+- Recorded the measurement procedure and results in docs/MUSIC.md, docs/release/voice-decoding.csv, docs/RELEASE_STATUS.md and docs/RELEASE_REHEARSAL.md. bun tools/civilisation.ts check found all registered manuscripts and recordings. First run passed 18/18 with 1,314 court and exchange files plus the 36 tutorial IDs. The second sweep covered all 1,350 distinct files in the folder scan and rechecked the 36 lesson IDs separately, 18/18 in Chrome, Firefox and WebKit on the local bd8a7d8 production preview. The lowest peak was approximately −9.9 dBFS. The longest exchange file was JP-38 at 5.49 s or less.
+- The bd8a7d8 public build passed 25 larger-text Firefox and 6 Chrome Library checks. Chrome loaded the earlier research slot, atlas, three scores and each ruleset. Public Chrome to offline Firefox to public WebKit passed again with the password and recovery key at ticks 8 and 19. bun run verify passed typecheck, lint, build and all 977 tests (including two local laptop tests outside this commit). The final grouping and tutorial label passed typecheck and lint again. Physical listening, rights clearance and real drive propagation remain open.
+
 ## 2026-12-28 · Codex · Live Library updates for new buildings and completed levels
 
 - Extra checks found two stale controls in the local production build of cf7fddd. With the last page open, changing four rows to one left the down arrow marked unavailable even though three more rows followed. A house completed while the room stayed open was missing from the list. Chrome, Firefox and WebKit all reproduced both problems.
