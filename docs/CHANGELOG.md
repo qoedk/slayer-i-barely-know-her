@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Crown 6 and campaign handover
+
+- Recorded the first [campaign handover](../campaigns/HANDOVER.md) in `68a8021` and the full Crown 6 work in progress in `e257903` on `codex/both-campaigns`. Updated the handover and [checklist](../campaigns/CHECKLIST.md) to reflect the committed files. No push, main integration or deployment.
+- The escape combines table cover or a stolen seal with the captain's orchestra passage or a gallery assault. Free the admirals to turn the guns on the cutter, or bring the riders to the stable winch. Both groups and the queen must reach the quay. Added `src/sim/storyBreakout.ts`, `src/render/storyCaptain.ts`, `src/render/storyPrison.ts` and `tests/storyBreakout.test.ts`. The [file inventory](../campaigns/HANDOVER.md#crown-6-files-committed-in-e257903) lists the related rules, field controls, sound, text, validation and tools.
+- The existing `ravenfjord.campaign.1.byoc` book adds `battle.breakout`. No new storage key. An older in-progress chapter 6 record can require recovery from `.chapters`, losing the active battle and pending order. Exact continuation is open.
+- Preserved the earlier [32 escapes](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-handover.csv) and [eight retries](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-retry.csv). No tests were rerun for these commits at the owner's request. The duplicate Playwright title, revised cast sweep, visual comparisons, sound, remaining mission tuning and final regressions are open.
+
 ## 2026-12-28 · Codex · Approved Takeover performances
 
 - The owner approved all remaining lines in the implementation chat. This clears the earlier recording hold. Listened to and verified Sari GP-04, GP-07, GP-26, GP-32 and GP-40, Producer GP-41, Carpenter GP-42 and GP-43, Yrsa GP-44 and Shah GP-45 and GP-46. Eleven levelled, dialogue-only game exports in public/takeover. Sari IN-10 unchanged. Private trailer sources and production metadata stayed outside Git. No synthesis, upload or deployment.

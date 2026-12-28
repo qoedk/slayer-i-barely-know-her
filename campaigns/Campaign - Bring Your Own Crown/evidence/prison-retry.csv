@@ -1,0 +1,9 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+byoc6,9,AAAAA,A,3,605,royal,A,2,356,1510,0
+byoc6,9,AAAAA,B,3,2322,hostage,B,2,356,1879,0
+byoc6,9,AAAAB,A,3,582,royal,A,2,329,1470,0
+byoc6,9,AAAAB,B,3,2299,hostage,B,2,329,1820,0
+byoc6,9,BAAAA,A,3,1191,royal,A,2,715,2124,0
+byoc6,9,BAAAA,B,3,2782,hostage,B,2,715,2404,0
+byoc6,9,BAAAB,A,3,998,royal,A,2,531,1917,0
+byoc6,9,BAAAB,B,3,2619,hostage,B,2,531,2155,0

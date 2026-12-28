@@ -1,17 +1,19 @@
 # Campaign handover · 28 December 2026
 
-**Paused at Bring Your Own Crown, chapter 6, All rise.** The owner will open and direct the next chat. Both campaigns can be played locally. The six browser journeys reached their endings on earlier builds. The current build still needs tuning, visual review, integration with newer game work and full regression testing. Nothing has been published.
+**All campaign work is committed locally on `codex/both-campaigns`.** The revised prison escape in Bring Your Own Crown, chapter 6, is in `e257903`. This handover and the two Crown 6 trial records follow it. The owner will open and direct the next chat. No code needs to be recovered from a patch or a different checkout.
+
+**Paused at All rise.** Both campaigns can be played locally. The six browser journeys reached their endings on earlier builds. The [duplicate Playwright title](#remaining-work-when-the-owner-resumes), [older Crown 6 checkpoints](#older-crown-6-saves) and [visual review](#visual-work-still-open) remain open. No tests were rerun for these commits. Tuning, integration with newer game work and full regression testing remain. Nothing was pushed or deployed.
 
 [Checklist](CHECKLIST.md) · [Crown log](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Takeover log](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual evidence](REVIEW.md) · [Saves](SAVES.md) · [Changelog](../docs/CHANGELOG.md)
 
 ## Start the next chat
 
-Open the **existing f799 worktree** on `codex/both-campaigns`. A new checkout of the branch will omit 26 files of work in progress. This is a useful first message for a read-only handover.
+Open the **existing f799 worktree** on `codex/both-campaigns`. The local branch now contains all 26 Crown 6 files, including the four that were previously untracked. This is a useful first message for a read-only handover.
 
 > Read campaigns/HANDOVER.md and campaigns/CHECKLIST.md in the existing f799 worktree. Check the current branch, commits, working files and the newer main work. Tell me what you found, including the Crown 6 test blocker. Preserve all local changes. Wait for my direction before editing, integrating branches, publishing or deploying.
 
-1. Run `pwd`, `git status --short --branch`, `git diff --cached --stat`, `git log -3 --oneline` and `git worktree list`. Check the four new files below as well as the tracked diff. Keep the existing branch and the shared checkout intact.
-2. Read [AGENTS.md](../AGENTS.md), the ignored root RTF, the latest [changelog](../docs/CHANGELOG.md), [CLAUDE.md](../CLAUDE.md), [design](../docs/DESIGN.md), [workflow](../docs/WORKFLOW.md) and [dialogue bible](../docs/DIALOGUE_BIBLE.md). If the RTF is absent here, its copy is in the original shared checkout. Its open Xbox and rival playtest items belong to separate work. The local `output/rival-balance/START_HERE.md` there explains the other checkout and overlap. Keep those notes and the private play reports outside Git.
+1. Run `pwd`, `git status --short --branch`, `git diff --cached --stat`, `git log -3 --oneline` and `git worktree list`. The campaign code is on this branch. Leave the other worktrees intact.
+2. Read [AGENTS.md](../AGENTS.md), the ignored root RTF, the latest [changelog](../docs/CHANGELOG.md), [CLAUDE.md](../CLAUDE.md), [design](../docs/DESIGN.md), [workflow](../docs/WORKFLOW.md) and [dialogue bible](../docs/DIALOGUE_BIBLE.md). If the RTF is absent here, its copy is in the original shared checkout. Its Xbox, public beta and rival playtest items belong to separate work. The local `output/rival-balance/START_HERE.md` there explains the other checkout and overlap. Keep those notes and the private play reports outside Git.
 3. Before any further implementation read the [complete commission](BUILD_BOTH.md), the [campaign index](README.md) and each story's three source documents. Use the treatments for the scenes and the decision trees for the precise consequences. The old Garden Party proposal is separate.
 
 | Story | Treatment | Orders and tests | Mission brief |
@@ -21,21 +23,21 @@ Open the **existing f799 worktree** on `codex/both-campaigns`. A new checkout of
 
 ## What is on disk
 
-The original brief was in `afeaae9`. Work began from `5b44e0b`, moved through `a7e0fd2` and was replayed onto `1c3cc4e`. The last implementation commit is **`5e62998`**. The handover commit contains only this file. This snapshot supersedes the earlier working status in the checklist.
+The original brief was in `afeaae9`. Work began from `5b44e0b`, moved through `a7e0fd2` and was replayed onto `1c3cc4e`. The first handover in `68a8021` described pending work. Commit **`e257903`** records that entire implementation, unchanged since the initial handover.
 
-| Local reference when checked | Revision | Relationship before the documentation commit |
+| Local reference | Revision | State at this update |
 | --- | --- | --- |
-| `codex/both-campaigns` | `5e62998` | 15 implementation commits since `1c3cc4e`, plus the uncommitted changes below |
-| `origin/main` | `050fa9f` | 62 commits since the same common ancestor. This is the local tracking ref at handover. |
-| `main` | `02831a0` | 63 commits since the common ancestor, including later rival balance and diagnostics work |
+| `codex/both-campaigns` | `e257903` | Latest implementation commit. The updated handover and evidence follow it. |
+| `origin/main` | `050fa9f` | Local tracking ref at handover. |
+| `main` | `61071ac` | Separate local main worktree. The older overlap comparison below used `02831a0`. |
 
-No fetch, merge, rebase or change to the other worktrees was made for this handover. Recheck the refs before any integration. The owner's separate main checkout and the older shared folder are different worktrees. A clean checkout of either is missing the campaign branch.
+No fetch, merge, rebase or change to the other worktrees was made for this handover. Recheck the refs before any integration. The owner's separate main checkout and the older shared folder are different worktrees.
 
-### Preserve the Crown 6 changes
+### Crown 6 files committed in e257903
 
-All 22 modified files and four untracked files belong together. The working tree includes the following changes relative to `5e62998`.
+The commit contains 22 modified files and four new files. Use `git show e257903` for the complete implementation diff. The earlier local recovery patch duplicates this commit and should be left unused.
 
-| Area | Modified files | New, untracked files |
+| Area | Modified files | New files |
 | --- | --- | --- |
 | Layout and rules | `src/data/stories.ts`, `src/data/storyMaps.ts` | |
 | Simulation | `src/sim/harbour.ts`, `storyBattle.ts`, `storyEncounters.ts`, `storyEvents.ts`, `storyPlan.ts`, `storyRecords.ts` in the same folder | `src/sim/storyBreakout.ts` |
@@ -44,11 +46,9 @@ All 22 modified files and four untracked files belong together. The working tree
 | Game, interface, sound and saves | `src/game.ts`, `src/storyOrders.tsx`, `src/storyPercussion.ts`, `src/storySave.ts` | |
 | Trials and comparisons | `tools/storyCasting.ts`, `tools/storyFields.spec.ts`, `tools/storyLook.mjs` | `tests/storyBreakout.test.ts` |
 
-A **local recovery copy** is in `playwright-report/campaigns/handover-5e62998/crown6.patch`. It includes all 26 files and no recordings, profiles or documentation. It is ignored by Git and can disappear if the reports directory is cleared. Keep it until the work is safely recorded. SHA-256 is `024314edf83284b128cfc95d4069697d0ac41a7a5d0052cc904f22261ae6b978`. A forward application to temporary copies of the 22 originals reproduced all 26 working files byte for byte. A reverse dry run against the live tree also passed. **The working tree already has these changes.** Only use the patch for recovery on a matching clean source tree after checking the base, hash and `git apply --check`. The Git commit alone cannot restore this work.
-
 ### Overlap with main
 
-A read-only three-way text comparison used the common ancestor, the campaign working files before this documentation change and local main at `02831a0`. It found 20 common paths. These counts describe text conflicts in temporary copies. No integration was attempted.
+The earlier read-only three-way comparison used `1c3cc4e`, the campaign files that became `e257903` and local main at `02831a0`. It found 20 common paths. These counts describe text conflicts in temporary copies. No integration was attempted.
 
 | Conflicting regions per file | Paths |
 | --- | --- |
@@ -56,7 +56,7 @@ A read-only three-way text comparison used the common ancestor, the campaign wor
 | 1 | `docs/CHANGELOG.md`, `src/game.ts`, `src/render/homestead.ts`, `src/render/realms.ts`, `src/sim/battle.ts`, `src/sim/march.ts` |
 | 0 | `docs/ROADMAP.md`, `src/court.tsx`, `src/main.tsx`, `src/render/queen.ts`, `src/render/queen/face.ts`, `src/render/war.ts`, `src/render/wilds.ts`, `src/sim/harbour.ts`, `src/sim/realm.ts`, `src/sim/scouting.ts`, `src/sim/settlement.ts` |
 
-The **uncommitted** overlap is `src/game.ts` and `src/sim/harbour.ts`. Preserve the campaign launch and restore path, the first frozen frame, command ownership, the queen's guard signal and mission-specific suppression of ordinary raids and victory. Also protect main's worker assignments, harvesting, disband and passenger rules, recovery, prices, garden art, performance work and activity logs. Check each merged behaviour in a campaign and in an ordinary match. The owner controls when integration happens.
+The Crown 6 commit touches two of those shared files, `src/game.ts` and `src/sim/harbour.ts`. Preserve the campaign launch and restore path, the first frozen frame, command ownership, the queen's guard signal and mission-specific suppression of ordinary raids and victory. Also protect main's worker assignments, harvesting, disband and passenger rules, recovery, prices, garden art, performance work and activity logs. Check each merged behaviour in a campaign and in an ordinary match. The owner controls when integration happens.
 
 ## What was built
 
@@ -91,6 +91,8 @@ Home → **Campaigns** → select a story → **New campaign** → choose the qu
 | `67e0789`, `aa5e1f0` | Fought the palace counterattack and held both banks with the owners' actual holdings. |
 | `37afcdb`, `e9a9187` | Staged the keys on the flagship, protected the frozen first frame, and built the tow, siege and post-house rescues. |
 | `5e62998` | Added the eleven approved gameplay exports and checked playback of all twelve cues in Chrome. |
+| `68a8021` | Recorded the first campaign handover. |
+| `e257903` | Committed the revised prison escape, both rescue orders, guard signal, field and cinematic work, checkpoint validation and trial tools. |
 
 ## Bring Your Own Crown · chapter status
 
@@ -101,11 +103,11 @@ Home → **Campaigns** → select a story → **New campaign** → choose the qu
 | 3 · One of a kind | Tow the royal party or breach the yard. Save the postmistress and ledger from the fire. Copies or the private handwriting lead to different ways of catching the barge. | [760 cast runs](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/landings.csv), 13,596 reads and [eight retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/landingretry.csv). |
 | 4 · Six men to carry an aunt | Intercept the moving barge via riders at the lock or the printer's signal. Take the press or circulate the plates to open the next entrance. | [Lock](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/lock.jpg) and [signal](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/signal.jpg). Recheck both interceptions, disruption during boarding and the deadline with other casts. |
 | 5 · Return to Sender | Take the front door or back stair, bring the keeper and bird to the postmistress and see the reply enter the ally's sleeve. Expose the runner or take the seal. | [Pigeon](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/pigeon.jpg) and [signet](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/signet.jpg). Review movement, loss and spoiler timing for different allies. |
-| 6 · All rise | The signed plate, supper and captain lead to four approaches and two rescue orders. Both groups must reach the quay. The first rescue determines support at home. | The original mission is committed. The revised escape below remains in the working tree. |
+| 6 · All rise | The signed plate, supper and captain lead to four approaches and two rescue orders. Both groups must reach the quay. The first rescue determines support at home. | The revised escape is committed in `e257903`. Browser and visual work remains open. |
 | 7 · The wrong side of your own gate | Approach by mill race or quarry. Use the battery or breach. Free the six workers and rebuild, or mobilise at the ovens. Retake the hall and spare the captain or free the bearers. | The first version appears in the [pilot log](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/pilots.csv). Recheck all eight combinations, especially the slow rebuilding path and enemy pressure. |
 | 8 · The second sitting | The captain clears a landing or the bearers recall one company. The earned operation is the tower and palace, three masts, or recall and evacuation. | Both tactics reached each [ending in the pilots](#six-earned-browser-routes). Repeat both chapter 7 benefits with every tactic and review the plate, stamp and dance. |
 
-### Crown 6 working changes after 5e62998
+### Crown 6 escape in e257903
 
 The former ally now commands the guards at supper. Chapter 5A gives cover and the old rival's archers. 5B takes the seal past the cordon. Independently, 1A gets the captain to turn away for four uninterrupted beats of 16 ticks each. 1B fights through a working gallery grille. The order panel sends guards ahead before the queen joins them. A manual move or halt supersedes that instruction. Earlier versions sent her too far ahead and lost her before the rescue.
 
@@ -113,18 +115,18 @@ The former ally now commands the guards at supper. Chapter 5A gives cover and th
 - **B · Riders first.** Escort the first group to the stable court and hold the winch for 80 continuous ticks. The service gate changes hands and the party can reach the admirals. Withdrawing the queen resets the hold.
 - **Both orders.** Free the second group within 1,600 ticks of freeing the first. The final tick counts. An abandoned group under enemy guard can be recaptured after 240 ticks. A free guard can take over from a fallen escort. The queen and two distinct escorts must make the quay. Defeat after commitment restores the split with the same order. See [save compatibility](#older-crown-6-saves).
 
-### What was tested on this working tree
+### Earlier Crown 6 trials
 
 The first wider simulation covered 380 ordered lead and ally pairs with both orders. All 760 won with 15,751 checkpoint reads, but 146 rider runs could open the grille in exactly 80 ticks. The riders were already too close to the winch. Their position moved to (65, −8) and the queen's guard post to (67, −10). The earlier temporary log is gone. **Repeat the 760 cases on the revised layout** using `bun tools/storyCasting.ts 6`. Check the time from release to opening as well as the win count.
 
-- **32 revised escape runs.** Seed 9, Japanese lead, Egyptian ally, Viking rival, banquet terrain 5, placement 0, Normal, mode 0, personality 0, speed 1. In `tests/storyPlay.ts`, call `play({ ...fixed, orders }, choice, true, delay)` for prefixes `AAAAA`, `AAAAB`, `BAAAA`, `BAAAB`, each choice A and B and delays 0, 60, 120 and 240 per phase. All 32 won through normal movement with 512 restored checkpoints. Time to open after the first rescue was 134–363 ticks for the guns and 127–400 for the grille. The second release took at most 950 of 1,600 ticks. Every row ended with two escorts and a living queen.
-- **Eight fresh defeats and retries.** Run `bun tools/storyRetries.ts byoc6 3 AAAAB`, changing the prefix for the other three approaches. Withdrawing during phase 3 lost the queen four times and the hostages four times. Each retry restored phase 2 with the same pending order. Each second attempt won. No ending award belongs to this chapter.
+- **[32 revised escape runs](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-handover.csv).** Seed 9, Japanese lead, Egyptian ally, Viking rival, banquet terrain 5, placement 0, Normal, mode 0, personality 0, speed 1. In `tests/storyPlay.ts`, call `play({ ...fixed, orders }, choice, true, delay)` for prefixes `AAAAA`, `AAAAB`, `BAAAA`, `BAAAB`, each choice A and B and delays 0, 60, 120 and 240 per phase. All 32 won through normal movement with 512 restored checkpoints. Time to open after the first rescue was 134–363 ticks for the guns and 127–400 for the grille. The second release took at most 950 of 1,600 ticks. Every row ended with two escorts and a living queen.
+- **[Eight defeats and retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-retry.csv).** Run `bun tools/storyRetries.ts byoc6 3 AAAAB`, changing the prefix for the other three approaches. Withdrawing during phase 3 lost the queen four times and the hostages four times. Each retry restored phase 2 with the same pending order. Each second attempt won. No ending award belongs to this chapter.
 - **Ten focused tests passed** in `tests/storyBreakout.test.ts`. They cover the four beat cues, all eight paths, manual halt, the last rescue tick, an airborne shot, the interrupted winch and orchestra, replacement or recapture, an escort left behind and malformed records. The beat test checks timing in code. The revised sound and captain still need inspection in the browser.
-- **Browser discovery failed before launch.** The Crown gallery and Takeover perimeter fixtures both use `opened` in `tools/storyFields.spec.ts`. The [handover](#remaining-work-when-the-owner-resumes) records the first fix. The visual pass, production build of the last changes and full regressions are open. The two new trial logs are local only, in `playwright-report/campaigns/handover-5e62998/` as `prison-handover.csv` and `prison-retry.csv`.
+- **Browser discovery failed before launch.** The Crown gallery and Takeover perimeter fixtures both use `opened` in `tools/storyFields.spec.ts`. The [handover](#remaining-work-when-the-owner-resumes) records the first fix. The visual pass, production build of the last changes and full regressions are open.
 
 ### Older Crown 6 saves
 
-The revised validator requires `battle.breakout` in a chapter 6 checkpoint. The save version and keys are unchanged. A local fixture from `5e62998` at tick 469, phase 3, with prefix `AAAAB` and order A was accepted by that revision. The working code reported it as corrupt and left it untouched until explicit recovery. In a memory-only store, restoring the small chapter record retained the prefix, Japan, Egypt and Viking cast and the archived `BAAAABBA` victory. It discarded the active battle and pending order. The player starts the chapter again. No browser profile was used. Exact continuation of an older mid-chapter save remains unresolved.
+The revised validator requires `battle.breakout` in a chapter 6 checkpoint. The save version and keys are unchanged. A local fixture from `5e62998` at tick 469, phase 3, with prefix `AAAAB` and order A was accepted by that revision. The revised code reported it as corrupt and left it untouched until explicit recovery. In a memory-only store, restoring the small chapter record retained the prefix, Japan, Egypt and Viking cast and the archived `BAAAABBA` victory. It discarded the active battle and pending order. The player starts the chapter again. No browser profile was used. Exact continuation of an older mid-chapter save remains unresolved.
 
 ### Visual work still open
 
@@ -168,16 +170,16 @@ The Crown pilots used a Japanese lead, Egyptian friend and Viking rival. Takeove
 
 ### Simulation, saves and playback
 
-- **Rechecked at handover.** `bun run test tests/stories.test.ts tests/storyBreakout.test.ts` passed 15 tests across two files. The five resolver tests include all **4,352** complete histories before cast repetition, every prefix, a tie with an opening vote for a loser and all 18 changed-order pairs. Crown gives 110 Crown, 80 Courts and 66 Pact results. Each of the three Takeover ownership choices gives 896 Judges, 1,920 Crowd and 1,280 Street, split evenly by first elimination. This measures branching. The pilot table measures browser play.
-- **Also rechecked.** `bun run typecheck` and focused ESLint on nine changed source and test files passed. The [Crown 6 working pass](#what-was-tested-on-this-working-tree) has 32 fresh wins with 512 restored checkpoints, plus eight deliberate losses followed by eight wins. An earlier 225-test campaign run across 22 files was after Crown 3. No full-project result is claimed for this snapshot.
+- **Before the first handover.** `bun run test tests/stories.test.ts tests/storyBreakout.test.ts` passed 15 tests across two files. The five resolver tests include all **4,352** complete histories before cast repetition, every prefix, a tie with an opening vote for a loser and all 18 changed-order pairs. Crown gives 110 Crown, 80 Courts and 66 Pact results. Each of the three Takeover ownership choices gives 896 Judges, 1,920 Crowd and 1,280 Street, split evenly by first elimination. This measures branching. The pilot table measures browser play.
+- **Earlier focused checks.** `bun run typecheck` and focused ESLint on nine changed source and test files passed. The [Crown 6 trials](#earlier-crown-6-trials) recorded 32 wins with 512 restored checkpoints, plus eight deliberate losses followed by eight wins. An earlier 225-test campaign run across 22 files was after Crown 3. No full-project result is claimed for this snapshot.
 - **Earlier movement and recovery evidence.** The two progress logs link the original 404 simulation wins at each delay, with 4,709 reads at zero ticks and 4,860 at 60 ticks. The 48 withdrawal cases cover both orders in all 24 scenarios. Later chapter-specific trials have their own revisions and conditions. Rerun these after integration and tuning.
 - **All 12 Takeover recordings approved.** The owner cleared the outstanding takes. Sari has GP-04, GP-07, GP-26, GP-32, GP-40 and IN-10. Producer has GP-41, Carpenter GP-42 and GP-43, Yrsa GP-44, Shah GP-45 and GP-46. [Take sheet](Campaign%20-%20Neighbourhood%20Takeover/evidence/takes.csv) and [playback checks](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md#28-december--approved-dialogue). Fourteen targeted Chrome tests passed. GP-40 belongs only to Sari's elimination, GP-44 to solo Yrsa and IN-10 to the palace loss under either sash. Earlier holds in the dated logs are superseded.
 - **Privacy.** Only game exports are in `public/takeover` and the existing IN-10 in `public/sari`. Keep private sources, production metadata, browser profiles and raw reports local. Preserve manuscript IDs and captions. Any additional missing take must be flagged by speaker and ID. Never substitute browser or operating-system speech.
 
 ## Remaining work when the owner resumes
 
-1. **Unblock the campaign browser suite.** At handover `bun run test:e2e --config story.playwright.config.ts --list` exited 1 before launching a browser. `tools/storyFields.spec.ts` declares two fixtures called `opened` at lines 63 and 133. The new Crown 6 gallery and Takeover 11 perimeter both register as `live field opened`. Give the gallery a distinct name such as `galleryOpen`, retain both tests and repeat discovery. This is the first known failure on the working files.
-2. **Finish Crown 6.** The [working changes](#crown-6-working-changes-after-5e62998) describe the current mechanics, timing correction, loss checks and remaining visual work. Rerun all 760 cast cases after moving the riders. Check old and new save records, the 14 field views at two sizes, the four beats, the cinematic captain and the staged throne. Format the new files, review the entire source diff including untracked files, then record the implementation separately when requested.
+1. **Unblock the campaign browser suite.** Before the first handover `bun run test:e2e --config story.playwright.config.ts --list` exited 1 before launching a browser. `tools/storyFields.spec.ts` declares two fixtures called `opened` at lines 63 and 133. The new Crown 6 gallery and Takeover 11 perimeter both register as `live field opened`. Give the gallery a distinct name such as `galleryOpen`, retain both tests and repeat discovery. The duplicate title remains in `e257903`.
+2. **Finish Crown 6.** The [chapter notes](#crown-6-escape-in-e257903) describe the current mechanics, timing correction, loss checks and remaining visual work. Rerun all 760 cast cases after moving the riders. Check old and new save records, the 14 field views at two sizes, the four beats, the cinematic captain and the staged throne. Review the full diff of `e257903` and address formatting alongside the remaining fixes.
 3. **Finish Crown 7 and revisit 1, 4 and 5.** Check all eight combinations of mill race or quarry, guns or riders, and veterans or rescued builders. Confirm the occupied capital uses its owner's architecture. In 1, 4 and 5 vary the cast, lose a carrier, miss the lock and test the keeper and pigeon. Inspect locked chapters, loading, captions and tooltips for early spoilers.
 4. **Recheck all six finales.** Exercise both chapter 7 benefits in each Crown battle and all eight bridge, fan and entrance combinations in each Takeover battle. Check both Hostesses × three owners × three battles × two tactics. Try exhausting guards, crew or resources at boarding and simultaneous holds. Verify that a genuine loss offers a useful retry. Review the final action and reaction for each cast, owner and tactic.
 5. **Complete presentation and recovery checks.** Follow the [mandatory comparison procedure](../docs/DESIGN.md#side-by-side-visual-review) on all changed visuals. Include motion, colour-independent cues, owner changes, playing zoom, crowded selections, small and wide layouts, focus and keyboard access. Check reloads before and after commitment, ending unlock and replay, stale tabs, failed writes, unavailable storage, expired launches and mode changes.

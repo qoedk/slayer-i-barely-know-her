@@ -2,7 +2,7 @@
 
 ## Both campaigns · 28 December 2026
 
-**Now working on Crown 6 · All rise.**
+**Paused at Crown 6 · All rise.** The escape is committed locally in `e257903`. See the [handover for the next chat](HANDOVER.md).
 
 ✓ Done and checked　 ○ Still to do
 
@@ -22,10 +22,12 @@
 - ✓ Complete the second gameplay and visual pass on Takeover 1–11.
 - ✓ Check Crown 2 and 3 with all 380 ordered cast pairs and both orders per pair.
 - ✓ Pass 225 campaign tests, type checking and lint after the post-house changes.
+- ✓ Build both Crown 6 rescue routes, including the blockade, stable grille, replacement escorts and retry at the split.
+- ✓ Record [32 Crown 6 wins](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-handover.csv) across eight combinations and [eight losses followed by successful retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/prison-retry.csv).
 
 ### Gameplay and polish
 
-- ○ **Crown 6** · Make the first rescue open a playable route through the blockade or stable court. Test all eight combinations and retries.
+- ○ **Crown 6** · Resolve the duplicate `live field opened` fixture, address older checkpoints, rerun the 760 cast cases after moving the riders and finish the browser, sound and visual review.
 - ○ **Crown 7** · Test the occupied capital, both approaches, both relief forces and both mobilisation paths together.
 - ○ **Crown 1, 4 and 5** · Finish the rescue, lock pursuit and aviary review with varied casts and deliberate losses.
 - ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
