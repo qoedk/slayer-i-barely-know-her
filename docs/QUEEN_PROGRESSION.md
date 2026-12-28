@@ -28,7 +28,7 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Arctic · Aurora Borealness | Strong cheek planes, compact silhouette, balanced steps | Narwhal dives and resurfaces through the aurora | [✓](art/queens/arctic.jpg) | [✓](art/queens/arctic-legend.jpg) |
 | Rus · Catherine the Extra | Precise chin tilt, dancer’s carriage, emphatic wrists | Ballroom bear dances around her and clears her train | [✓](art/queens/rus.jpg) | [✓](art/queens/rus-legend.jpg) |
 | Morocco · Casablanca Blanca | Graphic profile, sidelong smile, gliding steps | Lantern fox runs with its light visible on pale ground | [✓](art/queens/morocco.jpg) | [✓](art/queens/morocco-legend.jpg) |
-| Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | Open | Open |
+| Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | [✓](art/queens/amazons.jpg) | [✓](art/queens/amazons-legend.jpg) |
 | Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | Open | Open |
 | Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | Open | Open |
 | Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | Open | Open |

@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Hippolyta Hotness and her armoured panther
+
+- src/data/queenIdentity.ts, src/render/queen.ts and src/render/queen/{face,performance,amazons}.ts give Hippolyta a square jaw, a break in one brow, a high ponytail and a sprinter’s stance. She draws her fists back in opposition and steadies her head above the moving shoulders. The eagle appears on the dark breastplate and on the panther at Legend. The flags now ripple from the poles.
+- Compared [Hearth through Legend](art/queens/amazons.jpg) against the Greek armour, Andean feathers and Malian cat. Replaced an overhanging disc with a band contoured to her head and lifted two ridges clear of the armour. Checked the beard, portrait, silhouette from behind and both queens in crowds. Fitted the last three stages in src/data/wardrobe.ts.
+- [Pounce and recovery](art/queens/amazons-legend.jpg) use independent forelegs, hindlegs, tail and tip. The old flight came within 0.045 game units of the costume in 26 turns, 26 walks and 21 reveals of 120 each. All 360 new samples cleared. tests/royals.test.ts checks wrist swing, cloth and the panther’s joints.
+- Passed 20 Legend checks, 35 character and beard checks, types, lint, build and four Chrome tests covering both graphics modes, old save, return, wardrobe and rematch. [Render record](QUEEN_RENDER_CHECKS.md). No profile, battle, dialogue or recording changes. Catherine’s 5296ecd passed both public checks. Llama Del Slay follows.
+
 ## 2026-12-28 · Codex · Casablanca Blanca and the seventh lantern
 
 - In src/data/queenIdentity.ts and src/render/queen/{portrait,performance}.ts Casablanca glances over her half-rimmed mint spectacles before inviting the visitor in. Broad shoulders and a high cheek meet an asymmetric smile. Her shoulders turn a beat behind her hands.

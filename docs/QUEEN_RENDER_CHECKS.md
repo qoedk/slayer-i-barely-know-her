@@ -44,3 +44,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Catherine the Extra | WebGL 1 | 2.21 | 28 | 18.2 | 616 | 19.8 | 254 / 17 → 254 / 17 |
 | Casablanca Blanca | WebGL 2 | 2.13 | 36 | 17.8 | 470 | 20.4 | 189 / 62 → 189 / 62 |
 | Casablanca Blanca | WebGL 1 | 2.16 | 36 | 18.1 | 636 | 21.3 | 257 / 15 → 257 / 15 |
+| Hippolyta Hotness | WebGL 2 | 1.61 | 30 | 18.6 | 445 | 20.3 | 179 / 63 → 179 / 63 |
+| Hippolyta Hotness | WebGL 1 | 1.62 | 30 | 18.2 | 611 | 20.3 | 248 / 15 → 248 / 15 |

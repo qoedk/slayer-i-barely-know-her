@@ -262,4 +262,24 @@ export const performances: Partial<Record<QueenDesign['regalia'], Performance>> 
       hand.rotation.set(0.52 * Math.cos(t) + 0.27 * flourish, s * (0.21 * Math.sin(2 * t) + 0.06 * step), s * (0.43 * Math.cos(t - 0.73) - 0.06))
     },
   },
+  amazons: {
+    // A sprinter's counter-rotation. The chin stays level as each fist comes forward.
+    pose(upper, head, time, step, flourish) {
+      const wind = Math.sin(time * 2.45)
+      upper.rotation.x += 0.13 * step ** 2 + 0.05 * wind - 0.07 * flourish
+      upper.rotation.y += 0.22 * step + 0.09 * wind
+      head.rotation.y -= 0.2 * step + 0.13 * wind
+      head.rotation.x += 0.05 * Math.sin(time * 3) - 0.07 * step ** 2
+      head.rotation.z += 0.044 * Math.sin(time * 2.45)
+    },
+    gesture(arm, s, time, step, flourish) {
+      const beat = 0.18 * Math.sin(time * 2.45 + 0.64)
+      arm.rotation.x += s * (0.66 * step + beat) - (s > 0 ? 0.45 : 0.17) * flourish
+      arm.rotation.y = -s * (0.11 + 0.21 * flourish)
+      arm.rotation.z += s * (0.05 * Math.cos(time * 2.45) + 0.28 * flourish)
+    },
+    wrist(hand, s, time, step, flourish) {
+      hand.rotation.set(0.13 * Math.sin(time * 2.45) - 0.12 * step * s, s * (-0.24 + 0.27 * flourish), s * (0.14 - 0.16 * step))
+    },
+  },
 }

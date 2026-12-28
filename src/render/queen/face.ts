@@ -189,7 +189,18 @@ function eye(parent: Group, s: number, palette: QueenDesign['makeup'], shape?: I
   const brow = new Sculpt()
   const lift = s < 0 ? shape?.brow[3] ?? 0.55 : 0
   const browAt = (x: number, y: number): P => [s * x, y, faceZ(s * x, y) + 0.45]
-  brow.line(
+  if (shape?.detail === 'notch' && s < 0) {
+    // A break in the actual arch follows the expression when it lifts.
+    const colour = horizon ? 0x271720 : 0x672411
+    brow.line(
+      [browAt(1.47, 3.87), browAt(2.14, 4.35), browAt(4.62, 5.14 + lift), browAt(5.23, 5.18 + lift)],
+      [0.29, 0.83, 0.91, 0.73], colour, 10, 14,
+    )
+    brow.line(
+      [browAt(6.14, 5.11 + lift), browAt(6.92, 4.74 + lift), browAt(8.43, 3.15)],
+      [0.66, 0.59, 0.02], colour, 10, 10,
+    )
+  } else brow.line(
     [
       browAt(1.47, 3.87),
       browAt(2.14, 4.35),

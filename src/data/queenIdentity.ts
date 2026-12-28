@@ -26,6 +26,7 @@ export interface Identity {
     | 'crystal'
     | 'heart'
     | 'specs'
+    | 'notch'
   // Tailor both sleeves and all layers of the gown to the same body.
   figure: [
     shoulders: number,
@@ -230,5 +231,19 @@ export const identities: Partial<Record<QueenDesign['regalia'], Identity>> = {
     figure: [1.21, 1.11, 1.16, 1.27, 1.13, 0.99, 0.56],
     gesture: [1.76, 2.1, 1.22, 0.18, 1.11],
     walk: [1.08, 0.88, 0.36, 1.23, 0.031, 0.88],
+  },
+  // Hippolyta takes the starting line. The one lifted eyebrow and grin anticipate a challenge.
+  amazons: {
+    outline: [10.22, 10.02, 1.15, 1.33, 0.77],
+    cheek: [5.75, -1.47, 0.93],
+    eye: [4.54, 1.08, 0.99, -0.36, 0.06, 0.02],
+    brow: [-0.42, 0.16, 1.39, 0.85],
+    nose: [1.37, 0.35, 1.24, 0.93, 0.32],
+    smile: [4.71, -3.22, 1.02, -0.52, 0.87, 0.76],
+    detail: 'notch',
+    lead: [0, 0, 0, 0],
+    figure: [1.31, 1.08, 0.95, 0.94, 1.02, 1.09, 0.67],
+    gesture: [0.92, 1.77, 1.83, -0.21, 1.24],
+    walk: [1.29, 1.33, 1.03, 1.14, 0.083, 1.12],
   },
 }

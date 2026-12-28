@@ -8,7 +8,7 @@ import { autumn, woodlandRobe, woodlandSilk, woodlandColours, woodlandLegend } f
 import { hoodTrim, arcticRobe, arcticSilk, arcticColours, arcticLegend } from './queen/arctic'
 import { kokoshnik, rusRobe, rusSilk, rusColours, rusLegend } from './queen/rus'
 import { diademBraid, moroccoRobe, moroccoSilk, moroccoColours, moroccoLegend } from './queen/morocco'
-import { eaglePlume, amazonsRobe, amazonsSilk, amazonsColours, amazonsLegend } from './queen/amazons'
+import { eaglePlume, amazonsRobe, amazonsSilk, racer, amazonsLegend } from './queen/amazons'
 import { plumeBand, andesRobe, andesSilk, andesColours, andesLegend } from './queen/andes'
 import { turbanFold, maliRobe, maliSilk, maliColours, maliLegend } from './queen/mali'
 import { companions } from './queen/companions'
@@ -87,7 +87,8 @@ function gesturingArm(regalia: QueenDesign['regalia'], age: Era, side: number) {
   return lead === 0 || lead === side
 }
 
-function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia']) {
+function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenDesign['regalia']): { arm: Group; palm?: Group } {
+  if (regalia === 'amazons') return racer(upper, s, age, skin)
   const g = new Sculpt()
   const horizon = regalia === 'horizon'
   const hip = !gesturingArm(regalia, age, s)
@@ -99,7 +100,6 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
     age === 3 ? [s * (33+reach), 81+lift, 12] : [s * (26+reach), 71+lift, 17]
   const cloth = newCourt(regalia) ? skyColours[regalia][age] : regalia === 'mali' ? maliColours[age] :
     regalia === 'andes' ? andesColours[age] :
-    regalia === 'amazons' ? amazonsColours[age] :
     regalia === 'morocco' ? moroccoColours[age] :
     regalia === 'rus' ? rusColours[age] :
     regalia === 'arctic' ? arcticColours[age] :

@@ -59,7 +59,7 @@ for (const court of courts) {
       const p = bodice.geometry.getAttribute('position')
       suits.add([p.count, p.getX(80), p.getZ(80)].join())
     }
-    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco'].includes(court.id)) expect(suits.size).toBe(4)
+    if (['atlantis', 'greece', 'persia', 'woodland', 'arctic', 'rus', 'morocco', 'amazons'].includes(court.id)) expect(suits.size).toBe(4)
     else expect(suits.size).toBeGreaterThan(1)
   })
 }
@@ -430,4 +430,27 @@ test('Casablanca offers a seat while the fox carries a swinging lantern around t
   ])
   expect(turns.some((v) => v.z < -93 && v.y > 112)).toBe(true)
   expect(turns.some((v) => v.z > 93 && v.y < 39)).toBe(true)
+})
+
+test('Hippolyta pumps opposite arms and the panther stretches its paws in a pounce', () => {
+  const shape = courts.find((c) => c.id === 'amazons')!.queen.design
+  const rig = makeQueen(3, shape)
+  const wrists = rig.root.getObjectsByProperty('name', 'royal-wrist')
+  expect(wrists).toHaveLength(2)
+  const flags = rig.root.getObjectsByProperty('name', 'arena-flag')
+  expect(flags).toHaveLength(2)
+  const swings = [], folds = new Set<number>()
+  for (let k = 0; k < 60; k++) {
+    rig.animate((3 * k) / 60, 1, 0)
+    swings.push(wrists[0]!.parent!.rotation.x - wrists[1]!.parent!.rotation.x)
+    folds.add(Math.round((flags[0]!.children[0] as Mesh).morphTargetInfluences![0]! * 100))
+  }
+  expect(Math.max(...swings)).toBeGreaterThan(1.4)
+  expect(Math.min(...swings)).toBeLessThan(-1.4)
+  expect(folds.size).toBeGreaterThan(24)
+  const turns = lap('amazons', 'armoured-panther', 80, [
+    ['panther-tail', 1, 'y'], ['panther-tip', 1, 'x'], ['foreleg', 2, 'x'], ['hindleg', 2, 'x'],
+  ])
+  expect(turns.some((v) => v.z < -98 && v.y > 119)).toBe(true)
+  expect(turns.some((v) => v.z > 77 && v.y < 34)).toBe(true)
 })
