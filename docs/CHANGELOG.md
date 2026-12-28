@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Fae ranged art
+
+- Bent fern arms and petal grips carry a pea. Added split seed shells to the existing flower garden, a frost fan to the winged mage and a thorned bow with leaf quiver to the archer. Compact geometry is scoped to the two Fae ranged roles. Updated src/render/newCourts.ts, src/render/war.ts and public/fae-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
+- [Playing zoom](art/ranged/fae-play.png) · [Greyscale neighbours](art/ranged/fae-family-grey.png) · [HUD](art/ranged/fae-icons.png). Checked the local match, action, placement, all three levels, rival and reduced detail in output/wave/fae. Typecheck, renderer lint and production build passed. 300 visible troops on High, FPS 38.0 → 41.5, p95 50.0 → 50.0 ms, median calls 903 → 908, triangles 3,758,456 → 3,170,636. Single paired sample against 28abd9c, with timing subject to load. Human recognition and lower-end hardware remain open.
+- Confirmed mali live on f403cf7 via run 52214670503 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Mali ranged art
 
 - Stacked coin shot and brass bearings distinguish the Money Spinner. Added a brush staff and striped stole for Ink Weaver, a bound ledger and drawn recurve for Ledger Ladies, and raised shooting lanes with inlaid thresholds. Updated src/render/mali.ts, src/render/war.ts and public/mali-atlas.png. Reused catapult, mage, range and archer. No changes to simulation, voices or saves.
