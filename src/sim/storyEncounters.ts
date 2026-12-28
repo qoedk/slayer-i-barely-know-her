@@ -1,5 +1,13 @@
 import { factionSlug } from '../data/dynasty'
-import { choreography as cue, field, operations as op, fleet, interview, type Mark } from '../data/stories'
+import {
+  choreography as cue,
+  field,
+  operations as op,
+  fleet,
+  interview,
+  reception,
+  type Mark,
+} from '../data/stories'
 import { battery, district, properties, locationOf as at } from '../data/storyMaps'
 import type { State } from './harbour'
 import type { Fighter } from './battle'
@@ -17,7 +25,6 @@ import {
   procession,
   ranksAt,
   replenish,
-  rememberTrack,
   rescue,
   sail,
   screen,
@@ -34,6 +41,7 @@ import { route } from './paths'
 import { settlementCommand } from './settlement'
 import { voyage } from './terrain'
 import { boarding } from './storyBarge'
+import { admit, column, guests, keepMoving, turnIn } from './storyReception'
 import { broadside, dock, lotusPools, protection, signal } from './storyNaval'
 import { mineRoad, portAction, quartermasters } from './storySilver'
 import { guardPosts, testimony } from './storyWitness'
@@ -113,8 +121,11 @@ export function setPiece(s: State, r: Run, b: Battle) {
         for (const w of s.workers.slice(0, fleet.passengers)) w.captive = true
       }
       break
+    case 'takeover1':
+      guests(s, b)
+      break
     case 'takeover2':
-      b.deadline = cue.processionTimeout
+      column(s, r, b)
       break
     case 'takeover3':
       b.deadline = s.tick + op.spoil
@@ -319,12 +330,16 @@ export function encounter(s: State, r: Run, b: Battle, stage: Phase) {
     case 'landing':
       warn(b, 'landing', b.pending === 'A' ? 'prison' : 'bridge')
       break
+    case 'invitations':
+    case 'lockbox':
+      grant(b, mark === 'invitations' ? 'jewels' : 'rose', sari)
+      break
     case 'rose':
     case 'jewels':
       if (id === 'takeover1') garrison(s, b, mark, op.keys)
       break
     case 'elephant':
-      warn(b, 'elephant', 'rose', cue.delay)
+      warn(b, 'elephant', 'rose', reception.riders)
       break
     case 'band':
     case 'bells':
@@ -499,6 +514,7 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
     // Shah has already broken the perimeter. The other palace opens
     // its doors only on breach, never just for keeping the signal tower.
     const assault =
+      b.train ||
       (b.interview && stage.deliver) ||
       b.warning === 'throne' ||
       (b.warning === 'palace'
@@ -508,7 +524,7 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
           : stage.targets.some((m) =>
               s.war.army.some((u) => u.hp && closeTo(u.position, at(m), op.distance)),
             ))
-    if (!assault || --b.counter > 0) return occupy
+    if (!assault || --b.counter > 0) return occupy || !!b.train
     b.sent = s.tick
     const score = b.warning === 'score'
     const screened = b.warning === 'arch' && b.pending === 'B'
@@ -525,7 +541,7 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
       target,
       force,
       b.warning === 'outpost' && b.scenario === 'Street' ? sari : undefined,
-      b.scenario === 'takeover9' ? 'horse' : 'foot',
+      b.scenario === 'takeover9' || b.train ? 'horse' : 'foot',
     )
     if (b.convoy) {
       troops.push(...mineRoad(s, b))
@@ -571,7 +587,7 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
       g.path = route(g.position, g.home, s.sites)
   }
   if (b.distracted && incoming.every((g) => b.distracted!.includes(g.id))) return true
-  return occupy
+  return occupy || !!b.train
 }
 function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
   const mark = stage.targets[0]!,
@@ -645,9 +661,16 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
   return true
 }
 function parade(s: State, b: Battle, stage: Phase) {
+  if (b.scenario === 'takeover1') return admit(s, b)
   const mark = stage.targets[0]!
   for (const p of b.parade) {
     if (['barge', 'rival', 'thief', 'cavalry'].includes(p.role)) continue
+    if (
+      b.train &&
+      p.waiting &&
+      s.war.army.some((u) => u.hp && u.id === b.lead && closeTo(u.position, at('band'), op.distance))
+    )
+      p.waiting = false
     if (b.scenario === 'Street' && mark !== 'arch') continue
     const front = p === b.parade[0] && b.scenario === 'Street'
     if (!p.waiting) travel(s, p, front || b.alignedAt ? op.march : op.passage, p.role !== 'keybearer')
@@ -677,14 +700,7 @@ function parade(s: State, b: Battle, stage: Phase) {
       p.path = route(p.at, at('arch'), s.sites)
     }
   }
-  if (
-    mark === 'keys' ||
-    mark === 'square' ||
-    mark === 'arch' ||
-    mark === 'settle' ||
-    mark === 'band' ||
-    (mark === 'jewels' && b.scenario === 'takeover2')
-  ) {
+  if (mark === 'keys' || mark === 'square' || mark === 'arch' || mark === 'settle' || mark === 'band') {
     b.progress = b.parade.filter((p) => p.arrived).length
     if (mark === 'arch' && b.parade.length !== 2) return false
     if (mark === 'square' && b.parade.length !== 3) return false
@@ -706,15 +722,17 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
   if (b.interview && !testimony(s, b)) return false
   if (b.deadline !== undefined && s.tick > b.deadline) {
     b.lost =
-      b.scenario === 'byoc3'
-        ? 'stores'
-        : b.scenario === 'byoc5'
-          ? 'witness'
-          : b.scenario === 'takeover3'
-            ? 'food'
-            : b.scenario === 'Judges'
-              ? 'judges'
-              : 'column'
+      b.scenario === 'takeover1'
+        ? 'welcome'
+        : b.scenario === 'byoc3'
+          ? 'stores'
+          : b.scenario === 'byoc5'
+            ? 'witness'
+            : b.scenario === 'takeover3'
+              ? 'food'
+              : b.scenario === 'Judges'
+                ? 'judges'
+                : 'column'
   }
   if (mark === 'throne') {
     if (b.held && (!b.flags[0] || !defended)) b.turns = (b.turns ?? 0) + 1
@@ -724,12 +742,7 @@ export function onField(s: State, r: Run, b: Battle, stage: Phase, here: Fighter
     const keeper = b.cargo.find((c) => c.source === 'keeper')
     if (keeper?.id === undefined || !closeTo(keeper.at, at(mark), field.arrival)) return false
   }
-  if (mark === 'elephant' || (b.scenario === 'takeover2' && !b.pending)) {
-    const lead = s.war.army.find((u) => u.id === b.lead && u.hp)
-    if (!lead) b.lost = 'column'
-    if (lead && mark === 'elephant') rememberTrack((b.approach ??= []), lead.position)
-    if (!lead || !closeTo(lead.position, at(mark), field.arrival)) return false
-  }
+  if (b.train && !keepMoving(s, b, mark)) return false
   if (mark === 'barracks') {
     const saved = (b.saved ??= [])
     for (const w of s.workers.slice(0, fleet.passengers)) {
@@ -861,13 +874,14 @@ export function secure(s: State, r: Run, b: Battle, stage: Phase) {
     case 'boom':
       evade(s, b, mark === 'prison' ? at(mark) : district.shore)
       break
-    case 'elephant':
+    case 'rose':
+    case 'jewels':
+    case 'band':
+      grant(b, mark, player)
       b.deadline = undefined
-      b.parade.push({
-        ...procession(s, 'elephants', at(mark), at(r.orders[0] === 'A' ? 'jewels' : 'band')),
-        trail: b.approach,
-      })
-      b.approach = undefined
+      break
+    case 'elephant':
+      turnIn(s, b)
       break
     case 'haul':
       b.parade.push(procession(s, 'elephants', at(mark), at('settle')))

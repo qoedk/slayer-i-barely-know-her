@@ -123,3 +123,43 @@ test('the two cuts of wood precede the thirteen bundles and the bow follows the 
     expect(seq.slice(-3)).toEqual(['encore', 'raisedBeam', 'voluntary'])
   }
 })
+
+test('the invitations, second trip and two toasts retain their own business and original cues', () => {
+  const opening = prefix('', true)
+  expect(introduction(opening).map((b) => b.shot)).toEqual([
+    'spoon',
+    'sightline',
+    'arrivals',
+    'elephants',
+    'dispute',
+  ])
+  for (const key of ['A', 'B'] as const) {
+    expect(curtain(opening, key).map((b) => b.cue ?? b.shot)).toEqual([
+      key === 'A' ? 'welcomeShah' : 'welcomeSari',
+      'smallCushion',
+      'GP-07',
+      'vanish',
+    ])
+    const bridge = prefix(key, true)
+    expect(introduction(bridge).map((b) => b.cue ?? b.shot)).toEqual([
+      'rewind',
+      'GP-04',
+      'secondVisit',
+      key === 'A' ? 'diamonds' : 'bandArch',
+    ])
+    expect(curtain(bridge, 'A').map((b) => b.shot)).toEqual([
+      'cups',
+      'aToast',
+      'theProposal',
+      'cutGrape',
+      'foldCloth',
+      'kitchenLeaves',
+    ])
+    expect(curtain(bridge, 'B').map((b) => b.shot)).toEqual([
+      'wine',
+      'cutGrape',
+      'foldCloth',
+      'kitchenLeaves',
+    ])
+  }
+})

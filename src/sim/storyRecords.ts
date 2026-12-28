@@ -10,6 +10,8 @@ import {
   pools,
   silver,
   interview,
+  reception,
+  choreography as cue,
 } from '../data/stories'
 import { locations, properties, type Mark } from '../data/storyMaps'
 import {
@@ -23,6 +25,7 @@ import {
   setupFor,
 } from './stories'
 import { processionRoles } from './storyEvents'
+import { lineEnd } from './storyReception'
 import { plan, beforeOrder, limit } from './storyPlan'
 import type { State } from './harbour'
 import type { Battle } from './storyBattle'
@@ -203,7 +206,6 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   )
     return false
   if (
-    (b.approach !== undefined && !path(b.approach)) ||
     !Array.isArray(b.parade) ||
     (b.scenario === 'byoc4' && (b.parade.length !== 1 || b.parade[0]?.role !== 'barge')) ||
     b.parade.length > size.allies ||
@@ -348,6 +350,51 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   if (b.roll?.length) {
     const ship = s.realm.ships.find((v) => v.id === b.flagship)
     if (!ship || !b.roll.every((id) => ship.crew.includes(id) && s.workers[id]!.aboard === ship.id))
+      return false
+  }
+  if (b.scenario === 'takeover1') {
+    const [party, herd] = b.parade
+    const lock = b.pending === 'B'
+    if (
+      !s.war.army.some((u) => u.id === b.lead && u.kind === 'warden' && u.hp) ||
+      b.parade.length !== 2 ||
+      party?.role !== 'guests' ||
+      herd?.role !== 'elephants' ||
+      b.deadline !== (b.phase === 2 ? undefined : reception.admission) ||
+      (herd.waiting && (!lock || b.reversedAt !== undefined || herd.arrived)) ||
+      (b.reversedAt !== undefined && (!within(b.reversedAt, s.tick) || (lock && !b.phase))) ||
+      ((b.elapsed || b.phase) && b.control?.[lock ? 'rose' : 'jewels'] !== factionSlug('india')) ||
+      (b.phase === 2 &&
+        (!party.arrived ||
+          !herd.arrived ||
+          b.reversedAt === undefined ||
+          b.control?.[lock ? 'jewels' : 'rose'] !== factionSlug('persia')))
+    )
+      return false
+  }
+  if ((b.scenario === 'takeover2') !== !!b.train) return false
+  if (b.train) {
+    const gems = r.orders[0] === 'A'
+    if (
+      !s.war.army.some((u) => u.id === b.lead && u.kind === 'berserker' && u.hp) ||
+      b.entry !== (gems ? 'jewels' : 'band') ||
+      b.deadline !== (b.phase ? undefined : cue.processionTimeout) ||
+      (b.phase === 1 && gems && b.cargo[0]?.id !== b.lead) ||
+      b.parade.length !== (gems || !b.phase ? 0 : 1) ||
+      b.parade.some((p) => p.role !== 'band' || (b.phase > 1 && !p.arrived)) ||
+      !Array.isArray(b.train) ||
+      b.train.length !== Math.floor(cue.animals / 2) ||
+      b.train.some(
+        (row, i) =>
+          !within(row.danger, reception.trapped - 1) ||
+          typeof row.walking !== 'boolean' ||
+          !Number.isFinite(row.distance) ||
+          row.distance < -i * reception.interval ||
+          row.distance > lineEnd(i) + 1e-6 ||
+          (i > 0 && b.train![i - 1]!.distance - row.distance < reception.interval - 1e-6) ||
+          (b.phase > 1 && row.distance < lineEnd(i) - 1e-6),
+      )
+    )
       return false
   }
   const team = b.interview

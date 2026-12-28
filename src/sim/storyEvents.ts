@@ -15,8 +15,11 @@ import type { Battle } from './storyBattle'
 import type { Blockade } from './storyNaval'
 import type { Convoy } from './storySilver'
 import type { Interview } from './storyWitness'
+import type { Rank } from './storyReception'
 
 export type Failure =
+  | 'welcome'
+  | 'rear'
   | 'ship'
   | 'workers'
   | 'thief'
@@ -35,6 +38,7 @@ export type Failure =
   | 'judges'
 export type Parcel = { id?: number; at: Point; source: Mark; serial: number; guest?: number }
 export const processionRoles = [
+  'guests',
   'elephants',
   'carpet',
   'west',
@@ -66,7 +70,7 @@ export type Procession = {
 }
 export type Events = {
   lead?: number
-  approach?: Point[]
+  train?: Rank[]
   handoff?: Point
   partner?: Point
   deadline?: number

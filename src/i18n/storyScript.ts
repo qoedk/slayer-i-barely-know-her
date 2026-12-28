@@ -309,9 +309,10 @@ export function introduction(r: Run): Beat[] {
           'arrivals',
           'The first twelve queens arrive. One has brought a small army in case she leaves a bracelet behind.',
         ),
+        cut('elephants', 'The thirteenth has brought twenty-two elephants.'),
         cut(
-          'elephants',
-          'The thirteenth has brought twenty-two elephants. A second set of invitations is circulating. The heralds are having a very public difference of opinion.',
+          'dispute',
+          'A second set of invitations is circulating. The heralds are having a very public difference of opinion.',
         ),
       ]
     case 'takeover2':
@@ -885,21 +886,24 @@ export function curtain(r: Run, choice: Choice): Beat[] {
       ]
     case 'takeover2':
       return [
-        a
-          ? cut(
-              'cups',
-              'On the beat, twenty-two elephants kneel and raise twenty-two cups. Every guest drinks to Sari. The drummer gets a proposal of marriage.',
-              'rune',
-            )
-          : cut(
-              'wine',
-              'An excellent view from the high terrace. Below, Shah turns on a fountain of iced rose wine. Twelve mouths turn away from Sari in perfect unison.',
-              'splash',
-            ),
+        ...(a
+          ? [
+              cut('cups', 'On the beat, twenty-two elephants kneel and raise twenty-two cups.', 'rune'),
+              cut('aToast', 'Every guest drinks to Sari.'),
+              cut('theProposal', 'The drummer gets a proposal of marriage.'),
+            ]
+          : [
+              cut(
+                'wine',
+                'An excellent view from the high terrace. Below, Shah turns on a fountain of iced rose wine. Twelve mouths turn away from Sari in perfect unison.',
+                'splash',
+              ),
+            ]),
         cut('cutGrape', 'At the children’s table a little girl offers to cut up Shah’s grape.'),
+        cut('foldCloth', 'Shah carefully folds her napkin.'),
         cut(
           'kitchenLeaves',
-          'Shah carefully folds her napkin, gathers her entire household and marches out through the service gate. She takes the kitchen with her.',
+          'She gathers her entire household and marches out through the service gate. She takes the kitchen with her.',
         ),
       ]
     case 'takeover3':
@@ -1209,9 +1213,9 @@ export function battleBrief(r: Run) {
       'Hold all three masts together through the counterattack. Reinforce a fallen post before the guard takes the square.',
     Pact: 'Steal the standards and recall the occupiers. Split your escort to keep the quay clear until six are aboard. Stay behind.',
     takeover1:
-      'One mounted guard. Hold your chosen approach before the party goes past. The other welcome is Sari’s.',
+      'One mounted guard. Collect the invitations or the terrace key. Hold your entrance until both parties arrive. The other welcome is Sari’s.',
     takeover2:
-      'Get the lead elephant over the bridge before the cavalry cuts the column in two. Protect her through the toast.',
+      'Get the lead elephant across. March leaves a guard on the bridge until all twenty-two are over. Protect her through the toast.',
     takeover3:
       'Collect both dishes before the sauce splits. ' +
       (joint

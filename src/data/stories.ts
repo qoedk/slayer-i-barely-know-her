@@ -37,6 +37,29 @@ export const field = {
   bunks: 32,
 }
 export const deployment = { short: 1800, escape: 1200 }
+export const reception = {
+  admission: 960,
+  retry: 520,
+  queens: 12,
+  guests: { x: 69, z: -12 },
+  herd: { x: 59, z: -36 },
+  aisle: { x: 37, z: -12 },
+  meet: { x: 37, z: -24 },
+  turn: { x: 43, z: -38 },
+  around: { x: 35, z: -36 },
+  host: { x: 35, z: -28 },
+  walk: 1.91,
+  charge: 1.48,
+  rejoin: 2.12,
+  column: 3.05,
+  interval: 2.37,
+  bank: 45,
+  line: -39,
+  riders: 106,
+  trapped: 180,
+  band: { x: 37, z: -14 },
+  beyond: { x: 37, z: -30 },
+} as const
 export type { Mark } from './storyMaps'
 export const fleet = { shot: 32, boarding: 10, passengers: 6, formation: 4 }
 export const plots = {

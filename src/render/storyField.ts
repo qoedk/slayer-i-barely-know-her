@@ -188,6 +188,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       for (const stage of plan(r, choice).stages) for (const m of stage.targets) site(m)
     }
     for (const m of districts[maps[b.scenario]]) {
+      if ((b.train || b.scenario === 'takeover1') && ['fountain', 'kitchen'].includes(m)) continue
       if (
         (b.convoy || b.scenario === 'takeover7') &&
         ['jewels', 'bells', 'fountain', 'kitchen', 'rose'].includes(m)
@@ -197,6 +198,32 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.scenario === 'takeover1') {
+    for (const i of [-1, 1]) {
+      const source = at('invitations')
+      const herald = figure(
+        'porter',
+        { x: source.x + i * 1.058, z: source.z - 2.029 },
+        'wave',
+        courtFor(i < 0 ? cast.sari : cast.shah).art.villagers,
+      )
+      const card = object('letter', { x: source.x + i * 0.694, z: source.z - 1.992 }, y + 0.942, 0.776)
+      actors.push((t) => {
+        herald.rotation.y = -1.339 * i + 0.103 * Math.sin(t * 3)
+        card.visible = i < 0 || !b.heldSites.includes('invitations')
+        card.rotation.set(0.237, -i * 1.153, i * (0.724 + Math.sin(t * 3 + i) * 0.25))
+      })
+    }
+  }
+  if (b.scenario === 'takeover1' || b.train) {
+    const appraiser = figure('weaver', { x: 38.471, z: -42.699 }, 'work')
+    appraiser.rotation.y = 1.119
+    object('table', { x: 39.977, z: -42.578 }, y, 0.798)
+    const gems = object('diamonds', { x: 39.977, z: -42.578 }, y + 0.835, 1.118)
+    actors.push(() => {
+      gems.visible = !b.train || b.entry === 'band' || b.heldSites.includes('jewels')
+    })
+  }
   if (b.pools) actors.push(lotusBattle(group, s, r, b))
   if (b.convoy || b.scenario === 'takeover7') {
     const watch = b.scenario === 'takeover7' && r.orders[5] === 'B'
@@ -299,7 +326,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     })
   }
   if (r.story === 'takeover') {
-    object('table', { x: 40, z: -19 })
+    object('table', b.train || b.scenario === 'takeover1' ? { x: 31, z: -23 } : { x: 40, z: -19 })
     const owner =
       b.scenario === 'takeover11'
         ? cast.sari
@@ -518,7 +545,9 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
     for (const [m, node] of parts) {
       const kind = furniture[m]!
-      const lifted = ['bars', 'barrier', 'cage', 'seal', 'bag', 'saw', 'book', 'fan', 'letter'].includes(kind)
+      const lifted =
+        m === 'lockbox' ||
+        ['bars', 'barrier', 'cage', 'seal', 'bag', 'saw', 'book', 'fan', 'letter'].includes(kind)
       node.visible =
         !(lifted && b.heldSites.includes(m)) && !(m === 'carts' && b.block !== undefined && b.block <= s.tick)
     }
@@ -549,7 +578,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
         c.at.x,
         y +
           crossingHeight(c.at.x, c.at.z) +
-          (c.id === undefined ? 0.341 : b.interview ? markers.escortHang : markers.hang) +
+          (c.id === undefined ? 0.341 : b.interview || b.train ? markers.escortHang : markers.hang) +
           0.094 * Math.sin(t * 3 + c.serial),
         c.at.z,
       )

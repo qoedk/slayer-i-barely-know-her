@@ -482,7 +482,16 @@ function drawers(g: Batch) {
   for (const i of both) g.ball([i * 0.338, 1.233, 0.934], [0.386, 0.276, 0.166], p.rose, [0, 0, 0.321 * i])
   g.rock([0, 1.213, 1.108], [0.207, 0.189, 0.154], p.gold)
 }
+function diamonds(g: Batch) {
+  g.box([0, 0.081, 0], [1.031, 0.125, 0.645], gold)
+  g.box([0, 0.161, 0], [0.943, 0.041, 0.568], silk)
+  for (const i of [-1, 0, 1]) {
+    g.add(new T.OctahedronGeometry(1), i ? ice : pearl, [i * 0.32, 0.327, 0], [0.175, 0.235, 0.202])
+    g.rock([i * 0.32, 0.471, 0.062], [0.061, 0.065, 0.064], pearl)
+  }
+}
 export const dies = {
+  diamonds,
   drawers,
   crown: coronet,
   keys: keyring,

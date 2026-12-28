@@ -1,12 +1,15 @@
 import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
-import { choreography as cue } from '../data/stories'
+import { choreography as cue, reception } from '../data/stories'
+import { factions } from '../data/dynasty'
+import { locationOf } from '../data/storyMaps'
 import { markers } from '../data/storyScenery'
 import { type Procession } from '../sim/storyEvents'
 import { type Run } from '../sim/stories'
 import { type State } from '../sim/harbour'
 import { crossingHeight } from '../sim/terrain'
 import { type Battle } from '../sim/storyBattle'
+import { rankAt } from '../sim/storyReception'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import { makeHull } from './realms'
@@ -156,7 +159,7 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
     })
   } else if (style === 'keybearer') folk('porter', 0, 0, 'keys')
   else if (style === 'elephants') {
-    if (r.orders.length === 11) {
+    if (!r.orders.length || r.orders.length === 11) {
       const sari = makeQueen(1, courtFor(cast.sari).queen.design)
       sari.root.scale.setScalar(0.737)
       sari.root.position.y = 1.365
@@ -179,25 +182,39 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
 
 export function processions(group: T.Group, s: State, r: Run, b: Battle) {
   const actors = new Map<Procession, ReturnType<typeof processionActor>>()
+  const cast = dramatis(r)
+  const party =
+    b.scenario === 'takeover1'
+      ? factions
+          .filter((id) => ![cast.shah, cast.sari, cast.yrsa, cast.autumn].includes(id))
+          .slice(0, reception.queens)
+          .map((id) => {
+            const q = makeQueen(1, courtFor(id).queen.design)
+            q.root.scale.setScalar(0.759)
+            group.add(q.root)
+            return q
+          })
+      : []
   const size =
-    b.scenario === 'takeover2'
-      ? cue.animals - 1
-      : b.scenario === 'Street'
-        ? 6
-        : b.scenario === 'takeover4' && r.orders[2] === 'B'
-          ? 3
-          : 0
+    b.scenario === 'takeover1'
+      ? cue.animals
+      : b.scenario === 'takeover2'
+        ? cue.animals - 1
+        : b.scenario === 'Street'
+          ? 6
+          : b.scenario === 'takeover4' && r.orders[2] === 'B'
+            ? 3
+            : 0
   const beasts = size ? train(size) : undefined
   if (beasts) group.add(beasts.group)
-  function line(at: Point, yaw: number, trail: Point[], t: number, walk: boolean, ridden: boolean) {
+  function line(at: Point, yaw: number, trail: Point[], t: number, walk: boolean) {
     if (!beasts) return
     beasts.group.visible = true
     for (let n = 0; n < size; n++) {
-      const j = ridden ? n : n + 1
-      const gap = j ? Math.ceil(j / 2) * markers.trainStep : 0
-      const sides = j ? ((j % 2 ? 1 : -1) * markers.trainWidth) / 2 : 0
+      const gap = n ? Math.ceil(n / 2) * markers.trainStep : 0
+      const sides = n ? ((n % 2 ? 1 : -1) * markers.trainWidth) / 2 : 0
       const [point, angle] = behind(at, yaw, trail, gap, sides)
-      beasts.pose(point, angle, n, t, walk, ridden && !n ? 1 : 0.801)
+      beasts.pose(point, angle, n, t, walk, !n ? 1 : 0.801)
     }
     beasts.update()
   }
@@ -205,6 +222,21 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
     if (beasts) beasts.group.visible = false
     for (const [p, actor] of actors) actor.root.visible = b.parade.includes(p)
     for (const [i, p] of b.parade.entries()) {
+      if (p.role === 'guests') {
+        for (const [j, q] of party.entries()) {
+          const [spot, angle] = behind(
+            p.at,
+            -Math.PI / 2,
+            p.trail ?? [],
+            Math.floor(j / 2) * 1.953,
+            (j % 2 ? 1 : -1) * 0.918,
+          )
+          q.root.position.set(spot.x, cfg.height + crossingHeight(spot.x, spot.z), spot.z)
+          q.root.rotation.y = p.arrived ? 1.591 : angle
+          q.animate(t + 0.147 * j, p.arrived ? 0 : 1, p.arrived ? 0.53 : 0)
+        }
+        continue
+      }
       let actor = actors.get(p)
       if (!actor) {
         actor = processionActor(p.role, r, i)
@@ -239,12 +271,22 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       root.position.set(p.at.x + side, h, p.at.z)
       root.rotation.y = side && p.arrived ? 0 : yaw
       for (const action of acts) action(t, walking)
-      if (p.role === 'elephants')
-        line(root.position, root.rotation.y, p.trail ?? [], t, walking, b.scenario !== 'takeover2')
+      if (p.role === 'elephants') line(root.position, root.rotation.y, p.trail ?? [], t, walking)
     }
-    if (b.scenario === 'takeover2' && !b.parade.length) {
-      const lead = s.war.army.find((a) => a.id === b.lead)
-      if (lead) line(lead.position, -Math.PI / 2, b.approach ?? [], t, !!lead.moving, false)
+    if (beasts && b.train) {
+      beasts.group.visible = true
+      for (const [i, row] of b.train.entries()) {
+        const centre = rankAt(row)
+        const yaw = centre.z < locationOf('front').z ? Math.PI : -Math.PI / 2
+        for (let j = 0; j < 2; j++) {
+          const n = i * 2 + j
+          if (n >= size) break
+          const side = i === b.train.length - 1 ? 0 : (j - 0.5) * markers.trainWidth
+          const p = { x: centre.x + Math.cos(yaw) * side, z: centre.z - Math.sin(yaw) * side }
+          beasts.pose(p, yaw, n, t, row.walking, 0.801)
+        }
+      }
+      beasts.update()
     }
   }
 }

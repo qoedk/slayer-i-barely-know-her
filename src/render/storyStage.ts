@@ -371,7 +371,7 @@ export class Company {
     x: number,
     z = 0,
     turn = 0,
-    act: Gesture | 'aim' = 'idle',
+    act: Gesture | 'aim' | 'offer' = 'idle',
     size = 1.425,
     y = 0,
     id?: Character,
@@ -395,13 +395,17 @@ export class Company {
     )
     shade.rotation.x = -Math.PI / 2
     this.during((t) => {
-      v.animate(t, act)
+      if (act === 'offer') v.animate(t, 'carry', 0, undefined, false, false)
+      else v.animate(t, act)
       if (act !== 'carry' && act !== 'work') v.cargo.visible = false
       shade.visible = v.root.visible
       shade.position.x = v.root.position.x
       shade.position.z = v.root.position.z
     })
     return v.root
+  }
+  performer(root: T.Object3D) {
+    return Array.from(this.villagers.values()).find((v) => v.root === root)!
   }
   troop(role: Character, kind: 'guard' | 'catapult' | 'archer', x: number, z = 0, turn = 0, walking = false) {
     const art = courtFor(this.cast[role]).art

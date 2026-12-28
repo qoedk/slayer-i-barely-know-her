@@ -473,3 +473,33 @@ test('the third honour waits for delivery, a spoiled lunch retries with both tra
   expect(book('takeover')?.run.orders).toBe('AAB')
   expect(resolve(book('takeover')!.run).hostess).toBe('Sari')
 })
+
+test('the exact crossing resumes in flight but losing the head retries from the bridge with the first honour', () => {
+  const { s, b, r } = begin(fromRoute('BAAAAAABBBB', 1))
+  resume(r, b)
+  expect(saveStory(s, snapshot)).toBe(true)
+  while (b.mode === 'play' && !b.phase && s.tick < 1200) {
+    step(s, b.elapsed ? [] : march(s, r, b))
+    storyTick(s, snapshot)
+  }
+  expect(b.phase).toBe(1)
+  for (let n = 0; n < 36; n++) {
+    step(s, n ? [] : march(s, r, b))
+    storyTick(s, snapshot)
+  }
+  expect(saveStory(s, snapshot)).toBe(true)
+  const current = book('takeover')!
+  expect(current.battle!.train).toEqual(b.train)
+  expect(current.battle!.phase).toBe(1)
+  expect(current.retry!.battle.phase).toBe(0)
+  s.war.army = s.war.army.filter((u) => u.id !== b.lead)
+  step(s)
+  storyTick(s, snapshot)
+  expect(b.lost).toBe('column')
+  const game = enterStory('takeover', decode)!
+  expect(game.state!.tick).toBe(0)
+  expect(active!.run.orders).toBe('B')
+  expect(active!.battle!.entry).toBe('band')
+  expect(active!.battle!.pending).toBeUndefined()
+  expect(active!.battle!.phase).toBe(0)
+})

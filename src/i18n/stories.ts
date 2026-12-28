@@ -363,6 +363,8 @@ export const places: Record<import('../data/stories').Mark, string> = {
   prison: 'Release six prisoners',
   boom: 'Open the boom',
   landing: 'Defend embarkation',
+  invitations: 'Take Shah’s invitations',
+  lockbox: 'Collect the terrace key',
   rose: 'Rose arch',
   jewels: 'Jewel terrace',
   elephant: 'Lead elephant',

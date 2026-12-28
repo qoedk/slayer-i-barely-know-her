@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals'
 import { lockWindow } from './sim/storyBarge'
-import { type Story, field, recordLimits } from './data/stories'
+import { type Story, field, recordLimits, reception } from './data/stories'
 import { resolve, valid, setupFor, decisionIds, type Run } from './sim/stories'
 import { advance, prepare, type Battle } from './sim/storyBattle'
 import { archive, castIds, onStage, readRecord, type RecordBook } from './sim/storyRecords'
@@ -164,8 +164,10 @@ function safe(b: Battle, s: State) {
     b.mode === 'play' &&
     b.elapsed === 0 &&
     (!b.pools || b.phase < 3) &&
+    (!b.train || b.phase !== 1) &&
     (b.scenario !== 'byoc4' || lockWindow(s, b) >= recordLimits.reloadMargin) &&
-    (b.deadline === undefined || b.deadline - s.tick >= recordLimits.reloadMargin)
+    (b.deadline === undefined ||
+      b.deadline - s.tick >= (b.scenario === 'takeover1' ? reception.retry : recordLimits.reloadMargin))
   )
 }
 export function saveStory(s: State, snapshot: (s: State, name: string) => string) {

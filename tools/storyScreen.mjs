@@ -29,7 +29,7 @@ try {
     if (m.type() === 'error') console.log(m.text().slice(0, 200))
   })
   await page.evaluate(
-    async ({ posters, filter, times, hero, friend, owner, orders, width, height }) => {
+    async ({ posters, filter, times, hero, friend, owner, orders, width, height, angle, grey, cutaway }) => {
       const { project } = await import('/src/render/storyCinema.ts')
       const { direction } = await import('/src/render/storyDirection.ts')
       const { createRenderer } = await import('/src/render/backend.ts')
@@ -58,10 +58,21 @@ try {
       }
       const sheet = document.createElement('canvas')
       const ctx = sheet.getContext('2d')
+      if (angle || cutaway) {
+        // Matched QA view. Rotate the real camera about each shot's own
+        // point of interest without adding inspection controls to the game.
+        const { Company } = await import('/src/render/storyStage.ts')
+        const look = Company.prototype.look
+        Company.prototype.look = function (w, x, y, z, pitch, azimuth = 0) {
+          look.call(this, w, x, y, z, pitch, azimuth + angle)
+          if (cutaway) for (const [k, v] of this.stock) if (k.startsWith('background.')) v.visible = false
+        }
+      }
       const cols = times.length > 1 ? times.length : 3,
         rows = 4
       sheet.width = width * cols
       sheet.height = height * rows
+      if (grey) ctx.filter = 'grayscale(100%)'
       const caption = []
       let page = 0,
         cell = 0
@@ -133,6 +144,9 @@ try {
       orders: process.env.ORDERS || '',
       width: Number(process.env.WIDTH || 420),
       height: Number(process.env.HEIGHT || 190),
+      angle: Number(process.env.ANGLE || 0),
+      grey: process.env.GREY === '1',
+      cutaway: process.env.CUTAWAY === '1',
     },
   )
 } finally {

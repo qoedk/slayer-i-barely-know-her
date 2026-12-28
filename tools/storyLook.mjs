@@ -47,10 +47,12 @@ try {
       ['ribbon', 'sash', 'cloak', 'score', 'three', 'spoon', 'rule', 'saw', 'offcut'],
       ['pennant', 'standard', 'pennon', 'patch', 'little', 'throne', 'coffin', 'hammer', 'fire'],
       ['lunch', 'bell', 'cloche', 'lid', 'roast', 'seal', 'plate', 'fan', 'crown'],
+      ['keys', 'letter', 'book', 'diamonds', 'crown', 'bag', 'grapes', 'plate', 'three'],
     ]
     const structures = [
       ['bridge', 'gate', 'bower', 'beam', 'barrier', 'bars'],
       ['table', 'children', 'dais', 'grandstand', 'bells', 'stairs'],
+      ['dessert', 'low', 'dais', 'table', 'children', 'stairs'],
       ['cart', 'mill', 'tower', 'mast', 'cage', 'door'],
       ['grove', 'oven', 'chute', 'carpet', 'wine', 'fountain'],
       ['barrel', 'cart', 'drawers', 'stairs', 'oven', 'children'],

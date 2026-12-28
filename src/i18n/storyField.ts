@@ -91,6 +91,13 @@ export const instruments = {
   shahTable: 'Shah · kitchen',
   sariTable: 'Sari · terrace',
   trunk: 'Bridge closes',
+  guests: 'Receiving line closes',
+  waiting: 'Waiting for the key',
+  concede: 'Sari gets',
+  lead: 'Lead elephant',
+  tail: 'Rear guard',
+  trapped: 'Rear cut off',
+  across: 'Elephants across',
   bell: 'Silence the commands',
   cut: 'Silenced',
   inspect: 'Inspect both before crossing Ready',
@@ -147,6 +154,13 @@ export const passengerOrders = {
   freight: 'Land at the wharf',
 }
 export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>> = {
+  takeover1: { rose: 'Receive the guests', jewels: 'Turn the elephants' },
+  takeover2: {
+    elephant: 'Reach the far bank',
+    jewels: 'Return the diamonds',
+    bells: 'Hold the music pavilion',
+    wine: 'Win the high terrace',
+  },
   byoc2: { quay: 'Quay · protect the dispatch boat' },
   byoc6: { quay: 'Quay · extract both companies' },
   Courts: { first: 'Exposed harbour mast', second: 'Garden mast' },
@@ -171,6 +185,9 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
 }
 export const captionFor = (id: Scenario, mark: Mark) => fieldNames[id]?.[mark] ?? places[mark]
 export const recoveryText: Record<Failure, string> = {
+  welcome:
+    'The party went past. Ride straight to the first marker, then hold your chosen entrance until both parties arrive.',
+  rear: 'The riders cut off the rear elephants. Leave a guard at the bridge until the last rank is over.',
   ship: 'The ship went down. Clear her approach before the next volley.',
   workers: 'One of the original six is missing. Keep a guard with the villagers.',
   thief: 'The thief escaped with the crown. Get your scout to the head of the chase.',
@@ -205,6 +222,10 @@ export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
   }
   if (lost === 'witness' && id === 'byoc5') return events.birds
   if (lost === 'time' && id === 'takeover10') return events.peace
+  if (id === 'takeover1' && lost === 'routed')
+    return 'Shah lost her mounted guard. The invitations and key are still at the gate. Try the same entrance again.'
+  if (lost === 'column' && id === 'takeover2' && pending)
+    return 'The lead elephant fell. Keep her in the escort and protect her through the toast.'
   if (lost === 'column' && id === 'takeover2')
     return 'The lead elephant lost the crossing. Get her over the bridge before the cavalry arrives.'
   if (lost === 'column' && id === 'takeover8')
@@ -214,6 +235,9 @@ export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
   return recoveryText[lost ?? 'time']
 }
 export const loads: Partial<Record<Mark, string>> = {
+  invitations: 'Invitations',
+  lockbox: 'Terrace key',
+  elephant: 'Diamonds',
   orchard: 'Crown',
   post: 'Postmistress',
   book: 'Ledger',
@@ -232,6 +256,7 @@ export const loads: Partial<Record<Mark, string>> = {
   chute: 'Judges',
 }
 export const retinue: Record<Procession['role'], string> = {
+  guests: 'Twelve queens',
   elephants: 'Elephants',
   carpet: 'Carpet',
   west: 'West stand',

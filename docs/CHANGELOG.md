@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Invitations, the rear guard and twenty-two cups
+
+- Follow-up to 4aee6dd on codex/both-campaigns. Updated data/{stories,storyMaps,storyScenery}, sim/story{Battle,Encounters,Events,Plan,Records} and new storyReception, storyOrders, storySave and i18n/story{Field,Script} and stories. Same campaign keys. New fields for the train and two processions. The rear detail protects actual passengers of the procession. Leaving them open loses the crossing. One mounted rider now has to deliver the invitations or key and hold the right entrance. The other welcome is named in the HUD.
+- Added render/storyToast, updated india and render/story{Field,Procession,Props,Landmarks,Pageant,Stage}. First pass exposed a table in the marching lane, a hidden monogram, a floating ring box and an unprotected rear. Fixed and repeated. See campaigns/REVIEW, SAVES and Takeover PROGRESS for captures and tools/story{Look,Screen,Fields.spec,Reception}.
+- Passed 176 campaign tests in sixteen files including storyReception, storySave and storyScript. Passed typecheck and lint. Ran 90 simulated wins with 837 restores, two 13-case Chrome field checks and the matched film and art comparisons. Private GP takes still require approval. Further missions, tuning, performance, final route journeys and regression remain open. No deployment.
+
 ## 2026-12-28 · Codex · The wharf and the witness
 
 - On e850e8f over 1c3cc4e. Added src/sim/storySilver and storyWitness. Updated data/storyMaps, stories, storyScenery, sim/{stories,storyBattle,storyEncounters,storyEvents,storyNaval,storyPlan,storyRecords}, i18n/story*, orders, storyOrders and stories.css. Two carts, a marine landing, the copse and a counterattack precede joint ownership. The carpenter and his bag need two escorts. Both can be recovered or taken. The interview retains the correct platform, role for Sari and three manuscript beats.

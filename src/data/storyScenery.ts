@@ -61,9 +61,11 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   prison: 'bars',
   boom: 'barrier',
   landing: 'barrel',
+  invitations: 'letter',
+  lockbox: 'keys',
   rose: 'bower',
   jewels: 'door',
-  band: 'trumpet',
+  band: 'bower',
   bells: 'bells',
   wine: 'wine',
   orchardGate: 'grove',
@@ -122,6 +124,9 @@ export const furniture: Partial<Record<Mark, Scenic>> = {
   arch: 'gate',
 }
 export const baggage: Partial<Record<Mark, Prop>> = {
+  invitations: 'letter',
+  lockbox: 'keys',
+  elephant: 'diamonds',
   orchard: 'crown',
   post: 'letter',
   book: 'book',

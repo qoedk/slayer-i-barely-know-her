@@ -28,57 +28,79 @@ import {
   tally,
   turn,
 } from './storyBusiness'
+import { drum, goblet, proposal, salute } from './storyToast'
 import { storyName } from '../i18n/storyCast'
 import type { Character } from '../i18n/storyCast'
 
 function guests(d: Company) {
   return d.guests(12, [d.cast.sari, d.cast.shah, d.cast.yrsa, d.cast.autumn])
 }
-function gallery(d: Company, turnAway = false) {
+function gallery(d: Company, action: 'arrive' | 'toast' | 'turn' = 'arrive') {
+  detail(
+    d,
+    'gallerySteps',
+    (g) => {
+      g.box([0, 0.411, -2.046], [11.788, 0.83, 2.666], p.spruce)
+      g.box([0, 0.799, -2.046], [11.938, 0.078, 2.724], p.light)
+      g.box([0, 0.242, -0.6], [11.982, 0.481, 0.971], p.teak)
+      g.box([0, 0.426, -0.6], [12.042, 0.121, 1.013], p.gold)
+    },
+    0,
+  )
   for (const [i, id] of guests(d).entries()) {
-    const x = ((i % 6) - 2.5) * 1.853,
-      z = -Math.floor(i / 6) * 2.528
-    const q = d.queen(id, x, z, -x * 0.092, turnAway ? 'turn' : 'march', 1, 0.683, Math.floor(i / 6) * 1.211)
-    if (turnAway)
+    const back = Math.floor(i / 6),
+      x = ((i % 6) - 2.5) * 1.868 + (back ? -0.344 : 0.344),
+      z = back ? -2.387 : 0.326
+    const q = d.queen(id, x, z, -x * 0.092, action === 'arrive' ? 'march' : 'smile', 1, 0.684, back * 0.842)
+    if (action === 'arrive') d.move(q.root, [x, q.root.position.y, z + 0.78], 0.113 * i, 1.782 + i * 0.109)
+    else if (action === 'turn')
       d.during((t) => {
         q.root.rotation.y = -x * 0.09 + 1.316 * ease(t, 0.78, 1.311)
       })
-    else d.move(q.root, [x, q.root.position.y, z + 0.735], 0.133 * i, 2.218 + i * 0.133)
-  }
-}
-function parade(d: Company, toast = false) {
-  d.set('garden', 16.798, 0, 1.02, -0.896, 0.631)
-  for (let n = 0; n < 22; n++) {
-    const i = n < 7 ? 0 : n < 15 ? 1 : 2,
-      x = (i === 1 ? n - 10.5 : i === 2 ? n - 18 : n - 3) * 1.659,
-      z = 1.351 - i * 2.954
-    const elephant = d.animal(true, x, z, 0.084, 0.962, !toast)
-    if (!toast) d.move(elephant, [x, 0, z + 0.932], 0.016 * n, 2.617)
     else {
-      const cup = detail(
-        d,
-        'cup',
-        (g) => {
-          g.rod([0, 0, 0], [0, 0.24, 0], 0.035, p.gold)
-          g.rod([0, 0.148, 0], [0, 0.435, 0], 0.088, p.ice, 0.252)
-          loop(g, [0, 0.436, 0], 0.241, 0.026, p.light, true)
-          g.rod([0, 0.429, 0], [0, 0.443, 0], 0.208, p.ruby)
-        },
-        x,
-        z + 1.17,
-        1,
-        0,
-        0.732,
-      )
+      const cup = goblet(d, 0.605)
+      const reach = reachFor(q, 1),
+        goal = cup.position.clone()
       d.during((t) => {
-        const f = ease(t, 0.419, 1.487)
-        elephant.scale.y = 0.963 - 0.228 * f
-        elephant.rotation.x = 0.248 * f
-        cup.position.y = 0.723 + 0.923 * f
-        cup.position.z = z + 1.088 + 0.249 * f
+        const f = ease(t, 0.434, 1.416),
+          sip = ease(t, 1.735, 2.284)
+        const face = head(q)
+        goal.copy(face)
+        goal.x += 0.401 * f - 0.229 * sip
+        goal.y += -0.31 + 0.712 * f - 0.622 * sip
+        goal.z += 0.393
+        reach(goal, f)
+        cup.position.copy(d.hand(q, 1)).lerp(goal, 0.31 * f)
+        cup.rotation.x = -0.752 * sip
+        q.pose.head.rotation.x -= 0.222 * sip
       })
     }
   }
+}
+function parade(d: Company, toast = false) {
+  d.set('garden', 18.486, 0, 0.878, -0.815, 0.637)
+  for (let n = 0; n < 22; n++) {
+    const i = n < 7 ? 0 : n < 15 ? 1 : 2,
+      x = (i === 1 ? n - 10.5 : i === 2 ? n - 18 : n - 3) * 1.698,
+      z = 1.351 - i * 3.107
+    if (toast) salute(d, x, z, 0.931, -x * 0.016)
+    else {
+      const elephant = d.animal(true, x, z, 0.084, 0.962, true)
+      d.move(elephant, [x, 0, z + 0.932], 0.016 * n, 2.617)
+    }
+  }
+  if (toast)
+    d.during((t) => {
+      const f = ease(t, 2.359, 3.951)
+      d.look(
+        tween(18.486, 5.495, f),
+        0,
+        tween(0.878, 1.237, f),
+        tween(-0.815, 2.482, f),
+        tween(0.637, 0.149, f),
+        -0.186 * f,
+      )
+    })
 }
 function grape(d: Company) {
   return detail(
@@ -386,43 +408,84 @@ export const pageantShots = {
     d.set('garden', 8.489)
     d.prop('throne', 0, -0.466, 1.273)
     d.queen('shah', 0, 0, 0.064, 'smile')
-    d.prop('table', 0, 1.464)
+    d.prop('dessert', 0, 1.464)
     for (const i of sides) d.prop('little', i * 2.613, 0.761, 1.345, -i * 0.69)
     const berry = grape(d)
-    berry.position.set(-0.348, 1.257, 1.604)
+    berry.position.set(0, 1.215, 1.604)
     d.during((t) => {
       const f = ease(t, 0.101, 3.376)
       d.look(tween(9.177, 4.312, f), 0, 1.911, 0, 0.036, tween(-0.713, 0.052, f))
     })
   },
   arrivals(d) {
-    d.set('garden', 14.354, 0, 1.414, 0, 0.418)
+    d.set('garden', 15.478, 0, 1.482, 0, 0.338)
     gallery(d)
-    lineUp(d, 'sari', 5, 3.178, 'guard', 2.861, 1.582)
+    lineUp(d, 'never', 5, 3.178, 'guard', 2.861, 0.159)
   },
   elephants(d) {
     parade(d)
   },
+  dispute(d) {
+    d.set('lane', 6.871, 0, 1.186, 0, 0.186)
+    d.prop('bower', 0, -1.288, 0.918)
+    for (const i of sides) {
+      const court = i < 0 ? 'shah' : 'sari'
+      const herald = d.folk('porter', i * 1.061, 0, -i * 0.988, 'wave', 1.56, 0, court)
+      const letter = d.prop('letter', i * 0.56, 0.68, 1.225, -i * 0.332, 1.12)
+      d.during((t) => {
+        const press = ease(t, 0.182 + i * 0.149, 0.692 + i * 0.152)
+        const shake = Math.sin(t * 7.921 + i)
+        herald.rotation.z = i * 0.084 * press
+        letter.rotation.x = -1.223
+        letter.rotation.z = -i * (0.223 + 0.196 * shake)
+        letter.position.y = 0.833 + 0.351 * press + 0.102 * shake
+      })
+    }
+    d.during((t) => d.look(tween(6.871, 4.323, ease(t, 0.4, 2.211)), 0, 1.274, 0, 0.096))
+  },
   welcomeShah(d) {
     d.set('garden', 10.118, 0, 1.648)
-    d.audience(9)
+    for (const [i, id] of guests(d).slice(0, 3).entries())
+      d.queen(id, -4.322 + 1.386 * i, -1.993, 0.613, 'smile', 1, 0.717)
     d.queen('shah', -0.721, 0, 0.417, 'show')
     d.prop('bower', -1.715, -1.731, 0.749)
     d.folk('weaver', 2.616, -0.323, -0.516, 'work')
-    d.prop('table', 2.746, 0.829, 0.762)
-    d.prop('fan', 2.481, 0.973, 1.336, 0, 0.823)
+    d.prop('dessert', 2.746, 0.829, 0.762)
+    d.prop('diamonds', 2.608, 0.973, 0.992, 0, 0.813)
+    for (let i = 0; i < 3; i++) flash(d, [2.288 + 0.32 * i, 1.325, 1.074], 0.474, p.ice, 1.461 + 0.409 * i)
+    d.during((t) => {
+      const f = ease(t, 0.896, 2.341)
+      d.look(tween(10.118, 4.238, f), 2.508 * f, tween(1.648, 1.263, f), f * 0.682, 0.122 + 0.214 * f)
+    })
   },
   welcomeSari(d) {
-    d.set('garden', 12.751, 0, 2.186, 0, 0.177)
+    d.set('garden', 12.437, 0, 2.414, 0, 0.098)
     d.animal(true, 0, 0, 0.19, 1.56)
-    d.queen('sari', 0, 0.216, 0.32, 'bow', 2, 0.849, 2.167)
+    const sari = d.queen('sari', 0, 0.216, 0.32, 'bow', 2, 0.849, 2.167)
+    for (const [i, id] of guests(d).entries()) {
+      const side = i < 6 ? -1 : 1
+      d.queen(
+        id,
+        side * (2.414 + (i % 3) * 1.479),
+        2.853 + Math.floor((i % 6) / 3) * 1.359,
+        -side * 2.569,
+        'listen',
+        1,
+        0.517,
+      )
+    }
+    d.during((t) => {
+      const f = ease(t, 0.538, 2.841),
+        face = head(sari)
+      d.look(tween(12.437, 6.071, f), face.x * f, tween(2.414, face.y - 0.334, f), face.z * f, 0.098)
+    })
     for (const i of sides) d.animal(true, i * 3.296, -1.598, -i * 0.361, 1.634)
   },
   smallCushion(d) {
     d.set('garden', 9.281, 0, 1.319, 0, 0.231)
     d.prop('throne', -2.318, -0.694, 1.176)
     d.queen('sari', -2.311, -0.348, 0.29, 'sit', 2, 1.177, 0.21)
-    d.prop('children', 1.536, 0.496)
+    d.prop('low', 1.536, 0.496)
     d.folk('porter', 3.3, 0.864, -0.79, 'work')
     const seat = d.prop('little', 1.466, 0.713, 1.188, 0.388)
     const letters = d.titling(
@@ -432,17 +495,25 @@ export const pageantShots = {
           .map((w) => w[0])
           .join(' · '),
       ],
-      [1.33, 1.061, 0.819],
-      0.628,
-      0.452,
+      [1.466, 0.806, 0.713],
+      0.827,
+      0.565,
       0.388,
       null,
     )
     d.move(seat, [1.931, 0, 1.918], 0.289, 1.614)
-    d.move(letters, [1.804, 1.061, 1.751], 0.289, 1.614)
+    letters.rotation.set(-turn, 0.388, 0, 'YXZ')
+    d.move(letters, [1.931, 0.806, 1.918], 0.289, 1.614)
     d.during((t) => {
       const f = ease(t, 0.391, 2.718)
-      d.look(tween(9.337, 4.061, f), f * 1.945, tween(1.317, 0.82, f), 1.713 * f, 0.237)
+      d.look(
+        tween(9.337, 2.243, f),
+        f * 1.931,
+        tween(1.317, 0.803, f),
+        1.918 * f,
+        tween(0.237, 1.071, f),
+        0.388 * f,
+      )
     })
   },
   overThere(d) {
@@ -453,14 +524,15 @@ export const pageantShots = {
   vanish(d) {
     d.set('garden', 4.863, 0, 1.446, 0, 0.053)
     const { q } = banquetChair(d, 0, -1.068)
-    d.prop('children', 0, 0.159, 1.225)
+    d.prop('low', 0, 0.159, 1.225)
     const berry = grape(d)
-    berry.position.set(0, 1.398, 1.456)
+    berry.position.set(0, 0.913, 1.456)
     d.during((t) => {
       const f = ease(t, 0.438, 1.964)
       q.root.position.y = tween(1.113, 0.291, f)
-      berry.scale.setScalar(tween(1, 4.622, f))
-      d.look(tween(6.777, 4.889, f), 0, 1.473, 0, 0.028)
+      berry.scale.setScalar(tween(1, 6.538, f))
+      berry.position.y = 0.913 + 0.903 * f
+      d.look(tween(7.874, 5.816, f), 0, 1.822, 0, 0.028)
     })
   },
   rewind(d) {
@@ -471,18 +543,35 @@ export const pageantShots = {
   },
   secondVisit(d) {
     d.set('salon', 8.063)
-    d.queen('sari', 1.54, 0, -0.537, 'point')
+    const sari = d.queen('sari', 1.54, 0, -0.537, 'point')
     d.prop('door', -2.844, -0.743)
-    d.move(d.folk('carpenter', -0.063, 0.113, -1.385, 'walk', 1.468), [-2.652, 0, -0.477], 0.418, 2.984)
-    d.move(d.prop('saw', -0.6, 0.391, 0.832, 0, 0.831), [-3.179, 0.867, -0.261], 0.418, 2.984)
+    const carpenter = d.folk('carpenter', -0.063, 0.113, -1.385, 'walk', 1.468)
+    const saw = d.prop('saw', -0.6, 0.391, 0.832, 0, 0.831)
+    const grip = d.performer(carpenter).rightHand
+    d.during((t) => {
+      const first = ease(t, 0.118, 1.125)
+      const back = ease(t, 1.323, 2.273)
+      const again = ease(t, 2.956, 4.217)
+      const distance = first - back + again
+      const heading = ease(t, 1.125, 1.346) - ease(t, 2.432, 2.956)
+      carpenter.position.set(-0.063 - 2.613 * distance, 0, 0.113 - 0.412 * distance)
+      carpenter.rotation.y = -1.385 + 2.812 * heading
+      grip.getWorldPosition(saw.position)
+      saw.rotation.z = 0.108 * Math.sin(t * 7)
+      saw.rotation.y = Math.PI * heading
+      saw.translateX(-0.424)
+      saw.translateY(-0.142)
+      sari.pose.head.rotation.z += 0.148 * (ease(t, 1.492, 1.993) - ease(t, 2.46, 2.654))
+      sari.pose.sides[0]!.arm.rotation.z -= 0.495 * (ease(t, 2.261, 2.492) - ease(t, 3.012, 3.332))
+    })
   },
   diamonds(d) {
     d.set('jewel', 9.22)
     d.animal(true, -2.36, -0.628, 0.467, 1.673)
     d.prop('dais', 1.436, 0.033)
-    d.prop('fan', 1.494, 0.026, 1.923, 0, 0.745)
-    for (let n = 0; n < 6; n++)
-      flash(d, [0.549 + 0.36 * n, 1.743, 0.187], 1.066, p.ice, 0.689 + 0.205 * n, 0.561)
+    d.prop('diamonds', 1.494, 0.026, 2.282, 0, 0.745)
+    for (const n of [-1, 0, 1])
+      flash(d, [1.483 + 0.726 * n, 1.868, 0.187], 1.066, p.ice, 1.689 + 0.424 * n, 0.561)
   },
   bandArch(d) {
     band(d)
@@ -490,19 +579,81 @@ export const pageantShots = {
   cups(d) {
     parade(d, true)
   },
+  aToast(d) {
+    d.set('garden', 13.644, 0, 1.467, -0.326, 0.285)
+    gallery(d, 'toast')
+    d.during((t) => {
+      const f = ease(t, 1.173, 2.411)
+      d.look(tween(14.316, 6.508, f), 0.428 * f, 1.348, 0.895 * f, 0.271)
+    })
+  },
+  theProposal: proposal,
   wine(d) {
-    d.set('garden', 13, 0, 1.721, 0, 0.358)
-    gallery(d, true)
-    const fountain = d.prop('wine', 0, 2.78, 1.19)
-    d.during((t) => (fountain.scale.y = 0.235 + 1.328 * ease(t, 0.311, 1.163)))
-    splash(d, 0, 2.732, 0.911, 22)
+    d.set('garden', 17.081, 1.431, 1.378, 0, 0.292)
+    gallery(d, 'turn')
+    d.queen('shah', 8.416, 0.893, -0.622, 'point', 2, 0.913)
+    const fountain = d.prop('wine', 6.595, 2.187, 0.772)
+    d.during((t) => {
+      fountain.scale.y = 0.235 + 0.711 * ease(t, 0.311, 1.163)
+      const f = ease(t, 1.782, 3.586)
+      d.look(tween(17.081, 7.976, f), tween(1.431, 6.652, f), 1.378, 0.748 * f, 0.292 - 0.146 * f)
+    })
+    splash(d, 6.595, 2.187, 0.911, 22)
   },
   cutGrape(d) {
-    d.set('garden', 5.164, 0, 1.123, 0, 0.152)
-    banquetChair(d, 0.712, -0.909)
-    d.prop('children', 0, 0.17)
-    d.folk('child', -0.915, 0.087, 0.433, 'wave', 1.473)
-    d.prop('spoon', -0.401, 0.791, 0.756, 0.081, 0.715).rotation.z = -0.49
+    d.set('garden', 6.173, 0, 1.518, 0, 0.158)
+    const { q } = banquetChair(d, 0.948, -0.909)
+    d.prop('low', 0, 0.17)
+    grape(d).position.set(0, 0.763, 0.397)
+    d.folk('child', -1.189, 0.29, 0.655, 'wave', 1.785)
+    const spoon = d.prop('spoon', -0.474, 0.791, 0.854, 0.081, 0.826)
+    d.during((t) => {
+      const f = ease(t, 0.648, 1.42)
+      spoon.rotation.z = -0.885 + 0.824 * f
+      spoon.position.x = -0.61 + f * 0.326
+      q.pose.head.rotation.x += 0.431 * f
+      q.pose.head.rotation.y -= 0.418 * f
+    })
+  },
+  foldCloth(d) {
+    d.set('garden', 5.179, 0, 1.538, 0.382, 0.36)
+    const { q } = banquetChair(d, 0, -0.873)
+    d.prop('low', 0, 0.17)
+    grape(d).position.set(-0.828, 0.862, 0.344)
+    const fold = reachFor(q, 1)
+    for (const i of sides) {
+      const panel = detail(
+        d,
+        'fold' + i,
+        (g) => {
+          g.box([i * 0.257, 0, 0], [0.519, 0.033, 0.761], p.chalk)
+          for (const z of sides) g.box([i * 0.257, 0, z * 0.307], [0.519, 0.043, 0.033], p.jade)
+        },
+        0,
+        0.221,
+        1,
+        0,
+        0.635,
+      )
+      if (i < 0) continue
+      const grip = panel.position.clone()
+      d.during((t) => {
+        const f = ease(t, 0.34, 2.221)
+        panel.position.y = 0.635 + 0.044 * f
+        panel.rotation.z = Math.PI * f
+        grip.set(0.474, 0, 0.023)
+        panel.localToWorld(grip)
+        fold(grip, ease(t, 0, 0.411) - ease(t, 2.236, 2.739))
+        q.pose.head.rotation.x += 0.401 * (1 - ease(t, 2.137, 2.813))
+        d.look(
+          5.179 - 1.661 * ease(t, 0.428, 1.282) + 1.396 * ease(t, 2.331, 3.244),
+          0,
+          1.508 - 0.616 * ease(t, 0.429, 1.282) + 0.956 * ease(t, 2.333, 3.219),
+          0.212,
+          0.419,
+        )
+      })
+    }
   },
   kitchenLeaves(d) {
     d.set('lane', 10.415)
@@ -858,10 +1009,7 @@ export const pageantShots = {
   drummer(d) {
     d.set('garden', 9.193)
     for (const i of sides) d.animal(true, i * 2.198, -0.58, -i * 0.296, 1.388, true)
-    d.folk('porter', 0, 0.426, -0.12, 'work', 1.584)
-    d.prop('barrel', 0, 1.114, 0.95)
-    const beater = d.prop('hammer', 0.103, 0.784, 0.641, 0.04, 0.961)
-    d.during((t) => (beater.rotation.z = 1.579 * Math.sin(6.047 * t)))
+    drum(d, 0, 0.426)
   },
   dryPool(d) {
     d.set('garden', 10.316, 0, 1.313, 0, 0.423)

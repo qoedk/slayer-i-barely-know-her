@@ -139,7 +139,7 @@ function beam(g: Batch) {
   for (const i of both) g.box([i * 1.848, 0.163, 0], [0.226, 0.46, 0.485], bronze)
   ornament(g, 'fan', [0, 0.023, 0.274], 0.933)
 }
-function table(g: Batch, children = false) {
+function table(g: Batch, children = false, laid = true) {
   const h = children ? 0.591 : 1.04
   for (const x of both)
     for (const z of both) g.rod([x * 1.378, 0, z * 0.496], [x * 1.378, h, z * 0.496], 0.103, teak)
@@ -150,7 +150,7 @@ function table(g: Batch, children = false) {
     g.rod([i * 1.34, h, -0.396], [i * 1.34, h + 0.234, -0.396], 0.053, bronze)
     g.rod([i * 1.34, h + 0.17, -0.396], [i * 1.34, h + 0.384, -0.396], 0.055, gold, 0.17)
   }
-  ornament(g, 'grapes', [0, h, 0.12], children ? 1.38 : 0.869)
+  if (laid) ornament(g, 'grapes', [0, h, 0.12], children ? 1.38 : 0.869)
   if (children) {
     for (const x of [-0.887, 0.887]) ornament(g, 'little', [x, 0, -0.941], 0.874)
     for (const i of both) ornament(g, 'ribbon', [i * 1.551, 0.145, 0.669], 0.653)
@@ -578,6 +578,8 @@ export const sets = {
   beam,
   table,
   children: (g: Batch) => table(g, true),
+  dessert: (g: Batch) => table(g, false, false),
+  low: (g: Batch) => table(g, true, false),
   dais: (g: Batch) => dais(g, silk),
   grandstand: stand,
   bells: (g: Batch) => stand(g, true),

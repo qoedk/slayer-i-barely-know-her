@@ -89,10 +89,11 @@ export function plan(r: Run, pending?: Choice) {
       choose(visit(a ? 'prison' : 'boom'), hold('landing'))
       break
     case 'takeover1':
-      choose({ ...hold(a ? 'rose' : 'jewels'), limit: deployment.escape })
+      choose(pick(a ? 'invitations' : 'lockbox'), deliver(a ? 'rose' : 'jewels'))
       break
     case 'takeover2':
-      add(visit('elephant'), hold(was(1) ? 'jewels' : 'band'))
+      if (was(1)) add(pick('elephant'), deliver('jewels'))
+      else add(visit('elephant'), hold('band'))
       choose(hold(a ? 'bells' : 'wine'))
       break
     case 'takeover3':

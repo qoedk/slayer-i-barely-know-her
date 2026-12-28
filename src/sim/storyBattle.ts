@@ -167,9 +167,11 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const units = s.war.army.filter((u) => controlled(b, u))
   const watch = b.interview?.watch
   const patrol = watch?.length && units.some((u) => !watch.includes(u.id))
+  const rear = b.train && b.phase === 1 && !onlyCargo ? units.filter((u) => b.guards?.includes(u.id)) : []
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
   const detachment = units.filter((u, i) => {
     if (onlyCargo) return dropped || escort.has(u.id)
+    if (rear.includes(u)) return false
     // Keep the volunteer screen in place while the main escort is alive.
     // A direct order or a recovery signal can always call them over.
     if (patrol && watch!.includes(u.id) && !escort.has(u.id)) return false
@@ -192,15 +194,18 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const groups: Fighter[][] = []
   const reserve: Fighter[] = []
   for (const u of detachment) {
-    if (escort.has(u.id) || (u.id === b.lead && mark === 'bridge')) groups.push([u])
+    if (escort.has(u.id) || (u.id === b.lead && (mark === 'bridge' || b.train))) groups.push([u])
     else reserve.push(u)
   }
   for (let i = 0; i < reserve.length; i += op.echelon) groups.push(reserve.slice(i, i + op.echelon))
-  return groups.map((group, i) => {
+  const commands = groups.map((group, i): Order => {
     const [dx, dz] = op.steps[i % op.steps.length]!
     const target = escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
     return { type: 'march', ids: group.map((u) => u.id), target }
   })
+  if (rear.length)
+    commands.push({ type: 'march', ids: rear.map((u) => u.id), target: locationOf('elephant') })
+  return commands
 }
 function carriers(b: Battle, units: Fighter[]) {
   const used = new Set(b.cargo.map((p) => p.id))
@@ -308,7 +313,8 @@ export function advance(s: State, r: Run, b: Battle) {
     b.flags[1] = !!ship && atAnchor(ship, stage.targets[1]!)
   }
   const ready = here[0]!.filter((u) => !used.has(u.id))
-  if (stage.targets[0] === 'orchard') ready.sort((a, c) => Number(c.id === b.lead) - Number(a.id === b.lead))
+  if (stage.targets[0] === 'orchard' || stage.targets[0] === 'elephant')
+    ready.sort((a, c) => Number(c.id === b.lead) - Number(a.id === b.lead))
   else if (stage.pick) ready.sort((a, c) => Number(a.kind === 'scout') - Number(c.kind === 'scout'))
   const transfer = b.scenario === 'takeover3' && b.phase === 1 && r.owner === 'Both'
   const arrived =

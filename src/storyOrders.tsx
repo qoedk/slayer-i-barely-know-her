@@ -9,6 +9,7 @@ import type { Run } from './sim/stories'
 import { landowner, resolve } from './sim/stories'
 import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
+import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
 import { cell } from './sim/terrain'
 import { lockWindow } from './sim/storyBarge'
@@ -28,7 +29,7 @@ import {
 import { campaignRules } from './data/saga'
 import { instruments as h, loads, retinue, captionFor } from './i18n/storyField'
 import { storyName } from './i18n/storyCast'
-import { events, scenes, storyText as t } from './i18n/stories'
+import { events, places, scenes, storyText as t } from './i18n/stories'
 
 const seconds = (ticks: number) => Math.max(0, Math.ceil(ticks / cfg.tick)) + t.tick
 function clockLabel(ticks: number) {
@@ -89,6 +90,10 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const party = water && s.war.army.filter((u) => u.hp && water.guard.includes(u.id))
   const launch = water && s.realm.ships.find((v) => v.id === water.raft)
   const press = b.parade.filter((p) => p.role !== 'cavalry' && p.role !== 'thief' && p.role !== 'rival')
+  const conceded = b.pending === 'A' ? 'jewels' : 'rose'
+  const head = b.train && s.war.army.find((u) => u.id === b.lead && u.hp)
+  const stopped = b.train?.find((row) => row.danger)
+  const tail = stopped ?? b.train?.at(-1)
   function link(at: Point, text: string, danger = false) {
     return (
       <button class={danger ? 'warning' : ''} onClick={() => d.pan(at)}>
@@ -98,6 +103,23 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   }
   const list = (
     <div class="story-trace">
+      {id === 'takeover1' && link(locationOf(conceded), h.concede + ' · ' + places[conceded])}
+      {head && link(head.position, h.lead + ' · ' + Math.ceil(head.hp))}
+      {tail &&
+        !b.pending &&
+        link(
+          rankAt(tail),
+          (stopped ? h.trapped : h.across) + ' · ' + overBridge(s, b) + '/' + cue.animals,
+          !!stopped,
+        )}
+      {b.train &&
+        b.phase === 1 &&
+        link(
+          locationOf('elephant'),
+          h.tail +
+            ' · ' +
+            s.war.army.filter((u) => u.hp && closeTo(u.position, locationOf('elephant'), cue.screen)).length,
+        )}
       {mark === 'orchard' && s.tick >= op.ahead - cue.tempo && <span class="warning">{h.escape}</span>}
       {id === 'byoc1' &&
         ship &&
@@ -350,7 +372,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
               : p.danger
                 ? h.halt
                 : p.waiting
-                  ? h.junction
+                  ? id === 'takeover1'
+                    ? h.waiting
+                    : b.train
+                      ? h.still
+                      : h.junction
                   : p.arrived
                     ? h.arrive
                     : p.start > s.tick || (id === 'Street' && mark !== 'arch')
@@ -409,7 +435,9 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                 : h.sauce
               : id === 'Judges'
                 ? h.intercept
-                : h.trunk
+                : id === 'takeover1'
+                  ? h.guests
+                  : h.trunk
   function march(index: number) {
     const commands = dispatch(s, r, b, index)
     if (atSea(phase.targets[index]!) && b.flagship !== undefined) d.selectFleet([b.flagship])
