@@ -1,7 +1,7 @@
 // Fixed-clock page only. Time WebGL passes independently of the FPS sample.
 // Chrome may withhold timer queries. In that case report CPU submission only.
 export async function profilePasses() {
-  const gl = document.querySelector('canvas[data-engine]').getContext('webgl2')
+  const gl = document.querySelector('#harbour').getContext('webgl2')
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const calls = ['drawElements', 'drawElementsInstanced', 'drawArrays', 'drawArraysInstanced', 'viewport']
   const pending = []
@@ -11,7 +11,7 @@ export async function profilePasses() {
   const stop = () => {
     if (!current) return
     current.cpuMs = performance.now() - current.start
-    if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT)
+    if (current.query) gl.endQuery(ext.TIME_ELAPSED_EXT)
     pending.push(current)
     current = undefined
   }
@@ -54,7 +54,7 @@ export async function profilePasses() {
       triangles,
       cpuMs,
       gpuMs:
-        valid && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)
+        valid && query && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)
           ? gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6
           : null,
     }))
@@ -63,4 +63,70 @@ export async function profilePasses() {
     for (const name of calls) delete gl[name]
     for (const { query } of pending) if (query) gl.deleteQuery(query)
   }
+}
+
+// Run on a new document only for paired launch trials. Report how long
+// WebGL calls block JavaScript, independently of time on the GPU. Asking
+// for extra shader status or explicitly flushing would change the result.
+export function profileStartup() {
+  const prototype = WebGL2RenderingContext.prototype
+  const gl = { shaders: 0, programs: 0, calls: 0, totalMs: 0, longestMs: 0, longestCall: '' }
+  const restore = []
+  for (const name of [
+    'compileShader',
+    'linkProgram',
+    'getProgramParameter',
+    'getShaderParameter',
+    'getProgramInfoLog',
+    'getShaderInfoLog',
+  ]) {
+    const original = prototype[name]
+    const measure = function (...args) {
+      const start = performance.now()
+      const result = original.apply(this, args)
+      const elapsed = performance.now() - start
+      if (this.canvas.id === 'harbour') {
+        if (name === 'compileShader') gl.shaders++
+        if (name === 'linkProgram') gl.programs++
+        gl.calls++
+        gl.totalMs += elapsed
+        if (elapsed > gl.longestMs) {
+          gl.longestMs = elapsed
+          gl.longestCall = name
+        }
+      }
+      return result
+    }
+    prototype[name] = measure
+    restore.push(() => {
+      if (prototype[name] === measure) prototype[name] = original
+    })
+  }
+  window.startupSample = new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!document.body?.dataset.ready) return
+      observer.disconnect()
+      const readyMs = performance.now()
+      const frames = []
+      const record = () => {
+        const now = performance.now()
+        frames.push(now)
+        if (now - readyMs < 1000) requestAnimationFrame(record)
+        else {
+          for (const reset of restore) reset()
+          const gaps = frames.map((t, i) => t - (i ? frames[i - 1] : readyMs))
+          resolve({
+            readyMs,
+            afterReadyMs: gaps[0],
+            maxGapMs: Math.max(...gaps),
+            over50: gaps.filter((t) => t > 50).length,
+            frames: frames.length,
+            ...gl,
+          })
+        }
+      }
+      requestAnimationFrame(record)
+    })
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] })
+  })
 }

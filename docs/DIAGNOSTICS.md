@@ -46,6 +46,22 @@ Download **Pause → Diagnostics → Play log → Download play log** as well as
 
 The ZIP’s `match-performance.json` holds the active match history. Version 2 of the play log keeps roughly ten-second intervals, merging adjacent rows at 360. Check reported omissions, difficulty changes, lethal groups, occupation and individual towns. A capital site count omits outposts. A final sample may precede the export. See the [playtest review](PLAYTEST-2026-12-15.md) for the separate startup and battle captures.
 
+### Review a single attempt locally
+
+The play log covers several recent attempts. The separate ZIP describes the current one. Before restarting, changing court or loading a save, download both files in the same pause. Mark a slowdown with **Shift + F3** during play. In a separate note, record the rough game time and what felt confusing, slow or unfair. Keep hardware details off unless they are relevant and you choose to include them.
+
+With Python 3, run the [local comparison](../tools/review-session.py) from a checkout. Substitute the two file paths. It reads the three required JSON files directly from the ZIP and writes a summary to the terminal. It leaves out the other matches, wall-clock dates, browser details and match ID. Review the output before sharing it.
+
+```sh
+python3 tools/review-session.py play-log.json performance.zip
+```
+
+The two version 2 reports must agree on their match ID, build, seed, mode, battle, terrain and courts. A shared seed alone cannot identify a play session. Use `--all-samples` for every recorded snapshot. By default the summary keeps the first and last sample, plus the first available sample at or after minutes 5, 12, 15, 25 and 40. An early export may precede the first sample. Look at the actual sample times and the omitted counters.
+
+Each snapshot covers the main armies, the two Hall indicators, ages and the rival’s resources, crew, buildings, ships and living outposts. The home figure tracks health. The main rival’s figure tracks remaining occupation progress. The play log takes these samples every 30 game seconds and at the end of the match. The ledger contains actual spending and deliveries over the recorded period. In older builds such as 050fa9f, `fallen` counts units leaving the observed roster and can include disbanding. The comparison reads the common fields available in those reports. It cannot reconstruct missing rival decisions.
+
+A raid event records a warning. Check building damage and losses for the consequences. The slowest performance windows include simulation ticks. Use 20 ticks per game second to align those windows with the snapshots, including when a match has been resumed.
+
 ## Reading the evidence
 
 Use endMs to align the CSV files by active recording time. Pauses, hidden tabs and disabled recording break the frame clock. A short interval can appear at the end of a recording segment.

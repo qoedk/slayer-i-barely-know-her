@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Joined public readiness and rival work on local main
+
+- Merged `98b6839` into existing main at `d57dfd4`. Preserved both changelogs, [rival activity](DIAGNOSTICS.md#following-the-rival) and [single-session comparison](DIAGNOSTICS.md#review-a-single-attempt-locally). Added the [laptop records](LAPTOP_REHEARSAL.md), [public handover](PUBLIC_HANDOFF.md) and their tools. No game, asset, data or storage keys changed in this merge.
+- Verified all earlier changelog sections, identical src and public trees and 809 rows across 17 CSVs. The local pairing tool accepted a synthetic version 2 log with rival activity and rejected a different build. Local incremental Git bundles and copies of outstanding files and stashes remain outside Git. Campaign integration, capital protection, pressure, warnings, browser checks and physical testing remain open.
+
 ## 2026-12-28 · Codex · Consolidated work and Git audit
 
 - Added [the consolidated plan](CONSOLIDATED_PLAN.md) and linked it from ROADMAP.md. Checked recent chat handoffs, the notes, primary and nested worktrees, branches, stashes, GitHub PRs, issues, publish history and served revision 050fa9f. No game files, assets, data or storage keys changed.
@@ -31,6 +36,13 @@ Read the latest entries before starting, so you build on the current behaviour i
 - All 40 controlled losses at 2:30 recovered with both workers back, the replacement barracks paid for and training active. A survivor took over in 19 Medium and one Hard game. `tools/{trial-production,pressure,release-trials}.ts` account for parallel jobs. `pressure.ts` writes `prices` and `advances` to validate each tier paid, including another purchase after a producer falls. `tools/pressure-report.py` retains the historical price checks for older results.
 - [Eight further games](RIVAL_BALANCE.md#two-previously-difficult-openings) compared two diagnostic seeds with the archived recovery update. Hard Japan and Mali reached Banner on 887. The Hard Amazons siege on 8803 finished at 8:33, previously open at one hour. All 8 passed account checks. Do not combine selected problem cases with the 28-game result.
 - `tests/{rival-activity,rival-development,operations,sim,gardens}.test.ts` cover the ledger, visibility, production, repairs, the workforce and real deposits across income resets. `tests/{harbour,rebuilding}.spec.ts` cover downloaded logs, fresh difficulty starts, reloads and both ways to recover the builder. [The handoff](RIVAL_BALANCE.md#verification-and-open-checks) records the failed checks, fixes and remaining browser and human work. Local checkpoint only. No deployment.
+
+## 2026-12-28 · Codex · Public beta handoff and laptop test record
+
+- Paused on the public base `050fa9f`, with the same game as `9204ae4`. [The handoff](PUBLIC_HANDOFF.md) covers the shipped requests, the separate local rival checkpoint `02831a0`, the new request for stronger main Halls on every side, warning visibility and the remaining work. Updated [release status](RELEASE_STATUS.md) and [release evidence](RELEASE_REHEARSAL.md). No gameplay, save, settings or telemetry changes in this checkpoint. No deployment.
+- [Laptop evidence](LAPTOP_REHEARSAL.md), [performance history](PERFORMANCE.md) and 17 CSVs in `docs/release/laptop` record matched saves, clicks, images, GPU passes, active scenes, repeated battles and partial energy samples. `tools/{forest,soak,laptop-openings}.ts`, `tools/{performance,pass-profile,laptop-profile,paired-laptops,mac-power,mac-power.test}.mjs` and `tools/laptop-summary.py` produce or validate these developer measurements. Meter readings are optional and local. All 108 original clicks succeeded. Nine unplugged pause windows completed. Active battery testing stopped after four of nine. The busiest forest runs overlapped other work. Repeat in isolation.
+- [Local attempt review](DIAGNOSTICS.md#review-a-single-attempt-locally) uses `tools/review-session.py` to pair a particular version 2 log entry and performance ZIP. Three valid pairings from two disposable runs at the same seed passed, including an export before the first sample. A mismatched pair failed as intended. A private Medium report confirmed 409 ticks from first Hall damage to defeat of the Hall. Original reports, local identifiers, notes and the diagram stay out of Git.
+- Confirmed the live menu revision, four synthetic power tests, six JavaScript syntax checks, both Python entry points, 809 data records across 17 CSVs and local links in six guides. Prior simulation and browser results are labelled by build. Reconcile the two local branches, then verify the combined candidate, full browser and hour-long runs, old saves, offline travel and public deployment. Hardware, player and listening checks remain open.
 
 ## 2026-12-28 · Codex · Axiom workers, saved openings and recovery after a reload
 
