@@ -1,8 +1,8 @@
 # A distinct queen for every court
 
-**The character pass follows the Airfield release.** Keep all [twenty approved beard designs](art/queens/beards.jpg) and fit them to the new heads. Each row has two reviews. Open means that the new design or its motion review is outstanding. Follow each tick for a comparison of the actual models.
+**All 20 queens have a four-stage character study and a Legend motion study.** Follow the ticks for side-by-side views from the game. The [approved beards](art/queens/beards.jpg) are optional and use the same profile setting as before.
 
-## What should change
+## How to recognise each queen
 
 Pick out the queen in an unlabelled line-up, even at Hearth with the crown, wig and beard hidden. Start with her character in the court brief and [dialogue manuscript](DIALOGUE_BIBLE.md). Give her an individual facial sculpt, proportions, stance, stride and gestures. Shape the brow, lids, nose, cheeks, smile, jaw and profile in three dimensions. Work from individual personality, avoiding caricatures of a population. Explore different anatomy and motion for the three otherworldly courts. Sharing controls, skeleton interfaces and animation utilities is useful. A scaled copy of the original face with different cosmetics fails this check.
 
@@ -10,9 +10,11 @@ Keep the same person through **Hearth → Banner → Crown → Legend**. Each tr
 
 ## Two reviews per queen
 
-An initial study compared Yrsa, NeverTitties and Stella. Release one court at a time. The movement column names the current starting point in the renderer and a specific test to run. The Chinese dragon sets the standard for how easily a player can follow an animated feature around a queen.
+The first study compared Yrsa, NeverTitties and Stella. We reviewed each subsequent court at the same scale, using the Chinese dragon as the reference for a companion that stays easy to follow.
 
-| Court and queen | Starting direction for character studies | Legend movement to inspect in play | Character | Legend |
+Eighteen courts use individually shaped figures and faces from `src/data/queenIdentity.ts`. Among those, Polly has a petal collar and moving wings in `src/render/queen/meadow.ts`. Stella’s bell and streamers in `plasma.ts` and Dee’s hovering machine in `motherboard.ts` have their own construction and movement. For these two queens the wardrobe changes filaments and lights or metalwork and enamel. The old `wig`, `gown` and `beard` keys still apply.
+
+| Court and queen | Character | Legend movement | Character | Legend |
 | --- | --- | --- | --- | --- |
 | Fjord · Yrsa Major | Broad stance, wind-braced shoulders, crooked grin | Frost raven banks clear of the longship sails | [✓](art/queens/fjord.jpg) | [✓](art/queens/fjord-legend.jpg) |
 | Horizon · NeverTitties | Sculptural profile, poised chin, measured turns | Solar scarab clears the coronation wings, visible against gold | [✓](art/queens/horizon.jpg) | [✓](art/queens/horizon-legend.jpg) |
@@ -31,9 +33,9 @@ An initial study compared Yrsa, NeverTitties and Stella. Release one court at a 
 | Amazons · Hippolyta Hotness | Athletic build, direct gaze, planted stride | Armoured panther has a distinct pounce and gait | [✓](art/queens/amazons.jpg) | [✓](art/queens/amazons-legend.jpg) |
 | Andes · Llama Del Slay | Upright stance, springy steps, open expression | Rainbow alpaca negotiates the stepped outfit | [✓](art/queens/andes.jpg) | [✓](art/queens/andes-legend.jpg) |
 | Mali · Sahara Bellum | Calm gaze, long stride, expansive hand movement | Golden leopard stays distinct from the coin shower and panther | [✓](art/queens/mali.jpg) | [✓](art/queens/mali-legend.jpg) |
-| Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | Check bee silhouette, wingbeats and an independent darting flight | [✓](art/queens/fae.jpg) | [✓](art/queens/fae-legend.jpg) |
-| Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | Check the visitor’s propulsion, outline and separation from her tendrils | [✓](art/queens/pelagia.jpg) | [✓](art/queens/pelagia-legend.jpg) |
-| Axiom · Dee Frag | Fully mechanical sovereign with a display, articulated plates and a machine chassis. Keep the cable beard. Remove all human anatomy | Check the mechanical bat’s wings, joints and bank through a turn | Open | Open |
+| Fae · Polly Nation | Petal-shaped cheeks, seed-soft volume, buoyant steps | A bumblebee carries a sealed invitation, its pollen baskets bobbing as it darts | [✓](art/queens/fae.jpg) | [✓](art/queens/fae-legend.jpg) |
+| Pelagia · Stella Plasma | Translucent bell, luminous features, pulsing buoyancy | The comet jelly contracts, fires a jet and trails five arms | [✓](art/queens/pelagia.jpg) | [✓](art/queens/pelagia-legend.jpg) |
+| Axiom · Dee Frag | Hovering motherboard with a pixel crown, cooling fan, power rails and optional cable beard | A mechanical bat folds its wings and banks past two counter-rotating gears | [✓](art/queens/axiom.jpg) | [✓](art/queens/axiom-legend.jpg) |
 
 ### Reading the evidence
 
@@ -43,9 +45,9 @@ On the **Legend** sheet, the first two rows show all four rival stages front and
 
 Run `node tools/queen-studies.mjs path/to/b8486d3 output/queens fjord` for the sheets. For a silent 11-second film, insert `--film` before the court ID and use an empty output folder. Film rendering uses FFmpeg with H.264. Run `bun tools/queen-clearance.ts fjord frost-raven` to flag close vertices during idle turns, walks and flourishes for visual inspection. Run `bun tools/wardrobe-bounds.ts fjord` for projected margins at every wardrobe rotation and `bun run test:e2e --config playwright.release.config.ts --workers=1 --project=chrome tests/royals.spec.ts -g 'fjord '` after the production build. Set `ROYAL_GL=1` for WebGL 1. Repeat with the next court ID. All character work keeps the existing wardrobe keys, role names, spoken lines and manuscript IDs.
 
-## How to close a row
+## Repeating the review
 
 1. Save comparable old and proposed meshes, starting at playing zoom. Follow the [side-by-side review](DESIGN.md#side-by-side-visual-review) with every stage in order. Include neutral front, profile and rear, greyscale, light and dark terrain, portrait, wardrobe, selection and a crowded battle. Compare the nearest lookalikes in other courts.
-2. Watch an actual full circuit around the queen during idle and movement, plus the transition from Crown and the flourish. The companion must be relevant to her court, animate its own body, stay legible in front and behind, and avoid hiding her face, troops, orders and selection ring. Redesign a generic orbit or static ornament that fails. Inspect the shared motion in `src/render/queen/sky.ts` particularly closely.
+2. Watch an actual full circuit around the queen during idle and movement, plus the transition from Crown and the flourish. The companion must be relevant to her court, animate its own body, stay legible in front and behind, and avoid hiding her face, troops, orders and selection ring. Redesign a generic orbit or static ornament that fails. Check the near and far sides of each pass, even when the queen is moving.
 3. Exercise both player and rival roles, an old save, age preview, reload at Legend, rematch with another court, and capture or revival where applicable. Check the lowest supported graphics path, startup cost, draw calls, frame times and disposal after outfit changes. Keep earlier stages clear of the Legend companion.
 4. Record the revision, screenshots and motion evidence, the closest pair, problems fixed and remaining issues in the [changelog](CHANGELOG.md). Mark each column separately once it passes. Retain the dragon as a reference throughout.

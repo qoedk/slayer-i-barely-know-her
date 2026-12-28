@@ -4,7 +4,7 @@ import { factions } from '../src/data/dynasty'
 import { text } from '../src/i18n/court'
 import { courtFor } from '../src/i18n/registry'
 import { courtBeard } from '../src/render/queen/beards'
-import { visage } from '../src/render/queen/face'
+import { makeQueen } from '../src/render/queen'
 
 function beard(head: Group) {
   const parts = head.getObjectsByProperty('name', 'court-beard')
@@ -20,16 +20,16 @@ test('each court has a different sculpt throughout all four ages, including in t
     const d = { ...courtFor(id).queen.design, wig: 'raven' as const }
     labels.add(text.beards[d.regalia])
     for (const age of [0, 1, 2, 3] as const) {
-      const rig = visage(new Group(), age, true, d)
-      rig.emote(0.45, 0.8, -0.4)
-      const geo = beard(rig.head)
+      const rig = makeQueen(age, { ...d, beard: true })
+      rig.animate(0.45, 0.8, 0.4)
+      const geo = beard(rig.root)
       const p = geo.getAttribute('position')
       expect(p.count).toBeLessThan(6000)
       for (const channel of ['position', 'normal', 'color'])
         expect(Array.from(geo.getAttribute(channel).array).every(Number.isFinite)).toBe(true)
       shapes.add(Array.from(p.array).join())
-      const off = visage(new Group(), age, false, d)
-      expect(off.head.getObjectByName('court-beard')).toBeUndefined()
+      const off = makeQueen(age, { ...d, beard: false })
+      expect(off.root.getObjectByName('court-beard')).toBeUndefined()
     }
   }
   expect(shapes.size).toBe(factions.length)

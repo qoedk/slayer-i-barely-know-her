@@ -54,3 +54,5 @@ The browser check measures the panel, camera centre and zoom at 1280 × 720, 102
 | Polly Nation | WebGL 1 | 4.51 | 37 | 18.9 | 608 | 32.6 | 255 / 17 → 255 / 17 |
 | Stella Plasma | WebGL 2 | 8.59 | 28 | 18.1 | 421 | 30.8 | 181 / 65 → 181 / 65 |
 | Stella Plasma | WebGL 1 | 2.37 | 28 | 18.7 | 559 | 18.8 | 233 / 16 → 233 / 16 |
+| Dee Frag | WebGL 2 | 5.17 | 34 | 18.6 | 451 | 33.7 | 196 / 62 → 196 / 62 |
+| Dee Frag | WebGL 1 | 7.42 | 34 | 19.2 | 589 | 29.2 | 251 / 16 → 251 / 16 |

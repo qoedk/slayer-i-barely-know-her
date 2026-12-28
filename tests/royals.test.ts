@@ -599,3 +599,53 @@ test('the comet jelly expels a jet as the bell contracts and its five arms trail
   expect(bell.scale.x).toBeGreaterThan(width)
   expect(jet.scale.z).toBeLessThan(thrust)
 })
+
+test('Dee’s diagnostic screen, fan, jets and tools run on both thrones without human anatomy', () => {
+  const court = courts.find((c) => c.id === 'axiom')!
+  const counts = new Set<number>()
+  for (const age of [0, 1, 2, 3] as const) {
+    for (const [i, rig] of [makeQueen(age, { ...court.queen.design, beard: true }), rivalQueen(age, court)].entries()) {
+      const { root, animate } = rig
+      expect(root.name).toBe('axiom')
+      for (const part of ['royal-portrait', 'royal-bodice', 'royal-head', 'royal-wrist'])
+        expect(root.getObjectByName(part)).toBeUndefined()
+      const sockets = root.getObjectByName('plug-bank')!
+      expect(sockets.getObjectsByProperty('name', 'court-beard')).toHaveLength(i === 0 ? 1 : 0)
+      expect(root.getObjectsByProperty('name', 'axiom-companion')).toHaveLength(age === 3 ? 1 : 0)
+      expect(root.getObjectsByProperty('name', 'clamp')).toHaveLength(2)
+      expect(root.getObjectsByProperty('name', 'display-shutter')).toHaveLength(2)
+      const thrust = root.getObjectByName('thruster-pulses')!
+      counts.add((thrust.children[0] as Mesh).geometry.getAttribute('position').count)
+      const read = () => [
+        root.getObjectByName('display-scan')!.position.y,
+        root.getObjectByName('display-shutter')!.position.x,
+        root.getObjectByName('processor-fan')!.rotation.z,
+        root.getObjectByName('service-pivot')!.rotation.z,
+        root.getObjectByName('clamp')!.rotation.x,
+        thrust.scale.y,
+      ]
+      animate(0, 0, 0)
+      const first = read()
+      animate(0.61, 1, 1)
+      read().forEach((value, j) => expect(value).not.toBeCloseTo(first[j]!, 3))
+      const box = new Box3().setFromObject(root, true)
+      expect(box.min.y).toBeGreaterThan(0)
+      expect([...box.min.toArray(), ...box.max.toArray()].every(Number.isFinite)).toBe(true)
+      animate(0, 0, 0)
+      expect(read()).toEqual(first)
+    }
+  }
+  expect(counts.size).toBe(4)
+})
+
+test('the Full Assembly turns opposing gears and the bat folds its spars on each stroke', () => {
+  const lapData = lap('axiom', 'axiom-companion', 86, [['bat-hinge', 2, 'z'], ['bat-spar', 2, 'z']])
+  expect(lapData.some((p) => p.z < -105 && p.y > 119)).toBe(true)
+  const { root, animate } = makeQueen(3, courts.find((c) => c.id === 'axiom')!.queen.design)
+  for (const reveal of [0, 0.4, 1]) {
+    animate(2.5, 0, 1, reveal)
+    for (const part of ['escapement', 'axiom-companion']) expect(root.getObjectByName(part)!.scale.x).toBe(reveal)
+  }
+  expect(root.getObjectByName('drive-gear')!.rotation.z).toBeGreaterThan(0)
+  expect(root.getObjectByName('idler-gear')!.rotation.z).toBeLessThan(0)
+})

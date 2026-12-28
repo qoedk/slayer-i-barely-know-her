@@ -1,7 +1,6 @@
 import { plasma } from './queen/plasma'
-import { gardener } from './queen/meadow'
-import { newCourt } from './newCourts'
-import { sky, skyColours, skyOrbit } from './queen/sky'
+import { gardener, meadow, meadowLegend, polly } from './queen/meadow'
+import { dee } from './queen/motherboard'
 import { bonnet, franceRobe, franceSilk, franceColours, franceLegend } from './queen/france'
 import { cheekFins, fins, atlantisRobe, atlantisSilk, atlantisColours, atlantisLegend } from './queen/atlantis'
 import { curls, greeceRobe, greeceSilk, greeceColours, greeceLegend } from './queen/greece'
@@ -100,7 +99,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
   const elbow: P = hip ? [s * (24+flare), 64, 1.2] : [s * (23+flare), 66+.36*lift, 8]
   const wrist: P = hip ? [s * 18.6 * (shape?.figure[1]??1), 61, 13*(shape?.figure[5]??1)] :
     age === 3 ? [s * (33+reach), 81+lift, 12] : [s * (26+reach), 71+lift, 17]
-  const cloth = newCourt(regalia) ? skyColours[regalia][age] : regalia === 'mali' ? maliColours[age] :
+  const cloth = regalia === 'fae' ? meadow[age] : regalia === 'mali' ? maliColours[age] :
     regalia === 'andes' ? andesColours[age] :
     regalia === 'morocco' ? moroccoColours[age] :
     regalia === 'rus' ? rusColours[age] :
@@ -185,6 +184,7 @@ function sleeve(upper: Group, s: number, age: Era, skin: number, regalia: QueenD
 export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   const { complexion, beard, wig, regalia } = design
   if (regalia === 'pelagia') return plasma(age, design)
+  if (regalia === 'axiom') return dee(age, design)
   const shape=identities[regalia]
   const perform = performances[regalia]
   const fit=shape&&tailor(shape)
@@ -213,12 +213,12 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   if(design.head==='diademBraid') diademBraid(head,age,wig)
   if(design.head==='eaglePlume') eaglePlume(head,age,wig)
   if(design.head==='plumeBand') plumeBand(head,age,wig)
-  if(newCourt(design.head)) sky[design.head].wig(head,age,wig)
+  if (design.head === 'fae') polly.wig(head, age, wig)
   else if(design.head==='turbanFold') turbanFold(head,age,wig)
   if (design.head === 'coils') coils(head, age, wig)
   if (design.head === 'bun') pins(head, age, wig)
   if (design.head === 'bob') bobCut(head, wig)
-  const orbit = age !== 3 ? undefined : newCourt(regalia) ? skyOrbit(upper,regalia) : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='greece' ? greeceLegend(upper) : regalia==='persia' ? persiaLegend(upper) : regalia==='woodland' ? woodlandLegend(upper) : regalia==='arctic' ? arcticLegend(upper) : regalia==='rus' ? rusLegend(upper) : regalia==='morocco' ? moroccoLegend(upper) : regalia==='amazons' ? amazonsLegend(upper) : regalia==='andes' ? andesLegend(upper) : regalia==='mali' ? maliLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
+  const orbit = age !== 3 ? undefined : regalia === 'fae' ? meadowLegend(upper) : regalia==='atlantis' ? atlantisLegend(upper) : regalia==='greece' ? greeceLegend(upper) : regalia==='persia' ? persiaLegend(upper) : regalia==='woodland' ? woodlandLegend(upper) : regalia==='arctic' ? arcticLegend(upper) : regalia==='rus' ? rusLegend(upper) : regalia==='morocco' ? moroccoLegend(upper) : regalia==='amazons' ? amazonsLegend(upper) : regalia==='andes' ? andesLegend(upper) : regalia==='mali' ? maliLegend(upper) : regalia==='france' ? franceLegend(upper) : regalia !== 'plain' && regalia !== 'china' ? companions(upper, regalia) : undefined
   const flight = regalia === 'china' && age === 3 ? dragon(upper) : regalia === 'india' && age === 3 ? peacock(upper) :
     regalia === 'mexicana' && age === 3
       ? monarch(upper)
@@ -243,7 +243,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   else if(regalia==='morocco') moroccoRobe(body,age,complexion)
   else if(regalia==='amazons') amazonsRobe(body,age,complexion)
   else if(regalia==='andes') andesRobe(body,age,complexion)
-  else if(newCourt(regalia)) sky[regalia].robe(body,age,complexion)
+  else if (regalia === 'fae') polly.robe(body, age, complexion)
   else if(regalia==='mali') maliRobe(body,age,complexion)
   else if (regalia === 'mexicana') mantle(body, age, complexion)
   else if (regalia === 'japan') robe(body, age, complexion)
@@ -266,7 +266,7 @@ export function makeQueen(age: Era, design: QueenDesign = blankQueen) {
   }
   if(fit) body.fit(fit)
   body.addTo(upper).name = 'royal-bodice'
-  const gown = newCourt(regalia) ? sky[regalia].skirt(age) : regalia === 'mali' ? maliSilk(age) :
+  const gown = regalia === 'fae' ? polly.skirt(age) : regalia === 'mali' ? maliSilk(age) :
     regalia === 'andes' ? andesSilk(age) :
     regalia === 'amazons' ? amazonsSilk(age) :
     regalia === 'morocco' ? moroccoSilk(age) :

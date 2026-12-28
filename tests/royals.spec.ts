@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test'
 import { houses } from '../src/data/dynasty'
-import { identities } from '../src/data/queenIdentity'
 import { text } from '../src/i18n/court'
 import { fighter } from '../src/sim/battle'
 import { driver } from './graphics-driver'
@@ -17,7 +16,6 @@ const api = process.env.ROYAL_GL === '1' ? 'webgl' : 'webgl2'
 // The same court in both seats, on someone else's terrain. The wardrobe
 // previews must never advance either throne or put the player's beard on a rival.
 for (const [index, court] of houses.entries()) {
-  if (!identities[court.id] && court.id !== 'pelagia') continue
   test(court.id + ' retains an earlier Legend wardrobe and saved stance', async ({ page }, info) => {
     test.setTimeout(120000)
     const errors = await driver(page, api)
@@ -120,6 +118,11 @@ for (const [index, court] of houses.entries()) {
     await page.keyboard.press('f')
     await page.keyboard.press('Space')
     await expect(page.locator('.tailor')).toBeVisible()
+    const headings = page.locator('.tailor h3')
+    const trim = court.id === 'axiom' ? text.metalwork : court.id === 'pelagia' ? text.filaments : text.hair
+    const finish = court.id === 'axiom' ? text.enamel : court.id === 'pelagia' ? text.lights : text.look
+    await expect(headings.filter({ hasText: trim })).toHaveCount(1)
+    await expect(headings.filter({ hasText: finish })).toHaveCount(1)
     const toggle = page.getByRole('button', { name: text.beard, exact: true })
     if ((await toggle.getAttribute('aria-pressed')) === 'true') await toggle.click()
     for (const n of [0, 1, 2, 3]) {

@@ -199,7 +199,10 @@ export function Studies({ d, library }: Props & { library: number }) {
 export function Dress({ d }: Props) {
   void d.revision.value
   const p = d.state.court.profile
-  const beard = t.beards[courtFor(d.state.realm.setup.faction).queen.design.regalia]
+  const regalia = courtFor(d.state.realm.setup.faction).queen.design.regalia
+  const beard = t.beards[regalia]
+  const trim = regalia === 'axiom' ? t.metalwork : regalia === 'pelagia' ? t.filaments : t.hair
+  const finish = regalia === 'axiom' ? t.enamel : regalia === 'pelagia' ? t.lights : t.look
   const [draft, setDraft] = useState(name(p.name))
   const rename = (n: string) => {
     setDraft(n)
@@ -257,7 +260,7 @@ export function Dress({ d }: Props) {
         ))}
       </div>
       <small>{t.trait[p.style]}</small>
-      <h3>{t.hair}{p.beard && <span>{beard}</span>}</h3>
+      <h3>{trim}{p.beard && <span>{beard}</span>}</h3>
       <div class="tailor-row">
         {wigs.map((wig) => (
           <button aria-pressed={p.wig === wig} onClick={() => d.change({ action: 'look', patch: { wig } })}>
@@ -267,7 +270,7 @@ export function Dress({ d }: Props) {
         ))}
       </div>
       <h3>
-        {t.look}
+        {finish}
         <span title={t.earned}>
           ✦ {p.renown} {t.wallet}
         </span>
