@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Amazons unit and building review
+
+- Stepped seating and race banners separate the arena from the spear-lined fort. Added shield bosses, a winged Warden helmet, a veiled healer with olive leaves, a braced Gate Crasher, eagle talons and dragonfly veins. Fitted blades to the racing hull’s existing seven oars per side after inspection to avoid double shafts. Updated src/render/fittings.ts, src/render/flight.ts, public/reading-rooms.png, public/airfields.png, public/air-wings.png, src/render/amazons.ts and public/amazons-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.
+- [Before and after, silhouettes, rival poses, HUD and match](art/roster/amazons.jpg). Left is original. Green labels mark the four approved designs. Checked the forge preview and construction, troop selection and attack, typecheck, renderer lint and production build. Verified five menu sprites and checked that other courts’ shared rows and all four approved portraits kept identical pixels. 300 units on High against c5c8cee, FPS 40.6 → 42.2, p95 33.4 → 33.4 ms, median calls 890 → 892, triangles 3,419,363 → 3,508,289. A single host-dependent comparison. Player recognition and physical low-end testing remain open.
+- Confirmed morocco live on c5c8cee via run 52318534432 with a matching HUD atlas.
+
 ## 2026-12-28 · Codex · Morocco unit and building review
 
 - Striped awnings, watch beacon, reinforced Door Knocker and brass-tipped stork bags. Selected the wrapped kasbah headcloth only for Moroccan workers. Separated the healer from the Tile Reader and moved cargo and spare oars onto the piers after review. Added optional single-court command sheets and label-free greyscale to the review tool. First benchmark timed out during a system load spike, completed on repeat. Updated src/render/fittings.ts, src/render/flight.ts, public/reading-rooms.png, public/airfields.png, public/air-wings.png, src/render/folk/costume.ts, src/render/villagers.ts, src/render/morocco.ts, tools/roster-review.mjs and public/morocco-atlas.png. Reused the existing court, troop, aircraft, role and site keys. No changes to balance, dialogue, queens or saves.

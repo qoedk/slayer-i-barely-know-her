@@ -62,6 +62,20 @@ export function lioness(g: Batch) {
   g.ball([0.21, 1.08, -1.64], [0.1, 0.14, 0.14], ink)
 }
 export function hippodromeGear(kind: Unit, rival: boolean, role: number) {
+  if (kind === 'seer' && role === 1) {
+    // At riding distance the white veil and olive bough distinguish a healer from the Eagle Reader.
+    const g = new Batch(true)
+    const cloth = rival ? p[3] : p[1]
+    g.rod([0, 0.18, 0], [0, 0.84, 0], 0.405, cloth, 0.24)
+    g.rod([0, 1.27, 0], [0, 1.49, 0], 0.36, linen, 0.193)
+    g.box([0, 1.12, -0.317], [0.42, 0.68, 0.09], linen, [0.28, 0, 0])
+    g.rod([-0.42, 0.24, 0.19], [-0.38, 1.6, 0.19], 0.044, p[0])
+    for (const d of both) {
+      g.rock([-0.38 + d * 0.145, 1.517, 0.19], [0.127, 0.274, 0.064], 0x86ab48, [0, 0, -d * 0.716])
+      g.rock([d * 0.263, 1.32, 0.162], [0.107, 0.204, 0.09], brass, [0, 0, -d * 0.63])
+    }
+    return g.mesh()
+  }
   if (kind === 'catapult') {
     const team = rival ? p[3] : p[1]
     const { g: base, arm } = carriage(p[0], ink, team)

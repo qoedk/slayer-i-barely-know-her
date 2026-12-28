@@ -678,6 +678,119 @@ const kits: Craft[] = [
       }
     },
   },
+  {
+    land: 'arenaFort',
+    army: 'hippodrome',
+    fleet: 'triremeRace',
+    sidePiers: true,
+    staffGuard: true,
+    cloth: 0x97102e,
+    edge: 0xf3b24c,
+    frame: 0x5b241d,
+    light: 0xfff1cf,
+    crest(g, x, y, z, r, c) {
+      g.rod([x, y, z], [x, y, z + r * 0.39], r * 0.706, c, r * 0.51)
+      for (const d of sides)
+        for (let i = 0; i < 3; i++) {
+          g.rod(
+            [x + d * r * 0.32, y - r * 0.41, z],
+            [x + d * r * (1.46 - 0.31 * i), y + r * (0.274 + 0.487 * i), z],
+            r * 0.22,
+            i === 1 ? 0xc36323 : c,
+            r * 0.038,
+          )
+        }
+    },
+    special(g, k, c) {
+      if (k === 'warden') {
+        for (const d of sides) {
+          g.rod([d * 0.138, 1.396, -0.14], [d * 0.476, 1.751, -0.337], 0.124, 0xffcb63, 0.018)
+          g.rod([d * 0.148, 1.36, -0.14], [d * 0.48, 1.556, -0.405], 0.083, c, 0.017)
+        }
+      }
+      if (k === 'sanctum') {
+        g.rod([0, 2.973, 0], [0, 3.54, 0], 0.144, 0x873416)
+        for (const d of sides)
+          for (let i = 0; i < 3; i++)
+            g.rock(
+              [d * (0.326 + i * 0.274), 3.49 + 0.167 * i, 0],
+              [0.212, 0.589, 0.154],
+              i === 1 ? 0xffcd6b : c,
+              [0, 0, -d * (0.66 + 0.231 * i)],
+            )
+      }
+
+      const bronze = 0xcf7b29,
+        gold = 0xffc550,
+        wood = 0x5b271d
+      // Keep the ring open. Tiered seating on the far side frames the arena floor.
+      if (k === 'hall') {
+        for (let i = -4; i <= 4; i++) {
+          const a = (i * Math.PI) / 6
+          for (let j = 0; j < 3; j++) {
+            const r = 1.145 + j * 0.348
+            g.box(
+              [r * Math.sin(a), 1.187 + j * 0.345, -0.55 - r * Math.cos(a)],
+              [r * 0.543, 0.37 + j * 0.69, 0.367],
+              j === 2 ? c : j ? bronze : 0xe6b77f,
+              [0, -a, 0],
+            )
+          }
+        }
+        for (const d of sides) {
+          const x = d * 2.35
+          g.rod([x, 3.54, -0.55], [x, 4.85, -0.55], 0.088, wood)
+          g.box([x + d * 0.462, 4.35, -0.55], [0.912, 0.721, 0.107], c)
+          g.box([x + d * 0.738, 4.35, -0.55], [0.107, 0.764, 0.119], gold)
+        }
+      }
+      if (k === 'outpost')
+        for (let j = 0; j < 8; j++) {
+          const a = (j * Math.PI) / 4,
+            x = 1.44 * Math.sin(a),
+            z = -0.55 + 1.44 * Math.cos(a)
+          g.rod([x, 1.97, z], [x, 2.964, z], 0.085, wood)
+          g.rod([x, 2.768, z], [x, 3.313, z], 0.199, gold, 0.013)
+        }
+      if (k === 'house' || k === 'tower') {
+        const h = k === 'house' ? 1.61 : 4.59
+        g.rod([0, h - 0.19, 0], [0, h + 0.183, 0], 0.327, bronze, 0.486)
+        if (k === 'tower')
+          for (let i = -1; i <= 1; i++)
+            g.rock(
+              [0.21 * i, h + 0.489, 0],
+              [0.191, 0.659 - 0.2 * Math.abs(i), 0.212],
+              i ? 0xe03012 : 0xffae33,
+              [0, 0, -0.38 * i],
+            )
+        else g.rod([0, h + 0.181, 0], [0, h + 0.223, 0], 0.373, wood)
+      }
+      if (k === 'guard' || k === 'warden') {
+        g.rod([-0.42, 1.361, 0.237], [-0.43, 1.881, 0.282], 0.119, 0xffedbd, 0.006, 4)
+        const r = k === 'guard' ? 0.326 : 0.501
+        g.rod([0.3, 0.73, 0.331], [0.3, 0.73, 0.41], r, bronze, r - 0.012)
+        g.rod([0.3, 0.73, 0.41], [0.3, 0.73, 0.428], r * 0.797, c)
+        g.rod([0.3, 0.73, 0.426], [0.3, 0.73, 0.526], r * 0.404, gold, r * 0.22)
+      }
+      if (k === 'ram') {
+        for (const z of [-0.641, 0.627]) {
+          for (const d of sides) g.rod([d * 0.524, 0.62, z], [d * 0.328, 1.345, z], 0.104, wood)
+          g.rod([-0.376, 1.345, z], [0.376, 1.345, z], 0.101, bronze)
+          g.rod([0, 1.327, z], [0, 0.812, z], 0.079, 0x353145)
+        }
+        for (const d of sides) {
+          g.rod([d * 0.196, 0.859, 1.389], [d * 0.634, 1.234, 1.507], 0.142, bronze, 0.097)
+          g.rod([d * 0.634, 1.234, 1.507], [d * 0.413, 1.367, 1.763], 0.103, gold, 0.009)
+        }
+        g.rock([0, 0.813, 1.662], [0.278, 0.311, 0.342], gold)
+      }
+      if (k === 'warship')
+        for (const d of sides) g.rod([d * 2.311, 0.52, 0], [d * 3.39, 0.234, 0], 0.23, bronze, 0.025)
+      if (k === 'wizard')
+        for (const d of sides)
+          g.rock([d * 0.391, 1.294, -0.212], [0.19, 0.485, 0.127], 0xc2e8fc, [0.186, 0, -d * 0.886])
+    },
+  },
 ]
 const iron = 0x323441
 function bake(root: Object3D, g: Batch) {
@@ -1078,11 +1191,16 @@ export function rigBoat(root: Group, style: string, kind: number) {
     { edge: e, frame: f, light: l, cloth: c, crest } = kit
   for (const d of sides) {
     if (kind === 1) {
-      for (let j = -2; j <= 2; j++) {
-        const x = j * 0.775
-        g.rod([x, 0.621, d * 0.618], [x + 0.426, 0.081, d * 1.684], 0.042, f)
-        g.box([x + 0.428, 0.091, d * 1.67], [0.141, 0.069, 0.442], e, [0, d * 0.352, 0])
-      }
+      if (style === 'triremeRace') {
+        // Use the seven swept shafts already built into each side of the racing hull.
+        for (let j = -3; j <= 3; j++)
+          g.box([j * 0.67 + 0.7, 0.043, d * 2.08], [0.178, 0.077, 0.55], e, [0, d * 0.462, 0])
+      } else
+        for (let j = -2; j <= 2; j++) {
+          const x = j * 0.775
+          g.rod([x, 0.621, d * 0.618], [x + 0.426, 0.081, d * 1.684], 0.042, f)
+          g.box([x + 0.428, 0.091, d * 1.67], [0.141, 0.069, 0.442], e, [0, d * 0.352, 0])
+        }
       crest(g, d * 2.332, 0.968, 0, 0.359, c)
     } else if (kind === 2) {
       g.rod([d * 0.437, 0.396, -0.31], [d * 0.437, 0.918, 0.292], 0.046, f)
