@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-28 · Codex · Local balance checkpoint and handoff
+
+- Game changes are in `02831a0` on existing main. The [Xbox handoff](XBOX_EDGE_HANDOVER.md) in `5e4f7a9` followed during verification and changed documentation only. The local build displays `5e4f7a9`. This entry and [the verification record](RIVAL_BALANCE.md#verification-and-open-checks) add no game changes or storage keys. Nothing from this balance batch was pushed or deployed.
+- The final single-worker `bun run verify` passed type checking, lint, all 1,124 tests in 46 files, registration of all 20 courts and the production build. Packed 1,408 game files with `tools/offline.py`. All four local launchers matched the packaged index on loopback with browser opening disabled. The private reports, local overlap inventory, launchers and archive remain outside Git.
+- Paused at the user's request. Start with [the outstanding checks](RIVAL_BALANCE.md#next-checks-after-the-pause). The browser downloads, difficulty links and restored games still need a run together. The full recorded switch on the combined build, human balance and physical console checks are open. Check other active worktrees before editing shared files.
+
 ## 2026-12-28 · Codex · Xbox Edge handover and release check
 
 - Added [XBOX_EDGE_HANDOVER.md](XBOX_EDGE_HANDOVER.md) and linked it from [GRAPHICS.md](GRAPHICS.md). Recorded the console reports, launch codes, save precautions, retry behaviour, portrait and shader changes, relevant files, test evidence and the next console check. Documentation only. No runtime, asset, data key or save changes.
