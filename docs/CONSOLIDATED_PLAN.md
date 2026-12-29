@@ -46,7 +46,7 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Repeated the 84 defence cases and six duels](BALANCE.md#phase-3-on-integrated-main). A saved Hard breach kept the current troop orders until the player chose the Amazon defence command. Added a court-specific hover hint and accessible description.
 - [x] [Published and verified](RELEASE_STATUS.md#verified-deployments) `849b39e`. All 1,398 tests passed. Medium and Hard opened on the right Canopy setup, and both controlled Hall alerts preserved selection and named the Amazon order.
 - [x] [Medium on the revised beta](BETA_TEST.md#return-to-the-canopy) · `849b39e`, The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay. Victory with an undamaged home Hall. The returning player enjoyed the challenge and deliberately extended the game after reaching the enemy capital. Raw exports and the detailed review stay private.
-- [ ] Hard on the same revision and opening. The red Hall warning still needs a player to receive a hit. Check recognition, camera controls, orders, route back, tower coverage and outcome. Keep the earlier Hard game on `050fa9f` separate.
+- [ ] Hard on the same revision and opening. Use the private launcher for `849b39e` to match the revised Medium game. The public URL follows the latest beta. The red Hall warning still needs a player to receive a hit. Check recognition, camera controls, orders, route back, tower coverage and outcome. Keep the earlier Hard game on `050fa9f` separate.
 
 ### 4 · Finish campaign qualification on integrated main
 
@@ -77,6 +77,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Six routes from home and six earned replays](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) passed. Reloading all six alternate endings kept the shot, focus, tick and both awards.
 - [x] [241 fields and both escorts](../campaigns/QUALIFICATION.md#all-fields-on-one-build) passed on `becf8bfc`. With the 12 journeys that covers all 255 dedicated campaign cases.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. The remaining whole-game checks, graphics fallback and release rehearsal are in Phase 5.
+
+- [x] [Published Phase 4](RELEASE_STATUS.md#verified-deployments) at `74d6ddd` after 1,543 tests. Checked the first march, save and Continue on both public campaigns. All 16 compared files matched.
 
 ### 5 · Qualify each candidate and decide on wider release
 

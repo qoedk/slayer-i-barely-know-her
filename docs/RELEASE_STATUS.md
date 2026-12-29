@@ -13,6 +13,7 @@
 | 1 | [61ccb5d](https://github.com/qoedk/slayer-i-barely-know-her/commit/61ccb5d13198c839a74daae94c38ea5d4006d7c6) | [Passed 1397 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52407811556) | Menu and licences, Hard Amazons versus Axiom on The Midnight Canopy, local name roll, dress choices and pause. The index matched the committed build. |
 | 2 | [563ad91](https://github.com/qoedk/slayer-i-barely-know-her/commit/563ad91d82ddc7a59d0f30364023b997892eef18) | [Passed 1397 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52415931232) | The index matched the committed build. Medium, Hard and Easy opened Axiom against Mali on Mistbound Mount, seed 141162, with the expected difficulty, wardrobe and pause. No page errors or failed HTTP requests. |
 | 3 | [849b39e](https://github.com/qoedk/slayer-i-barely-know-her/commit/849b39e55cf623e029f9b90a6d09e42cb9b2c1c8) | [Passed 1398 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52419244865) | The index matched the committed build. Started Medium and Hard on The Midnight Canopy, seed 2027. Checked the wardrobe, pause and a controlled half-health alert. The hint matched the Amazon order and Enter kept the selected worker. |
+| 4 | [74d6ddd](https://github.com/qoedk/slayer-i-barely-know-her/commit/74d6ddd982d3d92c0f7234c5ac14e8ea1c02e3a8) | [Passed 1543 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52561183461) | All 16 compared files matched, including both covers, scripts, styles, fonts and licences. Started and continued each campaign after the first march. Verified both Canopy difficulties, wardrobe, selection, Hall hint and pause. No page errors or failed HTTP requests. |
 
 ## Changes since the 28 December baseline
 
@@ -53,7 +54,7 @@
 
 | Area | Next decision |
 | --- | --- |
-| Main Hall protection and Medium pressure | [Capital limits and raid warnings](BALANCE.md) are integrated. Repeat the two player openings on the new build and check warning visibility, recovery and capture. |
+| Main Hall protection and Medium pressure | [Capital limits and raid warnings](BALANCE.md) are integrated. [Medium on `849b39e`](BETA_TEST.md#return-to-the-canopy) ended with all 1,920 Hall HP. Repeat Hard on that copy and check the warning on a real hit. |
 | Laptop performance | [Matched samples and caveats](LAPTOP_REHEARSAL.md) are recorded. Repeat the busy samples on a quiet machine. Run the Fae forest and Atlantis economy for a real hour each with a reload. Both 72,000-tick simulation controls passed on 9204ae4. |
 | Release rehearsal | The [whole-build checks](RELEASE_REHEARSAL.md#whole-build-verification) passed on 24d0dee and 5eaa085. Rebuild and repeat the full browser suite after integration. Check previous saves and verify both the new public and offline copies. |
 
@@ -68,4 +69,4 @@ Keep the public build available as a beta. A green build establishes that its au
 | Two devices on a synced drive | Confirm full provider sync, open on the second device with both recovery methods, transfer back and retain both divergent copies after offline edits. Browser file tests cannot observe a provider’s remote completion. |
 | Human usability | [Eight 30–60 minute new and returning player sessions](BETA_TEST.md). Alternate difficulty order. For the [five first Library visits](BETA_TEST.md#five-first-visits-to-a-library) include one extra short session. Record first clicks, readability, recovery and second attempts. Separate voluntary feedback from game diagnostics. |
 | Listening and credits | [Listen to two full loops per score](BETA_TEST.md#listen-on-the-target-laptops) with voices and alerts on both laptops, then review animal names aloud. Check release rights for all masters and voice takes before wider promotion. |
-| Feedback before further investment | Use repeatable evidence from the beta to decide further Hard tuning, rival airlifts and the [separate proposed campaigns](../campaigns/README.md). |
+| Feedback before further investment | Use repeatable evidence from the beta to decide further Hard tuning, rival airlifts and the [two playable campaigns](../campaigns/README.md). |

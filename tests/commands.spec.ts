@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { houses } from '../src/data/dynasty'
-import { berths } from '../src/data/expansion'
+import { seedZeroBerths as berths } from './seedZeroBerths'
 import { text } from '../src/i18n/court'
 import { captions } from '../src/i18n/realm'
 import { transport, warship } from '../src/sim/realm'

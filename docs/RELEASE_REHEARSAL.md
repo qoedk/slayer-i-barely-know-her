@@ -2,6 +2,18 @@
 
 [Play](https://qoedk.github.io/slayer-i-barely-know-her/) · [Feature checklist](RELEASE_STATUS.md) · [Player session guide](BETA_TEST.md) · [Report a problem](DIAGNOSTICS.md)
 
+## Integrated build · 29 December 2026
+
+**`74d6ddd`** · The GitHub build and the local Mac run each passed `bun run verify`, including 1,543 tests in 82 files, the court registry, type checking, lint and the production build. The [live record](RELEASE_STATUS.md#verified-deployments) covers both skirmish starts, the two campaigns and the 16 files checked byte for byte.
+
+### The two harbour test
+
+One Chrome 159 worker ran all 424 project cases in 58 files on the local production build. First run, 423 passed, one failed. A Viking harbour order expected both dock IDs and got no group. The failure screenshot showed the shoreline without either dock. The independent real harbour build and save test passed.
+
+Running just the saved Amazon breach and the two-harbour case, in that order, reproduced it. In the test process the first case had generated the 2027 Canopy map, moving the original berths by (+60, −42). The following browser had its own fresh seed-zero coast. The fixture still placed both docks at (76.5, −40.5) and (83, −40.5), while looking at (20, 1.5). A fresh test worker explained the earlier successful checks in isolation.
+
+[The shared coordinates](../tests/seedZeroBerths.ts) take a copy relative to the generated home origin. The Viking test now uses (16.5, 1.5) and (23, 1.5). No selection, pointer or simulation code changed. Four focused cases passed on the same build with one worker. These covered the preceding Amazon breach, Shift-click and double-click, the two orders and their cost, mixed collection after reload and actual construction with a saved queen.
+
 ## Browser and device coverage
 
 The checks below used isolated test profiles on macOS 26.4.1 on an 8 GB Mac with Apple A18 Pro. The common viewport was 1280 × 720. Chrome used ANGLE Metal. The tests that require WebGL 1 explicitly denied a WebGL 2 context to the game and checked the context that actually rendered the match. The other browser checks used the default available renderer. Reviewer for the automated evidence and captured frames was Codex. Personal data, recordings and player match files are excluded.

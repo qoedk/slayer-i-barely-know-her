@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 live and Phase 5 harbour checks
+
+- [GitHub Pages](RELEASE_STATUS.md#verified-deployments) deployed `74d6ddd` on existing main. The entry page and 15 other files matched the built copy. Both public campaigns opened, accepted their first march and continued in chapter one. The Canopy Medium and Hard starts, alerts, selection and wardrobe passed with no browser or HTTP errors. Local `bun run verify` and GitHub both passed 1,543 tests in 82 files.
+- [The 424-case Chrome run](RELEASE_REHEARSAL.md#the-two-harbour-test) found one repeatable error in the test setup. A saved Hard game in the worker moved the two Viking fixture docks off screen. Reproduced with two checks. `tests/seedZeroBerths.ts` copies the correct local points for `tests/commands.spec.ts` and `tests/harbour.spec.ts`. Four targeted checks passed including both games in order. Type checking, lint and discovery passed. No changes to the game or save format.
+- Updated the beta guide, live record, plan and tracker. For the matching Hard run use the saved `849b39e` Mac copy. Keep its results separate from the current public version. Next repeat all browser cases, then the remaining [Phase 5 items](PROGRESS.md).
+
 ## 2026-12-29 · Codex · Phase 4 · Full campaigns on main
 
 - [All 255 dedicated cases](../campaigns/QUALIFICATION.md#all-fields-on-one-build) passed on the production build of `becf8bfc`. Chrome 159 ran one worker on the shared Mac. [Six journeys and six replays](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) covered 66 chapter wins. Every reload kept the right shot, keyboard focus, simulation tick and both awards. The combined field run passed all 241 positions and both escort recoveries.

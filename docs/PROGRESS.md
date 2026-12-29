@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · Phase 4 · all 255 campaign tests passed · publishing**
+◉ **4 phases live · Phase 5 · harbour sequence fixed · repeating all 424 checks**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -31,7 +31,7 @@
 - ✓ [Live `849b39e`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52419244865) · 1,398 tests and two Canopy starts
 - ✓ Player · [Medium 2027](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=medium) · won in 66m 48s · 1,920 Hall HP
 - ○ Player · Hall warning on a real hit · no hit in Medium
-- ○ Player · [Hard 2027](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=hard) · same pair and build
+- ○ Player · Hard 2027 · use the saved `849b39e` Mac launcher for the matched game
 
 ## Phase 4 · Campaigns
 
@@ -61,16 +61,32 @@
 - ✓ [Six journeys from home](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) · 60 chapter wins
 - ✓ Six replays · six scene reloads and both awards
 - ✓ [Fields](../campaigns/QUALIFICATION.md#all-fields-on-one-build) · 241 positions and two escort checks
-- ◉ Commit, push and verify live
+- ✓ [Live `74d6ddd`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52561183461) · 1,543 tests and both campaign saves
 - ○ Listener · sound effects and voices over the score
 - ○ Player · physical trackpad selection and orders
 
 ## Phase 5 · Release checks
 
-- ○ Full tests and long games
-- ○ Offline package, backups and handovers
-- ○ Xbox Edge and both laptops
-- ○ Sync, audio and first visits
-- ○ Commit, push and verify live transfers
+- ✓ Full local verification · 1,543 tests in 82 files
+- ✓ [Two harbours](RELEASE_REHEARSAL.md#the-two-harbour-test) · four focused checks after the fix
+- ◉ 424 browser checks · repeating the whole run
+- ○ Graphics, three browsers and large text
+- ○ Earlier saves and recovery
+- ○ Performance · idle, battles, formations and images
+- ○ Forest crossing · 300 troops with and without combat
+- ○ Fae forest · one hour, audio and reload
+- ○ Atlantis economy · one hour, audio and reload
+- ○ Offline game and six launchers
+- ○ Backups, documents and handovers
+- ○ Commit, push and verify public save transfers
+
+### Needs a person or device
+
+- ○ [Xbox Edge](BETA_TEST.md#xbox-edge) · console, both graphics modes
+- ○ [Mac and IdeaPad](BETA_TEST.md#checks-with-the-person-holding-the-laptop) · trackpad, battery and heat
+- ○ [Two devices](CLOUD_SAVES.md) · sync and conflicting saves
+- ○ [First visits](BETA_TEST.md) · eight sessions, five Library visits and tutorial
+- ○ [Listener](BETA_TEST.md#listen-on-the-target-laptops) · music, names, effects and voices
+- ○ [Owner](RELEASE_STATUS.md#wider-launch-decision) · credits, permissions and wider launch
 
 [Campaign handover](../campaigns/HANDOVER.md) · [Field tests](BETA_TEST.md) · [Roadmap](ROADMAP.md) · [Art phases](ART_PHASES.md)

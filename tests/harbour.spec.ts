@@ -360,7 +360,7 @@ test('edge, drag and physical-wheel panning with graphics choices', async ({ pag
 })
 
 import { text } from '../src/i18n/court'
-import { berths } from '../src/data/expansion'
+import { seedZeroBerths as berths } from './seedZeroBerths'
 
 test('Royal Court, working port, upgrades, demolition and saved queen', async ({ page }) => {
   test.setTimeout(180000)
