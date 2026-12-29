@@ -10,6 +10,7 @@ Read the latest entries before starting, so you build on the current behaviour i
 - Report only. No source, data, text, art, recordings or tests changed. Type checking, lint and the production build passed during the review; the full test suite was not run.
 - Owner's directions recorded there: timed autosave first, multiplayer is a goal and needs a plan, Xbox is no longer a target, crude names stay as the default, accessibility items are tracked for later, and performance fixes must not lower visual quality.
 - Still open in the report: 13 undecided items, including whether 'Persianality Disorder' stays and whether 'Joan of Arse' gets a written exception to the content rules.
+
 ## 2026-12-29 · Codex · Retire Xbox and IdeaPad trials
 
 - The owner closed both hardware experiments. Kept the [record](XBOX_EDGE_HANDOVER.md) and took the devices off the phase plan, player test card, tracker, release checklist, music, battery, worker, roadmap and campaign follow-ups. Mac trackpad, battery and listening trials stay open. The separate cloud test can use any compatible second device. The ignored scratch file retains the original header and remaining tasks.
