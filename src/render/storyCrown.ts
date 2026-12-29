@@ -4,6 +4,7 @@ import { PointLight, Vector3 } from 'three'
 import { escapeCues, exposure } from '../data/storyFilm'
 import { boarding, waitingPassengers } from './storyRescue'
 import { insignia } from './storyCaptain'
+import { standard } from './storyStandard'
 import { shoreMuzzle } from './storyLandmarks'
 import { stagehands, throneLoaded } from './storyThrone'
 import { storyName } from '../i18n/storyCast'
@@ -291,13 +292,18 @@ function supperPlate(d: Company, close: boolean) {
   return plate
 }
 
-export function standards(d: Company) {
+export function standards(d: Company, recall = false) {
   d.set('lane', 11.682, 0, 1.928, 0, 0.194)
   for (let i = 0; i < 3; i++) {
     const x = 3.351 * (i - 1)
-    d.town((['hero', 'friend', 'rival'] as const)[i]!, x, -3.943, 0.287)
+    const who = (['hero', 'friend', 'rival'] as const)[i]!
+    d.town(who, x, -3.943, 0.287)
     d.prop('tower', x, -0.951, 0.65)
-    banner(d, x, 0, (['pennant', 'pennon', 'standard'] as const)[i]!, i * 0.521)
+    if (recall) {
+      const owner = d.cast[who]
+      const flag = detail(d, 'recall.' + owner, (g) => standard(g, owner), x - 0.636, 0, 0.964, 0, -3.588)
+      d.move(flag, [x - 0.636, 0.302, 0], i * 0.521, i * 0.521 + 1.437)
+    } else banner(d, x, 0, (['pennant', 'pennon', 'standard'] as const)[i]!, i * 0.521)
   }
   d.titling([ink.signal], [0, 0.681, 1.088], 2.451, 0.27)
 }

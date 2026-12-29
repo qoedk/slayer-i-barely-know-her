@@ -306,16 +306,27 @@ function pennant(g: Batch, colour: number, patched = false) {
     } else g.rock([0.461, 1.967, 0.081 * i], [0.165, 0.201, 0.06], light)
   }
 }
-function coffin(g: Batch) {
+export function coffin(g: Batch, part: 'chest' | 'lid' | 'closed' = 'closed') {
   for (const i of [0, 1]) {
+    if (i ? part === 'chest' : part === 'lid') continue
     const y = 0.212 + i * 0.235
-    g.box([0, y, 0.27], [0.84 + i * 0.071, i ? 0.099 : 0.402, 1.58], i ? oak : bark)
-    g.box([0, y, -0.674], [0.72 + i * 0.065, i ? 0.108 : 0.402, 0.42], i ? gold : teak)
+    if (part === 'chest') {
+      g.box([0, 0.049, 0.089], [0.835, 0.077, 1.943], bark)
+      for (const s of both) {
+        g.box([s * 0.388, y, 0.087], [0.064, 0.402, 1.931], bark)
+        g.box([0, y, 0.089 + s * 0.939], [0.828, 0.402, 0.058], teak)
+      }
+    } else {
+      g.box([0, y, 0.27], [0.84 + i * 0.071, i ? 0.099 : 0.402, 1.58], i ? oak : bark)
+      g.box([0, y, -0.674], [0.72 + i * 0.065, i ? 0.108 : 0.402, 0.42], i ? gold : teak)
+    }
+    if (i) continue
     for (const z of both) {
       g.rod([z * 0.407, 0.456, -0.54], [z * 0.293, 0.456, -0.94], 0.071, bronze)
       for (const n of [-0.35, 0.609]) g.box([z * 0.478, 0.243, n], [0.147, 0.062, 0.357], gold)
     }
   }
+  if (part === 'chest') return
   for (const z of [-0.581, 0.43, 0.98]) g.box([0, 0.516, z], [0.911, 0.039, 0.08], bronze)
   g.ball([0, 0.534, -0.053], [0.229, 0.09, 0.264], spruce)
   for (const i of both) g.ball([i * 0.18, 0.581, -0.144], [0.167, 0.052, 0.109], mint, [0, i * 0.602, 0])

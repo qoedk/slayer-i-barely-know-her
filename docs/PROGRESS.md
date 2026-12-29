@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Phase 4 · checking the Crown finale with both routes and both benefits**
+◉ **Phase 4 · Courts · testing all three masts, both benefits and both tactics**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -51,7 +51,12 @@
 - ✓ All 20 allies · cuff, bird and court flag
 - ✓ [Both outcomes](../campaigns/REVIEW.md#the-keeper-and-the-sender) · reload and slow frames
 - ✓ Aviary and lock · 22/22 at both widths
-- ○ Crown, Courts and Pact · both tactics
+- ✓ Rightful ruler · 1,520 wins and 19,000 reads
+- ✓ 48 recaptures · kept the other post guarded
+- ✓ 118 older saves · earned orders kept
+- ✓ [The rightful ruler](../campaigns/REVIEW.md#the-rightful-ruler) · both sizes, 20 casts and the last soldier
+- ○ Courts · three masts and two tactics
+- ○ Pact · last six aboard and both tactics
 - ○ Judges, Crowd and Street · both tactics
 - ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays

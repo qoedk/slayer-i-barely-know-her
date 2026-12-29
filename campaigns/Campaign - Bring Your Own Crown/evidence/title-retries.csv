@@ -1,0 +1,7 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Crown,9,BAAAABB,A,0,4800,time,A,0,0,926,1
+Crown,9,BAAAABB,B,0,4800,time,B,0,0,1006,1
+Crown,9,BAAAABB,A,1,4944,time,A,1,144,926,1
+Crown,9,BAAAABB,B,1,5079,time,B,1,279,1006,1
+Crown,9,BAAAABB,A,2,5228,time,A,2,428,926,1
+Crown,9,BAAAABB,B,2,5323,time,B,2,523,1006,1

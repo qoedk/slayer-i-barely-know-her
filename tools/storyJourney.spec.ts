@@ -107,6 +107,25 @@ async function runThrough(
       expect(done.has(shot), shot).toBe(false)
       done.add(shot)
       await expect(page.locator('.film-caption .passage')).toBeVisible()
+      if (final && tactic === 'B' && n === 1) {
+        // A runs uninterrupted. On the earned replay the first ending
+        // must survive keyboard navigation and a reload during the second.
+        const checkpoint = await saved()
+        expect(checkpoint.frame).toBe(n)
+        expect(checkpoint.awards).toContain(route + 'A')
+        await expect(button('Next')).toBeFocused()
+        await page.keyboard.press('ArrowLeft')
+        await expect(exposure).toHaveAttribute('data-shot', [...done][0]!)
+        await page.keyboard.press('ArrowRight')
+        await expect(exposure).toHaveAttribute('data-shot', shot)
+        await expect.poll(saved).toEqual(checkpoint)
+        await page.reload()
+        await expect(exposure).toHaveAttribute('data-shot', shot, { timeout: 60000 })
+        await expect(button('Next')).toBeFocused()
+        await expect(page.locator('.film-caption .passage')).toBeVisible()
+        expect(await saved()).toEqual(checkpoint)
+        log({ chapter: index + 1, reloaded: shot, tick: checkpoint.tick })
+      }
       log({ chapter: index + 1, shot, caption: await page.locator('.film-caption').innerText() })
       if (final || manualShots.has(shot)) {
         await page.waitForTimeout(

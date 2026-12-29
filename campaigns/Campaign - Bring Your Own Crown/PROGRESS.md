@@ -1,5 +1,10 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The rightful ruler
+
+- [1,520 wins](../QUALIFICATION.md#the-signal-tower-and-the-palace) with all cast pairs, both chapter 7 benefits and both assaults. Five timed out in the original run. Recovered all 15 old positions from those five and all 118 other checkpoints. The one-order recapture no longer abandons the other post. The palace still needs 240 continuous ticks.
+- Victory belongs to the player. Her friend kneels first, then her rival. The next queen remains standing. The player’s face fills the plate. The friend goes back to her own palace with the spare keys. The player keeps the originals. [Comparison](../REVIEW.md#the-rightful-ruler).
+
 ## 29 December 2026 · The last reply bird
 
 - [760 wins and 12,920 checkpoint reads](../QUALIFICATION.md#the-keeper-and-the-last-reply-bird) preserved the original win times. The cage and postmistress wait for the real escorts before turning green. Tested the kitchen deadline, two wrong lofts, late deliveries and all sixteen retries.

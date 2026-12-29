@@ -21,6 +21,7 @@ import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { aviary } from './storyAviary'
+import { standard } from './storyStandard'
 import { towpath } from './storyLocks'
 import { prisoners } from './storyPrison'
 import { onDeck } from './storyDeck'
@@ -150,6 +151,9 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const seen = new Set<string>()
   function site(m: Mark) {
     if (b.breakout) return
+    // The ceremonial stair and the baker share one address. Leave the
+    // stone steps in place when she takes the player's colours away.
+    if (b.scenario === 'Crown' && m === 'colours') return
     if (b.scenario === 'byoc5' && m !== (r.orders[3] === 'A' ? 'front' : 'stair')) return
     if (b.scenario === 'byoc7') {
       // The occupied city reflects decisions made in the earlier chapters.
@@ -185,6 +189,13 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
               : 1.55
       : 1
     const art = object(scene, p, y + (elevated ? 0.73 : 0), scale, scene === 'coffin' ? 1.15 : 0)
+    if (b.scenario === 'Crown' && m === 'stair') {
+      // The east end of the bridge is directly on the appointed spot.
+      // Give the pillars their own footing just behind the bearer.
+      art.position.x += 2.269
+      art.position.z += 0.821
+      art.scale.setScalar(0.962)
+    }
     if (m === 'workers' && b.scenario === 'byoc7') {
       // Leave both ranks visible above the bars at normal camera pitch.
       art.position.x += 1.063
@@ -722,8 +733,12 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
   }
   if (b.scenario === 'Crown') {
-    const baker = figure('baker', at('colours'), 'wave')
-    const flag = object('pennant', at('colours'), y, 0.91)
+    const bearer = makeVillager('baker', 63, false, 'wool', true)
+    const stair = at('colours')
+    const baker = place(bearer.root, { x: stair.x + 1.828, z: stair.z + 0.351 }, y, 1.221, -0.3)
+    const banner = new Batch(true)
+    standard(banner, r.hero)
+    const flag = place(banner.mesh(), at('colours'), y, 0.877, 0.172)
     const coffin = parts.get('coffin')!
     actors.push((t) => {
       const ship = crew(s, b)
@@ -736,15 +751,20 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
         coffin.position.set(gate.x, y, gate.z - markers.landmarkOffset)
       }
       baker.visible = flag.visible = b.pending === 'B'
-      const first = s.war.army.find((a) => a.hp && a.kind === 'guard')
-      if (b.phase && first) {
+      if (!baker.visible) return
+      const first =
+        b.phase && s.war.army.find((a) => a.hp && !a.tower && a.kind === 'guard' && a.court === r.hero)
+      bearer.animate(t, first && first.moving ? 'walk' : 'wave')
+      if (first) {
         const p = first.position
-        baker.position.set(p.x - 0.84, y, p.z + 0.22)
+        const x = p.x - 0.84,
+          z = p.z + 0.22
+        baker.position.set(x, y + crossingHeight(x, z), z)
         if (first.path.length) baker.rotation.y = Math.atan2(first.path[0]!.x - p.x, first.path[0]!.z - p.z)
-        baker.position.y += first.moving ? 0.104 * Math.abs(Math.sin(t * 7)) : 0
       }
       flag.position.copy(baker.position)
-      flag.position.x -= 0.314
+      flag.position.x += 0.342
+      flag.position.z += 0.117
     })
   }
   if (b.scenario === 'Courts') {
@@ -926,6 +946,12 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
       const size = b.scenario === 'byoc7' && mark === 'hall' ? 1.311 : 1
       owners.set(mark, { owner: court, mesh: place(emblem(court), p, y + crossingHeight(p.x, p.z), size) })
+    }
+    // The tower was captured before the palace doors opened. Lower its
+    // flag as soon as the watch leaves or a guard contests the post.
+    if (b.scenario === 'Crown') {
+      const tower = owners.get('tower')
+      if (tower) tower.mesh.visible = b.phase !== 2 || !b.wave || !!b.flags[0]
     }
     if (b.river)
       for (const [mark, { mesh }] of owners) {

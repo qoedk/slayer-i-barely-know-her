@@ -688,10 +688,13 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river || passage || office || escape) && seen[0]?.position) || locationOf(b.caution),
+          ((b.siege || river || passage || office || escape || id === 'Crown') && seen[0]?.position) ||
+            locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
-            (approaches[b.caution] ?? captionFor(id, b.caution)) +
+            (id === 'Crown' && seen.length
+              ? captionFor(id, b.warning)
+              : (approaches[b.caution] ?? captionFor(id, b.caution))) +
             (b.sent && seen.length ? ' · ' + seen.length : ''),
           true,
         )}
@@ -812,6 +815,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   const path = carrier ? carrier.path.at(-1) : undefined
   const returning = path && closeTo(path, point(b, mark), field.arrival)
   const beacon = missing && d.project(missing.at, 0.675)
+  const simultaneous = id === 'Crown' && b.phase === 2
+  const shortHanded = simultaneous && s.war.army.filter((u) => controlled(b, u)).length < phase.targets.length
   const timer = building
     ? h.rafters
     : id === 'byoc4'
@@ -843,7 +848,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   }
   const progress =
     (mark === 'throne' ? b.held + '/' + phase.ticks + ' ' + h.ticks + ' · ' : '') +
-    (b.held / cfg.tick).toFixed(mark === 'throne' ? 2 : 1) +
+    (b.held / cfg.tick).toFixed(mark === 'throne' || simultaneous ? 2 : 1) +
     ' / ' +
     phase.ticks / cfg.tick +
     t.tick
@@ -901,7 +906,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const embarked = boarding ? (crew(s, b)?.army.length ?? 0) : 0
               const short = boarding && embarked < op.passageCrew && !b.contested?.[i]
               const escort = escortStatus(d, b, m)
-              const alert = escort?.alert || stalled || (awaitingCrown && !returning) || (short && !coming)
+              const understaffed = shortHanded && !dispatch(s, r, b, i).length
+              const relief = simultaneous && (b.sent || b.started) && !here.length && !coming
+              const alert =
+                understaffed ||
+                relief ||
+                escort?.alert ||
+                stalled ||
+                (awaitingCrown && !returning) ||
+                (short && !coming)
               const bearers = phase.pick
                 ? Math.min(
                     phase.pick,
@@ -964,7 +977,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                           ? h.westBank
                           : captionFor(id, m)}
                       <small class={b.contested?.[i] || alert ? 'warning' : ''}>
-                        {escort?.label ?? status}
+                        {understaffed
+                          ? h.needTroop
+                          : relief
+                            ? b.started
+                              ? h.restartHold
+                              : h.reinforce
+                            : m === 'coffin' && b.flags[i] && !b.landed
+                              ? h.waitCoffin
+                              : (escort?.label ?? status)}
                         {m === 'bird'
                           ? ' · ' +
                             (bearers +
@@ -987,23 +1008,27 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   </button>
                   <button
                     class="story-march"
-                    disabled={silenced}
+                    disabled={silenced || understaffed}
                     title={
-                      escort?.alert && !missing
-                        ? m === 'bird'
-                          ? h.sealed
-                          : captionFor(id, m)
-                        : stalled
-                          ? h.scoutHere
-                          : b.breakout && Object.hasOwn(breakout.guardPosts, m)
-                            ? h.bringingUp
-                            : afloat
-                              ? b.river
-                                ? r.owner === 'Both'
-                                  ? h.bridgeOrders
-                                  : h.ferryOrders
-                                : h.sailHint
-                              : h.ground
+                      understaffed
+                        ? h.needTroop
+                        : relief
+                          ? h.dispatchRelief
+                          : escort?.alert && !missing
+                            ? m === 'bird'
+                              ? h.sealed
+                              : captionFor(id, m)
+                            : stalled
+                              ? h.scoutHere
+                              : b.breakout && Object.hasOwn(breakout.guardPosts, m)
+                                ? h.bringingUp
+                                : afloat
+                                  ? b.river
+                                    ? r.owner === 'Both'
+                                      ? h.bridgeOrders
+                                      : h.ferryOrders
+                                    : h.sailHint
+                                  : h.ground
                     }
                     onClick={() => march(i)}
                   >

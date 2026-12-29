@@ -1,7 +1,8 @@
 import { Vector3 } from 'three'
 import { inscriptions as ink } from '../i18n/storyScript'
 import { type Company, ease, tween } from './storyStage'
-import { enamel as p, loop } from './storyProps'
+import { coffin, enamel as p, loop } from './storyProps'
+import { standard } from './storyStandard'
 import {
   type Blocking,
   arch,
@@ -28,6 +29,8 @@ import {
 import { about, captain, carryThrone, shotThrough, standards } from './storyCrown'
 import { band, banquetChair, bothBanks } from './storyPageant'
 
+const axis = new Vector3(1, 0, 0)
+
 function aunt(d: Company, x: number, z = 0, y = 0) {
   const guest = d.folk('weaver', x, z, 0.178, 'wave', 1.64, y, 'rival')
   const hat = detail(
@@ -52,21 +55,27 @@ function aunt(d: Company, x: number, z = 0, y = 0) {
   return guest
 }
 function palace(d: Company, third = false, wait = false) {
-  d.set('jewel', 11.374, 0, 1.869, 0, 0.196)
-  d.prop('throne', -0.267, -2.015, 1.332)
-  const hero = d.queen('hero', -0.134, -1.453, -0.013, 'listen', 2, 1.061, 0.144)
-  const friend = d.queen('friend', -2.85, 0.674, 1.583, 'kneel')
+  d.set('jewel', 11.734, 0, 1.869, 0, 0.172)
+  d.prop('throne', -1.297, -2.015, 1.332)
+  const hero = d.queen('hero', -1.207, -1.453, 0.116, 'listen', 2, 1.061, 0.144)
+  d.queen('friend', -4.087, 0.674, 1.583, third ? 'kneeling' : 'kneel')
   if (third) {
-    d.queen('rival', 2.782, 0.527, -1.583, 'kneel')
+    d.queen('rival', 4.182, 0.527, -1.583, wait ? 'kneeling' : 'kneel')
     const guest = d.guests(1, [d.cast.friend, d.cast.hero, d.cast.rival])[0]!
-    const queen = d.queen(guest, 1.272, 1.982, -1.039, 'hesitate', 2, 0.883)
+    const queen = d.queen(guest, 1.474, 0.845, -0.913, 'hesitate', 2, 0.942)
     if (wait) {
       // Leave the third woman upright. Keep the hero in the same eyeline.
       d.during((t) => {
         const h = head(hero)
-        d.look(tween(7.78, 4.527, ease(t, 0.49, 3.114)), h.x + 0.413, h.y - 0.08, h.z, 0.066)
+        const push = ease(t, 0.218, 2.927)
+        d.look(
+          tween(11.734, 6.886, push),
+          0.076 * push,
+          tween(1.869, h.y + 0.147, push),
+          h.z * push,
+          tween(0.172, 0.066, push),
+        )
         queen.pose.head.rotation.y -= 0.565 * ease(t, 0.602, 1.717)
-        for (const q of [friend, queen]) q.root.visible = t < 0.314 || q !== friend
       })
     }
   }
@@ -273,28 +282,58 @@ const royalFinals = {
     }
   },
   coffinEntry(d) {
-    d.set('jewel', 9.711)
-    d.prop('coffin', 0, 0.631, 1.648, turn)
-    aunt(d, -2.544, 0.682)
-    for (const i of sides)
-      d.move(d.troop('hero', 'guard', i * 0.36, 0.31), [i * 1.098, 0.037, 0.963], 0.087, 2.452, 1.171)
-    d.prop('pennon', 2.816, 0.141, 1.082)
+    d.set('jewel', 11.67, 0, 1.731, 0, 0.179)
+    const scale = 1.975
+    detail(d, 'coffinBox', (g) => coffin(g, 'chest'), 0, 0, scale, turn)
+    const lid = detail(d, 'coffinLid', (g) => coffin(g, 'lid'), 0, 0, scale, turn)
+    // Swing about the rear hinge. The flowers stay attached to the lid.
+    const pivot = new Vector3(0, 0.421, -0.445).multiplyScalar(scale)
+    d.during((t) => {
+      const swing = ease(t, 0.221, 1.198)
+      lid.rotation.set(-2.039 * swing, turn, 0)
+      lid.position.copy(pivot).negate().applyAxisAngle(axis, lid.rotation.x).add(pivot)
+    })
+    aunt(d, -4.48, -0.245)
+    d.prop('pennon', 4.452, -0.352, 1.193)
+    // The four passengers belong to the same court as the guards who
+    // actually came ashore. The first pair clears the way for the next.
+    for (const pair of [0, 1])
+      for (const i of sides) {
+        const guard = d.troop('rival', 'guard', i * 0.739, 0.146, i * 0.22, true)
+        guard.scale.setScalar(1.196)
+        const start = 1.098 + pair * 1.446 + (i > 0 ? 0.109 : 0)
+        d.during((t) => {
+          const climb = ease(t, start, start + 0.717)
+          const out = ease(t, start + 0.593, start + 1.485)
+          const step = ease(t, start + 0.784, start + 1.642)
+          guard.visible = t >= start
+          guard.position.set(
+            i * tween(0.739, pair ? 0.982 : 3.013, step),
+            tween(-2.829, 0.84, climb) +
+              0.181 * 4 * out * (1 - out) -
+              0.834 * ease(t, start + 0.995, start + 1.457),
+            tween(0.146, 1.694, out),
+          )
+        })
+      }
   },
   bakerEntry(d) {
     d.set('jewel', 9.732, 0, 1.766, 0, 0.216)
     d.prop('stairs', 0)
     for (const i of sides) d.troop('friend', 'guard', i * 2.021, 0.151, -i * 0.25)
     const baker = d.folk('baker', 0, 1.694, 3.083, 'walk', 1.198, 0.339)
-    const flag = d.prop('standard', -0.429, 1.585, 0.922, 0.065, 0.431)
+    const flag = detail(d, 'march.' + d.cast.hero, (g) => standard(g, d.cast.hero), 0, 1.585, 0.796, 0.065)
     d.during((t) => {
       const f = 5 * ease(t, 0, 3.871)
       baker.position.set(0.088, 0.353 + 0.321 * f, 1.562 - 0.608 * f)
-      flag.position.copy(baker.position).x -= 0.412
+      flag.position.copy(baker.position).x += 0.361
+      flag.position.z += 0.065
+      d.look(9.732, 0, 1.766 + f * 0.294, 0.11, 0.157)
     })
   },
   standardsUp(d) {
-    standards(d)
-    lineUp(d, 'friend', 5, 0.736, 'guard', 8.68)
+    standards(d, true)
+    lineUp(d, 'friend', 5, 0.736, 'guard', 9.18)
   },
   carryThrone(d) {
     carryThrone(d, true)
@@ -333,7 +372,7 @@ const royalFinals = {
     })
   },
   confinement(d) {
-    d.set('night', 9.533)
+    d.set('night', 9.842, 0, 1.712)
     pier(d, 0)
     d.town('friend', 0, -2.074, 0.47)
     d.queen('friend', 0, 0.148, 0.029, 'shut', 2, 1, 0.26)
@@ -343,15 +382,25 @@ const royalFinals = {
     d.set('salon', 7.038)
     door(d, -1.621, -1.131)
     const q = d.queen('friend', -1.044, 0, 0.663, 'hesitate')
-    d.folk('porter', 1.547, 0.095, -0.781, 'wave', 1.571)
+    const footman = d.folk('porter', 1.476, 0.114, -0.757, 'offer', 1.571)
     const packet = d.prop('letter', 1, 0.33, 1.011, 0, 1.159)
     const keys = d.prop('keys', 1, 0.21, 0.617)
+    const hand = d.performer(footman).rightHand
+    const take = reachFor(q, 1)
+    const aim = new Vector3()
     d.during((t) => {
-      const f = ease(t, 0.158, 1.615)
-      packet.position.set(1.087, 1.112, 0.377).lerp(d.hand(q, 1), f)
-      keys.position.copy(packet.position).y += 0.56 * ease(t, 1.411, 2.973)
-      keys.position.z += 0.124
-      d.look(tween(6.874, 3.958, f), -0.087, 1.691)
+      const f = ease(t, 0.407, 1.717)
+      footman.position.x = 1.576 - 0.541 * (ease(t, 0.029, 0.821) - ease(t, 1.771, 2.694))
+      hand.getWorldPosition(aim)
+      take(aim, ease(t, 0.034, 0.873) - ease(t, 1.371, 2.635))
+      packet.position.copy(aim).lerp(d.hand(q, 1), f)
+      packet.position.z += 0.292
+      packet.position.y -= 0.182
+      const reveal = ease(t, 1.702, 3.188)
+      keys.visible = reveal > 0
+      keys.position.copy(packet.position).y += 0.18 + 0.425 * reveal
+      keys.position.z += 0.129
+      d.look(tween(7.856, 7.359, f), -0.156, 1.88, 0, 0.094)
     })
   },
   originals(d) {
@@ -361,7 +410,7 @@ const royalFinals = {
     d.during((t) => {
       const f = ease(t, 0.47, 1.875)
       keys.rotation.y = -0.468 + 0.603 * f
-      d.look(tween(4.861, 2.157, f), keys.position.x, keys.position.y + 0.413, keys.position.z, 0.131)
+      d.look(tween(4.861, 2.648, f), keys.position.x, keys.position.y + 0.484, keys.position.z, 0.131)
     })
   },
   auntFires(d) {

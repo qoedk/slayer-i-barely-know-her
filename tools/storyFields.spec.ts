@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
+import { leavePost } from '../tests/storyRetake'
 import {
   aviaryGuard,
   dropCrown,
@@ -12,12 +13,12 @@ import {
   splitEscort,
 } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
-import { breakout, evening } from '../src/data/stories'
+import { breakout, evening, field, type Choice, type Mark } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
-import { advance, filterCommands } from '../src/sim/storyBattle'
+import { advance, filterCommands, point } from '../src/sim/storyBattle'
+import { closeTo } from '../src/sim/storyEvents'
 import { plan } from '../src/sim/storyPlan'
 import { readRecord } from '../src/sim/storyRecords'
-import type { Choice, Mark } from '../src/data/stories'
 import type { Run } from '../src/sim/stories'
 
 type View = [
@@ -107,6 +108,13 @@ const views: View[] = [
   ['ovens', 'BBAAABB', 7, 'B', 'ovens', 38],
   ['occupied', 'AAAAAAB', 7, 'A', 'hall', 103],
   ['coffin', 'BAAAABB', 8, 'A', 'coffin', 47, 'Hull'],
+  ['standards', 'ABAAABA', 8, 'B', 'colours', 34],
+  ['signalHill', 'BAAAABB', 8, 'B', 'tower', 132],
+  ['royalDoor', 'ABAAABA', 8, 'A', 'palace', 40],
+  ['reliefColumn', 'BAAAABB', 8, 'B', 'palace', 1, 'Counterattack'],
+  ['vacantTower', 'BAAAABB', 8, 'A', 'tower', 1],
+  ['vacantPalace', 'ABAAABA', 8, 'B', 'palace', 1],
+  ['lastWatch', 'BAAAABB', 8, 'B', 'palace', 1],
   ['masts', 'AAAAABB', 8, 'A', 'third', 40],
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
   ['lastPrisoners', 'AABAABB', 8, 'A', 'landing', 0, 'Prisoners'],
@@ -204,7 +212,9 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const r = {
       ...fromRoute(route, chapter - 1),
       owner,
-      ...(name === 'occupied' || name === 'lockMooring' ? { hero: 14, friend: 19 } : {}),
+      ...(name === 'occupied' || name === 'lockMooring' || name === 'standards' || name === 'signalHill'
+        ? { hero: 14, friend: 19 }
+        : {}),
     }
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
@@ -231,6 +241,24 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'handle' && b.held !== Math.floor(breakout.stableHold / 3)) return
       if (name === 'musicbox' && b.held !== 1) return
       if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
+      if (name === 'reliefColumn' && b.sent !== s.tick) return
+      if (name === 'lastWatch') {
+        if (b.held !== 120) return
+        const cp = atCheckpoint(s, b, r)
+        const tower = point(b, 'tower')
+        s = cp.s
+        b = cp.b
+        s.war.army = s.war.army.filter((u) => u.hp && closeTo(u.position, tower, field.radius)).slice(0, 1)
+        step(s, [])
+        advance(s, r, b)
+      }
+      if (name === 'vacantTower' || name === 'vacantPalace') {
+        if (b.phase !== 2 || b.held < 48 || s.war.guards.some((g) => g.hp && b.reserve?.includes(g.id)))
+          return
+        const vacated = leavePost(s, b, r, name === 'vacantTower' ? 0 : 1)
+        s = vacated.s
+        b = vacated.b
+      }
       if (name === 'boarding' && b.roll?.length !== 1) return
       if (name === 'embarked' && b.roll?.length !== 6) return
       if (name === 'missingKeeper' || name === 'wrongCage' || name === 'missingBird') {
@@ -330,6 +358,27 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       return offset
     }
     await shot('survey')
+    if (name === 'lastWatch') {
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(target).toContainText('Train or bring another soldier')
+      await expect(target.locator('.story-march')).toBeDisabled()
+      await expect(hud.locator('[data-post="tower"] .story-march')).toBeEnabled()
+      await expect(hud.locator('[data-post="tower"]')).toHaveAttribute('data-held', 'held')
+      expect(errors).toEqual([])
+      return
+    }
+    const retake = name === 'vacantTower' || name === 'vacantPalace'
+    if (retake) {
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(target).toContainText('Hold reset · March again')
+      await expect(target.locator('.story-march')).toHaveAttribute('title', /keep the other posts guarded/)
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(1)
+      await expect(hud.locator('.story-clock output')).toHaveText('0.00 / 12s')
+    }
+    if (name === 'reliefColumn') {
+      await expect(hud).toContainText('Doors breached')
+      await expect(hud).toContainText('Counterattack · Palace')
+    }
     const detour = name === 'wrongCage' || name === 'missingKeeper' || name === 'missingBird'
     if (initial.battle?.scenario === 'byoc5') {
       if (goal === 'postmistress') {
@@ -462,6 +511,12 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     expect(blocked).toEqual([])
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
+    if (retake) {
+      await expect(target).toHaveAttribute('data-held', 'held', { timeout: 22000 })
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(2)
+      await expect(hud.locator('.story-clock progress')).not.toHaveAttribute('value', '0')
+      await shot('retaken')
+    }
     if (detour) {
       if (goal === 'bird') {
         await expect(hud).toContainText('Deliver both to the postmistress', { timeout: 32000 })

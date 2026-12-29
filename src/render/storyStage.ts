@@ -161,6 +161,7 @@ type Pose =
   | 'show'
   | 'hesitate'
   | 'kneel'
+  | 'kneeling'
   | 'bow'
   | 'sit'
   | 'squint'
@@ -322,9 +323,11 @@ export class Company {
       }
       actor.animate(t + id * 0.239, gait, welcome ? inView : 0)
       // Bend around the waist and let the train settle behind the feet.
-      const dip =
-        act === 'bow' ? 0.721 * beat : act === 'kneel' ? 0.411 * beat : act === 'inspect' ? 0.236 * inView : 0
-      const lower = act === 'sit' ? 0.379 : act === 'kneel' ? 0.322 * beat : 0
+      // The next kneeler gets her own cut. Keep the first on her knees
+      // even on the first frame after a reload or a change of camera.
+      const kneel = act === 'kneeling' ? 1 : act === 'kneel' ? beat : 0
+      const dip = act === 'bow' ? 0.721 * beat : act === 'inspect' ? 0.236 * inView : 0.411 * kneel
+      const lower = act === 'sit' ? 0.379 : 0.322 * kneel
       upper.position.z = -Math.sin(dip) * 52
       upper.position.y += 52 * (1 - Math.cos(dip)) - lower * 53
       upper.rotation.x += dip

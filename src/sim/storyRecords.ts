@@ -638,6 +638,54 @@ function validRescue(s: State, b: Battle, r: Run) {
   )
 }
 
+// A committed approach has its own party and an earned benefit. The
+// reinforcement warning starts only on entering the last fight. Finishing
+// clears the running timer, but preserves the posts and the passenger list.
+function validCrown(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Crown') return true
+  const entered = b.phase + Number(b.wave)
+  const marines = r.orders[6] === 'A'
+  const attack = b.phase === 2 && b.wave
+  const landing = entered > 0 && b.pending === 'A'
+  if (
+    b.assists.includes('marine') !== marines ||
+    b.assists.includes('coffin') !== (landing && b.phase > 0) ||
+    b.assists.includes('colours') !== (b.pending === 'B' && b.phase > 0) ||
+    b.recalled !== (!marines && entered >= 2 ? 'tower' : undefined) ||
+    b.control?.tower !== (b.phase >= 2 ? r.hero : undefined) ||
+    b.control?.palace !== (b.mode === 'won' ? r.hero : undefined) ||
+    b.flags.some((held, i) => held && b.contested?.[i]) ||
+    (b.held && (!b.started || !b.flags.every(Boolean))) ||
+    b.warning !== (attack ? 'palace' : undefined) ||
+    (!attack && (b.sent !== undefined || b.counter !== undefined)) ||
+    (attack &&
+      (b.caution !== 'hall' ||
+        (b.sent === undefined
+          ? b.counter !== 1 || b.held || b.reserve?.length
+          : b.sent <= s.tick - b.elapsed ||
+            b.sent > s.tick ||
+            b.counter !== 0 ||
+            b.reserve?.length !== cue.counter ||
+            !b.reserve.every((id) => b.posted?.includes(id)))))
+  )
+    return false
+  if (!landing) return !b.flagship && !b.crewIds && !b.landed
+  if (!b.flagship || b.crewIds?.length !== op.guard) return false
+  // After landing the player can use the boat freely. A casualty on land
+  // does not change the record of who came through the water gate.
+  if (b.landed) return b.landed.join('/') === b.crewIds.join('/')
+  const ship = s.realm.ships.find((v) => v.id === b.flagship)
+  return (
+    !b.phase &&
+    !b.held &&
+    !!ship?.hp &&
+    ship.kind === cue.raft &&
+    ship.court === r.rival &&
+    ship.army.map((u) => u.id).join('/') === b.crewIds.join('/') &&
+    ship.army.every((u) => u.court === r.rival && u.kind === 'guard')
+  )
+}
+
 // The kitchen deadline ends when the reply bird is safe. A later
 // delivery can take place after dinner and the escorts can be separated.
 function validAviary(s: State, b: Battle, r: Run) {
@@ -1032,6 +1080,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     return false
   if (
     !validRescue(s, b, r) ||
+    !validCrown(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||

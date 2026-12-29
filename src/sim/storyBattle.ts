@@ -162,6 +162,7 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   // At the post the two escorts can be on opposite banks. Only mark an
   // objective held once the actual pickup or delivery is in progress.
   if (b.scenario === 'byoc5') return b.held > 0
+  if (b.scenario === 'Crown' && !b.phase && b.pending === 'A') return !!b.landed
   const runner = crownScout(s, b)
   return !runner || closeTo(runner.position, point(b, 'orchard'), field.radius)
 }
@@ -176,6 +177,30 @@ export function controlled(b: Battle, u: Fighter) {
       !!b.bearerGuard?.includes(u.id))
   )
 }
+// After a breach the survivors no longer fall into the same file order
+// as the original detachments. Re-form each section around its own post.
+// Send the spare ranks first, then draw from the largest section only if
+// another would be too small to hold. A second March sees the same split.
+function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number) {
+  const posts = stage.targets.map((m) => point(b, m))
+  const groups = posts.map((): Fighter[] => [])
+  const spare: Fighter[] = []
+  for (const u of units) {
+    const target = u.path.at(-1) ?? u.position
+    const post = posts.findIndex((p) => closeTo(target, p, field.radius))
+    if (post < 0) spare.push(u)
+    else groups[post]!.push(u)
+  }
+  const smallest = () => groups.reduce((a, c) => (a.length <= c.length ? a : c))
+  for (const u of spare) smallest().push(u)
+  const minimum = Math.min(b.started ? 1 : op.guard, Math.floor(units.length / posts.length))
+  while (smallest().length < minimum) {
+    const largest = groups.reduce((a, c) => (a.length >= c.length ? a : c))
+    smallest().push(largest.pop()!)
+  }
+  return groups[index]!
+}
+
 // These are ordinary army commands. Every destination is reached by the game's
 // pathfinder. A detachment at one flag keeps its orders when another is sent.
 export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo = false): Order[] {
@@ -196,6 +221,8 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const riding = b.pools && !b.phase && units.some((u) => b.pools!.riders.includes(u.id))
   const watchPost = b.departure ?? b.river
   const watchFree = watchPost && units.some((u) => !watchPost.relief.includes(u.id))
+  const breach = b.scenario === 'Crown' && stage.targets.length === 2
+  const relief = breach && (b.sent || b.started) ? reliefAt(units, b, stage, index) : undefined
   const detachment = units.filter((u, i) => {
     if (watchFree && watchPost?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)
@@ -210,6 +237,10 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     if (b.postHouse && mark === 'bowmen') return true
     if (b.convoy && stage.targets[1] === 'freight') return true
     if (b.departure && stage.targets[1] && atSea(stage.targets[1])) return true
+    if (relief) return relief.includes(u)
+    // The signal tower is already ours. One section keeps watch while
+    // the rest face both the palace garrison and the relief column.
+    if (breach) return i < Math.min(op.guard, Math.ceil(units.length / 3)) === (index === 0)
     if (b.pools) {
       if (b.phase) return true
       if (riding) return b.pools.riders.includes(u.id) === (index === 1)
