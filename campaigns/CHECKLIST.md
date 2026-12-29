@@ -53,7 +53,7 @@
 - ✓ [Library recovery](SAVES.md#library-recovery) · stale tabs, storage failures, protected chapter records and repeated mode switches in three engines.
 - ✓ [Six closing scene reloads](SAVES.md#earned-ending-replays) · the same shot, focus and time. Both awards stayed in the archive.
 - ✓ [Combined browser pass](QUALIFICATION.md#all-fields-on-one-build) · 241 fields and two escort checks. All 255 campaign cases passed on the same build.
-- ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
+- ✓ [Full project checks](../docs/RELEASE_REHEARSAL.md#the-two-harbour-test) · 1,543 tests and all 424 Chrome checks after correcting a shared dock fixture.
 - ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
 - ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
 

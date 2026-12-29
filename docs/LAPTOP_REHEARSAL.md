@@ -2,6 +2,14 @@
 
 [Performance history](PERFORMANCE.md) · [Graphics requirements](GRAPHICS.md) · [Public beta checklist](RELEASE_STATUS.md)
 
+## Integrated beta on the Mac
+
+The game is `74d6ddd` from [Phase 4](RELEASE_STATUS.md#verified-deployments). The test and documentation updates do not change the simulation. The [opening grid](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) checks short games separately.
+
+### Fixed-tick controls
+
+A single low-priority worker ran [each control](../tools/soak.ts) on seed 981 with the rival peaceful. At tick 72,000 the Fae had moved all 52 guards across the midpoint 120 times. Atlantis had 4,400 Grain, 6,000 Timber and 1,625 Ore, up from 1,400, 1,000 and 600. Timber rose from 3,500 at the half-hour mark. Both runs matched every saved simulation field on reload and again after 100 more ticks. These runs exercise movement, gathering and persistence without browser rendering or audio.
+
 ## Where testing stopped on 28 December
 
 The last gameplay build measured was 9204ae4. The following 050fa9f changed documentation, evidence and a browser test. The rival changes on local main came later. None of these samples measures that new balance.

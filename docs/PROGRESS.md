@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 · 326 of 424 Chrome checks passed · save comparisons complete**
+◉ **4 phases live · Phase 5 · 54 of 54 worker clicks registered · comparing identical saves**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -69,12 +69,17 @@
 
 - ✓ Full local verification · 1,543 tests in 82 files
 - ✓ [Two harbours](RELEASE_REHEARSAL.md#the-two-harbour-test) · four focused checks after the fix
-- ◉ 424 browser checks · running the full repeat
+- ✓ All 424 Chrome checks passed · no skips
 - ✓ [1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) · 3,240 reloads during paid jobs
-- ○ Graphics, three browsers and large text
+- ✓ Production checks · 30 passed in Chrome, Firefox and WebKit
+- ✓ Firefox · 30 larger text checks, all 20 courts
 - ✓ [840 save reads](RELEASE_REHEARSAL.md#save-and-repair-comparisons) · 849b39e matched · older rules differ
 - ✓ Three repairs · both Medium crews and paid Hard replacements
-- ○ Performance · idle, battles, formations and images
+- ✓ [Two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls) · 72,000 ticks each, reload and continue
+- ✓ Fallback copy · six earlier saves and both graphics modes
+- ✓ First view · all 54 clicks · no missed orders
+- ◉ Same saves · comparing clicks, pause and resume
+- ○ Active scenes · battles, formations and images
 - ○ Forest crossing · 300 troops with and without combat
 - ○ Fae forest · one hour, audio and reload
 - ○ Atlantis economy · one hour, audio and reload

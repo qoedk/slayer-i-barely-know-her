@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 5 browser checks
+
+- [The second full Chrome run](RELEASE_REHEARSAL.md#the-two-harbour-test) on the `74d6ddd` game with the `e3e4254` test correction passed all 424 checks across 58 files. Both docks and the second Reading Room were visible. [The production sample](RELEASE_REHEARSAL.md#production-browser-sample) passed 10 cases each in Chrome 159, Firefox 159 and WebKit 27.2. Firefox passed another 30 at an 18 px minimum. All 20 courts ran at both sizes. No skips.
+- [The fallback archive](RELEASE_REHEARSAL.md#fallback-copy) restored six synthetic earlier matches in Chrome. Three console links kept their portraits, seed, API and game through a reload. Updated `docs/XBOX_EDGE_HANDOVER.md` and left the console retest open.
+- Added the [two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls), updated `campaigns/CHECKLIST.md`, the tracker and plan. Documentation only. Browser measurements, final live and offline transfers, physical devices, play sessions and the wider launch decision remain open.
+
 ## 2026-12-29 · Codex · Phase 5 openings and save transfers
 
 - Added [the opening grid](RELEASE_REHEARSAL.md#all-courts-maps-and-rules), `tools/opening-grid.ts` and `docs/release/opening-grid-74d6ddd.csv`. Two runs on the Phase 4 simulation gave identical rows for 1,620 starts. Each run checked 3,240 reloads with a paid house or worker in progress.

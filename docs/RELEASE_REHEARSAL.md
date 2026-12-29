@@ -14,6 +14,16 @@ Running just the saved Amazon breach and the two-harbour case, in that order, re
 
 [The shared coordinates](../tests/seedZeroBerths.ts) take a copy relative to the generated home origin. The Viking test now uses (16.5, 1.5) and (23, 1.5). No selection, pointer or simulation code changed. Four focused cases passed on the same build with one worker. These covered the preceding Amazon breach, Shift-click and double-click, the two orders and their cost, mixed collection after reload and actual construction with a saved queen.
 
+**Full repeat** · With the test correction in `e3e4254`, all 424 checks across 58 files passed in one run with no skips. Chrome 159.0.8154.113 used ANGLE Metal on the same local `74d6ddd` production files. The ordered run used `GAME_URL` pointing to the production directory and `bun run test:e2e --workers=1 --timeout=150000`. The two docks were visible, selected together and offered paired orders. The next frame showed the second Reading Room and the House upgrade at 30 Timber and 10 Ore.
+
+This included 40 royal cases, all 20 court wardrobe and local name cases, the two capital checks, four rebuilds, 27 harbour cases, the tutorial, vault, rematch and both campaigns. The seven console link, 28 graphics recovery and four Xbox renderer tests covered startup, both WebGL paths, shader failure reports, portrait changes and game continuity. Desktop tests leave [Xbox Edge on the console](XBOX_EDGE_HANDOVER.md) open.
+
+### Production browser sample
+
+The [production configuration](GRAPHICS.md#production-browser-checks) served the same game at the Pages path on loopback. Chrome 159.0.8154.113, Playwright Firefox 159.0 and Playwright WebKit 27.2 passed all ten cases apiece, with one active browser and a fresh context for every case. The sample covered both harbours, targeted cancellation in two Libraries, repeated placement, a saved Crown carried through victory, wall selection, mixed selection over a roof, the tutorial, conflicting key assignments, reduced motion and an encrypted transfer to a fresh profile. Installed Safari and physical trackpads still need a separate check.
+
+Firefox then passed another 30 cases using its native 18 px minimum for Western and Unicode text. `LIBRARY_COURTS=all` checked each of the 20 courts at 1280 × 720 and 1024 × 576 with three active jobs. The checks included focus, prices, paging, resource overflow, cancellation, refund text and the two other jobs. The remainder covered the keyboard, new buildings, shorter windows, harbour collection, Shift-drag, a tower, protected transports and mixed groups. There were no skips in either run.
+
 ### All courts, maps and rules
 
 [Opening results](release/opening-grid-74d6ddd.csv) on `74d6ddd` cover 20 courts × 9 maps × 3 player formats × 3 battle types. The [runner](../tools/opening-grid.ts) starts from the actual home location on each generated map. It rotates seeds 73, 981 and 2027, Easy through Hard and the opposing court. Each court played 81 times as the lead and 81 times as the rival. There were 60 mirror games. The 1,620 rows are one game per combination, with 540 per battle type and 540 per format.
@@ -38,6 +48,12 @@ Each build wrote 60 new slots covering the 20 courts under all three victory rul
 The older comparisons **failed strict equality**. We retained both checkpoints and examined every difference. The seven starting values were zero for `war.largestRaid` and the town’s `reconsider`, `siege` and `supportAfter`, empty lists for `parallel` and `support`, and an empty `levels` object. The rival now learns of resources within sight of a worker or building. At five seconds the extra resource in each affected game was 6–8 units from a live rival worker, inside the nine-unit range. The only cells added were 4039, 4152 or 4955. No other saved field differed. The archive and direct results matched in all 420 pairs.
 
 The first [interrupted barracks check](AFTER_RAIDS.md#checking-a-return-to-the-previous-release) assumed that Hard Axiom still needed a substitute builder. The game had already paid for both replacements. The revised test verifies the expense, keeps that case and also checks both Medium courts that still need a survivor. `849b39e` and `74d6ddd` agreed on all three positions at load, after five seconds and on the crew, stock, plots, builder and tick after 45 seconds. Both older builds loaded the three positions exactly and rebuilt the barracks. They failed the Medium crew deadline. In extended checks, both missing workers were back by 75.25 seconds for the Vikings and 75.55 for Axiom. Their purchases, paths and stock diverged after play resumed. Keep a separate copy before trying a historical version.
+
+### Fallback copy
+
+A separate Mac package retained all 1,424 files of the tested `74d6ddd` build. The game archive matched the built files byte for byte. All six commands passed their launch checks. The package has its own local address to keep it separate from earlier versions.
+
+Chrome opened all three battle rules in the backup and resumed six synthetic slots. Four came from `1e8a294` on the original harbour. Their Library study, four passengers, three gatherers and 52 Fae guards survived. Two more from `050fa9f` and `849b39e` kept the two paid hulls, four studies and both aircraft jobs. The archer arrived and the transport stayed queued. The three console suffixes `?x`, `?x1` and `?w1S42` kept the correct seed, portrait pair, graphics API and game identity through a reload. No browser errors or failed HTTP requests were recorded.
 
 ## Browser and device coverage
 

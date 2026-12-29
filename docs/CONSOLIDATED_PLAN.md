@@ -85,8 +85,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] Local and GitHub `bun run verify` on `74d6ddd` passed 1,543 tests in 82 files.
 - [x] [All 1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) repeated. Every court, map, format and victory rule passed both paid jobs and reloads.
 - [x] [840 save reads and three repairs](RELEASE_REHEARSAL.md#save-and-repair-comparisons) checked. `849b39e` agreed on every field. Keep the older builds separate because their rival decisions differ.
-- [ ] Repeat all 424 Chrome tests after the harbour fixture correction. Include tutorial, restart, resume and rematch.
-- [ ] Complete [production browser and large text checks](GRAPHICS.md#production-browser-checks).
+- [x] [Full Chrome repeat](RELEASE_REHEARSAL.md#the-two-harbour-test) passed 424 cases with no skips, including tutorial, restart, resume and rematch.
+- [x] [Production browser sample](RELEASE_REHEARSAL.md#production-browser-sample) · 30 cases across Chrome, Firefox and WebKit. All 30 large text cases passed in Firefox, with both screen sizes in every court.
 - [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
 - [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
 - [ ] Repeat unplugged trials on the Mac and IdeaPad, including physical trackpad input, battery and thermal conditions.

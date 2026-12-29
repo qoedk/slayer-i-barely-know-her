@@ -11,9 +11,9 @@
 | Last console evidence | The short-link build showed `Portrait / XboxScene`. The photos predate the CPU portrait change. |
 | Xbox fix tested and published | [`d98a97c` passed Pages verification](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52290279579). The public gameplay checks below were on this revision. |
 | Public site checked for this handover | [`050fa9f` published successfully](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52375081950). It contains `d98a97c`. The HTML for `?x`, `?x1` and `?w1` each showed `v0.1.0 · 050fa9f`. This check covered the version served, without replaying the game. |
-| Local checkout | Existing `main` was at `02831a0` before this documentation commit. It includes a separate local rival balance change. A push of this branch would include that work too. |
+| 29 December desktop repeat | The [integrated release checks](RELEASE_REHEARSAL.md#fallback-copy) used Chrome on macOS and the `74d6ddd` backup. The `?x`, `?x1` and `?w1S42` starts kept their game, seed and graphics mode through reload. Both portraits appeared. A physical console report is still needed. |
 
-Use the existing `main` checkout. Check `git status -sb`, `git log -3 --oneline` and the newest [changelog](CHANGELOG.md) entries before continuing. Check the revision actually displayed on the console. The user will open and direct the next chat. There is no pending release for this handover.
+Use the existing `main` checkout. Check `git status -sb`, `git log -3 --oneline` and the newest [changelog](CHANGELOG.md) entries before continuing. Check the revision actually displayed on the console. Check [the release record](RELEASE_STATUS.md#verified-deployments) for the latest public revision. Keep any console report separate from the desktop results.
 
 ## Console test card
 
