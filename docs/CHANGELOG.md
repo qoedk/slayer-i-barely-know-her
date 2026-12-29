@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Claude · Independent review report
+
+- Added `independent review by claude/2026-12-29 Slayer review report and owner decisions.md`. It records all 70 findings from the code review and the design review, the owner's decision and note on each, and a recommendation. The folder name is the owner's.
+- Report only. No source, data, text, art, recordings or tests changed. Type checking, lint and the production build passed during the review; the full test suite was not run.
+- Owner's directions recorded there: timed autosave first, multiplayer is a goal and needs a plan, Xbox is no longer a target, crude names stay as the default, accessibility items are tracked for later, and performance fixes must not lower visual quality.
+- Still open in the report: 13 undecided items, including whether 'Persianality Disorder' stays and whether 'Joan of Arse' gets a written exception to the content rules.
+
 ## 2026-12-29 · Codex · Retire Xbox and IdeaPad trials
 
 - The owner closed both hardware experiments. Kept the [record](XBOX_EDGE_HANDOVER.md) and took the devices off the phase plan, player test card, tracker, release checklist, music, battery, worker, roadmap and campaign follow-ups. Mac trackpad, battery and listening trials stay open. The separate cloud test can use any compatible second device. The ignored scratch file retains the original header and remaining tasks.
