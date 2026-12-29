@@ -33,4 +33,4 @@ The merge combines the newer renderer, gardens, group controls, worker protectio
 
 The original Crown 6 field had five stops. A current game has an extra gun or gate objective. A valid older checkpoint finishes the original route, with the original cavalry coordinates, escort order, garrisons and reinforcements. Fresh entries and replays use the revised prison. Both paths keep the existing version 1 records. A missing prison object on a field with prison ownership, a service gate or inconsistent rescues remains invalid. A retry must match its parent route. Avoid invoking chapter recovery on a valid older field.
 
-The [campaign handover](../campaigns/HANDOVER.md) records checks that predate integration. The full cast matrix, narrative, sound, keyboard, art and release checks remain separate qualification work.
+The [campaign handover](../campaigns/HANDOVER.md) distinguishes the original branch from the [integrated results](../campaigns/QUALIFICATION.md). Both campaigns reached the public beta in [Phase 4](RELEASE_STATUS.md#verified-deployments). Use the [phase tracker](PROGRESS.md) for whole-game results and the remaining physical checks.

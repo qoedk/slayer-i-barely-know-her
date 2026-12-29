@@ -384,7 +384,7 @@ Sampled 11,760 frames on each build across the two Hostesses, three deeds, both 
 
 [Chrome endings](evidence/integration/street-browser.webp) · [Retry and restart](evidence/integration/street-retry.webp)
 
-The three columns show Yrsa, both owners and Autumn. Autumn uses reduced motion. The tests enter the film from a won chapter, check the two hammer sounds and the single key sound, reload the raised beam with Next focused and return to it with the left arrow. In both moving films, suspending the frames for 2.6 seconds also held back the punchline. The stills show the action without waiting for motion. These checks cover playback and timing. A listener still needs to judge the mix on each laptop.
+The three columns show Yrsa, both owners and Autumn. Autumn uses reduced motion. The tests enter the film from a won chapter, check the two hammer sounds and the single key sound, reload the raised beam with Next focused and return to it with the left arrow. In both moving films, suspending the frames for 2.6 seconds also held back the punchline. The stills show the action without waiting for motion. These checks cover playback and timing. A listener still needs to judge the mix on the Mac.
 
 ### The three posts and the arch
 

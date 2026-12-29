@@ -46,7 +46,7 @@ The game batches groups of workers on WebGL 2. A full battle also draws the sett
 
 [Six starting robots on the Viking coast](art/workers/axiom-home.jpg) · [Ground cover](GROUND_COVER.md) · [Rival recovery](PLAYTEST-COURTS-2026-12-28.md)
 
-On public 610c269, a click selected one worker and a right-click sent it to the ore seam. The first delivery raised the stock from zero to five. Reloading preserved the match and its ore. This passed in Chrome on Low with WebGL 2 and in Xbox graphics mode on WebGL 2 and 1. Both portraits appeared. A physical Xbox Edge check remains open.
+On public 610c269, a click selected one worker and a right-click sent it to the ore seam. The first delivery raised the stock from zero to five. Reloading preserved the match and its ore. This passed in Chrome on Low with WebGL 2 and in Xbox graphics mode on WebGL 2 and 1. Both portraits appeared. The console experiment is [archived](XBOX_EDGE_HANDOVER.md).
 
 The short samples below used an Axiom mirror match, seed 0, on the 8 GB Apple A18 Pro Mac. Chrome 159 used Metal and WebGL 2 at 1280 × 720, Low graphics, sound off and macOS Low Power Mode on battery. Each build ran in its own session. The earlier build already had the robots. The comparison covers the gardens and the plate fix together.
 

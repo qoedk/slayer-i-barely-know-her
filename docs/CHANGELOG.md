@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Retire Xbox and IdeaPad trials
+
+- The owner closed both hardware experiments. Kept the [record](XBOX_EDGE_HANDOVER.md) and took the devices off the phase plan, player test card, tracker, release checklist, music, battery, worker, roadmap and campaign follow-ups. Mac trackpad, battery and listening trials stay open. The separate cloud test can use any compatible second device. The ignored scratch file retains the original header and remaining tasks.
+- Changed only the `xbox` display label in `src/i18n/en.ts` to **Compact**. Kept the working graphics fallback, existing links and `ravenfjord.graphics` key. See the [two images](RELEASE_REHEARSAL.md#compact-graphics-in-options) and `tests/graphics-options.spec.ts`. Measured both sizes in Chrome, Firefox and WebKit. The first test expected focus on Resume when leaving Options. Verified the correct return to Options, then Resume and advancing game time. Both this and Escape passed in Chrome. Type checking, targeted lint and formatting passed.
+- Updated the public handoff, integration status, graphics guide and [explanation of the counts](RELEASE_REHEARSAL.md#what-counts-as-a-pass). No game data or save migration. Kept the earlier `1e0f72a` run with 174 passes, one deliberate interruption and 250 unrun. Switching the single Chrome worker to all 426 cases across 59 files on the updated game. Performance, the final package, live transfers and remaining human checks follow.
+
 ## 2026-12-29 · Codex · Escape fix verified on the public homepage
 
 - [GitHub Pages](RELEASE_STATUS.md#verified-deployments) deployed `1e0f72a` with 1,543 tests in 82 files. All 16 public files checked matched the production build. [The same held key](RELEASE_REHEARSAL.md#escape-at-the-opening-film) is shown before and after in `docs/art/escape-before.jpg` and `escape-after.jpg`.

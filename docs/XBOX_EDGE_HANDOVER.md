@@ -1,8 +1,10 @@
-# Xbox Edge graphics handover
+# Archived Xbox Edge graphics experiment
 
 28 December 2026 · Slayer… I Barely Know Her!
 
-**The next check is on the physical Xbox.** The last console photos show both WebGL versions getting as far as the queen portrait. The published game now draws Xbox portraits on the CPU and uses much shorter shaders for the harbour. Desktop Chrome played both paths. We still need to see what the console does with that build.
+**Retired on 29 December 2026.** The owner closed this experiment and the old IdeaPad trial. Neither device is a release target or a pending task. The [Mac checks](BETA_TEST.md#checks-with-the-person-holding-the-laptop) continue. The IdeaPad trial produced no formal measurements. Keep the following evidence and original test steps for reference.
+
+The last console photos show both WebGL versions getting as far as the queen portrait. The published game then moved portraits to the CPU and used shorter shaders for the harbour. Desktop Chrome played both paths. The later renderer was never confirmed on the console. In Options the setting is now called Compact. The old graphics key and test links are retained for compatibility.
 
 ## Where the work stands
 
@@ -11,7 +13,7 @@
 | Last console evidence | The short-link build showed `Portrait / XboxScene`. The photos predate the CPU portrait change. |
 | Xbox fix tested and published | [`d98a97c` passed Pages verification](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52290279579). The public gameplay checks below were on this revision. |
 | Public site checked for this handover | [`050fa9f` published successfully](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52375081950). It contains `d98a97c`. The HTML for `?x`, `?x1` and `?w1` each showed `v0.1.0 · 050fa9f`. This check covered the version served, without replaying the game. |
-| 29 December desktop repeat | The [integrated release checks](RELEASE_REHEARSAL.md#fallback-copy) used Chrome on macOS and the `74d6ddd` backup. The `?x`, `?x1` and `?w1S42` starts kept their game, seed and graphics mode through reload. Both portraits appeared. A physical console report is still needed. |
+| 29 December desktop repeat | The [integrated release checks](RELEASE_REHEARSAL.md#fallback-copy) used Chrome on macOS and the `74d6ddd` backup. The `?x`, `?x1` and `?w1S42` starts kept their game, seed and graphics mode through reload. Both portraits appeared. |
 
 Use the existing `main` checkout. Check `git status -sb`, `git log -3 --oneline` and the newest [changelog](CHANGELOG.md) entries before continuing. Check the revision actually displayed on the console. Check [the release record](RELEASE_STATUS.md#verified-deployments) for the latest public revision. Keep any console report separate from the desktop results.
 
@@ -102,4 +104,4 @@ bun run test:e2e --config playwright.release.config.ts --project=chrome --worker
   tests/console-links.spec.ts tests/graphics-recovery.spec.ts tests/xbox-render.spec.ts
 ```
 
-The [link tests](../tests/console-links.spec.ts) cover matching and stale reloads and seed-preserving retry. The [recovery tests](../tests/graphics-recovery.spec.ts) use [driver fixtures](../tests/graphics-driver.ts). The [Xbox rendering tests](../tests/xbox-render.spec.ts) reject the previous scene shader and oversized sources and prohibit portrait readback. The 2,048-character guard is a project regression check. WebGL itself does not impose that limit. Keep the [physical console check](BETA_TEST.md#xbox-edge) open until a result is tied to a displayed build.
+The [link tests](../tests/console-links.spec.ts) cover matching and stale reloads and seed-preserving retry. The [recovery tests](../tests/graphics-recovery.spec.ts) use [driver fixtures](../tests/graphics-driver.ts). The [Xbox rendering tests](../tests/xbox-render.spec.ts) reject the previous scene shader and oversized sources and prohibit portrait readback. The 2,048-character guard is a project regression check. WebGL itself does not impose that limit.

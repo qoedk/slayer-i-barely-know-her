@@ -74,7 +74,7 @@ Leave their system settings as they found them. Use a disposable match, a large 
 
 | Try it | What to check |
 | --- | --- |
-| Make ten short two-finger clicks, then ten Control-clicks on the Mac. Release Control early on some. Repeat the equivalent secondary clicks on the IdeaPad. | Count destinations reached, unrequested camera movements, duplicate waypoints and missed orders. An ordinary movement order should leave the group selected. |
+| Make ten short two-finger clicks, then ten Control-clicks on the Mac. Release Control early on some. | Count destinations reached, unrequested camera movements, duplicate waypoints and missed orders. An ordinary movement order should leave the group selected. |
 | Select a guard away from a tower. Hold Shift and draw a box from the roof over a second guard and a worker. Release Shift just before lifting your finger, then repeat in reverse order. Add a boat and switch between the three types. | Both guards and the worker should stay selected in either order. The other group counts stay visible on each command panel. A plain box should replace the group. |
 | Hold Shift and mark three corners. Repeat with the minimap and full chart. Follow with a deliberate right drag, a pinch and a two-finger scroll. | Record the route in order. A pan should move the view without adding an order. Note momentum after lifting both fingers and contact with the screen edge or system dock. |
 | Start by a tower and catch the shoulder of an isolated villager, then leave a visible gap. At the starting farm, draw a tight box around two neighbouring villagers. | Look for a gold ring in the shoulder test, no selection for the gap and exactly two villagers in the tight group. Repeat at close and strategic zoom. |
@@ -83,16 +83,9 @@ Leave their system settings as they found them. Use a disposable match, a large 
 
 For a real drive check, keep an empty local slot on both devices. Make a **throwaway** match, save it in a new vault, and wait for the drive provider to finish syncing. On the second device restore with the password, advance the match, save it, and wait for sync. On the first device verify the later state with the recovery key. If testing an offline conflict, make separate copies before reconnecting. Retain both versions until the player has verified them. Record only the outcome, whether the later order survived, and whether both versions were recoverable. Never include a path, player name, credential, recovery key or file in the record. [Vault guide](CLOUD_SAVES.md)
 
-## Xbox Edge
+## Listen on the Mac
 
-1. Save any unfinished match by name before using a test link. Those links start a fresh test game and replace Continue on the first frame. Record the version at the bottom right and the Xbox model family. Leave browser security settings alone.
-2. In Edge on the console, try [?x](https://qoedk.github.io/slayer-i-barely-know-her/?x) with automatic selection and then [?w1](https://qoedk.github.io/slayer-i-barely-know-her/?w1) for WebGL 1. If `?x` changes to `?w1` the WebGL 1 retry has already run. If the screen stops, record the [short code and version](GRAPHICS.md#graphics-startup-codes), any drawing pass, vertex, fragment, link, context and GL status shown. Include the **Basic shader** line if present. Choose **Try again** once. Check whether the same code returns and whether the menu opens.
-3. If the browser reports that graphics are disabled, close other WebGL tabs after saving any work, quit Edge and try **?x** in a fresh tab. If both attempts failed, open **Technical details on this device** and look at the first line for each WebGL version. Include which pass failed on each one. Keep device identifiers, gamertags and driver messages private.
-4. If the harbour opens, check that the queen portraits appear, then select a villager and order a move with a mouse. Check fog, buildings and water, pause, then resume. Save to an empty slot and reload that slot. Record the last step reached. Check the original [Safe setting](https://qoedk.github.io/slayer-i-barely-know-her/?safe&seed=73) separately to identify which shader failed there. Gamepad support is outside this test.
-
-## Listen on the target laptops
-
-Keep a local copy of the [music coverage sheet](SCORE_COVERAGE.csv). For each of the 20 scores check two whole loops in play on each laptop. The [playback table](SCORE_PLAYBACK.csv) gives the length of one loop in seconds. Use a court on foreign terrain and keep dialogue, captions and warnings enabled. Check both joins, a spoken response, a warning over battle sounds, mute and resume. Record the court, equipment class, build, issue and time into the loop. Skip personal identifiers.
+Keep a local copy of the [music coverage sheet](SCORE_COVERAGE.csv). For each of the 20 scores check two whole loops in play on the Mac. The [playback table](SCORE_PLAYBACK.csv) gives the length of one loop in seconds. Use a court on foreign terrain and keep dialogue, captions and warnings enabled. Check both joins, a spoken response, a warning over battle sounds, mute and resume. Record the court, equipment class, build, issue and time into the loop. Skip personal identifiers.
 
 Compare the displayed Credits with the music and voice sources. Check the [harbour names](CREATURES.md) by ear, including clean names. Keep any distribution permissions and original production records private. Leave a missing permission open even if the recording plays perfectly.
 
