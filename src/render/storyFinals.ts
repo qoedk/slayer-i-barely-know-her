@@ -2,6 +2,17 @@ import { Vector3 } from 'three'
 import { inscriptions as ink } from '../i18n/storyScript'
 import { type Company, ease, tween } from './storyStage'
 import { coffin, enamel as p, loop } from './storyProps'
+import {
+  threeMasts,
+  ranging,
+  goodSides,
+  lastGuard,
+  youKneel,
+  finishingTouch,
+  postCounter,
+  lick,
+  cancel,
+} from './storyPostage'
 import { standard } from './storyStandard'
 import {
   type Blocking,
@@ -10,6 +21,7 @@ import {
   cloth,
   coronation,
   reachFor,
+  reachWith,
   detail,
   door,
   fire,
@@ -81,12 +93,20 @@ function palace(d: Company, third = false, wait = false) {
   }
 }
 function keysDesk(d: Company, early = false) {
-  d.set('salon', 7.225, 0, 1.497, 0, 0.166)
-  d.prop('table', 0, 0.497)
+  d.set('salon', 8.672, 0, 1.841, 0, 0.166)
+  postCounter(d)
   d.queen('friend', -0.441, -0.504, 0.09, early ? 'inspect' : 'shut')
   for (let i = 0; i < 4; i++) d.prop('letter', -1.189 + i * 0.717, 0.876, 0.528, 0.116 * i, 1.087)
-  d.folk('weaver', 1.876, -0.398, -0.571, 'work', 1.62)
+  const mistress = d.folk(
+    'weaver',
+    early ? 1.876 : 1.541,
+    early ? -0.398 : -0.196,
+    -0.571,
+    early ? 'work' : 'offer',
+    1.62,
+  )
   d.titling([ink.stamp], [0.621, 0.72, 1.272], 1.463, 0.288)
+  return mistress
 }
 function turnPortrait(d: Company, pinch = false) {
   d.set('salon', 1.542, 0, 1.845)
@@ -122,19 +142,6 @@ function turnPortrait(d: Company, pinch = false) {
     d.look(tween(0.432, 3.022, q), 0.231 * q, 1.804, 1.463, 0.012)
     card.rotation.y = 0.034 * Math.sin(t * 2.446)
   })
-}
-function letterSheet(d: Company) {
-  for (let i = 0; i < 8; i++) {
-    const stamp = d.print(
-      'letter',
-      0.818 + ((i % 4) - 1.5) * 0.274,
-      1.143,
-      0.241,
-      0.001,
-      1.074 + Math.floor(i / 4) * 0.337,
-    )
-    stamp.rotation.x = -0.117
-  }
 }
 function leaving(d: Company, families = false) {
   d.set('night', 11.277, 0, 1.238, 0, 0.311)
@@ -242,11 +249,7 @@ const royalFinals = {
     d.prop('bridge', 0, 2.266, 1.571)
     lineUp(d, 'hero', 7, 2.25)
   },
-  threeMasts(d) {
-    standards(d)
-    for (const i of sides)
-      d.queen(i === 1 ? 'rival' : 'hero', i * 1.716, 0.842, -i * 0.27, 'inspect', 2, 0.928)
-  },
+  threeMasts,
   cushion(d) {
     d.set('jewel', 5.111, 0, 1.213)
     d.prop('dais', 0, 0.422, 1.076)
@@ -414,42 +417,14 @@ const royalFinals = {
     })
   },
   auntFires(d) {
-    d.set('deck', 9.316)
-    aunt(d, -2.083, 0.112)
-    d.troop('rival', 'catapult', 0.869, 0.327, 0.99)
-    for (const i of [0, 1, 2]) flash(d, [2.109 - i * 0.186, 1.411, 0.951], 1.843, p.flame, i * 0.964 + 0.163)
+    d.set('deck', 8.653, 0.183, 1.253, 0, 0.15)
+    aunt(d, -1.834, 0.149)
+    ranging(d)
   },
-  goodSides(d) {
-    d.set('lane', 6.841, 0, 1.728)
-    d.queen('hero', -0.765, 0, -0.531, 'show')
-    d.queen('rival', 0.799, -0.091, 0.512, 'show')
-    d.folk('weaver', 2.769, 0.414, -0.895, 'work')
-  },
-  lastGuard(d) {
-    d.set('jewel', 12.598, 0, 1.824, 0, 0.196)
-    d.queen('friend', 0, -1.491, 0, 'flinch')
-    d.troop('friend', 'guard', 0.913, -1.183, 0.097)
-    const guests = d.guests(4, [d.cast.friend, d.cast.hero, d.cast.rival])
-    for (const [i, id] of [d.cast.hero, ...guests, d.cast.rival].entries()) {
-      const x = (i - 2.5) * 1.865
-      const q = d.queen(id, x, 1.035, -x * 0.096, 'show', 2, 0.76)
-      carried(d, q, i % 2 ? 'standard' : 'pennant', -1, 0.842, -0.856, 0.185)
-    }
-  },
-  youKneel(d) {
-    talk(d, 'hero', 'friend', 'jewel', 'kneel', 'flinch')
-    d.audience(8)
-    d.prop('little', -1.446, -0.268, 0.938)
-  },
-  finishingTouch(d) {
-    const [hero, friend] = talk(d, 'hero', 'friend', 'jewel', 'inspect', 'hesitate')
-    coronation(d, hero, friend, 0.83)
-    d.during((t) => {
-      const f = ease(t, 0.357, 2.411)
-      friend.pose.head.rotation.y += f * 0.427
-      d.look(tween(7.573, 5.336, f), 0.897 * f, 1.856 + 0.422 * f, 0, 0.048)
-    })
-  },
+  goodSides,
+  lastGuard,
+  youKneel,
+  finishingTouch,
   finestPortrait(d) {
     turnPortrait(d)
   },
@@ -468,54 +443,42 @@ const royalFinals = {
     keysDesk(d, true)
     d.folk('baker', -2.311, 0.312, 0.828, 'wave', 1.494)
   },
-  lick(d) {
-    d.set('salon', 3.261, 0, 1.426)
-    d.folk('baker', -0.243, 0.061, 0.118, 'idle', 1.581)
-    d.prop('table', 0, 1.047)
-    letterSheet(d)
-    const stamp = d.print('letter', 0.336, 1.047, 0.182, 0, 1.217)
-    d.move(stamp, [-0.193, 1.518, 0.447], 0.177, 1.99, 0.179)
-    d.during((t) => (stamp.rotation.y = 0.245 * t))
-  },
+  lick,
   shutEyes(d) {
-    keysDesk(d)
-    const hammer = d.prop('hammer', 1.289, 0.577, 0.989, 0, 1.306)
-    d.move(hammer, [0.911, 2.348, 0.717], 0.133, 1.423)
-    d.during((t) => d.look(tween(6.766, 3.713, ease(t, 0.448, 2.279)), 0.125, 2.16, 0, 0.091))
-  },
-  cancel(d) {
-    d.set('salon', 2.59, 0.817, 1.449, 1.043, 0.219)
-    d.prop('table', 0, 0.392)
-    letterSheet(d)
-    const hammer = d.prop('hammer', 0.953, 1.385, 0.811, 0, 1.111)
-    hammer.rotation.z = 3.128
-    const mark = detail(
-      d,
-      'postmark',
-      (g) => {
-        loop(g, [0, 0, 0], 0.124, 0.016, p.plum)
-        for (let i = 0; i < 3; i++) g.box([0.073, -0.044 + i * 0.046, 0], [0.284, 0.013, 0.014], p.plum)
-      },
-      0.954,
-      1.216,
-      1,
-      0,
-      1.223,
-    )
+    const mistress = keysDesk(d)
+    const hand = d.performer(mistress).rightHand
+    const raise = reachWith(hand)
+    const hammer = d.prop('hammer', 0, 0, 1.176)
+    const grip = new Vector3()
     d.during((t) => {
-      const f = ease(t, 0, 0.174) - ease(t, 0.238, 0.593)
-      hammer.position.y = 2.664 - 0.637 * f
-      mark.visible = t > 0.142
+      const lift = ease(t, 0.133, 1.423)
+      raise(grip.set(tween(1.169, 1.018, lift), tween(1.226, 1.714, lift), 0.027))
+      hammer.rotation.set(0.512 - 0.381 * lift, 0.391, tween(1.119, 0.284, lift))
+      d.look(tween(8.125, 5.984, ease(t, 0.448, 2.279)), 0.103, 2.353, 0, 0.091)
+    })
+    d.fit(() => {
+      grip.set(0, 0.147, 0).multiplyScalar(hammer.scale.x).applyQuaternion(hammer.quaternion)
+      hand.getWorldPosition(hammer.position).sub(grip)
     })
   },
+  cancel,
   twoHundred(d) {
-    keysDesk(d, true)
-    aunt(d, -2.551, 0.713)
+    d.set('salon', 6.024, -1.207, 1.493, 0.492, 0.139)
+    postCounter(d)
+    aunt(d, -2.523, 0.713)
+    d.folk('weaver', 0.134, -0.452, -0.618, 'offer', 1.62)
+    for (let i = 0; i < 3; i++) d.prop('letter', -0.611 + 0.751 * i, 0.819, 0.527, 0.117 * i, 1.071)
     const bill = d.titling([ink.twoHundred], [-1.714, 1.261, 1.277], 0.884, 0.605)
     d.during((t) => {
       const f = ease(t, 0.111, 1.447)
       bill.position.y = 1.077 + 0.271 * f
-      d.look(tween(7.55, 3.193, f), -2.141 * f, 1.562, 0.492, 0.031)
+      d.look(
+        tween(6.024, 5.042, f),
+        tween(-1.207, -1.526, f),
+        tween(1.493, 1.634, f),
+        0.492,
+        tween(0.139, 0.03, f),
+      )
     })
   },
   prisoners(d) {

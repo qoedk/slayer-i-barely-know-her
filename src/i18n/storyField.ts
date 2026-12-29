@@ -365,6 +365,12 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'Courts' && lost === 'time')
+    return 'Time ran out. Send a section to each mast. Repel the attack at the harbour and hold all three together for six seconds.'
+  if (id === 'Courts' && lost === 'ship')
+    return 'The admirals’ ship went down. Clear the firing lane and keep the ship at the harbour to cover the exposed mast.'
+  if (id === 'Crown' && lost === 'time')
+    return 'Time ran out. Send the first section to the signal tower. Leave a watch there while the rest take the palace.'
   if (id === 'byoc7' && lost === 'ship')
     return 'The admirals’ ship went down. Use March as soon as the guns come into sight to clear the bank.'
   if (id === 'byoc6' && lost === 'royal')

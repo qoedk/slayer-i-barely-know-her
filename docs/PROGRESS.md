@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Phase 4 · Courts · testing all three masts, both benefits and both tactics**
+◉ **Phase 4 · Pact · retesting the landing, last six passengers and earlier saves**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -29,7 +29,9 @@
 - ✓ [All 20 courts](BALANCE.md) · 84 defences and six duels
 - ✓ Hall alerts, Amazon defence order and Hard review
 - ✓ [Live `849b39e`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52419244865) · 1,398 tests and two Canopy starts
-- ○ Player · seed 2027, Amazons vs Axiom, Medium then Hard
+- ✓ Player · [Medium 2027](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=medium) · won in 66m 48s · 1,920 Hall HP
+- ○ Player · Hall warning on a real hit · no hit in Medium
+- ○ Player · [Hard 2027](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=hard) · same pair and build
 
 ## Phase 4 · Campaigns
 
@@ -55,8 +57,18 @@
 - ✓ 48 recaptures · kept the other post guarded
 - ✓ 118 older saves · earned orders kept
 - ✓ [The rightful ruler](../campaigns/REVIEW.md#the-rightful-ruler) · both sizes, 20 casts and the last soldier
-- ○ Courts · three masts and two tactics
-- ○ Pact · last six aboard and both tactics
+- ✓ Courts · 17 timeouts resolved and 51 recoveries
+- ✓ 72 recaptures · both other masts stayed staffed
+- ✓ 72 earlier positions and 10 focused checks
+- ✓ [Courts](../campaigns/QUALIFICATION.md#the-three-masts) · 1,520 reruns and 15,200 reads
+- ✓ Courts · 24 reference runs and four retries
+- ✓ Courts · 16 field views and both film paths
+- ✓ [Map markers behind commands](../campaigns/REVIEW.md#first-class-postage) · both sizes
+- ✓ Pact · 116 late losses traced to an empty quay
+- ✓ Two sentries · 116 rescues with no gap
+- ✓ Six focused checks · count, relief and true loss
+- ○ Pact · full rerun, transfers and retries
+- ○ Pact · last six aboard, both tactics and film
 - ○ Judges, Crowd and Street · both tactics
 - ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays

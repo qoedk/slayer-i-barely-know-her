@@ -82,6 +82,30 @@ export function carried(
   })
   return item
 }
+// The last joint of a villager is the palm. Turn the elbow in its own
+// plane, then aim the whole arm at the object, without stretching either
+// bone. The wrist follows the body's animated position and scale.
+export function reachWith(hand: T.Object3D) {
+  const elbow = hand.parent!
+  const shoulder = elbow.parent!
+  const upper = elbow.position.length()
+  const lower = hand.position.length()
+  const target = new T.Vector3(),
+    forward = new T.Vector3(0, 0, 1)
+  const turn = new T.Quaternion()
+  return (point: T.Vector3) => {
+    shoulder.parent!.worldToLocal(target.copy(point)).sub(shoulder.position)
+    const length = Math.max(Math.abs(upper - lower), Math.min(upper + lower, target.length()))
+    const bend = Math.acos(
+      T.MathUtils.clamp((length * length - upper * upper - lower * lower) / (2 * upper * lower), -1, 1),
+    )
+    const offset = Math.atan2(lower * Math.sin(bend), upper + lower * Math.cos(bend))
+    shoulder.rotation.set(offset - Math.PI / 2, 0, 0)
+    elbow.rotation.set(-bend, 0, 0)
+    shoulder.quaternion.premultiply(turn.setFromUnitVectors(forward, target.normalize()))
+  }
+}
+
 // Aim the inside arm in shoulder space, starting from the court's actual
 // animated pose. The glove and the wrist differ with stance and costume.
 export function reachFor(actor: Actor, side: number) {
@@ -131,6 +155,7 @@ export function coronation(
   size: number,
   remove = false,
   kneeling = false,
+  begin = 0,
 ) {
   const crown = d.prop('crown', 0, 0, size)
   const side = remove ? -1 : 1
@@ -138,7 +163,10 @@ export function coronation(
   const rim = new T.Vector3(),
     palm = new T.Vector3(),
     aim = new T.Vector3()
-  d.during((t) => {
+  d.during((now) => {
+    crown.visible = now >= begin
+    if (!crown.visible) return
+    const t = now - begin
     const approach = ease(t, 0.159, 1.361) - ease(t, 1.93, 3.124)
     const reach = ease(t, 0.276, 1.419) - ease(t, 1.846, 2.966)
     const change = ease(t, 1.485, 1.78)

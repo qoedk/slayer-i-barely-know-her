@@ -141,6 +141,9 @@
   border: 2px solid #192630;
   border-radius: 50% 50% 0;
 }
+/* The fixed HUD creates a stacking context. Raise it above the pins and
+   dropped cargo attached to the page, including over the command bar. */
+#hud.campaign-field,
 #hud.campaign-field :is(.supplies, .court-key, .tools, .top-left, .minimap, .desk, .camera, .profile) {
   z-index: 2;
 }

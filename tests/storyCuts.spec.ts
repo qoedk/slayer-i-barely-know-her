@@ -808,3 +808,85 @@ for (const choice of ['A', 'B'] as const) {
     expect(errors).toEqual([])
   })
 }
+
+for (const choice of ['A', 'B'] as const) {
+  test(
+    'the portrait keeps its secret and the hammer waits for the sheet · ' + choice,
+    async ({ page }, info) => {
+      test.setTimeout(155000)
+      const reduced = choice === 'B'
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.setViewportSize(reduced ? { width: 1024, height: 640 } : { width: 1280, height: 720 })
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' })
+      await listenForEscape(page)
+      await closing(page, { ...fromRoute(reduced ? 'AAAAABB' : 'AAABAAA'), hero: 14, friend: 19 }, choice)
+      const film = page.locator('.story-film')
+      const screen = film.locator('canvas')
+      const log = page.locator('html')
+      const { button } = commander(page)
+      const show = async (id: string) => expect(screen).toHaveAttribute('data-shot', id, { timeout: 42000 })
+      const step = async (id: string) => {
+        await page.keyboard.press('ArrowRight')
+        await show(id)
+      }
+      const save = async (id: string) =>
+        page.screenshot({ path: info.outputPath(id + '.jpg'), type: 'jpeg', quality: 94 })
+      await show(reduced ? 'goodSides' : 'auntFires')
+      if (reduced) {
+        await expect(button('Pause scene')).toHaveCount(0)
+      } else {
+        await expect(log).toHaveAttribute('data-ranging', '++', { timeout: 18000 })
+      }
+      await save('approach')
+      for (const id of ['lastGuard', 'youKneel', 'finishingTouch', 'finestPortrait']) {
+        await step(id)
+        if (reduced) await save(id)
+      }
+      await expect(film.locator('.passage')).toContainText('finest portrait')
+      await expect(film).not.toContainText('postage stamp')
+      await step('pinch')
+      if (!reduced) {
+        await page.keyboard.press('Escape')
+        await expect(button('Resume scene')).toBeVisible()
+        await holdFrames(page)
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(1780)
+        const early = await page.evaluate(() => {
+          delete document.documentElement.dataset.still
+          return document.querySelector('.story-film .passage')?.textContent
+        })
+        expect(early).toBeFalsy()
+      }
+      await expect(film.locator('.passage')).toContainText('postage stamp', { timeout: 15000 })
+      await page.waitForTimeout(reduced ? 60 : 1600)
+      await save('scale')
+      await page.reload()
+      await show('pinch')
+      await expect(button('Next')).toBeFocused()
+      for (const id of ['royalMail', 'postOffice', 'lick', 'shutEyes']) {
+        await step(id)
+        if (reduced) await save(id)
+      }
+      await expect(log).not.toHaveAttribute('data-postmark', /./)
+      await step('cancel')
+      if (!reduced) {
+        await page.keyboard.press('Escape')
+        await expect(button('Resume scene')).toBeVisible()
+        await page.waitForTimeout(950)
+        await expect(log).not.toHaveAttribute('data-postmark', /./)
+        await page.keyboard.press('Escape')
+      }
+      await expect(log).toHaveAttribute('data-postmark', '+', { timeout: 15000 })
+      await page.waitForTimeout(1280)
+      await expect(log).toHaveAttribute('data-postmark', '+')
+      await save('postmark')
+      await step('twoHundred')
+      await expect(film.locator('.passage')).toHaveText('The aunt would like two hundred.')
+      // Capture the receipt with the line visible after its entrance.
+      await expect(film.locator('.passage')).toHaveCSS('opacity', '1')
+      await save('order')
+      expect(errors).toEqual([])
+    },
+  )
+}

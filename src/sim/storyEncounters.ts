@@ -592,6 +592,9 @@ function resistance(s: State, r: Run, b: Battle, stage: Phase) {
       for (const g of incoming) {
         if (!closeTo(g.position, ship, op.navalRange)) continue
         b.salvo = s.tick
+        // A broadside is a hit. Without it the last sentry heals 36 HP
+        // between 32 HP shots and can keep the harbour contested forever.
+        g.struck = s.tick
         g.hp = Math.max(0, g.hp - fleet.shot)
       }
     }

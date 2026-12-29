@@ -1,5 +1,12 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · First-class postage
+
+- [Three masts](../QUALIFICATION.md#the-three-masts). Retried the full 1,520 cases. The naval gun now registers a hit for healing and all 17 timeouts clear. Kept the garden and palace guarded on 51 older recoveries, fixed 72 recaptures and checked 72 other saves. All 24 timed routes and four retries passed.
+- A player must still defeat the harbour column and control all three masts together for six seconds. The counter resets on a contested or abandoned mast. Before the counterattack the player can still split the party or march by hand. The land order sends the old rival in alongside the player.
+
+- [Courts film and field](../REVIEW.md#first-class-postage). Compared the three masts, national flags, final kneel, portrait and post office. Tested both paths, one forced pause and reduced motion. All 16 field views passed. Repeated the command overlap and dropped crown checks at both sizes after the marker fix.
+
 ## 29 December 2026 · The rightful ruler
 
 - [1,520 wins](../QUALIFICATION.md#the-signal-tower-and-the-palace) with all cast pairs, both chapter 7 benefits and both assaults. Five timed out in the original run. Recovered all 15 old positions from those five and all 118 other checkpoints. The one-order recapture no longer abandons the other post. The palace still needs 240 continuous ticks.

@@ -35,6 +35,15 @@ export const escapeCues = {
   fire: 1.344,
 } as const
 
+// From the first ranging shot to the single strike on the baker's sheet.
+export const postage = {
+  shots: [0.514, 2.393],
+  rise: 1.056,
+  crown: 1.638,
+  reveal: 1.47,
+  strike: 0.584,
+} as const
+
 // The last passenger is the baker. Keep her step, the falling shoe and
 // the burst of spray on the same timeline at each playback speed.
 export const embarking = {
@@ -89,6 +98,13 @@ export const stills: Readonly<Partial<Record<string, number>>> = {
   twelveLids: 2.664,
   backTurned: escapeCues.turn + (escapeCues.beats * escapeCues.beat) / 2,
   gunsHome: escapeCues.fire + 0.163,
+  auntFires: postage.shots[1] + 0.098,
+  youKneel: 3.184,
+  finishingTouch: postage.crown + 2.242,
+  pinch: 3.161,
+  lick: 2.234,
+  shutEyes: 2.479,
+  cancel: postage.strike + 0.912,
   tableBird: reply.place,
   sixInches: reply.stop - 0.525,
   sleeve: reply.rest,

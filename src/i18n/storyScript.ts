@@ -1,4 +1,4 @@
-import { reply } from '../data/storyFilm'
+import { postage, reply } from '../data/storyFilm'
 import type { Choice, Scenario } from '../data/stories'
 import type { Shot } from '../render/storyDirection'
 import { resolve, type Run } from '../sim/stories'
@@ -844,7 +844,7 @@ export function curtain(r: Run, choice: Choice): Beat[] {
           'pinch',
           'The postmistress holds it up between finger and thumb. It’s the size of a postage stamp.',
           undefined,
-          1.47,
+          postage.reveal,
         ),
         cut(
           'royalMail',

@@ -1,0 +1,5 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Courts,9,AAAAABB,A,0,4800,time,A,0,0,778,1
+Courts,9,AAAAABB,B,0,4800,time,B,0,0,897,1
+Courts,9,AAAAABB,A,1,4953,time,A,1,153,778,1
+Courts,9,AAAAABB,B,1,5117,time,B,1,317,897,1

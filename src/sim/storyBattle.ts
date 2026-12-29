@@ -177,7 +177,7 @@ export function controlled(b: Battle, u: Fighter) {
       !!b.bearerGuard?.includes(u.id))
   )
 }
-// After a breach the survivors no longer fall into the same file order
+// After a counterattack the survivors no longer fall into the same file order
 // as the original detachments. Re-form each section around its own post.
 // Send the spare ranks first, then draw from the largest section only if
 // another would be too small to hold. A second March sees the same split.
@@ -222,7 +222,11 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const watchPost = b.departure ?? b.river
   const watchFree = watchPost && units.some((u) => !watchPost.relief.includes(u.id))
   const breach = b.scenario === 'Crown' && stage.targets.length === 2
-  const relief = breach && (b.sent || b.started) ? reliefAt(units, b, stage, index) : undefined
+  // The admirals and the rival can change the order of the ranks as the
+  // fight develops. Do not take a watch from a second mast to retake one.
+  const masts = b.scenario === 'Courts' && stage.targets.length === 3
+  const retake = (breach && (b.sent || b.started)) || (masts && (b.sent || b.flags.some(Boolean)))
+  const relief = retake ? reliefAt(units, b, stage, index) : undefined
   const detachment = units.filter((u, i) => {
     if (watchFree && watchPost?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)

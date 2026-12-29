@@ -641,6 +641,52 @@ function validRescue(s: State, b: Battle, r: Run) {
 // A committed approach has its own party and an earned benefit. The
 // reinforcement warning starts only on entering the last fight. Finishing
 // clears the running timer, but preserves the posts and the passenger list.
+function validMasts(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Courts') return true
+  const entered = b.phase + Number(b.wave)
+  const marines = r.orders[6] === 'A'
+  const naval = b.pending === 'A'
+  const attack = b.phase === 1 && b.wave
+  const won = b.mode === 'won'
+  const posts = ['first', 'second', 'third'] as const
+  if (
+    b.assists.includes('marine') !== marines ||
+    b.assists.includes('rival') !== (!naval && b.phase > 0) ||
+    b.assists.includes('first') !== (!naval && (!!b.sent || won)) ||
+    b.recalled !== (!marines && entered >= 2 ? 'first' : undefined) ||
+    posts.some((m) => b.control?.[m] !== (won ? r.hero : undefined)) ||
+    b.flags.some((held, i) => held && b.contested?.[i]) ||
+    (b.held && (!b.started || !b.flags.every(Boolean))) ||
+    b.warning !== (attack ? 'first' : undefined) ||
+    (!attack && (b.sent !== undefined || b.counter !== undefined)) ||
+    (b.salvo !== undefined && (!naval || (!won && (!b.sent || b.salvo < b.sent)) || b.salvo > s.tick))
+  )
+    return false
+  if (naval && entered) {
+    // The ship must reach the firing lane. It can sail away or fall in
+    // the counterattack without invalidating the troops' progress.
+    const ship = s.realm.ships.find((v) => v.id === b.flagship)
+    if (
+      !b.flagship ||
+      b.flagship >= s.war.next ||
+      (!b.phase && !ship?.hp) ||
+      (ship && (ship.kind !== cue.warship || ship.court !== r.rival))
+    )
+      return false
+  } else if (b.flagship !== undefined) return false
+  if (!attack) return true
+  if (b.caution !== 'orchard') return false
+  if (b.sent === undefined)
+    return !!b.counter && b.counter <= op.counterTime && !b.started && !b.held && !b.reserve?.length
+  return (
+    b.sent >= s.tick - b.elapsed + op.counterTime &&
+    b.sent <= s.tick &&
+    b.counter === 0 &&
+    b.reserve?.length === cue.counter &&
+    b.reserve.every((id) => b.posted?.includes(id)) &&
+    (!b.held || !s.war.guards.some((g) => g.hp && b.reserve!.includes(g.id)))
+  )
+}
 function validCrown(s: State, b: Battle, r: Run) {
   if (b.scenario !== 'Crown') return true
   const entered = b.phase + Number(b.wave)
@@ -1081,6 +1127,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   if (
     !validRescue(s, b, r) ||
     !validCrown(s, b, r) ||
+    !validMasts(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||

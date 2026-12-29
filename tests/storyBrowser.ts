@@ -11,6 +11,8 @@ export async function listenForEscape(page: Page) {
         const shot = document.querySelector<HTMLCanvasElement>('.story-film canvas')?.dataset.shot
         if (shot === 'backTurned' && hz === 1177) log.turns = (log.turns ?? '') + '+'
         if (shot === 'gunsHome' && hz === 1530) log.shots = (log.shots ?? '') + '+'
+        if (shot === 'auntFires' && hz === 1530) log.ranging = (log.ranging ?? '') + '+'
+        if (shot === 'cancel' && hz === 1177) log.postmark = (log.postmark ?? '') + '+'
         if ((shot === 'rescue' || shot === 'auntOverboard') && hz === 570)
           log.splashes = (log.splashes ?? '') + '+'
         if (!shot && hz === 1177 && window.__game)

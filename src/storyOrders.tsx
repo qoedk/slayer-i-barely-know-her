@@ -31,7 +31,7 @@ import { alongside, lockWindow } from './sim/storyBarge'
 import { complete, durability } from './sim/settlement'
 import { plans } from './data/settlement'
 import { settings as cfg, type Point } from './data/harbour'
-import { atSea, beachhead, locationOf } from './data/storyMaps'
+import { atSea, beachhead, district, locationOf } from './data/storyMaps'
 import {
   type Mark,
   plots,
@@ -417,7 +417,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         </span>
       )}
       {id === 'Crown' && b.sent && <span>{h.breach}</span>}
-      {mark === 'first' && !b.sent && (
+      {mark === 'first' && (
         <span>
           {h.exposed} · {b.flags.filter(Boolean).length}/3
         </span>
@@ -427,7 +427,6 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           {h.alongside} · {storyName(r.rival)}
         </span>
       )}
-      {mark === 'first' && b.salvo !== undefined && <span>{h.range}</span>}
       {id === 'byoc5' && (
         <>
           {b.deadline !== undefined &&
@@ -678,7 +677,12 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         !office &&
         link(
           waiting && !waiting.aboard ? waiting.position : ship,
-          roll ?? h.ship + ' · ' + Math.ceil(ship.hp),
+          roll ??
+            (mark === 'first' && b.salvo !== undefined && closeTo(ship, district.moorings, op.ferry)
+              ? h.range
+              : h.ship) +
+              ' · ' +
+              Math.ceil(ship.hp),
           ship.hp <= fleet.shot,
         )}
       {b.activeCourt !== undefined && (
@@ -688,11 +692,12 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river || passage || office || escape || id === 'Crown') && seen[0]?.position) ||
+          ((b.siege || river || passage || office || escape || id === 'Crown' || id === 'Courts') &&
+            seen[0]?.position) ||
             locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
-            (id === 'Crown' && seen.length
+            ((id === 'Crown' || id === 'Courts') && seen.length
               ? captionFor(id, b.warning)
               : (approaches[b.caution] ?? captionFor(id, b.caution))) +
             (b.sent && seen.length ? ' · ' + seen.length : ''),
@@ -815,7 +820,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   const path = carrier ? carrier.path.at(-1) : undefined
   const returning = path && closeTo(path, point(b, mark), field.arrival)
   const beacon = missing && d.project(missing.at, 0.675)
-  const simultaneous = id === 'Crown' && b.phase === 2
+  const simultaneous = (id === 'Crown' && b.phase === 2) || mark === 'first'
   const shortHanded = simultaneous && s.war.army.filter((u) => controlled(b, u)).length < phase.targets.length
   const timer = building
     ? h.rafters
@@ -907,7 +912,11 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const short = boarding && embarked < op.passageCrew && !b.contested?.[i]
               const escort = escortStatus(d, b, m)
               const understaffed = shortHanded && !dispatch(s, r, b, i).length
-              const relief = simultaneous && (b.sent || b.started) && !here.length && !coming
+              const relief =
+                simultaneous &&
+                (b.sent || b.started || (mark === 'first' && b.flags.some(Boolean))) &&
+                !here.length &&
+                !coming
               const alert =
                 understaffed ||
                 relief ||

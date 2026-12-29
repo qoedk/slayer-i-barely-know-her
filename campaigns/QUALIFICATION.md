@@ -177,3 +177,30 @@ A second test ordered one section off a post after the relief column was defeate
 The tests also isolate one surviving sentry. A soldier could no longer march from the tower to the palace without leaving the tower. The orders now explain how to bring in another. Building a barracks using two workers spent timber. Enlisting a guard spent grain. Both a reload of the queue and losing the last sentry with a guard still in training kept the battle open. The new guard took the palace while the original sentry kept watch. With no replacement, army or stock, the same position correctly ended in defeat and could not be saved as a win.
 
 The [six previous retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/title-retries.csv) and [six current ones](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/title-repeat.csv) exhaust the entrance, tower and palace timers once for each tactic. The final order stays committed on every retry. On seed 9 and prefix `BAAAABB` the new finish times are 878 and 966. Rechecked the eight standard routes with waits of zero, 60 and 120 ticks.
+
+## The three masts
+
+A controlled approach sends one section to each mast. The enemy attacks the exposed harbour after 80 ticks of combined control. Leaving a post during the approach pauses this countdown. The six-second hold begins only once the column is defeated and restarts from zero if a guard contests a post or the player withdraws.
+
+### What the original battles exposed
+
+[The old rules](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/masts-before.csv) timed out in 17 of 1,520 runs. Each used the marines and the admirals. All 17 reached the counterattack. A defender who survived a broadside could heal six HP every second. The cannon applied 32 damage every six seconds without recording a hit for recovery. The defender could heal 36 between those shots. Setting the existing `struck` tick on impact brought cannon fire under the ordinary recovery rule. The original force, grouping, damage, firing interval and hold length stayed in place.
+
+[Before](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/masts-split.csv) every one of 72 recapture orders moved at least one soldier out of a different post. The test armies were strong enough to win anyway. [After](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/masts-retake.csv) no order moved a sentry away from either of the other occupied masts. All 72 won. Each trial left the chosen mast at least 48 ticks into the hold, waited for the ring to clear, reloaded and issued one March. A second trial took the third soldier away from a three-person watch. Two could not start a hold. A loose third soldier could retake the vacant post. [Saved positions and recovery](SAVES.md#the-three-masts).
+
+### Outcomes with the revised hit record
+
+[All 1,520 runs](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/masts-cast.csv) finished after exactly 120 consecutive ticks of clear control. The run covered the same 380 ordered pairs, 20 rivals in rotation, both choices in chapter 7 and both final tactics. There were 15,200 successful reads. Each pairing called the rival to the harbour once for each passage. All 760 of those land battles finished on the same tick as before. On the naval route, the 17 timeouts cleared, 741 finished earlier and two finished one tick later. Recovery now respects the most recent hit even when another soldier takes the target.
+
+| Chapter 7 | Last order | Wins | Final tick, min / median / max | Troops left, min / median / max |
+| --- | --- | ---: | --- | --- |
+| Marines | Admirals | 380 | 737 / 827 / 1,034 | 11 / 14 / 15 |
+| Marines | Rival | 380 | 846 / 979 / 1,153 | 15 / 18 / 19 |
+| Recall | Admirals | 380 | 685 / 756 / 902 | 13 / 16 / 16 |
+| Recall | Rival | 380 | 767 / 889 / 1,088 | 18 / 19 / 20 |
+
+The reference routes gave another 24 wins at delays of 0, 60 and 120 ticks with 192 checkpoint reads. [Four deliberate withdrawals](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/masts-retries.csv) ran out of time, kept their selected tactic and restarted at the correct approach or group of masts. All four then won. This driver repeats March if no hold is underway. With those repeat orders the admirals finished one tick later and the rival 107 ticks earlier than before. The isolated retakes above cover the difference.
+
+To repeat, use `bun tools/storyFinales.ts Courts`, `bun tools/storyRoutes.ts 60 '^Courts$'` and `bun tools/storyRetries.ts '^Courts$' 1 AAAAABB`. Repeat the withdrawal at phase 0. For the cast rerun on the shared Mac we added idle time between cases only. The simulation rate and inputs stayed the same.
+
+[Film and field review](REVIEW.md#first-class-postage). The first 16 browser views passed, but the garden view showed a marker drawn on top of a command. At both widths the Castle button now stays above a marker. Retested the garden, a vacant mast, an army with only two guards and the dropped crown. Reload preserved the caption timing and the focused button in the normal and reduced-motion endings.

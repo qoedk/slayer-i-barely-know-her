@@ -116,6 +116,13 @@ const views: View[] = [
   ['vacantPalace', 'ABAAABA', 8, 'B', 'palace', 1],
   ['lastWatch', 'BAAAABB', 8, 'B', 'palace', 1],
   ['masts', 'AAAAABB', 8, 'A', 'third', 40],
+  ['mastsTogether', 'AAABAAA', 8, 'A', 'second', 1],
+  ['mastsRival', 'AAAAABB', 8, 'B', 'first', 1],
+  ['mastsNaval', 'AAABAAA', 8, 'A', 'first', 1, 'The aunt has the range'],
+  ['harbourMast', 'AAAAABB', 8, 'A', 'first', 1],
+  ['gardenMast', 'AAABAAA', 8, 'B', 'second', 1],
+  ['palaceMast', 'AAAAABB', 8, 'B', 'third', 1],
+  ['shortMast', 'AAAAABB', 8, 'A', 'third', 1],
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
   ['lastPrisoners', 'AABAABB', 8, 'A', 'landing', 0, 'Prisoners'],
   ['lastFamilies', 'AABAABB', 8, 'B', 'landing', 0, 'Families'],
@@ -242,20 +249,34 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'musicbox' && b.held !== 1) return
       if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
       if (name === 'reliefColumn' && b.sent !== s.tick) return
-      if (name === 'lastWatch') {
-        if (b.held !== 120) return
+      if (name === 'mastsTogether' && b.counter !== 64) return
+      if (name === 'mastsRival' && b.sent !== s.tick) return
+      if (name === 'mastsNaval' && b.salvo !== s.tick) return
+      if (name === 'lastWatch' || name === 'shortMast') {
+        if (b.held !== (name === 'lastWatch' ? 120 : 48)) return
         const cp = atCheckpoint(s, b, r)
-        const tower = point(b, 'tower')
         s = cp.s
         b = cp.b
-        s.war.army = s.war.army.filter((u) => u.hp && closeTo(u.position, tower, field.radius)).slice(0, 1)
+        const keep = name === 'lastWatch' ? (['tower'] as const) : (['first', 'second'] as const)
+        s.war.army = keep.map((m) =>
+          s.war.army.find((u) => u.hp && closeTo(u.position, point(b, m), field.radius))!,
+        )
         step(s, [])
         advance(s, r, b)
       }
-      if (name === 'vacantTower' || name === 'vacantPalace') {
-        if (b.phase !== 2 || b.held < 48 || s.war.guards.some((g) => g.hp && b.reserve?.includes(g.id)))
+      if (
+        name === 'vacantTower' ||
+        name === 'vacantPalace' ||
+        (name.endsWith('Mast') && name !== 'shortMast')
+      ) {
+        if (
+          b.phase !== (b.scenario === 'Courts' ? 1 : 2) ||
+          b.held < 48 ||
+          s.war.guards.some((g) => g.hp && b.reserve?.includes(g.id))
+        )
           return
-        const vacated = leavePost(s, b, r, name === 'vacantTower' ? 0 : 1)
+        const stage = plan(r, b.pending).stages[b.phase]!
+        const vacated = leavePost(s, b, r, stage.targets.indexOf(goal))
         s = vacated.s
         b = vacated.b
       }
@@ -358,22 +379,53 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       return offset
     }
     await shot('survey')
-    if (name === 'lastWatch') {
+    const masts = initial.battle?.scenario === 'Courts'
+    if (name === 'lastWatch' || name === 'shortMast') {
       await expect(target).toHaveAttribute('data-held', 'open')
       await expect(target).toContainText('Train or bring another soldier')
       await expect(target.locator('.story-march')).toBeDisabled()
-      await expect(hud.locator('[data-post="tower"] .story-march')).toBeEnabled()
-      await expect(hud.locator('[data-post="tower"]')).toHaveAttribute('data-held', 'held')
+      await expect(hud.locator('[data-held="held"] .story-march:enabled')).toHaveCount(masts ? 2 : 1)
       expect(errors).toEqual([])
       return
     }
-    const retake = name === 'vacantTower' || name === 'vacantPalace'
+    const retake = name === 'vacantTower' || name === 'vacantPalace' || name.endsWith('Mast')
+    if (name === 'mastsTogether' || name === 'mastsRival')
+      await expect(hud).toContainText('Masts together · 3/3')
+    if (name === 'mastsTogether' && !process.env.VIEW_WIDTH && !process.env.VIEW_HEIGHT) {
+      // Looking at the garden puts the palace pin over a command. Both
+      // elements must be present, with the command painted on top. Include
+      // the normally click-through pin in hit testing for this one read.
+      await centred(point(initial.battle!, 'second'))
+      const layers = await page
+        .locator('.story-pin')
+        .filter({ hasText: '3' })
+        .evaluate((pin) => {
+          const { x, y, width, height } = pin.getBoundingClientRect()
+          const prior = pin.style.pointerEvents
+          try {
+            pin.style.pointerEvents = 'auto'
+            const stack = document.elementsFromPoint(x + width / 2, y + height / 2)
+            return {
+              button: stack.findIndex((e) => e.matches('.desk button')),
+              pin: stack.indexOf(pin),
+            }
+          } finally {
+            pin.style.pointerEvents = prior
+          }
+        })
+      expect(layers.button).toBeGreaterThanOrEqual(0)
+      expect(layers.pin).toBeGreaterThan(layers.button)
+    }
+    if (name === 'mastsRival') {
+      await expect(hud).toContainText('At the mast')
+      await expect(hud).toContainText('Garrison recalled')
+    }
     if (retake) {
       await expect(target).toHaveAttribute('data-held', 'open')
       await expect(target).toContainText('Hold reset · March again')
       await expect(target.locator('.story-march')).toHaveAttribute('title', /keep the other posts guarded/)
-      await expect(hud.locator('[data-held="held"]')).toHaveCount(1)
-      await expect(hud.locator('.story-clock output')).toHaveText('0.00 / 12s')
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts ? 2 : 1)
+      await expect(hud.locator('.story-clock output')).toHaveText(masts ? '0.00 / 6s' : '0.00 / 12s')
     }
     if (name === 'reliefColumn') {
       await expect(hud).toContainText('Doors breached')
@@ -513,7 +565,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     await shot('march')
     if (retake) {
       await expect(target).toHaveAttribute('data-held', 'held', { timeout: 22000 })
-      await expect(hud.locator('[data-held="held"]')).toHaveCount(2)
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts ? 3 : 2)
       await expect(hud.locator('.story-clock progress')).not.toHaveAttribute('value', '0')
       await shot('retaken')
     }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { escapeCues, funeral, marchSounds, shoeSplash } from './data/storyFilm'
+import { escapeCues, funeral, marchSounds, postage, shoeSplash } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
 import { performanceFor } from './i18n/storyVoices'
 import { storyText as t } from './i18n/stories'
@@ -105,6 +105,8 @@ function gestures(beat: Beat): Effects | undefined {
       (_, i) => [(escapeCues.turn + i * escapeCues.beat) * 1000, 'knock'] as const,
     )
   if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
+  if (beat.shot === 'auntFires') return postage.shots.map((t) => [t * 1000, 'clash'] as const)
+  if (beat.shot === 'cancel') return [[postage.strike * 1000, 'knock']]
   if (beat.shot === 'rescue' && beat.effect) return [[shoeSplash * 1000, beat.effect]]
   if (beat.shot === 'auntOverboard' && beat.effect) return [[funeral.splash * 1000, beat.effect]]
   if (beat.delay) return effects(beat)
@@ -112,7 +114,7 @@ function gestures(beat: Beat): Effects | undefined {
 function effects(beat: Beat): Effects {
   if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
   if (beat.shot === 'tapThree') return marchSounds.knocks
-  return beat.effect ? [[0, beat.shot === 'cancel' ? 'knock' : beat.effect]] : []
+  return beat.effect ? [[0, beat.effect]] : []
 }
 function Caption({
   clock,

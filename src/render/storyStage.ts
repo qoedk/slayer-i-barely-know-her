@@ -3,7 +3,7 @@ import * as T from 'three'
 import { Batch, type V, dice, glow, shadow } from './craft'
 import { enamel, loop, propModel, type Prop } from './storyProps'
 import { landmark } from './storyLandmarks'
-import { exposure, lighting, type Backdrop } from '../data/storyFilm'
+import { exposure, lighting, postage, type Backdrop } from '../data/storyFilm'
 import { makeQueen } from './queen'
 import { makeVillager, type VillagerRole } from './villagers'
 import { mount, model } from './war'
@@ -162,6 +162,7 @@ type Pose =
   | 'hesitate'
   | 'kneel'
   | 'kneeling'
+  | 'rise'
   | 'bow'
   | 'sit'
   | 'squint'
@@ -325,7 +326,14 @@ export class Company {
       // Bend around the waist and let the train settle behind the feet.
       // The next kneeler gets her own cut. Keep the first on her knees
       // even on the first frame after a reload or a change of camera.
-      const kneel = act === 'kneeling' ? 1 : act === 'kneel' ? beat : 0
+      const kneel =
+        act === 'kneeling'
+          ? 1
+          : act === 'kneel'
+            ? beat
+            : act === 'rise'
+              ? 1 - ease(t, postage.rise, postage.crown)
+              : 0
       const dip = act === 'bow' ? 0.721 * beat : act === 'inspect' ? 0.236 * inView : 0.411 * kneel
       const lower = act === 'sit' ? 0.379 : 0.322 * kneel
       upper.position.z = -Math.sin(dip) * 52

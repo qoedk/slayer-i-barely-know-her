@@ -22,6 +22,7 @@ import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
 import { aviary } from './storyAviary'
 import { standard } from './storyStandard'
+import { finial, mastCloth, posts } from './storyMasts'
 import { towpath } from './storyLocks'
 import { prisoners } from './storyPrison'
 import { onDeck } from './storyDeck'
@@ -768,6 +769,21 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     })
   }
   if (b.scenario === 'Courts') {
+    const fabric = new Batch(true)
+    mastCloth(fabric, r.hero)
+    const cloth = fabric.mesh()
+    // Keep the flag on its own mast. A single touch or a green neighbour
+    // cannot leave the colours flying after the soldiers have gone.
+    for (const [i, mark] of posts.entries()) {
+      const mast = parts.get(mark)!
+      const cap = new Batch(true)
+      finial(cap, mark)
+      const flag = cloth.clone()
+      mast.add(cap.mesh(), flag)
+      actors.push(() => {
+        flag.visible = (b.phase === 1 && !!b.flags[i]) || b.control?.[mark] === r.hero
+      })
+    }
     const flash = glow(0, 0, 0, 4)
     const plume = object('fire', district.moorings, 1, 0.54)
     group.add(flash)
@@ -926,6 +942,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
         !(lifted && b.heldSites.includes(m)) && !(m === 'carts' && b.block !== undefined && b.block <= s.tick)
     }
     for (const [key, court] of Object.entries(b.control ?? {})) {
+      if (b.scenario === 'Courts') continue
       const mark = key as Mark,
         old = owners.get(mark)
       if (court === undefined || court === old?.owner) continue
