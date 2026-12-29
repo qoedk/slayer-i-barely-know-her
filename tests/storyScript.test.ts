@@ -6,6 +6,7 @@ import { storyName } from '../src/i18n/storyCast'
 import { storyVoices, performanceFor, type Manuscript } from '../src/i18n/storyVoices'
 import { direction } from '../src/render/storyDirection'
 import { factions } from '../src/data/dynasty'
+import { reply, stills } from '../src/data/storyFilm'
 import { readFileSync } from 'node:fs'
 
 const prefix = (orders: string, takeover = false, owner: Run['owner'] = 'Both'): Run => ({
@@ -97,7 +98,24 @@ test('the sleeve and first humiliation never borrow an actor from another run', 
       'napkin',
       'herFlag',
     ])
-    expect(revelation(r).at(-1)?.text).toContain(storyName(friend))
+    const reveal = revelation(r)
+    expect(
+      reveal
+        .slice(0, -1)
+        .map((b) => b.text)
+        .join(' '),
+    ).not.toContain(storyName(friend))
+    expect(
+      reveal
+        .slice(0, 5)
+        .map((b) => b.text)
+        .join(' '),
+    ).not.toMatch(/palace has fallen/)
+    expect(reveal[3]?.delay).toBeGreaterThan(reply.cuff)
+    expect(reveal[3]?.delay).toBeLessThan(stills.sleeve!)
+    expect(reveal.at(-1)?.text).toContain(storyName(friend))
+    expect(curtain(r, 'A').map((b) => b.shot)).toEqual(['highTable'])
+    expect(curtain(r, 'B').map((b) => b.shot)).toEqual(['ringTheft'])
     expect(introduction({ ...r, orders: '' })[2]!.text).toContain(storyName(friend))
   }
   for (const [choice, excluded] of [

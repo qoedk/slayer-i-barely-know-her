@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Phase 4 · Crown 5 · checking the keeper and pigeon**
+◉ **Phase 4 · checking the Crown finale with both routes and both benefits**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -45,8 +45,15 @@
 - ✓ Gate, single sentry and last possible boarding
 - ✓ [Barge and film](../campaigns/REVIEW.md#the-procession-on-the-water) · 20 casts, sound and reload
 - ✓ Both layouts · 400 boat pairings, 157 tests
-- ○ Crown 5 · keeper and pigeon
-- ○ Six finales · both tactics and recovery
+- ✓ [Crown 5](../campaigns/QUALIFICATION.md#the-keeper-and-the-last-reply-bird) · 760 wins and 12,920 reads
+- ✓ Keeper and pigeon · 384 timings, 16 retries and 136 older saves
+- ✓ No false green markers in 320 split parties
+- ✓ All 20 allies · cuff, bird and court flag
+- ✓ [Both outcomes](../campaigns/REVIEW.md#the-keeper-and-the-sender) · reload and slow frames
+- ✓ Aviary and lock · 22/22 at both widths
+- ○ Crown, Courts and Pact · both tactics
+- ○ Judges, Crowd and Street · both tactics
+- ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live
 - ○ Listener · sound effects and voices over the score

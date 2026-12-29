@@ -1,3 +1,4 @@
+import { reply } from '../data/storyFilm'
 import type { Choice, Scenario } from '../data/stories'
 import type { Shot } from '../render/storyDirection'
 import { resolve, type Run } from '../sim/stories'
@@ -212,13 +213,13 @@ export function introduction(r: Run): Beat[] {
         was(4)
           ? cut(
               'frontPass',
-              'Your new passes will get the keeper through the front door. Save the bird in the cage with your seal.',
+              'Your new passes will get the keeper through the front door. Take a second guard to save the bird in the cage with your seal.',
             )
           : cut(
               'backStair',
               'Twelve dinner covers are coming off. In the uproar, ' +
                 rival +
-                ' opens a stair behind the aviary.',
+                ' opens a stair behind the aviary. Take the keeper and a second guard to the cage with your seal.',
             ),
       ]
     case 'byoc6':
@@ -620,7 +621,7 @@ export function revelation(r: Run): Beat[] {
         ),
         cut('tableBird', 'The keeper sets it on the banquet table.'),
         cut('sixInches', 'It walks six inches.'),
-        cut('sleeve', 'It climbs into your best friend’s sleeve.', undefined, 1.64),
+        cut('sleeve', 'It climbs into your best friend’s sleeve.', undefined, reply.reveal),
         cut(
           'pretend',
           'She has already curled her hand to make room for it. For one awful second you can see her deciding whether to pretend the bird has made a mistake.',

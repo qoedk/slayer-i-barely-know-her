@@ -82,10 +82,13 @@ function keyring(g: Batch, single = false) {
       g.box([x + 0.068, y + 0.045 + n, 0.005], [0.15 - n * 0.6, 0.046, 0.078], n ? bronze : light)
   }
 }
-function pigeon(g: Batch) {
+export function pigeonFoot(g: Batch, i: number) {
+  g.rod([i * 0.087, 0.02, 0.1], [i * 0.075, 0.21, 0], 0.021, ruby)
+  g.box([i * 0.086, 0.018, 0.12], [0.077, 0.033, 0.115], flame)
+}
+export function pigeon(g: Batch, feet = true) {
   for (const i of both) {
-    g.rod([i * 0.087, 0.02, 0.1], [i * 0.075, 0.21, 0], 0.021, ruby)
-    g.box([i * 0.086, 0.018, 0.12], [0.077, 0.033, 0.115], flame)
+    if (feet) pigeonFoot(g, i)
     g.ball([i * 0.092, 0.25, -0.33], [0.093, 0.035, 0.28], blue, [-0.28, i * -0.22, 0])
   }
   g.ball([0, 0.31, 0], [0.225, 0.222, 0.33], pearl, [0.4, 0, 0])

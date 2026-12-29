@@ -17,7 +17,7 @@ import {
   limit,
   plan,
 } from './sim/storyBattle'
-import { closeTo, crew } from './sim/storyEvents'
+import { closeTo, crew, unsealed } from './sim/storyEvents'
 import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
 import { guns } from './sim/storyNaval'
@@ -82,6 +82,33 @@ export function Pace({ d }: { d: Desk }) {
 function lockTimer(b: Battle) {
   if (b.block === undefined) return h.floodgate
   return b.heldSites.includes('riders') ? h.lift : h.breaksFree
+}
+// Clearing the square and bringing the two escorts are separate jobs.
+// Distinguish an ordinary march from a stopped or split party.
+function escortStatus(d: Desk, b: Battle, mark: Mark) {
+  if (b.scenario !== 'byoc5' || (mark !== 'bird' && mark !== 'postmistress') || b.held) return
+  const p = locationOf(mark)
+  const missing = b.cargo.find((c) => c.id === undefined || !closeTo(c.at, p, field.arrival))
+  if (!missing) return b.flags[0] && mark === 'bird' ? { label: h.escortNeeded, alert: true } : undefined
+  const guard = d.state.war.army.find((u) => u.id === missing.id)
+  const path = guard?.path.at(-1)
+  const returning = !!path && closeTo(path, p, field.arrival)
+  const wrong = !returning && unsealed(b)
+  if (wrong) return { label: h.wrongLoft, alert: true }
+  if (!b.flags[0] && missing.id !== undefined) return
+  const label =
+    missing.id === undefined
+      ? t.dropped + ' · ' + loads[missing.source]
+      : returning
+        ? mark === 'bird'
+          ? h.keeperComing
+          : h.bothComing
+        : mark === 'bird'
+          ? h.fetchKeeper
+          : missing.source === 'keeper'
+            ? h.keeper
+            : h.fetchBird
+  return { label, alert: !returning }
 }
 function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const s = d.state,
@@ -401,7 +428,23 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         </span>
       )}
       {mark === 'first' && b.salvo !== undefined && <span>{h.range}</span>}
-      {mark === 'bird' && !b.held && <span>{h.keeper}</span>}
+      {id === 'byoc5' && (
+        <>
+          {b.deadline !== undefined &&
+            link(
+              locationOf('bird'),
+              h.sealed + ' · ' + seconds(b.deadline - s.tick),
+              b.deadline - s.tick <= cfg.tick * 10,
+            )}
+          {b.cargo.map((c) =>
+            link(
+              c.at,
+              h.locate + ' · ' + loads[c.source],
+              c.id === undefined || !!(c.source === 'keeper' && unsealed(b)),
+            ),
+          )}
+        </>
+      )}
       {id === 'takeover3' && !b.pending && (
         <>
           {link(locationOf('kitchen'), h.shahTable)}
@@ -857,7 +900,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const boarding = (m === 'launch' || m === 'lock') && id === 'byoc4'
               const embarked = boarding ? (crew(s, b)?.army.length ?? 0) : 0
               const short = boarding && embarked < op.passageCrew && !b.contested?.[i]
-              const alert = stalled || (awaitingCrown && !returning) || (short && !coming)
+              const escort = escortStatus(d, b, m)
+              const alert = escort?.alert || stalled || (awaitingCrown && !returning) || (short && !coming)
               const bearers = phase.pick
                 ? Math.min(
                     phase.pick,
@@ -920,12 +964,24 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                           ? h.westBank
                           : captionFor(id, m)}
                       <small class={b.contested?.[i] || alert ? 'warning' : ''}>
-                        {status}
-                        {phase.pick
-                          ? ' · ' + bearers + '/' + phase.pick
-                          : here.length
-                            ? ' · ' + here.length
-                            : ''}
+                        {escort?.label ?? status}
+                        {m === 'bird'
+                          ? ' · ' +
+                            (bearers +
+                              Number(
+                                b.cargo.some(
+                                  (c) =>
+                                    c.source === 'keeper' &&
+                                    c.id !== undefined &&
+                                    closeTo(c.at, p, field.arrival),
+                                ),
+                              )) +
+                            '/2'
+                          : phase.pick
+                            ? ' · ' + bearers + '/' + phase.pick
+                            : here.length
+                              ? ' · ' + here.length
+                              : ''}
                       </small>
                     </span>
                   </button>
@@ -933,17 +989,21 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     class="story-march"
                     disabled={silenced}
                     title={
-                      stalled
-                        ? h.scoutHere
-                        : b.breakout && Object.hasOwn(breakout.guardPosts, m)
-                          ? h.bringingUp
-                          : afloat
-                            ? b.river
-                              ? r.owner === 'Both'
-                                ? h.bridgeOrders
-                                : h.ferryOrders
-                              : h.sailHint
-                            : h.ground
+                      escort?.alert && !missing
+                        ? m === 'bird'
+                          ? h.sealed
+                          : captionFor(id, m)
+                        : stalled
+                          ? h.scoutHere
+                          : b.breakout && Object.hasOwn(breakout.guardPosts, m)
+                            ? h.bringingUp
+                            : afloat
+                              ? b.river
+                                ? r.owner === 'Both'
+                                  ? h.bridgeOrders
+                                  : h.ferryOrders
+                                : h.sailHint
+                              : h.ground
                     }
                     onClick={() => march(i)}
                   >

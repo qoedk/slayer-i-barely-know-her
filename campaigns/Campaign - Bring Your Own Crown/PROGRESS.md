@@ -1,5 +1,10 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The last reply bird
+
+- [760 wins and 12,920 checkpoint reads](../QUALIFICATION.md#the-keeper-and-the-last-reply-bird) preserved the original win times. The cage and postmistress wait for the real escorts before turning green. Tested the kitchen deadline, two wrong lofts, late deliveries and all sixteen retries.
+- [The keeper and the sender](../REVIEW.md#the-keeper-and-the-sender) compares every friend and the two approaches. The cuff stays above the table, the bird takes four little steps, and the napkin changes hands before the flag is named. The flag carries the occupying court’s own crest. The Hall belongs to the player.
+
 ## 29 December 2026 · Six men to carry an aunt
 
 - [760 pursuits](../QUALIFICATION.md#the-procession-through-the-locks) finished after preserving the defenders at the bank. The first run lost 76 launches. The deliberate split parties still sank some launches and missed the lock. A retry leaves the fourth order open. A late move away from the bank resets the hold, even through a save.

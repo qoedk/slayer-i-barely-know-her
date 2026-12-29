@@ -4,10 +4,27 @@ import { play, fromRoute } from './storyPlay'
 import { readRecord } from '../src/sim/storyRecords'
 import { decode, snapshot } from '../src/match'
 import { setupFor, type Run } from '../src/sim/stories'
+import { storyName } from '../src/i18n/storyCast'
 import { start } from '../src/sim/harbour'
 import { prepare } from '../src/sim/storyBattle'
 
 const key = (r: Run) => 'ravenfjord.campaign.1.' + r.story
+async function holdFrames(page: Page) {
+  await page.evaluate(() => {
+    const request = window.requestAnimationFrame.bind(window)
+    const hold = document.documentElement.dataset
+    hold.still = 'yes'
+    window.requestAnimationFrame = (paint) =>
+      request(function delayed(time) {
+        if (hold.still) request(delayed)
+        else {
+          window.requestAnimationFrame = request
+          paint(time)
+        }
+      })
+  })
+}
+
 // These fixtures go through tick-based movement, commands and the save reader.
 // They start on the closing scene for coverage of narrow playback boundaries.
 async function closing(page: Page, r: Run, choice: 'A' | 'B') {
@@ -619,19 +636,7 @@ for (const lock of [false, true])
       await expect(log).not.toHaveAttribute('data-splashes', /./)
       // Resume with no animation frames. A wall timer alone would splash
       // while the rival was on the quay or the baker was still on the ramp.
-      await page.evaluate(() => {
-        const request = window.requestAnimationFrame.bind(window)
-        const hold = document.documentElement.dataset
-        hold.still = 'yes'
-        window.requestAnimationFrame = (paint) =>
-          request(function delayed(time) {
-            if (hold.still) request(delayed)
-            else {
-              window.requestAnimationFrame = request
-              paint(time)
-            }
-          })
-      })
+      await holdFrames(page)
       await page.keyboard.press('Escape')
       await page.waitForTimeout(4400)
       const status = await page.evaluate(() => {
@@ -677,3 +682,129 @@ for (const lock of [false, true])
       expect(errors).toEqual([])
     },
   )
+
+for (const choice of ['A', 'B'] as const) {
+  test('Return to Sender keeps the reveal and fifth order · ' + choice, async ({ page }, info) => {
+    test.setTimeout(155000)
+    const wide = choice === 'B'
+    const r = wide
+      ? { ...fromRoute('AAAABBB', 4), hero: 14, friend: 19, rival: 2 }
+      : { ...fromRoute('ABBBABB', 4), hero: 0, friend: 18, rival: 9 }
+    const { button, choose } = commander(page)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    let file = '',
+      tick = 0
+    play(r, choice, true, 30, (s, b) => {
+      if (b.mode !== 'reveal' || file) return
+      file = JSON.stringify({
+        version: 1,
+        revision: 'aviary',
+        run: r,
+        battle: b,
+        world: snapshot(s, ''),
+        history: [],
+      })
+      tick = s.tick
+    })
+    expect(tick).toBeGreaterThan(0)
+    const book = async () =>
+      readRecord((await page.evaluate((k) => localStorage.getItem(k), key(r)))!, r.story)
+    const film = page.locator('.story-film')
+    const passage = film.locator('.passage')
+    const shot = async (id: string) =>
+      expect(film.locator('canvas')).toHaveAttribute('data-shot', id, { timeout: 42000 })
+    const save = async (id: string) =>
+      page.screenshot({ path: info.outputPath(id + '.jpg'), type: 'jpeg', quality: 94 })
+    const advance = async (id: string) => {
+      await page.keyboard.press('ArrowRight')
+      await shot(id)
+      if (id !== 'herFlag') await expect(passage).not.toContainText('The flag belongs to')
+      await expect(button('Confirm order')).toHaveCount(0)
+    }
+    await page.setViewportSize(wide ? { width: 1440, height: 900 } : { width: 1024, height: 640 })
+    if (!wide) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./?campaigns')
+    await page.evaluate(({ name, file }) => localStorage.setItem(name, file), { name: key(r), file })
+    await page.reload()
+    const volume = page.locator('.volume.byoc')
+    await volume.locator('summary').first().click()
+    const future = volume.locator('details button[disabled]')
+    await expect(future).toHaveText(['6 · Locked', '7 · Locked', '8 · Locked'])
+    await expect(volume).not.toContainText(/All rise|Take her signet|flag belongs to/)
+    await expect(volume.locator('[title*="signet"], [aria-label*="signet"]')).toHaveCount(0)
+    await volume.locator('button.current-chapter').click()
+    await shot('question')
+    await advance('tableBird')
+    await advance('sixInches')
+    await page.keyboard.press('ArrowRight')
+    await shot('sleeve')
+    if (wide) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await expect(passage).toHaveCount(0)
+      await holdFrames(page)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(2170)
+      expect(
+        await page.evaluate(() => {
+          delete document.documentElement.dataset.still
+          return document.querySelector('.film-caption')?.textContent
+        }),
+      ).toBe('')
+    } else await expect(button('Pause scene')).toHaveCount(0)
+    await expect(passage).toHaveText(/friend’s sleeve/, { timeout: 16000 })
+    await save('sleeve')
+    await advance('pretend')
+    await page.waitForTimeout(wide ? 1730 : 80)
+    await save('glance')
+    await page.keyboard.press('ArrowLeft')
+    await shot('sleeve')
+    await page.reload()
+    await shot('sleeve')
+    const mid = await book()
+    expect(mid.battle).toMatchObject({ mode: 'reveal', frame: 3 })
+    expect(mid.battle!.pending).toBeUndefined()
+    expect(mid.run).toEqual(r)
+    expect(decode(mid.world!).state.tick).toBe(tick)
+    await advance('pretend')
+    await advance('runner')
+    await advance('napkin')
+    await expect(passage).toHaveText(/offers you her napkin/)
+    await advance('herFlag')
+    await expect(passage).toHaveText('The flag belongs to ' + storyName(r.friend) + '.')
+    if (wide) await page.waitForTimeout(540)
+    await save('occupation')
+    await button('Replay shot').click()
+    await shot('herFlag')
+    expect((await book()).battle?.pending).toBeUndefined()
+    await page.keyboard.press('ArrowRight')
+    await expect(button('Confirm order')).toBeDisabled()
+    await page
+      .locator('.choice-panel button[aria-pressed]')
+      .nth(wide ? 0 : 1)
+      .click()
+    expect((await book()).battle?.pending).toBeUndefined()
+    await page.reload()
+    await expect(button('Confirm order')).toBeDisabled({ timeout: 42000 })
+    await choose(wide ? 1 : 0)
+    const last = wide ? 'ringTheft' : 'highTable'
+    await shot(last)
+    if (wide) await page.waitForTimeout(1410)
+    await save('answer')
+    await page.reload()
+    await shot(last)
+    const won = await book()
+    expect(won.run).toEqual({ ...r, orders: r.orders + choice })
+    expect(won.battle).toMatchObject({ mode: 'won', pending: choice })
+    expect(decode(won.world!).state.tick).toBe(tick)
+    expect(won.history).toEqual([])
+    await button('Next chapter').click()
+    await shot('turncoats')
+    const next = await book()
+    expect(next.run.orders).toBe(r.orders + choice)
+    expect(next.battle?.scenario).toBe('byoc6')
+    expect(decode(next.world!).state.tick).toBe(0)
+    expect(errors).toEqual([])
+  })
+}

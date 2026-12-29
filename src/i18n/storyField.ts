@@ -41,7 +41,15 @@ export const instruments = {
   recall: 'Garrison recalled',
   coffin: 'Guards in the coffin',
   landed: 'Guards ashore',
-  keeper: 'Bring the keeper to the cage',
+  keeper: 'Bring the keeper',
+  wrongLoft: 'Wrong cage · March to seal',
+  fetchKeeper: 'March to bring the keeper',
+  keeperComing: 'Keeper on the way',
+  escortNeeded: 'Send a second guard',
+  sealed: 'Cage with your seal',
+  fetchBird: 'Bring the pigeon',
+  bothComing: 'Escorts on the way',
+  locate: 'Find',
   breach: 'Doors breached',
   exposed: 'Masts together',
   alongside: 'At the mast',
@@ -263,6 +271,11 @@ export const fieldNames: Partial<Record<Scenario, Partial<Record<Mark, string>>>
     hillFort: 'Hold the hill fort',
     riverGate: 'Guard the river gate',
   },
+  byoc5: {
+    keeper: 'Free the keeper',
+    bird: 'Keeper and spare guard',
+    postmistress: 'Deliver both to the postmistress',
+  },
   byoc6: { quay: 'Quay · extract both companies' },
   takeover4: {
     timber: 'Free the kitchen cart',
@@ -374,7 +387,8 @@ export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
     if (lost === 'stand')
       return 'The garden took the broadside. Sail to the second marker while your troops hold the bank.'
   }
-  if (lost === 'witness' && id === 'byoc5') return events.birds
+  if (lost === 'witness' && id === 'byoc5')
+    return events.birds + ' Bring the keeper and a second guard straight to the sealed cage.'
   if (lost === 'time' && id === 'takeover10') return events.peace
   if (id === 'takeover1' && lost === 'routed')
     return 'Shah lost her mounted guard. The invitations and key are still at the gate. Try the same entrance again.'

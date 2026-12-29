@@ -64,6 +64,21 @@ export const funeral = {
   wet: { x: 1.487, z: 0.933 },
 }
 
+// The same place setting has to join four separate shots. Distances use
+// the banquet scale, where a standing queen is about three units tall.
+export const reply = {
+  table: 1.32,
+  start: { x: -0.562, z: 1.033 },
+  inches: 0.267,
+  place: 1.165,
+  walk: 0.327,
+  stop: 1.935,
+  leap: 0.254,
+  cuff: 1.452,
+  reveal: 1.64,
+  rest: 2.227,
+} as const
+
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
@@ -74,6 +89,13 @@ export const stills: Readonly<Partial<Record<string, number>>> = {
   twelveLids: 2.664,
   backTurned: escapeCues.turn + (escapeCues.beats * escapeCues.beat) / 2,
   gunsHome: escapeCues.fire + 0.163,
+  tableBird: reply.place,
+  sixInches: reply.stop - 0.525,
+  sleeve: reply.rest,
+  pretend: 1.671,
+  napkin: 1.32,
+  ringTheft: 1.51,
+  figs: 2.362,
 }
 
 // Local deck coordinates, measured on the moored warships. Leave the

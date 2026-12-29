@@ -359,7 +359,7 @@ function fountain(g: Batch, wine = false) {
   }
   g.rock([0, 2.33, 0], [0.181, 0.372, 0.184], ice)
 }
-function cage(g: Batch) {
+function cage(g: Batch, kind: 'ordinary' | 'open' | 'reply' | 'spare' = 'ordinary') {
   for (const y of [0.123, 1.957]) {
     g.rod([0, y - 0.123, 0], [0, y + 0.105, 0], 0.954, bronze, 0.989, 12)
     loop(g, [0, y, 0], 0.957, 0.063, light, true)
@@ -368,13 +368,23 @@ function cage(g: Batch) {
     const a = (i * Math.PI) / 6,
       x = 0.884 * Math.sin(a),
       z = 0.884 * Math.cos(a)
-    g.rod([x, 0.189, z], [x, 1.919, z], 0.042, gold)
+    if (kind !== 'open' || z < 0.6) g.rod([x, 0.189, z], [x, 1.919, z], 0.042, kind === 'spare' ? teak : gold)
     g.rod([x, 1.94, z], [0, 2.737, 0], 0.047, gold)
   }
   loop(g, [0, 2.888, 0], 0.178, 0.052, bronze)
   g.rod([-0.815, 0.892, 0], [0.815, 0.892, 0], 0.063, teak)
-  ornament(g, 'pigeon', [0, 0.932, 0], 1.127)
-  ornament(g, 'seal', [0, 0.441, 0.921], 1.612)
+  if (kind !== 'open') ornament(g, 'pigeon', [0, 0.932, 0], 1.127)
+  if (kind === 'ordinary') ornament(g, 'seal', [0, 0.441, 0.921], 1.612)
+  if (kind === 'spare') {
+    // Closed timber shutters. The right cage has a crown over the seal.
+    for (const i of both) g.rod([i * 0.668, 0.326, 0.871], [-i * 0.67, 1.832, 0.872], 0.081, teak)
+  } else if (kind === 'reply') {
+    for (const i of both) g.box([i * 0.218, 0.397, 1.061], [0.156, 0.748, 0.056], ruby, [0, 0, i * 0.307])
+    ornament(g, 'seal', [0, 0.245, 1.119], 3.683, [-0.318, 0, 0])
+    ornament(g, 'crown', [0, 2.652, 0], 1.226)
+  } else if (kind === 'open') {
+    for (const i of both) g.rod([i * 0.63, 0.252, 0.71], [i * 0.63, 1.863, 0.71], 0.076, teak)
+  }
 }
 function mast(g: Batch) {
   g.rod([0, 0, 0], [0, 0.508, 0], 0.761, teak, 0.49)
@@ -923,6 +933,9 @@ export const sets = {
   fountain,
   wine: (g: Batch) => fountain(g, true),
   cage,
+  replyCage: (g: Batch) => cage(g, 'reply'),
+  emptyCage: (g: Batch) => cage(g, 'open'),
+  spareCage: (g: Batch) => cage(g, 'spare'),
   mast,
   tower,
   mill,

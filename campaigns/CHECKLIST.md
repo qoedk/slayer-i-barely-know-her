@@ -36,7 +36,7 @@
 - ✓ **Crown 7** · [All eight routes and 760 wins](QUALIFICATION.md#return-to-the-capital), five delayed ship losses and eight successful retries.
 - ✓ **Crown 1** · [760 rescues](QUALIFICATION.md#rescue-at-the-quay), six successful retries, the lost crown, two delayed orders and [the six passengers](REVIEW.md#six-at-the-quay).
 - ✓ **Crown 4** · [760 pursuits](QUALIFICATION.md#the-procession-through-the-locks), 72 different timings, ten successful retries, missed locks and [the barge](REVIEW.md#the-procession-on-the-water).
-- ○ **Crown 5** · Test the keeper and pigeon with varied casts and deliberate losses.
+- ✓ **Crown 5** · [760 wins](QUALIFICATION.md#the-keeper-and-the-last-reply-bird), 384 timings, 136 earlier records, 16 retries and the final recall on both approaches. [Both widths, 20 messengers and flags, both endings and the delayed caption](REVIEW.md#the-keeper-and-the-sender).
 - ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
 - ○ **Takeover 12** · Finish tuning Judges, Crowd and Street with both tactics.
 - ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.

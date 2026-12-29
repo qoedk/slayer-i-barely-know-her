@@ -190,6 +190,11 @@ export function funeralGuard(s: State, b: Battle, owner: number, strength: numbe
   }
   b.crewIds = ship.army.map((u) => u.id)
 }
+export function unsealed(b: Events) {
+  const keeper = b.cargo[0]
+  if (!keeper || keeper.source !== 'keeper' || keeper.id === undefined || b.cargo.length > 1) return
+  return district.lofts.find((p) => closeTo(keeper.at, p, field.radius))
+}
 export function crownAt(b: Events, post: 'bridge' | 'quay') {
   const item = b.cargo[0]
   return item?.id !== undefined && closeTo(item.at, locationOf(post), field.arrival)

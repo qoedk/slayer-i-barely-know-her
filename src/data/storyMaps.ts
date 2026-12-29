@@ -33,6 +33,12 @@ export const district = {
   mouth: { x: 49, z: 10 },
   moorings: { x: 49, z: -26 },
   launchLane: 47,
+  // Outside the sealed cage's escort and guard radii. The extra walk,
+  // is the cost of trying either one.
+  lofts: [
+    { x: 65, z: -38 },
+    { x: 77, z: -26 },
+  ],
   street: {
     west: { x: 33, z: -12 },
     east: { x: 55, z: -12 },

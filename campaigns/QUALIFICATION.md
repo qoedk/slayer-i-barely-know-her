@@ -136,3 +136,21 @@ All 760 finished with 10,562 reads. The six other changed times were improvement
 - [84 earlier saves](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/lock-compatibility.csv) from `849b39e` covered eight pursuits. All reopened. All eight finished on the original tick.
 - [72 timings](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/lock-delays.csv) covered both approaches, two casts and 18 delays of up to 870 ticks. The barge got away 37 times. The 35 crews that boarded had to hold the bank. These were deliberate waits, including cases past the final lock.
 - On both routes, withdrew the bank guard 21 ticks into the hold. A saved and restored zero hold retained the original interception time and both passengers. The next **March** had to earn the full hold again. Both parties made it. Old sail and disembark orders were blocked.
+
+## The keeper and the last reply bird
+
+Run `bun tools/storyCasting.ts 5`. Order four selects the front door or the back stair. Order five is taken after the reveal. Each pair of rows therefore shares its fight. All 380 ordered casts finished on the same tick and with the same army as in the [first pass](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-first-pass.csv). The [repeat](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-cast.csv) reads four more checkpoints in each run, bringing the total from 9,880 to 12,920. Every pigeon travelled with a different guard from the keeper.
+
+| Approach | Wins | Entrance tick | Keeper freed | Bird freed | Start of last hold | Finish |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Printed passes | 376 / 376 | 117–245 | 229–487 | 336–724 | 489–1,031 | 608–1,150 |
+| Back stair | 384 / 384 | 160–289 | 301–555 | 411–794 | 559–1,096 | 678–1,215 |
+
+### Detours and the kitchen deadline
+
+The comparison uses Japan with Egypt against the Vikings and Amazons with Axiom against Japan. Both casts used seed 9, orders `AAAA` and `ABBB`, and 30 ticks of initial delay on ordinary legs. The six cases are an ordinary party, a missing keeper, two wrong lofts, a missing pigeon at delivery and a missing keeper at delivery. `late` counts waiting ticks at the split or at the start of the cage objective. `status` records whether the game falsely claimed control while an escort was still away. An empty field marks an ordinary party.
+
+- The [old indication](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-control.csv) turned green for all 60 split parties. The corrected marker stayed incomplete in all 320 splits in [384 trials](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-delays.csv). All 72 comparable times and outcomes matched. The ordinary door, guard and captive rules still apply. Entering an unsealed loft uses up travel time without imposing another penalty.
+- All six cases on both routes and both casts still reached the reveal after waiting 1,200 ticks. Longer waits brought the totals to 261 reveals, 89 lost birds and 34 late deliveries. Rescuing the pigeon cancels the kitchen clock. Delivery has its own 1,800 ticks, including a continuous six-second hold.
+- `tests/storyAviary.test.ts` returns the keeper from the north loft after 1,352 ticks of waiting on the front route and 1,309 on the back route for Japan. The sixteenth tick at the seal falls on tick 1,800. Both saves still work at that boundary. One tick later in either trial, the kitchen takes the bird.
+- [Sixteen retries](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-retries.csv) failed and recovered at all four stops on both approaches and both orders. The fifth order stayed open. [136 records](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/aviary-compatibility.csv) across eight runs on `849b39e` reopened with the same checkpoint and finished at the old tick.

@@ -36,6 +36,10 @@ The small chapter record keeps the last successful prefix, cast and archive. It 
 
 See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
 
+### The keeper and pigeon
+
+Crown 5 uses the same version 1 fields. The fourth order fixes `entry` on the first step. The kitchen deadline stays at tick 1,800 until the bird is rescued. `cargo` keeps each escort, position and guard. A dropped charge cannot count towards a hold. On reload a claimed guard must still exist at that position, and a hold requires both the company and its charges to be at the correct destination. The unsealed lofts and on-screen status are derived from the location. There is no stored detour, extra penalty or automatic order for reaching the wrong loft. See the [measured detours, retries and earlier records](QUALIFICATION.md#detours-and-the-kitchen-deadline).
+
 ### Boarding at the locks
 
 Crown 4 keeps the version 1 record and reads the approach from the third order. `battle.block` stores the tick when the barge stops. Riders can close the lock before the two guards board. A private signal can intercept the procession even during one of the pauses. The saved position must fit the route, pause, clock and approach. The launch, court and two passengers are checked against the world and `battle.crewIds`. A saved single sentry can still call for support.

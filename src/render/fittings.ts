@@ -1721,6 +1721,13 @@ export function rigBoat(root: Group, style: string, kind: number) {
   return root
 }
 
+// Use the very same device as the Hall, sentries and warships when a
+// character hoists her colours away from home.
+export function courtCrest(g: Batch, style: string, x: number, y: number, z: number, r: number) {
+  const kit = kits.find((k) => k.land === style)
+  kit?.crest(g, x, y, z, r, kit.light)
+}
+
 export function workwear(style: string) {
   const k = kits.find((k) => k.land === style)
   return k && ([k.cloth, k.edge, k.light] as const)

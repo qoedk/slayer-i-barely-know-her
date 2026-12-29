@@ -22,8 +22,8 @@ function motion() {
   return reduce
 }
 // The camera can advance more slowly than wall time on a busy GPU.
-// Effects tied to a gesture follow frames. Stills and caption-only scenes
-// keep a pausable timer so an unavailable picture never suppresses a cue.
+// Effects and delayed captions follow the gesture in the picture. Stills
+// and caption-only scenes keep a pausable timer for any remaining cues.
 type Effects = readonly (readonly [number, string])[]
 type FilmClock = { cues: Effects; moving: boolean; frame?: (milliseconds: number) => void }
 type PictureProps = {
@@ -107,6 +107,7 @@ function gestures(beat: Beat): Effects | undefined {
   if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
   if (beat.shot === 'rescue' && beat.effect) return [[shoeSplash * 1000, beat.effect]]
   if (beat.shot === 'auntOverboard' && beat.effect) return [[funeral.splash * 1000, beat.effect]]
+  if (beat.delay) return effects(beat)
 }
 function effects(beat: Beat): Effects {
   if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
@@ -138,13 +139,14 @@ function Caption({
       set(false)
       return
     }
+    if (clock?.moving) return
     const began = performance.now()
     const timer = setTimeout(() => set(false), remaining.current)
     return () => {
       clearTimeout(timer)
       remaining.current = Math.max(0, remaining.current - performance.now() + began)
     }
-  }, [stop, reduce, ready, late])
+  }, [stop, reduce, ready, late, clock])
   // The cut key changes on an explicit replay. Keep the same recording
   // through mute, pausing and visibility changes within that cut.
   useLayoutEffect(
@@ -171,6 +173,10 @@ function Caption({
     if (clock?.moving && !reduce) {
       clock.frame = (ms) => {
         elapsed.current = ms
+        if (remaining.current > 0) {
+          remaining.current = Math.max(0, (beat.delay ?? 0) * 1000 - ms)
+          if (!remaining.current) set(false)
+        }
         while (sounded.current < cues.length && ms >= cues[sounded.current]![0]) {
           sound(sounded.current, cues[sounded.current]![1])
         }

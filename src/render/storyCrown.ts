@@ -1,3 +1,4 @@
+import { cake, herFlag, napkin, question, ringTheft } from './storyReply'
 import { dinner, dive, evidence, mourners, peel, unpack } from './storyFuneral'
 import { PointLight, Vector3 } from 'three'
 import { escapeCues, exposure } from '../data/storyFilm'
@@ -21,7 +22,6 @@ import {
   gateWatch,
   head,
   lineUp,
-  meet,
   mounted,
   orderCard,
   pass,
@@ -133,114 +133,6 @@ export function shotThrough(d: Company, again = false) {
     flash(d, [x, y, 2.25], 0.994, p.light, t, 0.327)
   }
 }
-function replySleeve(d: Company, friend: ReturnType<Company['queen']>) {
-  const cuff = detail(
-    d,
-    'travellingCuff',
-    (g) => {
-      // Sew the opening into the fall of the sleeve. Let the pocket hang
-      // below the palm so that the head is still visible on the held frame.
-      g.rod([0.085, -0.224, -0.05], [0, -0.017, 0], 0.255, p.spruce, 0.248, 20)
-      g.rod([0, -0.017, 0], [0, 0, 0], 0.244, p.plum, 0.245, 20)
-      loop(g, [0, 0, 0], 0.249, 0.018, p.gold, true)
-      for (let k = 0; k < 4; k++) {
-        const x = k * 0.095
-        const end: [number, number, number] = [x + 0.078, -0.632 + k * 0.094, -0.07 - k * 0.076]
-        g.rod([x - 0.09, -0.138, -0.085 - k * 0.025], end, 0.141, k % 2 ? p.jade : p.spruce, 0.094)
-        g.ball(end, [0.094, 0.027, 0.093], p.gold)
-        g.ball([end[0], end[1] - 0.037, end[2]], [0.021, 0.041, 0.023], p.light)
-      }
-      for (const i of sides) loop(g, [0.062 + i * 0.05, -0.162, 0.211], 0.066, 0.011, p.gold)
-    },
-    0,
-  )
-  const bird = d.prop('pigeon', 0, 0, 0.54, -0.443)
-  d.during(() => {
-    cuff.position.copy(d.hand(friend, -1))
-    cuff.position.x += 0.177
-    cuff.position.y += 0.034
-    bird.position.copy(cuff.position)
-    bird.position.z -= 0.039
-    bird.position.y -= 0.236
-  })
-  return bird
-}
-function cake(d: Company, move: 'crumb' | 'set' | 'walk' | 'hide' | 'still') {
-  const crumb = move === 'crumb',
-    still = move === 'still'
-  d.set(crumb ? 'salon' : 'supper', 4.456, 0, 1.847)
-  const friend = d.queen('friend', 1.088, 0, -0.262, 'curl')
-  d.queen('hero', -1.797, -0.492, 0.391, crumb ? 'smile' : 'inspect')
-  // Leave the walk clear of the grape centrepiece. The same two rings
-  // mark the cuff at tea and at the banquet, whichever friend was cast.
-  detail(
-    d,
-    'banquetCloth',
-    (g) => {
-      g.box([0, 1.125, 0], [4.227, 0.39, 1.517], p.chalk)
-      g.box([0, 1.017, 0], [4.246, 0.063, 1.539], p.gold)
-    },
-    -0.157,
-    1.38,
-  )
-  d.prop('grapes', -1.453, 1.438, 1.047, 0, 1.321)
-  d.prop('plate', 1.217, 1.276, 0.642, 0, 1.388).rotation.x = -turn
-  const bird = replySleeve(d, friend)
-  const sweet = detail(
-    d,
-    'slice',
-    (g) => {
-      g.box([0, 0.045, 0], [0.126, 0.074, 0.114], p.bread)
-      g.box([0, 0.09, 0], [0.143, 0.038, 0.123], p.chalk)
-      g.ball([0.01, 0.135, 0], [0.036, 0.039, 0.037], p.ruby)
-    },
-    0,
-  )
-  const hand = new Vector3()
-  const side = -1
-  d.during((t) => {
-    d.hand(friend, side, hand)
-    const w = move === 'walk' ? ease(t, 0.28, 1.687) : move === 'set' ? 0 : 1
-    const step = Math.sin(w * Math.PI * 6)
-    const h = still ? 1 : move === 'hide' ? ease(t, 0.269, 2.197) : 0
-    const set = move === 'set' ? 1 - ease(t, 0, 1.204) : 0
-    sweet.visible = crumb
-    sweet.position.copy(hand).add(new Vector3(-0.055, 0.072, 0.062))
-    const climb = crumb ? 1 : ease(h, 0, 0.522)
-    const settle = ease(h, 0.58, 1)
-    bird.position.set(
-      crumb
-        ? hand.x - 0.246
-        : hand.x - 0.909 + w * 0.475 + 0.611 * ease(h, 0.236, 0.682) - 0.019 * step - set * 0.362,
-      tween(1.323, hand.y + 0.039, climb) +
-        0.046 * Math.abs(step) +
-        set * 0.546 +
-        0.134 * Math.sin(Math.PI * h) -
-        0.241 * settle,
-      tween(0.897, hand.z + 0.089, climb) - 0.128 * settle,
-    )
-    bird.rotation.x = crumb ? 0.622 + 0.438 * Math.sin(6.7 * t) : step * 0.194 + 0.148 * settle
-    bird.rotation.y = 1.068 - 1.511 * settle
-    bird.scale.setScalar(0.54)
-    if (still) {
-      const down = ease(t, 0, 0.45) - ease(t, 0.97, 1.327)
-      const glance = ease(t, 1.031, 1.449) - ease(t, 2.292, 2.992)
-      friend.pose.head.rotation.x += 0.255 * down
-      friend.pose.head.rotation.y -= 0.679 * glance
-      friend.pose.head.rotation.z += 0.154 * glance
-      friend.pose.expression(ease(t, 1.49, 1.605) - ease(t, 1.67, 1.84), -0.632, 1.215 * glance)
-    }
-    if (!still)
-      d.look(
-        crumb ? 2.894 : 2.223,
-        hand.x - 0.454,
-        crumb ? hand.y + 0.114 : tween(1.526, hand.y + 0.081, climb),
-        hand.z,
-        0.147,
-      )
-  })
-  if (still) push(d, friend, 3.108, 4.291, 0, 0.613, 2.406)
-}
 function supper(d: Company) {
   d.set('supper', 9.197, 0, 1.585)
   d.audience(7, -2.61)
@@ -295,12 +187,25 @@ function press(d: Company) {
   })
   for (const i of sides) d.prop('barrel', i * 2.114, -1.277, 1.242)
 }
-function alarm(d: Company) {
-  d.set('supper', 8.956)
+function alarm(d: Company, onTable = false) {
+  d.set('supper', 10.316, 0, 1.795)
   d.queen('hero', -1.896, 0, 0.661, 'flinch')
   d.queen('friend', 1.584, 0, -0.376, 'listen')
-  d.prop('table', 0, 0.964)
+  d.prop(onTable ? 'dessert' : 'table', 0, 0.964)
   d.audience(6, -2.243)
+  // Distinguish the messenger from the keeper and the two porters at
+  // supper. The letter and clothing come with him from the player's court.
+  const runner = onTable
+    ? d.folk('carpenter', 0, 1.348, 0, 'wave', 1.615, 1.052, 'hero')
+    : d.folk('carpenter', 5.798, 1.637, -1.237, (t) => (t < 1.906 ? 'walk' : 'wave'), 1.953, 0, 'hero')
+  if (!onTable) d.move(runner, [3.33, 0, 1.294], 0, 1.906)
+  const palm = d.performer(runner).rightHand
+  const news = d.prop('letter', 0, 0, onTable ? 0.463 : 0.596, onTable ? 0.12 : -0.326)
+  d.during((t) => {
+    palm.getWorldPosition(news.position)
+    news.position.z += 0.147
+    news.rotation.z = 0.172 * Math.sin(t * 3.8)
+  })
 }
 function home(d: Company) {
   d.set('ashes', 10.269, 0, 1.744, 0, 0.233)
@@ -1034,9 +939,15 @@ export const crownShots = {
   figs(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'garden', 'show', 'smile')
     pass(d, 'bag', hero, friend, 0.731, -0.441)
-    d.folk('child', 0, 1.245, 0.264, 'wave')
-    d.prop('grapes', 0.337, 1.436, 0.94, 0, 0.743)
-    d.titling([ink.bill], [-0.512, 1.126, 1.485], 1.345, 0.298)
+    const boy = d.folk('child', -3.48, 1.067, 0.432, (t) => (t < 2.163 ? 'walk' : 'wave'), 1.623)
+    d.move(boy, [-0.306, 0, 1.062], 0.474, 2.163)
+    const tray = d.prop('grapes', 0, 1.382, 0.864)
+    const order = d.titling([ink.bill], [0, 0.556, 1.651], 1.613, 0.284)
+    d.during((t) => {
+      tray.position.set(boy.position.x + 0.663, 0.543, 1.411)
+      order.position.x = boy.position.x - 0.267
+      d.look(tween(10.361, 9.333, ease(t, 1.697, 3.218)), 0, 1.885, 0.658, 0.084)
+    })
   },
   bandage(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'garden', 'listen', 'inspect')
@@ -1047,28 +958,35 @@ export const crownShots = {
       strip.visible = t < 1.287
       const h = d.hand(hero, 1),
         q = ease(t, 0, 2.635)
-      d.look(tween(7.03, 1.66, q), q * h.x, q * h.y + (1 - q) * 1.69, h.z, 0.181)
+      d.look(tween(9.835, 1.921, q), q * h.x, q * h.y + (1 - q) * 1.829, h.z, 0.181)
     })
   },
   frontPass(d) {
     gateWatch(d, 'hero', 'friend')
-    d.prop('cage', 1.398, 1.039)
-    d.prop('letter', -1.766, 0.68, 1.038, 0, 1.322)
+    d.prop('replyCage', 1.317, 0.794, 0.953, -0.274)
+    const bearer = d.folk('porter', -0.118, 0.786, -0.472, 'offer', 1.645)
+    const pass = d.prop('letter', 0, 0, 0.785, -0.36)
+    d.move(bearer, [-0.366, 0, 1.391], 0.403, 1.858)
+    d.during(() => {
+      d.performer(bearer).rightHand.getWorldPosition(pass.position)
+      pass.position.z += 0.166
+    })
   },
   backStair(d) {
     d.set('garden', 9.718)
     d.prop('stairs', 0.358, -0.813)
     d.queen('rival', -2.127, 0, 0.265, 'point')
-    d.prop('cage', 2.444, -0.8)
+    d.prop('replyCage', 2.743, -0.8, 0.953, -0.274)
+    for (const i of sides)
+      d.move(
+        d.prop('lid', 0.395 + i * 0.497, 1.251, 0.784),
+        [0.395 + i * 1.546, 0.017, 1.349],
+        0.281,
+        1.62,
+        0.543,
+      )
   },
-  question(d) {
-    d.set('garden', 6.633, 0, 1.703)
-    lineUp(d, 'hero', 4, -2.051)
-    d.folk('weaver', -0.954, 0.157, 0.28, 'wave', 1.545)
-    d.prop('table', 0, 1.226)
-    d.prop('pigeon', 0.222, 1.328, 0.839, 0.454, 1.05)
-    d.move(d.titling([ink.question], [1.021, 1.781, 1.621], 1.638, 0.267), [0.63, 1.173, 1.571], 0.27, 1.961)
-  },
+  question,
   tableBird(d) {
     cake(d, 'set')
   },
@@ -1083,55 +1001,18 @@ export const crownShots = {
   },
   runner(d) {
     alarm(d)
-    d.move(d.folk('porter', 3.24, 2.73, -1.778, 'walk', 1.693), [2.467, 0, 1.046], 0, 1.906)
   },
-  napkin(d) {
-    const [hero, friend] = talk(d, 'hero', 'friend', 'supper', 'flinch', 'show')
-    const take = meet(d, hero, friend, 0.173, 2.5)
-    replySleeve(d, friend)
-    const napkin = cloth(d, friend, -1)
-    d.during((t) => {
-      const f = ease(t, 0.173, 2.5)
-      napkin.position.lerp(d.hand(hero, 1), take(t)).z += 0.102
-      d.look(tween(7.055, 4.805, f), 0, 1.896)
-    })
-  },
-  herFlag(d) {
-    d.set('ashes', 10.531, 0, 1.746)
-    d.town('hero', -1.855, -2.331, 0.6)
-    banner(d, -1.3, 1.169, 'pennant')
-    const friend = d.queen('friend', 1.473, 0.446, -0.067, 'shut')
-    d.titling([storyName(d.cast.friend)], [1.437, 1.261, 1.344], 2.866, 0.303)
-    push(d, friend, 7.383, 11.261, -1.228)
-  },
+  napkin,
+  herFlag,
   highTable(d) {
-    alarm(d)
-    d.folk('porter', 0, 1.414, 0, 'wave', 1.423, 1.052)
+    alarm(d, true)
     const table = d.prop('table', -3.918, 0.74, 1.183)
     d.during((t) => {
       table.rotation.z = turn * ease(t, 0.391, 2.356)
       table.position.y = 1.664 * ease(t, 0.391, 2.356)
     })
   },
-  ringTheft(d) {
-    const [hero, friend] = talk(d, 'hero', 'friend', 'supper', 'inspect', 'curl')
-    const steal = meet(d, hero, friend, 0.291, 2.257)
-    replySleeve(d, friend)
-    const ring = detail(
-      d,
-      'signet',
-      (g) => {
-        loop(g, [0, 0, 0], 0.065, 0.017, p.gold)
-        g.rock([0.007, 0.064, 0], [0.045, 0.032, 0.037], p.ruby)
-      },
-      0,
-    )
-    d.during((t) => {
-      const f = steal(t)
-      ring.position.copy(d.hand(friend, -1)).lerp(d.hand(hero, 1), f).z += 0.129
-      d.look(1.275, ring.position.x, ring.position.y, ring.position.z, 0.142)
-    })
-  },
+  ringTheft,
   turncoats(d) {
     d.set('supper', 11.147)
     const guests = d.guests(4, [d.cast.friend, d.cast.hero])

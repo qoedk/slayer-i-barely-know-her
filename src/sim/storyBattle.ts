@@ -158,6 +158,10 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   if (!b.flags[index]) return false
   if (b.scenario === 'byoc1' && b.phase > 0) return crownAt(b, b.phase === 1 ? 'bridge' : 'quay')
   if (b.scenario === 'byoc4' && b.phase === 1) return crew(s, b)?.army.length === op.passageCrew
+  // At the cage a guard can clear the area before the keeper arrives.
+  // At the post the two escorts can be on opposite banks. Only mark an
+  // objective held once the actual pickup or delivery is in progress.
+  if (b.scenario === 'byoc5') return b.held > 0
   const runner = crownScout(s, b)
   return !runner || closeTo(runner.position, point(b, 'orchard'), field.radius)
 }

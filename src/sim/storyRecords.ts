@@ -1,5 +1,5 @@
 import { houses, factionSlug } from '../data/dynasty'
-import { flight } from '../data/flight'
+import { flight, flying } from '../data/flight'
 import { region } from '../data/realm'
 import { hopefuls, panel } from '../data/storyGuests'
 import { ranks } from '../data/battle'
@@ -638,6 +638,33 @@ function validRescue(s: State, b: Battle, r: Run) {
   )
 }
 
+// The kitchen deadline ends when the reply bird is safe. A later
+// delivery can take place after dinner and the escorts can be separated.
+function validAviary(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'byoc5') return true
+  const rescued = b.phase >= 3
+  const entry = r.orders[3] === 'A' ? 'front' : 'stair'
+  if (
+    b.deadline !== (rescued ? undefined : op.fig) ||
+    (!rescued && s.tick > op.fig) ||
+    b.entry !== (b.phase || b.elapsed ? entry : undefined) ||
+    b.parade.length ||
+    b.focus ||
+    b.source
+  )
+    return false
+  const dest = locationOf(rescued ? 'postmistress' : 'bird')
+  for (const c of b.cargo) {
+    if (c.id === undefined) {
+      if (b.held) return false
+      continue
+    }
+    const guard = s.war.army.find((u) => u.id === c.id)
+    if (!guard?.hp || guard.tower || flying(guard.kind) || sq(guard.position, c.at) > 1e-6) return false
+    if (b.held && sq(c.at, dest) > field.arrival ** 2) return false
+  }
+  return true
+}
 // The final gate closes on arrival. A semaphore interception stops
 // the barge before it moves on that tick, even during a lock pause.
 function validLocks(s: State, b: Battle, r: Run) {
@@ -1006,6 +1033,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   if (
     !validRescue(s, b, r) ||
     !validLocks(s, b, r) ||
+    !validAviary(s, b, r) ||
     !validHome(s, b, r) ||
     !validAssault(s, b, r) ||
     !validRiver(s, b, r) ||

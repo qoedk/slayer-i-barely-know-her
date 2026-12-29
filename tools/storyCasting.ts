@@ -4,7 +4,7 @@
 import { strict as assert } from 'node:assert'
 import { factions } from '../src/data/dynasty'
 import { complete } from '../src/sim/settlement'
-import { departure, fleet } from '../src/data/stories'
+import { departure, fleet, operations } from '../src/data/stories'
 import { cell, water } from '../src/sim/terrain'
 import { crew } from '../src/sim/storyEvents'
 import { alongside, lockArrival, lockWindow } from '../src/sim/storyBarge'
@@ -27,7 +27,9 @@ console.log(
             ? 'entry,hits,opened,entered,found,rescued,escorts'
             : chapter === 4
               ? 'route,first,last,locks,block,position,hold,hull'
-              : 'board,launch,cleared,post,escort,health,shots'),
+              : chapter === 5
+                ? 'entry,access,keeper,bird,keeperGuard,pigeonGuard,hold,spare'
+                : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
@@ -53,6 +55,11 @@ for (const hero of factions)
       const boarding: number[] = []
       let held = 0,
         turns = 0
+      let access = 0,
+        keeper = 0,
+        bird = 0,
+        keeperGuard = 0,
+        pigeonGuard = 0
       let extra = 0,
         releaseTick = 0,
         builtTick = 0
@@ -77,6 +84,27 @@ for (const hero of factions)
             boarding.push(s.tick)
           }
           if ([taken, dropped, recovered, b.rescue, b.salvo, boarding.at(-1)].includes(s.tick)) {
+            atCheckpoint(s, b, r)
+            extra++
+          }
+        }
+        if (chapter === 5 && !b.lost) {
+          const [escort, hand] = b.cargo
+          if (!access && b.phase === 1) access = s.tick
+          if (!keeper && escort) {
+            keeper = s.tick
+            keeperGuard = escort.id!
+            assert.equal(escort.source, 'keeper')
+          }
+          if (!bird && hand) {
+            bird = s.tick
+            pigeonGuard = hand.id!
+            assert.equal(hand.source, 'bird')
+            assert.notEqual(escort!.id, hand.id)
+          }
+          assert.equal(b.deadline, bird ? undefined : operations.fig)
+          if (b.phase === 3 && !held && b.held) held = s.tick
+          if ([access, keeper, bird, held].includes(s.tick)) {
             atCheckpoint(s, b, r)
             extra++
           }
@@ -201,50 +229,69 @@ for (const hero of factions)
                 boarding.length,
                 crew(s, b)?.hp,
               ]
-            : chapter === 4
+            : chapter === 5
               ? [
-                  b.heldSites[0],
-                  boarding[0],
-                  boarding[1],
-                  turns,
-                  b.block,
-                  b.parade[0]!.at.z.toFixed(3),
+                  b.entry,
+                  access,
+                  keeper || '',
+                  bird || '',
+                  keeperGuard || '',
+                  pigeonGuard || '',
                   held || '',
-                  crew(s, b)?.hp,
+                  bird ? operations.fig - bird : '',
                 ]
-              : chapter === 7
+              : chapter === 4
                 ? [
                     b.heldSites[0],
-                    b.heldSites[1],
-                    b.heldSites[2],
-                    releaseTick || '',
-                    b.saved?.length,
-                    builtTick || '',
-                    b.control?.hall,
+                    boarding[0],
+                    boarding[1],
+                    turns,
+                    b.block,
+                    b.parade[0]!.at.z.toFixed(3),
+                    held || '',
+                    crew(s, b)?.hp,
                   ]
-                : jail
+                : chapter === 7
                   ? [
-                      b.entry,
-                      r.orders[0] === 'A' ? 'orchestra' : 'gallery',
-                      b.released[0],
-                      jail.freed,
-                      jail.opened,
-                      jail.saved,
-                      jail.shots,
-                      jail.arrived?.length,
-                      s.war.yrsa.hp,
+                      b.heldSites[0],
+                      b.heldSites[1],
+                      b.heldSites[2],
+                      releaseTick || '',
+                      b.saved?.length,
+                      builtTick || '',
+                      b.control?.hall,
                     ]
-                  : house
+                  : jail
                     ? [
                         b.entry,
-                        house.hits,
-                        house.opened,
-                        house.entered,
-                        house.found,
-                        house.rescued,
-                        house.arrived?.length,
+                        r.orders[0] === 'A' ? 'orchestra' : 'gallery',
+                        b.released[0],
+                        jail.freed,
+                        jail.opened,
+                        jail.saved,
+                        jail.shots,
+                        jail.arrived?.length,
+                        s.war.yrsa.hp,
                       ]
-                    : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
+                    : house
+                      ? [
+                          b.entry,
+                          house.hits,
+                          house.opened,
+                          house.entered,
+                          house.found,
+                          house.rescued,
+                          house.arrived?.length,
+                        ]
+                      : [
+                          x?.board,
+                          x?.launch,
+                          x?.sailed,
+                          x?.post,
+                          b.crewIds?.length,
+                          crew(s, b)?.hp,
+                          x?.shots,
+                        ]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
@@ -254,6 +301,14 @@ for (const hero of factions)
         if (dropped) assert.ok(dropped < recovered)
         assert.equal(boarding.length, fleet.passengers)
         assert.equal(crew(s, b)?.court, friend)
+        assert.equal(b.pending, choice)
+      }
+      if (chapter === 5) {
+        assert.equal(b.entry, r.orders[3] === 'A' ? 'front' : 'stair')
+        assert.deepEqual(b.heldSites, [b.entry, 'keeper', 'bird', 'postmistress'])
+        assert.ok(access && access < keeper && keeper < bird && bird < held && bird <= operations.fig)
+        assert.ok(keeperGuard && pigeonGuard)
+        assert.equal(b.cargo.length, 0)
         assert.equal(b.pending, choice)
       }
       if (chapter === 4) {

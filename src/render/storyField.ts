@@ -20,6 +20,7 @@ import { Batch, glow } from './craft'
 import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
+import { aviary } from './storyAviary'
 import { towpath } from './storyLocks'
 import { prisoners } from './storyPrison'
 import { onDeck } from './storyDeck'
@@ -149,6 +150,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const seen = new Set<string>()
   function site(m: Mark) {
     if (b.breakout) return
+    if (b.scenario === 'byoc5' && m !== (r.orders[3] === 'A' ? 'front' : 'stair')) return
     if (b.scenario === 'byoc7') {
       // The occupied city reflects decisions made in the earlier chapters.
       // No spare cages on the veterans' road or intact battery at the breach.
@@ -712,17 +714,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       }
     })
   }
-  if (b.scenario === 'byoc5') {
-    const anim = object('fire', at('bird'))
-    const burn = glow(0, 1.169, 0, 3.8, 0xff7907)
-    anim.position.x -= 2.412
-    anim.add(burn)
-    actors.push((t) => {
-      anim.visible = b.deadline !== undefined
-      if (b.deadline !== undefined)
-        anim.scale.setScalar(Math.min(1.71, 0.594 + 0.14 * Math.sin(t * 8.15) + s.tick / b.deadline))
-    })
-  }
+  if (b.scenario === 'byoc5') actors.push(aviary(group, s, r, b, object))
   if (b.scenario === 'byoc4') {
     for (const z of cue.locks)
       for (const d of [-1, 1]) {
@@ -946,7 +938,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     for (const item of carry.values()) item.visible = false
     for (const item of nimbus.values()) item.visible = false
     for (const c of b.cargo) {
-      if (b.postHouse && c.source === 'post') continue
+      if ((b.postHouse && c.source === 'post') || b.scenario === 'byoc5') continue
       const kind = baggage[c.source]
       if (!kind) continue
       const key = kind + c.serial

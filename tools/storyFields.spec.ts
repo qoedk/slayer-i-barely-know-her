@@ -3,7 +3,14 @@
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
-import { dropCrown, guardAtQuay, lockParty, shortOfBridge, splitEscort } from '../tests/storyEscort'
+import {
+  aviaryGuard,
+  dropCrown,
+  guardAtQuay,
+  lockParty,
+  shortOfBridge,
+  splitEscort,
+} from '../tests/storyEscort'
 import { snapshot } from '../src/match'
 import { breakout, evening } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
@@ -69,7 +76,16 @@ const views: View[] = [
   ['lateLaunch', 'AABAABB', 4, 'B', 'hawser', 55, 'Boarding party'],
   ['riders', 'AAAAABB', 4, 'A', 'lock', 140, 'Boarding party'],
   ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
+  ['printed', 'BAAAABB', 5, 'A', 'front', 52],
+  ['secretStair', 'ABBBABB', 5, 'B', 'stair', 52],
+  ['guardhouse', 'ABBBABB', 5, 'B', 'keeper', 47],
   ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
+  ['sealed', 'BAAAABB', 5, 'B', 'bird', 32],
+  ['returnBird', 'ABBBABB', 5, 'B', 'postmistress', 35, 'Pigeon'],
+  ['birdHome', 'BAAAABB', 5, 'A', 'postmistress', 52],
+  ['missingKeeper', 'BAAAABB', 5, 'A', 'bird', 1],
+  ['wrongCage', 'ABBBABB', 5, 'B', 'bird', 1],
+  ['missingBird', 'ABBBABB', 5, 'B', 'postmistress', 1],
   ['cordon', 'AABAABB', 6, 'B', 'admirals', 57],
   ['firstTable', 'AAAAABB', 6, 'A', 'tables', 16, 'Covering fire'],
   ['ring', 'BAAABAB', 6, 'A', 'seal', 71, 'Show the signet'],
@@ -217,6 +233,16 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
       if (name === 'boarding' && b.roll?.length !== 1) return
       if (name === 'embarked' && b.roll?.length !== 6) return
+      if (name === 'missingKeeper' || name === 'wrongCage' || name === 'missingBird') {
+        const party = aviaryGuard(
+          s,
+          b,
+          r,
+          name === 'missingKeeper' ? 'keeper' : name === 'wrongCage' ? 'east' : 'bird',
+        )
+        s = party.s
+        b = party.b
+      }
       if (name === 'emptyBoat') {
         const boat = lockParty(r, 1, 872)
         s = boat.s
@@ -296,7 +322,44 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await page.waitForTimeout(740)
       await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
     }
+    // The camera eases in rendered frames. Check the actual displacement
+    // before photographing a long pan, even on a busy graphics device.
+    const centred = async (p: { x: number; z: number }) => {
+      const offset = () => page.evaluate((p) => Math.abs(window.__game.project(p).x - innerWidth / 2), p)
+      await expect.poll(offset, { timeout: 5000 }).toBeLessThan(3)
+      return offset
+    }
     await shot('survey')
+    const detour = name === 'wrongCage' || name === 'missingKeeper' || name === 'missingBird'
+    if (initial.battle?.scenario === 'byoc5') {
+      if (goal === 'postmistress') {
+        await expect(hud).not.toContainText('Cage with your seal')
+        await expect(hud).toContainText('Keeper + Pigeon')
+      } else {
+        await expect(hud).toContainText('Cage with your seal')
+        await expect(hud.locator('time')).toHaveAttribute('title', 'Last bird taken')
+      }
+      if (detour) {
+        await expect(target).toHaveAttribute('data-held', 'open')
+        await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+        await expect(target).toContainText(
+          name === 'missingBird'
+            ? 'Bring the pigeon'
+            : name === 'wrongCage'
+              ? 'Wrong cage'
+              : 'March to bring the keeper',
+        )
+        if (goal === 'bird') await expect(target).toContainText('1/2')
+        const who = name === 'missingBird' ? 'Pigeon' : 'Keeper'
+        await hud.getByRole('button', { name: 'Find · ' + who, exact: true }).click()
+        const p = initial.battle.cargo[who === 'Keeper' ? 0 : 1]!.at
+        const offset = await centred(p)
+        await shot('escort')
+        const delta = await offset()
+        console.log('Escort camera', name, delta.toFixed(3))
+        expect(delta).toBeLessThan(3)
+      }
+    }
     if (name === 'emptyBoat') {
       await expect(target).toHaveAttribute('data-held', 'open')
       await expect(page.locator('.story-pin.taken')).toHaveCount(0)
@@ -309,8 +372,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     if (name === 'alongside') {
       await expect(hud.locator('time')).toHaveAttribute('title', 'Barge breaks free')
       const at = initial.battle!.parade[0]!.at
-      const x = await page.evaluate((p) => window.__game.project(p).x - innerWidth / 2, at)
-      expect(Math.abs(x)).toBeLessThan(3)
+      await centred(at)
       await expect(hud).not.toContainText('Last lock')
     }
     if (name === 'lateThief') await expect(hud).toContainText('Crown thief escaping')
@@ -400,6 +462,16 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     expect(blocked).toEqual([])
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
+    if (detour) {
+      if (goal === 'bird') {
+        await expect(hud).toContainText('Deliver both to the postmistress', { timeout: 32000 })
+        await expect(hud).not.toContainText('Cage with your seal')
+        await expect(hud).toContainText('Keeper + Pigeon')
+      } else {
+        await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'reveal', { timeout: 51000 })
+      }
+      await shot('arrived')
+    }
     if (name === 'emptyBoat' || name === 'lateLaunch') {
       await expect(hud).toContainText('Boarding party · 2/2')
       await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'reveal', { timeout: 35000 })

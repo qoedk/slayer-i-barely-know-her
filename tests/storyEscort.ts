@@ -1,5 +1,5 @@
 import { interview } from '../src/data/stories'
-import { locationOf as at } from '../src/data/storyMaps'
+import { district, locationOf as at } from '../src/data/storyMaps'
 import { start, step, type State, type Order } from '../src/sim/harbour'
 import { advance, dispatch, filterCommands, prepare, resume, type Battle } from '../src/sim/storyBattle'
 import { setupFor, type Run } from '../src/sim/stories'
@@ -111,4 +111,33 @@ export function lockParty(r: Run, count: number, when: number) {
   }
   if (s.tick !== when || b.mode !== 'play') throw Error('Could not reach the lock with ' + count)
   return atCheckpoint(s, b, r)
+}
+
+// A player can send the guards ahead without the keeper, or split the
+// delivery. Follow real orders to the objective and the two unsealed cages.
+export function aviaryGuard(
+  state: State,
+  battle: Battle,
+  r: Run,
+  leave: 'keeper' | 'bird' | 'north' | 'east',
+) {
+  const { s, b } = atCheckpoint(state, battle, r)
+  const loft = leave === 'north' ? district.lofts[0] : leave === 'east' ? district.lofts[1] : undefined
+  const charge = b.cargo.find((c) => c.source === (loft ? 'keeper' : leave))
+  if (!charge?.id) throw Error('Missing escort for ' + leave)
+  const id = charge.id
+  const orders = march(s, r, b).filter((o) => o.type === 'march' && !o.ids.includes(id))
+  orders.push(loft ? { type: 'march', ids: [id], target: loft } : { type: 'halt', ids: [id] })
+  filterCommands(s, b, orders)
+  for (let i = 0; i < 600 && b.mode === 'play'; i++) {
+    step(s, i ? [] : orders)
+    advance(s, r, b)
+    if (b.phase !== battle.phase || charge.id !== id) break
+    const guard = s.war.army.find((v) => v.id === id)
+    if (!b.flags[0] || guard?.path.length) continue
+    if (loft && Math.hypot(charge.at.x - loft.x, charge.at.z - loft.z) > 1.9) continue
+    if (b.held) throw Error('Station accepted before ' + leave)
+    return atCheckpoint(s, b, r)
+  }
+  throw Error('No split party at ' + leave + ' in phase ' + battle.phase)
 }
