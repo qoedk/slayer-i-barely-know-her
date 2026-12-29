@@ -40,7 +40,7 @@
 - ✓ **Crown 8** · [The rightful ruler](QUALIFICATION.md#the-signal-tower-and-the-palace), [First-class postage](QUALIFICATION.md#the-three-masts) and [The last boat](QUALIFICATION.md#the-last-boat) each cleared 1,520 cases across both tactics. Repeat each journey and play its other tactic in replay on the final build.
 - ✓ **Takeover 12** · [Judges](QUALIFICATION.md#miss-conquest) · 288 finishes, 192 rescues, 198 earlier saves, both tactics and both roles.
 - ✓ **Takeover 12** · [Crowd](QUALIFICATION.md#first-out-last-bow) · 288 finishes, 120 rescues, 204 earlier saves and 16 retries.
-- ○ **Takeover 12** · Check Street with both tactics.
+- ✓ **Takeover 12** · [Street](QUALIFICATION.md#there-goes-the-neighbourhood) · 288 finishes, 168 rescues, 214 earlier saves and 14 retries.
 - ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.
 
 ### Final verification

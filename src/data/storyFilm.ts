@@ -31,6 +31,13 @@ export const festival = { cut: 1.425, clap: 3.048, moth: 1.574, lift: 2.726 } as
 // The locked door is heard from the cordon to the fountain. Times in game ticks.
 export const doorKnocks = { period: 16 * settings.tick, strikes: [18, 26, 34] } as const
 
+// Two pegs, one inch apart. The field clock stops with the game and
+// starts over if the guard or the fan leaves the beam.
+export const beamStrikes = [50, 110] as const
+export function beamDrop(held: number) {
+  return beamStrikes.reduce((inches, tick) => inches + Math.max(0, Math.min(1, (held - tick + 12) / 12)), 0)
+}
+
 // The captain looks away for the same four beats as on the field. The
 // cannon strike belongs to the flash, after the barrels have swung round.
 export const escapeCues = {
@@ -112,9 +119,41 @@ export const lastBoat = {
 
 export const pageant = { steps: 2.683, turn: 5.394, impact: 1.312, cover: 2.774, prize: 1.767 } as const
 
+// The gate carpenters knock two wedges down. Both cuts start at
+// the previous cut's last position. Times are seconds into each shot.
+export const procession = {
+  gate: 1.318,
+  low: 3.809,
+  inch: 0.0254,
+  raised: 4.551,
+  taps: [0.943, 1.948],
+  foot: 0.266,
+  land: 1.716,
+  step: 3.808,
+  unlock: 0.847,
+  scores: 2.718,
+  handover: 1.901,
+  pass: { start: 0.11, bow: 1.262, finish: 3.976 },
+  encore: { start: 0.1, bow: 0.925, finish: 3.14 },
+  last: { start: 2.447, bow: 3.401, finish: 5.617 },
+} as const
+
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
+  clearance: 2.415,
+  coveredBells: procession.taps[1],
+  fringe: 2.391,
+  prow: 2.389,
+  onStand: 2.389,
+  joint: procession.step,
+  level: 2.849,
+  deepBow: 2.422,
+  perfect: procession.scores + 0.742,
+  awardFan: procession.handover + 1.346,
+  encore: 1.917,
+  raisedBeam: 2.817,
+  voluntary: 4.355,
   slowTurn: 3.362,
   secondBar: 1.734,
   cutRibbon: festival.cut + 0.14,

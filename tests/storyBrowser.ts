@@ -16,6 +16,9 @@ export async function listenForEscape(page: Page) {
           log.brass = (log.brass ?? '') + (hz === 1177 ? 'K' : 'C')
         if (shot === 'cutRibbon' && hz === 1177) log.ribbon = (log.ribbon ?? '') + '+'
         if (shot === 'hollow' && hz === 1177) log.clap = (log.clap ?? '') + '+'
+        if ((shot === 'fringe' || shot === 'coveredBells') && hz === 1177)
+          log.wedges = (log.wedges ?? '') + '+'
+        if (shot === 'perfect' && hz === 1177) log.key = (log.key ?? '') + '+'
         if (shot === 'drawers' && hz === 1177) log.landing = (log.landing ?? '') + '+'
         if (shot === 'cancel' && hz === 1177) log.postmark = (log.postmark ?? '') + '+'
         if (shot === 'samePatch' && hz === 1530) log.sail = (log.sail ?? '') + '+'

@@ -1,3 +1,4 @@
+import { streetShots } from './storyStreet'
 import {
   secondBar,
   cutRibbon,
@@ -38,7 +39,6 @@ import {
   door,
   fire,
   head,
-  honours,
   landing,
   lineUp,
   owner,
@@ -52,7 +52,7 @@ import {
 import { carryThrone, standards } from './storyCrown'
 import { about, shotThrough } from './storyReturn'
 import { leaving, rhythm } from './storyQuay'
-import { banquetChair, bothBanks } from './storyPageant'
+import { bothBanks } from './storyPageant'
 
 const axis = new Vector3(1, 0, 0)
 
@@ -616,85 +616,6 @@ function custodyOfFan(d: Company) {
     d.animal(false, 1.426, -1.37, 0.526, 1.109)
   }
 }
-function paradePair(d: Company, pass: 'elephant' | 'carpet' | 'level' | 'bow' | 'encore' | 'clear' | 'last') {
-  const first = pass === 'elephant' || pass === 'carpet'
-  const high = pass === 'clear' || pass === 'last'
-  const dip = pass === 'bow' || pass === 'last'
-  d.set('lane', 12.896, 0, high ? 2.66 : 2.164, 0, first || pass === 'level' ? 0.073 : 0.156)
-  const beam = arch(d, 0, 0.106, 1.12, high ? 0.914 : 0)
-  if (first || pass === 'level')
-    d.during((t) => d.look(12.741, 0, 2.131, 0, 0.156, 0.515 + 0.143 * Math.cos(t)))
-  if (pass === 'clear') {
-    d.during((t) => {
-      beam.position.y = 3.692 + 0.917 * ease(t, 0.185, 1.423)
-    })
-  }
-  if (high) d.folk('carpenter', 3.3, 0.018, -0.719, 'wave', 1.597)
-  if (pass === 'encore') d.audience(9, 2.813)
-  const start = pass === 'last' ? 1.572 : 0.336
-  for (const i of sides) {
-    const elephant = i < 0,
-      tail = (pass === 'elephant' && !elephant) || (pass === 'carpet' && elephant)
-    const x = i * 1.083
-    const mount = elephant
-      ? d.animal(true, x, -1, 0.014, 1.332, true)
-      : d.prop('carpet', x, -0.74, 0.796, 0.045, 1.49)
-    const rider = d.queen(elephant ? 'sari' : 'shah', x, 0, -i * 0.223, 'listen', 2, 0.834, 1.628)
-    d.during((t) => {
-      const f = ease(t, start, start + 2.113),
-        bow = dip ? ease(t, start, start + 1.694) : 0
-      const here = first
-        ? tail
-          ? -1.433
-          : 1.591
-        : pass === 'level'
-          ? -0.813
-          : pass === 'clear'
-            ? -1.638
-            : 1.245
-      const z =
-        pass === 'level' ? tween(elephant ? -1.139 : -4.028, here, f) : tween(high ? -2.181 : -3.167, here, f)
-      mount.position.z = z
-      mount.position.x = x
-      rider.root.position.z = z - 0.026
-      rider.root.position.y = 1.647 + 0.046 * Math.sin(t * 5.126)
-      rider.root.rotation.y = -i * (0.18 + (pass === 'level' ? f * 0.481 : 0.033))
-      if (!elephant) {
-        mount.position.y = rider.root.position.y - 0.097
-        mount.rotation.z = 0.048 * Math.sin(t * 4.748)
-      }
-      const angle = 1.062 * bow
-      rider.pose.upper.rotation.x += angle
-      rider.pose.upper.position.y += 57 * (1 - Math.cos(angle))
-      rider.pose.upper.position.z = -57 * Math.sin(angle)
-      rider.pose.head.rotation.x += 0.367 * bow
-    })
-  }
-  if (first) {
-    const x = pass === 'elephant' ? -1.116 : 1.078
-    for (const a of sides) {
-      const ornament = d.prop(
-        pass === 'elephant' ? 'bell' : 'ribbon',
-        x + a * 0.458,
-        0.11,
-        0.73,
-        0.147,
-        1.316,
-      )
-      d.during((t) => (ornament.position.z = tween(-2.218, 2.397, ease(t, start, start + 2.113))))
-    }
-  }
-  if (dip)
-    d.during((t) =>
-      d.look(
-        tween(12.779, high ? 12.04 : 10.79, ease(t, start, start + 2.732)),
-        0,
-        high ? 2.667 : 2.396,
-        0,
-        0.078,
-      ),
-    )
-}
 const tournament = {
   inPossession(d) {
     d.set('lane', 11.833, 0, 1.714)
@@ -723,7 +644,7 @@ const tournament = {
     lineUp(d, 'hostess', 7, 1.676)
   },
   gateControl(d) {
-    d.set('lane', 10.441, 0, 1.726)
+    d.set('lane', 10.724, 0, 1.843)
     arch(d, 0, -0.648, 0.94)
     owner(d)
     d.prop('barrier', 0.015, 1.682, 0.689)
@@ -738,13 +659,6 @@ const tournament = {
     d.audience(9)
     const q = d.queen('hostess', 0, 0.174, 0.143, 'hesitate')
     push(d, q, 5.834, 11.06, 0, 0.927, 3.72)
-  },
-  clearance(d) {
-    d.set('lane', 11.763, 0, 1.852)
-    arch(d)
-    d.folk('carpenter', 0.064, 0, 0.341, 'idle', 1.65)
-    d.prop('rule', 0.414, 0.593, 1.417, 0.034, 0.944)
-    d.move(d.prop('bag', 2.168, 0.354, 1, 0.252, 1.244), [0.853, 0.035, 0.526], 0, 1.227, 0.294)
   },
   slowTurn,
   drawers,
@@ -763,80 +677,7 @@ const tournament = {
   approve,
   shields,
   keepCool,
-  coveredBells(d) {
-    paradePair(d, 'elephant')
-  },
-  fringe(d) {
-    paradePair(d, 'carpet')
-  },
-  prow(d) {
-    d.set('river', 11.927, 0, 1.767)
-    pier(d, 3.319)
-    arch(d, 3.623, 0.105, 0.812)
-    d.ship('yrsa', -1.918, 0, 0.062, 0.987, false, true)
-    d.queen('yrsa', -3.847, 0.25, 0.516, 'show', 2, 0.827, 0.887)
-  },
-  onStand(d) {
-    d.set('lane', 11.661, 0, 1.814)
-    arch(d, -2.302, 0.104)
-    d.prop('grandstand', 2.211, -0.074, 1.263)
-    banquetChair(d, 2.214, 0.062, 0.953, 'autumn')
-  },
-  joint(d) {
-    d.set('river', 12.846, 0, 1.919)
-    pier(d, 2.22)
-    arch(d, 2.484, -0.394, 0.91)
-    d.move(d.prop('bars', 2.376, -0.344, 0.946), [2.376, 3.945, -0.344], 0, 2.12)
-    d.move(d.ship('yrsa', -4.278, -0.081, 0.127, 0.842, false, true), [-2.814, 0.14, -0.098], 0, 1.644)
-    d.move(
-      d.queen('yrsa', -2.617, 0.096, 0.441, 'march', 2, 0.883, 0.884).root,
-      [0.627, 0.264, 1.042],
-      0,
-      3.291,
-      0.19,
-    )
-    d.move(
-      d.queen('autumn', 3.206, -0.579, -0.639, 'march', 2, 0.883, 0.269).root,
-      [2.458, 0.264, 1.036],
-      1.028,
-      3.197,
-    )
-  },
-  level(d) {
-    paradePair(d, 'level')
-  },
-  deepBow(d) {
-    paradePair(d, 'bow')
-  },
-  perfect(d) {
-    d.set('garden', 9.704, 0, 1.658)
-    honours(d, 'score')
-    door(d, 0, -2.01)
-    d.prop('keys', 3.616, 0.127, 0.648, 0, 1.131)
-  },
-  awardFan(d) {
-    d.set('lane', 9.928)
-    d.audience(9)
-    const pair = owner(d)
-    d.folk('weaver', -2.967, 0.373, 0.846, 'wave', 1.627)
-    const fan = d.prop('fan', -2.241, 0.743, 0.932, 0, 0.926)
-    d.during((t) => {
-      const f = ease(t, 0.186, 2.414)
-      const at = d.hand(pair[0]!, pair.length === 2 ? 1 : -1)
-      if (pair.length === 2) at.lerp(d.hand(pair[1]!, -1), 0.5)
-      fan.position.set(-2.277, 0.941, 0.722).lerp(at, f)
-      fan.position.z += 0.105
-    })
-  },
-  encore(d) {
-    paradePair(d, 'encore')
-  },
-  raisedBeam(d) {
-    paradePair(d, 'clear')
-  },
-  voluntary(d) {
-    paradePair(d, 'last')
-  },
+  ...streetShots,
 } satisfies Blocking
 
 export const finalShots = { ...royalFinals, ...tournament }

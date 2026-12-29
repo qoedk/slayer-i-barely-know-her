@@ -2,7 +2,7 @@ import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import { choreography as cue } from '../data/stories'
 import { pageantGuests } from '../data/storyGuests'
-import { locationOf } from '../data/storyMaps'
+import { district, locationOf } from '../data/storyMaps'
 import { markers } from '../data/storyScenery'
 import { type Procession } from '../sim/storyEvents'
 import { type Run } from '../sim/stories'
@@ -261,11 +261,26 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
           : cfg.height +
             crossingHeight(p.at.x, p.at.z) +
             (p.role === 'carpet' ? 1.04 + 0.087 * Math.sin(1.63 * t) : 0)
-      const side =
-        b.scenario === 'Street' && (p.waiting || b.alignedAt) ? (p.role === 'carpet' ? -0.954 : 0.954) : 0
       root.visible = !(p.role === 'cavalry' && b.guards)
-      root.position.set(p.at.x + side, h, p.at.z)
-      root.rotation.y = side && p.arrived ? 0 : yaw
+      root.position.set(p.at.x, h, p.at.z)
+      root.rotation.y = yaw
+      // Take two lanes before the junction. The leaders share a path
+      // after it, with room for both riders in front of the beam.
+      if (b.scenario === 'Street') {
+        const j = district.street.junction
+        const arch = locationOf('arch')
+        const split = b.alignedAt
+          ? 1
+          : 1 - T.MathUtils.smoothstep(Math.hypot(j.x - p.at.x, j.z - p.at.z), 0, 5)
+        const turn = 1 - T.MathUtils.smoothstep(Math.hypot(arch.x - p.at.x, arch.z - p.at.z), 0, 4)
+        const face = Math.atan2(arch.x - j.x, arch.z - j.z)
+        const angle = b.alignedAt
+          ? face
+          : yaw + split * Math.atan2(Math.sin(face - yaw), Math.cos(face - yaw))
+        root.position.x += split * (p.role === 'carpet' ? -1.133 : 1.133)
+        root.position.z += 1.135 * turn
+        root.rotation.y = angle + turn * Math.atan2(-Math.sin(angle), Math.cos(angle))
+      }
       // The three files finish at a common rally point. Take the west
       // and east stands round the basin and leave the near side to the
       // final party. Keep the same pathfinder point and arrival tick.

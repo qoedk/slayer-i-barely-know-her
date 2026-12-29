@@ -518,6 +518,8 @@ export const storyText = {
   lost: 'The line broke',
   pause: 'Paused',
   retry: 'Retry checkpoint',
+  lateParade:
+    'This checkpoint starts after a procession set off. If the escort is too far away, choose Restart chapter to keep your cast and all eleven earlier orders.',
   restart: 'Restart chapter',
   leave: 'Campaign menu',
   leaveUnsaved: 'The current checkpoint could not be saved. Leave anyway and keep the last good save?',

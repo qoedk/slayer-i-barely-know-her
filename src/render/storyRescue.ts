@@ -15,7 +15,7 @@ export function waitingPassengers(d: Company) {
   }
 }
 
-function gangway(d: Company) {
+export function gangway(d: Company) {
   return detail(
     d,
     'gangway',

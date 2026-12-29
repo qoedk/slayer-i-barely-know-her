@@ -1,4 +1,4 @@
-import { festival, pageant, postage, reply } from '../data/storyFilm'
+import { festival, pageant, postage, procession, reply } from '../data/storyFilm'
 import type { Choice, Scenario } from '../data/stories'
 import type { Shot } from '../render/storyDirection'
 import { resolve, type Run } from '../sim/stories'
@@ -1227,7 +1227,7 @@ export function curtain(r: Run, choice: Choice): Beat[] {
           'raisedBeam',
           'On the third pass the carpenter is frantically waving them through. He’s raised the beam. There’s a good foot of clearance.',
         ),
-        cut('voluntary', 'They bow anyway.', undefined, 2.447),
+        cut('voluntary', 'They bow anyway.', undefined, procession.last.start),
       ]
   }
 }

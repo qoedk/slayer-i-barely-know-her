@@ -299,7 +299,7 @@ export function mounted(d: Company, who: Character, dir = 1, count = 3) {
   }
 }
 export function arch(d: Company, x = 0, z = -1.79, size = 1, rise = 0) {
-  d.prop('gate', x, z, size)
+  d.prop('gate', x, z, size, 0, rise)
   return d.prop('beam', x, z, size, 0, 3.296 * size + rise)
 }
 export function fire(d: Company, x: number, z: number, size = 1, y = 0) {

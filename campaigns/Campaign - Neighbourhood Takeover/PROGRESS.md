@@ -1,5 +1,11 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 29 December 2026 · There goes the neighbourhood
+
+- [Three posts, two riders](../QUALIFICATION.md#there-goes-the-neighbourhood). All 288 trials won after seven earlier losses. Checked 72 recaptures, 48 rider rescues and 48 fan returns. The beam moves with the hold after both riders and the fan arrive.
+- [Street checkpoints](../SAVES.md#there-goes-the-neighbourhood). All 214 loaded. For one late Autumn save, restart the chapter to try the same order again. All 84 additional timings and 14 retries passed.
+- [Playing view and three salutes](../REVIEW.md#there-goes-the-neighbourhood). Both tactics, all three deeds, the pier, little chair, scorecards, prize, encore and final bow. The three browser films cover keyboard, saved position, sound timing and a reduced-motion version. Full journeys, earned replays and human checks remain.
+
 ## 29 December 2026 · First out, last bow
 
 - [Two stands and one rescue](../QUALIFICATION.md#first-out-last-bow). Repeated 288 wins at their original ticks. The fountain stays open until all three groups and the fan arrive. Named relief reached all 72 groups under attack. All 48 separated fans returned.

@@ -720,7 +720,10 @@ function parade(s: State, b: Battle, stage: Phase) {
     b.progress = b.parade.filter((p) => p.arrived).length
     if (mark === 'arch' && b.parade.length !== 2) return false
     if (mark === 'square' && b.parade.length !== 3) return false
-    if (mark === 'arch' && (b.late !== undefined || b.parade.some((p) => p.arrived))) {
+    // The procession clock measures separation. Once the riders are
+    // together the player can still recover the fan and defend the beam.
+    if (mark === 'arch' && b.progress === 2) b.late = undefined
+    else if (mark === 'arch' && (b.late !== undefined || b.progress)) {
       b.late ??= s.tick
       if (s.tick - b.late >= cue.processionTimeout) b.lost = 'column'
     }

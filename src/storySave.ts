@@ -172,6 +172,9 @@ function safe(b: Battle, s: State) {
     // The stands can be cut off before the last party leaves the garden.
     // Retry while they are both still safe, just before the cordon.
     (b.scenario !== 'Crowd' || b.phase <= 3) &&
+    // Both processions must be recoverable. Keep the order and the
+    // three posts, before either column has left its starting point.
+    (b.scenario !== 'Street' || b.phase <= 4) &&
     // Rescue both from the same landing. Recovering a dropped book
     // should never be the player's only way out of a burning building.
     !b.postHouse?.found &&

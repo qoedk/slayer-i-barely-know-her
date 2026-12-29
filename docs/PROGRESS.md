@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · 5 of 6 finales checked · Street · testing both routes**
+◉ **3 phases live · 6 finales checked · checking saved progress, losses and retries**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -46,7 +46,10 @@
 - ✓ [Visual review](../campaigns/REVIEW.md) · 20 casts and both screen sizes
 - ✓ [Judges](../campaigns/QUALIFICATION.md#miss-conquest) · 288 wins, 192 rescues and 198 earlier saves
 - ✓ [Crowd](../campaigns/QUALIFICATION.md#first-out-last-bow) · 288 wins, 120 rescues and 204 earlier saves
-- ○ Street · both tactics, all owners and Hostesses
+- ✓ [Street](../campaigns/QUALIFICATION.md#there-goes-the-neighbourhood) · 288 finishes, 168 rescues and 14 retries
+- ✓ [Street saves](../campaigns/SAVES.md#there-goes-the-neighbourhood) · 214 transfers · one late position needed a chapter restart
+- ✓ Street · both solo endings and the shared ending
+- ✓ Street · 21 positions at two screen sizes
 - ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live

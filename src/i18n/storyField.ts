@@ -202,6 +202,13 @@ export const instruments = {
   still: 'Waiting',
   queue: 'Meet the other procession',
   beam: 'Lowering the beam',
+  inches: 'in',
+  supportColumn: 'Send nearby guards to the procession, then to the arch',
+  fanAtArch: 'Fan at the arch',
+  archEscort: 'Bring the fan bearer to the arch',
+  guardArch: 'Defend the arch',
+  pairCount: 'Riders at the arch',
+  waitForPair: 'Wait for both riders',
   seat: 'Baker last',
   aiming: 'Clear shot',
   turns: 'Turning back',
@@ -389,6 +396,12 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'Street' && lost === 'column')
+    return 'The processions split. Guard the first while you collect the second. Send relief to either rider on the way to the arch.'
+  if (id === 'Street' && pending && (lost === 'time' || lost === 'routed'))
+    return 'Bring both riders and the diamond fan to the arch. Keep the guard there for six seconds while the carpenter lowers the beam.'
+  if (id === 'Street' && lost === 'time')
+    return 'Send a section to the wharf, bridge and outpost. After both attacks, take back any lost ground and hold all three for six seconds.'
   if (id === 'Crowd' && lost === 'stand')
     return 'The guard split the crowd. Break the cordon again. Send relief to the group under attack and get all three groups to the fountain.'
   if (id === 'Crowd' && pending && (lost === 'routed' || lost === 'time'))

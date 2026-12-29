@@ -1114,3 +1114,77 @@ for (const choice of ['A', 'B'] as const) {
     expect(errors).toEqual([])
   })
 }
+
+for (const [owner, choice, route, seat] of [
+  ['Both', 'A', 'AAABABBBAAA', 'joint'],
+  ['Yrsa', 'B', 'AABBABBBBBB', 'prow'],
+  ['Autumn', 'B', 'AAABABBBAAA', 'onStand'],
+] as const)
+  test('Street keeps the order, three passes and the last bow · ' + owner, async ({ page }, info) => {
+    test.setTimeout(175000)
+    const reduced = owner === 'Autumn'
+    const { film, log, button, errors, show, step, save } = await pageantFilm(
+      page,
+      { ...fromRoute(route), owner },
+      choice,
+      reduced,
+    )
+    const opening = choice === 'A' ? 'coveredBells' : 'fringe'
+    const words = film.locator('.passage')
+    await show(opening)
+    await expect(words).toContainText(choice === 'A' ? 'Ankle bells' : 'fringe hides')
+    await expect(log).toHaveAttribute('data-wedges', '++', { timeout: 15000 })
+    await save(info.outputPath('opening.jpg'))
+    await step(seat)
+    await expect(words).toContainText(
+      owner === 'Both' ? 'step out together' : owner === 'Yrsa' ? 'prow' : 'little chair',
+    )
+    if (!reduced) await page.waitForTimeout(3910)
+    await save(info.outputPath('seat.jpg'))
+    await step('level')
+    if (!reduced) await page.waitForTimeout(2360)
+    await save(info.outputPath('level.jpg'))
+    await step('deepBow')
+    if (!reduced) await page.waitForTimeout(2530)
+    await save(info.outputPath('pass.jpg'))
+    await step('perfect')
+    await expect(log).toHaveAttribute('data-key', '+', { timeout: 15000 })
+    await expect(words).toContainText('three perfect scores')
+    if (!reduced) await page.waitForTimeout(2860)
+    await save(info.outputPath('score.jpg'))
+    await step('awardFan')
+    await expect(words).toContainText('diamond fan')
+    if (!reduced) await page.waitForTimeout(3240)
+    await save(info.outputPath('fan.jpg'))
+    await expect(log).toHaveAttribute('data-wedges', '++')
+    await expect(log).toHaveAttribute('data-key', '+')
+    await step('encore')
+    if (!reduced) await page.waitForTimeout(1870)
+    await save(info.outputPath('encore.jpg'))
+    await step('raisedBeam')
+    await page.reload()
+    await show('raisedBeam')
+    await expect(button('Next')).toBeFocused()
+    await expect(words).toContainText('foot of clearance')
+    if (!reduced) await page.waitForTimeout(2610)
+    await save(info.outputPath('raised.jpg'))
+    await step('voluntary')
+    if (!reduced) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await holdFrames(page)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(2600)
+      await expect(film).not.toContainText('They bow anyway.')
+      await page.evaluate(() => {
+        delete document.documentElement.dataset.still
+      })
+    }
+    await expect(words).toHaveText('They bow anyway.', { timeout: 17000 })
+    if (!reduced) await page.waitForTimeout(1740)
+    await save(info.outputPath('last.jpg'))
+    await page.keyboard.press('ArrowLeft')
+    await show('raisedBeam')
+    await expect(words).toContainText('foot of clearance')
+    expect(errors).toEqual([])
+  })

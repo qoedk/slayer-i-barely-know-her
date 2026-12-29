@@ -73,7 +73,7 @@ const floor = (g: Batch, kind: Backdrop) => {
 }
 // A shallow set with side wings. The same court architecture is brought
 // forward for an exterior and kept in silhouette for a close-up.
-export function setModel(kind: Backdrop) {
+export function setModel(kind: Backdrop, setback = 0) {
   const g = new Batch(),
     room = new T.Group(),
     scheme = lighting[kind],
@@ -81,6 +81,20 @@ export function setModel(kind: Backdrop) {
   floor(g, kind)
   const open = ['deck', 'river', 'night', 'garden', 'lane'].includes(kind)
   if (open) {
+    // The procession camera looks along both sides of the avenue.
+    // Both rows must sit outside the camera orbit. Otherwise a bank of
+    // roofs between the camera and the riders obscures the procession.
+    if (setback)
+      for (const side of both)
+        for (let n = -5; n <= 5; n++) {
+          const z = 1.874 * n,
+            h = 2.094 + 0.462 * ((n + 8) % 5)
+          const x = side * 20.756
+          g.box([x, h / 2, z], [1.658, h, 1.827], n % 2 ? spruce : scheme.wall)
+          g.rod([x, h, z], [x, h + 1.132, z], 1.314, teak, 0.008, 6)
+          for (const i of both)
+            g.box([x - side * 0.839, h - 0.678, z + i * 0.283], [0.067, 0.452, 0.169], n % 3 ? bronze : gold)
+        }
     for (let j = 0; j < 2; j++)
       for (let i = -12; i <= 12; i++) {
         const x = i * 1.743 + random(-0.5, 0.5),
@@ -95,17 +109,17 @@ export function setModel(kind: Backdrop) {
     if (kind === 'garden' || kind === 'lane') {
       for (const x of [-7, -4.75, 4.75, 7]) {
         const tree = landmark('grove')
-        tree.position.set(x, 0, -4.78)
+        tree.position.set(x, 0, -4.78 - setback)
         tree.scale.setScalar(1.541)
         room.add(tree)
         for (let i = 0; i < 8; i++) {
           g.rock(
-            [x * 0.898 + random(-1, 1), random(0.15, 0.769), random(-3.75, -2.62)],
+            [x * 0.898 + random(-1, 1), random(0.15, 0.769), random(-3.75, -2.62) - setback],
             [0.616, 0.548, 0.498],
             i % 2 ? green : spruce,
           )
           g.rock(
-            [x * 0.898 + random(-1, 1), random(0.43, 0.861), random(-3, -2.46)],
+            [x * 0.898 + random(-1, 1), random(0.43, 0.861), random(-3, -2.46) - setback],
             [0.142, 0.19, 0.16],
             i % 2 ? rose : ruby,
           )
@@ -139,7 +153,7 @@ export function setModel(kind: Backdrop) {
     }
     for (let n = 0; n < 4; n++) {
       const x = i * (1.757 + n * 1.934),
-        z = -5.825 - 0.42 * (n % 2),
+        z = -5.825 - 0.42 * (n % 2) - setback * 0.532,
         h = 1.971 + (n % 3) * 1.266
       g.rod([x, 6.695, z], [x, h, z], 0.012, bronze)
       g.rod([x, h - 0.209, z], [x, h + 0.235, z], 0.133, light, 0.202)
@@ -218,7 +232,16 @@ export class Company {
     this.room.clear()
     this.room.add(this.sun, this.rim, this.fly)
   }
-  set(kind: Backdrop, width = 9, x = 0, y = 1.5, z = 0, pitch: number = exposure.angle, azimuth = 0) {
+  set(
+    kind: Backdrop,
+    width = 9,
+    x = 0,
+    y = 1.5,
+    z = 0,
+    pitch: number = exposure.angle,
+    azimuth = 0,
+    setback = 0,
+  ) {
     const scheme = lighting[kind],
       low = kind === 'night' || kind === 'ashes' || kind === 'deck'
     this.room.background = new T.Color(scheme.sky)
@@ -229,7 +252,7 @@ export class Company {
     this.rim.color.set(scheme.sky)
     this.rim.intensity = low ? 2.724 : 1.738
     this.place(
-      this.single('background.' + kind, () => setModel(kind)),
+      this.single('background.' + kind + (setback ? '.' + setback : ''), () => setModel(kind, setback)),
       0,
     )
     this.look(width, x, y, z, pitch, azimuth)

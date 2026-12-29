@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander, listenForEscape } from '../tests/storyBrowser'
 import { cutOff, leaveSquare, withdraw } from '../tests/storyFestival'
-import { doorKnocks } from '../src/data/storyFilm'
+import { beamStrikes, doorKnocks } from '../src/data/storyFilm'
 import { leaveCarpet } from '../tests/storyPanel'
 import { leavePost } from '../tests/storyRetake'
 import { lateSignal, loseQuay } from '../tests/storyQuay'
@@ -250,6 +250,25 @@ const views: View[] = [
   ['childAid', 'AAAAABBABBB', 12, 'B', 'square', 0],
   ['freeFan', 'AAAAABBAAAA', 12, 'A', 'square', 0, undefined, 'Yrsa'],
   ['fallenFan', 'AABAABBABBB', 12, 'B', 'square', 0, undefined, 'Autumn'],
+  ['shipLanding', 'AAABABBBAAA', 12, 'A', 'wharf', 20, undefined, 'Yrsa'],
+  ['gateDuty', 'AABBABBBBBB', 12, 'B', 'crossing', 25, undefined, 'Autumn'],
+  ['twoAttacks', 'AAABABBBAAA', 12, 'A', 'outpost', 80],
+  ['postWatch', 'AAABABBBAAA', 12, 'A', 'wharf', 0],
+  ['bells', 'AABBABBBBBB', 12, 'A', 'bellsFirst', 36, undefined, 'Autumn'],
+  ['carpet', 'AAABABBBAAA', 12, 'B', 'fringe', 46, undefined, 'Yrsa'],
+  ['waitingForPair', 'AAABABBBAAA', 12, 'B', 'arch', 0],
+  ['aloneAtBeam', 'AABBABBBBBB', 12, 'A', 'arch', 0, undefined, 'Yrsa'],
+  ['bothColumns', 'AAABABBBAAA', 12, 'A', 'arch', 0],
+  ['beamBells', 'AAABABBBAAA', 12, 'A', 'arch', 0, undefined, 'Yrsa'],
+  ['beamFringe', 'AAABABBBAAA', 12, 'B', 'arch', 0, undefined, 'Autumn'],
+  ['streetWharf', 'AAABABBBAAA', 12, 'A', 'wharf', 0, undefined, 'Yrsa'],
+  ['streetBridge', 'AABBABBBBBB', 12, 'B', 'crossing', 0],
+  ['streetOutpost', 'AAABABBBAAA', 12, 'A', 'outpost', 0, undefined, 'Autumn'],
+  ['elephantAid', 'AAABABBBAAA', 12, 'A', 'arch', 0],
+  ['carpetAid', 'AAABABBBAAA', 12, 'B', 'arch', 0, undefined, 'Yrsa'],
+  ['archFan', 'AAABABBBAAA', 12, 'A', 'arch', 0],
+  ['archDropped', 'AAABABBBAAA', 12, 'B', 'arch', 0, undefined, 'Autumn'],
+  ['beamSound', 'AABBABBBBBB', 12, 'B', 'arch', 0],
   ['owners', 'AAABAAAABBB', 12, 'A', 'outpost', 106],
   ['parade', 'AAABAAAABBB', 12, 'B', 'arch', 111, 'Elephants'],
 ]
@@ -259,8 +278,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     test.setTimeout(90000)
     const judge = name === 'judgeLeft' || name === 'judgeDown'
     const audience = ['westAid', 'eastAid', 'bandAid', 'childAid'].indexOf(name)
-    const cut = Math.min(audience, 2)
-    const lateFan = name === 'freeFan' || name === 'fallenFan'
+    const column = name === 'elephantAid' || name === 'carpetAid'
+    const postLost = name.startsWith('street')
+    const cut = column ? 0 : Math.min(audience, 2)
+    const archFan = name === 'archFan' || name === 'archDropped'
+    const lateFan = archFan || name === 'freeFan' || name === 'fallenFan'
     const splitPanel = judge || name === 'fanLeft' || name === 'fanDown' || name === 'shortPanel'
     const sentries = name === 'quayPair' || name === 'lastBearer'
     const quay = sentries || name === 'lateSignal' || name === 'cutQuay'
@@ -287,7 +309,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
               ? 360
               : 30
     play(r, tactic, false, delay, (s, b) => {
-      if (!record && audience >= 0 && b.elapsed === 0 && b.phase === 5 + cut) {
+      if (!record && (column || audience >= 0) && b.elapsed === 0 && b.phase === (column ? 6 : 5 + cut)) {
         const copy = cutOff(s, b, r, tactic, cut)
         withdraw(copy.s, copy.b, r, cut)
         s = copy.s
@@ -329,12 +351,13 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         advance(s, r, b)
       }
       if (
+        postLost ||
         name === 'vacantTower' ||
         name === 'vacantPalace' ||
         (name.endsWith('Mast') && name !== 'shortMast')
       ) {
         if (
-          b.phase !== (b.scenario === 'Courts' ? 1 : 2) ||
+          b.phase !== (postLost ? 3 : b.scenario === 'Courts' ? 1 : 2) ||
           b.held < 48 ||
           s.war.guards.some((g) => g.hp && b.reserve?.includes(g.id))
         )
@@ -397,12 +420,19 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'guardedTurn' && b.turns !== 16) return
       if (name === 'chuteFall' && b.turns !== 1) return
       if (name === 'recount' && b.sent !== s.tick) return
+      if (name === 'twoAttacks' && b.sent !== s.tick) return
+      if (name === 'postWatch' && b.held !== 16) return
+      if (name === 'waitingForPair' && !(b.late && !b.alignedAt)) return
+      if (name === 'aloneAtBeam' && (!b.flags[0] || b.alignedAt)) return
+      if (name === 'bothColumns' && b.alignedAt !== s.tick) return
+      if ((name === 'beamBells' || name === 'beamFringe') && b.held !== 42) return
+      if (name === 'beamSound' && b.held !== 1) return
       if (name === 'scoreHold' && b.held !== 10) return
       if ((name === 'lastBand' || name === 'lastSeats') && (!b.flags[0] || b.progress === 3)) return
       if ((name === 'allBand' || name === 'allSeats') && b.held !== 48) return
       if (lateFan) {
-        if (b.held !== 18) return
-        const cp = leaveSquare(s, b, r, name === 'fallenFan')
+        if (b.held !== (archFan ? 55 : 18)) return
+        const cp = leaveSquare(s, b, r, name === 'fallenFan' || name === 'archDropped')
         s = cp.s
         b = cp.b
       }
@@ -474,9 +504,10 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       height: Number(process.env.VIEW_HEIGHT) || (narrow ? 640 : 720),
     })
     if (narrow) await page.emulateMedia({ reducedMotion: 'reduce' })
-    if (name === 'openCordon') await listenForEscape(page)
+    const listen = name === 'openCordon' || name === 'beamSound'
+    if (listen) await listenForEscape(page)
     await page.addInitScript(({ key, record }) => localStorage.setItem(key, record), { key, record })
-    if (name === 'openCordon') {
+    if (listen) {
       // Enter through the player's Continue button so the browser has
       // a gesture before the first knock. Keep the saved tick unchanged.
       await page.goto('./?campaigns')
@@ -517,9 +548,27 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     if (name === 'inPosition') await expect(target).toHaveAttribute('data-held', 'held')
     if (name === 'quayGuard' || name === 'boomWatch') await expect(hud).toContainText(/Quay guard · [1-9]/)
     if (name === 'passengerSix') await expect(hud).toContainText('Families · 6/6')
-    if (name === 'openCordon') {
-      await expect(hud).toContainText('Judges behind the door')
-      const start = atTick - initial.battle!.elapsed
+    if (name === 'postWatch' || postLost) {
+      for (const post of ['wharf', 'crossing', 'outpost']) {
+        await expect(hud.locator('[data-post="' + post + '"] .story-seek')).toContainText(
+          owner === 'Yrsa' || (owner === 'Both' && post !== 'outpost') ? 'Yrsa' : 'Autumn',
+        )
+      }
+    }
+    if (name === 'aloneAtBeam' || name === 'waitingForPair') {
+      await expect(target).not.toHaveAttribute('data-held', 'held')
+      await expect(hud).toContainText('Riders at the arch · 0/2')
+    }
+    if (name === 'beamBells' || name === 'beamFringe' || name === 'beamSound') {
+      await expect(hud).toContainText('Riders at the arch · 2/2')
+      await expect(hud).toContainText('Fan at the arch')
+      await expect(hud).toContainText('Lowering the beam')
+      await expect(target).toHaveAttribute('data-held', 'held')
+    }
+    if (listen) {
+      const beam = name === 'beamSound'
+      if (!beam) await expect(hud).toContainText('Judges behind the door')
+      const start = atTick - (beam ? initial.battle!.held : initial.battle!.elapsed)
       await expect
         .poll(
           async () =>
@@ -528,7 +577,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
             ),
           { timeout: 17000 },
         )
-        .toEqual(doorKnocks.strikes.map((n) => start + n))
+        .toEqual((beam ? beamStrikes : doorKnocks.strikes).map((n) => start + n))
+      if (beam) {
+        expect(errors).toEqual([])
+        return
+      }
     }
     if (name === 'lastBand' || name === 'lastSeats') {
       await expect(target).not.toHaveAttribute('data-held', 'held')
@@ -537,7 +590,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await expect(page.locator('.story-pin.taken')).toHaveCount(0)
     }
     if (name === 'allBand' || name === 'allSeats' || lateFan) {
-      await expect(hud).toContainText('Groups at the fountain · 3/3')
+      await expect(hud).toContainText(archFan ? 'Riders at the arch · 2/2' : 'Groups at the fountain · 3/3')
       if (lateFan) {
         await expect(target).toHaveAttribute('data-held', 'open')
         await expect(hud.locator('.story-clock output')).toHaveText('0.00 / 6s')
@@ -587,7 +640,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       return
     }
     const retake =
-      name === 'quayPair' || name === 'vacantTower' || name === 'vacantPalace' || name.endsWith('Mast')
+      postLost ||
+      name === 'quayPair' ||
+      name === 'vacantTower' ||
+      name === 'vacantPalace' ||
+      name.endsWith('Mast')
     if (name === 'mastsTogether' || name === 'mastsRival')
       await expect(hud).toContainText('Masts together · 3/3')
     if (name === 'mastsTogether' && !process.env.VIEW_WIDTH && !process.env.VIEW_HEIGHT) {
@@ -623,9 +680,9 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await expect(target).toHaveAttribute('data-held', 'open')
       await expect(target).toContainText('Hold reset · March again')
       await expect(target.locator('.story-march')).toHaveAttribute('title', /keep the other posts guarded/)
-      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts ? 2 : 1)
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts || postLost ? 2 : 1)
       await expect(hud.locator('.story-clock output')).toHaveText(
-        masts || sentries ? '0.00 / 6s' : '0.00 / 12s',
+        masts || sentries || postLost ? '0.00 / 6s' : '0.00 / 12s',
       )
     }
     if (name === 'reliefColumn') {
@@ -762,8 +819,12 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       }),
     )
     expect(blocked).toEqual([])
-    if (audience >= 0) {
-      const label = ['West stand', 'East stand', 'Band', 'Children'][audience]!
+    if (column || audience >= 0) {
+      const label = column
+        ? tactic === 'A'
+          ? 'Elephants'
+          : 'Carpet'
+        : ['West stand', 'East stand', 'Band', 'Children'][audience]!
       const assistance = hud.getByRole('button', {
         name: new RegExp('^Send relief · ' + label + ' · [1-5]s$'),
       })
@@ -778,15 +839,15 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     }
     if (lateFan) {
       const action = hud.getByRole('button', {
-        name: (name === 'freeFan' ? 'Regroup' : 'Recover') + ' · Diamond fan',
+        name: (name === 'freeFan' || name === 'archFan' ? 'Regroup' : 'Recover') + ' · Diamond fan',
         exact: true,
       })
       await action.focus()
       await page.keyboard.press('Enter')
       await seek.click()
-      await centred(point(initial.battle!, 'square'))
+      await centred(point(initial.battle!, archFan ? 'arch' : 'square'))
       await expect(target).toHaveAttribute('data-held', 'held', { timeout: 32000 })
-      await expect(hud).toContainText('Fan at the fountain')
+      await expect(hud).toContainText(archFan ? 'Fan at the arch' : 'Fan at the fountain')
       await expect(page.locator('.story-pin.taken')).toHaveCount(1)
       await shot('regrouped')
       expect(errors).toEqual([])
@@ -841,7 +902,7 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     await shot('march')
     if (retake) {
       await expect(target).toHaveAttribute('data-held', 'held', { timeout: 22000 })
-      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts ? 3 : 2)
+      await expect(hud.locator('[data-held="held"]')).toHaveCount(masts || postLost ? 3 : 2)
       await expect(hud.locator('.story-clock progress')).not.toHaveAttribute('value', '0')
       await shot('retaken')
     }

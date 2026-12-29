@@ -1,0 +1,22 @@
+orders,owner,tactic,delay,oldLoss,oldTick,point,savedTick,phase,elapsed,action,nowTick,result,restart,finalTick
+AAABABBBBAB,Both,A,0,time,5352,start,552,3,0,march march march march,1706,won,-,1706
+AAABABBBBAB,Both,A,0,time,5352,march,553,3,1,bridge march march march,2359,won,-,2359
+AAABABBBBAB,Both,A,0,time,5352,empty,1552,3,1000,bridge march march march,2404,won,-,2404
+AAABABBBBAB,Both,B,0,time,5352,start,552,3,0,march march march march,1801,won,-,1801
+AAABABBBBAB,Both,B,0,time,5352,march,553,3,1,bridge march march march,2477,won,-,2477
+AAABABBBBAB,Both,B,0,time,5352,empty,1552,3,1000,bridge march march march,2527,won,-,2527
+AABBABBBBAB,Both,A,0,time,5357,start,557,3,0,march march march march,1682,won,-,1682
+AABBABBBBAB,Both,A,0,time,5357,march,558,3,1,bridge march march march,2451,won,-,2451
+AABBABBBBAB,Both,A,0,time,5357,empty,1557,3,1000,bridge march march march,2500,won,-,2500
+AABBABBBBAB,Both,B,0,time,5357,start,557,3,0,march march march march,1806,won,-,1806
+AABBABBBBAB,Both,B,0,time,5357,march,558,3,1,bridge march march march,2579,won,-,2579
+AABBABBBBAB,Both,B,0,time,5357,empty,1557,3,1000,bridge march march march,2628,won,-,2628
+AABBABBBABA,Both,B,60,column,3227,start,1694,6,0,march,2146,won,-,2146
+AABBABBBABA,Both,B,60,column,3227,march,1755,6,61,fan,2149,won,-,2149
+AABBABBBABA,Both,B,60,column,3227,fan,2027,6,333,fan,2149,won,-,2149
+AABBABBBBBB,Autumn,B,60,column,1610,start,1510,6,0,escort march,1610,column,won,1957
+AABBABBBBBB,Autumn,B,60,column,1610,split,1520,6,10,escort march,1610,column,won,1957
+AABBABBBBBB,Autumn,B,60,column,1610,march,1571,6,61,escort,1610,column,won,1957
+AABBABBBAAB,Yrsa,A,120,column,3376,start,1899,6,0,march escort,2298,won,-,2298
+AABBABBBAAB,Yrsa,A,120,column,3376,march,2020,6,121,escort,2295,won,-,2295
+AABBABBBAAB,Yrsa,A,120,column,3376,fan,2176,6,277,fan,2297,won,-,2297

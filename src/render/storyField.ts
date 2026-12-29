@@ -3,7 +3,7 @@ import { settings as cfg, type Point } from '../data/harbour'
 import { markers, districts, furniture, baggage, type Scenic } from '../data/storyScenery'
 import { atSea, battery, locations, locationOf as at, district, type Mark } from '../data/storyMaps'
 import { campaignRules } from '../data/saga'
-import { colours } from '../data/storyFilm'
+import { beamDrop, beamStrikes, colours } from '../data/storyFilm'
 import { plans } from '../data/settlement'
 import { maps, field, palace, evening, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
@@ -209,11 +209,15 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     if (scene === 'gate' && m !== 'arch') object('beam', p, y + markers.beam)
     if (m === 'arch') {
       const beam = object('beam', p, y + markers.beam)
-      const carpenter = figure('carpenter', { x: p.x - 2.22, z: p.z + 0.587 }, 'work')
+      const builder = makeVillager('carpenter', 17, false, 'wool', true)
+      const carpenter = place(builder.root, { x: p.x - 2.679, z: p.z + 0.572 }, y, 1.075, 2.061)
       actors.push((t) => {
         carpenter.visible = b.phase >= 4
-        beam.position.y = y + markers.beam - markers.raise * Math.min(1, b.held / field.defend)
-        carpenter.rotation.y = 1.48 + 0.083 * Math.sin(t * 5)
+        const held = b.phase === 6 ? b.held : b.mode === 'won' ? field.defend : 0
+        beam.position.y = y + markers.beam - (markers.raise * beamDrop(held)) / 2
+        const strike = beamStrikes.find((tick) => held >= tick - 16 && held <= tick + 4)
+        if (strike) builder.pose((0.736 + (held - strike) / 22) / 1.28, 'work', 0)
+        else if (carpenter.visible) builder.animate(t, 'idle')
       })
     }
     parts.set(m, art)

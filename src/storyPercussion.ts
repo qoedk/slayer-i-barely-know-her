@@ -1,12 +1,14 @@
 import { breakout } from './data/stories'
 import { settings } from './data/harbour'
-import { doorKnocks, marchSounds } from './data/storyFilm'
+import { beamStrikes, doorKnocks, marchSounds } from './data/storyFilm'
 import type { Battle } from './sim/storyBattle'
 
 // Field sound is read only after the tick that caused it. No count
 // depends on playback, and a load never repeats the previous impact.
 export function fieldBeat(b: Battle, tick: number) {
   if (b.siege) return palaceBeat(b, tick)
+  if (b.scenario === 'Street' && b.mode === 'play' && b.phase === 6 && beamStrikes.some((t) => t === b.held))
+    return 'knock'
   if (
     b.scenario === 'Crowd' &&
     b.mode === 'play' &&

@@ -6,6 +6,8 @@ import { setupFor } from '../src/sim/stories'
 import { start, step } from '../src/sim/harbour'
 import { readRecord, type Checkpoint } from '../src/sim/storyRecords'
 import { commander } from './storyBrowser'
+import { cutOff, withdraw } from './storyFestival'
+import { fightOn } from './storyRetake'
 
 test('Find objective follows the old cavalry post in a five-stop escape', async ({ page }, info) => {
   test.setTimeout(110000)
@@ -148,3 +150,87 @@ test('Timed loss, real retry, interrupted order and chapter restart', async ({ p
   expect(reopened.battle?.pending).toBeUndefined()
   expect(errors).toEqual([])
 })
+
+for (const legacy of [false, true])
+  test(
+    'Street retry · ' + (legacy ? 'late parade in a previous save' : 'order and posts survive both riders'),
+    async ({ page }, info) => {
+      test.setTimeout(155000)
+      const r = { ...fromRoute('AABBABBBBBB'), owner: 'Autumn' as const }
+      const key = 'ravenfjord.campaign.1.takeover'
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.setViewportSize(legacy ? { width: 1024, height: 640 } : { width: 1280, height: 720 })
+      const points: Checkpoint[] = []
+      let loss: Checkpoint | undefined
+      play(r, 'B', false, 60, (s, b) => {
+        if (b.phase === 4 && b.pending === 'B' && b.mode === 'play' && !points.length) {
+          // The fixture driver calls the inspector after a tick. Recover the
+          // exact zero-tick order from the waiting scene below.
+          throw Error('Missing start of confirmed order')
+        }
+        if (b.phase === 4 && b.mode === 'order' && !points.length) {
+          const promised = structuredClone(b)
+          expect(order(r, promised, 'Street', 'B')).toBe(true)
+          points.push({ battle: promised, world: snapshot(s, '') })
+        }
+        if (b.phase === 6 && !b.elapsed && !loss) {
+          points.push({ battle: structuredClone(b), world: snapshot(s, '') })
+          const cp = cutOff(s, b, r, 'B', 0)
+          withdraw(cp.s, cp.b, r, 0)
+          while (cp.b.parade[0]!.danger < 90 && cp.b.mode === 'play' && cp.b.elapsed < 160)
+            fightOn(cp.s, cp.b, r)
+          expect(cp.b.parade[0]!.danger).toBe(90)
+          loss = { battle: cp.b, world: snapshot(cp.s, '') }
+        }
+      })
+      expect(points).toHaveLength(2)
+      const row = readRecord(
+        JSON.stringify({
+          version: 1,
+          run: r,
+          history: [],
+          revision: 'separated',
+          ...loss,
+          retry: points[Number(legacy)],
+        }),
+        r.story,
+      )
+      await page.goto('./?campaigns')
+      await page.evaluate(({ key, row }) => localStorage.setItem(key, JSON.stringify(row)), { key, row })
+      await page.reload()
+      const record = async () =>
+        readRecord(await page.evaluate((k) => localStorage.getItem(k)!, key), r.story)
+      const { hud, button, dialog } = commander(page)
+      await page.getByText(/^Continue · 12/).click()
+      const retry = button('Retry checkpoint')
+      await retry.waitFor({ timeout: 58000 })
+      const stored = await record()
+      expect(stored.run).toEqual(r)
+      expect(stored.battle?.pending).toBe('B')
+      expect(stored.battle?.phase).toBe(legacy ? 6 : 4)
+      expect(stored.battle?.elapsed).toBe(0)
+      expect(stored.world).toBe(points[Number(legacy)]!.world)
+      await expect(dialog).toContainText('The processions split')
+      await page.screenshot({ path: info.outputPath('loss.jpg'), type: 'jpeg', quality: 94 })
+      if (legacy) {
+        await expect(dialog).toContainText('eleven earlier orders')
+        page.once('dialog', (d) => d.accept())
+        await button('Restart chapter').click()
+        await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'brief', { timeout: 58000 })
+        const chapter = await record()
+        expect(chapter.run).toMatchObject(r)
+        expect(chapter.battle?.phase).toBe(0)
+        expect(chapter.battle?.pending).toBeUndefined()
+      } else {
+        await expect(dialog).not.toContainText('eleven earlier orders')
+        await retry.click()
+        await expect(hud).toHaveAttribute('data-phase', '4', { timeout: 58000 })
+        await expect(hud.locator('[data-post="fringe"]')).toBeVisible()
+        await expect(hud.locator('[data-post="bellsFirst"]')).toHaveCount(0)
+        expect((await record()).battle?.pending).toBe('B')
+      }
+      await page.screenshot({ path: info.outputPath('again.jpg'), type: 'jpeg', quality: 94 })
+      expect(errors).toEqual([])
+    },
+  )

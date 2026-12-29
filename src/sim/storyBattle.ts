@@ -165,6 +165,7 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   // The door, staircase and carpet can all be clear before the people
   // arrive. Use the same tick as the escort, fan and defence checks.
   if (b.scenario === 'Judges' || b.scenario === 'Crowd') return b.held > 0
+  if (b.scenario === 'Street' && b.phase !== 3) return b.held > 0
   if (b.scenario === 'Crown' && !b.phase && b.pending === 'A') return !!b.landed
   if (b.scenario === 'Pact' && b.phase === 1 && index === 0) {
     const standard = b.cargo[0]
@@ -218,7 +219,8 @@ function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number, bear
 // Give each one its own nearest file and leave the fan in its carrier's
 // hands. These are normal orders, so a player can redirect them.
 export function helpStand(s: State, b: Battle, index: number): Order[] {
-  if (b.scenario !== 'Crowd' || b.mode !== 'play' || !b.parade[index]?.danger) return []
+  const arch = b.scenario === 'Street' && b.phase === 6
+  if ((!arch && b.scenario !== 'Crowd') || b.mode !== 'play' || !b.parade[index]?.danger) return []
   const spare = s.war.army.filter((u) => controlled(b, u) && !b.cargo.some((c) => u.id === c.id))
   const waiting = b.parade.filter((p) => p.danger && !p.arrived)
   if (!waiting.length || !spare.length) return []
@@ -229,7 +231,7 @@ export function helpStand(s: State, b: Battle, index: number): Order[] {
     if (p === b.parade[index] && ids.length)
       return [
         { type: 'march', ids, target: { ...p.at } },
-        { type: 'march', ids, target: locationOf('square'), append: true },
+        { type: 'march', ids, target: locationOf(arch ? 'arch' : 'square'), append: true },
       ]
   }
   return []
@@ -244,7 +246,9 @@ export function returnEscort(s: State, b: Battle, serial: number): Order[] {
       ? 'score'
       : b.scenario === 'Crowd' && b.phase === 7
         ? 'square'
-        : undefined
+        : b.scenario === 'Street' && b.phase === 6
+          ? 'arch'
+          : undefined
   if (!destination || b.mode !== 'play') return []
   const item = b.cargo[serial]
   if (!item) return []
@@ -281,12 +285,15 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   if (!stage || !mark) return []
   if (atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
-  if (onlyCargo && (mark === 'score' || mark === 'square') && b.cargo.length)
+  if (onlyCargo && (mark === 'score' || mark === 'square' || mark === 'arch') && b.cargo.length)
     return returnEscort(s, b, dropped?.serial ?? 0)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
   if (mark === 'carpet' && b.navy && !b.landed)
     return [{ type: 'march', ids: [b.navy], target: garden(s) ?? dest }]
   const escort = new Set(b.cargo.map((c) => c.id))
+  // If the fan changes hands on the road, its other guard must also
+  // reach the beam, even in a formation wider than the arch.
+  if (mark === 'arch') for (const id of b.bearerGuard ?? []) escort.add(id)
   const units = s.war.army.filter((u) => controlled(b, u))
   const watch = b.interview?.watch
   const patrol = watch?.length && units.some((u) => !watch.includes(u.id))
@@ -299,11 +306,34 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   // fight develops. Do not take a watch from a second mast to retake one.
   const masts = b.scenario === 'Courts' && stage.targets.length === 3
   const signals = b.scenario === 'Pact' && b.phase === 1
+  const street = b.scenario === 'Street' && b.phase === 3
   const retake =
     (breach && (b.sent || b.started)) ||
     (masts && (b.sent || b.flags.some(Boolean))) ||
+    // The palace party starts inside the outpost ring. A shot there can
+    // bring out both armies before the player has given the first order.
+    (street && (b.started || b.flags[0] || b.flags[1])) ||
     (signals && (b.started || b.flags.some(Boolean) || units.length <= 3))
   const relief = retake ? reliefAt(units, b, stage, index, signals ? b.cargo[0]?.id : undefined) : undefined
+  // Yrsa's marines will reinforce the wharf. Keep the rest of the
+  // river company together on the bridge, including the two guards.
+  const wharf =
+    street && b.simultaneous
+      ? units.filter((u) => u.court === factionSlug('vikings')).slice(0, op.guards)
+      : []
+  // On a joint deed the other court already guards the leading column.
+  // A single owner must leave a pair until the rear can join them.
+  const first =
+    b.scenario === 'Street' && b.phase === 5 && b.activeCourt === undefined && !onlyCargo
+      ? b.parade[0]?.at
+      : undefined
+  const sentries =
+    first && units.length > op.patrol
+      ? units
+          .filter((u) => !escort.has(u.id) && closeTo(u.position, first, field.radius))
+          .sort((a, c) => sq(a.position, first) - sq(c.position, first) || a.id - c.id)
+          .slice(0, op.patrol)
+      : []
   // The escort just took the landing. Keep a watch there until the
   // prisoners or families arrive. A direct military order still overrides it.
   const quay =
@@ -313,7 +343,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
           .slice(0, Math.min(op.patrol, Math.floor(units.length / 2)))
       : []
   const detachment = units.filter((u, i) => {
-    if (quay.includes(u)) return false
+    if (quay.includes(u) || sentries.includes(u)) return false
     if (watchFree && watchPost?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)
     if (b.navy && b.landed) return b.landed.includes(u.id)
@@ -340,6 +370,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
       if (b.river) return (u.court === factionSlug('woodland')) === (mark === 'outpost' || mark === 'toll')
       if (stage.targets.length === 2) return (u.court === factionSlug('woodland')) === (index === 1)
       const isLand = u.court === factionSlug('woodland')
+      if (street) return index === (isLand ? 2 : wharf.includes(u) ? 0 : 1)
       return isLand ? index === 2 : index === i % 2
     }
     return stage.targets.length === 1 || i % stage.targets.length === index

@@ -367,3 +367,31 @@ The left column follows Shah and the band at 1280 × 720. The right follows Sari
 The first two sheets put the earlier game on the left. The two stands used to finish on top of the band or children. They now form a curve around the fountain. The orders count all three groups. The fan has its own status. At the cordon, the judges knock 18, 26 and 34 ticks into the step. The field checks record the three audio events on those game ticks.
 
 The first wide check resumed eight ticks into the cordon from a direct link. It heard the second and third knocks. Entering by Continue provided a browser gesture before play. With the same save it heard all three on ticks 502, 510 and 518. The first four split-party tests also found an army that intervened on its own before the keyboard order. Repeated them with a real withdrawal, using the same orders as the comparison trials. At both widths Enter sent relief, the camera followed the named party and its status returned to Marching. Regroup returned the live bearer. Recover sent someone to the dropped fan. The indicator stayed open until the fan was back. All 16 checks passed at each size.
+
+## There goes the neighbourhood
+
+**29 December 2026.** [The bargain](evidence/integration/street-start.webp) · [Who moves first](evidence/integration/street-first.webp) · [Three salutes](evidence/integration/street-owners.webp) · [Scores and fan](evidence/integration/street-honours.webp) · [Three passes](evidence/integration/street-beam.webp)
+
+The earlier films are above the new ones. The old camera lost the riders’ faces behind the beam. In a first revision [the rooftops hid both mounts](evidence/integration/street-sight.webp) even though their heads were in frame. Moving the houses outside the camera orbit lets the player see who arrives first. The parade then turns towards the audience. The elephant has moving bells on its front legs. The carpet has a fringe and brings the band. The first rider holds back until the second pulls level. Two hammer blows take one inch off the opening each. Both heads dip before reaching the crossbeam and the second pass starts with a crowd. The third starts with the carpenter waving and both women upright. They have room to pass. The caption and the bow wait for the same point in the shot.
+
+Yrsa stands on the prow. On the shared deed her landing board meets the pier as Autumn opens the gate. The walkway follows the moving hull until both step out. Autumn alone watches from the little chair. Sari’s porter raises the bars, then each judge lifts a ten. The producer walks up with the folded fan. A solo winner opens it to one side to keep her face clear. On the shared deed both women lift it together.
+
+[Four stages of the riders](evidence/integration/street-cast-riders.webp) · [Four stages of the owners and judges](evidence/integration/street-cast-owners.webp) · [Unlabelled silhouettes](evidence/integration/street-cast-shape.webp) · [Reverse](evidence/integration/street-cast-reverse.webp) · [Side](evidence/integration/street-cast-side.webp)
+
+The wider comparison camera shows the same rigs, one stage per column. Look for tusks against the high, straight carpet edge, the plaited shoulders against Autumn’s round skirt and the three judges holding separate cards. The side and rear views are for checking placement. The game uses the front camera. The stage study includes combinations the story never casts.
+
+Sampled 11,760 frames on each build across the two Hostesses, three deeds, both tactics and two sets of earlier votes. The first build cropped part of the arch in several shots. The final camera keeps all 3,264 sampled heads in frame. The crossbeam remains visible on every pass. Only the pan towards Autumn in her chair leaves part of the arch outside the picture. For the opening we traced 430 lines from the camera to the two heads, both mounts and the carpenter’s face. All endpoints were on screen and the scenery blocked none. The centre of the mallet met the wooden wedge at 0.943 and 1.948 seconds in both versions. A separate clearance test checks actual rider vertices, including sleeves, as they pass the beam. In the earlier film a rider reached through the beam on the opening, the first bow and the encore. During revision 80 vertex samples still met the diagonal braces. Widening the arch and drawing the two riders closer removed those contacts in the final 1,512 frames. The smallest measured gap below the crossbeam was 0.314 scene units. With the beam raised, even the taller seated rider had at least 0.486 units of headroom while upright. A foot on this scale is 0.3048.
+
+[Chrome endings](evidence/integration/street-browser.webp) · [Retry and restart](evidence/integration/street-retry.webp)
+
+The three columns show Yrsa, both owners and Autumn. Autumn uses reduced motion. The tests enter the film from a won chapter, check the two hammer sounds and the single key sound, reload the raised beam with Next focused and return to it with the left arrow. In both moving films, suspending the frames for 2.6 seconds also held back the punchline. The stills show the action without waiting for motion. These checks cover playback and timing. A listener still needs to judge the mix on each laptop.
+
+### The three posts and the arch
+
+[Entering the street](evidence/integration/street-playing.webp) · [Riders](evidence/integration/street-procession.webp) · [Holding the arch](evidence/integration/street-hold.webp) · [Small screen](evidence/integration/street-compact.webp)
+
+The first three sheets put the earlier battlefield on the left. The deed, individual posts, order of march and separated riders have their own cues. The beam lowers only during the actual hold. A rider on the way or a missing fan keeps the indicator open even when friendly troops already control the arch.
+
+[Recapture](evidence/integration/street-posts.webp) · [Send a pair](evidence/integration/street-relief.webp) · [Regroup or recover](evidence/integration/street-guard.webp)
+
+The player can retake one post without emptying the other two, send two guards to the named rider, return a wandering bearer or recover a dropped fan. The live sound check measures both hammer blows at ticks 50 and 110 of the hold. All 21 field tests passed in Chrome at 1280 × 720, then all 21 passed at 1024 × 640 with reduced motion.

@@ -1,0 +1,15 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Street,9,AAABAAAABBB,A,0,4800,time,-,0,0,1798,1
+Street,9,AAABAAAABBB,B,0,4800,time,-,0,0,1889,1
+Street,9,AAABAAAABBB,A,1,4843,time,-,1,43,1798,1
+Street,9,AAABAAAABBB,B,1,4843,time,-,1,43,1889,1
+Street,9,AAABAAAABBB,A,2,4998,time,-,2,198,1798,1
+Street,9,AAABAAAABBB,B,2,4998,time,-,2,198,1889,1
+Street,9,AAABAAAABBB,A,3,5376,time,-,3,576,1798,1
+Street,9,AAABAAAABBB,B,3,5376,time,-,3,576,1889,1
+Street,9,AAABAAAABBB,A,4,5800,time,A,4,1000,1798,1
+Street,9,AAABAAAABBB,B,4,5800,time,B,4,1000,1889,1
+Street,9,AAABAAAABBB,A,5,5921,time,A,4,1000,1798,1
+Street,9,AAABAAAABBB,B,5,6115,time,B,4,1000,1889,1
+Street,9,AAABAAAABBB,A,6,6199,time,A,4,1000,1798,1
+Street,9,AAABAAAABBB,B,6,1677,column,B,4,1000,1889,1

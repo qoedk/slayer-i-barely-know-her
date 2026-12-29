@@ -284,3 +284,32 @@ To repeat, use `bun tools/storyContest.ts Crowd 0 60 120`. Shah and Sari each le
 In these cases two soldiers went to the named group. The first clear tick was 14 to 24 ticks after the order. The fan stayed with its own bearer. In the other 48 cases we moved the fan away during a real hold. All 24 living bearers returned in 35 to 68 ticks. Replacements retrieved the fallen fan and returned in 82 to 154 ticks in the other 24. All 48 completed the new hold. The simulation runs at 20 ticks per second.
 
 [Transfers and retries](SAVES.md#first-out-last-bow) · [Field and film review](REVIEW.md#first-out-last-bow)
+
+## There goes the neighbourhood
+
+**29 December 2026.** Run `bun tools/storyContest.ts Street 0 60 120` for the [288 battles](Campaign%20-%20Neighbourhood%20Takeover/evidence/street.csv). For each timing, use both Hostesses, all three deeds, both tactics and the eight combinations of the last three votes. Compare the [same orders before the change](Campaign%20-%20Neighbourhood%20Takeover/evidence/street-before.csv).
+
+| Orders | Earlier wins | Current wins | Checkpoint reads | Ticks marked held too early |
+|---|---:|---:|---:|---:|
+| All 288 | 281 | 288 | 7,141 | 0 |
+
+The earlier marker turned green on 45,862 ticks in 283 battles while the fan or a rider was missing. Four joint armies lost the bridge and ran out of time. In two other battles both riders were in, but a replacement fan bearer stopped just beyond the arch. The separation clock kept running. In the last defeat Autumn left the carpet without a guard.
+
+Yrsa now sends the first file to the wharf ahead of the marines. The rest of her company covers the bridge. Autumn holds the outpost. A solo owner leaves sentries with the first procession. Both fan guards march to the centre. The first change to the formation solved the original losses but stranded Autumn twice on a late order. Troops were already inside the outpost ring at the end of the road. They could draw out both attacks before receiving their first order. The river posts now distinguish the initial march from a recapture.
+
+Every new run had both riders at the arch. The elephants faced three reinforcements after the extra delay. The carpet faced two. In these runs the first qualifying tick came 79 to 147 ticks after the junction. The hold ran for 120 ticks. The last of the 288 games finished on tick 2,693. There were 37 games with a dropped fan. The new orders changed the timings of the battle.
+
+### Leaving the guard behind
+
+[Prepared positions](Campaign%20-%20Neighbourhood%20Takeover/evidence/street-split.csv) · `bun tools/storyArch.ts`. Start from 24 routes. Compare a withdrawal and a rescue from the same interrupted procession. The player still needs soldiers at the arch to stop the counterattack.
+
+| Test | Positions | Result |
+|---|---:|---|
+| Vacate each post in turn | 72 | Retook it and held for six seconds. Neither other post fell. |
+| Separate the elephant or carpet | 48 | All 48 withdrawals lost. All 48 relief orders followed by a march to the arch brought both riders in. |
+| Walk the bearer out | 24 | One escort returned in 47 to 60 ticks and restarted the hold. |
+| Drop the fan outside | 24 | One replacement returned in 124 to 149 ticks and restarted the hold. |
+
+The initial challenge sent the whole army away from both riders. Sending just two soldiers without defending the arch lost 22 of 48. A subsequent march to defend the arch still lost two when the other procession had no watch. The final test moves guards away from one rider, keeps the other rider’s existing guard, then sends a pair and marches the company once the endangered rider is clear. Those two soldiers took 13 to 47 ticks to clear the danger. The army can still abandon either side.
+
+[Transfers and retries](SAVES.md#there-goes-the-neighbourhood) · [Field and film review](REVIEW.md#there-goes-the-neighbourhood)

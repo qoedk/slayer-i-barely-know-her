@@ -7,6 +7,7 @@ import {
   marchSounds,
   pageant,
   postage,
+  procession,
   shoeSplash,
 } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
@@ -118,6 +119,9 @@ function gestures(beat: Beat): Effects | undefined {
   if (beat.shot === 'hollow') return [[festival.clap * 1000, 'knock']]
   if (beat.shot === 'secondBar') return effects(beat)
   if (beat.shot === 'drawers') return [[pageant.impact * 1000, 'knock']]
+  if (beat.shot === 'coveredBells' || beat.shot === 'fringe')
+    return procession.taps.map((t) => [t * 1000, 'knock'] as const)
+  if (beat.shot === 'perfect') return [[procession.unlock * 1000, 'knock']]
   if (beat.shot === 'rhythm') return lastBoat.taps.map((t) => [t * 1000, 'knock'] as const)
   if ((beat.shot === 'samePatch' || beat.shot === 'volley') && beat.effect)
     return [[lastBoat.volley * 1000, beat.effect]]

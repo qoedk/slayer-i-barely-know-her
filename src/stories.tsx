@@ -170,6 +170,7 @@ export function StoryHud({ d, visible }: { d: Desk; visible: boolean }) {
             <p>
               {goal} · {cause(id, b.lost, b.pending)}
             </p>
+            {id === 'Street' && b.pending && (!x.retry || x.retry.battle.phase > 4) && <p>{t.lateParade}</p>}
             <button onClick={() => location.reload()}>{t.retry}</button>
           </>
         )}

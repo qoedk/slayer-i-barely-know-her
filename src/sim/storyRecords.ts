@@ -678,11 +678,17 @@ function validMasts(s: State, b: Battle, r: Run) {
   if (b.caution !== 'orchard') return false
   return validColumn(s, b, cue.counter)
 }
-function validColumn(s: State, b: Battle, strength: number, diverted: readonly number[] = []) {
+function validColumn(
+  s: State,
+  b: Battle,
+  strength: number,
+  diverted: readonly number[] = [],
+  ticks: number = op.counterTime,
+) {
   if (b.sent === undefined)
-    return !!b.counter && b.counter <= op.counterTime && !b.started && !b.held && !b.reserve?.length
+    return !!b.counter && b.counter <= ticks && !b.started && !b.held && !b.reserve?.length
   return (
-    b.sent >= s.tick - b.elapsed + op.counterTime &&
+    b.sent >= s.tick - b.elapsed + ticks &&
     b.sent <= s.tick &&
     b.counter === 0 &&
     b.reserve?.length === strength &&
@@ -811,6 +817,84 @@ function validRoad(s: State, b: Battle, r: Run) {
     return !!unit?.hp && !unit.tower && !flying(unit.kind) && sq(unit.position, c.at) <= 1e-6
   })
 }
+// The wharf changes hands on the ground, independently of the deed.
+// Only Yrsa brings a ship. Its passengers can fight or fall after landing.
+function validWharf(s: State, b: Battle, r: Run) {
+  const river = r.owner !== 'Autumn' && (b.phase > 3 || (b.phase === 3 && b.wave))
+  if (!river) return b.flagship === undefined && !b.crewIds && !b.landed
+  if (
+    !b.flagship ||
+    b.crewIds?.length !== op.guards ||
+    !ids([...b.crewIds, b.flagship]) ||
+    [...b.crewIds, b.flagship].some((id) => !id || id >= s.war.next)
+  )
+    return false
+  const ship = s.realm.ships.find((v) => v.id === b.flagship)
+  if (ship && (ship.kind !== cue.warship || ship.court !== factionSlug('vikings'))) return false
+  if (b.landed) return b.landed.join('/') === b.crewIds.join('/')
+  return (
+    b.phase === 3 && !b.started && !!ship?.hp && ship.army.map((u) => u.id).join('/') === b.crewIds.join('/')
+  )
+}
+
+function validStreet(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Street') return true
+  if (!validRoad(s, b, r) || !validWharf(s, b, r)) return false
+  const posts = b.phase === 3 && b.wave
+  const arch = b.phase === 6 && b.wave
+  const won = b.mode === 'won'
+  const bells = b.pending === 'A'
+  const roles = bells ? ['elephants', 'carpet'] : ['carpet', 'elephants']
+  const arrived = b.parade.filter((p) => p.arrived).length
+  const waiting = b.parade.filter((p) => p.waiting).length
+  const joined = b.alignedAt !== undefined
+  const beam = locationOf('arch')
+  const target = joined ? beam : district.street.junction
+  const second = b.parade[1]
+  if (
+    b.parade.length !== Math.min(2, Math.max(0, b.phase - 4)) ||
+    (b.phase === 5 && b.parade[0]?.start !== s.tick - b.elapsed) ||
+    (b.phase === 6 && second?.start !== s.tick - b.elapsed + op.feed) ||
+    (joined && ((!arch && !won) || !second || b.alignedAt! < second.start || b.alignedAt! > s.tick)) ||
+    (!joined && arrived) ||
+    (joined && waiting) ||
+    waiting > 1 ||
+    (waiting && !arch) ||
+    (arch ? b.progress !== arrived : b.progress !== undefined) ||
+    ((won || (arch && b.started)) && arrived !== 2) ||
+    (arch && b.held && b.cargo.some((c) => c.id === undefined || sq(c.at, beam) > field.arrival ** 2))
+  )
+    return false
+  for (const [i, p] of b.parade.entries()) {
+    const previous = b.parade[i - 1]
+    if (
+      p.role !== roles[i] ||
+      p.pause !== undefined ||
+      p.danger >= cue.escortDanger ||
+      p.start > s.tick + (i ? op.feed : 0) ||
+      (previous && p.start <= previous.start + op.feed) ||
+      !p.path.length !== (p.arrived || !!p.waiting) ||
+      sq(p.path.at(-1) ?? p.at, target) > field.arrival ** 2 ||
+      (p.waiting && p.start > s.tick)
+    )
+      return false
+  }
+  // Older saves left the timer on after both columns arrived. They are
+  // safe to resume and the next tick retires that obsolete timer.
+  const apart = !!waiting || arrived === 1
+  if (
+    b.late === undefined
+      ? apart
+      : (!apart && arrived !== 2) || b.late > s.tick || (apart && s.tick - b.late >= cue.processionTimeout)
+  )
+    return false
+  if (b.otherLane !== (posts ? 'orchardGate' : undefined)) return false
+  if (!posts && !arch) return !b.warning && b.sent === undefined && b.counter === undefined
+  if (b.caution !== 'gate' || b.warning !== (posts ? 'outpost' : 'arch')) return false
+  const strength = posts ? op.waveSize + op.patrol : bells ? op.waveSize : op.patrol
+  return validColumn(s, b, strength, [], op.counterTime + (arch && bells ? cue.delay : 0))
+}
+
 function validCrowd(s: State, b: Battle, r: Run) {
   if (b.scenario !== 'Crowd') return true
   if (!validRoad(s, b, r)) return false
@@ -1351,6 +1435,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     !validPact(s, b, r) ||
     !validJudges(s, b, r) ||
     !validCrowd(s, b, r) ||
+    !validStreet(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||
