@@ -1,5 +1,9 @@
 # Slayer… I Barely Know Her! · Performance checks
 
+## 29 December 2026 · Phase 5 on the Mac
+
+The [current measurements](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) use Chrome 159 on AC at 1280 × 720 with Medium graphics on the same Mac. All 108 worker selections succeeded and the game made zero animation callbacks while paused and in Options. The [36 active samples](LAPTOP_REHEARSAL.md#active-scenes-on-6ef608f) and [63 formation samples](LAPTOP_REHEARSAL.md#seven-forest-formations) had no gaps of half a second. Individual runs were slower than the medians, including 50.48 fps at 64 guards on the current game. The cold local launch took another 91 ms at the median. Compare the [whole-formation crossing](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f) separately. These trials cannot establish unplugged endurance, a target for High graphics or a sustained frame rate in player matches.
+
 ## 28 December 2026 · Public beta on the Mac
 
 The [laptop test record](LAPTOP_REHEARSAL.md) covers the original 1e8a294 build and 86491f2, including the revised courts and private save controls. The following test and documentation release, 6866fdd, left the runtime unchanged. See [the release checks](RELEASE_REHEARSAL.md) for supported browsers, graphics recovery and older saves.

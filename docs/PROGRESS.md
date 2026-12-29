@@ -1,8 +1,8 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 · comparing first views, pause and resume on the Mac**
+◉ **4 phases live · Phase 5 paused · next up is the peaceful forest crossing**
 
-[Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
+[New chat prompt](NEXT_CHAT.md) · [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
 
 ## Player fixes
 
@@ -81,14 +81,18 @@
 - ✓ Three repairs · both Medium crews and paid Hard replacements
 - ✓ [Two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls) · 72,000 ticks each, reload and continue
 - ✓ Fallback copy · six earlier saves and both graphics modes
-- ✓ Earlier first view · all 54 clicks selected the right worker
-- ◉ First view and same saves · nine default trials, then nine matched
-- ○ Active scenes · battles, formations and images
-- ○ Forest crossing · 300 troops with and without combat
+- ✓ First view and matched saves · 108 of 108 clicks
+- ✓ Pause and Options · zero animation callbacks on the current game
+- ✓ Active scenes · 36 samples · no gaps of half a second
+- ✓ Forest formations · 63 trials from 52 to 300 troops
+- ✓ [Nine contested crossings](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f) · every survivor arrived
+- ✓ [Backups and handover](NEXT_CHAT.md) · ready to resume
+- ○ Next · peaceful crossing with 300 guards
+- ○ Matched images and rendering times
 - ○ Fae forest · one hour, audio and reload
 - ○ Atlantis economy · one hour, audio and reload
 - ○ Offline game and six launchers
-- ○ Backups, documents and handovers
+- ○ Final evidence and release records
 - ○ Commit, push and verify public save transfers
 
 ### Needs a person or device

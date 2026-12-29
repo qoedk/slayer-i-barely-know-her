@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md)** · Player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd`. The menu fix shipped in `1e0f72a` and the Compact graphics label in `6ef608f`. Neither changed the simulation. Keep work on the existing main and verify each publication on the game URL.
+**[Phase tracker](PROGRESS.md)** · Player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd`. The menu fix shipped in `1e0f72a` and the Compact graphics label in `6ef608f`. Neither changed the simulation. [Phase 5 paused after the contested crossings.](NEXT_CHAT.md) Keep work on the existing main and verify each publication on the game URL.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -90,7 +90,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Opening menu fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) published at `1e0f72a`. All eight live opening checks and a returning save passed. Repeated the expanded 36-case production sample and all 30 large-type checks.
 - [x] [Compact graphics and full repeat](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) · 426 in Chrome, all 39 in the production sample and all 30 in large text. The review merge `d67e4de` kept all 1,424 files the same apart from the revision text. Confirmed the live menu, all game types, six earlier saves and both campaigns.
 
-- [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
+- [x] [Mac on AC](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) · 108 worker clicks, 36 active samples, 63 formations and nine contested crossings. All survivors arrived. One loss occurred on the earlier build. Preserved the eight tables and [restart prompt](NEXT_CHAT.md).
+- [ ] **Resume here.** Run the peaceful 300-guard crossing separately. Then compare 270 fixed-camera images, poses and rendering times.
 - [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
 - [ ] Repeat unplugged trials on the Mac, including physical trackpad input, battery and thermal conditions.
 - [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on the Mac, spoken names, credits and rights. The revised Medium win on `849b39e` left the Hall untouched. Use that same build for the Hard comparison and keep the earlier `050fa9f` pair separate.

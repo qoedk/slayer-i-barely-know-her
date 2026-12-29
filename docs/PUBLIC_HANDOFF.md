@@ -9,6 +9,12 @@ Use the [phase tracker](PROGRESS.md) and [deployment record](RELEASE_STATUS.md#v
 - **Balance trials** use the [revised Hall limits](BALANCE.md), [rival trials](RIVAL_BALANCE.md) and [Canopy comparison](BETA_TEST.md#return-to-the-canopy). The Hard game on `050fa9f` felt challenging. The Medium win on `849b39e` left all 1,920 Hall HP. Keep those experiences separate when judging the warning.
 - **Field testing** covers the Mac, player sessions, listening and a synced drive across two devices. The [retired hardware experiments](XBOX_EDGE_HANDOVER.md) remain in the record. Record observations using [the field guide](BETA_TEST.md). Keep reports private and leave [wider release](RELEASE_STATUS.md#wider-launch-decision) to the owner.
 
+## Phase 5 checkpoint · 29 December 2026
+
+The current release checks stopped after [nine contested crossings](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f). The [tracker](PROGRESS.md#phase-5--release-checks) records the finished Chrome, Firefox and WebKit checks. The [independent review](CONSOLIDATED_PLAN.md#independent-review--29-december) arrived through PR #3 during the full browser repeat.
+
+**Resume with the peaceful crossing.** Keep the same `1e8a294` saves and the tested `6ef608f` production game. Compare the remaining fixed-camera images and rendering times. Run the Fae and Atlantis browser games separately for an hour each. Verify 120 windows per court, audio progress, memory, movement or income and restoration. Rebuild the offline copy from the committed candidate and finish the [public save transfers](CONSOLIDATED_PLAN.md#5--qualify-each-candidate-and-decide-on-wider-release) after deployment. Preserve older candidates. Leave the wider release decision with the owner.
+
 ## Historical pause on 28 December 2026
 
 The branch instructions, release numbers, initial performance results and proposed balance work below describe the position before integration. Read them as history.

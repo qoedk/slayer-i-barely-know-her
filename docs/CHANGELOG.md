@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 5 pause after nine contested crossings
+
+- **[New chat handover](NEXT_CHAT.md).** Resume with the peaceful 300-guard crossing when asked. Updated the phase tracker, consolidated plan, public handoff, release status, performance notes, campaign checklist and campaign handover. The older private notes point to the restart instructions. No source, asset, data key or save changes.
+- Added eight [Mac measurement tables](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) under `docs/release/laptop/6ef608f-*.csv`. Checked versions, settings, matched opening digest and raw records. All 108 clicks worked. No animation callbacks during pause or Options in the current build. Completed 36 active samples, 63 formation samples and nine contested crossings. All survivors arrived and stopped. The previous build lost one guard in A3. No gap reached 500 ms. Slower rounds, the higher cold launch time and the heap figures are retained.
+- Rechecked the preservation inventory for 209 file snapshots, 21 patches and indexes, branches and seven stashes. The [live browser results](RELEASE_STATUS.md#verified-deployments) and earlier fixed-tick simulations stand. The peaceful control, 270 images and rendering times, Fae and Atlantis browser hours, updated offline game and transfer rehearsal remain open. Keep human and device checks separate.
+
 ## 2026-12-29 · Codex · Full browser repeat and live review merge
 
 - Updated [release evidence](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f), [deployment results](RELEASE_STATUS.md#verified-deployments), the phase plan, tracker, [integration record](INTEGRATION.md#review-merged-during-testing) and campaign checklist. All 426 cases passed in Chrome on `6ef608f`, 39 in the sample across three engines and 30 with larger text. Both Pages runs passed 1,543 tests in 82 files.

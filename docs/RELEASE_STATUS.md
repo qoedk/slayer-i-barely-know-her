@@ -4,6 +4,8 @@
 
 **Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The original table records the live checks on 28 December at `050fa9f`. The [phase tracker](PROGRESS.md) and [publish runs](https://github.com/qoedk/slayer-i-barely-know-her/actions/workflows/pages.yml) cover the updated build. Match the menu revision to the deployed commit before recording a result.
 
+**[Phase 5 handover](NEXT_CHAT.md)** · The [Mac evidence](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) covers the nine contested crossings. The peaceful control, fixed-camera comparison, two one-hour browser games and final offline transfer remain open.
+
 ## Verified deployments
 
 29 December 2026 · Each row records a completed publication and a production check.
