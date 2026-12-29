@@ -44,6 +44,8 @@ export const inscriptions = {
   next: ['The honour of hosting', 'next year.'],
   question: 'Who sent the invitations?',
   bill: 'White reply birds',
+  guardPay: 'Relief guards',
+  royalPass: 'Palace pass',
   lock: 'Three nights',
   final: 'Miss Conquest',
   twoHundred: '200',
@@ -187,12 +189,12 @@ export function introduction(r: Run): Beat[] {
         was(3)
           ? cut(
               'rideLocks',
-              'Your rival’s riders can close the last lock from the towpath. Get two guards aboard the lock boat and defend the bank when the coffin arrives.',
+              'Your rival’s riders can close the last lock from the towpath. Send three guards to the lock boat. Two board, one defends the bank. Hold it for six seconds when the coffin arrives.',
             )
           : cut(
               'privateSignal',
               ally +
-                ' knows the printer’s private signal. Get two guards aboard the launch. Cover them from the first bridge while they go alongside.',
+                ' knows the printer’s private signal. Send three guards to the launch. Two board. Cover them from the first bridge for six seconds when they go alongside.',
             ),
       ]
     case 'byoc5':

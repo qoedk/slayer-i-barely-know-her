@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Phase 4 · Crown 4 · testing the lock and signal routes**
+◉ **Phase 4 · Crown 5 · checking the keeper and pigeon**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -41,7 +41,10 @@
 - ✓ [All 380 ship pairings](../campaigns/REVIEW.md#six-at-the-quay) · 1,340 ramp checks
 - ✓ Slow frames · splash, four knocks and cannon
 - ✓ Last delivery · both screen sizes, 162 focused tests
-- ○ Crown 4 · missed lock and boarding
+- ✓ [Crown 4](../campaigns/QUALIFICATION.md#the-procession-through-the-locks) · 760 wins, ten retries and 84 old saves
+- ✓ Gate, single sentry and last possible boarding
+- ✓ [Barge and film](../campaigns/REVIEW.md#the-procession-on-the-water) · 20 casts, sound and reload
+- ✓ Both layouts · 400 boat pairings, 157 tests
 - ○ Crown 5 · keeper and pigeon
 - ○ Six finales · both tactics and recovery
 - ○ Six journeys from home and six replays

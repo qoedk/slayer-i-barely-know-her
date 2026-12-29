@@ -4,11 +4,14 @@ import { makeQueen } from './queen'
 import { enamel, propModel } from './storyProps'
 import type { Run } from '../sim/stories'
 
-export type Edition = 'standing' | 'supper' | 'likeness' | 'letter' | 'mirror' | 'sketch' | 'blank'
+export type Edition =
+  'standing' | 'supper' | 'likeness' | 'letter' | 'mirror' | 'sketch' | 'blank' | 'rivalPlate'
+export const isPlate = (edition: Edition) =>
+  edition === 'supper' || edition === 'standing' || edition === 'blank' || edition === 'rivalPlate'
 // The print shop sits off camera. Use the actual sitters for the porcelain,
 // handover sketch, mirror and stamp, and expose each negative just once.
 export function engrave(run: Run, edition: Edition, renderer: T.WebGLRenderer) {
-  const plate = edition === 'supper' || edition === 'standing' || edition === 'blank',
+  const plate = isPlate(edition),
     duo = plate || edition === 'sketch',
     close = edition === 'letter' || edition === 'likeness'
   const target = new T.WebGLRenderTarget(512, 512, { depthBuffer: true })
@@ -45,15 +48,26 @@ export function engrave(run: Run, edition: Edition, renderer: T.WebGLRenderer) {
   }
   let aim = 1.54
   if (duo) {
-    sitter(run.hero, -0.934, edition === 'sketch' ? 0.465 : 0.69, false)
-    sitter(run.friend, 0.905, edition === 'sketch' ? -0.463 : -0.872, plate)
-    if (edition === 'blank') {
+    const standing = sitter(run.hero, -0.934, edition === 'sketch' ? 0.465 : 0.69, false)
+    sitter(
+      edition === 'rivalPlate' ? run.rival : run.friend,
+      0.905,
+      edition === 'sketch' ? -0.463 : -0.872,
+      plate,
+    )
+    if (edition === 'blank' || edition === 'rivalPlate') {
+      const face = standing.pose.head.getWorldPosition(new T.Vector3())
       const disk = new T.Mesh(
-        new T.CircleGeometry(0.82, 32),
+        new T.CircleGeometry(0.419, 32),
         new T.MeshBasicMaterial({ color: enamel.chalk }),
       )
-      disk.position.set(-0.888, 2.57, 1.62)
-      room.add(disk)
+      disk.position.set(face.x + 0.122, face.y, 1.62)
+      const edge = new T.Mesh(
+        new T.RingGeometry(0.419, 0.451, 32),
+        new T.MeshBasicMaterial({ color: enamel.gold }),
+      )
+      edge.position.copy(disk.position)
+      room.add(disk, edge)
     }
     if (edition === 'sketch') {
       const keys = propModel('keys')

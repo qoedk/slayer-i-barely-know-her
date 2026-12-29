@@ -89,3 +89,26 @@ export function splitEscort(charge: Charge, danger = 1) {
   if (b.interview![charge] !== danger) throw Error('No seizure at the stage')
   return { s, b, r, checkpoint, original }
 }
+
+// The riders can shut the gate without a crew. Bring only part of the
+// company to the boat using normal orders, then return to the same tick.
+export function lockParty(r: Run, count: number, when: number) {
+  const s = start(setupFor(r))
+  const b = prepare(s, r)
+  resume(r, b)
+  while (b.mode === 'play' && s.tick < when) {
+    const orders: Order[] = b.elapsed === 30 && !b.phase ? march(s, r, b) : []
+    if (b.phase === 1 && count && b.elapsed === 30) {
+      const ids = s.war.army
+        .filter((u) => u.hp && u.kind === 'archer')
+        .slice(0, count)
+        .map((u) => u.id)
+      orders.push({ type: 'march', ids, target: at('lock') })
+    }
+    filterCommands(s, b, orders)
+    step(s, orders)
+    advance(s, r, b)
+  }
+  if (s.tick !== when || b.mode !== 'play') throw Error('Could not reach the lock with ' + count)
+  return atCheckpoint(s, b, r)
+}

@@ -559,86 +559,121 @@ test('The supper evidence and both ways out keep their cast, order and controls'
   expect(errors).toEqual([])
 })
 
-test('The last passenger boards before her shoe splashes, including after a pause', async ({
-  page,
-}, info) => {
-  test.setTimeout(110000)
-  const r = { ...fromRoute('AAAAABB', 0), hero: 14, friend: 19 }
-  const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await listenForEscape(page)
-  let file = ''
-  play(r, 'A', true, 30, (s, b) => {
-    if (b.mode === 'reveal' && !file)
-      file = JSON.stringify({
-        version: 1,
-        revision: 'boarding',
-        run: r,
-        battle: b,
-        world: snapshot(s, ''),
-        history: [],
+for (const lock of [false, true])
+  test(
+    lock
+      ? 'The rival dives before the splash, with a pause and a saved reveal'
+      : 'The last passenger boards before her shoe splashes, including after a pause',
+    async ({ page }, info) => {
+      test.setTimeout(110000)
+      const r = { ...fromRoute('AABAABB', lock ? 3 : 0), hero: 14, friend: 19 }
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await listenForEscape(page)
+      let file = ''
+      play(r, 'A', true, 30, (s, b) => {
+        if (b.mode === 'reveal' && !file)
+          file = JSON.stringify({
+            version: 1,
+            revision: 'boarding',
+            run: r,
+            battle: b,
+            world: snapshot(s, ''),
+            history: [],
+          })
       })
-  })
-  expect(readRecord(file, r.story).battle?.roll).toHaveLength(6)
-  await page.addInitScript(({ name, file }) => localStorage.setItem(name, file), { name: key(r), file })
-  await page.goto('./?story=byoc')
-  const film = page.locator('.story-film'),
-    canvas = film.locator('canvas')
-  const shot = async (id: string) => expect(canvas).toHaveAttribute('data-shot', id, { timeout: 36000 })
-  const save = async (name: string) =>
-    page.screenshot({ path: info.outputPath(name + '.jpg'), type: 'jpeg', quality: 94 })
-  const log = page.locator('html')
-  await shot('returnShip')
-  await page.keyboard.press('ArrowRight')
-  await shot('volley')
-  await page.keyboard.press('ArrowRight')
-  await shot('rescue')
-  await expect(film.locator('.passage')).toHaveText(/baker is last aboard/)
-  await page.waitForTimeout(1250)
-  await page.keyboard.press('Escape')
-  await expect(film.locator('button[aria-pressed=true]')).toBeVisible()
-  await save('crossing')
-  await page.waitForTimeout(3250)
-  await expect(log).not.toHaveAttribute('data-splashes', /./)
-  // Resume with no animation frames. A wall timer alone would splash
-  // while all the passengers were still on the ramp.
-  await page.evaluate(() => {
-    const request = window.requestAnimationFrame.bind(window)
-    const hold = document.documentElement.dataset
-    hold.still = 'yes'
-    window.requestAnimationFrame = (paint) =>
-      request(function delayed(time) {
-        if (hold.still) request(delayed)
-        else {
-          window.requestAnimationFrame = request
-          paint(time)
+      const cast = readRecord(file, r.story).battle!
+      if (lock) expect(cast.crewIds).toHaveLength(2)
+      else expect(cast.roll).toHaveLength(6)
+      await page.addInitScript(
+        ({ name, file }) => {
+          // A reload must use what the player reached, including a failed save.
+          if (sessionStorage.getItem('placed')) return
+          localStorage.setItem(name, file)
+          sessionStorage.setItem('placed', 'yes')
+        },
+        { name: key(r), file },
+      )
+      await page.goto('./?story=byoc')
+      const film = page.locator('.story-film'),
+        canvas = film.locator('canvas')
+      const shot = async (id: string) => expect(canvas).toHaveAttribute('data-shot', id, { timeout: 36000 })
+      const save = async (name: string) =>
+        page.screenshot({ path: info.outputPath(name + '.jpg'), type: 'jpeg', quality: 94 })
+      const log = page.locator('html')
+      const action = lock ? 'auntOverboard' : 'rescue'
+      const next = lock ? 'wetPlates' : 'shoeBack'
+      if (!lock) {
+        await shot('returnShip')
+        await page.keyboard.press('ArrowRight')
+        await shot('volley')
+        await page.keyboard.press('ArrowRight')
+      }
+      await shot(action)
+      await expect(film.locator('.passage')).toHaveText(lock ? /rival dives/ : /baker is last aboard/)
+      await page.waitForTimeout(lock ? 374 : 1250)
+      await page.keyboard.press('Escape')
+      await expect(film.locator('button[aria-pressed=true]')).toBeVisible()
+      await save('crossing')
+      await page.waitForTimeout(3250)
+      await expect(log).not.toHaveAttribute('data-splashes', /./)
+      // Resume with no animation frames. A wall timer alone would splash
+      // while the rival was on the quay or the baker was still on the ramp.
+      await page.evaluate(() => {
+        const request = window.requestAnimationFrame.bind(window)
+        const hold = document.documentElement.dataset
+        hold.still = 'yes'
+        window.requestAnimationFrame = (paint) =>
+          request(function delayed(time) {
+            if (hold.still) request(delayed)
+            else {
+              window.requestAnimationFrame = request
+              paint(time)
+            }
+          })
+      })
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(4400)
+      const status = await page.evaluate(() => {
+        const log = document.documentElement.dataset
+        delete log.still
+        return [
+          document.querySelector('.story-film button[aria-pressed]')?.getAttribute('aria-pressed'),
+          log.splashes ?? '',
+        ]
+      })
+      expect(status).toEqual(['false', ''])
+      await expect(log).toHaveAttribute('data-splashes', '+', { timeout: 15000 })
+      await save(lock ? 'dive' : 'shoe')
+      await page.keyboard.press('ArrowRight')
+      await shot(next)
+      await page.setViewportSize({ width: 1024, height: 640 })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.keyboard.press('ArrowLeft')
+      await shot(action)
+      await expect(film.getByRole('button', { name: 'Pause scene' })).toHaveCount(0)
+      await save('crossing-still')
+      await page.keyboard.press('ArrowRight')
+      await shot(next)
+      await page.waitForTimeout(4300)
+      await expect(log).toHaveAttribute('data-splashes', '+')
+      if (lock) {
+        await save('plates')
+        for (const id of ['peel', 'falseFloor', 'blankFace']) {
+          await page.keyboard.press('ArrowRight')
+          await shot(id)
+          await save(id)
         }
-      })
-  })
-  await page.keyboard.press('Escape')
-  await page.waitForTimeout(4400)
-  const status = await page.evaluate(() => {
-    const log = document.documentElement.dataset
-    delete log.still
-    return [
-      document.querySelector('.story-film button[aria-pressed]')?.getAttribute('aria-pressed'),
-      log.splashes ?? '',
-    ]
-  })
-  expect(status).toEqual(['false', ''])
-  await expect(log).toHaveAttribute('data-splashes', '+', { timeout: 15000 })
-  await save('shoe')
-  await page.keyboard.press('ArrowRight')
-  await shot('shoeBack')
-  await page.setViewportSize({ width: 1024, height: 640 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.keyboard.press('ArrowLeft')
-  await shot('rescue')
-  await expect(film.getByRole('button', { name: 'Pause scene' })).toHaveCount(0)
-  await save('crossing-still')
-  await page.keyboard.press('ArrowRight')
-  await shot('shoeBack')
-  await page.waitForTimeout(4300)
-  await expect(log).toHaveAttribute('data-splashes', '+')
-  expect(errors).toEqual([])
-})
+        const before = await page.evaluate((k) => localStorage.getItem(k), key(r))
+        expect(readRecord(before!, r.story).battle?.frame).toBe(4)
+        await page.reload()
+        await shot('blankFace')
+        await expect(film.locator('.passage')).toHaveText(/finish it from life/)
+        const latest = readRecord((await page.evaluate((k) => localStorage.getItem(k), key(r)))!, r.story)
+        expect(latest.run).toEqual(r)
+        expect(latest.battle?.frame).toBe(4)
+        expect(latest.battle?.pending).toBeUndefined()
+      }
+      expect(errors).toEqual([])
+    },
+  )

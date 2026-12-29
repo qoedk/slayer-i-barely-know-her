@@ -14,7 +14,7 @@ import { dramatis, storyName, type Character } from '../i18n/storyCast'
 import type { Run } from '../sim/stories'
 import type { Gesture } from '../data/life'
 import type { Scenic } from '../data/storyScenery'
-import { engrave, type Edition } from './storyPrint'
+import { engrave, isPlate, type Edition } from './storyPrint'
 import { dies, printFrame } from './storyProps'
 
 const { teak, bronze, gold, light, plum, ruby, green, spruce, rose, grape, oak } = enamel
@@ -360,6 +360,9 @@ export class Company {
       if (act === 'shut') expression(ease(t, 0.47, 1.269), -0.39, -0.56)
       if (act === 'squint') expression(0.713 * inView, 1.29 * inView, -0.834 * inView)
       if (act === 'smile') head.rotation.z += 0.083 * Math.sin(t * 7) * beat
+    })
+    // Positions can still change after the pose, including on a single still.
+    this.fit(() => {
       shade.visible = root.visible
       shade.position.x = root.position.x
       shade.position.z = root.position.z
@@ -406,6 +409,8 @@ export class Company {
       if (action === 'offer') v.animate(t, 'carry', 0, undefined, false, false)
       else v.animate(t, action)
       if (action !== 'carry' && action !== 'work') v.cargo.visible = false
+    })
+    this.fit(() => {
       shade.visible = v.root.visible
       shade.position.x = v.root.position.x
       shade.position.z = v.root.position.z
@@ -518,7 +523,7 @@ export class Company {
   print(edition: Edition, ...pos: Placement) {
     const obj = this.single('print.' + edition, () => {
       if (!this.prints.has(edition)) this.prints.set(edition, engrave(this.run, edition, this.renderer))
-      const plate = edition === 'supper' || edition === 'standing' || edition === 'blank'
+      const plate = isPlate(edition)
       const frame = printFrame(plate ? 'plate' : edition === 'letter' ? 'stamp' : 'portrait')
       const ink = new T.Mesh(
         plate ? new T.CircleGeometry(0.48, 48) : new T.PlaneGeometry(0.784, 1.025),

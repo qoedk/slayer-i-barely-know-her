@@ -157,6 +157,7 @@ export function crownScout(s: State, b: Battle) {
 export function objectiveHeld(s: State, b: Battle, index: number) {
   if (!b.flags[index]) return false
   if (b.scenario === 'byoc1' && b.phase > 0) return crownAt(b, b.phase === 1 ? 'bridge' : 'quay')
+  if (b.scenario === 'byoc4' && b.phase === 1) return crew(s, b)?.army.length === op.passageCrew
   const runner = crownScout(s, b)
   return !runner || closeTo(runner.position, point(b, 'orchard'), field.radius)
 }
@@ -238,6 +239,16 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     const target = engine || escort.has(group[0]!.id) ? dest : { x: dest.x + dx, z: dest.z + dz }
     return { type: 'march', ids: group.map((u) => u.id), target }
   })
+  // The signal party may still be firing when the counterattack reaches
+  // the launch. Keep the defenders in place and the reinforcing ranks
+  // in their original lanes. Always send at least one soldier.
+  if (mark === 'hawser' && b.sent && s.war.guards.some((g) => g.hp && b.reserve?.includes(g.id))) {
+    const relief = (u: Fighter) => u.path.length || !closeTo(u.position, dest, op.distance)
+    const first = units.some(relief) ? undefined : units[0]
+    const moving = new Set(units.filter((u) => u === first || relief(u)).map((u) => u.id))
+    for (const cmd of commands) if (cmd.type === 'march') cmd.ids = cmd.ids.filter((id) => moving.has(id))
+    return commands.filter((cmd) => cmd.type !== 'march' || cmd.ids.length)
+  }
   if (b.siege && mark === 'perimeter' && s.position.x < palace.gate.x) {
     // Put the guard through the open grille in single file. Reform on
     // the garden side. The Queen follows at the rear of the column.

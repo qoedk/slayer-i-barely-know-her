@@ -55,11 +55,23 @@ export const embarking = {
 export const bakerStep = embarking.head + 5 * embarking.gap
 export const shoeDrop = bakerStep + embarking.shoe * embarking.cross
 export const shoeSplash = shoeDrop + embarking.fall
+export const funeral = {
+  lift: 1.364,
+  exchange: 1.285,
+  jump: 0.621,
+  splash: 1.983,
+  rise: 2.798,
+  wet: { x: 1.487, z: 0.933 },
+}
 
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
   rescue: shoeSplash - 0.166,
+  funeral: funeral.lift + funeral.exchange * 0.46,
+  auntOverboard: funeral.splash - 0.302,
+  wetPlates: 3.654,
+  twelveLids: 2.664,
   backTurned: escapeCues.turn + (escapeCues.beats * escapeCues.beat) / 2,
   gunsHome: escapeCues.fire + 0.163,
 }

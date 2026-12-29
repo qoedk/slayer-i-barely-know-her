@@ -2,7 +2,7 @@ import { fieldBeat } from './storyPercussion'
 import { royalLift } from './sim/storyCarpet'
 import { captionFor, instruments as fieldHints } from './i18n/storyField'
 import { storyField } from './render/storyField'
-import { objectiveView } from './data/storyScenery'
+import { markers, objectiveView } from './data/storyScenery'
 import { courtPalette } from './theme'
 import {storyName} from './i18n/storyCast'
 import {choreography} from './data/stories'
@@ -100,7 +100,10 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     paused.value=true
     checkpoint(state)
   })
-  const view = stage(renderer, court.art, rival.art)
+  const clearing = campaignBook?.battle?.scenario === 'byoc4'
+    ? { at: waypoint(campaignBook.battle, 'riders'), ...markers.lock.towpath }
+    : undefined
+  const view = stage(renderer, court.art, rival.art, clearing)
   const drawStory = campaignBook?.battle ? storyField(view.world,state,campaignBook.run,campaignBook.battle) : undefined
   const drawRealms = realms(view.world, court.art, rival.art)
   let commanding=campaignBook?.battle?.activeCourt??state.realm.setup.faction

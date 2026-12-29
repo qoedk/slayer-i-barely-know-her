@@ -27,7 +27,7 @@ import { blockadeShip } from './sim/storyBreakout'
 import { callWatch } from './sim/storyBanks'
 import { cell } from './sim/terrain'
 import { visibleOpponent } from './sim/scouting'
-import { lockWindow } from './sim/storyBarge'
+import { alongside, lockWindow } from './sim/storyBarge'
 import { complete, durability } from './sim/settlement'
 import { plans } from './data/settlement'
 import { settings as cfg, type Point } from './data/harbour'
@@ -78,6 +78,10 @@ export function Pace({ d }: { d: Desk }) {
       ))}
     </span>
   )
+}
+function lockTimer(b: Battle) {
+  if (b.block === undefined) return h.floodgate
+  return b.heldSites.includes('riders') ? h.lift : h.breaksFree
 }
 function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const s = d.state,
@@ -537,11 +541,16 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {id === 'byoc4' && (
         <>
           {link(
-            locationOf('lock'),
-            h.floodgate + ' · ' + seconds(lockWindow(s, b)),
+            b.block !== undefined && mark === 'hawser' ? b.parade[0]!.at : locationOf('lock'),
+            lockTimer(b) + ' · ' + seconds(lockWindow(s, b)),
             lockWindow(s, b) <= cfg.tick * 10,
           )}
-          {ship && link(ship, h.aboard + ' · ' + ship.army.length + '/' + op.passageCrew)}
+          {ship &&
+            link(
+              ship,
+              h.aboard + ' · ' + ship.army.length + '/' + op.passageCrew,
+              ship.army.length < op.passageCrew,
+            )}
         </>
       )}
       {id === 'byoc7' && (
@@ -701,8 +710,14 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
             ' · ' +
             (p.role === 'barge'
               ? b.block !== undefined
-                ? h.grappled
-                : h.lock + ' ' + ((b.turns ?? 0) + 1) + '/' + cue.locks.length
+                ? alongside(s, b)
+                  ? h.grappled
+                  : h.gateShut
+                : ((p.pause ?? 0) > s.tick
+                    ? h.waitingAt + ' ' + b.turns
+                    : h.lock + ' ' + ((b.turns ?? 0) + 1)) +
+                  '/' +
+                  cue.locks.length
               : p.danger
                 ? h.halt
                 : p.waiting
@@ -757,9 +772,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   const timer = building
     ? h.rafters
     : id === 'byoc4'
-      ? b.block === undefined
-        ? h.floodgate
-        : h.lift
+      ? lockTimer(b)
       : b.deadline === undefined || b.deadline - s.tick > until
         ? h.timer
         : id === 'byoc6'
@@ -841,7 +854,10 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const onCourse =
                 missingScout && runner.path.length > 0 && closeTo(runner.path.at(-1)!, p, field.radius)
               const stalled = missingScout && b.flags[i] && !onCourse
-              const alert = stalled || (awaitingCrown && !returning)
+              const boarding = (m === 'launch' || m === 'lock') && id === 'byoc4'
+              const embarked = boarding ? (crew(s, b)?.army.length ?? 0) : 0
+              const short = boarding && embarked < op.passageCrew && !b.contested?.[i]
+              const alert = stalled || (awaitingCrown && !returning) || (short && !coming)
               const bearers = phase.pick
                 ? Math.min(
                     phase.pick,
@@ -867,17 +883,23 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                         : b.started
                           ? h.lost
                           : h.idle
-              const status = awaitingCrown
-                ? missing
-                  ? h.lostCrown
-                  : returning
-                    ? h.crownComing
-                    : h.sendCrown
-                : stalled
-                  ? h.scoutMarch
-                  : missingScout && b.flags[i]
-                    ? h.advance
-                    : state
+              const status = short
+                ? coming || here.length + embarked > op.passageCrew
+                  ? h.loading
+                  : embarked
+                    ? h.lastHand
+                    : h.manBoat
+                : awaitingCrown
+                  ? missing
+                    ? h.lostCrown
+                    : returning
+                      ? h.crownComing
+                      : h.sendCrown
+                  : stalled
+                    ? h.scoutMarch
+                    : missingScout && b.flags[i]
+                      ? h.advance
+                      : state
               return (
                 <div
                   class="story-target"

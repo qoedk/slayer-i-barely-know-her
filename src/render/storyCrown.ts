@@ -1,3 +1,4 @@
+import { dinner, dive, evidence, mourners, peel, unpack } from './storyFuneral'
 import { PointLight, Vector3 } from 'three'
 import { escapeCues, exposure } from '../data/storyFilm'
 import { boarding, waitingPassengers } from './storyRescue'
@@ -1002,73 +1003,34 @@ export const crownShots = {
       d.look(tween(7.764, 6.531, close), -0.213, tween(1.62, face.y - 0.291, close), -0.126, 0.074)
     })
   },
-  funeral(d) {
-    d.set('river', 9.437, 0, 1.513, 0, 0.235)
-    d.ship('rival', 0, 0, 0, 1.137, false, true)
-    d.prop('coffin', -0.305, 0.944, 1.157, turn, 1.014)
-    d.prop('pennon', 2.122, 0.742, 1.064, 0, 0.978)
-    for (let i = 0; i < 4; i++) d.folk('weaver', i - 1.831, -0.144, 0.049, 'wave', 1.227, 1.081)
-  },
+  funeral: mourners,
   rideLocks(d) {
     d.set('river', 10.267)
     d.prop('bridge', 0)
     mounted(d, 'rival', 1, 4)
   },
   privateSignal(d) {
-    d.set('deck', 7.361)
+    d.set('deck', 9.843, 0, 1.762)
     const q = d.queen('friend', -0.671, 0, 0.319, 'show')
     carried(d, q, 'seal', 1, 1.512)
     d.prop('pennon', 1.452, -0.541)
   },
-  auntOverboard(d) {
-    d.set('river', 9.109, 0, 1.386, 0, 0.346)
-    d.ship('rival', -2.772, -1.536, 0.186, 0.852)
-    d.move(d.prop('coffin', -0.877, 0.03, 1.118, 1.191, 0.871), [2.747, 0.135, 0.277], 0, 3.392, 0.166)
-    const q = d.queen('rival', -2.73, -0.523, 0.984, 'surrender', 2, 0.817, 0.797)
-    d.move(q.root, [1.292, -1.511, 0.821], 0.56, 2.215, 1.397)
-    d.during((t) => (q.root.rotation.x = 1.36 * (ease(t, 0.69, 1.855) - ease(t, 1.918, 2.546))))
-    splash(d, 1.135, 0.632, 1.426, 21)
-  },
-  wetPlates(d) {
-    d.set('deck', 6.986, 0, 1.293, 0, 0.461)
-    d.prop('coffin', 0, -0.365, 1.833, turn)
-    for (let i = 0; i < 8; i++) {
-      const plate = d.print(i % 2 ? 'blank' : 'supper', 0, -0.319, 0.83, 0, 0.935)
-      d.move(
-        plate,
-        [((i % 4) - 1.5) * 1.312, 0.027 + Math.floor(i / 4) * 1.21, 0.989 - (i % 2) * 0.258],
-        i * 0.146,
-        1.579 + i * 0.146,
-        0.626,
-      )
-    }
-  },
-  peel(d) {
-    d.set('deck', 5.437, 0, 1.186)
-    d.queen('rival', -1.032, -0.432, 0.724, 'squint')
-    d.folk('porter', 1.06, 0, Math.PI, 'work', 1.713)
-    d.move(d.prop('plate', 1.029, 0.251, 0.699, 0, 0.567), [-0.496, 1.315, 0.895], 0.72, 1.518, 0.287)
-  },
-  falseFloor(d) {
-    press(d)
-    for (const i of sides) d.prop('bag', i * 1.041, 0.539, 0.798, -0.377 * i, 1.065)
-    d.move(d.titling([ink.bill], [0, 1.312, 0.851], 1.57, 0.344), [0, 1.716, 0.853], 0.221, 1.937)
-  },
+  auntOverboard: dive,
+  wetPlates: unpack,
+  peel,
+  falseFloor: evidence,
   blankFace(d) {
-    d.set('deck', 3.534, 0, 1.65)
-    const plate = d.print('blank', 0, 0.566, 1.096, 0, 0.95)
-    d.during((t) => (plate.rotation.y = -0.12 + 0.344 * (1 - ease(t))))
+    d.set('deck', 4.197, 0, 1.601, 0, 0.068)
+    const plate = d.print('blank', 0, 0.566, 1.199, 0, 0.95)
+    d.during((t) => (plate.rotation.y = -0.084 + 0.36 * (1 - ease(t))))
   },
   printingPass(d) {
     press(d)
-    d.prop('letter', 0, 1, 1.374, 0.042, 1.051)
+    const pass = d.titling([ink.royalPass], [0, 1.278, 1.062], 1.906, 0.461)
+    d.move(pass, [0, 1.642, 1.418], 0.692, 2.184)
+    d.move(d.prop('seal', 0, 1.157, 0.968, 0, 2.498), [0.731, 1.273, 1.531], 1.863, 2.578)
   },
-  twelveLids(d) {
-    d.set('supper', 11.123, 0, 1.149, 0, 0.463)
-    for (let i = -1; i <= 1; i++) d.prop('table', i * 3.314, 0.665)
-    for (let i = 0; i < 12; i++) d.prop('lunch', 0.802 * (i - 5.5), 0.568, 0.728, 0.023, 1.051)
-    d.move(d.queen('rival', 1.978, -0.426, turn, 'march').root, [6.379, 0, -0.42], 0, 3.592)
-  },
+  twelveLids: dinner,
   figs(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'garden', 'show', 'smile')
     pass(d, 'bag', hero, friend, 0.731, -0.441)

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { escapeCues, marchSounds, shoeSplash } from './data/storyFilm'
+import { escapeCues, funeral, marchSounds, shoeSplash } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
 import { performanceFor } from './i18n/storyVoices'
 import { storyText as t } from './i18n/stories'
@@ -24,7 +24,8 @@ function motion() {
 // The camera can advance more slowly than wall time on a busy GPU.
 // Effects tied to a gesture follow frames. Stills and caption-only scenes
 // keep a pausable timer so an unavailable picture never suppresses a cue.
-type FilmClock = { moving: boolean; frame?: (milliseconds: number) => void }
+type Effects = readonly (readonly [number, string])[]
+type FilmClock = { cues: Effects; moving: boolean; frame?: (milliseconds: number) => void }
 type PictureProps = {
   clock?: FilmClock
   run: Run
@@ -97,7 +98,7 @@ export function Picture({
     </div>
   )
 }
-function effects(beat: Beat): readonly (readonly [number, string])[] {
+function gestures(beat: Beat): Effects | undefined {
   if (beat.shot === 'backTurned')
     return Array.from(
       { length: escapeCues.beats },
@@ -105,6 +106,9 @@ function effects(beat: Beat): readonly (readonly [number, string])[] {
     )
   if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
   if (beat.shot === 'rescue' && beat.effect) return [[shoeSplash * 1000, beat.effect]]
+  if (beat.shot === 'auntOverboard' && beat.effect) return [[funeral.splash * 1000, beat.effect]]
+}
+function effects(beat: Beat): Effects {
   if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
   if (beat.shot === 'tapThree') return marchSounds.knocks
   return beat.effect ? [[0, beat.shot === 'cancel' ? 'knock' : beat.effect]] : []
@@ -159,7 +163,7 @@ function Caption({
   const sounded = useRef(0)
   useEffect(() => {
     if (!ready || stop) return
-    const cues = effects(beat)
+    const cues = clock?.cues ?? effects(beat)
     const sound = (i: number, kind: string) => {
       sounded.current = i + 1
       if (!document.hidden && audible.peek()) harbourSound(kind)
@@ -221,13 +225,10 @@ export function StoryFilm({ run, part, choice, frame = 0, remember, finish, labe
   const beat = lines[i]!
   const last = i + 1 === lines.length
   const cut = beat.shot + '.' + take
-  const clock = useMemo<FilmClock | undefined>(
-    () =>
-      beat.shot === 'rescue' || beat.shot === 'backTurned' || beat.shot === 'gunsHome'
-        ? { moving: false }
-        : undefined,
-    [cut],
-  )
+  const clock = useMemo<FilmClock | undefined>(() => {
+    const cues = gestures(beat)
+    return cues ? { cues, moving: false } : undefined
+  }, [cut, beat])
   const cast = useMemo(
     () => (part === 'won' && choice ? { ...run, orders: run.orders + choice } : run),
     [id, part, choice],

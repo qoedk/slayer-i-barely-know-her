@@ -1,5 +1,10 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · Six men to carry an aunt
+
+- [760 pursuits](../QUALIFICATION.md#the-procession-through-the-locks) finished after preserving the defenders at the bank. The first run lost 76 launches. The deliberate split parties still sank some launches and missed the lock. A retry leaves the fourth order open. A late move away from the bank resets the hold, even through a save.
+- [The procession](../REVIEW.md#the-procession-on-the-water) includes two lanes, a closing gate, the riders and the signal crew and all twenty boats. The exchange of hats, the dive, both sets of kneeling figures, the evidence and both replies follow the cast. The same blank standing face is painted in the last chapter.
+
 ## 29 December 2026 · The woman who came back
 
 - [760 island runs](../QUALIFICATION.md#rescue-at-the-quay) kept their times with the six workers in separate places. All 96 earlier records from the island and three finales resumed successfully. The scout and the carrier both recovered with a second order after long delays.

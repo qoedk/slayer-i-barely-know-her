@@ -36,6 +36,12 @@ The small chapter record keeps the last successful prefix, cast and archive. It 
 
 See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
 
+### Boarding at the locks
+
+Crown 4 keeps the version 1 record and reads the approach from the third order. `battle.block` stores the tick when the barge stops. Riders can close the lock before the two guards board. A private signal can intercept the procession even during one of the pauses. The saved position must fit the route, pause, clock and approach. The launch, court and two passengers are checked against the world and `battle.crewIds`. A saved single sentry can still call for support.
+
+Leaving the bank cancels the continuous hold. Reloading does not renew the time before escape. Use **March** again to send help. Old ship controls cannot sail away with the guards or disembark them. On a loss, retry the pursuit with the first three decisions intact. The fourth is made after boarding. [The lock trials](QUALIFICATION.md#missed-boarding-and-retry) include 84 earlier records and a reload one tick before the last possible success.
+
 ### Rescue at the quay
 
 The first Crown rescue and the last boat in Pact keep the same version 1 records. `battle.flagship` is the friend's warship on the island and the hero's transport at the last landing. Both use the same berth. The roll keeps the order of the six villagers, ending with the baker in chapter 1. The next walker may reach the water between the ten-tick roll calls. The ship can therefore have exactly one extra passenger, with the right worker ID and ship assignment.

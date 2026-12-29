@@ -7,6 +7,7 @@ import { complete } from '../src/sim/settlement'
 import { departure, fleet } from '../src/data/stories'
 import { cell, water } from '../src/sim/terrain'
 import { crew } from '../src/sim/storyEvents'
+import { alongside, lockArrival, lockWindow } from '../src/sim/storyBarge'
 import { atCheckpoint, fromRoute, play, reference } from '../tests/storyPlay'
 
 const chapter = Number(process.argv[2] ?? 2)
@@ -24,7 +25,9 @@ console.log(
           ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
           : chapter === 3
             ? 'entry,hits,opened,entered,found,rescued,escorts'
-            : 'board,launch,cleared,post,escort,health,shots'),
+            : chapter === 4
+              ? 'route,first,last,locks,block,position,hold,hull'
+              : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
@@ -48,6 +51,8 @@ for (const hero of factions)
         dropped = 0,
         recovered = 0
       const boarding: number[] = []
+      let held = 0,
+        turns = 0
       let extra = 0,
         releaseTick = 0,
         builtTick = 0
@@ -74,6 +79,25 @@ for (const hero of factions)
           if ([taken, dropped, recovered, b.rescue, b.salvo, boarding.at(-1)].includes(s.tick)) {
             atCheckpoint(s, b, r)
             extra++
+          }
+        }
+        if (chapter === 4 && !b.lost) {
+          const launch = crew(s, b)
+          const before = boarding.length
+          if (launch) {
+            assert.equal(launch.court, r.orders[2] === 'A' ? rival : friend)
+            while (boarding.length < launch.army.length) boarding.push(s.tick)
+            assert.deepEqual(
+              launch.army.map((u) => u.id),
+              b.crewIds ?? [],
+            )
+          }
+          if (b.block === undefined) assert.equal(lockWindow(s, b) + s.tick, lockArrival(2))
+          if (b.held && b.block && !held) held = s.tick
+          if (before !== boarding.length || b.block === s.tick || held === s.tick || (b.turns ?? 0) > turns) {
+            atCheckpoint(s, b, r)
+            extra++
+            turns = b.turns ?? 0
           }
         }
         if (chapter === 7) {
@@ -177,39 +201,50 @@ for (const hero of factions)
                 boarding.length,
                 crew(s, b)?.hp,
               ]
-            : chapter === 7
+            : chapter === 4
               ? [
                   b.heldSites[0],
-                  b.heldSites[1],
-                  b.heldSites[2],
-                  releaseTick || '',
-                  b.saved?.length,
-                  builtTick || '',
-                  b.control?.hall,
+                  boarding[0],
+                  boarding[1],
+                  turns,
+                  b.block,
+                  b.parade[0]!.at.z.toFixed(3),
+                  held || '',
+                  crew(s, b)?.hp,
                 ]
-              : jail
+              : chapter === 7
                 ? [
-                    b.entry,
-                    r.orders[0] === 'A' ? 'orchestra' : 'gallery',
-                    b.released[0],
-                    jail.freed,
-                    jail.opened,
-                    jail.saved,
-                    jail.shots,
-                    jail.arrived?.length,
-                    s.war.yrsa.hp,
+                    b.heldSites[0],
+                    b.heldSites[1],
+                    b.heldSites[2],
+                    releaseTick || '',
+                    b.saved?.length,
+                    builtTick || '',
+                    b.control?.hall,
                   ]
-                : house
+                : jail
                   ? [
                       b.entry,
-                      house.hits,
-                      house.opened,
-                      house.entered,
-                      house.found,
-                      house.rescued,
-                      house.arrived?.length,
+                      r.orders[0] === 'A' ? 'orchestra' : 'gallery',
+                      b.released[0],
+                      jail.freed,
+                      jail.opened,
+                      jail.saved,
+                      jail.shots,
+                      jail.arrived?.length,
+                      s.war.yrsa.hp,
                     ]
-                  : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
+                  : house
+                    ? [
+                        b.entry,
+                        house.hits,
+                        house.opened,
+                        house.entered,
+                        house.found,
+                        house.rescued,
+                        house.arrived?.length,
+                      ]
+                    : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
@@ -219,6 +254,16 @@ for (const hero of factions)
         if (dropped) assert.ok(dropped < recovered)
         assert.equal(boarding.length, fleet.passengers)
         assert.equal(crew(s, b)?.court, friend)
+        assert.equal(b.pending, choice)
+      }
+      if (chapter === 4) {
+        const riders = r.orders[2] === 'A'
+        assert.deepEqual(b.heldSites, riders ? ['riders', 'lock'] : ['signal', 'launch', 'hawser'])
+        assert.equal(boarding.length, 2)
+        assert.ok(alongside(s, b))
+        assert.ok(held && held >= b.block!)
+        if (riders) assert.equal(b.block, lockArrival(2))
+        else assert.ok(boarding[1]! < b.block!)
         assert.equal(b.pending, choice)
       }
       if (chapter === 7) {

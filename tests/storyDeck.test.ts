@@ -1,4 +1,4 @@
-import { Box3, Mesh, Triangle, Vector3 } from 'three'
+import { Box3, Group, Mesh, Triangle, Vector3 } from 'three'
 import { expect, test } from 'vitest'
 import {
   boardingSpot,
@@ -10,6 +10,14 @@ import {
 } from '../src/data/storyFilm'
 import { courts } from '../src/i18n/registry'
 import { makeHull } from '../src/render/realms'
+import { district } from '../src/data/storyMaps'
+import { markers } from '../src/data/storyScenery'
+import { settings } from '../src/data/harbour'
+import { crew } from '../src/sim/storyEvents'
+import { registerHull } from '../src/render/storyDeck'
+import { funeralBarge, towpath } from '../src/render/storyLocks'
+import { lockParty } from './storyEscort'
+import { fixed } from './storyPlay'
 
 // Use triangles rather than just the corners of a fitting. The landing
 // can pass through the middle of a roof with all four corners outside.
@@ -98,4 +106,41 @@ test('the reduced motion frame catches the shoe in flight with everyone across',
   const finalStep = cue.head + 5 * cue.gap + cue.cross
   expect(stills.rescue).toBeGreaterThan(finalStep)
   expect(stills.rescue).toBeLessThan(shoeSplash)
+})
+
+test('every launch and funeral barge clears the bank, both bridges and the lowered gate', () => {
+  const { s, b } = lockParty({ ...fixed, orders: 'AAA' }, 1, 872)
+  const ship = crew(s, b)!
+  const group = new Group()
+  const draw = towpath(group, s, b)
+  const at = b.parade[0]!.at
+  const barges: Box3[] = []
+  const launches: Box3[] = []
+  // Exercise the same heading and loaded hull as the renderer, at the
+  // crest of the bob. The inner rail hangs below the bridge surface.
+  const ceiling = settings.height + district.rise - 0.265
+  const gate = markers.lock.gate + 0.225
+  for (const [i, { id, art }] of courts.entries()) {
+    const launch = makeHull(art.ships, ship.kind)
+    launch.scale.setScalar(1.28)
+    launch.position.set(ship.x, 0.25, ship.z)
+    registerHull(ship, launch)
+    draw()
+    const barge = funeralBarge(i)
+    barge.position.set(at.x, 0.234, at.z)
+    barge.rotation.y = Math.PI
+    const a = new Box3().setFromObject(launch, true)
+    const p = new Box3().setFromObject(barge, true)
+    for (const box of [a, p]) {
+      expect(box.isEmpty(), id).toBe(false)
+      expect(box.max.y, id).toBeLessThan(ceiling)
+      expect(box.min.z, id).toBeGreaterThan(gate)
+      expect(box.min.x, id).toBeGreaterThan(district.river - markers.lock.sill)
+      expect(box.max.x, id).toBeLessThan(district.river + markers.lock.sill)
+    }
+    launches.push(a)
+    barges.push(p)
+  }
+  // The private signal can put a different court in the second lane.
+  for (const a of launches) for (const p of barges) expect(p.min.x - a.max.x).toBeGreaterThan(0.14)
 })

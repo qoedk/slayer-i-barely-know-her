@@ -1,7 +1,7 @@
 import { gardenStyle } from '../data/gardens'
 import type {Civilisation} from '../i18n/civilisation'
 import { checkShaders } from './shaderCheck'
-import { wilds } from './wilds'
+import { wilds, type Clearing } from './wilds'
 import type { State } from '../sim/harbour'
 import * as T from 'three'
 import { settings as cfg } from '../data/harbour'
@@ -14,7 +14,7 @@ import { vec } from './craft'
 import { graphicsProfiles, type GraphicsMode } from '../data/graphics'
 import { graphicsMode } from '../graphics'
 
-export function stage(renderer: T.WebGLRenderer, art:Civilisation['art'], rival = art) {
+export function stage(renderer: T.WebGLRenderer, art:Civilisation['art'], rival = art, clearing?: Clearing) {
   const canvas = renderer.domElement
   checkShaders(renderer)
   renderer.shadowMap.enabled = true
@@ -48,7 +48,7 @@ export function stage(renderer: T.WebGLRenderer, art:Civilisation['art'], rival 
   scene.add(sky, sun, sun.target, rim)
   const planted = gardenStyle(art.architecture) || gardenStyle(rival.architecture)
   const { world, animate, life } = village(art, planted)
-  const updateWorld = wilds(world, planted)
+  const updateWorld = wilds(world, planted, clearing)
   scene.add(world)
   const water = fjord()
   world.add(water.water)

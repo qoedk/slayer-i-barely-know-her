@@ -3,7 +3,7 @@ import { registerTufts } from './garden-grass'
 import { homeX, homeZ } from '../data/realm'
 import * as T from 'three'
 import { campaign } from '../data/expansion'
-import { settings } from '../data/harbour'
+import { settings, type Point } from '../data/harbour'
 import { delta, region as r, posts, caches } from '../data/realm'
 import type { State } from '../sim/harbour'
 import {crane} from '../data/crane'
@@ -63,7 +63,8 @@ export function palm() {
   }
   return b.mesh()
 }
-function terrain(world: T.Group, planted: boolean) {
+export type Clearing = { at: Point; radius: number; height: number }
+function terrain(world: T.Group, planted: boolean, clearing?: Clearing) {
   const detail = new T.Group(), distant = new T.Group()
   world.add(detail, distant)
   const base = texture()
@@ -199,7 +200,11 @@ function terrain(world: T.Group, planted: boolean) {
           const y = landscapeHeight(x, z)
           if (kind === 'forest') {
             for (let j = 0; j < (landscape?.tree === 'kapok' ? 1 : 2); j++) {
-              const h = landscape?.tree === 'kapok' ? rand(3.6,5.1) : rand(2.4, 5.55)
+              // Trim only the canopy over an objective. Preserve the seed,
+              // forest cells, paths and tree count across reloads.
+              const full = landscape?.tree === 'kapok' ? rand(3.6,5.1) : rand(2.4, 5.55)
+              const h = clearing && Math.hypot(x - clearing.at.x, z - clearing.at.z) <= clearing.radius
+                ? Math.min(clearing.height, full) : full
               const grove=landscape?.tree==='cedar' ? .25+.75*hash(i,52):japanMap?hash(i,52):0
               const stamps=grove>.72?pink:grove>.49?canes:trees
               stamps.push([
@@ -267,8 +272,8 @@ function chest() {
   b.box([0, 1.68, 0], [0.24, 0.24, 0.24], 0xffda73, [0, 0, 0.79])
   return b.mesh()
 }
-export function wilds(world: T.Group, planted = false) {
-  const stones = terrain(world, planted)
+export function wilds(world: T.Group, planted = false, clearing?: Clearing) {
+  const stones = terrain(world, planted, clearing)
   const japanese = japanMap || landscape?.tree==='cedar'
   const breeze = japanMap ? strait(world)
     : japanese ? driftingPetals(world, [caches[3]!, { x: 71, z: -40 }, { x: 151, z: -50 }])

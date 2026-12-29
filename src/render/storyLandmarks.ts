@@ -53,7 +53,7 @@ function bridge(g: Batch) {
     g.box([0, 0.075, i * 2.058], [7.733, 0.024, 0.102], bread)
   }
 }
-function highBridge(g: Batch) {
+function highBridge(g: Batch, rail = g) {
   const { span, ramp, halfPaving } = district
   const foot = span + ramp
   // Keep the entire channel clear under the crown of the bridge. The
@@ -79,14 +79,14 @@ function highBridge(g: Batch) {
     for (const dir of both) {
       for (const h of [-0.136, 0.426]) {
         const z = dir * (halfPaving - 0.114)
-        g.rod([a, from + h, z], [b, to + h, z], h < 0 ? 0.129 : 0.069, h < 0 ? bark : gold)
+        rail.rod([a, from + h, z], [b, to + h, z], h < 0 ? 0.129 : 0.069, h < 0 ? bark : gold)
       }
       for (let j = 0; j < 3; j++) {
         const x = a + (j * (b - a)) / 3,
           z = dir * (halfPaving - 0.114)
         const y = bridgeRise(x)
-        g.rod([x, y - 0.196, z], [x, y + 0.554, z], 0.092, teak)
-        g.rock([x, y + 0.623, z], [0.12, 0.165, 0.12], light)
+        rail.rod([x, y - 0.196, z], [x, y + 0.554, z], 0.092, teak)
+        rail.rock([x, y + 0.623, z], [0.12, 0.165, 0.12], light)
       }
     }
   }
@@ -95,11 +95,17 @@ function highBridge(g: Batch) {
       for (let n = 0; n < 3; n++) {
         const x = d * (span + 0.485 + n * 0.863),
           top = bridgeRise(x)
-        g.box([x, top / 2 - 0.387, z], [0.884, top + 0.64, 0.425], n % 2 ? teak : bark)
+        rail.box([x, top / 2 - 0.387, z], [0.884, top + 0.64, 0.425], n % 2 ? teak : bark)
       }
-      g.rod([d * (foot - 0.232), 0, z], [d * (span + 0.304), district.rise - 0.514, z], 0.147, bronze)
+      rail.rod([d * (foot - 0.232), 0, z], [d * (span + 0.304), district.rise - 0.514, z], 0.147, bronze)
     }
   }
+}
+export function lockBridge() {
+  const deck = new Batch(true),
+    rail = new Batch(true)
+  highBridge(deck, rail)
+  return { span: deck.mesh(), rail: rail.mesh() }
 }
 function arch(g: Batch, flower: boolean) {
   for (const i of both) {

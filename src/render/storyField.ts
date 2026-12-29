@@ -20,6 +20,7 @@ import { Batch, glow } from './craft'
 import { propModel, enamel, dies, type Prop } from './storyProps'
 import { fittings, landmark, type Landmark } from './storyLandmarks'
 import { processions } from './storyProcession'
+import { towpath } from './storyLocks'
 import { prisoners } from './storyPrison'
 import { onDeck } from './storyDeck'
 import { lotusBattle, rope, volley } from './storyNaval'
@@ -204,8 +205,10 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     parts.set(m, art)
     seen.add(address)
   }
-  for (const z of district.crossings)
-    object(b.pools ? 'shoal' : 'highBridge', { x: district.river, z }, b.pools ? 0 : y)
+  if (b.scenario === 'byoc4') actors.push(towpath(group, s, b))
+  else
+    for (const z of district.crossings)
+      object(b.pools ? 'shoal' : 'highBridge', { x: district.river, z }, b.pools ? 0 : y)
   function furnish() {
     // Both routes are visible from the outset. Only one receives orders.
     for (const choice of ['A', 'B'] as const) {

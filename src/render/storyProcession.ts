@@ -13,6 +13,7 @@ import { rankAt } from '../sim/storyReception'
 import { courtFor } from '../i18n/registry'
 import { dramatis } from '../i18n/storyCast'
 import { makeHull } from './realms'
+import { funeralBarge } from './storyLocks'
 import { makeVillager, type VillagerRole } from './villagers'
 import { Batch } from './craft'
 import { propModel, enamel, type Prop, loop } from './storyProps'
@@ -116,18 +117,7 @@ function processionActor(style: Procession['role'], r: Run, serial: number) {
     root.add(ship, queen.root)
     acts.push((t) => queen.animate(t, 0, 0.164))
   } else if (style === 'barge') {
-    const hull = makeHull(courtFor(r.rival).art.ships, 0),
-      coffin = propModel('coffin')
-    hull.scale.set(2.435, 1.44, 1.848)
-    hull.rotation.y = Math.PI / 2
-    coffin.position.y = 0.517
-    root.add(hull, coffin)
-    for (const i of [-1, 1]) {
-      const flag = propModel('pennon', true)
-      flag.position.set(-0.361, 0.411, 1.373 * i)
-      flag.scale.setScalar(0.841)
-      root.add(flag)
-    }
+    root.add(funeralBarge(r.rival))
   } else if (style === 'thief' || style === 'cavalry') {
     const rider = makeVillager(
       'weaver',

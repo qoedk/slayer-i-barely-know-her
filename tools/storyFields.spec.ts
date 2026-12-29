@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
-import { dropCrown, guardAtQuay, shortOfBridge, splitEscort } from '../tests/storyEscort'
+import { dropCrown, guardAtQuay, lockParty, shortOfBridge, splitEscort } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
 import { breakout, evening } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
@@ -60,6 +60,13 @@ const views: View[] = [
   ['lostCrown', 'AAAAABB', 1, 'B', 'bridge', 30, 'Recover · Crown'],
   ['boarding', 'AAAAABB', 1, 'A', 'bridge', 99, '/6'],
   ['embarked', 'AAAAABB', 1, 'A', 'bridge', 99, '6/6'],
+  ['lastLock', 'AAAAABB', 4, 'A', 'riders', 46, 'Last lock'],
+  ['lockMooring', 'AABAABB', 4, 'A', 'launch', 29, 'Boarding party'],
+  ['firstLock', 'AAAAABB', 4, 'A', 'lock', 148, 'Funeral barge'],
+  ['gateShut', 'AAAAABB', 4, 'B', 'lock', 676, 'Gate opens'],
+  ['emptyBoat', 'AAAAABB', 4, 'A', 'lock', 1, 'Funeral barge'],
+  ['alongside', 'AABAABB', 4, 'A', 'hawser', 118, 'Barge breaks free'],
+  ['lateLaunch', 'AABAABB', 4, 'B', 'hawser', 55, 'Boarding party'],
   ['riders', 'AAAAABB', 4, 'A', 'lock', 140, 'Boarding party'],
   ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
   ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
@@ -181,12 +188,19 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const r = {
       ...fromRoute(route, chapter - 1),
       owner,
-      ...(name === 'occupied' ? { hero: 14, friend: 19 } : {}),
+      ...(name === 'occupied' || name === 'lockMooring' ? { hero: 14, friend: 19 } : {}),
     }
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    const delay = name === 'salvo' || name === 'holdThief' ? 240 : name === 'lateThief' ? 360 : 30
+    const delay =
+      name === 'lateLaunch' || name === 'lockMooring'
+        ? 120
+        : name === 'salvo' || name === 'holdThief'
+          ? 240
+          : name === 'lateThief'
+            ? 360
+            : 30
     play(r, tactic, false, delay, (s, b) => {
       if (
         record ||
@@ -203,6 +217,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
       if (name === 'boarding' && b.roll?.length !== 1) return
       if (name === 'embarked' && b.roll?.length !== 6) return
+      if (name === 'emptyBoat') {
+        const boat = lockParty(r, 1, 872)
+        s = boat.s
+        b = boat.b
+      }
       if (name === 'lateQuay') {
         const guard = guardAtQuay(s, b, r)
         s = guard.s
@@ -278,6 +297,22 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
     }
     await shot('survey')
+    if (name === 'emptyBoat') {
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+      await expect(target).toContainText('Need three ashore')
+      await expect(hud).toContainText('Boarding party · 0/2')
+      await expect(hud).toContainText('Funeral barge · At the gate')
+      await expect(hud.locator('time')).toHaveAttribute('title', 'Gate opens')
+    }
+    if (name === 'gateShut') await expect(hud).toContainText('Funeral barge · Alongside')
+    if (name === 'alongside') {
+      await expect(hud.locator('time')).toHaveAttribute('title', 'Barge breaks free')
+      const at = initial.battle!.parade[0]!.at
+      const x = await page.evaluate((p) => window.__game.project(p).x - innerWidth / 2, at)
+      expect(Math.abs(x)).toBeLessThan(3)
+      await expect(hud).not.toContainText('Last lock')
+    }
     if (name === 'lateThief') await expect(hud).toContainText('Crown thief escaping')
     if (name === 'holdThief') {
       await expect(hud).not.toContainText('Crown thief escaping')
@@ -365,6 +400,11 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     expect(blocked).toEqual([])
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
+    if (name === 'emptyBoat' || name === 'lateLaunch') {
+      await expect(hud).toContainText('Boarding party · 2/2')
+      await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'reveal', { timeout: 35000 })
+      await shot('aboard')
+    }
     if (name === 'lateQuay') {
       await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'reveal', { timeout: 35000 })
       await shot('arrived')

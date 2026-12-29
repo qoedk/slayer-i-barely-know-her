@@ -9,15 +9,24 @@ import type { Fighter } from './battle'
 import type { Battle } from './storyBattle'
 import { closeTo, crew, travel } from './storyEvents'
 
-// A trip through the locks is one continuous pursuit. The HUD estimates
-// the arrival of the coffin from the remaining channel and lock pauses.
-// Only the barge itself can trigger an escape.
+// The barge travels down a straight channel. It moves on the tick it
+// reaches a lock and again on the release tick, so only the intervening
+// ticks count as a stop. A signal can stop it short of any lock.
+export function lockArrival(index: number) {
+  const channel = district.mouth.z - cue.locks[index]!
+  return Math.ceil((channel * cfg.tick) / cue.bargeSpeed) + index * (op.lockPause - 1)
+}
 export function lockWindow(s: State, b: Battle) {
-  const scow = b.parade[0]!
-  if (b.block !== undefined) return Math.max(0, b.block + op.lockHalt - s.tick)
-  const open = Math.max(0, cue.locks.length - 1 - (b.turns ?? 0))
-  const transit = Math.ceil((Math.max(0, scow.at.z - cue.lastLock.z) * cfg.tick) / cue.bargeSpeed)
-  return transit + open * op.lockPause + Math.max(0, (scow.pause ?? 0) - s.tick)
+  const end = b.block === undefined ? lockArrival(cue.locks.length - 1) : b.block + op.lockHalt
+  return Math.max(0, end - s.tick)
+}
+export function alongside(s: State, b: Battle) {
+  const launch = crew(s, b)
+  return (
+    b.block !== undefined &&
+    launch?.army.length === op.passageCrew &&
+    closeTo(launch, b.parade[0]!.at, op.lockReach)
+  )
 }
 
 export function boarding(s: State, b: Battle, mark: Mark, bank: Fighter[]) {
@@ -64,5 +73,5 @@ export function boarding(s: State, b: Battle, mark: Mark, bank: Fighter[]) {
   } else if (s.tick - b.block > op.lockHalt) b.lost = 'barge'
   if (mark === 'launch') return !!manned
   if (mark !== 'lock' && mark !== 'hawser') return true
-  return !!manned && b.block !== undefined && closeTo(launch, scow.at, op.lockReach)
+  return alongside(s, b)
 }

@@ -35,11 +35,12 @@ import {
   setupFor,
 } from './stories'
 import { processionRoles } from './storyEvents'
+import { alongside, lockArrival } from './storyBarge'
 import { lineEnd } from './storyReception'
 import { plan, beforeOrder, afterOrder, limit } from './storyPlan'
 import type { State } from './harbour'
 import type { Battle } from './storyBattle'
-import type { Point } from '../data/harbour'
+import { settings as cfg, type Point } from '../data/harbour'
 import { length as cells, sq } from './terrain'
 import { complete } from './settlement'
 
@@ -637,6 +638,88 @@ function validRescue(s: State, b: Battle, r: Run) {
   )
 }
 
+// The final gate closes on arrival. A semaphore interception stops
+// the barge before it moves on that tick, even during a lock pause.
+function validLocks(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'byoc4') return true
+  const barge = b.parade[0]!
+  const riders = r.orders[2] === 'A'
+  const last = lockArrival(cue.locks.length - 1)
+  const caught = b.block !== undefined
+  const time = caught ? b.block! - (riders ? 0 : 1) : s.tick
+  if (
+    barge.arrived ||
+    barge.start ||
+    barge.waiting ||
+    barge.danger ||
+    (caught
+      ? !b.phase ||
+        !b.block ||
+        b.block > s.tick ||
+        s.tick - b.block > op.lockHalt ||
+        (riders ? b.block !== last : b.phase < 2 || b.block > last)
+      : s.tick >= last) ||
+    b.assists.includes('signal') !== (!riders && b.phase > 0) ||
+    b.landed ||
+    b.deadline !== undefined
+  )
+    return false
+  let stopped = 0,
+    turns = 0,
+    pause: number | undefined
+  for (let i = 0; i < cue.locks.length - 1; i++) {
+    const arrival = lockArrival(i)
+    if (time < arrival) break
+    stopped += Math.min(op.lockPause - 1, time - arrival)
+    turns++
+    pause = arrival + op.lockPause
+  }
+  const expected = district.mouth.z - ((time - stopped) * cue.bargeSpeed) / cfg.tick
+  if (
+    (b.turns ?? 0) !== turns ||
+    barge.pause !== pause ||
+    barge.at.x !== district.river ||
+    Math.abs(barge.at.z - expected) > 1e-6 ||
+    barge.path.at(-1)?.z !== cue.floodgate.z ||
+    barge.path.some((p, i) => {
+      const step = (barge.path[i - 1] ?? barge.at).z - p.z
+      return p.x !== district.river || step < 0 || step > region.unit
+    })
+  )
+    return false
+  if (!b.phase) return b.flagship === undefined && !b.crewIds && !caught
+  const launch = s.realm.ships.find((v) => v.id === b.flagship)
+  const ready = launch?.army.length === op.passageCrew
+  const alongsideRequired =
+    b.heldSites.includes(riders ? 'lock' : 'hawser') ||
+    (!!b.held && b.phase === (riders ? 1 : 2)) ||
+    (caught && !riders)
+  if (
+    !launch ||
+    !launch.id ||
+    launch.hp <= 0 ||
+    launch.court !== (riders ? r.rival : r.friend) ||
+    launch.kind !== cue.raft ||
+    launch.queen ||
+    launch.drop ||
+    launch.crew.length ||
+    s.aboard === launch.id ||
+    launch.x !== district.launchLane ||
+    launch.path.some((p) => p.x !== district.launchLane) ||
+    ((riders || b.phase === 1) &&
+      (launch.path.length || launch.z !== (riders ? cue.lastLock.z : district.moorings.z))) ||
+    launch.army.length > op.passageCrew ||
+    launch.army.length !== (b.crewIds?.length ?? 0) ||
+    launch.army.some((u, i) => !u.hp || u.id !== b.crewIds?.[i]) ||
+    (!riders && (b.phase >= 2 || b.held) && !ready) ||
+    (alongsideRequired && (!alongside(s, b) || launch.path.length)) ||
+    (b.reserve?.length &&
+      (b.reserve.length !== op.waveSize ||
+        b.reserve.some((n) => !n || n >= s.war.next || n === launch.id || b.crewIds?.includes(n))))
+  )
+    return false
+  return true
+}
 // The gate, six prisoners and the one paid site all belong to this return
 // to the capital. The roll at the quay is a separate chapter's manifest.
 function validHome(s: State, b: Battle, r: Run) {
@@ -922,6 +1005,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     return false
   if (
     !validRescue(s, b, r) ||
+    !validLocks(s, b, r) ||
     !validHome(s, b, r) ||
     !validAssault(s, b, r) ||
     !validRiver(s, b, r) ||
