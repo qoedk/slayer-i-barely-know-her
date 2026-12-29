@@ -2,9 +2,17 @@ import { expect, test } from '@playwright/test'
 import { geography } from '../src/data/geography'
 import { rules } from '../src/data/expansion'
 import { settings } from '../src/data/harbour'
-import { text } from '../src/i18n/court'
+import { meadow } from '../src/data/settlement'
+import { raidHint, text } from '../src/i18n/court'
 import { en } from '../src/i18n/en'
+import { courtFor } from '../src/i18n/registry'
+import { slotKey, snapshot } from '../src/match'
+import { fighter } from '../src/sim/battle'
+import { start, step } from '../src/sim/harbour'
+import { landing } from '../src/sim/paths'
+import { standard } from '../src/sim/realm'
 import { centre } from '../src/sim/terrain'
+import { driver } from './graphics-driver'
 
 test('Hall warnings survive routine news and locate the danger without sending the selection', async ({
   page,
@@ -35,6 +43,7 @@ test('Hall warnings survive routine news and locate the danger without sending t
   })
   await expect(alert).toContainText(text.operations.raid)
   await expect(alert).toContainText(text.showTarget)
+  await expect(alert).toHaveAccessibleDescription(raidHint(false))
   await page.evaluate(() => {
     const s = window.__game.desk.state
     s.sites.push({ kind: 'house', id: s.nextSite++, x: 19, z: -7, progress: 9999 })
@@ -144,5 +153,106 @@ test('Hall warnings survive routine news and locate the danger without sending t
   }, expiry)
   await expect(alert).toHaveCount(0)
   await expect(page.locator('.raid-announcement')).toHaveText('')
+  expect(errors).toEqual([])
+})
+
+test('a saved Hard breach locates the Amazon Hall and only the defence order moves its reserve', async ({
+  page,
+}) => {
+  test.setTimeout(150000)
+  const errors = await driver(page, 'webgl2')
+  const s = start({
+    ...standard,
+    faction: 14,
+    rival: 19,
+    terrain: 4,
+    seed: 2027,
+    starts: 2,
+    waterfront: 1,
+    battle: 'raids',
+    temper: 3,
+  })
+  const w = s.war
+  const half = rules.homeHP * rules.lastStand
+  s.tick = 11
+  s.hallLevel = 2
+  s.court.era = 2
+  s.position = { x: meadow.drop.x - 16, z: meadow.drop.z }
+  w.homeHP = half + rules.hallDamagePerSecond[1]!
+  // Let combat set the warning and spend this second's shared budget.
+  // Remove the attackers before saving so that no later hit can refresh it.
+  w.guards = Array.from({ length: 6 }, () => {
+    const enemy = fighter('archer', w.next++, meadow.drop)
+    enemy.raid = true
+    return enemy
+  })
+  step(s)
+  expect(w.homeHP).toBe(half)
+  expect(w.homeHit).toBe(s.tick - 1)
+  w.guards = []
+  const origin = landing({ x: meadow.gate.x - 1, z: meadow.gate.z }, s.sites).target
+  const reserve = fighter('guard', w.next++, origin)
+  w.army.push(reserve)
+  const hall = { ...meadow.hall }
+  const door = { ...meadow.drop }
+  await page.addInitScript(
+    ({ key, raw }) => {
+      localStorage.setItem('ravenfjord.sound', 'off')
+      localStorage.setItem(key, raw)
+      sessionStorage.setItem('ravenfjord.saga.2.launch.defence', JSON.stringify({ slot: 1 }))
+    },
+    { key: slotKey(1), raw: snapshot(s, 'Guard the door') },
+  )
+  await page.goto('./?game=defence')
+  await page.waitForSelector('body[data-ready]', { state: 'attached', timeout: 90000 })
+  const warning = page.locator('button.raid-clock')
+  await expect(warning).toContainText(text.hallAttack)
+  await expect(warning).toContainText(text.lastStand + ' · ' + half + '/' + rules.homeHP)
+  const initial = await page.evaluate((id) => {
+    const d = window.__game.desk
+    d.selectArmy([id], true)
+    return [d.state.war.difficulty, d.state.war.homeHit, d.state.hallLevel, d.tracking.value]
+  }, reserve.id)
+  expect(initial).toEqual([3, w.homeHit, 2, true])
+  await warning.press('Enter')
+  await expect
+    .poll(() =>
+      page.evaluate((hall) => {
+        const p = window.__game.project(hall, 1)
+        return Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2)
+      }, hall),
+    )
+    .toBeLessThan(35)
+  await expect(page.locator('.raid-announcement')).toHaveText(text.lastStand, { timeout: 35000 })
+  await expect(warning).toContainText(text.showHall)
+  const orderName = courtFor(s.realm.setup.faction).copy.textDefend
+  const hint = await warning.getAttribute('title')
+  expect(hint).toContain(orderName)
+  await expect(warning).toHaveAccessibleDescription(hint!)
+  expect(
+    await page.evaluate(() => {
+      const d = window.__game.desk
+      const unit = d.state.war.army[0]!
+      return [d.soldiers.value, d.tracking.value, unit.action, unit.position, d.state.war.homeHP]
+    }),
+  ).toEqual([[reserve.id], false, 'hold', origin, half])
+  const defend = page.locator('.desk.army').getByRole('button', {
+    name: orderName,
+    exact: true,
+  })
+  await expect(defend).toBeVisible()
+  await defend.click()
+  await expect
+    .poll(
+      () =>
+        page.evaluate((door) => {
+          const u = window.__game.desk.state.war.army[0]!
+          return (
+            u.action === 'hold' && !!u.station && Math.hypot(u.position.x - door.x, u.position.z - door.z) < 2
+          )
+        }, door),
+      { timeout: 30000 },
+    )
+    .toBe(true)
   expect(errors).toEqual([])
 })

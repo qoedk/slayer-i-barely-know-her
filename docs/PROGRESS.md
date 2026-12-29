@@ -31,15 +31,18 @@
 - ✓ A home guard bought 12:46 on Medium and 9:54 on Hard
 - ✓ Checked troops and towers at all 449 Hall hits
 - ○ Player needed · Mistbound Mount, Medium, Hard and Easy → Hard
-- ◉ Publishing and checking three live starts
+- ✓ [Live `563ad91`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52415931232) · all three starts and 1,397 tests passed
 
 ## Phase 3 · Great Halls
 
 - ✓ Stronger capitals and clickable warnings
 - ✓ Checked 20 courts across all three Hall tiers
 - ✓ Reviewed the Hard win on the public beta
-- ○ Retest Medium and Hard on the new build
-- ○ Commit, push and verify live
+- ✓ Repeated all 84 defence cases and six duels
+- ✓ Reloaded a Hard breach · tested the Amazon defence order
+- ✓ All 20 warning hints · 76 focused checks and 8 browser tests
+- ○ Player needed · 2027, Amazons vs Axiom, Medium then Hard
+- ◉ Publishing and checking both live Canopy starts
 
 ## Phase 4 · Campaign checks
 

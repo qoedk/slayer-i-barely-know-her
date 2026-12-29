@@ -63,7 +63,7 @@ Mali won all six. Its first party left at 1:15.75, the armies made contact at 1:
 
 The first three attackers are a useful check on the new damage budget. On both difficulties the first breach at `810b810` delivered 1,217 damage and left 703 HP. On `61ccb5d` the Hall went below half health at 2:27.80, two seconds later. Two extra guard hits landed. Of the 1,247 incoming damage, 36 were absorbed, leaving 709 HP. The first attack cost nearly as much because it was a small group. In the later assaults, the rival returned to the door sooner. Medium resumed damage at 16:24.50 instead of 19:01.40. Hard resumed at 11:04.10 instead of 13:02.10. A local damage limit cannot determine when an army arrives.
 
-For the next pair, leave the first five minutes unchanged. Every 20 seconds from then on, reserve up to 12 of the first trained non-scouts, sending idle ones more than four units away back via **Defend hall**. Keep the default stance. Other troops still follow the forward plan. No free recruits, map reveal or hidden target information.
+For the next pair, leave the first five minutes unchanged. Every 20 seconds from then on, reserve up to 12 of the first trained non-scouts, sending idle ones more than four units away back via **Defend Seat of Power**, the Axiom order to protect the Hall. Keep the default stance. Other troops still follow the forward plan. No free recruits, map reveal or hidden target information.
 
 | Difficulty | Orders | Within 8 units at 10:00 | Next Hall damage after 5:00 | Defeat | Player sites lost |
 |---|---|---:|---:|---:|---:|

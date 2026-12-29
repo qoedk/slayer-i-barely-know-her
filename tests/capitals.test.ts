@@ -5,6 +5,9 @@ import { campaign, rules } from '../src/data/expansion'
 import { settings } from '../src/data/harbour'
 import { campaignRules } from '../src/data/saga'
 import { meadow } from '../src/data/settlement'
+import { raidHint, text } from '../src/i18n/court'
+import { courtFor } from '../src/i18n/registry'
+import { skirmishText } from '../src/i18n/skirmish'
 import { decode, snapshot } from '../src/match'
 import { battleTick, fighter } from '../src/sim/battle'
 import { start, step, type State } from '../src/sim/harbour'
@@ -30,6 +33,20 @@ function attack(s: State) {
     return u
   })
 }
+
+test('each Hall warning names its own troop order after switching courts', () => {
+  try {
+    for (const faction of factions) {
+      skirmishText({ ...standard, faction, rival: faction === 19 ? 14 : 19 })
+      const order = courtFor(faction).copy.textDefend
+      expect(text.defend).toBe(order)
+      expect(raidHint(true)).toContain('“' + order + '”')
+      expect(raidHint(false)).not.toContain(order)
+    }
+  } finally {
+    skirmishText(standard)
+  }
+})
 
 test('every home court shares the tier budget across siege and ranged hits, even across a reload', () => {
   expect(rules.hallDamagePerSecond).toEqual([48, 40, 32])

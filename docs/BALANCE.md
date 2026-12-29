@@ -1,5 +1,15 @@
 # Frostholm balance notes
 
+## Phase 3 on integrated main
+
+**29 December 2026. Player trial still open.** Use the [two Canopy starts](BETA_TEST.md#return-to-the-canopy). Record whether the warning helped before giving hints. The player confirmed that Hard on `050fa9f` felt like a good challenge. The tests below preserve the earlier assault schedule on that opening and change the time available to defend the Hall.
+
+**Controls.** The alert centres the camera. Troops retain their orders. Its hover text and accessible description now name the defence command for the selected court when an order is available and the alert locates the Hall. A visible field target only gets the camera explanation. The warning button can be reached by keyboard and works while muted.
+
+**What was checked.** A Hard Amazon game saved immediately after taking the level II damage budget resumed at 960 HP. With the attackers removed to prevent another hit, the attack alert expired and the double volley message stayed. Enter stopped tracking a selected guard and centred the Hall. The guard held its original post until **Defend Bronze arena** sent it to the door. Checked the order names across all 20 courts. The [side-by-side warning review](art/capital/hall-hints.jpg) shows the prior build on top and the preview below. Incoming, hit and half-health labels and bounds match at 1280 × 720. The additional hint is in the button’s title and description. No court models changed.
+
+**Replay evidence.** The [84 controlled fights](release/capital-defence-563ad91.csv) and [six duels](release/capital-raids-563ad91.csv) matched the earlier results below. These tables compare `2d145d8` with `563ad91` before the text hint. Both clocks count 20 ticks per second. In the first table, only `delay_s` is in seconds. A blank order tick means the reserve was absent or the fight had ended before its turn. A blank combat tick means the reserve never engaged. Positions marked `inside` and `outside` use the starting stance. In the second table, the space-separated lists give dispatch ticks and sizes in order. Hard repeated all 270 command ticks through the original defeat and all six parties, including member IDs. The responsive script issued five further batches during the extra 19.90 seconds. They did not change the result.
+
 ## 28 December 2026 · More time to defend the capital
 
 **Starting point.** The player’s 10:32 [Medium game on the public beta](PUBLIC_HANDOFF.md) exposed two separate problems. The warning competed with other news, then the starting Hall lost all 1,920 HP in 20.45 seconds. The final warning preceded the first hit by 36.25 seconds. The nearest surviving tower was about 39 units away. No siege weapon hit the Hall. Keep that human observation separate from these new simulations.
@@ -24,7 +34,7 @@ Applying the original 80 damage limit to each simulation second reproduced all 1
 
 [Before and after](art/capital/warnings.jpg) · [Amazons at normal zoom](art/capital/canopy.jpg) · [Muted, 1024 × 576](art/capital/muted.jpg) · [A later raid at half health](art/capital/later-raid.jpg)
 
-Read the top row first, then the bottom. The columns show a warning, a hit and half health, using the same Amazon opening on the rival checkpoint and the new build. Before, only the number changed at the first hit. The new button below Royal Court turns red and says **Hall under attack**. It takes priority for six game seconds after the last damage. A separate live announcement carries the status without reading out every HP change. After six seconds of quiet the next raid can be located even if the Hall remains below half health. **Show target** follows a currently visible objective. **Show Hall** is the fallback under fog and during an invasion. The camera moves without issuing a command. **Defend hall** still sends the selected troops.
+Read the top row first, then the bottom. The columns show a warning, a hit and half health, using the same Amazon opening on the rival checkpoint and the new build. Before, only the number changed at the first hit. The new button below Royal Court turns red and says **Hall under attack**. It takes priority for six game seconds after the last damage. A separate live announcement carries the status without reading out every HP change. After six seconds of quiet the next raid can be located even if the Hall remains below half health. **Show target** follows a currently visible objective. **Show Hall** is the fallback under fog and during an invasion. The camera moves without issuing a command. Use **Defend Bronze arena** to send selected Amazon troops. The order follows the court, such as **Defend Seat of Power** for Axiom or **Defend hall** for the Vikings.
 
 The Chrome fixture supplies a known operation and damage, allows an actual construction completion and adds routine news. It checks click, Enter, sound on and muted, selected worker, camera position, expiry and overlap at 1024 × 576, 1280 × 720 and 1920 × 1080. The comparison uses the older local build displaying `5e4f7a9` and the integrated production preview. It measures the interface separately from human reaction time.
 
@@ -42,7 +52,7 @@ Times run from the first HP loss to defeat. In the two holds all 14 attackers di
 
 ### How late could help arrive?
 
-The same 14 attackers face a level I Hall. There is no tower. Four guards and eight archers are already available. The tool issues the same march to the door as **Defend hall**. The first run posts the reserve around the legal tower plot. The others use the walkway inside the port. Both use the normal pathfinder. Test the order at 0, 5, 10, 15–20, 25, 30 and 35–39 whole seconds after damage begins. Do not count orders after defeat.
+The same 14 attackers face a level I Hall. There is no tower. Four guards and eight archers are already available. The tool issues the same march to the door as **Defend Bronze arena**. The first run posts the reserve around the legal tower plot. The others use the walkway inside the port. Both use the normal pathfinder. Test the order at 0, 5, 10, 15–20, 25, 30 and 35–39 whole seconds after damage begins. Do not count orders after defeat.
 
 | Position and stance | Earlier game | Revised game |
 | --- | --- | --- |
@@ -64,7 +74,7 @@ These are new duels on seed 2027, terrain 4, placement 2, waterfront 1, normal s
 | Hard, old | 4, 9, 15, 16, 16, 28 | 499.00 | 536.85 | 541.40 | 551.20 | 561.20 |
 | Hard, saved or responsive | 4, 9, 15, 16, 16, 28 | 499.00 | 536.85 | 541.40 | 561.10 | 581.10 |
 
-Times are game seconds, sampled immediately after each 20 Hz step. Dispatch is the simulation event that cues the warning. First dispatch and first combat contact were unchanged at 149.95 and 176.90 on Medium, 165.05 and 166.45 on Hard. Neither is the final approach to the Hall.
+Times are game seconds, sampled immediately after each 20 Hz step. The map can show the objective while troops are gathering. Dispatch marks when they set out and trigger the raid event. First dispatch and first combat contact were unchanged at 149.95 and 176.90 on Medium, 165.05 and 166.45 on Hard. Neither is the final approach to the Hall.
 
 The same 232 Medium command ticks with **only** the damage caps changed still led to the first hit at 441.10. The player survived that assault and lost on a later wave at 764.35. The smaller parties delayed the breakthrough further. With a responsive player the game lasted 21:01.10. On Hard the first 270 command ticks replayed unchanged. The last party still arrived at the same time and won after 39.70 seconds of Hall damage instead of 19.80. All six duels finished inside the 1,400-second limit. A scripted defence cannot establish whether a person sees or likes the extra time.
 

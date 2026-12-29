@@ -197,6 +197,10 @@ export const text = {
     camp: '+50% training speed',
   },
 }
+export function raidHint(canDefend: boolean) {
+  const locate = 'Centres the view and keeps your current orders.'
+  return canDefend ? locate + ' To send troops home, select them and choose “' + text.defend + '”.' : locate
+}
 export function forgeEffect(action: typeof forgeTracks[number], tier: number) {
   const duration = tier === armourCosts.length ? ' · Lasts ' + elite.seconds / 60 + ' minutes, renewable' : ''
   if (action === 'armour') return tier > elite.forge

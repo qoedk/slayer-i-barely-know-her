@@ -34,7 +34,7 @@ import type { Gown } from './sim/court'
 import { dynastyText as lore } from './i18n/dynasty'
 import { refusal, projectSite, isStudy, studyKey } from './sim/court'
 import { en } from './i18n/en'
-import { text as t, name, listCost, studyNames } from './i18n/court'
+import { text as t, name, listCost, studyNames, raidHint } from './i18n/court'
 import { warText } from './i18n/battle'
 import { ui } from './i18n/strategy'
 import { Crest, Icon } from './icons'
@@ -377,6 +377,7 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
   const focus = !struck && operation && operation.kind !== 'invasion' &&
     s.chart[cell(operation.at)] === 255 ? operation.at : undefined
   const locate = focus ? t.showTarget : t.showHall
+  const description = danger ? raidHint(!focus && w.aggressive) : undefined
   function showThreat() {
     d.tracking.value = false
     d.pan(focus && s.chart[cell(focus)] === 255 ? focus : meadow.hall, true)
@@ -394,7 +395,13 @@ export function Court({ d, dress }: Props & { dress: () => void }) {
       </button>
       {playing && <span class="raid-announcement" role="alert" aria-atomic="true">{danger ? alert : ''}</span>}
       {danger ? (
-        <button type="button" class={struck ? 'raid-clock hit' : 'raid-clock'} onClick={showThreat}>
+        <button
+          type="button"
+          class={struck ? 'raid-clock hit' : 'raid-clock'}
+          title={description}
+          aria-description={description}
+          onClick={showThreat}
+        >
           <Icon id="centre" />
           <span>
             <strong>{lastStand ? (threat ? threat + ' · ' : '') + locate : alert}</strong>

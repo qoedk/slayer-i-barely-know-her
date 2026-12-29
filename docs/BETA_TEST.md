@@ -27,6 +27,14 @@ Use the same tested build and desktop for both attempts in a pair. Keep the cour
 6. First watch how the player moves troops without naming a stance. When they stop, ask where the player expected them to fight and what they would do to pursue a moving target. Record the displayed stance before and after each attempt, the first direct attack and any War Table change. Restoring a saved game may restore a different stance. This mattered in the [scripted comparison](RELEASE_TRIALS.md#other-starts-and-the-stance-control).
 7. If time permits, try Snatch Her Weave. Ask the player to identify the home stand, find a scout and explain what they would do if both crowns were missing. Check the same cues muted.
 
+## Return to the Canopy
+
+For the Hall comparison, keep the same build and use the order assigned to E or F. Start a fresh duel on The Midnight Canopy with the Amazons against Axiom, They Came to Slay, seed 2027, normal speed. Use the [Medium opening](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=medium) and the [Hard opening](https://qoedk.github.io/slayer-i-barely-know-her/?battle=raids&seed=2027&terrain=canopy&faction=amazons&rival=axiom&difficulty=hard). Save a current game by name before using either link. The earlier Medium loss and Hard win on `050fa9f` are baseline observations.
+
+First let the player handle the final approach unaided. Record when they noticed the attack, when the Hall lost HP, what they clicked and which troops fought. Note where those troops started, the stance, tower coverage, Hall level and final HP. Ask whether the player had enough time to respond and whether Hard still felt challenging.
+
+Afterwards, try the controls muted. **Show target** centres on a visible objective. **Show Hall** returns the camera home. Clicking or pressing Enter keeps the current orders. Select soldiers and use **Defend Bronze arena** to send them to the Amazon doorway. Other courts name this order after their own capital. Compare an inside route with the walk from outside the gate. See the [defence trials](BALANCE.md#how-late-could-help-arrive).
+
 ## Five first visits to a Library
 
 Use the first visit by each of A through D and one extra short session with someone who has never played. The extra visit contributes only to the Library check. Use a disposable 1280 × 720 game with two completed Reading Rooms, a Forge, a Workshop, a house, enough resources and a visibly locked study. Start with no building selected. Give the same tasks before helping anyone.

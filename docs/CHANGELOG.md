@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 3 · Hall warning and defence orders
+
+- Confirmed [Phase 2 live](RELEASE_STATUS.md#verified-deployments) at `563ad91` after 1,397 tests. Verified the served index and three starts on Mistbound Mount. The player confirmed that Hard on the earlier Canopy beta was a good challenge.
+- In `src/court.tsx` and `src/i18n/court.ts` the Hall alert title and accessible description explain camera movement and include the actual court’s defence order when available. `raidHint` uses each existing `textDefend`. Kept the alert compact, the fog check, stance and all simulation and save data intact. [Review and results](BALANCE.md#phase-3-on-integrated-main), [Canopy starts](BETA_TEST.md#return-to-the-canopy), [Axiom order](RIVAL_BALANCE.md#what-happened-at-the-door), tracker and plan updated.
+- Reproduced 84 controlled cases and six duels in `docs/release/capital-*-563ad91.csv`. The initial Hard comparison expected equal command counts after the old defeat. The responsive script correctly added five command ticks after that point. All 270 original command ticks, six dispatches and party memberships matched. Preserved Hard pressure.
+- Expanded `tests/capitals.test.ts` and `tests/capitals.spec.ts`. Checked the 20 names and a saved Hard breach at 960 HP. The first UI test waited for the Viking label on an Amazon order. Corrected the selector to use the current court. Repeated on the candidate along with fog, Crown and pointer controls. All 76 focused cases and eight browser tests, typecheck, lint, court registry and production build passed. [Before and after](art/capital/hall-hints.jpg) at playing zoom show identical labels and bounds. Check deployment and both live Canopy starts. Human reaction to the final approach remains open while campaign checks continue.
+
 ## 2026-12-29 · Codex · Phase 2 · Rival checks on integrated main
 
 - Confirmed [Phase 1 live](RELEASE_STATUS.md#verified-deployments) at `61ccb5d` after 1,397 tests. The served index matched the committed build. Started Hard on The Midnight Canopy and verified the wardrobe and pause. The separate offline copy matched all 1,424 game files and passed six launcher checks.

@@ -35,15 +35,16 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] Repeated the [post-raid checks](RIVAL_BALANCE.md#recovery-across-all-20-rivals) for 20 courts on Medium and Hard. Every rival rebuilt its barracks and restarted training. Compared [timings, spending, upgrades and outpost sites](RIVAL_BALANCE.md#mistbound-mount-on-the-integrated-beta) in three tower games.
 - [x] [All 28 matched openings](RIVAL_BALANCE.md#matched-openings-on-the-integrated-beta) finished on the same side as the earlier rival update. Hard retained all 14 initial contact and Hall hit times. The three Medium raid cases gave more time before the first Hall damage.
 - [x] [A reserve of up to twelve](RIVAL_BALANCE.md#what-happened-at-the-door) extended the scripted Medium and Hard games by 12:45.85 and 9:53.50. Mali still won after destroying the outer production sites.
+- [x] [Published and verified](RELEASE_STATUS.md#verified-deployments) `563ad91`. All 1,397 tests and the three live Mistbound Mount starts passed.
 - [ ] **Player on Mistbound Mount, seed 141162.** Axiom against Mali, strategic, fresh Medium and Hard, then Easy to Hard at 27:04.6. Record when pressure changes the player's plan, new sites, return after a barracks loss, scout losses, Grain, waits, age versus Hall affordability and late surplus. Compare defended homes and tower lines. Scripted games do not predict human difficulty.
 
 ### 3 · Defend every capital
 
 - [x] Reviewed the Hard counterpart on `050fa9f`. The player won at 56:26 and welcomed the challenge. Reconciled all 132 damage records for the one breach against the published limit. Keep the assessment on the revised build separate.
-
 - [x] [Compare the two openings and the Hall rules](BALANCE.md). The 20.45 seconds on the public beta was a player observation. The paired simulations use the same commands as their own baseline. Controlled tests cover exposed, tower-covered and siege attacks. A fresh Hard opening retained the party sizes, launch times and first hit. In Medium the opening forces now rise from five to seven to nine instead of five to eight to twelve on this map.
 - [x] Give starting Halls longer protection at every tier. Keep the extra Hall’s ordinary 960 base HP. Exercise all 20 home and rival courts, change of ownership, contested and broken holds, flyers, old saves, mid-attack reload, secondary courts and crown rules. The 20-second occupation applies to capitals, with five seconds for actual outposts.
-- [ ] **Human check on the revised beta.** The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay, Medium then Hard from the start. Check whether the player sees and uses the warning, whether reserves can return in time, tower coverage, the last raid and the final result. Record build and orders. Keep the public Hard counterpart on `050fa9f` separate from the revised beta.
+- [x] [Repeated the 84 defence cases and six duels](BALANCE.md#phase-3-on-integrated-main). A saved Hard breach kept the current troop orders until the player chose the Amazon defence command. Added a court-specific hover hint and accessible description.
+- [ ] **[Human check on the revised beta](BETA_TEST.md#return-to-the-canopy).** The Midnight Canopy, 2027, Amazons against Axiom, They Came to Slay, Medium then Hard from the start. Check whether the player sees and uses the warning, whether reserves can return in time, tower coverage, the last raid and the final result. Record build and orders. Keep the public Hard counterpart on `050fa9f` separate from the revised beta.
 
 ### 4 · Finish campaign qualification on integrated main
 
