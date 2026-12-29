@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 uses the same game as `74d6ddd` for the release checks. Keep work on the existing main and verify each publication on the served beta. Keep earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
+**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd` and moved to `1e0f72a` for the opening menu fix. Only `src/menu.tsx` changed in the game. Keep work on the existing main and verify each publication on the served beta. Preserve earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -87,6 +87,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [840 save reads and three repairs](RELEASE_REHEARSAL.md#save-and-repair-comparisons) checked. `849b39e` agreed on every field. Keep the older builds separate because their rival decisions differ.
 - [x] [Full Chrome repeat](RELEASE_REHEARSAL.md#the-two-harbour-test) passed 424 cases with no skips, including tutorial, restart, resume and rematch.
 - [x] [Production browser sample](RELEASE_REHEARSAL.md#production-browser-sample) · 30 cases across Chrome, Firefox and WebKit. All 30 large text cases passed in Firefox, with both screen sizes in every court.
+- [x] [Opening menu fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) published at `1e0f72a`. All eight live opening checks and a returning save passed. Repeated the expanded 36-case production sample and all 30 large-type checks.
+
 - [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
 - [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
 - [ ] Repeat unplugged trials on the Mac and IdeaPad, including physical trackpad input, battery and thermal conditions.

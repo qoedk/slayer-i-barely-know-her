@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Escape fix · passed locally · publishing to the public game**
+◉ **Escape fix live · Phase 5 · checking the complete game again on 1e0f72a**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -9,7 +9,7 @@
 - ✓ [Dress colours](WARDROBE.md) · 240 outfits, four views
 - ✓ All 20 courts · local rolls, purchases and reload
 - ✓ Game title, downloads and earlier saves
-- ◉ Escape · keep the menu open after skipping the film
+- ✓ [Escape fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) · live 1e0f72a · menu and Continue
 
 ## Phase 1 · Consolidation
 
@@ -70,16 +70,17 @@
 
 - ✓ Full local verification · 1,543 tests in 82 files
 - ✓ [Two harbours](RELEASE_REHEARSAL.md#the-two-harbour-test) · four focused checks after the fix
-- ✓ All 424 Chrome checks passed · no skips
+- ✓ 424 Chrome checks passed · no skips on 74d6ddd
+- ◉ 425 Chrome checks · repeating with the new Escape case
 - ✓ [1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) · 3,240 reloads during paid jobs
-- ✓ Production checks · 30 passed in Chrome, Firefox and WebKit
+- ✓ Production checks · 36 passed in Chrome, Firefox and WebKit
 - ✓ Firefox · 30 larger text checks, all 20 courts
 - ✓ [840 save reads](RELEASE_REHEARSAL.md#save-and-repair-comparisons) · 849b39e matched · older rules differ
 - ✓ Three repairs · both Medium crews and paid Hard replacements
 - ✓ [Two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls) · 72,000 ticks each, reload and continue
 - ✓ Fallback copy · six earlier saves and both graphics modes
-- ✓ First view · all 54 clicks selected the right worker
-- ○ Same saves · paused during the Escape fix
+- ✓ Earlier first view · all 54 clicks selected the right worker
+- ○ First view and same saves · repeat after Escape fix
 - ○ Active scenes · battles, formations and images
 - ○ Forest crossing · 300 troops with and without combat
 - ○ Fae forest · one hour, audio and reload

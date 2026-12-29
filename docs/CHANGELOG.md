@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Escape fix verified on the public homepage
+
+- [GitHub Pages](RELEASE_STATUS.md#verified-deployments) deployed `1e0f72a` with 1,543 tests in 82 files. All 16 public files checked matched the production build. [The same held key](RELEASE_REHEARSAL.md#escape-at-the-opening-film) is shown before and after in `docs/art/escape-before.jpg` and `escape-after.jpg`.
+- On the plain public address, all eight opening scenarios led to a working New skirmish button. At 1024 × 576 a synthetic earlier game kept Continue through another key repeat and a forced dialog close. Four paid studies and an aircraft survived. All 36 expanded production browser cases and the 30 Firefox large-text cases passed on the updated game.
+- Updated the README, plan, test record, release table and progress panel. Documentation only. Save keys and assets shipped to players are unchanged. Repeating the complete Chrome suite with the new case. Keeping earlier timing samples separate. The remaining measured games, final offline transfer, public checks and physical trials are still open.
+
 ## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
 
 - Reproduced the player's bare harbour and queen at the public game address on `74d6ddd` in Chrome. A held or second Escape during the film could send a non-cancellable close to the title dialog. The existing test with music checked that the film stopped and missed the closed menu.

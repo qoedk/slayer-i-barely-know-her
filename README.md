@@ -25,7 +25,7 @@ See the [court guide](docs/THREE_COURTS.md) for all twelve queen looks, ship nam
 
 ## Start and pause
 
-Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press Escape to skip. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).
+Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for the five-second harbour film and main menu. The film has music. If the browser starts it silently, click **Play music**. Click elsewhere or press **Escape** to skip. A second press leaves the menu open. The first button is **Continue** if a save is available, otherwise **New skirmish**. Reduced motion uses a still. Bookmark the homepage for the full opening, or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu).
 
 For [Xbox graphics tests](docs/GRAPHICS.md), type `?x` after the homepage path for WebGL 2 with fallback, or `?w1` to force WebGL 1. Both start seed 73. Append a seed like `?xS42` for another map roll. Save the current match in a named slot first.
 

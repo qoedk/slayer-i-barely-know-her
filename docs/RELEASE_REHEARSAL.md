@@ -6,6 +6,20 @@
 
 **`74d6ddd`** · The GitHub build and the local Mac run each passed `bun run verify`, including 1,543 tests in 82 files, the court registry, type checking, lint and the production build. The [live record](RELEASE_STATUS.md#verified-deployments) covers both skirmish starts, the two campaigns and the 16 files checked byte for byte.
 
+### Escape at the opening film
+
+On the public `74d6ddd` root address, Escape could leave only the harbour and the queen. Pressing the key while the score played stopped the film and mounted the title dialog in the same keyboard event. Chrome could then send the new dialog a close request. A held key or a second tap reproduced a request that could no longer be cancelled. Pressing Escape after returning from setup reproduced it too. The earlier music test only checked that the film was gone.
+
+The fix in [`1e0f72a`](https://github.com/qoedk/slayer-i-barely-know-her/commit/1e0f72a4eca411bf45c4197ba1852753a88c4b06) uses the skip key once, keeps Escape on the home screen and restores a closed title dialog while it is still mounted. The comparison shows the same 1280 × 720 Chrome view with the key held during the opening. The artwork, film, score and save format are unchanged.
+
+| Before · `74d6ddd` | After · `1e0f72a` |
+| --- | --- |
+| ![Only the harbour and queen after holding Escape](art/escape-before.jpg) | ![The home menu with New skirmish focused after holding Escape](art/escape-after.jpg) |
+
+The [menu test](../tests/menu.spec.ts) failed on the earlier release and passed after the change. It checks a tap, hold and double Escape with music on, the focused button, entering setup, Back and another Escape on the home screen. All three of the focused tests passed in Chrome, Firefox and WebKit, including blocked autoplay and reduced motion.
+
+The served root address passed eight Chrome checks on `1e0f72a`. These covered an immediate tap, early and late taps with the score playing, a held key, a double tap, the skip button, automatic completion and Escape after completion. Every case opened the skirmish form. In a separate 1024 × 576 profile with a synthetic `849b39e` save, Continue kept focus after the held key, the menu recovered from a forced dialog close, and the original four studies and first trained aircraft resumed. The entry page and 15 other public files matched the local production files. The expanded production sample passed 12 tests in each of Chrome, Firefox and WebKit. All 30 large-type cases passed again.
+
 ### The two harbour test
 
 One Chrome 159 worker ran all 424 project cases in 58 files on the local production build. First run, 423 passed, one failed. A Viking harbour order expected both dock IDs and got no group. The failure screenshot showed the shoreline without either dock. The independent real harbour build and save test passed.
