@@ -1,5 +1,11 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 29 December 2026 · Miss Conquest
+
+- [Both releases](../QUALIFICATION.md#miss-conquest) and all eight combinations from the road, bearer and palace. Ran 288 normal battles twice and checked 192 separated guards. The last orders now name the missing judge or fan and leave the rest of the party on the carpet.
+- [Saved games](../SAVES.md#miss-conquest) include the 198 earlier checkpoints and twelve withdrawals. The final retry returns to the chosen release.
+- [Both films and the playing view](../REVIEW.md#miss-conquest) passed the two browser sizes. Tested the moving stair, landing, scorecard, fanned prize and small chair. No new recordings. Crowd, Street, earned replays and human checks still open.
+
 ## 28 December · approved dialogue
 
 The owner approved all outstanding performances in the implementation chat. This supersedes the earlier holds below. Listened to every line and checked the exact text, speaker and final syllables against the [Garden Party manuscript](../../docs/DIALOGUE_BIBLE.md#the-garden-party--trailer-dialogue) and Sari’s IN-10. No new synthesis or paid requests. The private trailers, source MP3s and production metadata stay outside Git. Only the eleven approved, levelled game exports are in `public/takeover`. IN-10 stays in `public/sari`. No publication or deployment.

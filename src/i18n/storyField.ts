@@ -215,6 +215,15 @@ export const instruments = {
   families: 'Families',
   prisoners: 'Prisoners',
   turn: 'The judge is turning',
+  sliding: 'Judges descending',
+  bringJudges: 'Bring all three judges',
+  bringFan: 'Bring the diamond fan',
+  fanSafe: 'Fan on the carpet',
+  stopRecount: 'Repel the counterattack',
+  threeEscorts: 'Bring three free escorts',
+  shieldPanel: 'Protect the judges',
+  singleEscort: 'Bring this escort to the silver carpet',
+  sendRelief: 'Send one guard to collect and return',
   intercept: 'Intercept the keys',
   otherLane: 'Second attack',
   diverted: 'Drawn away by the brass',
@@ -372,6 +381,10 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'Judges' && lost === 'judges')
+    return 'The door closed. Intercept the key bearer at the stair before the timer runs out.'
+  if (id === 'Judges' && pending && (lost === 'time' || lost === 'routed'))
+    return 'Bring the fan and all three judges to the silver carpet. Choose a missing escort by name or send a spare guard to collect them.'
   if (id === 'Courts' && lost === 'time')
     return 'Time ran out. Send a section to each mast. Repel the attack at the harbour and hold all three together for six seconds.'
   if (id === 'Courts' && lost === 'ship')

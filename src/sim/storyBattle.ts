@@ -162,6 +162,9 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   // At the post the two escorts can be on opposite banks. Only mark an
   // objective held once the actual pickup or delivery is in progress.
   if (b.scenario === 'byoc5') return b.held > 0
+  // The door, staircase and carpet can all be clear before the people
+  // arrive. Use the same tick as the escort, fan and defence checks.
+  if (b.scenario === 'Judges') return b.held > 0
   if (b.scenario === 'Crown' && !b.phase && b.pending === 'A') return !!b.landed
   if (b.scenario === 'Pact' && b.phase === 1 && index === 0) {
     const standard = b.cargo[0]
@@ -211,6 +214,37 @@ function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number, bear
   return groups[index]!
 }
 
+// A named escort order concerns one person. Pulling all four bearers off
+// the silver carpet to recover a single judge strands the rest. Send a
+// spare soldier there and queue the return through the ordinary pathfinder.
+export function regroupJudge(s: State, b: Battle, serial: number): Order[] {
+  if (b.scenario !== 'Judges' || b.mode !== 'play' || b.phase !== 5) return []
+  const item = b.cargo[serial]
+  if (!item) return []
+  const target = locationOf('score')
+  if (item.id !== undefined) return [{ type: 'march', ids: [item.id], target }]
+  const spare = s.war.army.filter((u) => controlled(b, u) && !b.cargo.some((c) => c.id === u.id))
+  // Assign separate relief when more than one escort falls. Prefer the
+  // original guard of the fan. Equal distances keep the current file order.
+  for (const load of b.cargo) {
+    if (load.id !== undefined) continue
+    const official = load.guest === undefined && spare.some((u) => b.bearerGuard?.includes(u.id))
+    let pick: Fighter | undefined
+    for (const u of spare) {
+      if (official && !b.bearerGuard?.includes(u.id)) continue
+      if (!pick || sq(u.position, load.at) < sq(pick.position, load.at)) pick = u
+    }
+    if (!pick) return []
+    if (load === item)
+      return [
+        { type: 'march', ids: [pick.id], target: item.at },
+        { type: 'march', ids: [pick.id], target, append: true },
+      ]
+    spare.splice(spare.indexOf(pick), 1)
+  }
+  return []
+}
+
 // These are ordinary army commands. Every destination is reached by the game's
 // pathfinder. A detachment at one flag keeps its orders when another is sent.
 export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo = false): Order[] {
@@ -220,6 +254,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   if (!stage || !mark) return []
   if (atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
+  if (onlyCargo && dropped && mark === 'score') return regroupJudge(s, b, dropped.serial)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
   if (mark === 'carpet' && b.navy && !b.landed)
     return [{ type: 'march', ids: [b.navy], target: garden(s) ?? dest }]

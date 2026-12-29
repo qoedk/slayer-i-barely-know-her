@@ -38,7 +38,8 @@
 - ✓ **Crown 4** · [760 pursuits](QUALIFICATION.md#the-procession-through-the-locks), 72 different timings, ten successful retries, missed locks and [the barge](REVIEW.md#the-procession-on-the-water).
 - ✓ **Crown 5** · [760 wins](QUALIFICATION.md#the-keeper-and-the-last-reply-bird), 384 timings, 136 earlier records, 16 retries and the final recall on both approaches. [Both widths, 20 messengers and flags, both endings and the delayed caption](REVIEW.md#the-keeper-and-the-sender).
 - ✓ **Crown 8** · [The rightful ruler](QUALIFICATION.md#the-signal-tower-and-the-palace), [First-class postage](QUALIFICATION.md#the-three-masts) and [The last boat](QUALIFICATION.md#the-last-boat) each cleared 1,520 cases across both tactics. Repeat each journey and play its other tactic in replay on the final build.
-- ○ **Takeover 12** · Finish tuning Judges, Crowd and Street with both tactics.
+- ✓ **Takeover 12** · [Judges](QUALIFICATION.md#miss-conquest) · 288 finishes, 192 rescues, 198 earlier saves, both tactics and both roles.
+- ○ **Takeover 12** · Check Crowd and Street with both tactics.
 - ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.
 
 ### Final verification

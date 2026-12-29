@@ -249,3 +249,17 @@ Of the 1,404 earlier successes, 1,272 now finish sooner, 13 finish on the same t
 [All 147 saved positions](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-saves.csv) loaded and won. Of those, 69 finished at the earlier tick and 78 were up to 69 ticks faster. [A further 348 positions](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-resume.csv) came from the earlier 116 losses. All three groups recovered after new orders. A player already at the launch had to send relief to the empty landing.
 
 - [Saved orders and counts](SAVES.md#the-last-boat) · [Field and film review](REVIEW.md#the-last-boat)
+
+## Miss Conquest
+
+The Judges ending gives the orders to the Contender. Shah has to intercept the key bearer. Sari has to stop the guards locking the panel back in. Three judges and the fan must make the silver carpet. Players can use the shield wall or the chute. The six seconds at the carpet start again if anyone leaves.
+
+### The two releases
+
+Played both eliminations with Yrsa, Autumn and the pair. For each, the road, bearer and balcony votes made eight combinations. Tested each with both tactics and with orders held for zero, 60 and 120 ticks. Run `bun tools/storyContest.ts Judges 0 60 120`. [The first pass](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges-before.csv) and [the repeat](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges.csv) finished all 288 at identical ticks, with 6,312 successful reads per pass. The original issue was the signal. The release marker lit early in all 288. The score marker lit early in 222, for a total of 8,406 ticks with judges still on their way and 1,653 with only the fan outstanding. Both counts are zero on the repeat.
+
+### Leaving the carpet
+
+We moved each of the four escorts off the mark in turn and repeated after losing that escort. Each set covered both tactics, all neighbours and both Hostesses on both reference roads. [Originally](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges-split-before.csv) all 96 living escorts came back but the other 96 recoveries sent every remaining soldier, pulling three good escorts off the carpet. Those battles were still in play 32 seconds after the order. [All 192 now finish](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges-split.csv). One person moves, the other three stay. The living escort took 22 to 45 ticks. A replacement collected the fallen charge and got back in 81 to 113 ticks. These bounds describe the prepared positions in `tests/storyPanel.ts`, separate from the time to hold the carpet.
+
+- [Earlier saves, waits and retries](SAVES.md#miss-conquest) · [Field and film review](REVIEW.md#miss-conquest)

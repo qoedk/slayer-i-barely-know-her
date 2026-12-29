@@ -12,6 +12,7 @@ import {
   controlled,
   crownScout,
   dispatch,
+  regroupJudge,
   objectiveHeld,
   point,
   limit,
@@ -86,6 +87,30 @@ function lockTimer(b: Battle) {
 // Clearing the square and bringing the two escorts are separate jobs.
 // Distinguish an ordinary march from a stopped or split party.
 function escortStatus(d: Desk, b: Battle, mark: Mark) {
+  if (b.scenario === 'Judges' && !b.held && b.flags[0]) {
+    const s = d.state
+    if (mark === 'score') {
+      const away = b.cargo.filter(
+        (c) => c.id === undefined || !closeTo(c.at, locationOf('score'), field.arrival),
+      )
+      const missing = away.find((c) => c.id === undefined)
+      if (missing && !regroupJudge(s, b, missing.serial).length) return { label: h.needTroop, alert: true }
+      if (away.length)
+        return {
+          label: away.some((c) => c.guest !== undefined) ? h.bringJudges : h.bringFan,
+          alert: !!missing || !!b.started,
+        }
+      return { label: h.stopRecount, alert: false }
+    }
+    if (mark === 'ballroom' || mark === 'chute') {
+      const free = s.war.army.filter((u) => controlled(b, u) && !b.cargo.some((c) => c.id === u.id))
+      if (free.length < op.witnesses) return { label: h.needTroop, alert: true }
+      if (free.filter((u) => closeTo(u.position, locationOf(mark), field.radius)).length < op.witnesses)
+        return { label: h.threeEscorts, alert: true }
+      return { label: h.shieldPanel, alert: false }
+    }
+    if (mark === 'keys' && !b.parade[0]?.arrived) return { label: h.intercept, alert: false }
+  }
   const recall = b.scenario === 'Pact' && mark === 'recall'
   if (b.held || (!recall && (b.scenario !== 'byoc5' || (mark !== 'bird' && mark !== 'postmistress')))) return
   const p = locationOf(mark)
@@ -500,7 +525,8 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {pursuers.length > 0 &&
         s.tick >= (b.block ?? 0) &&
         link(pursuers[0]!.position, h.pursuers + ' · ' + pursuers.length, true)}
-      {prize?.id !== undefined &&
+      {mark !== 'score' &&
+        prize?.id !== undefined &&
         b.bearerGuard?.includes(prize.id) &&
         link(prize.at, prize.source === 'fan' ? h.officialFan : h.royalFan)}
       {f && (
@@ -664,28 +690,39 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
             ))}
         </>
       )}
-      {mark === 'ballroom' && b.turns && b.flags[0] ? <span>{h.turn}</span> : null}
+      {(mark === 'ballroom' || mark === 'chute') &&
+      !!b.turns &&
+      b.turns < (mark === 'ballroom' ? op.turn : op.drawers) ? (
+        <span>
+          {mark === 'ballroom' ? h.turn : h.sliding} ·{' '}
+          {seconds((mark === 'ballroom' ? op.turn : op.drawers) - b.turns)}
+        </span>
+      ) : null}
       {mark === 'score' && (
         <>
           <span>
-            {loads.ballroom} · {b.progress ?? 0}/3
+            {loads.ballroom} · {b.progress ?? 0}/{op.witnesses}
           </span>
-          {b.cargo.map((c) =>
-            c.guest === undefined ||
-            (c.id !== undefined && closeTo(c.at, locationOf('score'), field.arrival)) ? null : (
+          {b.cargo.map((c) => {
+            const arrived = c.id !== undefined && closeTo(c.at, locationOf('score'), field.arrival)
+            const label = c.guest === undefined ? loads.fan : storyName(c.guest, r.story)
+            if (arrived) return c.guest === undefined ? link(c.at, h.fanSafe) : null
+            const dropped = c.id === undefined
+            const canSend = !dropped || regroupJudge(s, b, c.serial).length > 0
+            return (
               <button
-                class={c.id === undefined ? 'warning' : ''}
+                key={c.serial}
+                class={dropped || b.started ? 'warning' : ''}
+                title={canSend ? (dropped ? h.sendRelief : h.singleEscort) : h.needTroop}
                 onClick={() => {
                   d.pan(c.at)
-                  if (c.id !== undefined)
-                    d.queue([{ type: 'march', ids: [c.id], target: locationOf('score') }])
-                  else d.queue(dispatch(s, r, b, 0, true))
+                  d.queue(regroupJudge(s, b, c.serial))
                 }}
               >
-                {h.splitJudge} · {storyName(c.guest, r.story)}
+                {canSend ? (dropped ? t.dropped : h.splitJudge) : h.locate} · {label}
               </button>
-            ),
-          )}
+            )
+          })}
         </>
       )}
       {mark === 'arch' && <span>{b.held ? h.beam : b.alignedAt ? h.together : h.queue}</span>}
@@ -820,7 +857,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           !!p.danger,
         ),
       )}
-      {b.cargo.length > 0 && (
+      {mark !== 'score' && b.cargo.length > 0 && (
         <button
           class={carried ? 'warning' : ''}
           onClick={() => {
@@ -888,7 +925,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   }
   const progress =
     (mark === 'throne' ? b.held + '/' + phase.ticks + ' ' + h.ticks + ' · ' : '') +
-    (b.held / cfg.tick).toFixed(mark === 'throne' || simultaneous ? 2 : 1) +
+    (b.held / cfg.tick).toFixed(mark === 'throne' || mark === 'score' || simultaneous ? 2 : 1) +
     ' / ' +
     phase.ticks / cfg.tick +
     t.tick
@@ -1118,7 +1155,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   'translateX(' + (Math.max(98, Math.min(innerWidth - 98, beacon.x)) - beacon.x) + 'px)',
               }}
             >
-              {t.dropped} · {loads[missing.source]}
+              {t.dropped} ·{' '}
+              {missing.guest === undefined ? loads[missing.source] : storyName(missing.guest, r.story)}
             </strong>
           </span>
         )}

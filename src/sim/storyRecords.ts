@@ -724,6 +724,140 @@ function validPact(s: State, b: Battle, r: Run) {
   return validColumn(s, b, op.waveSize)
 }
 
+// The last three votes decide who owns the road, which guard received
+// the fan and how the palace opens. The fan can change hands in combat.
+// Check the original guard separately from the current carrier.
+function validRoad(s: State, b: Battle, r: Run) {
+  const { out, contender } = resolve(r)
+  const heralds = r.orders[8] === 'A',
+    fan = r.orders[9] === 'A' ? 'fan' : 'escort',
+    balcony = r.orders[10] === 'A'
+  const gate = landowner(r, 'gate')
+  const shah = factionSlug('persia')!
+  const sari = factionSlug('india')!
+  if (
+    b.scheme !== fan ||
+    b.control?.throne !== shah ||
+    b.control?.keys !== (b.scenario === 'Judges' && b.phase >= 4 ? contender : sari) ||
+    b.control?.gate !== (balcony ? shah : gate) ||
+    b.control?.reverse !== (balcony ? undefined : gate) ||
+    b.control?.balcony !== (balcony ? out : undefined) ||
+    b.assists.includes('heralds') !== (heralds && b.phase > 0) ||
+    b.assists.includes(fan) !== b.phase >= 2 ||
+    b.assists.includes(fan === 'fan' ? 'escort' : 'fan') ||
+    b.assists.includes('balcony') !== (b.phase >= 3 && balcony) ||
+    b.assists.includes('reverse') !== (b.phase >= 3 && !balcony) ||
+    b.flags.some((q, i) => q && b.contested?.[i]) ||
+    (b.held && (!b.started || !b.flags.every(Boolean)))
+  )
+    return false
+  for (const key of ['wharf', 'mine', 'outpost', 'crossing'] as const) {
+    if (b.control?.[key] !== landowner(r, key)) return false
+    if (key === 'crossing') continue
+    const id = b.works?.[key]
+    const building = s.sites.find((v) => v.id === id)
+    // Buildings can be destroyed while the deed survives.
+    if (
+      id === undefined ||
+      id >= s.nextSite ||
+      (building && (building.court !== landowner(r, key) || building.kind !== properties[key].kind))
+    )
+      return false
+  }
+  if (!heralds && b.phase >= 1) {
+    if (
+      !b.block ||
+      b.block > s.tick + op.block ||
+      (b.phase === 1 && b.block !== s.tick - b.elapsed + op.block) ||
+      b.pursuers?.length !== op.guards ||
+      !b.crossed ||
+      b.crossed.some((id) => !b.pursuers!.includes(id)) ||
+      (s.tick < b.block && b.crossed.length)
+    )
+      return false
+  } else if (b.block !== undefined || b.pursuers || b.crossed) return false
+  const post =
+    b.wave && b.phase === 0 && heralds
+      ? 'heralds'
+      : b.wave && b.phase === 2 && !balcony
+        ? 'reverse'
+        : undefined
+  if (post) {
+    const file = b.delegation
+    if (
+      !file ||
+      file.post !== post ||
+      file.ids.length !== (post === 'heralds' ? op.escort : op.guard) ||
+      (file.returning && (!file.moving || post !== 'reverse'))
+    )
+      return false
+  } else if (b.delegation) return false
+  const reversed = !balcony && (b.phase >= 3 || !!b.delegation?.returning)
+  if (reversed ? !b.reversedAt || b.reversedAt > s.tick : b.reversedAt !== undefined) return false
+  if (b.phase >= 2) {
+    if (b.bearerGuard?.length !== op.escort) return false
+    for (const guard of s.war.army.filter((u) => b.bearerGuard!.includes(u.id))) {
+      if (
+        guard.court !== (fan === 'fan' ? contender : out) ||
+        guard.kind !== 'guard' ||
+        (guard.role === 2) !== (fan === 'escort')
+      )
+        return false
+    }
+  } else if (b.bearerGuard) return false
+  return b.cargo.every((c) => {
+    if (c.id === undefined) return true
+    const unit = s.war.army.find((u) => u.id === c.id)
+    return !!unit?.hp && !unit.tower && !flying(unit.kind) && sq(unit.position, c.at) <= 1e-6
+  })
+}
+function validJudges(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Judges') return true
+  if (!validRoad(s, b, r)) return false
+  const stair = resolve(r).hostess === 'Sari'
+  const keys = stair && b.phase === 3 && b.wave
+  const wall = b.pending === 'A' && (b.phase > 4 || b.wave)
+  const score = b.phase === 5 && b.wave
+  if (
+    b.parade.length !== Number(keys) ||
+    (keys &&
+      (b.parade[0]?.role !== 'keybearer' ||
+        b.deadline !== s.tick - b.elapsed + 1 + op.lockUp ||
+        s.tick > b.deadline!)) ||
+    (!keys && b.deadline !== undefined) ||
+    (wall ? b.shieldWall?.length !== op.guard : b.shieldWall !== undefined) ||
+    b.assists.includes('ballroom') !== wall ||
+    (b.phase < 4 && b.turns !== undefined) ||
+    (b.phase === 4 && (b.turns ?? 0) > b.elapsed) ||
+    ((b.phase > 4 || (b.phase === 4 && b.held)) && (b.turns ?? 0) < (wall ? op.turn : op.drawers)) ||
+    b.otherLane !== (score ? 'cover' : undefined)
+  )
+    return false
+  if (score) {
+    const atScore = locationOf('score')
+    const here = b.cargo.filter((c) => c.id !== undefined && sq(c.at, atScore) <= field.arrival ** 2)
+    if (
+      b.progress !== here.filter((c) => c.guest !== undefined).length ||
+      (b.held && here.length !== b.cargo.length)
+    )
+      return false
+  }
+  const alert =
+    b.wave && b.phase === 3 && !stair
+      ? 'guards'
+      : b.wave && b.phase === 4 && wall
+        ? 'ballroom'
+        : score
+          ? 'score'
+          : undefined
+  if (b.warning !== alert) return false
+  if (!alert) return b.sent === undefined && b.counter === undefined
+  return (
+    b.caution === (alert === 'score' ? 'keeper' : alert === 'ballroom' ? 'bird' : 'perimeter') &&
+    validColumn(s, b, score ? op.patrol + 2 : op.waveSize)
+  )
+}
+
 function validCrown(s: State, b: Battle, r: Run) {
   if (b.scenario !== 'Crown') return true
   const entered = b.phase + Number(b.wave)
@@ -1166,6 +1300,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     !validCrown(s, b, r) ||
     !validMasts(s, b, r) ||
     !validPact(s, b, r) ||
+    !validJudges(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||

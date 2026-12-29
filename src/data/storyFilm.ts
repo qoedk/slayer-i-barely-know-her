@@ -105,9 +105,18 @@ export const lastBoat = {
   gap: 0.127,
 } as const
 
+export const pageant = { steps: 2.683, turn: 5.394, impact: 1.312, cover: 2.774, prize: 1.767 } as const
+
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
+  slowTurn: 3.362,
+  drawers: 2.441,
+  crowned: 3.464,
+  fanFace: pageant.cover + 0.12,
+  twitch: 3.395,
+  diamondPrize: pageant.prize + 0.669,
+  nextChair: 2.38,
   rescue: shoeSplash - 0.166,
   cushion: 3.385,
   prisoners: 1.759,

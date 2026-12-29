@@ -1,3 +1,4 @@
+import { slowTurn, drawers, crowned, fanFace, twitch, alone, diamondPrize, nextChair } from './storyJudges'
 import { Vector3 } from 'three'
 import { inscriptions as ink } from '../i18n/storyScript'
 import { type Company, ease, tween } from './storyStage'
@@ -25,7 +26,6 @@ import {
   detail,
   door,
   fire,
-  flash,
   head,
   honours,
   landing,
@@ -716,37 +716,6 @@ function upHigh(d: Company, fan = false) {
     d.look(tween(12.464, 10.277, f), 0, 1.579 + 1.032 * f, 0, 0.079)
   })
 }
-function staircase(d: Company) {
-  d.set('jewel', 12.852, 0, 2.174, 0, 0.238)
-  d.prop('stairs', 0, 0.094)
-  for (const i of sides)
-    for (let k = 0; k < 3; k++) {
-      const guard = d.troop('contender', 'guard', i * 2.347, 1.5 - k * 1.204, -i * 0.33, true)
-      d.move(guard, [i * 2.58, 0, 2.691 - k * 1.14], 0, 2.923)
-    }
-  const q = d.queen('never', 0, -1.36, 0.128, 'march', 2, 0.884, 1.977)
-  d.during((t) => {
-    const f = ease(t, 0, 2.683)
-    q.root.position.set(0.13, 1.972 - 1.612 * f, -1.357 + 3.018 * f)
-    q.root.rotation.y = 0.126 + Math.PI * 2 * ease(t, 2.113, 5.394)
-    d.look(tween(11.411, 7.109, ease(t, 1.876, 5.218)), 0, 2.275 - 0.656 * f, 0, 0.186)
-  })
-}
-function laundry(d: Company) {
-  d.set('jewel', 12.773, 0, 2.415)
-  d.prop('chute', -0.167, -2.834, 1.283)
-  const judges = d.judges(-1.532)
-  const drawers = d.prop('drawers', 0, 0.944)
-  const card = d.prop('score', 2.693, 1.462, 0.883, 0, 1.28)
-  d.during((t) => {
-    const f = ease(t, 0.068, 1.312),
-      y = 1.392 * (1 - f) + 0.294 * (ease(t, 1.29, 1.437) - ease(t, 1.437, 1.724))
-    drawers.position.set(0, y, -0.464 + 1.741 * f)
-    for (const [i, q] of judges.entries()) q.root.position.set((i - 1) * 1.856, y + 0.19, -1.216 + 1.757 * f)
-    card.position.y = 1.05 + 1.016 * ease(t, 1.478, 2.281)
-    card.visible = f > 0.959
-  })
-}
 const tournament = {
   inPossession(d) {
     d.set('lane', 11.833, 0, 1.714)
@@ -781,7 +750,7 @@ const tournament = {
     d.prop('barrier', 0.015, 1.682, 0.689)
   },
   recount(d) {
-    d.set('lane', 9.832)
+    d.set('lane', 10.858, 0, 1.837)
     for (const i of sides) d.troop(i === 1 ? 'jade' : 'hippolyta', 'catapult', i * 2.793, -0.116, -i * 0.67)
     d.queen('contender', 0, 0.324, 0.066, 'squint')
   },
@@ -798,65 +767,14 @@ const tournament = {
     d.prop('rule', 0.414, 0.593, 1.417, 0.034, 0.944)
     d.move(d.prop('bag', 2.168, 0.354, 1, 0.252, 1.244), [0.853, 0.035, 0.526], 0, 1.227, 0.294)
   },
-  slowTurn(d) {
-    staircase(d)
-  },
-  drawers(d) {
-    laundry(d)
-  },
-  crowned(d) {
-    const [out, winner] = talk(d, 'hostess', 'contender', 'garden', 'show', 'smile')
-    d.audience()
-    coronation(d, out, winner, 0.748)
-  },
-  fanFace(d) {
-    d.set('garden', 7.223, 0, 1.752)
-    d.animal(true, -2.307, -0.216, 0.593, 1.531)
-    const q = d.queen('shah', 0.859, 0.27, -0.212, 'flinch')
-    const fan = d.prop('fan', 0.742, 1.165, 1.273)
-    d.during((t) => (fan.position.y = tween(3.621, head(q).y - 0.437, ease(t, 0.239, 2.774))))
-  },
-  twitch(d) {
-    d.set('garden', 8.608)
-    for (const i of sides) {
-      d.folk('porter', i * 2.231, -0.766, -i * 0.47, 'work', 1.44)
-      d.prop('trumpet', i * 1.98, -0.377, 1.047, -i * 0.87, 1.149)
-    }
-    const q = d.queen('sari', 0.053, 0.21, -0.135, 'smile')
-    push(d, q, 3.154, 7.441, 0, 0.364, 3.415)
-    d.during((t) => {
-      const f = ease(t, 1.226, 2.718) * Math.sin(t * 19.887)
-      q.pose.head.rotation.z += 0.046 * f
-      q.pose.expression(0, 0.32, 0.972 * f)
-    })
-  },
-  alone(d) {
-    d.set('garden', 9.557)
-    d.audience(8)
-    const q = d.queen('contender', 0, 0, 0.068, 'show')
-    push(d, q, 5.753, 8.845)
-  },
-  diamondPrize(d) {
-    d.set('jewel', 5.164, 0, 1.636)
-    d.queen('contender', 0, -0.526, 0.15, 'flinch')
-    const fan = d.prop('fan', 0, 1.271, 1.764, 0, 0.724)
-    const award = d.titling(ink.next, [0, 1.538, 1.521], 2.119, 0.448, 0.025, null)
-    d.during((t) => {
-      fan.scale.x = 0.165 + 1.655 * ease(t, 0.27, 1.257)
-      award.scale.x = 2.119 * ease(t, 1.232, 1.768)
-    })
-    for (let n = -2; n <= 2; n++) flash(d, [n * 0.489, 2.197, 1.763], 0.74, p.pearl, 1.789 + n * 0.167, 0.731)
-  },
-  nextChair(d) {
-    d.set('jewel', 6.996, 0, 1.465)
-    d.queen('hostess', -0.731, -0.273, 0.518, 'inspect')
-    d.prop('little', 0.766, 0.317, 1.428, -0.269)
-    const rule = d.prop('rule', 0.113, 1.127, 1.112, 0, 0.103)
-    d.during((t) => {
-      rule.rotation.z = turn * ease(t, 0.35, 1.281)
-      rule.position.x = 0.366 * ease(t, 0.35, 1.281)
-    })
-  },
+  slowTurn,
+  drawers,
+  crowned,
+  fanFace,
+  twitch,
+  alone,
+  diamondPrize,
+  nextChair,
   secondBar(d) {
     band(d, true)
     d.during((t) => d.look(13.461, 0, 1.682, 0, 0.263, 0.369 * ease(t, 0.185, 2.822)))

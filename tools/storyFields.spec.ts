@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
+import { leaveCarpet } from '../tests/storyPanel'
 import { leavePost } from '../tests/storyRetake'
 import { lateSignal, loseQuay } from '../tests/storyQuay'
 import {
@@ -218,6 +219,17 @@ const views: View[] = [
   ['ready', 'AAAAAAABBBB', 10, 'B', 'ready', 32, 'Jade'],
   ['command', 'AAAAAAABBBB', 10, 'B', 'siegeCrew', 99],
   ['royal', 'AAAAAAABBBB', 11, 'A', 'throne', 146],
+  ['keySteps', 'AABAAAABAAA', 12, 'A', 'keys', 2, undefined, 'Yrsa'],
+  ['lockRoom', 'AAAAAAABBBB', 12, 'B', 'guards', 32, undefined, 'Autumn'],
+  ['guardedTurn', 'AAAAAAABAAA', 12, 'A', 'ballroom', 0],
+  ['chuteFall', 'AABAAAABBBB', 12, 'B', 'chute', 0],
+  ['recount', 'AABAAAABBBB', 12, 'B', 'score', 0],
+  ['scoreHold', 'AAAAAAABAAA', 12, 'A', 'score', 0],
+  ['judgeLeft', 'AAAAAAABAAA', 12, 'A', 'score', 0, undefined, 'Yrsa'],
+  ['judgeDown', 'AABAAAABBBB', 12, 'B', 'score', 0, undefined, 'Autumn'],
+  ['fanLeft', 'AAAAAAABBBB', 12, 'B', 'score', 0],
+  ['fanDown', 'AABAAAABAAA', 12, 'A', 'score', 0],
+  ['shortPanel', 'AAAAAAABBBB', 12, 'B', 'score', 0],
   ['drawers', 'AAAAAAABBBB', 12, 'B', 'chute', 42],
   ['turn', 'AABAAAABBBB', 12, 'A', 'ballroom', 103],
   ['children', 'AAAAAAAABBB', 12, 'B', 'square', 68],
@@ -228,6 +240,8 @@ const narrow = process.env.SMALL === '1'
 for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] of views)
   test('live field ' + name, async ({ page }, info) => {
     test.setTimeout(90000)
+    const judge = name === 'judgeLeft' || name === 'judgeDown'
+    const splitPanel = judge || name === 'fanLeft' || name === 'fanDown' || name === 'shortPanel'
     const sentries = name === 'quayPair' || name === 'lastBearer'
     const quay = sentries || name === 'lateSignal' || name === 'cutQuay'
     const r = {
@@ -241,15 +255,17 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    const delay = quay
-      ? 0
-      : name === 'lateLaunch' || name === 'lockMooring'
-        ? 120
-        : name === 'salvo' || name === 'holdThief'
-          ? 240
-          : name === 'lateThief'
-            ? 360
-            : 30
+    const delay = splitPanel
+      ? 60
+      : quay
+        ? 0
+        : name === 'lateLaunch' || name === 'lockMooring'
+          ? 120
+          : name === 'salvo' || name === 'holdThief'
+            ? 240
+            : name === 'lateThief'
+              ? 360
+              : 30
     play(r, tactic, false, delay, (s, b) => {
       if (!record && name === 'cutQuay') {
         if (b.mode !== 'order') return
@@ -352,6 +368,22 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         s = cp.s
         b = cp.b
       }
+      if (name === 'guardedTurn' && b.turns !== 16) return
+      if (name === 'chuteFall' && b.turns !== 1) return
+      if (name === 'recount' && b.sent !== s.tick) return
+      if (name === 'scoreHold' && b.held !== 10) return
+      if (splitPanel) {
+        if (b.held !== 10) return
+        const short = name === 'shortPanel'
+        const cp = leaveCarpet(s, b, r, judge || short ? 2 : 0, short || name.endsWith('Down'))
+        s = cp.s
+        b = cp.b
+        if (short) {
+          s.war.army = s.war.army.filter((u) => b.cargo.some((c) => c.id === u.id))
+          step(s, [])
+          advance(s, r, b)
+        }
+      }
       if (name === 'inPosition' && b.held !== 26) return
       if (name === 'families' && b.phase !== 3) return
       // Give the camera time to follow the passengers. At half speed
@@ -445,6 +477,34 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     if (name === 'inPosition') await expect(target).toHaveAttribute('data-held', 'held')
     if (name === 'quayGuard' || name === 'boomWatch') await expect(hud).toContainText(/Quay guard · [1-9]/)
     if (name === 'passengerSix') await expect(hud).toContainText('Families · 6/6')
+    if (name === 'keySteps') await expect(hud.locator('time')).toHaveAttribute('title', 'Intercept the keys')
+    if (name === 'lockRoom') await expect(target).toContainText('guard', { ignoreCase: true })
+    if (name === 'guardedTurn' || name === 'chuteFall') {
+      await expect(target).not.toHaveAttribute('data-held', 'held')
+      await expect(target).toContainText('Protect the judges')
+      const timer = name === 'guardedTurn' ? 'The judge is turning' : 'Judges descending'
+      await expect(hud).toContainText(timer)
+      await expect(target).not.toContainText(timer)
+    }
+    if (name === 'recount') {
+      await expect(hud).toContainText('Second attack')
+      await expect(target).not.toHaveAttribute('data-held', 'held')
+    }
+    if (name === 'scoreHold') {
+      await expect(target).toHaveAttribute('data-held', 'held')
+      await expect(hud).toContainText('Judges · 3/3')
+      await expect(hud).toContainText('Fan on the carpet')
+    }
+    if (splitPanel) {
+      const short = name === 'shortPanel'
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(hud.locator('.story-clock output')).toHaveText('0.00 / 6s')
+      await expect(hud).toContainText(judge || short ? 'Judges · 2/3' : 'Judges · 3/3')
+      await expect(target).toContainText(
+        short ? 'Train or bring another soldier' : judge ? 'Bring all three judges' : 'Bring the diamond fan',
+      )
+      await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+    }
     const masts = initial.battle?.scenario === 'Courts'
     if (name === 'lastWatch' || name === 'shortMast' || name === 'lastBearer') {
       await expect(target).toHaveAttribute('data-held', 'open')
@@ -630,6 +690,51 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       }),
     )
     expect(blocked).toEqual([])
+    if (splitPanel) {
+      const short = name === 'shortPanel'
+      const who = judge || short ? 'Yumi First' : 'Diamond fan'
+      const verb = short ? 'Find' : name.endsWith('Down') ? 'Recover' : 'Regroup'
+      const send = hud.getByRole('button', { name: verb + ' · ' + who, exact: true })
+      // A living escort can finish walking between loading the save and
+      // pressing Enter. Record the soldier at the click, not at save time.
+      const escort = initial.battle!.cargo[judge || short ? 2 : 0]!
+      await send.evaluate(
+        (button, { id, at }) => {
+          button.addEventListener(
+            'click',
+            () => {
+              const p =
+                id === undefined ? at : window.__game.desk.state.war.army.find((u) => u.id === id)!.position
+              document.documentElement.dataset.escort = JSON.stringify(p)
+            },
+            { capture: true, once: true },
+          )
+        },
+        { id: escort.id, at: escort.at },
+      )
+      await send.focus()
+      await page.keyboard.press('Enter')
+      // The carpet pin is off screen until the player looks back at it.
+      const atClick = await page.locator('html').getAttribute('data-escort')
+      expect(atClick).toBeTruthy()
+      await centred(JSON.parse(atClick!))
+      if (short) {
+        await expect(hud).toContainText('Train or bring another soldier')
+        await expect(hud.locator('.story-clock progress')).toHaveAttribute('value', '0')
+        await shot('waiting')
+      } else {
+        await seek.click()
+        await centred(point(initial.battle!, 'score'))
+        await expect(target).toHaveAttribute('data-held', 'held', { timeout: 32000 })
+        await expect(hud).toContainText('Judges · 3/3')
+        await expect(hud).toContainText('Fan on the carpet')
+        await expect(hud.locator('.story-clock progress')).not.toHaveAttribute('value', '0')
+        await expect(page.locator('.story-pin.taken')).toHaveCount(1)
+        await shot('rejoined')
+      }
+      expect(errors).toEqual([])
+      return
+    }
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
     if (retake) {

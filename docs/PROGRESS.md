@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 of 5 phases live · Phase 4 · Judges · checking both Hostesses and all three owners**
+◉ **3 phases live · 4 of 6 finales checked · Crowd · testing both routes**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -44,7 +44,7 @@
 - ✓ [Courts](../campaigns/QUALIFICATION.md#the-three-masts) · 1,520 wins, 17 timeouts resolved
 - ✓ [Pact](../campaigns/QUALIFICATION.md#the-last-boat) · 1,520 wins, 116 losses resolved
 - ✓ [Visual review](../campaigns/REVIEW.md) · 20 casts and both screen sizes
-- ○ Judges · both tactics, all owners and Hostesses
+- ✓ [Judges](../campaigns/QUALIFICATION.md#miss-conquest) · 288 wins, 192 rescues and 198 earlier saves
 - ○ Crowd · both tactics, all owners and Hostesses
 - ○ Street · both tactics, all owners and Hostesses
 - ○ Finales · saved progress, retries and recovery

@@ -63,6 +63,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] [The last boat](../campaigns/QUALIFICATION.md#the-last-boat) cleared all 1,520 cases. The new orders protected the quay in 116 former losses. Tested 320 retakes, 160 delayed carriers, eight retries, 147 earlier saves and 348 positions from the lost battles. [Compared both landings and the returning ship](../campaigns/REVIEW.md#the-last-boat) across all 20 casts.
 
+- [x] [Miss Conquest](../campaigns/QUALIFICATION.md#miss-conquest) held the judges and fan together. Repeated all 288 normal games and 192 rescues. Verified 198 earlier saves, 84 additional timings, 12 retries, both films and both field widths.
+
 - [ ] Check both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 

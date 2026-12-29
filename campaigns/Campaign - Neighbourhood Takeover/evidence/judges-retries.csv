@@ -1,0 +1,13 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Judges,9,AAAAAAABBBB,A,0,4800,time,-,0,0,1268,1
+Judges,9,AAAAAAABBBB,B,0,4800,time,-,0,0,1341,1
+Judges,9,AAAAAAABBBB,A,1,4837,time,-,1,37,1268,1
+Judges,9,AAAAAAABBBB,B,1,4837,time,-,1,37,1341,1
+Judges,9,AAAAAAABBBB,A,2,5006,time,-,2,206,1268,1
+Judges,9,AAAAAAABBBB,B,2,5006,time,-,2,206,1341,1
+Judges,9,AAAAAAABBBB,A,3,5347,time,-,3,547,1268,1
+Judges,9,AAAAAAABBBB,B,3,5347,time,-,3,547,1341,1
+Judges,9,AAAAAAABBBB,A,4,5577,time,A,4,777,1268,1
+Judges,9,AAAAAAABBBB,B,4,5577,time,B,4,777,1341,1
+Judges,9,AAAAAAABBBB,A,5,5738,time,A,4,777,1268,1
+Judges,9,AAAAAAABBBB,B,5,5766,time,B,4,777,1341,1

@@ -166,6 +166,9 @@ function safe(b: Battle, s: State) {
     (!b.pools || b.phase < 3) &&
     (!b.train || b.phase !== 1) &&
     (!b.siege || b.phase < 2) &&
+    // Keep the release and its reinforcements on retry. A manual save
+    // on the silver carpet still records the exact formation and count.
+    (b.scenario !== 'Judges' || b.phase <= 4) &&
     // Rescue both from the same landing. Recovering a dropped book
     // should never be the player's only way out of a burning building.
     !b.postHouse?.found &&

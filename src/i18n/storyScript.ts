@@ -1,4 +1,4 @@
-import { postage, reply } from '../data/storyFilm'
+import { pageant, postage, reply } from '../data/storyFilm'
 import type { Choice, Scenario } from '../data/stories'
 import type { Shot } from '../render/storyDirection'
 import { resolve, type Run } from '../sim/stories'
@@ -1154,7 +1154,7 @@ export function curtain(r: Run, choice: Choice): Beat[] {
           'diamondPrize',
           'She opens the fan. Inside, in diamonds, is her prize. The honour of hosting next year.',
           undefined,
-          1.3,
+          pageant.prize,
         ),
         cut('nextChair', 'The other queen is already measuring her chair.'),
       ]

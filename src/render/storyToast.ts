@@ -20,7 +20,7 @@ export function goblet(d: Company, size: number) {
 // salute the same geometry ends at the forehead. Three articulated sections
 // curl under a level glass. The two front knees fold and the hind feet stay
 // planted while the centre of mass moves back.
-function kneelingElephant(lifting = false) {
+function kneelingElephant(action: 'toast' | 'lift' | 'fan' = 'toast') {
   const root = new T.Group()
   const hide = 0x837784,
     ankle = 0x75657b
@@ -45,7 +45,7 @@ function kneelingElephant(lifting = false) {
     return bone
   })
   let glass: T.Object3D | undefined
-  if (!lifting) {
+  if (action === 'toast') {
     const chalice = new Batch()
     cup(chalice)
     glass = chalice.mesh()
@@ -72,8 +72,30 @@ function kneelingElephant(lifting = false) {
       root.add(knee)
       legs.push({ front, knee, foot })
     }
+  if (action === 'fan') {
+    // Use the very same chain as the salute. The tip is part of the rig,
+    // so the fan follows the curl even when a shot is played backwards.
+    const tip = new T.Vector3()
+    handles.set(root, (x, y) => {
+      const local = root.worldToLocal(tip.set(x, y, root.position.z))
+      const a = local.z - joints.position.z
+      const b = joints.position.y - local.y
+      const length = lengths[0]! + lengths[1]!,
+        end = lengths[2]!
+      const h = T.MathUtils.clamp(Math.hypot(a, b), length - end, length + end)
+      const yaw = Math.atan2(b, a)
+      const angle = (side: number, opposite: number) =>
+        Math.acos(T.MathUtils.clamp((h * h + side * side - opposite * opposite) / (2 * h * side), -1, 1))
+      const reach = yaw + angle(length, end)
+      trunk[0]!.rotation.x = reach
+      trunk[1]!.rotation.x = 0
+      trunk[2]!.rotation.x = yaw - angle(end, length) - reach
+      return trunk[2]!.localToWorld(tip.set(0, 0, end))
+    })
+    return root
+  }
   function perform(t: number) {
-    if (lifting) {
+    if (action === 'lift') {
       // Solve for a fixed tip on the lifting pole. The first two bones
       // form the upper reach. The last curls round the pole on the way up.
       const length = lengths[0]! + lengths[1]!,
@@ -111,6 +133,17 @@ function kneelingElephant(lifting = false) {
   poses.set(root, perform)
   return root
 }
+const handles = new WeakMap<T.Object3D, (x: number, y: number) => T.Vector3>()
+export function fanBearer(d: Company) {
+  const root = d.place(
+    d.single('fanBearer', () => kneelingElephant('fan')),
+    -2.678,
+    1.315,
+    1.512,
+    Math.PI / 2,
+  )
+  return handles.get(root)!
+}
 const poses = new WeakMap<T.Object3D, (t: number) => void>()
 export function salute(d: Company, x: number, z: number, size = 0.96, turn = 0) {
   const model = d.place(
@@ -132,7 +165,7 @@ export function hoist(d: Company) {
   d.set('garden', 13.177, 0, 2.519, 0, 0.087)
   for (const i of sides) {
     const animal = d.place(
-      d.single('hoist', () => kneelingElephant(true)),
+      d.single('hoist', () => kneelingElephant('lift')),
       i * lift.x,
       lift.z,
       lift.size,

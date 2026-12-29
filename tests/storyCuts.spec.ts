@@ -963,3 +963,84 @@ for (const choice of ['A', 'B'] as const) {
     },
   )
 }
+
+async function pageantFilm(page: Page, r: Run, choice: 'A' | 'B', reduced: boolean) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize(reduced ? { width: 1024, height: 640 } : { width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' })
+  await listenForEscape(page)
+  await closing(page, r, choice)
+  const film = page.locator('.story-film')
+  const screen = film.locator('canvas')
+  const log = page.locator('html')
+  const { button } = commander(page)
+  const show = async (id: string) => expect(screen).toHaveAttribute('data-shot', id, { timeout: 42000 })
+  const step = async (id: string) => {
+    await page.keyboard.press('ArrowRight')
+    await show(id)
+  }
+  const save = async (path: string) => {
+    await expect(film.locator('.passage')).toHaveCSS('opacity', '1', { timeout: 16000 })
+    await page.screenshot({ path, type: 'jpeg', quality: 94 })
+  }
+  return { film, log, button, errors, step, show, save }
+}
+
+for (const choice of ['A', 'B'] as const) {
+  test('Miss Conquest keeps the score and the prize in step · ' + choice, async ({ page }, info) => {
+    test.setTimeout(150000)
+    const reduced = choice === 'A'
+    const { film, log, button, errors, show, step, save } = await pageantFilm(
+      page,
+      { ...fromRoute(reduced ? 'AAAAAAABAAA' : 'AABAAAABBBB'), owner: reduced ? 'Autumn' : 'Yrsa' },
+      choice,
+      reduced,
+    )
+    const first = reduced ? 'slowTurn' : 'drawers'
+    await show(first)
+    await expect(film.locator('.passage')).toContainText(reduced ? 'staircase' : 'ceremonial drawers')
+    if (!reduced) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await expect(log).not.toHaveAttribute('data-landing', /./)
+      await holdFrames(page)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(1570)
+      const early = await page.evaluate(() => {
+        delete document.documentElement.dataset.still
+        return document.documentElement.dataset.landing
+      })
+      expect(early).toBeUndefined()
+      await expect(log).toHaveAttribute('data-landing', '+', { timeout: 15000 })
+      await page.waitForTimeout(1260)
+      await expect(log).toHaveAttribute('data-landing', '+')
+    }
+    await save(info.outputPath('score.jpg'))
+    await page.reload()
+    await show(first)
+    await expect(button('Next')).toBeFocused()
+    await step('crowned')
+    await expect(film.locator('.passage')).toContainText('wins Miss Conquest')
+    await step(reduced ? 'twitch' : 'fanFace')
+    if (!reduced) await page.waitForTimeout(3280)
+    await save(info.outputPath('face.jpg'))
+    await step('alone')
+    await expect(film).not.toContainText('hosting next year')
+    await step('diamondPrize')
+    if (!reduced) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await page.waitForTimeout(1940)
+      await expect(film).not.toContainText('hosting next year')
+      await page.keyboard.press('Escape')
+    }
+    await expect(film.locator('.passage')).toContainText('hosting next year', { timeout: 16000 })
+    await save(info.outputPath('honour.jpg'))
+    await step('nextChair')
+    if (!reduced) await page.waitForTimeout(2320)
+    await expect(film.locator('.passage')).toContainText('measuring her chair')
+    await save(info.outputPath('measure.jpg'))
+    expect(errors).toEqual([])
+  })
+}
