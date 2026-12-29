@@ -188,3 +188,52 @@ test.each(['A', 'B'] as const)('both decisions leave the same gate open in Hold 
   expect(b2.control?.gate).toBe(factionSlug('persia'))
   expect(validCheckpoint(onward, b2, snapshot(s2, ''))).toBe(true)
 })
+
+test('Sari’s double picket gets covering bows and the other file keeps its orders after a casualty', () => {
+  const game = eveningWear()
+  game.reach(1)
+  const { s, b, r } = game
+  const send = (i: number) => dispatch(s, r, b, i).flatMap((o) => (o.type === 'march' ? o.ids : []))
+  const escort = send(0)
+  const flank = send(1)
+  const army = s.war.army.filter((u) => u.hp && u.role === 2)
+  expect([...escort, ...flank].sort((a, c) => a - c)).toEqual(army.map((u) => u.id))
+  expect(army.filter((u) => flank.includes(u.id) && u.kind === 'archer')).toHaveLength(evening.coveringBows)
+  const fallen = army.find((u) => escort.includes(u.id) && u.kind === 'guard')!
+  fallen.hp = 0
+  expect(send(1)).toEqual(flank)
+  expect(send(0)).toEqual(escort.filter((id) => id !== fallen.id))
+})
+
+test.each([0, 1])('the two marches survive a gap and a reload, starting with section %s', (first) => {
+  const game = eveningWear()
+  game.reach(1)
+  game.run([], 60)
+  game.run(dispatch(game.s, game.r, game.b, first), 6)
+  game.restore()
+  game.run(dispatch(game.s, game.r, game.b, 1 - first))
+  game.reach(4)
+  expect(game.b.mode).toBe('order')
+  expect(game.b.landed!.length).toBeGreaterThanOrEqual(evening.escort)
+})
+
+test('the last two riders stay with the carpet and a spare scout can hold the switchback', () => {
+  const game = eveningWear()
+  game.reach(1)
+  const { s, b, r } = game
+  const crew = s.war.army.filter((u) => u.role === 2 && u.kind !== 'scout').slice(0, evening.escort)
+  const scout = s.war.army.find((u) => u.kind === 'scout')!
+  s.war.army = s.war.army.filter((u) => u.id === b.navy || crew.includes(u) || u === scout)
+  const ids = (i: number) => dispatch(s, r, b, i).flatMap((o) => (o.type === 'march' ? o.ids : []))
+  expect(ids(1)).toEqual([scout.id])
+  expect(ids(0)).toEqual(crew.map((u) => u.id))
+  scout.hp = 0
+  expect(ids(1)).toEqual([])
+})
+
+test('a late joint march completes against the double picket with a full carpet', () => {
+  const { b, s } = play(fromRoute('AABAAAABBBB', 7), 'A', true, 60)
+  expect(b.mode).toBe('won')
+  expect(b.landed).toHaveLength(flight.capacity)
+  expect(s.war.yrsa.hp).toBeGreaterThan(0)
+})

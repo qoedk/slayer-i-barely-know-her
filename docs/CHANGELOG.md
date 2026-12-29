@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · Evening wear
+
+- Twelve delayed runs out of 484 stopped in Takeover 8. `src/sim/storyCarpet.ts`, `storyBattle.ts` and `src/data/stories.ts` give the flank two archers against Sari’s double guard, keep the files stable after a casualty and re-form the guard once Shah is at the carpet. Only new tuning key is `evening.coveringBows`. No save or combat rule changes. `src/storyOrders.tsx` and `src/i18n/storyField.ts` keep both commands and add `sendBoth`, `needRider` and the existing relief prompts.
+- [Qualification](../campaigns/QUALIFICATION.md#evening-wear) and [old saves](../campaigns/SAVES.md#evening-wear). 362 paired marches, 144 landings and 194 transfers passed. In 180 split marches eight empty posts needed a second order and 14 late flanks lost in combat. Earlier experiments found 53 stalls and one intermediate version failed 40 transfers. Repeated the timing tables with `tools/storyPicket.ts` and compared every row. Checked both sizes, two interrupted orders and a rider shortage in [28 browser views](../campaigns/REVIEW.md#evening-wear) after correcting two setup and message expectations in `tools/storyFields.spec.ts`.
+- `tests/storyCarpet.test.ts` adds five cases. All 36 focused tests, types, lint and build passed. Next on main are the complete scenario pass, recovery, Library, journeys and Phase 4 publication. Hold the score and physical control checks for players.
+
 ## 2026-12-29 · Codex · Phase 4 · There goes the neighbourhood
 
 - `src/sim/storyBattle.ts`, `storyEncounters.ts`, `storyRecords.ts` and `src/storySave.ts` separate the first march from a recapture. Keep sentries with the first rider, send both fan guards to the centre, retire the separation timer when both arrive and retry from the three safe posts. Validate the ship, deed, command, riders, attack and hold. Kept the version 1 envelope and keys. `src/stories.tsx` and `src/i18n/stories.ts` explain how to restart a late older checkpoint.

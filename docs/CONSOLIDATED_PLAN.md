@@ -69,6 +69,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] [There goes the neighbourhood](../campaigns/QUALIFICATION.md#there-goes-the-neighbourhood) cleared 288 trials, 168 rescues, 84 more timings and 14 retries. [214 earlier saves](../campaigns/SAVES.md#there-goes-the-neighbourhood) opened. One required a chapter restart to win. Checked the solo and shared endings and both battlefield sizes.
 
+- [x] [Evening wear](../campaigns/QUALIFICATION.md#evening-wear) stopped in twelve of the longer routes. The two files can now march together and can relieve the other post. Checked 362 timings, both sets of 180 staggered orders, 144 landings and 194 saves.
+
 - [ ] Check both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 

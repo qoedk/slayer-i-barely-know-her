@@ -1,5 +1,10 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 29 December 2026 · Evening wear
+
+- [March together](../QUALIFICATION.md#evening-wear) got all 362 coordinated parties to the gate. All 84 short gaps worked in either order. For longer gaps send the flank before Shah. Both separate orders stay available.
+- [194 earlier saves](../SAVES.md#evening-wear) and [both field layouts](../REVIEW.md#evening-wear) passed. Two guards stay with the carpet. Keep one more rider at the switchback. The full route sweep, earned journeys and replays follow.
+
 ## 29 December 2026 · There goes the neighbourhood
 
 - [Three posts, two riders](../QUALIFICATION.md#there-goes-the-neighbourhood). All 288 trials won after seven earlier losses. Checked 72 recaptures, 48 rider rescues and 48 fan returns. The beam moves with the hold after both riders and the fan arrive.

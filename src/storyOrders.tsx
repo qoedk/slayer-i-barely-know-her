@@ -152,7 +152,7 @@ function escortStatus(d: Desk, b: Battle, mark: Mark) {
               : h.fetchBird
   return { label, alert: !returning }
 }
-function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
+function extra(d: Desk, r: Run, b: Battle, mark: Mark, sendBoth?: () => void) {
   const s = d.state,
     ship = crew(s, b),
     id = b.scenario
@@ -427,6 +427,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       {air && mark === 'checkpoint' && (
         <>
           {link(air.position, h.queueGuard + ' · ' + boardingParty(s, b).length)}
+          {sendBoth && !b.flags.some(Boolean) && (
+            <button title={h.split} onClick={sendBoth}>
+              {h.sendBoth}
+            </button>
+          )}
           <span>{h.prepareFlight}</span>
         </>
       )}
@@ -963,6 +968,9 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   const path = carrier ? carrier.path.at(-1) : undefined
   const returning = path && closeTo(path, point(b, mark), field.arrival)
   const beacon = missing && d.project(missing.at, 0.675)
+  const picket = mark === 'checkpoint'
+  const shortOnRiders =
+    picket && s.war.army.filter((u) => controlled(b, u) && u.role === 2).length <= evening.escort
   const street = id === 'Street' && b.phase === 3
   const simultaneous = street || (id === 'Crown' && b.phase === 2) || mark === 'first' || mark === 'recall'
   const shortHanded = simultaneous && s.war.army.filter((u) => controlled(b, u)).length < phase.targets.length
@@ -987,8 +995,9 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   : id === 'takeover1'
                     ? h.guests
                     : h.trunk
-  function march(index: number) {
+  function march(index: number, together = false) {
     const commands = dispatch(s, r, b, index)
+    if (together && picket) commands.push(...dispatch(s, r, b, 1))
     if (atSea(phase.targets[index]!) && b.flagship !== undefined) d.selectFleet([b.flagship])
     else d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
     d.queue(commands)
@@ -1057,12 +1066,15 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
               const embarked = boarding ? (crew(s, b)?.army.length ?? 0) : 0
               const short = boarding && embarked < op.passageCrew && !b.contested?.[i]
               const escort = escortStatus(d, b, m)
-              const understaffed = shortHanded && !dispatch(s, r, b, i).length
+              const understaffed =
+                (shortHanded && !dispatch(s, r, b, i).length) || (shortOnRiders && i === 1 && !b.flags[i])
+              const shortage = picket ? h.needRider : h.needTroop
               const relief =
-                simultaneous &&
-                (b.sent || b.started || ((street || mark === 'first') && b.flags.some(Boolean))) &&
-                !here.length &&
-                !coming
+                !coming &&
+                ((simultaneous &&
+                  !here.length &&
+                  (b.sent || b.started || ((street || mark === 'first') && b.flags.some(Boolean)))) ||
+                  (picket && b.flags[1 - i] && !b.flags[i] && !b.contested?.[i]))
               const alert =
                 understaffed ||
                 relief ||
@@ -1134,7 +1146,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                       {street && ' · ' + storyName(landowner(r, m), r.story)}
                       <small class={b.contested?.[i] || alert ? 'warning' : ''}>
                         {understaffed
-                          ? h.needTroop
+                          ? shortage
                           : relief
                             ? b.started
                               ? h.restartHold
@@ -1167,7 +1179,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     disabled={silenced || understaffed}
                     title={
                       understaffed
-                        ? h.needTroop
+                        ? shortage
                         : relief
                           ? h.dispatchRelief
                           : escort?.alert && !missing
@@ -1199,7 +1211,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                 <output>{progress}</output>
               </div>
             )}
-            {extra(d, r, b, mark)}
+            {extra(d, r, b, mark, picket && !shortOnRiders ? () => march(0, true) : undefined)}
           </>
         )}
       </aside>

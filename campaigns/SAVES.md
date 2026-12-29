@@ -115,3 +115,11 @@ For that older game, `AABBABBBBBB` with Autumn and carpet first, the first escor
 [84 other timings](Campaign%20-%20Neighbourhood%20Takeover/evidence/street-waits.csv) passed with 1,472 reads. All [14 forced losses](Campaign%20-%20Neighbourhood%20Takeover/evidence/street-retries.csv) reached the ending after retry. The first four steps retry in place. The six losses after the decision returned to step 4, counting from zero, before either procession sets off. All three posts and the selected tactic survived. One loss was a separated column and 13 were timeouts.
 
 [Chrome retry and restart](evidence/integration/street-retry.webp). The two tests use separate, simulated saves. Both leave the leading rider with 90 danger ticks. The current retry kept the carpet order and all three posts. The older layout placed the retry after the second rider set off. Restarting that chapter reopened the briefing with Autumn, the same seed and all eleven previous orders. Neither test edited a player profile.
+
+## Evening wear
+
+[194 positions](evidence/integration/picket-earlier.csv) from an isolated copy of `849b39e` passed both readers and reached the open service gate. They used 60 starts at the ridge handover, 60 just after the first pair of orders, 53 empty flanks, seven crossings, seven landings and seven advances to the gate. No format, keys or chapter numbers changed.
+
+The 53 timeouts each supplied three saves. Starting at the handover, send both sections. After the march or with the flank already lost, use **March** on **Flank the picket** when prompted. All 106 of those positions needed one more order. The other 88 followed ordinary orders. The guards in the world keep their earlier orders on load. The change to their formation takes effect when the player next issues an order.
+
+One intermediate formation kept the original files even when the entire flank was gone. Forty transferred positions stalled again. In one of them the two archers arrived without a single guard and both died. At a secured carpet the surviving riders now re-form while two riders stay ready to board. On the way to the carpet the second order leaves the first file intact when it suffers a casualty. See the [timing and combat results](QUALIFICATION.md#evening-wear).

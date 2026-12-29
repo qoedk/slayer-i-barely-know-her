@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · 6 finales checked · checking saved progress, losses and retries**
+◉ **3 phases live · Phase 4 · repeating the full campaign routes and retries**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -50,6 +50,8 @@
 - ✓ [Street saves](../campaigns/SAVES.md#there-goes-the-neighbourhood) · 214 transfers · one late position needed a chapter restart
 - ✓ Street · both solo endings and the shared ending
 - ✓ Street · 21 positions at two screen sizes
+- ✓ [Takeover 8](../campaigns/QUALIFICATION.md#evening-wear) · 362 paired marches and 194 earlier saves
+- ✓ Takeover 8 · both relief orders and 28 browser views
 - ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live

@@ -165,6 +165,7 @@ export const evening = {
   train: { x: 55, z: -20 },
   canopy: 1.53,
   aisle: 3,
+  coveringBows: 2,
   gate: -20,
   escort: 2,
   garden: 2.92,

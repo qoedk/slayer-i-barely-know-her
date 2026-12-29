@@ -4,7 +4,6 @@ import { factionSlug } from '../data/dynasty'
 import { panel } from '../data/storyGuests'
 import {
   field,
-  evening,
   breakout,
   palace,
   interview,
@@ -25,7 +24,7 @@ import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, afterOrder, limit, type Phase } from './storyPlan'
 import { soldier, found, closeTo, crew, crownAt, companyAt, mustering, type Events } from './storyEvents'
 import { followGuard } from './storyBreakout'
-import { garden } from './storyCarpet'
+import { garden, picketFlank } from './storyCarpet'
 import { throughHedge } from './storyBanks'
 import { atAnchor, reserved, seaOrder } from './storyNaval'
 import { setPiece, encounter, onField, secure, handover } from './storyEncounters'
@@ -307,6 +306,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   const masts = b.scenario === 'Courts' && stage.targets.length === 3
   const signals = b.scenario === 'Pact' && b.phase === 1
   const street = b.scenario === 'Street' && b.phase === 3
+  const flank = b.navy && stage.targets.length === 2 ? picketFlank(s, r, b, units) : undefined
   const retake =
     (breach && (b.sent || b.started)) ||
     (masts && (b.sent || b.flags.some(Boolean))) ||
@@ -352,8 +352,7 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
     // A direct order or a recovery signal can always call them over.
     if (patrol && watch!.includes(u.id) && !escort.has(u.id)) return false
     if (stage.parallel && b.flags.some(Boolean)) return !b.flags[index]
-    if (b.navy && stage.targets.length === 2 && units.length >= evening.aisle)
-      return (i % evening.aisle === 1) === (index === 1)
+    if (flank) return flank.has(u) === (index === 1)
     if (b.postHouse && mark === 'bowmen') return true
     if (b.convoy && stage.targets[1] === 'freight') return true
     if (b.departure && stage.targets[1] && atSea(stage.targets[1])) return true

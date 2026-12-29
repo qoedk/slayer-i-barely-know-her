@@ -313,3 +313,21 @@ Every new run had both riders at the arch. The elephants faced three reinforceme
 The initial challenge sent the whole army away from both riders. Sending just two soldiers without defending the arch lost 22 of 48. A subsequent march to defend the arch still lost two when the other procession had no watch. The final test moves guards away from one rider, keeps the other rider’s existing guard, then sends a pair and marches the company once the endangered rider is clear. Those two soldiers took 13 to 47 ticks to clear the danger. The army can still abandon either side.
 
 [Transfers and retries](SAVES.md#there-goes-the-neighbourhood) · [Field and film review](REVIEW.md#there-goes-the-neighbourhood)
+
+## Evening wear
+
+**29 December 2026.** On the first integrated pass all 484 routes finished when ordered immediately. Waiting three seconds left twelve runs in Takeover 8 until time ran out. They reached the carpet, then waited for the other post. The old formation sent every third rider around the picket. All five were guards. Against Sari’s double guard there were no bows in that section.
+
+Both individual March buttons remain available. **March together** sends the two sections on the same tick. The last two archers now cover the flank against the double guard. A casualty between the two button presses leaves the remaining files intact. After Shah secures the carpet the survivors can form a new section. The rider at the switchback can be a scout. The two guards needed beside Shah must be able to board. Enemy strength, damage, clocks, the boarding radius and the rule for holding both posts are unchanged.
+
+| Check | Result |
+|---|---|
+| [Earlier formation](evidence/integration/picket-before.csv) | 53 of the 181 trials with Sari as Hostess ran out of time. The 181 against the train finished. |
+| [Same tick](evidence/integration/picket.csv) | 362 of 362 finished with four riders aboard. Read 4,342 checkpoints. |
+| [Three seeds](evidence/integration/picket-landings.csv) | 144 of 144. Both Hostesses, three deeds, both tactics and four delays. 1,980 reads with the crossing and the landing. |
+| [Separate orders](evidence/integration/picket-split.csv) | 158 of 180 on the first attempt. All 84 gaps of up to 24 ticks passed. |
+| [Repeat a missing order](evidence/integration/picket-relief.csv) | 166 of 180. All eight empty posts recovered. All 84 runs sending the flank first finished. |
+
+Run `bun tools/storyCarpet.ts` for the landing matrix. Run `bun tools/storyPicket.ts` for waits of zero through 180 ticks on every stage with seed 9 and the two reference roads. Each delay uses one answer. The choice comes after the gate. Add `split` to vary the gap by 0, 6, 12, 24, 40, 60, 90 or 120 ticks on six starting delays in either order. Add `relief` instead to repeat a missing march once after 38 seconds on that stage. In the last column 1 means the first order, 2 the flank and 3 both. The simulation runs at 20 ticks per second.
+
+The other 14 delays were combat losses. Sending Shah two to six seconds ahead of her flank against the double guard cost Shah eleven times and the last guard three times. For an easier crossing send the flank first or send both together. See [earlier saves](SAVES.md#evening-wear) and the [command and flight review](REVIEW.md#evening-wear).

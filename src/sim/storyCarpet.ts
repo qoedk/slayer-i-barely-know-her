@@ -52,6 +52,36 @@ export function boardingParty(s: State, b: Battle) {
       closeTo(u.position, air.position, flight.radius),
   )
 }
+// Every third rider in the starting formation is a guard. Against
+// Sari's double picket bring the rear bowmen round the flank as well.
+// If the ranks thin out, leave Shah her two seats and keep a rider at
+// the switchback. A scout can hold that post but cannot board.
+export function picketFlank(s: State, r: Run, b: Battle, units: Fighter[]) {
+  // The soldiers filed out after the scout. A casualty between the two
+  // orders must not move every surviving rider into the next file.
+  // Once Shah has the carpet, re-form around the survivors. The whole
+  // original flank can have fallen, leaving nobody to cover the bows.
+  const lead = b.lead ?? units[0]?.id ?? 0
+  const flank = new Set(units.filter((u, i) => (b.flags[0] ? i : u.id - lead) % evening.aisle === 1))
+  if (resolve(r).hostess === 'Sari')
+    for (const bow of units.filter((u) => u.kind === 'archer').slice(-evening.coveringBows)) flank.add(bow)
+  const riders = units.filter((u) => u.role === 2)
+  const atPost = (u: Fighter) => closeTo(u.position, at('switchback'), field.radius)
+  const posted = b.flags[1] && (riders.find((u) => flank.has(u) && atPost(u)) ?? riders.find(atPost))
+  if (posted) flank.add(posted)
+  const ready = b.flags[0] ? boardingParty(s, b) : []
+  const priority = (u: Fighter) => (ready.includes(u) ? 0 : !flank.has(u) ? 1 : u !== posted ? 2 : 3)
+  const seats = riders
+    .filter((u) => u.kind !== 'scout')
+    .sort((a, c) => priority(a) - priority(c))
+    .slice(0, evening.escort)
+  for (const guard of seats) flank.delete(guard)
+  if (!riders.some((u) => flank.has(u))) {
+    const spare = riders.find((u) => !seats.includes(u))
+    if (spare) flank.add(spare)
+  }
+  return flank
+}
 export function garden(s: State) {
   const p = at('carpet')
   for (const [dx, dz] of evening.alternate) {

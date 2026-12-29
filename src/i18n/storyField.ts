@@ -83,6 +83,8 @@ export const instruments = {
   relay: 'Supplies',
   jewel: 'Sari has the keys',
   prepareFlight: 'Shah boards with two guards or more',
+  sendBoth: 'March together',
+  needRider: 'Bring another rider',
   circle: 'Select Fly again to line up the landing',
   blockedGarden: 'Clear a space in the garden',
   roll: 'Land on the gold rosette',

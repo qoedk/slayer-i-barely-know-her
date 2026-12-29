@@ -6,7 +6,8 @@ import { commander, listenForEscape } from '../tests/storyBrowser'
 import { cutOff, leaveSquare, withdraw } from '../tests/storyFestival'
 import { beamStrikes, doorKnocks } from '../src/data/storyFilm'
 import { leaveCarpet } from '../tests/storyPanel'
-import { leavePost } from '../tests/storyRetake'
+import { leavePost, fightOn } from '../tests/storyRetake'
+import { boardingParty } from '../src/sim/storyCarpet'
 import { lateSignal, loseQuay } from '../tests/storyQuay'
 import {
   aviaryGuard,
@@ -19,7 +20,7 @@ import {
 import { snapshot } from '../src/match'
 import { breakout, evening, field, type Choice, type Mark } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
-import { advance, filterCommands, point } from '../src/sim/storyBattle'
+import { advance, dispatch, filterCommands, point } from '../src/sim/storyBattle'
 import { closeTo } from '../src/sim/storyEvents'
 import { plan } from '../src/sim/storyPlan'
 import { readRecord } from '../src/sim/storyRecords'
@@ -192,6 +193,12 @@ const views: View[] = [
   ['workersGuard', 'AABAABBBBBB', 7, 'B', 'docks', 73, 'Dockworkers', 'Autumn'],
   ['couriers', 'AAAAAAABBBB', 8, 'A', 'checkpoint', 135],
   ['picketLine', 'AABAAAABBBB', 8, 'B', 'switchback', 162],
+  ['doublePicket', 'AABAAAABBBB', 8, 'B', 'checkpoint', 1],
+  ['trainPicket', 'AAAAAAABBBB', 8, 'A', 'switchback', 1],
+  ['emptyPicket', 'AAAAAAABBBB', 8, 'A', 'switchback', 1],
+  ['shortPicket', 'AAAAAAABBBB', 8, 'A', 'switchback', 1],
+  ['resetPicket', 'AABAAAABBBB', 8, 'B', 'switchback', 1],
+  ['returnShah', 'AABAAAABBBB', 8, 'B', 'checkpoint', 1],
   ['admission', 'AAAAAAABBBB', 8, 'A', 'ridge', 45, 'Sari’s train'],
   ['air', 'AAAAAAABBBB', 8, 'A', 'carpet', 45, 'Shah is aboard'],
   ['goAround', 'AABAAAABBBB', 8, 'B', 'carpet', 8, 'Select Fly again'],
@@ -297,17 +304,19 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    const delay = splitPanel
-      ? 60
-      : quay
-        ? 0
-        : name === 'lateLaunch' || name === 'lockMooring'
-          ? 120
-          : name === 'salvo' || name === 'holdThief'
-            ? 240
-            : name === 'lateThief'
-              ? 360
-              : 30
+    const latePicket = name === 'emptyPicket' || name === 'shortPicket' || name === 'returnShah'
+    const delay =
+      splitPanel || latePicket
+        ? 60
+        : quay
+          ? 0
+          : name === 'lateLaunch' || name === 'lockMooring'
+            ? 120
+            : name === 'salvo' || name === 'holdThief'
+              ? 240
+              : name === 'lateThief'
+                ? 360
+                : 30
     play(r, tactic, false, delay, (s, b) => {
       if (!record && (column || audience >= 0) && b.elapsed === 0 && b.phase === (column ? 6 : 5 + cut)) {
         const copy = cutOff(s, b, r, tactic, cut)
@@ -368,6 +377,32 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         b = vacated.b
       }
       if (name === 'boarding' && b.roll?.length !== 1) return
+      if (latePicket || name === 'resetPicket') {
+        if (name === 'resetPicket' && b.held !== 1) return
+        const cp = atCheckpoint(s, b, r)
+        s = cp.s
+        b = cp.b
+        if (latePicket) {
+          // Six seconds between orders in either direction. Reproduce
+          // the two empty posts from the timing trials before giving aid.
+          const first = name === 'returnShah' ? 0 : 1
+          while (b.mode === 'play' && b.phase === 1 && b.elapsed < 760) {
+            const section = b.elapsed === 60 ? first : b.elapsed === 180 ? 1 - first : undefined
+            fightOn(s, b, r, section === undefined ? [] : dispatch(s, r, b, section))
+          }
+          expect(b.phase).toBe(1)
+        }
+        if (name === 'shortPicket' || name === 'resetPicket') {
+          // Take the flank out during a real hold, or leave exactly
+          // the two riders needed at the carpet in a stalled position.
+          const party = boardingParty(s, b)
+          expect(party.length).toBeGreaterThan(evening.escort)
+          const available = name === 'shortPicket' ? party.slice(0, evening.escort) : party
+          s.war.army = s.war.army.filter((u) => u.id === b.navy || available.includes(u))
+          fightOn(s, b, r)
+        }
+        expect(b.flags).toEqual(name === 'returnShah' ? [false, true] : [true, false])
+      }
       if (name === 'embarked' && b.roll?.length !== 6) return
       if (name === 'missingKeeper' || name === 'wrongCage' || name === 'missingBird') {
         const party = aviaryGuard(
@@ -819,6 +854,35 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       }),
     )
     expect(blocked).toEqual([])
+    if (latePicket || ['doublePicket', 'trainPicket', 'resetPicket'].includes(name)) {
+      const joint = hud.getByRole('button', { name: 'March together', exact: true })
+      const separate = target.locator('.story-march')
+      await expect(hud.locator('.story-march')).toHaveCount(2)
+      if (latePicket || name === 'resetPicket') {
+        await expect(joint).toHaveCount(0)
+        await expect(target).toHaveAttribute('data-held', 'open')
+        if (name === 'shortPicket') {
+          await expect(target).toContainText('Bring another rider')
+          await expect(separate).toBeDisabled()
+          expect(errors).toEqual([])
+          return
+        }
+        await expect(target).toContainText(
+          name === 'resetPicket' ? 'Hold reset · March again' : 'March to reinforce',
+        )
+        await separate.focus()
+      } else {
+        await expect(joint).toBeVisible()
+        await joint.focus()
+      }
+      await page.keyboard.press('Enter')
+      await shot('march')
+      await expect(hud).toHaveAttribute('data-phase', '2', { timeout: 52000 })
+      await expect(hud).toContainText(/Shah is aboard with her guard · [2-4]/)
+      await shot('boarded')
+      expect(errors).toEqual([])
+      return
+    }
     if (column || audience >= 0) {
       const label = column
         ? tactic === 'A'

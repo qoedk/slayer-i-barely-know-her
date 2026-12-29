@@ -395,3 +395,13 @@ The first three sheets put the earlier battlefield on the left. The deed, indivi
 [Recapture](evidence/integration/street-posts.webp) · [Send a pair](evidence/integration/street-relief.webp) · [Regroup or recover](evidence/integration/street-guard.webp)
 
 The player can retake one post without emptying the other two, send two guards to the named rider, return a wandering bearer or recover a dropped fan. The live sound check measures both hammer blows at ticks 50 and 110 of the hold. All 21 field tests passed in Chrome at 1280 × 720, then all 21 passed at 1024 × 640 with reduced motion.
+
+## Evening wear
+
+[Earlier orders at left and revised orders at right](evidence/integration/picket-playing.webp) · [Both command panels](evidence/integration/picket-commands.webp) · [March, boarding and the second approach](evidence/integration/picket-flank.webp)
+
+**29 December 2026.** Compared the checkpoint, switchback, carpet in flight, turn, garden and service gate in Chrome at playing zoom. The two rear bows now travel with the flank against the double guard. The two individual controls remain in place. The command panel offers a joint order while both posts still need help. The unit models, flags and gate are unchanged.
+
+Each row of the command sheet uses 1280 × 720 on the left and 1024 × 640 with reduced motion on the right. From the top, both Hostesses, reinforcement at each of the two empty posts, interruption during the hold and the last two riders. The monitored count beside Shah is the number close enough to board. A scout can hold the post but does not count towards those two seats.
+
+All 14 positions passed at both sizes in `tools/storyFields.spec.ts`. Checked stock and court clearance, the centres of enabled buttons, keyboard deployment with Enter, relief in each direction and the alert for a lost post. The last two riders stayed at the carpet and the unavailable order was disabled. A missed approach kept its passengers and Fly brought them back. In the first desktop run one test expected the pre-hold message after a hold had begun. Another sampled two riders as one left the boarding radius. We kept the interrupted hold and used [two genuine staggered marches](QUALIFICATION.md#evening-wear) to check the earlier warning and shortage.
