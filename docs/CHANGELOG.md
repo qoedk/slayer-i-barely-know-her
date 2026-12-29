@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Claude · Independent review report
+
+- Added `independant review by claude/2026-12-29 Slayer review report and owner decisions.md`. It records all 70 findings from the code review and the design review, the owner's decision and note on each, and a recommendation. The folder name is the owner's.
+- Report only. No source, data, text, art, recordings or tests changed. Type checking, lint and the production build passed during the review; the full test suite was not run.
+- Owner's directions recorded there: timed autosave first, multiplayer is a goal and needs a plan, Xbox is no longer a target, crude names stay as the default, accessibility items are tracked for later, and performance fixes must not lower visual quality.
+- Still open in the report: 13 undecided items, including whether 'Persianality Disorder' stays and whether 'Joan of Arse' gets a written exception to the content rules.
+
 ## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
 
 - Reproduced the player's bare harbour and queen at the public game address on `74d6ddd` in Chrome. A held or second Escape during the film could send a non-cancellable close to the title dialog. The existing test with music checked that the film stopped and missed the closed menu.
