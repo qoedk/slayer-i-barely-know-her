@@ -61,6 +61,31 @@ test('cinematic, setup, shared settings, pause and continue', async ({ page }, i
   })
 })
 
+test('Escape during the opening film leaves a usable menu on tap, repeat and a second press', async ({ page }) => {
+  const start = page.getByRole('button', { name: 'New skirmish', exact: true })
+  const menu = page.locator('dialog.title-screen[open]')
+  for (const gesture of ['tap', 'hold', 'twice']) {
+    await page.goto('./')
+    await page.waitForFunction(() => !!document.querySelector('video')?.currentTime)
+    const sound = page.getByRole('button', { name: 'Play music', exact: true })
+    if (await sound.isVisible()) await sound.click()
+    await expect(page.locator('video')).toHaveJSProperty('muted', false)
+    await page.keyboard.down('Escape')
+    if (gesture === 'hold') await page.keyboard.down('Escape')
+    await page.keyboard.up('Escape')
+    if (gesture === 'twice') await page.keyboard.press('Escape')
+    await expect(page.locator('video')).toHaveCount(0)
+    await expect(menu).toBeVisible({ timeout: 3000 })
+    await expect(start).toBeFocused()
+    await start.click()
+    await expect(page.getByRole('button', { name: 'Start new match' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(start).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeVisible({ timeout: 3000 })
+  }
+})
+
 test('reduced motion, skip, empty saves and credits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')

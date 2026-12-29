@@ -337,7 +337,10 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
     const skip = () => setOpening(false)
     const timer = setTimeout(skip, introDuration)
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') skip()
+      if (e.key !== 'Escape') return
+      // The browser would also apply this key to the dialog we just opened.
+      e.preventDefault()
+      skip()
     }
     window.addEventListener('keydown', key)
     return () => {
@@ -386,9 +389,19 @@ export function Menu({ s, intro = false }: { s?: State; intro?: boolean }) {
         ref={dialog}
         aria-label={title}
         class={'gateway ' + (s ? 'match ' : '') + (home ? 'title-screen' : page)}
+        onKeyDown={(e) => {
+          // A repeated Escape can close a native dialog even when its
+          // cancel event cannot be prevented. Home has no screen behind it.
+          if (e.key === 'Escape' && home && !ask) e.preventDefault()
+        }}
         onCancel={(e) => {
           e.preventDefault()
           back()
+        }}
+        onClose={(e) => {
+          // System back gestures may close a dialog without a keyboard event.
+          const el = e.currentTarget
+          if (home && el.isConnected && !el.open) el.showModal()
         }}
       >
         {ask ? (

@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 · 54 of 54 worker clicks registered · comparing identical saves**
+◉ **Escape fix · passed locally · publishing to the public game**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -9,6 +9,7 @@
 - ✓ [Dress colours](WARDROBE.md) · 240 outfits, four views
 - ✓ All 20 courts · local rolls, purchases and reload
 - ✓ Game title, downloads and earlier saves
+- ◉ Escape · keep the menu open after skipping the film
 
 ## Phase 1 · Consolidation
 
@@ -77,8 +78,8 @@
 - ✓ Three repairs · both Medium crews and paid Hard replacements
 - ✓ [Two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls) · 72,000 ticks each, reload and continue
 - ✓ Fallback copy · six earlier saves and both graphics modes
-- ✓ First view · all 54 clicks · no missed orders
-- ◉ Same saves · comparing clicks, pause and resume
+- ✓ First view · all 54 clicks selected the right worker
+- ○ Same saves · paused during the Escape fix
 - ○ Active scenes · battles, formations and images
 - ○ Forest crossing · 300 troops with and without combat
 - ○ Fae forest · one hour, audio and reload

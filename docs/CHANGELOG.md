@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
+
+- Reproduced the player's bare harbour and queen at the public game address on `74d6ddd` in Chrome. A held or second Escape during the film could send a non-cancellable close to the title dialog. The existing test with music checked that the film stopped and missed the closed menu.
+- `src/menu.tsx` now consumes Escape on the opening film and keeps the home menu available if Escape repeats or the browser closes the dialog. Subpages retain Back and the pause menu retains Resume. No artwork, recordings or save keys changed.
+- `tests/menu.spec.ts` checks a tap, hold and double Escape with music playing, focus, opening a new skirmish and returning to the menu. It failed before the change and passed afterwards. The two existing fallback checks, type checking and targeted lint also passed. Compared the same held key at 1280 × 720 before and after the change. The bare backdrop now shows the full title and seven menu options, with New skirmish focused.
+- Paused the timed comparison for the immediate fix. Check the public root after deployment and resume the remaining Phase 5 checks.
+
 ## 2026-12-29 · Codex · Phase 5 browser checks
 
 - [The second full Chrome run](RELEASE_REHEARSAL.md#the-two-harbour-test) on the `74d6ddd` game with the `e3e4254` test correction passed all 424 checks across 58 files. Both docks and the second Reading Room were visible. [The production sample](RELEASE_REHEARSAL.md#production-browser-sample) passed 10 cases each in Chrome 159, Firefox 159 and WebKit 27.2. Firefox passed another 30 at an 18 px minimum. All 20 courts ran at both sizes. No skips.
