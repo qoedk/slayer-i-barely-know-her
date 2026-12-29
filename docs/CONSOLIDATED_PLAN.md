@@ -61,6 +61,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] [First-class postage](../campaigns/QUALIFICATION.md#the-three-masts) held all three masts after the counterattack. Cleared all 1,520 cases, 72 recaptures, four retries and 123 transfers from older records. Kept soldier recovery and the cannon on the same hit clock.
 
+- [x] [The last boat](../campaigns/QUALIFICATION.md#the-last-boat) cleared all 1,520 cases. The new orders protected the quay in 116 former losses. Tested 320 retakes, 160 delayed carriers, eight retries, 147 earlier saves and 348 positions from the lost battles. [Compared both landings and the returning ship](../campaigns/REVIEW.md#the-last-boat) across all 20 casts.
+
 - [ ] Check both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 

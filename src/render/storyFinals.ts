@@ -38,7 +38,9 @@ import {
   talk,
   turn,
 } from './storyBusiness'
-import { about, captain, carryThrone, shotThrough, standards } from './storyCrown'
+import { carryThrone, standards } from './storyCrown'
+import { about, shotThrough } from './storyReturn'
+import { leaving, rhythm } from './storyQuay'
 import { band, banquetChair, bothBanks } from './storyPageant'
 
 const axis = new Vector3(1, 0, 0)
@@ -143,42 +145,9 @@ function turnPortrait(d: Company, pinch = false) {
     card.rotation.y = 0.034 * Math.sin(t * 2.446)
   })
 }
-function leaving(d: Company, families = false) {
-  d.set('night', 11.277, 0, 1.238, 0, 0.311)
-  pier(d, -3.676)
-  const hero = d.queen('hero', -2.609, 0.067, 0.652, 'point', 2, 0.925, 0.267)
-  const ship = d.ship('hero', 1.339, 0, 0.001, 0.856, false, true)
-  d.move(ship, [3.094, 0.12, -0.688], 0, 3.11)
-  for (let i = 0; i < 6; i++) {
-    const x = -0.138 + (i % 3) * 1.052 + 0.497 * Math.floor(i / 3),
-      z = Math.floor(i / 3) * 0.794 - 0.383
-    const person = d.folk(
-      families ? (i === 4 ? 'child' : i === 1 ? 'baker' : 'fisher') : 'porter',
-      x,
-      z,
-      -0.361,
-      'wave',
-      0.98,
-      0.844,
-    )
-    d.move(person, [x + 1.755, 0.844, z - 0.688], 0, 3.11)
-  }
-  if (!families) {
-    const officer = captain(d, 3.125, 0.553, -0.766, 1.071, 0.844)
-    d.move(officer.root, [4.88, 0.844, -0.135], 0, 3.11)
-  } else {
-    const shoe = d.prop('shoe', 1.217, 0.492, 0.839, 0, 1.766)
-    d.during((t) => {
-      const f = ease(t, 0.422, 2.356)
-      shoe.position.set(1.217, 1.739, 0.542).lerp(d.hand(hero, 1), f)
-      shoe.position.y += 4 * f * (1 - f) * 1.624
-      shoe.rotation.z = f * Math.PI * 4
-    })
-  }
-}
 function lateDance(d: Company) {
   d.set('deck', 8.414, 0, 1.696)
-  d.folk('baker', -0.16, -2.413, -0.144, 'celebrate', 1.213)
+  d.folk('baker', -0.16, -2.413, -0.144, 'celebrate', 1.213, 0, 'hero')
   const hero = d.queen('hero', -1.586, 0.194, 0.928, 'dance')
   const friend = d.queen('friend', 1.545, 0.194, -0.962, 'dance')
   const clasp = [reachFor(hero, 1), reachFor(friend, -1)]
@@ -210,7 +179,7 @@ function lateDance(d: Company) {
       )
       clasp[i]!(contact, offered)
     }
-    d.look(tween(8.414, 5.81, ease(t, 1.437, 6.189)), 0, 1.996, 0.349, 0.067, -0.158 * offered)
+    d.look(tween(8.414, 6.917, ease(t, 1.437, 6.189)), 0, 2.084, 0.349, 0.067, -0.158 * offered)
   })
   cloth(d, hero, 1, true)
 }
@@ -251,9 +220,22 @@ const royalFinals = {
   },
   threeMasts,
   cushion(d) {
-    d.set('jewel', 5.111, 0, 1.213)
+    // The officers part before the reveal. One cushion is occupied,
+    // the other covers the stolen keys until the guest can see them.
+    d.set('jewel', 10.32, 0, 1.278, 0, 0.2)
     d.prop('dais', 0, 0.422, 1.076)
-    d.prop('keys', 0.639, 0.392, 0.852, 0.393, 0.811)
+    d.queen('friend', -0.736, 0.319, 0.252, 'sit', 2, 0.706, 1.141)
+    for (const side of sides) {
+      const escort = d.folk('fisher', side * 1.382, 1.466, side * -0.361, 'wave', 1.479, 0, 'friend')
+      d.move(escort, [side * 3.794, 0, 0.843], 0.204, 1.528)
+    }
+    const keys = d.prop('keys', 0.681, 0.374, 0.818, 0.318, 0.811)
+    d.during((t) => {
+      const see = ease(t, 1.231, 3.535)
+      d.look(tween(10.321, 6.579, see), 0.299 * see, tween(1.256, 1.777, see), 0.277, tween(0.24, 0.418, see))
+      keys.visible = t >= 1.598
+      keys.position.z = tween(0.372, 0.789, ease(t, 1.648, 2.741))
+    })
     for (const i of sides) {
       const seat = detail(
         d,
@@ -271,14 +253,15 @@ const royalFinals = {
       )
       if (i === 1)
         d.during((t) => {
-          const f = ease(t, 0.33, 1.798)
+          const f = ease(t, 1.412, 2.778)
           seat.rotation.z = 0.51 * f
           seat.position.y = 0.968 + 1.017 * f
+          seat.position.x = 0.749 + 0.693 * f
         })
     }
   },
   twoPlaces(d) {
-    d.set('jewel', 8.262)
+    d.set('jewel', 9.437, 0, 1.691, 0, 0.157)
     for (const i of sides) {
       d.prop('throne', i * 1.287, -0.446, 1.183)
       d.queen(i === 1 ? 'friend' : 'hero', i * 1.282, 0.498, -i * 0.321, i === 1 ? 'smile' : 'hesitate')
@@ -324,7 +307,7 @@ const royalFinals = {
     d.set('jewel', 9.732, 0, 1.766, 0, 0.216)
     d.prop('stairs', 0)
     for (const i of sides) d.troop('friend', 'guard', i * 2.021, 0.151, -i * 0.25)
-    const baker = d.folk('baker', 0, 1.694, 3.083, 'walk', 1.198, 0.339)
+    const baker = d.folk('baker', 0, 1.694, 3.083, 'walk', 1.198, 0.339, 'hero')
     const flag = detail(d, 'march.' + d.cast.hero, (g) => standard(g, d.cast.hero), 0, 1.585, 0.796, 0.065)
     d.during((t) => {
       const f = 5 * ease(t, 0, 3.871)
@@ -441,7 +424,7 @@ const royalFinals = {
   },
   postOffice(d) {
     keysDesk(d, true)
-    d.folk('baker', -2.311, 0.312, 0.828, 'wave', 1.494)
+    d.folk('baker', -2.311, 0.312, 0.828, 'wave', 1.494, 0, 'hero')
   },
   lick,
   shutEyes(d) {
@@ -499,11 +482,16 @@ const royalFinals = {
   giveKeys(d) {
     const [friend, hero] = talk(d, 'friend', 'hero', 'deck', 'show', 'inspect')
     pass(d, 'keys', friend, hero, 0.789, -0.471)
-    cloth(d, hero, -1, true)
+    // Take the keys with the free hand. The injured wrist stays wrapped
+    // through the surrender, the torn cloak and the invitation to dance.
+    cloth(d, hero, 1, true)
+    d.look(9.068, 0, 1.785, 0, 0.115)
   },
   custody(d) {
     const [friend, hero] = talk(d, 'friend', 'hero', 'deck', 'surrender', 'listen')
     coronation(d, hero, friend, 0.854, true)
+    cloth(d, hero, 1, true)
+    d.look(9.068, 0, 1.785, 0, 0.115)
   },
   embers(d) {
     d.set('night', 8.092)
@@ -590,15 +578,18 @@ const royalFinals = {
       const h = d.hand(hero, 1)
       thread.position.copy(h).z += 0.167
       thread.scale.x = 0.892 + 0.247 * Math.sin(t * 5.113)
-      d.look(tween(6.396, 3.468, ease(t, 1.744, 3.914)), 0, 1.273, 0.38, 0.112)
+      // Establish both faces before cutting in on the gold thread.
+      const close = ease(t, 1.744, 3.914)
+      d.look(
+        tween(8.457, 2.682, close),
+        h.x * close,
+        tween(1.622, h.y - 0.192, close),
+        0.38,
+        tween(0.112, 0.294, close),
+      )
     })
   },
-  rhythm(d) {
-    d.set('deck', 4.028, 0, 1.355, -2.186, 0.097)
-    d.folk('baker', -0.136, -2.595, -0.162, 'wave', 1.526)
-    const shoe = d.prop('shoe', 0.283, -2.276, 0.643, 0.124, 1.097)
-    d.during((t) => (shoe.position.y = 1.056 + 0.235 * Math.abs(Math.sin(t * 6.265))))
-  },
+  rhythm,
   dance(d) {
     lateDance(d)
   },

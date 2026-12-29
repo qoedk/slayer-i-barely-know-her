@@ -1,13 +1,18 @@
 import { PointLight, Vector3 } from 'three'
 import { cargoDeck } from '../data/storyFilm'
 import { courtFor } from '../i18n/registry'
+import { railHeight, railWidth } from './ship/hull'
 import { type Company, ease, tween } from './storyStage'
 import { detail, fire, flash, pier, sides } from './storyBusiness'
 import { enamel as p, loop } from './storyProps'
 
 // Lash a temporary load bed to the existing rowing benches. The crew
 // unloads it with the throne. No hull, sail or national fitting changes.
-export function planks(d: Company, deck: ReturnType<typeof cargoDeck>, key = 'cargoDeck') {
+export function planks(
+  d: Company,
+  deck: Pick<ReturnType<typeof cargoDeck>, 'fore' | 'aft' | 'height'>,
+  key = 'cargoDeck',
+) {
   const { fore, aft, height } = deck
   const width = (aft - fore) / 8
   return detail(
@@ -20,6 +25,15 @@ export function planks(d: Company, deck: ReturnType<typeof cargoDeck>, key = 'ca
       }
       for (const z of [-0.473, 0.473]) {
         g.box([(fore + aft) / 2, height - 0.135, z], [aft - fore, 0.109, 0.112], p.bronze)
+        if (key === 'lookout') {
+          // The bow narrows beyond the last rowing bench. Brace each end
+          // against the flared rail, below the lookout’s platform.
+          for (const x of [fore + 0.293, aft - 0.247]) {
+            const foot = Math.sign(z) * railWidth(x) * 0.643
+            g.rod([x, railHeight(x) - 0.067, foot], [x, height - 0.121, z], 0.079, p.teak)
+          }
+          continue
+        }
         for (const x of [-1.23, -0.62, 0.62, 1.23]) {
           if (x < fore || x > aft) continue
           g.box([x, (height + 0.454) / 2, z], [0.179, height - 0.81, 0.17], p.teak)

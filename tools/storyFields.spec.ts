@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
 import { leavePost } from '../tests/storyRetake'
+import { lateSignal, loseQuay } from '../tests/storyQuay'
 import {
   aviaryGuard,
   dropCrown,
@@ -123,7 +124,18 @@ const views: View[] = [
   ['gardenMast', 'AAABAAA', 8, 'B', 'second', 1],
   ['palaceMast', 'AAAAABB', 8, 'B', 'third', 1],
   ['shortMast', 'AAAAABB', 8, 'A', 'third', 1],
+  ['standardsYard', 'AABAAAB', 8, 'B', 'yard', 33],
+  ['lateSignal', 'AABAAAA', 8, 'A', 'recall', 0],
+  ['quayPair', 'AABAAAA', 8, 'A', 'landing', 0],
+  ['lastBearer', 'AABAAAA', 8, 'A', 'landing', 0],
+  ['cutQuay', 'AABAAAA', 8, 'B', 'landing', 0, 'Landing cut off in'],
+  ['firstSignal', 'AABAAAA', 8, 'A', 'recall', 36],
+  ['inPosition', 'AABAAAB', 8, 'B', 'recall', 42],
+  ['quayGuard', 'AABAAAA', 8, 'A', 'prison', 38, 'Quay guard'],
+  ['boomWatch', 'AABAAAB', 8, 'B', 'boom', 41],
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
+  ['passengerThree', 'AABAAAA', 8, 'A', 'landing', 12, 'Prisoners'],
+  ['passengerSix', 'AABAAAB', 8, 'B', 'landing', 20, 'Last boat away'],
   ['lastPrisoners', 'AABAABB', 8, 'A', 'landing', 0, 'Prisoners'],
   ['lastFamilies', 'AABAABB', 8, 'B', 'landing', 0, 'Families'],
   ['rose', 'AAAAAAABBBB', 1, 'A', 'rose', 41],
@@ -216,9 +228,12 @@ const narrow = process.env.SMALL === '1'
 for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] of views)
   test('live field ' + name, async ({ page }, info) => {
     test.setTimeout(90000)
+    const sentries = name === 'quayPair' || name === 'lastBearer'
+    const quay = sentries || name === 'lateSignal' || name === 'cutQuay'
     const r = {
       ...fromRoute(route, chapter - 1),
       owner,
+      ...(quay ? { hero: 0, friend: 1, rival: 7, seed: 298784 } : {}),
       ...(name === 'occupied' || name === 'lockMooring' || name === 'standards' || name === 'signalHill'
         ? { hero: 14, friend: 19 }
         : {}),
@@ -226,8 +241,9 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    const delay =
-      name === 'lateLaunch' || name === 'lockMooring'
+    const delay = quay
+      ? 0
+      : name === 'lateLaunch' || name === 'lockMooring'
         ? 120
         : name === 'salvo' || name === 'holdThief'
           ? 240
@@ -235,6 +251,12 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
             ? 360
             : 30
     play(r, tactic, false, delay, (s, b) => {
+      if (!record && name === 'cutQuay') {
+        if (b.mode !== 'order') return
+        const cp = loseQuay(s, b, r)
+        s = cp.s
+        b = cp.b
+      }
       if (
         record ||
         b.mode !== 'play' ||
@@ -307,6 +329,35 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         s = crossing.s
         b = crossing.b
       }
+      if (name === 'lateSignal') {
+        const cp = lateSignal(s, b, r)
+        s = cp.s
+        b = cp.b
+      }
+      if (sentries) {
+        if (b.phase !== 1 || b.held !== 48) return
+        let cp = atCheckpoint(s, b, r)
+        const bearer = cp.s.war.army.find((u) => u.id === b.cargo[0]!.id)!
+        const post = cp.s.war.army.find(
+          (u) => u.hp && closeTo(u.position, point(b, 'landing'), field.radius),
+        )!
+        if (name === 'quayPair') {
+          cp.s.war.army = [post, bearer]
+          cp = leavePost(cp.s, cp.b, r, 1)
+        } else {
+          cp.s.war.army = [bearer]
+          step(cp.s, [])
+          advance(cp.s, r, cp.b)
+        }
+        s = cp.s
+        b = cp.b
+      }
+      if (name === 'inPosition' && b.held !== 26) return
+      if (name === 'families' && b.phase !== 3) return
+      // Give the camera time to follow the passengers. At half speed
+      // there is only one second between two successive boardings.
+      if (name === 'passengerThree' && b.roll?.length !== 1) return
+      if (name === 'passengerSix' && b.roll?.length !== 6) return
       if ((name === 'lastPrisoners' || name === 'lastFamilies') && !b.roll) return
       if (name === 'air' || name === 'banking' || name === 'garden') {
         // A live halt prevents the camera or slow screenshot from
@@ -367,8 +418,8 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       : target.locator('.story-seek')
     await seek.click({ timeout: 12000 })
     await page.mouse.move(222, 332)
-    const shot = async (tag: string) => {
-      await page.waitForTimeout(740)
+    const shot = async (tag: string, settle = true) => {
+      if (settle) await page.waitForTimeout(740)
       await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
     }
     // The camera eases in rendered frames. Check the actual displacement
@@ -378,9 +429,24 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await expect.poll(offset, { timeout: 5000 }).toBeLessThan(3)
       return offset
     }
-    await shot('survey')
+    if (name === 'passengerThree') {
+      await expect(hud).toContainText('Prisoners · 3/6')
+      await shot('survey', false)
+      for (const n of [4, 5, 6]) await expect(hud).toContainText('Prisoners · ' + n + '/6')
+      await expect(hud).toContainText('Last boat away')
+    } else await shot('survey')
+    if (name === 'standardsYard') await expect(hud).toContainText('Garrison recalled')
+    if (name === 'lateSignal') {
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(target).toContainText('Send the standards')
+    }
+    if (name === 'cutQuay') await expect(hud).toContainText(/Landing cut off in · [0-9]/)
+    if (name === 'firstSignal') await expect(hud).toContainText('Standards')
+    if (name === 'inPosition') await expect(target).toHaveAttribute('data-held', 'held')
+    if (name === 'quayGuard' || name === 'boomWatch') await expect(hud).toContainText(/Quay guard · [1-9]/)
+    if (name === 'passengerSix') await expect(hud).toContainText('Families · 6/6')
     const masts = initial.battle?.scenario === 'Courts'
-    if (name === 'lastWatch' || name === 'shortMast') {
+    if (name === 'lastWatch' || name === 'shortMast' || name === 'lastBearer') {
       await expect(target).toHaveAttribute('data-held', 'open')
       await expect(target).toContainText('Train or bring another soldier')
       await expect(target.locator('.story-march')).toBeDisabled()
@@ -388,7 +454,8 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       expect(errors).toEqual([])
       return
     }
-    const retake = name === 'vacantTower' || name === 'vacantPalace' || name.endsWith('Mast')
+    const retake =
+      name === 'quayPair' || name === 'vacantTower' || name === 'vacantPalace' || name.endsWith('Mast')
     if (name === 'mastsTogether' || name === 'mastsRival')
       await expect(hud).toContainText('Masts together · 3/3')
     if (name === 'mastsTogether' && !process.env.VIEW_WIDTH && !process.env.VIEW_HEIGHT) {
@@ -425,7 +492,9 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await expect(target).toContainText('Hold reset · March again')
       await expect(target.locator('.story-march')).toHaveAttribute('title', /keep the other posts guarded/)
       await expect(hud.locator('[data-held="held"]')).toHaveCount(masts ? 2 : 1)
-      await expect(hud.locator('.story-clock output')).toHaveText(masts ? '0.00 / 6s' : '0.00 / 12s')
+      await expect(hud.locator('.story-clock output')).toHaveText(
+        masts || sentries ? '0.00 / 6s' : '0.00 / 12s',
+      )
     }
     if (name === 'reliefColumn') {
       await expect(hud).toContainText('Doors breached')

@@ -57,6 +57,13 @@ export const instruments = {
   dispatchRelief: 'Send relief and keep the other posts guarded',
   waitCoffin: 'Awaiting the coffin',
   exposed: 'Masts together',
+  sentries: 'Quay guard',
+  cutOffQuay: 'Landing cut off in',
+  noSentry: 'Send a guard to the quay',
+  signal: 'Send the standards',
+  coloursComing: 'Standards on the way',
+  boatLeaving: 'Last boat away',
+
   alongside: 'At the mast',
   range: 'The aunt has the range',
   blockade: 'Carts blocking pursuit',
@@ -373,6 +380,10 @@ export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
     return 'Time ran out. Send the first section to the signal tower. Leave a watch there while the rest take the palace.'
   if (id === 'byoc7' && lost === 'ship')
     return 'The admirals’ ship went down. Use March as soon as the guns come into sight to clear the bank.'
+  if (id === 'Pact' && lost === 'workers')
+    return pending === 'A'
+      ? 'A prisoner fell on the way to the boat. Keep a guard between the prison and the landing.'
+      : 'One of the families was caught. Keep a guard on the quay while you open the boom.'
   if (id === 'byoc6' && lost === 'royal')
     return 'Your queen fell in the escape. Clear the route with the guard before moving her.'
   if (id === 'byoc3' && lost === 'ship')

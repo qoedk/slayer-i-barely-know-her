@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { escapeCues, funeral, marchSounds, postage, shoeSplash } from './data/storyFilm'
+import { escapeCues, funeral, lastBoat, marchSounds, postage, shoeSplash } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
 import { performanceFor } from './i18n/storyVoices'
 import { storyText as t } from './i18n/stories'
@@ -105,6 +105,9 @@ function gestures(beat: Beat): Effects | undefined {
       (_, i) => [(escapeCues.turn + i * escapeCues.beat) * 1000, 'knock'] as const,
     )
   if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
+  if (beat.shot === 'rhythm') return lastBoat.taps.map((t) => [t * 1000, 'knock'] as const)
+  if ((beat.shot === 'samePatch' || beat.shot === 'volley') && beat.effect)
+    return [[lastBoat.volley * 1000, beat.effect]]
   if (beat.shot === 'auntFires') return postage.shots.map((t) => [t * 1000, 'clash'] as const)
   if (beat.shot === 'cancel') return [[postage.strike * 1000, 'knock']]
   if (beat.shot === 'rescue' && beat.effect) return [[shoeSplash * 1000, beat.effect]]

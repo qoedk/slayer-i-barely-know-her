@@ -289,7 +289,7 @@ export class Company {
     x: number,
     z = 0,
     turn = 0,
-    act: Pose = 'listen',
+    action: Pose | ((time: number) => Pose) = 'listen',
     age: Age = 2,
     size = 1,
     y = 0,
@@ -312,6 +312,7 @@ export class Company {
     shade.rotation.x = -Math.PI / 2
     const { upper, head, hem, sides, expression } = pose
     this.during((t) => {
+      const act = typeof action === 'function' ? action(t) : action
       const inView = ease(t, 0.183, 1.451),
         beat = ease(t, 0.75, 2.52),
         gait = act === 'march' ? 1 : act === 'dance' ? 0.69 : 0
@@ -462,9 +463,18 @@ export class Company {
     })
     return root
   }
-  ship(who: Character, x: number, z = 0, turn = 0, size = 1, ferry = false, moored = false) {
+  ship(
+    who: Character,
+    x: number,
+    z = 0,
+    turn = 0,
+    size = 1,
+    ferry = false,
+    moored = false,
+    fitting: '' | 'rescue' = '',
+  ) {
     const art = courtFor(this.cast[who]).art
-    const node = this.single('hull.' + this.cast[who] + '.' + ferry + moored, () =>
+    const node = this.single('hull.' + this.cast[who] + '.' + ferry + moored + fitting, () =>
       makeHull(art.ships, ferry ? 0 : 1, moored),
     )
     this.place(node, x, z, size, turn, 0.146)
@@ -579,6 +589,9 @@ export class Company {
         if (o instanceof T.Sprite) o.material.dispose()
         if (o instanceof T.Mesh) {
           o.geometry.dispose()
+          // Each unfurled national sail owns its canvas texture.
+          if (o.name === 'royal-ensign' && o.material instanceof T.MeshStandardMaterial)
+            o.material.map?.dispose()
           for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose()
         }
       })

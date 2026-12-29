@@ -237,11 +237,18 @@ function letterSheet(d: Company) {
 
 export function lick(d: Company) {
   d.set('salon', 4.261, 0.396, 1.469, 0.249, 0.406)
-  const baker = d.folk('baker', 0.216, -0.084, 0.106, 'offer', 1.647)
-  const liftStamp = reachWith(d.performer(baker).leftHand)
+  const baker = d.folk('baker', 0.216, -0.084, 0.106, 'offer', 1.647, 0, 'hero')
+  const { face, leftHand } = d.performer(baker)
+  const liftStamp = reachWith(leftHand)
+  const bell = face.name === 'pelagia-bell'
+  const wings = face.name === 'sprite-face'
+  const display = face.name === 'walker-display'
+  const tall = bell || wings
   postCounter(d)
   const stamp = letterSheet(d)
   const centre = new Vector3(),
+    grip = new Vector3(),
+    lip = new Vector3(),
     corner = new Vector3()
   d.during((t) => {
     const lift = ease(t, 0.243, 1.77)
@@ -249,21 +256,31 @@ export function lick(d: Company) {
     const setDown = ease(t, 3.347, 4.556)
     const up = lift - setDown
     baker.position.x = tween(0.216, -0.199, up)
-    stamp.rotation.set(tween(-Math.PI / 2, 0.194, up), up * 0.123, -0.126 * taste)
+    // Lean over the counter to reach the sheet. Meet the gum with the
+    // moving mouth, or the lower rim of the Axiom baker's display.
+    baker.position.z = tween(0.078, -0.084, up * up)
+    face.rotation.x += (wings ? 0.628 : bell ? 0.665 : 0.356) * taste
+    stamp.rotation.set(tween(-Math.PI / 2, -0.216, up), up * 0.123, -0.126 * taste)
     centre.set(0, 0.622 * paper.size, 0).applyQuaternion(stamp.quaternion)
     stamp.position
       .set(
-        tween(paper.x, -0.039, up) - 0.098 * taste,
-        tween(paper.y, 1.321, up) + taste * 0.089,
-        tween(paper.z - paper.size * 0.622, 0.526, up) - 0.186 * taste,
+        tween(paper.x, -0.039, up),
+        tween(paper.y, 1.321, up),
+        tween(paper.z - paper.size * 0.622, bell ? 0.557 : 0.449, up),
       )
       .sub(centre)
+    face.localToWorld(lip.set(0, bell ? -1.3 : display ? -11 : -7.72, bell ? 34.6 : display ? 18.7 : 16.9))
+    grip.set(-0.177, 1.125, -0.13).multiplyScalar(paper.size).applyQuaternion(stamp.quaternion)
+    stamp.position.lerp(lip.sub(grip), taste)
     liftStamp(stamp.localToWorld(corner.set(0.443, 0.212, 0)))
+    // At full reach the Pelagian baker's tentacle sets the limit.
+    // Keep hold of the corner as the stamp comes away from her bell.
+    stamp.position.add(leftHand.getWorldPosition(grip).sub(corner))
     const close = lift - ease(t, 3.059, 4.199)
     d.look(
-      tween(4.261, 3.131, close),
+      tween(tall ? 5.159 : 4.471, tall ? 4.282 : 3.448, close),
       tween(0.396, -0.129, close),
-      tween(1.469, 1.559, close),
+      tween(tall ? 1.692 : 1.493, tall ? 1.774 : 1.572, close),
       0.249,
       tween(0.406, 0.08, close),
     )

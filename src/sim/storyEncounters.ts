@@ -659,6 +659,15 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
   }
   if (b.scenario === 'byoc4' && first) return boarding(s, b, mark, here[0]!)
   if (b.scenario === 'Pact' && mark === 'landing') {
+    // A fallen passenger cannot answer a later boarding order. Offer the
+    // retry now, even while the soldiers are still fighting over the quay.
+    for (let i = 0; i < fleet.passengers; i++) {
+      const worker = s.workers[i]
+      if (!worker || worker.aboard === -1 || worker.hp === 0) {
+        b.lost = 'workers'
+        return false
+      }
+    }
     b.exposed = b.contested?.[0] && !here[0]!.length ? (b.exposed ?? 0) + 1 : 0
     if (b.exposed >= op.pressure) b.lost = 'landing'
     return rescue(s, b, !!b.flags[0])

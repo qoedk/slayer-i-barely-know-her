@@ -88,10 +88,37 @@ export const reply = {
   rest: 2.227,
 } as const
 
+// The last boat rocks independently of the quay. Time the release and
+// the catch against the film clock so a held frame cannot skip the throw.
+export const lastBoat = {
+  reach: 2.891,
+  width: 0.991,
+  top: 1.076,
+  boards: { fore: -2.344, aft: 2.344, height: 1.215 },
+  bow: { fore: -3.446, aft: -2.104, height: 2.132 },
+  stepOn: 1.52,
+  stepOff: 3.193,
+  release: 0.742,
+  catch: 2.057,
+  taps: [0.535, 0.987, 1.438, 2.341],
+  volley: 0.52,
+  gap: 0.127,
+} as const
+
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
   rescue: shoeSplash - 0.166,
+  cushion: 3.385,
+  prisoners: 1.759,
+  thrownShoe: (lastBoat.release + lastBoat.catch) / 2,
+  returnShip: 1.559,
+  turnAgain: 1.559,
+  volley: lastBoat.volley + lastBoat.gap * 3 + 0.239,
+  samePatch: 3.47,
+  ruinedCloak: 1.653,
+  dance: 1.564,
+  rhythm: lastBoat.taps[1],
   funeral: funeral.lift + funeral.exchange * 0.46,
   auntOverboard: funeral.splash - 0.302,
   wetPlates: 3.654,

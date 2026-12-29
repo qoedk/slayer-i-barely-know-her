@@ -405,5 +405,5 @@ export function makeVillager(
     offset = actorSeed * 2.347
     animate(t, action)
   }
-  return { root, animate, pose, cargo, rightHand: right.hand, leftHand: left.hand }
+  return { root, animate, pose, cargo, face, rightHand: right.hand, leftHand: left.hand }
 }

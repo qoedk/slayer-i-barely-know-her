@@ -13,6 +13,8 @@ export async function listenForEscape(page: Page) {
         if (shot === 'gunsHome' && hz === 1530) log.shots = (log.shots ?? '') + '+'
         if (shot === 'auntFires' && hz === 1530) log.ranging = (log.ranging ?? '') + '+'
         if (shot === 'cancel' && hz === 1177) log.postmark = (log.postmark ?? '') + '+'
+        if (shot === 'samePatch' && hz === 1530) log.sail = (log.sail ?? '') + '+'
+        if (shot === 'rhythm' && hz === 1177) log.rail = (log.rail ?? '') + '+'
         if ((shot === 'rescue' || shot === 'auntOverboard') && hz === 570)
           log.splashes = (log.splashes ?? '') + '+'
         if (!shot && hz === 1177 && window.__game)

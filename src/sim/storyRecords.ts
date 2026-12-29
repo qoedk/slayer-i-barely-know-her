@@ -676,17 +676,54 @@ function validMasts(s: State, b: Battle, r: Run) {
   } else if (b.flagship !== undefined) return false
   if (!attack) return true
   if (b.caution !== 'orchard') return false
+  return validColumn(s, b, cue.counter)
+}
+function validColumn(s: State, b: Battle, strength: number) {
   if (b.sent === undefined)
     return !!b.counter && b.counter <= op.counterTime && !b.started && !b.held && !b.reserve?.length
   return (
     b.sent >= s.tick - b.elapsed + op.counterTime &&
     b.sent <= s.tick &&
     b.counter === 0 &&
-    b.reserve?.length === cue.counter &&
+    b.reserve?.length === strength &&
     b.reserve.every((id) => b.posted?.includes(id)) &&
     (!b.held || !s.war.guards.some((g) => g.hp && b.reserve!.includes(g.id)))
   )
 }
+
+// The return shot belongs to the friend's ship in the closing film.
+// The player's transport only arrives after the prison or boom is clear.
+// Two separate columns can contest the landing, one on each visit.
+function validPact(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Pact') return true
+  const marines = r.orders[6] === 'A'
+  const signals = b.phase === 1
+  const boarding = b.phase === 3
+  const counter = (signals || boarding) && b.wave
+  const owner = b.phase >= 2 ? r.hero : undefined
+  const colours = b.cargo[0]
+  if (
+    b.assists.includes('marine') !== marines ||
+    b.recalled !== (!marines && (b.phase || b.wave) ? 'yard' : undefined) ||
+    b.control?.recall !== owner ||
+    b.control?.landing !== owner ||
+    b.flags.some((held, i) => held && b.contested?.[i]) ||
+    (b.held && (!b.started || !b.flags.every(Boolean))) ||
+    (signals &&
+      b.held &&
+      (colours?.id === undefined || sq(colours.at, locationOf('recall')) > field.arrival ** 2)) ||
+    (b.phase < 3 && (b.flagship !== undefined || b.roll !== undefined || b.rescue !== undefined)) ||
+    (boarding && b.held && b.roll?.length !== fleet.passengers) ||
+    (b.exposed && (!boarding || b.exposed > b.elapsed || b.exposed >= op.pressure || !b.contested?.[0])) ||
+    b.warning !== (counter ? 'landing' : undefined) ||
+    (!counter && (b.counter !== undefined || b.sent !== undefined))
+  )
+    return false
+  if (!counter) return true
+  if (b.caution !== (boarding && b.pending === 'A' ? 'prison' : 'bridge')) return false
+  return validColumn(s, b, op.waveSize)
+}
+
 function validCrown(s: State, b: Battle, r: Run) {
   if (b.scenario !== 'Crown') return true
   const entered = b.phase + Number(b.wave)
@@ -1128,6 +1165,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     !validRescue(s, b, r) ||
     !validCrown(s, b, r) ||
     !validMasts(s, b, r) ||
+    !validPact(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||

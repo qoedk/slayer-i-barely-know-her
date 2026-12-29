@@ -1,5 +1,11 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The last boat
+
+- [Two guards at the quay](../QUALIFICATION.md#the-last-boat) keep the landing staffed while the escort leaves for the prison or boom. The standards have to reach the signal post. Both routes require six real passengers. The queen stays behind.
+- The friend turns back and hands over the keys. The queen takes her crown into custody for the morning trial. The throne is empty. The two share a cloak, the baker taps her shoe on the rail and the queen asks her friend to dance.
+- [The film and the field](../REVIEW.md#the-last-boat) passed on both layouts. The first view of the third boarding was taken late. The repeat followed all four counts from three to six.
+
 ## 29 December 2026 · First-class postage
 
 - [Three masts](../QUALIFICATION.md#the-three-masts). Retried the full 1,520 cases. The naval gun now registers a hit for healing and all 17 timeouts clear. Kept the garden and palace guarded on 51 older recoveries, fixed 72 recaptures and checked 72 other saves. All 24 timed routes and four retries passed.

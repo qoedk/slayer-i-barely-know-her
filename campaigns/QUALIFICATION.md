@@ -204,3 +204,48 @@ The reference routes gave another 24 wins at delays of 0, 60 and 120 ticks with 
 To repeat, use `bun tools/storyFinales.ts Courts`, `bun tools/storyRoutes.ts 60 '^Courts$'` and `bun tools/storyRetries.ts '^Courts$' 1 AAAAABB`. Repeat the withdrawal at phase 0. For the cast rerun on the shared Mac we added idle time between cases only. The simulation rate and inputs stayed the same.
 
 [Film and field review](REVIEW.md#first-class-postage). The first 16 browser views passed, but the garden view showed a marker drawn on top of a command. At both widths the Castle button now stays above a marker. Retested the garden, a vacant mast, an army with only two guards and the dropped crown. Reload preserved the caption timing and the focused button in the normal and reduced-motion endings.
+
+## The last boat
+
+The queen steals the standards, sends the recall and keeps a second section at the moorings. The captain leads six prisoners away or the baker organises the families while the queen stays to open the boom. A single order for the prison or boom must leave the existing watch on the quay. A direct order can still take them away.
+
+### Why families fell
+
+[Before the change](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-before.csv), 1,404 of 1,520 runs succeeded. All 760 captain’s routes worked. The baker succeeded on all 570 approaches with waits up to three seconds but only 74 of 190 with a six-second delay. That delay applies to every new objective, including the return to the landing.
+
+In the first failure, [March took all five defenders](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-trace.csv) at tick 945. The families reached the landing at 1,152. Guards attacked from the bridge at 1,232. By 1,392 the second passenger was dead. The first boarded at 1,430. The game reported the loss at the next boarding attempt at 1,440. The revised game offers a retry as soon as any of the six falls.
+
+In a [comparison of five orders](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-plans.csv), leaving one soldier behind got all six aboard but sometimes left the landing exposed. [Repeating the 116 failures](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-watch.csv) confirmed it. Both a single soldier and a pair got everyone away. With just one soldier, 114 of the 116 landings were left empty during the attack. With two, none were. March now keeps up to two soldiers actually at the landing, capped at half the available army. It never brings back a soldier sent elsewhere. The same guard still attacks and the last hold still takes six seconds.
+
+### Send the standards
+
+A second issue was visible while the flag bearer was still in the yard. [Sixteen split parties](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-split.csv) held the recall post without the standards. All sixteen got a green marker before the bearer arrived, across 2,888 ticks. The marker now waits for the real carrier to reach delivery range. The landing has its own separate status. The link to the bearer works both while they are moving and when someone drops the flag.
+
+The last pair could lose the landing for a second reason. If a replacement bearer was second in the column, the original March order sent neither soldier to the landing. The standard now stays with the recall group. When a party has to retake a post, it uses the soldiers already at that post or heading there, then the loose ranks. A lone bearer cannot hold both posts.
+
+[All 160 delayed carriers](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-carrier.csv) returned to the recall on an order sent to the bearer alone. No false signal during 20,124 ticks without the standard. All 160 reached the landing with two sentries in position and rescued their six. In one of these extra trials the landing later went unguarded for a single tick during combat. These trials changed the timing of the recall. The original 116 cases above used the original approach.
+
+[We ordered a withdrawal from one post](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-posts.csv) during an active hold. We then reloaded and issued a single order to the vacant site. This covered all 20 casts, both earlier benefits, both posts and four groups. One group kept every surviving soldier, two used just the last pair with either file carrying the standard, and one used three soldiers. All 320 retook the post. No one left the opposite ring. The final six seconds started again from zero.
+
+[With direct orders](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-retake.csv) all 16 parties could leave the quay and return at the next objective. When players waited until the civilians were exposed, all eight parties from the boom could still save them. Without any relief, eight passengers fell and eight prison parties ran out of time. The prison column did not reach these passengers. A separate set of eight orders waiting for exposure there never fired and also timed out.
+
+### The two orders
+
+[All 1,520 cases](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-cast.csv) reached the end with six passengers, a six-second hold and 30,400 successful reads in total. The same 380 ordered pairs, both earlier benefits, both tactics and the original delays produced these results.
+
+| Chapter 7 | Last order | Wins | Final tick, min / median / max | Troops left, min / median / max |
+| --- | --- | ---: | --- | --- |
+| Marines | Captain | 380 | 1,077 / 1,296.5 / 1,658 | 7 / 11 / 12 |
+| Marines | Baker | 380 | 1,019 / 1,254 / 1,614 | 7 / 10 / 12 |
+| Recall | Captain | 380 | 1,098 / 1,292 / 1,678 | 10 / 13 / 14 |
+| Recall | Baker | 380 | 1,031 / 1,270 / 1,702 | 8 / 11.5 / 13 |
+
+Of the 1,404 earlier successes, 1,272 now finish sooner, 13 finish on the same tick and 119 take longer. The largest difference was 13.4 seconds earlier or 6.35 seconds later. After fixing the last pair, all 1,520 result rows matched the previous run with the two sentries, including the checkpoint counts.
+
+[All 24 reference runs](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-waits.csv) with delays of zero, three and six seconds passed, including 288 reads. [Eight deliberate timeouts](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-retries.csv) returned to the right step. Each preserved an order already made and let the player choose one still pending. All eight ultimately earned their choice. To repeat, use `bun tools/storyFinales.ts Pact`, `bun tools/storyRoutes.ts 120 '^Pact$'` and `bun tools/storyRetries.ts '^Pact$' 3 AABAABB`. Repeat the withdrawal for phases 0, 1 and 2.
+
+### Save and retry
+
+[All 147 saved positions](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-saves.csv) loaded and won. Of those, 69 finished at the earlier tick and 78 were up to 69 ticks faster. [A further 348 positions](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/quay-resume.csv) came from the earlier 116 losses. All three groups recovered after new orders. A player already at the launch had to send relief to the empty landing.
+
+- [Saved orders and counts](SAVES.md#the-last-boat) · [Field and film review](REVIEW.md#the-last-boat)

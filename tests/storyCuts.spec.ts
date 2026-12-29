@@ -890,3 +890,76 @@ for (const choice of ['A', 'B'] as const) {
     },
   )
 }
+
+for (const choice of ['A', 'B'] as const) {
+  test(
+    'the last boat leaves six places and the shoe strikes the rail · ' + choice,
+    async ({ page }, info) => {
+      test.setTimeout(150000)
+      const reduced = choice === 'A'
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.setViewportSize(reduced ? { width: 1024, height: 640 } : { width: 1280, height: 720 })
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' })
+      await listenForEscape(page)
+      await closing(page, { ...fromRoute(reduced ? 'AABAAAA' : 'AABAABB'), hero: 14, friend: 19 }, choice)
+      const film = page.locator('.story-film')
+      const screen = film.locator('canvas')
+      const log = page.locator('html')
+      const { button } = commander(page)
+      const show = async (id: string) => expect(screen).toHaveAttribute('data-shot', id, { timeout: 42000 })
+      const step = async (id: string) => {
+        await page.keyboard.press('ArrowRight')
+        await show(id)
+      }
+      const save = async (id: string) => {
+        await expect(film.locator('.passage')).toHaveCSS('opacity', '1')
+        await page.screenshot({ path: info.outputPath(id + '.jpg'), type: 'jpeg', quality: 94 })
+      }
+      const first = reduced ? 'prisoners' : 'thrownShoe'
+      await show(first)
+      await expect(film.locator('.passage')).toContainText(reduced ? 'six prisoners' : 'families')
+      await expect(film).not.toContainText('turns her ship round')
+      if (!reduced) await page.waitForTimeout(1405)
+      await save('leaving')
+      await page.reload()
+      await show(first)
+      await step('stranded')
+      await expect(film.locator('.passage')).toContainText('alone on the quay')
+      await step('turnAgain')
+      await expect(log).not.toHaveAttribute('data-sail', /./)
+      await step('samePatch')
+      await expect(log).toHaveAttribute('data-sail', '+', { timeout: 15000 })
+      await save('patch')
+      await step('giveKeys')
+      await step('custody')
+      await expect(film.locator('.passage')).toContainText('hear her case')
+      await step('embers')
+      await step('ruinedCloak')
+      await save('cloak')
+      await expect(log).not.toHaveAttribute('data-rail', /./)
+      await step('rhythm')
+      if (!reduced) {
+        await page.keyboard.press('Escape')
+        await expect(button('Resume scene')).toBeVisible()
+        const before = await log.getAttribute('data-rail')
+        await holdFrames(page)
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(1220)
+        const early = await page.evaluate(() => {
+          delete document.documentElement.dataset.still
+          return document.documentElement.dataset.rail ?? null
+        })
+        expect(early).toBe(before)
+      }
+      await expect(log).toHaveAttribute('data-rail', '++++', { timeout: 17000 })
+      await page.waitForTimeout(570)
+      await expect(log).toHaveAttribute('data-rail', '++++')
+      await save('shoe')
+      await step('dance')
+      await expect(film.locator('.passage')).toContainText('to dance')
+      await save('dance')
+      expect(errors).toEqual([])
+    },
+  )
+}

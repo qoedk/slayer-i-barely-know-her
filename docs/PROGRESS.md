@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **Phase 4 · Pact · retesting the landing, last six passengers and earlier saves**
+◉ **3 of 5 phases live · Phase 4 · Judges · checking both Hostesses and all three owners**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -35,41 +35,18 @@
 
 ## Phase 4 · Campaigns
 
-- ✓ [Crown 6](../campaigns/QUALIFICATION.md#escape-from-the-supper) · 760 escapes, 54 old saves and eight retries
-- ✓ [Crown 7](../campaigns/QUALIFICATION.md#return-to-the-capital) · 760 wins, 296 old saves and eight routes
-- ✓ Both screen sizes and all 72 shared controls
-- ✓ [Crown 1](../campaigns/QUALIFICATION.md#rescue-at-the-quay) · 760 rescues, six retries and 96 old saves
-- ✓ Late scout, dropped crown and bridge recovery
-- ✓ [All 380 ship pairings](../campaigns/REVIEW.md#six-at-the-quay) · 1,340 ramp checks
-- ✓ Slow frames · splash, four knocks and cannon
-- ✓ Last delivery · both screen sizes, 162 focused tests
-- ✓ [Crown 4](../campaigns/QUALIFICATION.md#the-procession-through-the-locks) · 760 wins, ten retries and 84 old saves
-- ✓ Gate, single sentry and last possible boarding
-- ✓ [Barge and film](../campaigns/REVIEW.md#the-procession-on-the-water) · 20 casts, sound and reload
-- ✓ Both layouts · 400 boat pairings, 157 tests
-- ✓ [Crown 5](../campaigns/QUALIFICATION.md#the-keeper-and-the-last-reply-bird) · 760 wins and 12,920 reads
-- ✓ Keeper and pigeon · 384 timings, 16 retries and 136 older saves
-- ✓ No false green markers in 320 split parties
-- ✓ All 20 allies · cuff, bird and court flag
-- ✓ [Both outcomes](../campaigns/REVIEW.md#the-keeper-and-the-sender) · reload and slow frames
-- ✓ Aviary and lock · 22/22 at both widths
-- ✓ Rightful ruler · 1,520 wins and 19,000 reads
-- ✓ 48 recaptures · kept the other post guarded
-- ✓ 118 older saves · earned orders kept
-- ✓ [The rightful ruler](../campaigns/REVIEW.md#the-rightful-ruler) · both sizes, 20 casts and the last soldier
-- ✓ Courts · 17 timeouts resolved and 51 recoveries
-- ✓ 72 recaptures · both other masts stayed staffed
-- ✓ 72 earlier positions and 10 focused checks
-- ✓ [Courts](../campaigns/QUALIFICATION.md#the-three-masts) · 1,520 reruns and 15,200 reads
-- ✓ Courts · 24 reference runs and four retries
-- ✓ Courts · 16 field views and both film paths
-- ✓ [Map markers behind commands](../campaigns/REVIEW.md#first-class-postage) · both sizes
-- ✓ Pact · 116 late losses traced to an empty quay
-- ✓ Two sentries · 116 rescues with no gap
-- ✓ Six focused checks · count, relief and true loss
-- ○ Pact · full rerun, transfers and retries
-- ○ Pact · last six aboard, both tactics and film
-- ○ Judges, Crowd and Street · both tactics
+- ✓ [Crown 6 · Escape](../campaigns/QUALIFICATION.md#escape-from-the-supper) · 760 escapes, 54 old saves
+- ✓ [Crown 7 · Capital](../campaigns/QUALIFICATION.md#return-to-the-capital) · all eight routes and 72 shared controls
+- ✓ [Crown 1 · Rescue](../campaigns/QUALIFICATION.md#rescue-at-the-quay) · 380 ship pairings and six retries
+- ✓ [Crown 4 · Locks](../campaigns/QUALIFICATION.md#the-procession-through-the-locks) · 760 wins and ten retries
+- ✓ [Crown 5 · Aviary](../campaigns/QUALIFICATION.md#the-keeper-and-the-last-reply-bird) · 320 split parties and 16 retries
+- ✓ [Rightful ruler](../campaigns/QUALIFICATION.md#the-signal-tower-and-the-palace) · 1,520 wins, 48 recaptures
+- ✓ [Courts](../campaigns/QUALIFICATION.md#the-three-masts) · 1,520 wins, 17 timeouts resolved
+- ✓ [Pact](../campaigns/QUALIFICATION.md#the-last-boat) · 1,520 wins, 116 losses resolved
+- ✓ [Visual review](../campaigns/REVIEW.md) · 20 casts and both screen sizes
+- ○ Judges · both tactics, all owners and Hostesses
+- ○ Crowd · both tactics, all owners and Hostesses
+- ○ Street · both tactics, all owners and Hostesses
 - ○ Finales · saved progress, retries and recovery
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live

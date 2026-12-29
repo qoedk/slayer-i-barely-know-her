@@ -10,7 +10,7 @@ import { crew } from '../sim/storyEvents'
 import { courtFor } from '../i18n/registry'
 import { Batch } from './craft'
 import { makeHull } from './realms'
-import { deckOf } from './storyDeck'
+import { deckOf, ferry } from './storyDeck'
 import { lockBridge } from './storyLandmarks'
 import { rope } from './storyNaval'
 import { enamel, propModel } from './storyProps'
@@ -18,27 +18,6 @@ import { enamel, propModel } from './storyProps'
 const { light, gold, teak, bronze, plum, ruby } = enamel
 const lock = markers.lock
 const sides = [-1, 1]
-
-// Some ferries are built fore-and-aft along local Z. Measure the fittings
-// once, before the launch joins the second lane and the angle changes.
-function ferry(model: T.Object3D) {
-  const box = new T.Box3()
-  const v = new T.Vector3()
-  model.updateWorldMatrix(true, true)
-  const inverse = model.matrixWorld.clone().invert()
-  const local = new T.Matrix4()
-  model.traverse((part) => {
-    if (!(part instanceof T.Mesh)) return
-    const points = part.geometry.getAttribute('position')
-    local.multiplyMatrices(inverse, part.matrixWorld)
-    for (let i = 0; i < points.count; i++)
-      box.expandByPoint(v.fromBufferAttribute(points, i).applyMatrix4(local))
-  })
-  const x = Math.max(box.max.x, -box.min.x),
-    z = Math.max(box.max.z, -box.min.z)
-  const across = x >= z
-  return { across, length: Math.max(x, z), width: Math.min(x, z), top: box.max.y }
-}
 
 // The trestle hides the roofs of the smaller craft. Leave the court's
 // construction visible at both ends, including from the bank behind it.

@@ -1,0 +1,9 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Pact,9,AABAABB,A,0,4800,time,-,0,0,1279,1
+Pact,9,AABAABB,B,0,4800,time,-,0,0,1273,1
+Pact,9,AABAABB,A,1,5071,time,-,1,271,1279,1
+Pact,9,AABAABB,B,1,5071,time,-,1,271,1273,1
+Pact,9,AABAABB,A,2,5494,time,A,2,694,1279,1
+Pact,9,AABAABB,B,2,5494,time,B,2,694,1273,1
+Pact,9,AABAABB,A,3,5723,time,A,3,923,1279,1
+Pact,9,AABAABB,B,3,5760,time,B,3,960,1273,1

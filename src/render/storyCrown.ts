@@ -2,7 +2,8 @@ import { cake, herFlag, napkin, question, ringTheft } from './storyReply'
 import { dinner, dive, evidence, mourners, peel, unpack } from './storyFuneral'
 import { PointLight, Vector3 } from 'three'
 import { escapeCues, exposure } from '../data/storyFilm'
-import { boarding, waitingPassengers } from './storyRescue'
+import { boarding } from './storyRescue'
+import { about, shotThrough } from './storyReturn'
 import { insignia } from './storyCaptain'
 import { standard } from './storyStandard'
 import { shoreMuzzle } from './storyLandmarks'
@@ -30,110 +31,10 @@ import {
   push,
   reachFor,
   sides,
-  splash,
   talk,
   turn,
 } from './storyBusiness'
 
-// Match cut, down to the direction of the turn, position on deck and
-// interval between impacts. The second time the quay holds just one woman.
-export function about(d: Company, returning = false, still = false) {
-  d.set(returning ? 'night' : 'river', 11.77, 0, 1.56, 0, 0.346)
-  pier(d, -3.691)
-  if (returning) d.queen('hero', -2.502, 0.37, 1.152, 'hesitate', 2, 0.848, 0.265)
-  else waitingPassengers(d)
-  if (!returning) d.ship('rival', 5.51, -3.2, 0.091, 0.582)
-  const ship = d.ship('friend', 2.571, -1.37, Math.PI, 0.78)
-  const flag = d.prop('patch', 0, 0, 0.538)
-  const queen = d.queen('friend', 0, 0, 0, 'point', 2, 0.643, 0.554)
-  const spot = new Vector3()
-  d.during((t) => {
-    const q = still ? 0 : ease(t, 0.401, 2.875)
-    ship.rotation.y = Math.PI * (1 - q)
-    ship.position.z = -1.37 + 1.707 * q
-    ship.position.x = 2.571 + 0.638 * Math.sin(q * Math.PI) - 1.079 * q
-    flag.position.copy(ship.position).y += 0.663
-    flag.position.z += 0.907
-    flag.position.x += 1.17
-    flag.rotation.y = ship.rotation.y
-    queen.root.position.copy(ship.localToWorld(spot.set(-1.441, 1.055, 0.943)))
-    queen.root.rotation.y = 1.878 - 2.959 * (still ? ease(t, 0.51, 1.867) : q)
-  })
-  if (!still) for (const z of [-1.732, -0.671, 0.215]) splash(d, 3.913, z, 1.766 + z * 0.599, 6)
-}
-export function shotThrough(d: Company, again = false) {
-  d.set(again ? 'night' : 'river', 6.243, 0, 2.27, 0, 0.098)
-  d.ship('friend', 0, 0, 0, 1.18)
-  detail(
-    d,
-    'patchedCanvas',
-    (g) => {
-      g.box([0, 0, 0], [1.359, 1.133, 0.041], p.chalk, [0, 0, -0.153])
-      for (const i of sides)
-        for (let n = 0; n < 6; n++) {
-          g.box([i * 0.618, (n - 2.5) * 0.177, 0.032], [0.122, 0.046, 0.026], p.blue, [0, 0, 0.331])
-          g.box(
-            [(n - 2.5) * 0.211, i * 0.507 - (n - 2.5) * 0.03, 0.032],
-            [0.041, 0.127, 0.026],
-            p.blue,
-            [0, 0, 0.126],
-          )
-        }
-    },
-    0.018,
-    1.678,
-    1,
-    -0.402,
-    2.533,
-  )
-  d.queen('friend', -1.855, 0.858, 0.263, 'flinch', 2, 0.726, 1.004)
-  if (again)
-    d.move(
-      d.queen('hero', 3.563, 2.533, -0.934, 'march', 2, 0.709, 0.565).root,
-      [1.624, 1.083, 1.867],
-      0.997,
-      2.671,
-      0.393,
-    )
-  for (let i = 0; i < 4; i++) {
-    const t = 0.52 + 0.127 * i,
-      x = -0.223 + i * 0.177,
-      y = 2.533 + 0.087 * (i % 3)
-    const hole = detail(
-      d,
-      'rip',
-      (g) => {
-        g.rock([0, 0, 0], [0.087, 0.136, 0.021], p.plum)
-        g.rod([0.018, -0.015, 0.012], [0.057, -0.178, 0.054], 0.035, p.chalk, 0.008)
-      },
-      x,
-      1.993,
-      1,
-      0,
-      y,
-    )
-    const bolt = detail(
-      d,
-      'bolt',
-      (g) => {
-        g.rod([-1, 0.46, 0], [0, 0, 0], 0.022, p.teak)
-        g.rod([-0.149, 0.068, 0], [0.073, -0.032, 0], 0.076, p.iron, 0.006)
-        g.rock([-0.904, 0.416, 0], [0.14, 0.083, 0.01], p.ruby)
-      },
-      -5,
-      0.989,
-      1,
-      0,
-      y + 1.47,
-    )
-    d.during((s) => {
-      hole.visible = s >= t
-      bolt.position.set(tween(-5, 5, (s - t + 0.267) / 0.534), y - (s - t) * 6.551, 2.126)
-      bolt.visible = Math.abs(s - t) < 0.297
-    })
-    flash(d, [x, y, 2.25], 0.994, p.light, t, 0.327)
-  }
-}
 function supper(d: Company) {
   d.set('supper', 9.197, 0, 1.585)
   d.audience(7, -2.61)
@@ -1192,7 +1093,7 @@ export const crownShots = {
   breadCart(d) {
     d.set('lane', 6.751, 0, 1.282, 0, 0.373)
     d.prop('cart', -0.395, -0.356, 1.433, 1.112)
-    d.folk('baker', 1.899, 0.226, -0.231, 'wave')
+    d.folk('baker', 1.899, 0.226, -0.231, 'wave', 1.425, 0, 'hero')
     for (let i = -2; i <= 2; i++)
       d.move(
         d.prop('letter', -0.458, 0, 0.742, i * 0.131, 0.742),

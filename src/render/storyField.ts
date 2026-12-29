@@ -706,20 +706,22 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       0.76,
     )
   }
-  if (b.scenario === 'byoc1' || b.scenario === 'Pact') {
+  // The damaged sail belongs to the friend's flagship. The small
+  // transport leaving the quay in Pact has never taken that shot.
+  if (b.scenario === 'byoc1') {
     const patch = object('patch', district.berth, 0, 0.802)
     const shoe = object('shoe', district.shore, y, 1.276)
     const flash = glow(0, 0, 0, 4)
     group.add(flash)
     actors.push(() => {
       const ship = crew(s, b)
-      patch.visible = !!ship && (b.scenario === 'Pact' || b.salvo !== undefined)
-      shoe.visible = b.scenario === 'byoc1' && b.roll?.length === cue.six
+      patch.visible = !!ship && b.salvo !== undefined
+      shoe.visible = b.roll?.length === cue.six
       shoe.position.set(45.262, y + 0.083, -3.718)
       flash.visible = false
       if (ship && patch.visible) {
         onDeck(ship, patch, -0.317, 0.915, 0, Math.PI / 2)
-        if (b.scenario === 'byoc1' && b.salvo !== undefined && s.tick - b.salvo < cfg.tick) {
+        if (b.salvo !== undefined && s.tick - b.salvo < cfg.tick) {
           flash.visible = true
           flash.position.set(ship.x, 1.95, ship.z)
         }
@@ -937,6 +939,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const kind = furniture[m]!
       const lifted =
         m === 'lockbox' ||
+        (b.scenario === 'Pact' && m === 'yard') ||
         ['bars', 'barrier', 'cage', 'seal', 'bag', 'saw', 'book', 'fan', 'letter'].includes(kind)
       node.visible =
         !(lifted && b.heldSites.includes(m)) && !(m === 'carts' && b.block !== undefined && b.block <= s.tick)

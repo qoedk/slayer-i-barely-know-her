@@ -163,6 +163,10 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   // objective held once the actual pickup or delivery is in progress.
   if (b.scenario === 'byoc5') return b.held > 0
   if (b.scenario === 'Crown' && !b.phase && b.pending === 'A') return !!b.landed
+  if (b.scenario === 'Pact' && b.phase === 1 && index === 0) {
+    const standard = b.cargo[0]
+    return standard?.id !== undefined && closeTo(standard.at, point(b, 'recall'), field.arrival)
+  }
   const runner = crownScout(s, b)
   return !runner || closeTo(runner.position, point(b, 'orchard'), field.radius)
 }
@@ -181,11 +185,17 @@ export function controlled(b: Battle, u: Fighter) {
 // as the original detachments. Re-form each section around its own post.
 // Send the spare ranks first, then draw from the largest section only if
 // another would be too small to hold. A second March sees the same split.
-function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number) {
+function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number, bearer?: number) {
   const posts = stage.targets.map((m) => point(b, m))
   const groups = posts.map((): Fighter[] => [])
   const spare: Fighter[] = []
   for (const u of units) {
+    // The recall needs the standard. Keep its bearer at the head of the
+    // first section even if another soldier picked it up on the quay.
+    if (u.id === bearer) {
+      groups[0]!.unshift(u)
+      continue
+    }
     const target = u.path.at(-1) ?? u.position
     const post = posts.findIndex((p) => closeTo(target, p, field.radius))
     if (post < 0) spare.push(u)
@@ -225,9 +235,22 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   // The admirals and the rival can change the order of the ranks as the
   // fight develops. Do not take a watch from a second mast to retake one.
   const masts = b.scenario === 'Courts' && stage.targets.length === 3
-  const retake = (breach && (b.sent || b.started)) || (masts && (b.sent || b.flags.some(Boolean)))
-  const relief = retake ? reliefAt(units, b, stage, index) : undefined
+  const signals = b.scenario === 'Pact' && b.phase === 1
+  const retake =
+    (breach && (b.sent || b.started)) ||
+    (masts && (b.sent || b.flags.some(Boolean))) ||
+    (signals && (b.started || b.flags.some(Boolean) || units.length <= 3))
+  const relief = retake ? reliefAt(units, b, stage, index, signals ? b.cargo[0]?.id : undefined) : undefined
+  // The escort just took the landing. Keep a watch there until the
+  // prisoners or families arrive. A direct military order still overrides it.
+  const quay =
+    b.scenario === 'Pact' && b.phase === 2
+      ? units
+          .filter((u) => closeTo(u.position, point(b, 'landing'), field.radius))
+          .slice(0, Math.min(op.patrol, Math.floor(units.length / 2)))
+      : []
   const detachment = units.filter((u, i) => {
+    if (quay.includes(u)) return false
     if (watchFree && watchPost?.relief.includes(u.id)) return false
     if (onlyCargo) return dropped || escort.has(u.id)
     if (b.navy && b.landed) return b.landed.includes(u.id)

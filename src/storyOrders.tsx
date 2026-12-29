@@ -86,7 +86,8 @@ function lockTimer(b: Battle) {
 // Clearing the square and bringing the two escorts are separate jobs.
 // Distinguish an ordinary march from a stopped or split party.
 function escortStatus(d: Desk, b: Battle, mark: Mark) {
-  if (b.scenario !== 'byoc5' || (mark !== 'bird' && mark !== 'postmistress') || b.held) return
+  const recall = b.scenario === 'Pact' && mark === 'recall'
+  if (b.held || (!recall && (b.scenario !== 'byoc5' || (mark !== 'bird' && mark !== 'postmistress')))) return
   const p = locationOf(mark)
   const missing = b.cargo.find((c) => c.id === undefined || !closeTo(c.at, p, field.arrival))
   if (!missing) return b.flags[0] && mark === 'bird' ? { label: h.escortNeeded, alert: true } : undefined
@@ -99,15 +100,19 @@ function escortStatus(d: Desk, b: Battle, mark: Mark) {
   const label =
     missing.id === undefined
       ? t.dropped + ' · ' + loads[missing.source]
-      : returning
-        ? mark === 'bird'
-          ? h.keeperComing
-          : h.bothComing
-        : mark === 'bird'
-          ? h.fetchKeeper
-          : missing.source === 'keeper'
-            ? h.keeper
-            : h.fetchBird
+      : recall
+        ? returning
+          ? h.coloursComing
+          : h.signal
+        : returning
+          ? mark === 'bird'
+            ? h.keeperComing
+            : h.bothComing
+          : mark === 'bird'
+            ? h.fetchKeeper
+            : missing.source === 'keeper'
+              ? h.keeper
+              : h.fetchBird
   return { label, alert: !returning }
 }
 function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
@@ -146,6 +151,10 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   // The ship already has its own pursuit button. Find the next passenger
   // until the last of the six is safely aboard.
   const waiting = roll && b.roll && b.roll.length < fleet.passengers ? s.workers[b.roll.length] : undefined
+  const quay = id === 'Pact' && (b.phase === 2 || b.phase === 3) ? locationOf('landing') : undefined
+  const sentries = quay
+    ? s.war.army.filter((u) => controlled(b, u) && closeTo(u.position, quay, field.radius)).length
+    : 0
   const carried = b.cargo.find((c) => c.id === undefined)
   const water = b.pools
   const enemy = water && guns(s, b)
@@ -411,6 +420,25 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
       )}
       {mark === 'horses' && b.flags.some(Boolean) && <span>{h.join}</span>}
       {b.recalled === mark && <span>{h.recall}</span>}
+      {id === 'Pact' &&
+        b.cargo.map((item) => link(item.at, h.locate + ' · ' + loads[item.source], item.id === undefined))}
+      {quay &&
+        link(
+          quay,
+          b.exposed
+            ? h.cutOffQuay + ' · ' + seconds(op.pressure - b.exposed)
+            : sentries
+              ? h.sentries + ' · ' + sentries
+              : h.noSentry,
+          !sentries,
+        )}
+      {id === 'Pact' &&
+        ship &&
+        link(
+          ship,
+          b.roll?.length === fleet.passengers ? h.boatLeaving : h.ship + ' · ' + Math.ceil(ship.hp),
+          ship.hp <= fleet.shot,
+        )}
       {id === 'Crown' && ship && (
         <span>
           {b.landed ? h.landed : h.coffin} · {b.landed?.length ?? ship.army.length}
@@ -692,12 +720,19 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         b.warning &&
         (!b.sent || alive.length > 0) &&
         link(
-          ((b.siege || river || passage || office || escape || id === 'Crown' || id === 'Courts') &&
+          ((b.siege ||
+            river ||
+            passage ||
+            office ||
+            escape ||
+            id === 'Crown' ||
+            id === 'Courts' ||
+            id === 'Pact') &&
             seen[0]?.position) ||
             locationOf(b.caution),
           (team ? h.footmen : h.break) +
             ' · ' +
-            ((id === 'Crown' || id === 'Courts') && seen.length
+            ((id === 'Crown' || id === 'Courts' || id === 'Pact') && seen.length
               ? captionFor(id, b.warning)
               : (approaches[b.caution] ?? captionFor(id, b.caution))) +
             (b.sent && seen.length ? ' · ' + seen.length : ''),
@@ -820,7 +855,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   const path = carrier ? carrier.path.at(-1) : undefined
   const returning = path && closeTo(path, point(b, mark), field.arrival)
   const beacon = missing && d.project(missing.at, 0.675)
-  const simultaneous = (id === 'Crown' && b.phase === 2) || mark === 'first'
+  const simultaneous = (id === 'Crown' && b.phase === 2) || mark === 'first' || mark === 'recall'
   const shortHanded = simultaneous && s.war.army.filter((u) => controlled(b, u)).length < phase.targets.length
   const timer = building
     ? h.rafters
