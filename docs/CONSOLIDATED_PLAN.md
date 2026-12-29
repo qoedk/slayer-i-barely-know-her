@@ -73,8 +73,10 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] [Both campaign paths](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main) passed with both tactics and all 36 Takeover finale combinations. Verified the full 4,352 histories for each deed, 968 immediate and delayed trials, 48 defeats with successful retries and 3,050 additional trials. Seven comparison files matched the public build exactly.
 - [x] [Library and chapter records](../campaigns/SAVES.md#library-recovery) · 24 passes across Chrome, Firefox and WebKit. Protected newer records, chapter copies, separate modes and locked chapters. Repeated all 48 defeats on the new save code.
-- [ ] Check the story films and field controls, saving before and after commitment. Repeat six journeys and six earned replays on main. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
-- [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
+- [x] [43 film, audio and recovery checks](../campaigns/QUALIFICATION.md#films-sound-and-recovery-on-main) passed in Chrome. All 12 approved Takeover lines played with the manuscript IDs intact.
+- [x] [Six routes from home and six earned replays](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) passed. Reloading all six alternate endings kept the shot, focus, tick and both awards.
+- [x] [241 fields and both escorts](../campaigns/QUALIFICATION.md#all-fields-on-one-build) passed on `becf8bfc`. With the 12 journeys that covers all 255 dedicated campaign cases.
+- [x] Merged the campaign branch into existing main and reconciled all nine conflicts. The remaining whole-game checks, graphics fallback and release rehearsal are in Phase 5.
 
 ### 5 · Qualify each candidate and decide on wider release
 

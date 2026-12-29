@@ -413,3 +413,13 @@ All 14 positions passed at both sizes in `tools/storyFields.spec.ts`. Checked st
 The first comparison shows an old tab trying to replay after another tab progressed, a full browser store, a valid Takeover launch beside a future Crown save, and a failed restore. The earlier preview kept the right saves but gave no local explanation for the failed replays, repeated the damaged-save message after running out of space, and put the Crown warning in the Takeover dialogue. In the first test run an archive check counted a line of help. Selecting the archive heading specifically confirmed the missing quota warning with the other chapters locked.
 
 The revised warning moves keyboard focus to the failed operation and stays in view, including the 1024 × 640 chapter list. The 1280 × 720 dialogue keeps the two campaigns separate. The second comparison shows the quota message above Begin, the same dialogue without a warning, the last intact chapter count and the warning after a successful restore in a different tab. Replaced an intermediate misleading **New story** label with the count and cast from the backup. No character or court art changed. See [save behaviour](SAVES.md#library-recovery).
+
+## Both tactics from the same save
+
+**29 December 2026 · `becf8bfc`**. Compare the first field after the committed tactic on the [home journeys](QUALIFICATION.md#six-journeys-and-six-earned-replays) with the same point on the earned replays. The third column shows the closing shot after the replay and its reload. All 18 views use the original 1440 × 900 camera and complete interface, scaled together.
+
+[Bring Your Own Crown](evidence/integration/earned-crown.webp) · In reading order, the boat switches to the stair, the gun lane to the rival, and the prison to the boom. The objective, count or hull display, camera and marker follow the selected order. The key ring, order for 200 and the pair on deck remain visible over their captions. The close shot is on the original keys.
+
+[Neighbourhood Takeover](evidence/integration/earned-takeover.webp) · The carpeted stair switches to the laundry, the band to the children’s table and the elephants to the carpet. Compare the remaining judges, fountain groups and controlling queen. In the last row the player commands Yrsa or Autumn according to who leads. The chair, fans and raised beam are visible. Both neighbours still bow.
+
+See the individual comparisons above for movement, playing zoom, other owners, small layouts and earlier builds. The [physical checks](../docs/PROGRESS.md) still need a listener and a player.

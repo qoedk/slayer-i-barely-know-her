@@ -367,3 +367,49 @@ Ran one simulation worker on the same checkout. The eight checks below covered 3
 | [Hold that door](Campaign%20-%20Neighbourhood%20Takeover/evidence/palace.csv) · `storyPalace.ts` | 576 | 6,948 | Identical file. Thirty-six holds had to restart. |
 
 The earlier branch also differed in 386 of the 432 command timings and 24 of the 64 Lotus rows. To isolate changes in this phase, we repeated the reception, foundation, silver, banks, palace, timing and blockade scripts from an isolated checkout of public `849b39e`. All seven files matched `f92e0dcf` byte for byte. Keep those earlier tables as historical comparisons.
+
+## Films, sound and recovery on main
+
+Chrome 159.0.8154.113 ran the production build of `becf8bfc` with one worker and isolated storage. All 43 checks passed. The [Library recovery pass](SAVES.md#library-recovery) separately covers Chrome, Firefox and WebKit.
+
+| Suite | Passed | Observations |
+| --- | ---: | --- |
+| [Story cuts](../tests/storyCuts.spec.ts) | 27 | Both opening roles, keyboard focus, reduced motion, field surveys, delayed reveals, the six finales and each deed at the arch. Pausing and resuming kept the next cue with the picture. |
+| [Escape](../tests/storyOrchestra.spec.ts) | 1 | The captain's four knocks reached the audio engine through an actual escape. |
+| [Recovery](../tests/storyRecovery.spec.ts) | 4 | An earlier five-stop route, a timed loss, an interrupted order, chapter restart, and both the recent and earlier Street positions. |
+| [Voices](../tests/storyVoices.spec.ts) | 11 | Checked actual clip completion, speaker, caption and order. The three silent cases stayed silent. |
+
+The approved takes are listed in the [recording sheet](Campaign%20-%20Neighbourhood%20Takeover/evidence/takes.csv). The voices suite covers all eleven GP lines. GP-40 plays only after Sari is eliminated and GP-44 needs Yrsa alone. The cuts suite verified IN-10 under both Hostesses, including pause and mute. An unavailable file kept its caption. No replacement voice was used.
+
+A listener still needs to judge whether each voice, the four knocks and the cannon can be heard over the score through laptop speakers. Browser media events and effect timings do not measure that balance.
+
+## Six journeys and six earned replays
+
+**29 December 2026 · `becf8bfc` · Chrome 159.0.8154.113 · 1440 × 900.** One worker used the production build on the same origin throughout. [Start and resume](README.md#start-or-continue). These are automated playthroughs. Use [the player trials](../docs/BETA_TEST.md) for first impressions.
+
+[Each A run](../tools/storyJourney.spec.ts) opened the home menu in a fresh browser profile, cast the story, used the on-screen orders at 2× and won every chapter. The player can skip lead-in briefings. The driver used that control and advanced the later scenes with buttons and keys. No direct writes to the game or its storage. Each run opened the archive, reviewed a film, checked that the saved record stayed the same and kept its profile privately.
+
+For B the driver reopened the corresponding profile, selected the last earned chapter and accepted the replay warning. The cast, earlier choices, seed, placement, terrain and opposing court matched A. Each B win kept the A award. At the second shot of each closing scene the driver stepped back and forward with the arrow keys, then reloaded. In all six the same shot, simulation tick and awards returned. The caption was visible and **Next** had focus. All six books ended with two performances. Replaying a film from the archive did not change the result.
+
+The table uses **A** for the upper order and **B** for the lower. The last tactical order follows the route shown. Ticks are elapsed simulation ticks in the final chapter. See the [paired field and film views](REVIEW.md#both-tactics-from-the-same-save).
+
+| Ending · earlier orders | First win A · replay B | Seed · ticks A / B | Reload on B · closing check on both |
+| --- | --- | --- | --- |
+| The rightful ruler · `BAAAABB` | Coffin at the water gate · baker on the ceremonial stair | 655369 · 788 / 869 | `standardsUp` · the original keys |
+| First-class postage · `AAAAABB` | Clear the admirals’ firing lane · meet the old rival | 753427 · 732 / 821 | `lastGuard` · the order for two hundred |
+| The last boat · `AABAABB` | Captain frees six prisoners · baker opens the boom | 604481 · 1154 / 1133 | `stranded` · the dance a year later |
+| Miss Conquest · `AAA AAAABBBB` | Ballroom stairs · laundry chute | 305879 · 1267 / 1326 | `crowned` · the chair is measured |
+| First out, last bow · `AAA AAAAABBB` | Rescue the band · rescue the children’s table | 429953 · 1641 / 1610 | `hollow` · the judges’ fans cool the winner |
+| There goes the neighbourhood · `AAA BAAAABBB` | Elephants lead · carpet leads | 238886 · 1811 / 1887 | `joint` · the beam rises and both bow |
+
+[27 Crown results](evidence/integration/earned-crown.csv) include three eight-chapter wins and three final replays with Japan, Egypt and the Vikings. [39 Takeover results](evidence/integration/earned-takeover.csv) include three twelve-chapter wins and three final replays with both neighbours and Shah eliminated. The [wider trials](#both-campaign-paths-on-main) cover both eliminations and all three deeds. The six full runs used one cast per campaign.
+
+Across 66 chapter wins the driver recorded 452 views with a shot ID. These include repeat viewings. No page errors or requests to private output paths were recorded. [The extraction script](../tools/storyEvidence.mjs) omits tokens, browser profiles, recordings and local storage. The older pilot files remain in the two story folders.
+
+## All fields on one build
+
+On 29 December 2026 Chrome 159.0.8154.113 passed all 243 [field checks](../tools/storyFields.spec.ts) in one run on the production build of `becf8bfc`. There were 241 field positions at 1280 × 720, followed by two escort checks at 1024 × 640. One worker, 23.6 minutes, no retries. The checks open saved formations and exercise the real interface. The full journeys above start at home.
+
+In Takeover 7 the relief order recovered the dropped bag. In the other check the enemy took the carpenter. The loss message named him, **Retry checkpoint** restored both charges and the player could issue the other order. Both runs ended with the two arrivals and the selected order in the record. The carpenter case used reduced motion.
+
+The dedicated [campaign configuration](../story.playwright.config.ts) discovered 255 cases. The 243 field cases plus six routes from home and six earned replays account for all 255 on the same build. The 43 playback and recovery checks are part of the separate project suite. See the [handover](HANDOVER.md#commands-for-the-next-implementation-pass) for reproduction and the [whole-game plan](../docs/CONSOLIDATED_PLAN.md) for subsequent checks.

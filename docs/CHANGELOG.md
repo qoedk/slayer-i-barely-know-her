@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · Full campaigns on main
+
+- [All 255 dedicated cases](../campaigns/QUALIFICATION.md#all-fields-on-one-build) passed on the production build of `becf8bfc`. Chrome 159 ran one worker on the shared Mac. [Six journeys and six replays](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) covered 66 chapter wins. Every reload kept the right shot, keyboard focus, simulation tick and both awards. The combined field run passed all 241 positions and both escort recoveries.
+- [43 further checks](../campaigns/QUALIFICATION.md#films-sound-and-recovery-on-main) passed in the same build. These include the approved dialogue, effects, interruptions and retry. The full game suite includes these cases. No new runtime or storage changes in this evidence batch.
+- Updated the game README, roadmap, campaign index, handover, checklist, two story logs, save notes, tracker and plan. [Actual fields and closing scenes](../campaigns/REVIEW.md#both-tactics-from-the-same-save) and chapter CSVs are in `campaigns/evidence/integration/earned-*`. Left original pilots intact. Browser profiles, raw reports and both player exports stay private.
+- Next, verify Phase 4 on the public beta and start [Phase 5](PROGRESS.md). Keep physical trackpad and listening trials open, along with consoles, laptops and player evidence.
+
 ## 2026-12-29 · Codex · Phase 4 · Campaign Library recovery
 
 - `src/storyLibrary.tsx`, `src/stories.css` and `src/i18n/stories.ts` show and focus the failure for the affected campaign. No warning from the other volume. A surviving chapter record now shows the saved cast and `lastRecord` count. See [both screen comparisons](../campaigns/REVIEW.md#library-recovery).

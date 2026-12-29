@@ -131,3 +131,9 @@ For that older game, `AABBABBBBBB` with Autumn and carpet first, the first escor
 The 53 timeouts each supplied three saves. Starting at the handover, send both sections. After the march or with the flank already lost, use **March** on **Flank the picket** when prompted. All 106 of those positions needed one more order. The other 88 followed ordinary orders. The guards in the world keep their earlier orders on load. The change to their formation takes effect when the player next issues an order.
 
 One intermediate formation kept the original files even when the entire flank was gone. Forty transferred positions stalled again. In one of them the two archers arrived without a single guard and both died. At a secured carpet the surviving riders now re-form while two riders stay ready to board. On the way to the carpet the second order leaves the first file intact when it suffers a casualty. See the [timing and combat results](QUALIFICATION.md#evening-wear).
+
+## Earned ending replays
+
+On `becf8bfc`, [six complete journeys](QUALIFICATION.md#six-journeys-and-six-earned-replays) each produced one archive entry through normal play. Reopening the same profile at the same origin, choosing **Chapters** and confirming a replay of the last chapter kept the earlier decisions. Winning with the opposite tactic produced a second entry in each case.
+
+On the second closing shot, stepping back and forward and then reloading preserved the shot and the complete recorded set of run, tick, setup, phase, mode, choice, command, frame and awards. The browser restored focus to **Next**. Opening an archived performance and returning to the Library left these fields unchanged. Neither the [Crown](evidence/integration/earned-crown.csv) nor [Takeover](evidence/integration/earned-takeover.csv) table includes private browser state.

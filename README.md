@@ -29,9 +29,18 @@ Open the [game homepage](https://qoedk.github.io/slayer-i-barely-know-her/) for 
 
 For [Xbox graphics tests](docs/GRAPHICS.md), type `?x` after the homepage path for WebGL 2 with fallback, or `?w1` to force WebGL 1. Both start seed 73. Append a seed like `?xS42` for another map roll. Save the current match in a named slot first.
 
-**Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, player format, battle type, difficulty and rival style. Expand **Advanced settings** for a patron and seed. Campaigns are planned.
+**Continue** restores the last unfinished match in this browser, even before the first two-minute autosave. It falls back to the latest readable save when there is no checkpoint. **Load game** lets you choose. **New skirmish** shows both courts, terrain, player format, battle type, difficulty and rival style. Expand **Advanced settings** for a patron and seed.
 
 Press **P** for Resume, Save game, Load game, Options, Diagnostics, Restart match, New skirmish or Main menu. **Escape** goes back one screen. Progress stays frozen until you resume. Back out of a confirmation to keep playing. The title screen and pause menu share sound, queen volume, names, camera, graphics and keyboard help. See the [menu checks and command panel review](docs/UX.md).
+
+### Play a campaign
+
+Open [**Campaigns**](https://qoedk.github.io/slayer-i-barely-know-her/?campaigns) on the main menu. Pick **New campaign**, then **Begin** after choosing the cast.
+
+- **Bring Your Own Crown** has eight chapters. Choose your queen and a closest ally from different courts.
+- **Neighbourhood Takeover** has twelve. Choose Yrsa, Autumn or both to own the street.
+
+Earlier orders decide which of three final battles you earn in each story. Use **Continue** or **Finish the scene** under that same title, in the same browser profile and at the same game address. The two stories save separately. **Ending archive** plays a scene again. **Chapters** lets you change an order, replacing later progress if you confirm. Read the [save guide](campaigns/SAVES.md) for recovery.
 
 ### Choose your battle
 
@@ -360,7 +369,7 @@ Refreshing an active game address restores its matching checkpoint. A stale game
 
 See the [setup and regression checklist](docs/WORKFLOW.md) before changing courts, maps, gameplay or rendering.
 
-Develop each [WIP campaign](campaigns/README.md) in its own folder under `campaigns/`. The index links to the stories, decision trees, endings and implementation briefs.
+The [campaign index](campaigns/README.md) contains spoilers, decision trees and the two implementation briefs. Keep the two story folders separate. See [the six complete journeys and replays](campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) for the routes and test results.
 
 Pushes to `main` run the checks in [the publication workflow](.github/workflows/pages.yml).
 GitHub Pages serves the production build from `dist` after verification.

@@ -9,9 +9,15 @@
 | Bring Your Own Crown · Return to Sender | [8 chapters](Campaign%20-%20Bring%20Your%20Own%20Crown/README.md) · You give your best friend the spare keys. She has already invited every queen away from home. | [Decisions, callbacks and tests](Campaign%20-%20Bring%20Your%20Own%20Crown/DECISIONS.md) | [Build brief](Campaign%20-%20Bring%20Your%20Own%20Crown/BUILD.md) |
 | Neighbourhood Takeover | [12 chapters](Campaign%20-%20Neighbourhood%20Takeover/README.md) · Shah and Sari go to war over a chair. The guests start scoring the war. | [Decisions, roles and tests](Campaign%20-%20Neighbourhood%20Takeover/DECISIONS.md) | [Build brief](Campaign%20-%20Neighbourhood%20Takeover/BUILD.md) |
 
+## Start or continue
+
+Choose **Campaigns** from the home screen and select **New campaign** under the story you want. Pick your queen and a different ally for Crown. For Takeover choose Yrsa, Autumn or both as the landowner. Select **Begin**. Each book keeps its own progress.
+
+To return, open the same game address in the same browser profile. Choose **Continue** or **Finish the scene**. **Ending archive** lets you watch a previous ending without changing the saved run. **Chapters** lets you replay a battle. Confirming a replay replaces later decisions and checkpoints. To try the other final tactic, replay just the last chapter. See [save recovery](SAVES.md) before replacing a run.
+
 ## Original handoff
 
-Open the same project workspace so the next chat can read these files. Paste this instruction or the full [implementation prompt](BUILD_BOTH.md).
+This was the original [implementation prompt](BUILD_BOTH.md) in brief. Both campaigns have since been integrated on main. The [handover](HANDOVER.md) and [release record](../docs/RELEASE_STATUS.md) track subsequent work.
 
 ```text
 Implement both WIP campaigns in this Slayer… I Barely Know Her! workspace. Treat campaigns/BUILD_BOTH.md as my full implementation prompt. Read it and the README.md, DECISIONS.md and BUILD.md in each Campaign - … folder before changing code. Follow the project instructions and preserve the existing work.
@@ -64,7 +70,7 @@ Use **A** for the upper order and **B** for the lower. The pageant routes start 
 
 **Agreed direction.** Keep both campaigns independent. In BYOC the player picks a favourite allied queen, fights beside her, saves her crown and personally hands her the keys. That same ally sent the invitations to draw the armies away and seize the capitals. In Takeover, pure vanity over a chair starts a war. The guests judge it as a pageant. Rotate perspectives, let the opening decisions eliminate either Shah or Sari, and let the player cast the neighbour. Earlier decisions determine the last battle and its ending.
 
-**Working design.** The individual scenes, chapter counts, three outcomes per campaign, equal weight for each order and earliest-support tiebreak are the proposed way to deliver that direction. Keep the two campaigns’ histories separate. Derive the Hostess, Contender and finale from the ordered choices. Casting the neighbour decides who owns the neighbourhood independently of who wins the pageant. The last tactical choice plays inside the earned battle.
+**Working design.** The individual scenes, chapter counts, three outcomes per campaign, equal weight for each order and earliest-support tiebreak determine the route. Keep the two campaigns’ histories separate. Derive the Hostess, Contender and finale from the ordered choices. Casting the neighbour decides who owns the neighbourhood independently of who wins the pageant. The last tactical choice plays inside the earned battle.
 
 | Orders | First option in each chapter, in order | Second option in each chapter, in order |
 | --- | --- | --- |
@@ -72,6 +78,6 @@ Use **A** for the upper order and **B** for the lower. The pageant routes start 
 | Takeover 1 to 3 | Shah, Sari, Shah | Sari, Shah, Sari |
 | Takeover 4 to 11 | Crowd, Judges, Judges, Judges, Crowd, Judges, Judges, Crowd | Street, Crowd, Street, Crowd, Street, Street, Crowd, Street |
 
-**What the story preview covered.** Pick the campaign and cast, choose between two orders per chapter, see who each order supports, undo an order and replay an ending. Switching campaigns keeps each run’s place. The six example routes above work with the same final tactical choice. In Takeover the two possible eliminations, three ownership choices and three battles give eighteen combinations to check.
+**What the story preview covered.** Pick the campaign and cast, choose between two orders per chapter, see who each order supports, undo an order and replay an ending. Switching campaigns keeps each run’s place. The six examples above each allow either final tactic. Two possible eliminations, three deeds, three battles and two tactics give [36 Takeover combinations](QUALIFICATION.md#both-campaign-paths-on-main).
 
-**Where implementation starts.** Read [the combined build prompt](BUILD_BOTH.md) for the shared campaign screen, cast selection, mission scripting, objectives, AI, checkpoint and replay behaviour, presentation, approved audio and playtests. The two build briefs specify each battle. Verify reloads either side of the first elimination and final battle selection, then change one earlier order and confirm that the correct characters, routes and help reach the new battle.
+**Original design and regression checks.** Read [the combined build prompt](BUILD_BOTH.md) for the shared campaign screen, cast selection, mission scripting, objectives, AI, checkpoint and replay behaviour, presentation, approved audio and playtests. The two build briefs specify each battle. Verify reloads either side of the first elimination and final battle selection, then change one earlier order and confirm that the correct characters, routes and help reach the new battle.

@@ -1,5 +1,11 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 29 December 2026 · The three earned endings
+
+- [36 home chapters and three replays](../evidence/integration/earned-takeover.csv) in Chrome on `becf8bfc`. Yrsa and Autumn owned the street. Shah took the sash. Seeds 305879, 429953 and 238886 led to Judges, Crowd and Street.
+- [Both orders in the field and the closing shots](../REVIEW.md#both-tactics-from-the-same-save) show the laundry, children’s table and carpet on replay. All three kept both awards across a reload and the archive review.
+- [All twelve approved lines](../QUALIFICATION.md#films-sound-and-recovery-on-main) played in the targeted checks, including the other elimination and both solo owners. Keep the speaker and trackpad trials open.
+
 ## 29 December 2026 · Evening wear
 
 - [March together](../QUALIFICATION.md#evening-wear) got all 362 coordinated parties to the gate. All 84 short gaps worked in either order. For longer gaps send the flank before Shah. Both separate orders stay available.

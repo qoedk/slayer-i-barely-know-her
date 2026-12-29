@@ -1,6 +1,6 @@
 # Roadmap and civilisation handoff
 
-Start with the [consolidated plan and Git inventory](CONSOLIDATED_PLAN.md) for the 28 December handoffs, local campaign implementation and release checks.
+Start with the [consolidated plan and Git inventory](CONSOLIDATED_PLAN.md) for the 28 December handoffs, campaign checks and release checks.
 
 **Public beta, 28 December 2026.** Use the [release checklist](RELEASE_STATUS.md) for the live features, [test record](RELEASE_REHEARSAL.md) for build and browser coverage, and [private playtest guide](BETA_TEST.md) for the next sessions. The [changelog](CHANGELOG.md) records each release. The earlier milestones below preserve the original development sequence.
 
@@ -14,13 +14,13 @@ The first four items are in the [public beta](RELEASE_STATUS.md). The latest dif
 | Ground cover | ✓ [Meadows, pools and copper plates](GROUND_COVER.md) spread for 20 seconds to 50% beyond each building’s original half-width. Joined patches keep the map’s roads visible. | Compare the matched 35% and 50% views. Check when the strip between two houses fills, then remove a house, reload a save or take the northern hall. |
 | Disband | ✓ [Disband units](../README.md#disband-units) shows how many will leave and protects passengers. End escort remains a separate command. | Mix empty and occupied transports, villagers and soldiers. Check the count, cancel with Escape, confirm and check housing and remaining passengers. |
 | Harbour collection | ✓ [Fish, Wood and Balanced](../README.md#ships) apply to existing boats and new launches per dock. A single boat alternates its loads in Balanced. | Try two docks, a manual route and a change during a return trip. Confirm that the boat delivers its original load and the dock remembers the setting after reload. |
-| Medium and Hard | [Recovery after a siege](AFTER_RAIDS.md) includes replacing a fallen builder. Further [local changes and matched tests](RIVAL_BALANCE.md) cover spending, upgrades, scouting, expansion and attack decisions. The [December 27 results](RELEASE_TRIALS.md) describe the earlier rules. | Try a fresh Medium and Hard game, then a late switch behind a tower line. Compare pressure, rebuilding and the time to afford each hall level. Include the [new play log](DIAGNOSTICS.md#following-the-rival). |
+| Medium and Hard | [Recovery after a siege](AFTER_RAIDS.md) includes replacing a fallen builder. Further [changes and matched tests](RIVAL_BALANCE.md) cover spending, upgrades, scouting, expansion and attack decisions. The [December 27 results](RELEASE_TRIALS.md) describe the earlier rules. | Try a fresh Medium and Hard game, then a late switch behind a tower line. Compare pressure, rebuilding and the time to afford each hall level. Include the [new play log](DIAGNOSTICS.md#following-the-rival). |
 
-## WIP campaigns
+## Playable campaigns
 
-Develop each [WIP campaign](../campaigns/README.md) in its own folder under `campaigns/`. In eight chapters of [Return to Sender](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/README.md), a trusted ally lures the queens away from their capitals. In twelve chapters of [Neighbourhood Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/README.md), the guests judge a war as a beauty pageant. The opening orders decide whether Shah or Sari goes out first. Each campaign has three final battles and endings shaped by earlier orders. See [six routes to try](../campaigns/README.md#six-routes-to-try) and the [prompt to build both campaigns](../campaigns/BUILD_BOTH.md).
+Both [campaigns](../campaigns/README.md) can be played from the main menu. In eight chapters of [Return to Sender](../campaigns/Campaign%20-%20Bring%20Your%20Own%20Crown/README.md), a trusted ally lures the queens away from their capitals. In twelve chapters of [Neighbourhood Takeover](../campaigns/Campaign%20-%20Neighbourhood%20Takeover/README.md), the guests judge a war as a beauty pageant. The opening orders decide whether Shah or Sari goes out first. Each campaign has three final battles and endings shaped by earlier orders. See [six routes to try](../campaigns/README.md#six-routes-to-try) and the [six journeys and replays on main](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays). A listener and physical playtesters are still needed.
 
-[The Garden Party](GARDEN_PARTY.md) is the earlier nine-mission production proposal. It remains separate from the two WIP stories.
+[The Garden Party](GARDEN_PARTY.md) is the earlier nine-mission production proposal. It remains separate from the two playable stories.
 
 ## Earlier milestones and review questions
 
@@ -79,7 +79,7 @@ local play logs, and prior balance and performance runs. See the [changelog](CHA
 
 ## Phase 3 · Distinct civilisations
 
-All 20 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. The two [campaigns](../campaigns/README.md) are in local playtesting. Lockstep multiplayer remains future work.
+All 20 courts in the [roster](DESIGN.md#7-factions) are playable. Japan fields Samurai and Shinobi together. The two [campaigns](../campaigns/README.md) are in the public beta. Lockstep multiplayer remains future work.
 
 Use the [regression checklist](WORKFLOW.md) across all three modes. Open work includes human balance after the shared population and research changes, seat bias, transport AI, testing [outpost coordination and unresolved matches](PLAYTEST-OPERATIONS-2026-12-16.md) on fresh seeds, in-game listening and [forest performance](PERFORMANCE.md). Check local changes against the intended release before reporting them live.
 

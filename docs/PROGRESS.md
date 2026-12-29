@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · Phase 4 · Library passed in all three engines · checking films and controls**
+◉ **3 phases live · Phase 4 · all 255 campaign tests passed · publishing**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -57,9 +57,11 @@
 - ✓ Six finales · both tactics and all 36 Takeover combinations
 - ✓ 4,352 decision histories and 3,050 chapter trials
 - ✓ [Saves](../campaigns/SAVES.md#library-recovery) · eight checks in three browsers
-- ◉ Films, voices and controls · verifying the combined build
-- ○ Six journeys from home and six replays
-- ○ Commit, push and verify live
+- ✓ Films, voices and recovery · 43 checks, 12 approved cues
+- ✓ [Six journeys from home](../campaigns/QUALIFICATION.md#six-journeys-and-six-earned-replays) · 60 chapter wins
+- ✓ Six replays · six scene reloads and both awards
+- ✓ [Fields](../campaigns/QUALIFICATION.md#all-fields-on-one-build) · 241 positions and two escort checks
+- ◉ Commit, push and verify live
 - ○ Listener · sound effects and voices over the score
 - ○ Player · physical trackpad selection and orders
 

@@ -1,5 +1,11 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The three earned endings
+
+- [24 home chapters and three replays](../evidence/integration/earned-crown.csv) in Chrome on `becf8bfc`. Japan led with Egypt as the friend and the Vikings as the old rival. The three seeds were 655369, 753427 and 604481 for Crown, Courts and Pact.
+- [Both orders in the field and the closing shots](../REVIEW.md#both-tactics-from-the-same-save) show the stair, second mast approach and opened boom on replay. The three earlier performances stayed in their respective archives after a reload at the second closing shot.
+- [The six routes](../QUALIFICATION.md#six-journeys-and-six-earned-replays) include chapter timings and the other story. Keep the listener and physical control checks open.
+
 ## 29 December 2026 · The last boat
 
 - [Two guards at the quay](../QUALIFICATION.md#the-last-boat) keep the landing staffed while the escort leaves for the prison or boom. The standards have to reach the signal post. Both routes require six real passengers. The queen stays behind.

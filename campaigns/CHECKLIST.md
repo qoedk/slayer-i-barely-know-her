@@ -37,20 +37,22 @@
 - ✓ **Crown 1** · [760 rescues](QUALIFICATION.md#rescue-at-the-quay), six successful retries, the lost crown, two delayed orders and [the six passengers](REVIEW.md#six-at-the-quay).
 - ✓ **Crown 4** · [760 pursuits](QUALIFICATION.md#the-procession-through-the-locks), 72 different timings, ten successful retries, missed locks and [the barge](REVIEW.md#the-procession-on-the-water).
 - ✓ **Crown 5** · [760 wins](QUALIFICATION.md#the-keeper-and-the-last-reply-bird), 384 timings, 136 earlier records, 16 retries and the final recall on both approaches. [Both widths, 20 messengers and flags, both endings and the delayed caption](REVIEW.md#the-keeper-and-the-sender).
-- ✓ **Crown 8** · [The rightful ruler](QUALIFICATION.md#the-signal-tower-and-the-palace), [First-class postage](QUALIFICATION.md#the-three-masts) and [The last boat](QUALIFICATION.md#the-last-boat) each cleared 1,520 cases across both tactics. Repeat each journey and play its other tactic in replay on the final build.
+- ✓ **Crown 8** · [The rightful ruler](QUALIFICATION.md#the-signal-tower-and-the-palace), [First-class postage](QUALIFICATION.md#the-three-masts) and [The last boat](QUALIFICATION.md#the-last-boat) each cleared 1,520 cases across both tactics.
 - ✓ **Takeover 8** · [Evening wear](QUALIFICATION.md#evening-wear) · 362 combined marches, 194 earlier saves and 144 landings. Eight split approaches needed another order. Fourteen late flanks lost in combat.
 
 - ✓ **Takeover 12** · [Judges](QUALIFICATION.md#miss-conquest) · 288 finishes, 192 rescues, 198 earlier saves, both tactics and both roles.
 - ✓ **Takeover 12** · [Crowd](QUALIFICATION.md#first-out-last-bow) · 288 finishes, 120 rescues, 204 earlier saves and 16 retries.
 - ✓ **Takeover 12** · [Street](QUALIFICATION.md#there-goes-the-neighbourhood) · 288 finishes, 168 rescues, 214 earlier saves and 14 retries.
-- ○ Finish cast-specific reactions, side-by-side visual comparisons, sound and accessibility checks.
+- ✓ [Cast and camera comparisons](REVIEW.md) and [43 Chrome checks](QUALIFICATION.md#films-sound-and-recovery-on-main) for films, effect timings, captions, focus, recovery and all approved lines.
+- ○ Player · judge motion, caption legibility and commands with the physical trackpad.
 
 ### Final verification
 
 - ✓ [All 4,352 histories](QUALIFICATION.md#both-campaign-paths-on-main) for each deed, 968 trials, 48 losses and victories on retry, 432 timings and 64 Lotus battles. Repeated 3,050 chapter trials including all Crown 2 and 3 pairings.
-- ○ Play all six earned routes again from the home menu in Chrome and replay all six alternate tactics.
+- ✓ [Six journeys from home](QUALIFICATION.md#six-journeys-and-six-earned-replays) · 60 chapter wins and all six alternate tactics in Chrome.
 - ✓ [Library recovery](SAVES.md#library-recovery) · stale tabs, storage failures, protected chapter records and repeated mode switches in three engines.
-- ○ Confirm the uninterrupted journeys and reload each earned ending on replay.
+- ✓ [Six closing scene reloads](SAVES.md#earned-ending-replays) · the same shot, focus and time. Both awards stayed in the archive.
+- ✓ [Combined browser pass](QUALIFICATION.md#all-fields-on-one-build) · 241 fields and two escort checks. All 255 campaign cases passed on the same build.
 - ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
 - ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
 - ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
