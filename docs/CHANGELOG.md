@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · All campaign routes on integrated main
+
+- [Current results](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main), `campaigns/evidence/integration/*.csv`, `campaigns/CHECKLIST.md` and the phase tracker. No changes to the game, settings, save keys or format in this batch.
+- At `f92e0dcf` all 968 route trials won. The twelve timeouts with a three-second delay are gone. Checked 11,644 route reads, all 36 Takeover finale combinations, 48 deliberate losses followed by wins and 432 timed command pairs. The 64 Lotus battles and 3,050 additional trials all passed. Seven fresh tables reproduced the public build byte for byte. The decision tests cover all 4,352 histories per deed.
+- Next check Library recovery, spoilers, sound and the six earned journeys with their replays before publishing Phase 4. Player checks stay open.
+
 ## 2026-12-29 · Codex · Phase 4 · Evening wear
 
 - Twelve delayed runs out of 484 stopped in Takeover 8. `src/sim/storyCarpet.ts`, `storyBattle.ts` and `src/data/stories.ts` give the flank two archers against Sari’s double guard, keep the files stable after a casualty and re-form the guard once Shah is at the carpet. Only new tuning key is `evening.coveringBows`. No save or combat rule changes. `src/storyOrders.tsx` and `src/i18n/storyField.ts` keep both commands and add `sendBoth`, `needRider` and the existing relief prompts.

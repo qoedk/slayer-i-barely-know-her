@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · Phase 4 · repeating the full campaign routes and retries**
+◉ **3 phases live · Phase 4 · testing Library saves across tabs**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -38,6 +38,7 @@
 - ✓ [Crown 6 · Escape](../campaigns/QUALIFICATION.md#escape-from-the-supper) · 760 escapes, 54 old saves
 - ✓ [Crown 7 · Capital](../campaigns/QUALIFICATION.md#return-to-the-capital) · all eight routes and 72 shared controls
 - ✓ [Crown 1 · Rescue](../campaigns/QUALIFICATION.md#rescue-at-the-quay) · 380 ship pairings and six retries
+- ✓ Crown 2 and 3 · 1,520 cast and tactic trials repeated
 - ✓ [Crown 4 · Locks](../campaigns/QUALIFICATION.md#the-procession-through-the-locks) · 760 wins and ten retries
 - ✓ [Crown 5 · Aviary](../campaigns/QUALIFICATION.md#the-keeper-and-the-last-reply-bird) · 320 split parties and 16 retries
 - ✓ [Rightful ruler](../campaigns/QUALIFICATION.md#the-signal-tower-and-the-palace) · 1,520 wins, 48 recaptures
@@ -52,7 +53,10 @@
 - ✓ Street · 21 positions at two screen sizes
 - ✓ [Takeover 8](../campaigns/QUALIFICATION.md#evening-wear) · 362 paired marches and 194 earlier saves
 - ✓ Takeover 8 · both relief orders and 28 browser views
-- ○ Finales · saved progress, retries and recovery
+- ✓ [24 scenarios](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main) · 968 trials and 48 successful retries
+- ✓ Six finales · both tactics and all 36 Takeover combinations
+- ✓ 4,352 decision histories and 3,050 chapter trials
+- ◉ Saves · stale tabs, storage limits and recovery
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live
 - ○ Listener · sound effects and voices over the score

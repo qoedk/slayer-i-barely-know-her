@@ -331,3 +331,39 @@ Both individual March buttons remain available. **March together** sends the two
 Run `bun tools/storyCarpet.ts` for the landing matrix. Run `bun tools/storyPicket.ts` for waits of zero through 180 ticks on every stage with seed 9 and the two reference roads. Each delay uses one answer. The choice comes after the gate. Add `split` to vary the gap by 0, 6, 12, 24, 40, 60, 90 or 120 ticks on six starting delays in either order. Add `relief` instead to repeat a missing march once after 38 seconds on that stage. In the last column 1 means the first order, 2 the flank and 3 both. The simulation runs at 20 ticks per second.
 
 The other 14 delays were combat losses. Sending Shah two to six seconds ahead of her flank against the double guard cost Shah eleven times and the last guard three times. For an easier crossing send the flank first or send both together. See [earlier saves](SAVES.md#evening-wear) and the [command and flight review](REVIEW.md#evening-wear).
+
+## Both campaign paths on main
+
+**29 December 2026 · `f92e0dcf`.** The simulation tests start from generated positions. The browser journeys separately earn each battle from home.
+
+| Coverage | Result |
+|---|---|
+| Decision rules | All 4,352 order histories repeated for each of the three deeds. Checked every reachable prefix, commander and scoring window in `tests/stories.test.ts`. |
+| [Immediate orders](evidence/integration/routes-0.csv) | 484 of 484 victories with 5,818 reads. |
+| [Three seconds before each order](evidence/integration/routes-60.csv) | 484 of 484 with 5,826 reads. The [first pass](evidence/integration/routes-60-before.csv) had 12 timeouts, all at the double picket. |
+| [Loss, reload and retry](evidence/integration/retries.csv) | 48 of 48 reached a genuine loss and then won, two per scenario. Sixteen causes. The 22 committed orders survived. All twelve finale victories earned an ending. |
+| [Cavalry and catapults](evidence/integration/peace.csv) | 432 of 432 reloaded and reached the order screen. Both commands were cut inside the 600-tick deadline. Two runs needed reinforcement. |
+| [Lotus](evidence/integration/lotus.csv) | 64 of 64 victories with 704 reads. Checked both toasts, preparations and orders, the three stranded soldiers on each chain route and the tow or landing. |
+
+Run `bun tools/storyRoutes.ts 0`, then repeat with `60`. Each pass contains 390 distinct starting combinations of scenario, previous orders, decision, owner and cast. Early chapters recur when later paths share a prefix. Both timings checked 112 Crown lead-ins, 264 Takeover lead-ins, 24 Crown finales and 84 Takeover finales. Each Takeover finale covered all eight combinations of bridge, fan and entrance. All 36 combinations of three finales, two Hostesses, three deeds and two final tactics passed. The two chapter seven results in Crown changed who joined the battle or which garrison went home.
+
+Compared with the first integrated pass, the only rows that changed at each order delay were twelve [Evening wear](#evening-wear) cases. The campaign clock still runs at 20 ticks per second. Repeat the final three checks with `bun tools/storyRetries.ts`, `bun tools/storyTiming.ts` and `bun tools/storyBlockade.ts`.
+
+The 256 Crown histories gave 110 Crown endings, 80 Courts and 66 Pact. The 4,096 Takeover histories gave 896 Judges, 1,920 Crowd and 1,280 Street. Each Takeover total split evenly between the two Hostesses. The final tactic did not vote.
+
+### Remaining chapter comparisons
+
+Ran one simulation worker on the same checkout. The eight checks below covered 3,050 cases and 41,811 checkpoint reads. Every party finished. These overlap with the general scenario pass.
+
+| Chapter and command in `tools/` | Cases | Reads | What changed |
+|---|---:|---:|---|
+| [Strictly personal](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/departure.csv) · `storyCasting.ts 2` | 760 | 9,880 | Identical file. |
+| [One of a kind](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/landings.csv) · `storyCasting.ts 3` | 760 | 13,596 | Identical file. |
+| [The receiving line and Plus twenty-two](evidence/integration/reception.csv) · `storyReception.ts` | 90 | 837 | 48 rows changed from the earlier branch. |
+| [Grace in defeat](evidence/integration/foundation.csv) · `storyFoundation.ts` | 576 | 6,696 | All 576 Halls used the intended plot. Twenty-seven second buildings used an alternate plot. The latest roof went up at 348 ticks. |
+| [A little something for the hostess](evidence/integration/silver.csv) · `storySilver.ts` | 48 | 542 | 20 rows changed. |
+| [An inch off the bottom](Campaign%20-%20Neighbourhood%20Takeover/evidence/witness.csv) · `storyWitness.ts` | 96 | 1,056 | Identical file. Both escorts arrived alive in all 96 cases. |
+| [Both sides of the river](evidence/integration/banks.csv) · `storyBanks.ts` | 144 | 2,256 | The final army count changed in all 144. All 144 repelled the attack. |
+| [Hold that door](Campaign%20-%20Neighbourhood%20Takeover/evidence/palace.csv) · `storyPalace.ts` | 576 | 6,948 | Identical file. Thirty-six holds had to restart. |
+
+The earlier branch also differed in 386 of the 432 command timings and 24 of the 64 Lotus rows. To isolate changes in this phase, we repeated the reception, foundation, silver, banks, palace, timing and blockade scripts from an isolated checkout of public `849b39e`. All seven files matched `f92e0dcf` byte for byte. Keep those earlier tables as historical comparisons.

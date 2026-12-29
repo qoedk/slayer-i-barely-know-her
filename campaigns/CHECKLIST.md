@@ -47,7 +47,7 @@
 
 ### Final verification
 
-- ○ Rerun all 4,352 sequences and the live simulation, loss and checkpoint suites on the final code.
+- ✓ [All 4,352 histories](QUALIFICATION.md#both-campaign-paths-on-main) for each deed, 968 trials, 48 losses and victories on retry, 432 timings and 64 Lotus battles. Repeated 3,050 chapter trials including all Crown 2 and 3 pairings.
 - ○ Play all six earned routes again from the home menu in Chrome and replay all six alternate tactics.
 - ○ Check interruption, reload, stale tabs, storage failures, old saves and repeated mode switches.
 - ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
