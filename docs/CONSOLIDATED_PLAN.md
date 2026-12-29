@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md).** Use existing main only. Finish the wardrobe and title fixes, then take one item at a time in the phase order below. Commit and push each phase to main and verify the resulting GitHub Pages beta. The first update includes the integrated campaigns, AI and Hall commits already on main. Keep earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
+**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 uses the same game as `74d6ddd` for the release checks. Keep work on the existing main and verify each publication on the served beta. Keep earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -82,8 +82,14 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 ### 5 · Qualify each candidate and decide on wider release
 
-- [ ] Run `bun run verify`, `bun run test:e2e --workers=1`, [production browser checks](GRAPHICS.md#production-browser-checks) and [save travel](AFTER_RAIDS.md#checking-a-return-to-the-previous-release). Cover all courts, nine maps, duel, teams, free-for-all, three victory rules, paid work, old and new saves, tutorial, restart, resume and rematch. Record failures and reruns against exact revisions.
-- [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories. Run separate one-hour Fae forest and Atlantis economy browser games, checking all 120 windows, audio, memory, movement or income and reload. Prior fixed-tick passes cannot establish browser stability. Repeat unplugged trials on the Mac and IdeaPad, including physical trackpad input, battery and thermal conditions.
+- [x] Local and GitHub `bun run verify` on `74d6ddd` passed 1,543 tests in 82 files.
+- [x] [All 1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) repeated. Every court, map, format and victory rule passed both paid jobs and reloads.
+- [x] [840 save reads and three repairs](RELEASE_REHEARSAL.md#save-and-repair-comparisons) checked. `849b39e` agreed on every field. Keep the older builds separate because their rival decisions differ.
+- [ ] Repeat all 424 Chrome tests after the harbour fixture correction. Include tutorial, restart, resume and rematch.
+- [ ] Complete [production browser and large text checks](GRAPHICS.md#production-browser-checks).
+- [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
+- [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
+- [ ] Repeat unplugged trials on the Mac and IdeaPad, including physical trackpad input, battery and thermal conditions.
 - [ ] **Physical Xbox Edge can start now on the public build.** Save by name. Try `?x`, then `?x1` or `?w1`. Check harbour, fog, portraits, orders, pause and reload. Record revision, suffix, last step, pass, GL code and Basic shader result on failure. Keep driver details private. Desktop Chrome does not close this item.
 - [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on both laptops, spoken names, credits and rights. The short Medium attempt is useful evidence and leaves the paired trial open.
 - [ ] Rebuild the offline package from the committed candidate. After authorised publication, verify the served revision, assets and live starts, then repeat public Chrome → offline Firefox → public WebKit transfers. Retain the previous build for rollback. Update release records and keep beta status until outstanding field evidence is reviewed.

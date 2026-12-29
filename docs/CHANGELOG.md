@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 5 openings and save transfers
+
+- Added [the opening grid](RELEASE_REHEARSAL.md#all-courts-maps-and-rules), `tools/opening-grid.ts` and `docs/release/opening-grid-74d6ddd.csv`. Two runs on the Phase 4 simulation gave identical rows for 1,620 starts. Each run checked 3,240 reloads with a paid house or worker in progress.
+- [Save comparisons](RELEASE_REHEARSAL.md#save-and-repair-comparisons) cover 840 reads with direct slots, password and recovery key. `tools/save-probes.ts --observed` can retain both checkpoints for every generated position. A difference still fails the command. The first strict failures with `610c269` and `050fa9f` led to a field comparison. All differences were seven new defaults and one in-range discovery in 32 of 60 positions per older pairing. `849b39e` and `74d6ddd` agreed on every field in both directions.
+- `tools/raid-rollback.ts` previously stopped at Hard Axiom because the original builder was active again. It now checks the two paid replacements, keeps Viking Medium and adds Axiom Medium for the two reassigned builders. Fresh saves and both current readers agreed. The older two revisions rebuilt but missed the Medium crew deadline. See [return instructions](AFTER_RAIDS.md#checking-a-return-to-the-previous-release). Type checking flagged an optional ledger amount. A missing payment now fails the cost check. Type checking, targeted lint and formatting passed after the correction.
+- Updated the plan and tracker. Kept a private offline copy of `74d6ddd` with 1,424 exact game files and six checked launchers. No changes to shipped code, assets or stored keys. The full Chrome repeat, other browsers, laptop measurements, publication, offline transfer and physical checks remain open.
+
 ## 2026-12-29 · Codex · Phase 4 live and Phase 5 harbour checks
 
 - [GitHub Pages](RELEASE_STATUS.md#verified-deployments) deployed `74d6ddd` on existing main. The entry page and 15 other files matched the built copy. Both public campaigns opened, accepted their first march and continued in chapter one. The Canopy Medium and Hard starts, alerts, selection and wardrobe passed with no browser or HTTP errors. Local `bun run verify` and GitHub both passed 1,543 tests in 82 files.

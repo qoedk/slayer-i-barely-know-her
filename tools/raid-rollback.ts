@@ -12,19 +12,29 @@ import { complete } from '../src/sim/settlement'
 const [, , task, root] = process.argv
 if ((task !== 'write' && task !== 'read') || !root) throw Error('Use write or read with a results directory')
 if (task === 'write') mkdirSync(root, { recursive: true })
-for (const [faction, level] of [
-  [0, 2],
-  [19, 3],
+for (const [faction, level, reassign] of [
+  [0, 2, true],
+  [19, 2, true],
+  [19, 3, false],
 ] as const) {
   const file = join(root, faction + '-' + level + '.json')
   if (task === 'write') {
     const { beforeRaid, raid } = await import('./raid-fixture')
+    const { auditEconomy } = await import('../src/economy-audit')
+    const { economy } = await import('../src/data/settlement')
     const { s, t, normal } = beforeRaid(faction, level)
     const { camp, slots } = raid(s)
+    const ledger = auditEconomy(s)
     for (let i = 0; i < 100 * settings.tick && !t.sites.some((v) => v.id === camp.id); i++) normal()
     assert(t.capitalRaid)
-    assert.notEqual(t.builderIndex, slots[0])
-    assert(slots.every((i) => t.hands[i]!.down))
+    // Both Medium courts borrow a worker. Hard Axiom has already paid
+    // for the two replacements before laying the foundation.
+    assert.equal(t.builderIndex !== slots[0], reassign)
+    assert(slots.every((i) => !!t.hands[i]!.down === reassign))
+    if (!reassign) {
+      const grain = ledger().rival?.stock.byReason.worker?.grain ?? 0
+      assert(grain <= -2 * economy.recruit)
+    }
     assert(t.sites.some((v) => v.id === camp.id && !complete(v)))
     writeFileSync(file, JSON.stringify({ slots, id: camp.id, raw: snapshot(s, 'Interrupted') }), {
       flag: 'wx',

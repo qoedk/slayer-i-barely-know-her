@@ -2,10 +2,13 @@
 // with "read" against a proposed rollback checkout and the same folder.
 // Pass --flight to write and read to carry a paid air wing from its old producer.
 // On a vault-enabled checkout, add --vault to read through both unlock methods.
+// Add --observed DIR on read to retain the two checkpoints for each comparison.
+// Differences still fail the run after all slots have been checked.
 // Only generated matches. No browser storage, user saves or real credentials.
 import { strict as assert } from 'node:assert'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { factions } from '../src/data/dynasty'
 import type { Plan } from '../src/data/settlement'
 import { ranks } from '../src/data/battle'
@@ -23,6 +26,13 @@ const flights = process.argv.includes('--flight')
 const task = process.argv[2],
   folder = process.argv[3]
 if ((task !== 'write' && task !== 'read') || !folder) throw Error('Use read or write and a test directory')
+const option = process.argv.indexOf('--observed')
+const observed = option === -1 ? undefined : process.argv[option + 1]
+if (option !== -1) {
+  if (task !== 'read' || !observed || observed.startsWith('--')) throw Error('Use read and --observed DIR')
+  mkdirSync(observed)
+}
+const differences: string[] = []
 if (task === 'write') mkdirSync(folder, { recursive: true })
 // Load these only for the current reader. The original fixture generators
 // predate the encrypted archive and must still run on their own revision.
@@ -138,8 +148,13 @@ for (const faction of factions)
       writeFileSync(file, JSON.stringify({ raw, expected: restored(raw) }), { flag: 'wx' })
     } else {
       const { raw, expected } = JSON.parse(readFileSync(file, 'utf8'))
-      assert.deepEqual(restored(transfer ? await transfer(raw) : raw), expected, file)
+      const actual = restored(transfer ? await transfer(raw) : raw)
+      if (observed) {
+        writeFileSync(join(observed, basename(file)), JSON.stringify(actual), { flag: 'wx' })
+        if (!isDeepStrictEqual(actual, expected)) differences.push(basename(file))
+      } else assert.deepEqual(actual, expected, file)
     }
     checked++
   }
 console.log(task, checked, 'generated fixtures', transfer ? 'via password and recovery key' : '')
+assert.equal(differences.length, 0, differences.length + ' differing saves: ' + differences.join(', '))

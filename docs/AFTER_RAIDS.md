@@ -228,10 +228,14 @@ A saved replay records ordinary player orders, starting state and the build iden
 
 ### Checking a return to the previous release
 
-Use a separate checkout at `610c269` in `PREVIOUS` with its dependencies installed. These commands create two [unfinished builds](../tools/raid-rollback.ts) and 60 [ordinary saves](../tools/save-probes.ts) per direction. Both checkouts read the same test directories.
+For the integrated beta, use `849b39e` in a disposable copy at `PREVIOUS`, with its dependencies installed. Set `RESULTS` to a new absolute directory. Use a copy made from a Git archive so this does not change a working checkout. These commands compare three [unfinished barracks](../tools/raid-rollback.ts) and 60 [ordinary saves](../tools/save-probes.ts) per direction. Both copies read the same test directories.
+
+Vikings and Axiom on Medium have both lost their original builder and a Grain gatherer at the moment of saving. A survivor has switched jobs. Hard Axiom has already bought two replacements. The reader checks the full saved position, another 100 ticks, then the crew, stock, plots, builder and tick after another 40 seconds.
+
+The original `610c269` exercise predates the new rival rules. Read the [integrated results](RELEASE_REHEARSAL.md#save-and-repair-comparisons) before testing that version or `050fa9f`. They can load the fixtures but will make different decisions. Copy a save before changing versions.
 
 ```sh
-cp tools/raid-rollback.ts "$PREVIOUS/tools/"
+cp tools/raid-rollback.ts tools/save-probes.ts "$PREVIOUS/tools/"
 bun tools/raid-rollback.ts write "$RESULTS/rollback"
 (cd "$PREVIOUS" && bun tools/raid-rollback.ts read "$RESULTS/rollback")
 bun tools/save-probes.ts write "$RESULTS/new" --flight
@@ -239,3 +243,5 @@ bun tools/save-probes.ts write "$RESULTS/new" --flight
 (cd "$PREVIOUS" && bun tools/save-probes.ts write "$RESULTS/earlier" --flight)
 bun tools/save-probes.ts read "$RESULTS/earlier" --flight --vault
 ```
+
+Repeat the reads without `--vault` for direct slot access. For a full list of differences, add `--observed "$RESULTS/a-new-directory"` to a save probe read. Use a fresh path for each reader and method. This writes each generated pair of game states for comparison with the corresponding fixture’s `expected` array. The command still fails if any state differs. Without this option it stops on the first mismatch. Never use a player save or share a vault for this test.

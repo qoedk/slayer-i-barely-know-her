@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 · harbour sequence fixed · repeating all 424 checks**
+◉ **4 phases live · Phase 5 · 326 of 424 Chrome checks passed · save comparisons complete**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -69,9 +69,11 @@
 
 - ✓ Full local verification · 1,543 tests in 82 files
 - ✓ [Two harbours](RELEASE_REHEARSAL.md#the-two-harbour-test) · four focused checks after the fix
-- ◉ 424 browser checks · repeating the whole run
+- ◉ 424 browser checks · running the full repeat
+- ✓ [1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) · 3,240 reloads during paid jobs
 - ○ Graphics, three browsers and large text
-- ○ Earlier saves and recovery
+- ✓ [840 save reads](RELEASE_REHEARSAL.md#save-and-repair-comparisons) · 849b39e matched · older rules differ
+- ✓ Three repairs · both Medium crews and paid Hard replacements
 - ○ Performance · idle, battles, formations and images
 - ○ Forest crossing · 300 troops with and without combat
 - ○ Fae forest · one hour, audio and reload

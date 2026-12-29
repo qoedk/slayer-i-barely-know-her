@@ -14,6 +14,31 @@ Running just the saved Amazon breach and the two-harbour case, in that order, re
 
 [The shared coordinates](../tests/seedZeroBerths.ts) take a copy relative to the generated home origin. The Viking test now uses (16.5, 1.5) and (23, 1.5). No selection, pointer or simulation code changed. Four focused cases passed on the same build with one worker. These covered the preceding Amazon breach, Shift-click and double-click, the two orders and their cost, mixed collection after reload and actual construction with a saved queen.
 
+### All courts, maps and rules
+
+[Opening results](release/opening-grid-74d6ddd.csv) on `74d6ddd` cover 20 courts × 9 maps × 3 player formats × 3 battle types. The [runner](../tools/opening-grid.ts) starts from the actual home location on each generated map. It rotates seeds 73, 981 and 2027, Easy through Hard and the opposing court. Each court played 81 times as the lead and 81 times as the rival. There were 60 mirror games. The 1,620 rows are one game per combination, with 540 per battle type and 540 per format.
+
+The crew placed a house at a legal home plot. The test reloaded after payment and compared every saved simulation field at load and after construction. A second reload checked the paid villager queue through arrival. All 3,240 reloads matched. An independent repeat produced an identical CSV. Houses finished on ticks 72–91. Each household gained one worker after paying for one house and one recruit. The checks include the number of allies, other towns and crown stands. These are opening tests. For full battles see the [rival trials](RIVAL_BALANCE.md), [capital trials](BALANCE.md) and [player guide](BETA_TEST.md).
+
+Run `bun tools/opening-grid.ts` with standard output directed to a fresh CSV. The two comparisons use the same commands and simulation ticks. The save title and wall clock are outside the comparison.
+
+### Save and repair comparisons
+
+The closest earlier build with matching results was **`849b39e`**. Keep the existing `74d6ddd` build for a return from the release checks. These are skirmish results. See [campaign saves](../campaigns/SAVES.md) for story compatibility and the late Autumn position.
+
+Each build wrote 60 new slots covering the 20 courts under all three victory rules. The reader loaded each directly and through an encrypted archive. In the second route a temporary password and recovery key opened identical contents. The local name, game ID and profile were excluded. We compared full saved state at load and after 100 ticks. In every case the four paid research jobs, two hulls and two aircraft survived the transfer. The first archer arrived and the transport remained in the queue. Crown games kept their carrier.
+
+| Writer → reader | Reads | Exact at load and five seconds | Other results |
+| --- | ---: | ---: | --- |
+| `74d6ddd` → same | 120 | 120 | Direct and archive matched. |
+| `849b39e` ↔ `74d6ddd` | 240 | 240 | Both directions matched. |
+| `610c269` and `050fa9f` → `74d6ddd` | 240 | 0 | All received seven defaults. Each set of 60 also had 32 games with one extra discovery five seconds later. |
+| `74d6ddd` → `610c269` and `050fa9f` | 240 | 112 | Exact at load. In 32 per set of 60 the older rival missed that discovery. |
+
+The older comparisons **failed strict equality**. We retained both checkpoints and examined every difference. The seven starting values were zero for `war.largestRaid` and the town’s `reconsider`, `siege` and `supportAfter`, empty lists for `parallel` and `support`, and an empty `levels` object. The rival now learns of resources within sight of a worker or building. At five seconds the extra resource in each affected game was 6–8 units from a live rival worker, inside the nine-unit range. The only cells added were 4039, 4152 or 4955. No other saved field differed. The archive and direct results matched in all 420 pairs.
+
+The first [interrupted barracks check](AFTER_RAIDS.md#checking-a-return-to-the-previous-release) assumed that Hard Axiom still needed a substitute builder. The game had already paid for both replacements. The revised test verifies the expense, keeps that case and also checks both Medium courts that still need a survivor. `849b39e` and `74d6ddd` agreed on all three positions at load, after five seconds and on the crew, stock, plots, builder and tick after 45 seconds. Both older builds loaded the three positions exactly and rebuilt the barracks. They failed the Medium crew deadline. In extended checks, both missing workers were back by 75.25 seconds for the Vikings and 75.55 for Axiom. Their purchases, paths and stock diverged after play resumed. Keep a separate copy before trying a historical version.
+
 ## Browser and device coverage
 
 The checks below used isolated test profiles on macOS 26.4.1 on an 8 GB Mac with Apple A18 Pro. The common viewport was 1280 × 720. Chrome used ANGLE Metal. The tests that require WebGL 1 explicitly denied a WebGL 2 context to the game and checked the context that actually rendered the match. The other browser checks used the default available renderer. Reviewer for the automated evidence and captured frames was Codex. Personal data, recordings and player match files are excluded.
