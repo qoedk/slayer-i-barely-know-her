@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Claude · Tester plan
+
+- Added `docs/TESTING_PLAN.md`: six levels of human testing from watched sessions to Steam Playtest and multiplayer, with where to find testers, rough costs and the game changes each level needs first. It builds on `docs/BETA_TEST.md` and the open items in `docs/PROGRESS.md`.
+- Documentation only. No code, data, strings or assets changed, so no checks were run. Prices and community details come from a web search on 29 December and are unconfirmed.
+- Open for the owner: a feedback form service for testers without GitHub, whether to add opt-in anonymous reporting, a licence file, and whether a Steam release justifies a desktop wrapper. The root scratch RTF was not present in this cloud checkout, so it was not read.
+
 ## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
 
 - Reproduced the player's bare harbour and queen at the public game address on `74d6ddd` in Chrome. A held or second Escape during the film could send a non-cancellable close to the title dialog. The existing test with music checked that the film stopped and missed the closed menu.
