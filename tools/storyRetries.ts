@@ -1,4 +1,4 @@
-// bun tools/storyRetries.ts [scenario filter] [withdrawal phase] [Crown prefix]. Uses a process-local save store.
+// bun tools/storyRetries.ts [scenario filter] [withdrawal phase] [Crown prefix or full Takeover route]. Uses a process-local save store.
 // Never reads a browser profile or advances a scenario outside the simulation.
 import { runRetry } from '../tests/storyRetry'
 import { reference, fromRoute } from '../tests/storyPlay'
@@ -20,7 +20,8 @@ console.log(
   'scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned',
 )
 const prefix = process.argv[4]
-if (prefix !== undefined && !/^[AB]{0,7}$/.test(prefix)) throw Error('Expected up to seven Crown orders')
+if (prefix !== undefined && !/^(?:[AB]{0,7}|[AB]{11})$/.test(prefix))
+  throw Error('Expected up to seven Crown orders or all eleven Takeover orders')
 for (const route of prefix === undefined ? reference : [prefix.padEnd(7, 'A')]) {
   const lower = prefix?.length ?? (route === reference[0] || route === reference[3] ? 0 : route.length)
   for (let n = lower; n <= (prefix?.length ?? route.length); n++) {
@@ -40,4 +41,4 @@ for (const route of prefix === undefined ? reference : [prefix.padEnd(7, 'A')]) 
   }
 }
 console.error({ count, errors })
-if (errors) process.exitCode = 1
+if (errors || !count) process.exitCode = 1

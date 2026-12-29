@@ -678,7 +678,7 @@ function validMasts(s: State, b: Battle, r: Run) {
   if (b.caution !== 'orchard') return false
   return validColumn(s, b, cue.counter)
 }
-function validColumn(s: State, b: Battle, strength: number) {
+function validColumn(s: State, b: Battle, strength: number, diverted: readonly number[] = []) {
   if (b.sent === undefined)
     return !!b.counter && b.counter <= op.counterTime && !b.started && !b.held && !b.reserve?.length
   return (
@@ -687,7 +687,7 @@ function validColumn(s: State, b: Battle, strength: number) {
     b.counter === 0 &&
     b.reserve?.length === strength &&
     b.reserve.every((id) => b.posted?.includes(id)) &&
-    (!b.held || !s.war.guards.some((g) => g.hp && b.reserve!.includes(g.id)))
+    (!b.held || !s.war.guards.some((g) => g.hp && b.reserve!.includes(g.id) && !diverted.includes(g.id)))
   )
 }
 
@@ -811,6 +811,52 @@ function validRoad(s: State, b: Battle, r: Run) {
     return !!unit?.hp && !unit.tower && !flying(unit.kind) && sq(unit.position, c.at) <= 1e-6
   })
 }
+function validCrowd(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'Crowd') return true
+  if (!validRoad(s, b, r)) return false
+  // Each successful pickup starts one real party. The two stands
+  // continue independently even after the player has chosen the rescue.
+  const roles = ['west', 'east', b.pending === 'A' ? 'band' : 'children']
+  const square = locationOf('square')
+  const active = b.phase === 7 && b.wave
+  const won = b.mode === 'won'
+  if (
+    b.parade.length !== Math.min(3, Math.max(0, b.phase - 4)) ||
+    b.parade.some((p, i) => {
+      const previous = b.parade[i - 1]
+      return (
+        p.role !== roles[i] ||
+        p.start > s.tick ||
+        (previous && p.start <= previous.start) ||
+        p.danger >= cue.escortDanger ||
+        p.waiting ||
+        p.pause !== undefined ||
+        p.arrived !== !p.path.length ||
+        (p.arrived && sq(p.at, square) > field.arrival ** 2)
+      )
+    })
+  )
+    return false
+  const count = b.parade.filter((p) => p.arrived).length
+  if (
+    (active ? b.progress !== count : b.progress !== undefined) ||
+    (((b.held && active) || won) && count !== 3)
+  )
+    return false
+  const brass = b.pending === 'A'
+  if (brass && (b.sent || won)) {
+    if (b.distracted?.length !== op.waveSize - 1 || b.distracted.some((id, i) => b.reserve?.[i + 1] !== id))
+      return false
+  } else if (b.distracted !== undefined) return false
+  if (!active) return !b.warning && b.sent === undefined && b.counter === undefined
+  if (b.held && b.cargo.some((c) => c.id === undefined || sq(c.at, square) > field.arrival ** 2)) return false
+  return (
+    b.warning === 'square' &&
+    b.caution === (brass ? 'brass' : 'left') &&
+    validColumn(s, b, op.waveSize, b.distracted)
+  )
+}
+
 function validJudges(s: State, b: Battle, r: Run) {
   if (b.scenario !== 'Judges') return true
   if (!validRoad(s, b, r)) return false
@@ -1068,7 +1114,10 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   )
     return false
   const { stages, decision } = plan(r, b.pending, b)
-  if (!within(b.phase, stages.length) || (b.pending && b.phase < decision)) return false
+  // A retry can reopen the cordon before the confirmed third party is
+  // collected. Keep that choice through both stands, never on the road.
+  const cordon = b.scenario === 'Crowd' && b.mode === 'play' && b.phase >= 3
+  if (!within(b.phase, stages.length) || (b.pending && b.phase < decision && !cordon)) return false
   const command = jointCommand(b.scenario, r.owner, b.phase)
   if (
     b.activeCourt !== command?.activeCourt ||
@@ -1301,6 +1350,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
     !validMasts(s, b, r) ||
     !validPact(s, b, r) ||
     !validJudges(s, b, r) ||
+    !validCrowd(s, b, r) ||
     !validLocks(s, b, r) ||
     !validAviary(s, b, r) ||
     !validHome(s, b, r) ||

@@ -218,6 +218,12 @@ export function elephant(g: Batch, fixedTrunk = true) {
   }
   g.ball([0, 1.42, 1.42], [0.17, 0.23, 0.089], honey)
 }
+export function processionUniform(g: Batch, c = teal) {
+  for (let i = 0; i < 3; i++)
+    g.ball([0, 1.17 + i * 0.077, 0], [0.283 - i * 0.033, 0.12, 0.28 - i * 0.033], i === 1 ? honey : c)
+  g.box([0, 0.75, -0.24], [0.57, 0.67, 0.13], c)
+}
+
 export function processionGear(kind: Unit, rival: boolean, role: number) {
   const g = new Batch(!role && (kind === 'archer' || kind === 'mage')),
     c = rival ? rose : teal
@@ -244,9 +250,7 @@ export function processionGear(kind: Unit, rival: boolean, role: number) {
     g.ball([0, 0.98, 0.18], [0.57, 0.48, 0.96], 0x746277)
     return g.mesh()
   }
-  for (let i = 0; i < 3; i++)
-    g.ball([0, 1.17 + i * 0.077, 0], [0.283 - i * 0.033, 0.12, 0.28 - i * 0.033], i === 1 ? honey : c)
-  g.box([0, 0.75, -0.24], [0.57, 0.67, 0.13], c)
+  processionUniform(g, c)
   if (kind === 'berserker') {
     for (const s of [-1, 1]) g.rod([s * 0.46, 0.22, -0.28], [s * 0.46, 1.83, -0.28], 0.036, honey)
     g.ball([0, 1.81, -0.19], [0.67, 0.22, 0.63], role === 4 ? honey : c)

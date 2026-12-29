@@ -1044,3 +1044,73 @@ for (const choice of ['A', 'B'] as const) {
     expect(errors).toEqual([])
   })
 }
+
+for (const choice of ['A', 'B'] as const) {
+  test('Crowd keeps one clap and lets the last rescue finish · ' + choice, async ({ page }, info) => {
+    test.setTimeout(155000)
+    const reduced = choice === 'B'
+    const { film, log, button, errors, show, step, save } = await pageantFilm(
+      page,
+      { ...fromRoute(reduced ? 'AABAABBABBB' : 'AAAAABBAAAA'), owner: reduced ? 'Yrsa' : 'Both' },
+      choice,
+      reduced,
+    )
+    const rescue = reduced ? 'cutRibbon' : 'secondBar'
+    await show(rescue)
+    await expect(film.locator('.passage')).toContainText(reduced ? 'ribbon' : 'second bar')
+    if (reduced) {
+      await expect(log).toHaveAttribute('data-ribbon', '+', { timeout: 12000 })
+      await expect(log).not.toHaveAttribute('data-brass', /./)
+    } else {
+      await expect(log).toHaveAttribute('data-brass', 'KCKKCKK', { timeout: 16000 })
+      await expect(log).not.toHaveAttribute('data-ribbon', /./)
+    }
+    await save(info.outputPath('step.jpg'))
+    await step('hollow')
+    await expect(film.locator('.passage')).toContainText('official title')
+    if (!reduced) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await holdFrames(page)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(3300)
+      expect(
+        await page.evaluate(() => {
+          delete document.documentElement.dataset.still
+          return document.documentElement.dataset.clap
+        }),
+      ).toBeUndefined()
+    }
+    await expect(log).toHaveAttribute('data-clap', '+', { timeout: 18000 })
+    await save(info.outputPath('clap.jpg'))
+    await page.waitForTimeout(530)
+    await expect(log).toHaveAttribute('data-clap', '+')
+    await step('moth')
+    if (!reduced) {
+      await page.keyboard.press('Escape')
+      await expect(button('Resume scene')).toBeVisible()
+      await page.waitForTimeout(1740)
+      await expect(film).not.toContainText('speaking trumpet')
+      await page.keyboard.press('Escape')
+    }
+    await expect(film.locator('.passage')).toContainText('speaking trumpet', { timeout: 16000 })
+    await save(info.outputPath('insect.jpg'))
+    await expect(log).toHaveAttribute('data-clap', '+')
+    await step('smallAgain')
+    await page.reload()
+    await show('smallAgain')
+    await expect(button('Next')).toBeFocused()
+    await step(reduced ? 'approve' : 'tuck')
+    await expect(film.locator('.passage')).toContainText(reduced ? 'carpenter' : 'feet')
+    if (!reduced) await page.waitForTimeout(2110)
+    await save(info.outputPath('seat.jpg'))
+    await step('shields')
+    await expect(film.locator('.passage')).toContainText('see the sea')
+    if (!reduced) await page.waitForTimeout(3750)
+    await save(info.outputPath('sea.jpg'))
+    await step('keepCool')
+    await expect(film.locator('.passage')).toContainText('fans back')
+    await save(info.outputPath('fans.jpg'))
+    expect(errors).toEqual([])
+  })
+}

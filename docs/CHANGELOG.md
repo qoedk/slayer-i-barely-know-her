@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · First out, last bow
+
+- `src/sim/storyBattle.ts`, `src/storyOrders.tsx` and `src/i18n/storyField.ts` wait for the real six-second defence. Send a pair to the named group, bring back the carrier or retrieve the fan. `src/render/storyProcession.ts` spreads the three groups round the fountain without changing their arrival ticks. `src/sim/storyRecords.ts` checks the saved road, queue, fan and diversion. `src/storySave.ts` keeps the choice on the cordon retry. The version 1 envelope and storage keys are unchanged.
+- [Results](../campaigns/QUALIFICATION.md#first-out-last-bow) and [transfers](../campaigns/SAVES.md#first-out-last-bow). Repeated 288 wins at the original ticks and removed 18,117 early green ticks. `tools/storyAudience.ts` and `tests/storyFestival.ts` compare 72 attacks and 48 fan returns. Checked 204 earlier saves, 84 more timings and 16 genuine timeouts. `tools/storyRetries.ts` accepts full Takeover routes and fails on an empty selection. Repeated the last Judges withdrawal too.
+- [Film and field review](../campaigns/REVIEW.md#first-out-last-bow). `src/render/storyCrowd.ts`, `storyFinals.ts`, `storyStage.ts` and `villagers.ts` handle the instruments, child rider, key, clap and lift. Reused the two uniforms in `india.ts` and `persia.ts`. Checked 432 unchanged army models. `src/data/storyFilm.ts`, `src/storyPercussion.ts`, `src/storyFilm.tsx` and `src/i18n/storyScript.ts` time the effects, caption and stills. No new music, speech or dialogue IDs.
+- Type check, lint, build and 113 focused tests passed. Both browser films passed. The direct load missed an early knock and the army intervened before four test orders. Repeated through Continue and with the army withdrawing. All 32 field checks passed across both sizes. All changes remain on local main until Street, earned journeys and the remaining campaign checks finish.
+
 ## 2026-12-29 · Codex · Phase 4 · Miss Conquest
 
 - In `src/sim/storyBattle.ts`, the green signal now waits for the actual hold. Recovering a judge or fan sends one available soldier and queues the return. In `src/storyOrders.tsx` and `src/i18n/storyField.ts`, the named action reports who is missing and can locate them even without relief. `src/storySave.ts` returns the last lost defence to the release. `src/sim/storyRecords.ts` checks the road, bearer, key, counterattack and score with the same version 1 fields. No new storage keys.

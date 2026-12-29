@@ -1,3 +1,14 @@
+import {
+  secondBar,
+  cutRibbon,
+  hollow,
+  moth,
+  smallAgain,
+  tuck,
+  approve,
+  shields,
+  keepCool,
+} from './storyCrowd'
 import { slowTurn, drawers, crowned, fanFace, twitch, alone, diamondPrize, nextChair } from './storyJudges'
 import { Vector3 } from 'three'
 import { inscriptions as ink } from '../i18n/storyScript'
@@ -41,7 +52,7 @@ import {
 import { carryThrone, standards } from './storyCrown'
 import { about, shotThrough } from './storyReturn'
 import { leaving, rhythm } from './storyQuay'
-import { band, banquetChair, bothBanks } from './storyPageant'
+import { banquetChair, bothBanks } from './storyPageant'
 
 const axis = new Vector3(1, 0, 0)
 
@@ -684,38 +695,6 @@ function paradePair(d: Company, pass: 'elephant' | 'carpet' | 'level' | 'bow' | 
       ),
     )
 }
-function upHigh(d: Company, fan = false) {
-  d.set('lane', 12.121, 0, 2.146)
-  const { q, seat } = banquetChair(d, 0, 0.31, 0, 'hostess')
-  d.audience(8, -1.876)
-
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * 1.136
-    const soldier = d.troop('hostess', 'guard', x, 0.221)
-    const shield = d.prop('shield', x, 0.541, 1.311, 0, 1.942)
-    shield.rotation.x = -turn
-
-    d.during((t) => {
-      const f = fan ? 1 : ease(t, 0.21, 2.726)
-      soldier.position.x = x + Math.sign(x) * 2.826 * (1 - f)
-      shield.position.y = 0.35 + 1.733 * f
-      shield.position.x = x * 0.741
-    })
-    if (fan && i !== 2) {
-      const fan = d.prop('fan', x, 1.228, 0.639, 0, 2.107)
-      d.during((t) => {
-        fan.rotation.z = -Math.sign(x) * (0.597 + 0.41 * Math.sin(6.217 * t + i))
-        fan.position.y = 2.134 + 0.094 * Math.cos(t * 7.374)
-      })
-    }
-  }
-  d.during((t) => {
-    const f = fan ? 1 : ease(t, 0.211, 2.726)
-    seat.position.y = 0.197 + 1.89 * f
-    q.root.position.y = 0.457 + 1.897 * f
-    d.look(tween(12.464, 10.277, f), 0, 1.579 + 1.032 * f, 0, 0.079)
-  })
-}
 const tournament = {
   inPossession(d) {
     d.set('lane', 11.833, 0, 1.714)
@@ -775,102 +754,15 @@ const tournament = {
   alone,
   diamondPrize,
   nextChair,
-  secondBar(d) {
-    band(d, true)
-    d.during((t) => d.look(13.461, 0, 1.682, 0, 0.263, 0.369 * ease(t, 0.185, 2.822)))
-  },
-  cutRibbon(d) {
-    d.set('lane', 8.872, 0, 1.287)
-    d.prop('bower', 0, -2.14, 0.794)
-    const mount = d.animal(false, 0, -1.546, 0, 1.481, true)
-    const child = d.folk('child', 0, -1.646, 0.091, 'wave', 1.227, 1.556)
-    for (const ent of [mount, child]) d.move(ent, [0, ent.position.y, 1.591], 0, 2.641)
-    for (const i of sides) {
-      const ribbon = detail(
-        d,
-        'finishLine',
-        (g) => g.box([0, 0, 0], [3.544, 0.22, 0.034], p.ruby),
-        1.757 * i,
-        0.966,
-        1,
-        0,
-        1.024,
-      )
-      d.during((t) => {
-        const f = ease(t, 1.131, 1.976)
-        ribbon.rotation.z = i * 0.561 * f
-        ribbon.position.y = 1.023 - 0.85 * f
-        ribbon.position.x = i * (1.757 + 0.694 * f)
-      })
-    }
-  },
-  hollow(d) {
-    d.set('jewel', 12.23, 0, 1.887)
-    d.queen('contender', 1.904, 0.048, -0.131, 'hesitate')
-    d.prop('throne', 2.034, -0.859)
-    d.judges(-2.586)
-    d.folk('weaver', -3.274, 0.688, 0.391, 'work', 1.511)
-    d.prop('trumpet', -2.927, 1.047, 0.821, 0.287, 0.997)
-  },
-  moth(d) {
-    d.set('jewel', 3.837, 0, 1.332)
-    d.folk('weaver', -0.617, 0.152, 0.378, 'work', 1.513)
-    const horn = d.prop('trumpet', 0.318, 0.634, 0.71, 0.105, 1.112)
-    const moth = detail(
-      d,
-      'moth',
-      (g) => {
-        for (const i of sides) g.ball([i * 0.077, 0, 0], [0.083, 0.113, 0.025], p.bread, [0, 0, -i * 0.277])
-        g.rod([0, -0.091, 0], [0, 0.124, 0], 0.024, p.teak)
-      },
-      0.012,
-      0.886,
-      1,
-      0.129,
-      1.261,
-    )
-    d.during((t) => {
-      horn.rotation.z = 0.235 * Math.sin(10.98 * t)
-      moth.scale.x = 0.612 + 0.409 * Math.cos(23.58 * t)
-      moth.position.x = 0.577 + 0.673 * ease(t, 0.37, 1.687)
-      moth.position.y = 1.29 + 0.291 * Math.sin(t * 5.037)
-    })
-  },
-  smallAgain(d) {
-    d.set('lane', 6.83, 0, 1.244)
-    const { q } = banquetChair(d, 0, 0.01, 0, 'hostess')
-    d.during((t) => (q.root.position.y = tween(0.839, 0.284, ease(t, 0.281, 1.722))))
-  },
-  tuck(d) {
-    d.set('lane', 4.982, 0, 0.985)
-    const { q } = banquetChair(d, 0, 0)
-    d.during((t) => {
-      for (const { boot, s } of q.pose.sides) {
-        if (!boot) continue
-        const f = ease(t, 0.11, 1.318)
-        boot.position.z += f * 15
-        boot.rotation.z = s * 0.371 * f
-        boot.position.y += f * 11
-      }
-    })
-  },
-  approve(d) {
-    d.set('lane', 7.261, 0, 1.283)
-    const { q } = banquetChair(d, 0.733, 0, 0, 'sari')
-    d.folk('carpenter', -1.024, 0.103, 0.771, 'wave', 1.512)
-    d.during((t) => {
-      q.pose.head.rotation.y -= 0.834 * ease(t, 0.315, 1.132)
-      q.pose.head.rotation.x +=
-        0.581 * (ease(t, 0.134, 0.512) - ease(t, 0.584, 1.507)) +
-        0.187 * Math.sin(t * 6.811) * ease(t, 1.341, 1.891)
-    })
-  },
-  shields(d) {
-    upHigh(d)
-  },
-  keepCool(d) {
-    upHigh(d, true)
-  },
+  secondBar,
+  cutRibbon,
+  hollow,
+  moth,
+  smallAgain,
+  tuck,
+  approve,
+  shields,
+  keepCool,
   coveredBells(d) {
     paradePair(d, 'elephant')
   },

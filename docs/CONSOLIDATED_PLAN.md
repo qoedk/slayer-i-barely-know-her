@@ -65,6 +65,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] [Miss Conquest](../campaigns/QUALIFICATION.md#miss-conquest) held the judges and fan together. Repeated all 288 normal games and 192 rescues. Verified 198 earlier saves, 84 additional timings, 12 retries, both films and both field widths.
 
+- [x] [First out, last bow](../campaigns/QUALIFICATION.md#first-out-last-bow) cleared all 288 normal trials, 120 rescues, 204 transfers, 84 more timings and 16 retries. The fountain now waits for all three groups and the fan. Checked both films and both field widths.
+
 - [ ] Check both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 

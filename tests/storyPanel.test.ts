@@ -2,7 +2,7 @@ import { test, expect } from 'vitest'
 import { field, operations as op } from '../src/data/stories'
 import { locationOf } from '../src/data/storyMaps'
 import { snapshot } from '../src/match'
-import { type Battle, dispatch, objectiveHeld, regroupJudge } from '../src/sim/storyBattle'
+import { type Battle, dispatch, objectiveHeld, returnEscort } from '../src/sim/storyBattle'
 import { closeTo } from '../src/sim/storyEvents'
 import { validCheckpoint } from '../src/sim/storyRecords'
 import { fromRoute, atCheckpoint, play } from './storyPlay'
@@ -92,7 +92,7 @@ for (const path of ['AAAAAAABAAA', 'AABAAAABBBB'])
             expect(cp.b.held).toBe(0)
             expect(cp.b.progress).toBe(serial ? 2 : 3)
             expect(objectiveHeld(cp.s, cp.b, 0)).toBe(false)
-            const orders = regroupJudge(cp.s, cp.b, serial)
+            const orders = returnEscort(cp.s, cp.b, serial)
             const ids = orders.flatMap((o) => (o.type === 'march' ? o.ids : []))
             expect(new Set(ids).size).toBe(1)
             if (lost) {
@@ -100,7 +100,7 @@ for (const path of ['AAAAAAABAAA', 'AABAAAABBBB'])
               expect(dispatch(cp.s, r, cp.b, 0, true)).toEqual(orders)
               const bare = atCheckpoint(cp.s, cp.b, r)
               bare.s.war.army = bare.s.war.army.filter((u) => bare.b.cargo.some((c) => u.id === c.id))
-              expect(regroupJudge(bare.s, bare.b, serial)).toEqual([])
+              expect(returnEscort(bare.s, bare.b, serial)).toEqual([])
               expect(dispatch(bare.s, r, bare.b, 0, true)).toEqual([])
             } else expect(ids).toEqual([cp.b.cargo[serial]!.id])
             const still = cp.b.cargo.filter((c) => c.serial !== serial)
@@ -137,7 +137,7 @@ test('Two empty places use different relief even when the judge is called first'
     fightOn(party.s, party.b, r)
     const cp = atCheckpoint(party.s, party.b, r)
     expect(cp.b.cargo.filter((c) => c.id === undefined).map((c) => c.serial)).toEqual([0, 2])
-    const orders = [...regroupJudge(cp.s, cp.b, 2), ...regroupJudge(cp.s, cp.b, 0)]
+    const orders = [...returnEscort(cp.s, cp.b, 2), ...returnEscort(cp.s, cp.b, 0)]
     const relief = orders.flatMap((o) => (o.type === 'march' ? o.ids : []))
     expect(relief).toHaveLength(4)
     expect(new Set(relief).size).toBe(2)

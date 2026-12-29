@@ -164,7 +164,7 @@ export function objectiveHeld(s: State, b: Battle, index: number) {
   if (b.scenario === 'byoc5') return b.held > 0
   // The door, staircase and carpet can all be clear before the people
   // arrive. Use the same tick as the escort, fan and defence checks.
-  if (b.scenario === 'Judges') return b.held > 0
+  if (b.scenario === 'Judges' || b.scenario === 'Crowd') return b.held > 0
   if (b.scenario === 'Crown' && !b.phase && b.pending === 'A') return !!b.landed
   if (b.scenario === 'Pact' && b.phase === 1 && index === 0) {
     const standard = b.cargo[0]
@@ -214,14 +214,41 @@ function reliefAt(units: Fighter[], b: Battle, stage: Phase, index: number, bear
   return groups[index]!
 }
 
+// A stopped party has only five seconds before the guard separates it.
+// Give each one its own nearest file and leave the fan in its carrier's
+// hands. These are normal orders, so a player can redirect them.
+export function helpStand(s: State, b: Battle, index: number): Order[] {
+  if (b.scenario !== 'Crowd' || b.mode !== 'play' || !b.parade[index]?.danger) return []
+  const spare = s.war.army.filter((u) => controlled(b, u) && !b.cargo.some((c) => u.id === c.id))
+  const waiting = b.parade.filter((p) => p.danger && !p.arrived)
+  if (!waiting.length || !spare.length) return []
+  const count = Math.max(1, Math.min(op.patrol, Math.floor(spare.length / waiting.length)))
+  for (const p of waiting) {
+    spare.sort((a, c) => sq(a.position, p.at) - sq(c.position, p.at) || a.id - c.id)
+    const ids = spare.splice(0, count).map((u) => u.id)
+    if (p === b.parade[index] && ids.length)
+      return [
+        { type: 'march', ids, target: { ...p.at } },
+        { type: 'march', ids, target: locationOf('square'), append: true },
+      ]
+  }
+  return []
+}
+
 // A named escort order concerns one person. Pulling all four bearers off
 // the silver carpet to recover a single judge strands the rest. Send a
 // spare soldier there and queue the return through the ordinary pathfinder.
-export function regroupJudge(s: State, b: Battle, serial: number): Order[] {
-  if (b.scenario !== 'Judges' || b.mode !== 'play' || b.phase !== 5) return []
+export function returnEscort(s: State, b: Battle, serial: number): Order[] {
+  const destination =
+    b.scenario === 'Judges' && b.phase === 5
+      ? 'score'
+      : b.scenario === 'Crowd' && b.phase === 7
+        ? 'square'
+        : undefined
+  if (!destination || b.mode !== 'play') return []
   const item = b.cargo[serial]
   if (!item) return []
-  const target = locationOf('score')
+  const target = locationOf(destination)
   if (item.id !== undefined) return [{ type: 'march', ids: [item.id], target }]
   const spare = s.war.army.filter((u) => controlled(b, u) && !b.cargo.some((c) => c.id === u.id))
   // Assign separate relief when more than one escort falls. Prefer the
@@ -254,7 +281,8 @@ export function dispatch(s: State, r: Run, b: Battle, index: number, onlyCargo =
   if (!stage || !mark) return []
   if (atSea(mark)) return seaOrder(b, mark)
   const dropped = b.cargo.find((c) => c.id === undefined)
-  if (onlyCargo && dropped && mark === 'score') return regroupJudge(s, b, dropped.serial)
+  if (onlyCargo && (mark === 'score' || mark === 'square') && b.cargo.length)
+    return returnEscort(s, b, dropped?.serial ?? 0)
   const dest = onlyCargo && dropped ? dropped.at : point(b, mark)
   if (mark === 'carpet' && b.navy && !b.landed)
     return [{ type: 'march', ids: [b.navy], target: garden(s) ?? dest }]

@@ -2,7 +2,9 @@
 // checkpoint comes from a normal march through the preceding objectives.
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
-import { commander } from '../tests/storyBrowser'
+import { commander, listenForEscape } from '../tests/storyBrowser'
+import { cutOff, leaveSquare, withdraw } from '../tests/storyFestival'
+import { doorKnocks } from '../src/data/storyFilm'
 import { leaveCarpet } from '../tests/storyPanel'
 import { leavePost } from '../tests/storyRetake'
 import { lateSignal, loseQuay } from '../tests/storyQuay'
@@ -232,7 +234,22 @@ const views: View[] = [
   ['shortPanel', 'AAAAAAABBBB', 12, 'B', 'score', 0],
   ['drawers', 'AAAAAAABBBB', 12, 'B', 'chute', 42],
   ['turn', 'AABAAAABBBB', 12, 'A', 'ballroom', 103],
+  ['openCordon', 'AAAAAAAABBB', 12, 'A', 'cordon', 8, undefined, 'Yrsa'],
+  ['westSeats', 'AABAABBAAAA', 12, 'B', 'left', 28],
+  ['eastSeats', 'AAAAABBAAAA', 12, 'A', 'right', 50, undefined, 'Yrsa'],
+  ['bandStand', 'AAAAAAAABBB', 12, 'A', 'brass', 16],
+  ['gardenParty', 'AABAABBABBB', 12, 'B', 'children', 24, undefined, 'Autumn'],
+  ['lastBand', 'AAAAABBAAAA', 12, 'A', 'square', 0, undefined, 'Yrsa'],
+  ['lastSeats', 'AABAABBAAAA', 12, 'B', 'square', 0],
+  ['allBand', 'AAAAAAAABBB', 12, 'A', 'square', 0],
+  ['allSeats', 'AABAABBABBB', 12, 'B', 'square', 0, undefined, 'Autumn'],
   ['children', 'AAAAAAAABBB', 12, 'B', 'square', 68],
+  ['westAid', 'AAAAABBAAAA', 12, 'A', 'right', 0, undefined, 'Yrsa'],
+  ['eastAid', 'AABAABBABBB', 12, 'B', 'children', 0, undefined, 'Autumn'],
+  ['bandAid', 'AABAABBAAAA', 12, 'A', 'square', 0],
+  ['childAid', 'AAAAABBABBB', 12, 'B', 'square', 0],
+  ['freeFan', 'AAAAABBAAAA', 12, 'A', 'square', 0, undefined, 'Yrsa'],
+  ['fallenFan', 'AABAABBABBB', 12, 'B', 'square', 0, undefined, 'Autumn'],
   ['owners', 'AAABAAAABBB', 12, 'A', 'outpost', 106],
   ['parade', 'AAABAAAABBB', 12, 'B', 'arch', 111, 'Elephants'],
 ]
@@ -241,6 +258,9 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
   test('live field ' + name, async ({ page }, info) => {
     test.setTimeout(90000)
     const judge = name === 'judgeLeft' || name === 'judgeDown'
+    const audience = ['westAid', 'eastAid', 'bandAid', 'childAid'].indexOf(name)
+    const cut = Math.min(audience, 2)
+    const lateFan = name === 'freeFan' || name === 'fallenFan'
     const splitPanel = judge || name === 'fanLeft' || name === 'fanDown' || name === 'shortPanel'
     const sentries = name === 'quayPair' || name === 'lastBearer'
     const quay = sentries || name === 'lateSignal' || name === 'cutQuay'
@@ -267,6 +287,12 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
               ? 360
               : 30
     play(r, tactic, false, delay, (s, b) => {
+      if (!record && audience >= 0 && b.elapsed === 0 && b.phase === 5 + cut) {
+        const copy = cutOff(s, b, r, tactic, cut)
+        withdraw(copy.s, copy.b, r, cut)
+        s = copy.s
+        b = copy.b
+      }
       if (!record && name === 'cutQuay') {
         if (b.mode !== 'order') return
         const cp = loseQuay(s, b, r)
@@ -372,6 +398,14 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'chuteFall' && b.turns !== 1) return
       if (name === 'recount' && b.sent !== s.tick) return
       if (name === 'scoreHold' && b.held !== 10) return
+      if ((name === 'lastBand' || name === 'lastSeats') && (!b.flags[0] || b.progress === 3)) return
+      if ((name === 'allBand' || name === 'allSeats') && b.held !== 48) return
+      if (lateFan) {
+        if (b.held !== 18) return
+        const cp = leaveSquare(s, b, r, name === 'fallenFan')
+        s = cp.s
+        b = cp.b
+      }
       if (splitPanel) {
         if (b.held !== 10) return
         const short = name === 'shortPanel'
@@ -440,8 +474,14 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       height: Number(process.env.VIEW_HEIGHT) || (narrow ? 640 : 720),
     })
     if (narrow) await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (name === 'openCordon') await listenForEscape(page)
     await page.addInitScript(({ key, record }) => localStorage.setItem(key, record), { key, record })
-    await page.goto('./?story=' + r.story)
+    if (name === 'openCordon') {
+      // Enter through the player's Continue button so the browser has
+      // a gesture before the first knock. Keep the saved tick unchanged.
+      await page.goto('./?campaigns')
+      await page.getByText(/^Continue · 12/).click()
+    } else await page.goto('./?story=' + r.story)
     const { hud } = commander(page)
     await expect(hud).toHaveAttribute('data-phase', String(initial.battle!.phase), { timeout: 42000 })
     const target = hud.locator('[data-post="' + goal + '"]')
@@ -477,6 +517,38 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     if (name === 'inPosition') await expect(target).toHaveAttribute('data-held', 'held')
     if (name === 'quayGuard' || name === 'boomWatch') await expect(hud).toContainText(/Quay guard · [1-9]/)
     if (name === 'passengerSix') await expect(hud).toContainText('Families · 6/6')
+    if (name === 'openCordon') {
+      await expect(hud).toContainText('Judges behind the door')
+      const start = atTick - initial.battle!.elapsed
+      await expect
+        .poll(
+          async () =>
+            page.evaluate(() =>
+              (document.documentElement.dataset.knocks ?? '').trim().split(' ').map(Number),
+            ),
+          { timeout: 17000 },
+        )
+        .toEqual(doorKnocks.strikes.map((n) => start + n))
+    }
+    if (name === 'lastBand' || name === 'lastSeats') {
+      await expect(target).not.toHaveAttribute('data-held', 'held')
+      await expect(hud).toContainText('Groups at the fountain · 2/3')
+      await expect(hud).toContainText(name === 'lastBand' ? 'Band · Marching' : 'Children · Marching')
+      await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+    }
+    if (name === 'allBand' || name === 'allSeats' || lateFan) {
+      await expect(hud).toContainText('Groups at the fountain · 3/3')
+      if (lateFan) {
+        await expect(target).toHaveAttribute('data-held', 'open')
+        await expect(hud.locator('.story-clock output')).toHaveText('0.00 / 6s')
+        await expect(target).toContainText('Bring the diamond fan')
+      } else {
+        await expect(target).toHaveAttribute('data-held', 'held')
+        await expect(hud).toContainText('Fan at the fountain')
+        if (name === 'allBand') await expect(hud).toContainText('Drawn away by the brass · 2')
+        else await expect(hud).not.toContainText('Drawn away by the brass')
+      }
+    }
     if (name === 'keySteps') await expect(hud.locator('time')).toHaveAttribute('title', 'Intercept the keys')
     if (name === 'lockRoom') await expect(target).toContainText('guard', { ignoreCase: true })
     if (name === 'guardedTurn' || name === 'chuteFall') {
@@ -690,6 +762,36 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       }),
     )
     expect(blocked).toEqual([])
+    if (audience >= 0) {
+      const label = ['West stand', 'East stand', 'Band', 'Children'][audience]!
+      const assistance = hud.getByRole('button', {
+        name: new RegExp('^Send relief · ' + label + ' · [1-5]s$'),
+      })
+      await expect(assistance).toBeVisible({ timeout: 3400 })
+      await assistance.focus()
+      await page.keyboard.press('Enter')
+      await centred(initial.battle!.parade[cut]!.at)
+      await expect(hud).toContainText(label + ' · Marching', { timeout: 14000 })
+      await shot('relief')
+      expect(errors).toEqual([])
+      return
+    }
+    if (lateFan) {
+      const action = hud.getByRole('button', {
+        name: (name === 'freeFan' ? 'Regroup' : 'Recover') + ' · Diamond fan',
+        exact: true,
+      })
+      await action.focus()
+      await page.keyboard.press('Enter')
+      await seek.click()
+      await centred(point(initial.battle!, 'square'))
+      await expect(target).toHaveAttribute('data-held', 'held', { timeout: 32000 })
+      await expect(hud).toContainText('Fan at the fountain')
+      await expect(page.locator('.story-pin.taken')).toHaveCount(1)
+      await shot('regrouped')
+      expect(errors).toEqual([])
+      return
+    }
     if (splitPanel) {
       const short = name === 'shortPanel'
       const who = judge || short ? 'Yumi First' : 'Diamond fan'

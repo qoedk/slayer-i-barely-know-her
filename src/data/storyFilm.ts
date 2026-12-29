@@ -26,6 +26,11 @@ export const exposure = {
   angle: 0.133,
 }
 
+export const festival = { cut: 1.425, clap: 3.048, moth: 1.574, lift: 2.726 } as const
+
+// The locked door is heard from the cordon to the fountain. Times in game ticks.
+export const doorKnocks = { period: 16 * settings.tick, strikes: [18, 26, 34] } as const
+
 // The captain looks away for the same four beats as on the field. The
 // cannon strike belongs to the flash, after the barrels have swung round.
 export const escapeCues = {
@@ -111,6 +116,15 @@ export const pageant = { steps: 2.683, turn: 5.394, impact: 1.312, cover: 2.774,
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
   slowTurn: 3.362,
+  secondBar: 1.734,
+  cutRibbon: festival.cut + 0.14,
+  hollow: festival.clap,
+  moth: festival.moth,
+  smallAgain: 1.929,
+  tuck: 2.411,
+  approve: 1.962,
+  shields: festival.lift + 0.354,
+  keepCool: 2.135,
   drawers: 2.441,
   crowned: 3.464,
   fanFace: pageant.cover + 0.12,

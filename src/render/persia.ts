@@ -57,6 +57,26 @@ export function onager(g: Batch) {
     g.box([s * 0.3, 0.66, 0], [0.12, 0.41, 0.62], p[1])
   }
 }
+function satrapHelmet(g: Batch, c: number = p[1], plume = true) {
+  g.rod([0, 1.16, 0], [0, 1.54, 0], 0.28, c, 0.086)
+  g.ball([0, 1.32, 0.19], [0.11, 0.12, 0.08], brass)
+  if (plume)
+    g.rope(
+      [
+        [0, 1.46, 0],
+        [0, 1.86, -0.11],
+        [0, 1.73, -0.49],
+      ],
+      0.096,
+      brass,
+    )
+}
+
+export function satrapBearer(g: Batch) {
+  g.box([0, 0.69, -0.21], [0.57, 0.72, 0.15], p[1])
+  satrapHelmet(g)
+}
+
 export function satrapGear(kind: Unit, rival: boolean, role: number) {
   if (kind === 'catapult') {
     const team = rival ? p[3] : p[1]
@@ -111,18 +131,7 @@ export function satrapGear(kind: Unit, rival: boolean, role: number) {
             brass,
           )
       }
-      g.rod([0, 1.16, 0], [0, 1.54, 0], 0.28, c, 0.086)
-      g.ball([0, 1.32, 0.19], [0.11, 0.12, 0.08], brass)
-      if (kind === 'guard' || kind === 'warden')
-        g.rope(
-          [
-            [0, 1.46, 0],
-            [0, 1.86, -0.11],
-            [0, 1.73, -0.49],
-          ],
-          0.096,
-          brass,
-        )
+      satrapHelmet(g, c, kind === 'guard' || kind === 'warden')
     },
     !role,
     true,

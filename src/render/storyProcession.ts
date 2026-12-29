@@ -266,6 +266,19 @@ export function processions(group: T.Group, s: State, r: Run, b: Battle) {
       root.visible = !(p.role === 'cavalry' && b.guards)
       root.position.set(p.at.x + side, h, p.at.z)
       root.rotation.y = side && p.arrived ? 0 : yaw
+      // The three files finish at a common rally point. Take the west
+      // and east stands round the basin and leave the near side to the
+      // final party. Keep the same pathfinder point and arrival tick.
+      if (b.scenario === 'Crowd') {
+        const square = locationOf('square')
+        const distance = Math.hypot(p.at.x - square.x, p.at.z - square.z)
+        const f = T.MathUtils.smoothstep(6.6 - distance, 0, 6.6)
+        const flank = p.role === 'west' ? -1 : p.role === 'east' ? 1 : 0
+        const face = flank ? (-flank * Math.PI) / 2 : Math.PI
+        root.position.x += flank * f * 2.35
+        root.position.z += f * (flank ? -0.613 : 2.328)
+        root.rotation.y += f * Math.atan2(Math.sin(face - yaw), Math.cos(face - yaw))
+      }
       for (const action of acts) action(t, walking)
       if (p.role === 'elephants') line(root.position, root.rotation.y, p.trail ?? [], t, walking)
       if (load) {

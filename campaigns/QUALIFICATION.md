@@ -263,3 +263,24 @@ Played both eliminations with Yrsa, Autumn and the pair. For each, the road, bea
 We moved each of the four escorts off the mark in turn and repeated after losing that escort. Each set covered both tactics, all neighbours and both Hostesses on both reference roads. [Originally](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges-split-before.csv) all 96 living escorts came back but the other 96 recoveries sent every remaining soldier, pulling three good escorts off the carpet. Those battles were still in play 32 seconds after the order. [All 192 now finish](Campaign%20-%20Neighbourhood%20Takeover/evidence/judges-split.csv). One person moves, the other three stay. The living escort took 22 to 45 ticks. A replacement collected the fallen charge and got back in 81 to 113 ticks. These bounds describe the prepared positions in `tests/storyPanel.ts`, separate from the time to hold the carpet.
 
 - [Earlier saves, waits and retries](SAVES.md#miss-conquest) · [Field and film review](REVIEW.md#miss-conquest)
+
+## First out, last bow
+
+A clear fountain could turn green with people still in the street. That happened in 282 of [288 earlier games](Campaign%20-%20Neighbourhood%20Takeover/evidence/crowd-before.csv). There were 18,117 early green ticks. The fan was missing for 13,077 ticks and a group was still walking for 10,836, including times when both were missing. On [the second pass](Campaign%20-%20Neighbourhood%20Takeover/evidence/crowd.csv) the marker waited for the hold in every game. All 288 wins stayed on the same tick, including the 48 games where the bearer dropped the fan. Both passes made 7,503 checkpoint reads each.
+
+To repeat, use `bun tools/storyContest.ts Crowd 0 60 120`. Shah and Sari each led 144 runs with three neighbours, eight combinations of road, escort and court, two rescues and three delays. The lead took the west stand, the east stand and then either the band or the children. The fountain needed all three parties, the bearer and a six-second hold. The band still drew two of the three guards away.
+
+### When the line breaks
+
+[The 120 rescue cases](Campaign%20-%20Neighbourhood%20Takeover/evidence/crowd-split.csv) use prepared positions from `tests/storyFestival.ts`. After a normal pickup, move the army beyond the escort radius, put one opposing guard beside the party and let the game run five ticks. Compare two orders from the same save. Run `bun tools/storyAudience.ts` to repeat.
+
+| Party | Lost after withdrawal | Arrived with help | Ticks to reach the fountain with help |
+|---|---:|---:|---:|
+| West stand | 24/24 | 24/24 | 116–118 |
+| East stand | 24/24 | 24/24 | 220–222 |
+| Band | 9/12 | 12/12 | 187–189 |
+| Children | 6/12 | 12/12 | 53–57 |
+
+In these cases two soldiers went to the named group. The first clear tick was 14 to 24 ticks after the order. The fan stayed with its own bearer. In the other 48 cases we moved the fan away during a real hold. All 24 living bearers returned in 35 to 68 ticks. Replacements retrieved the fallen fan and returned in 82 to 154 ticks in the other 24. All 48 completed the new hold. The simulation runs at 20 ticks per second.
+
+[Transfers and retries](SAVES.md#first-out-last-bow) · [Field and film review](REVIEW.md#first-out-last-bow)

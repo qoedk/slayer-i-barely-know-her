@@ -169,6 +169,9 @@ function safe(b: Battle, s: State) {
     // Keep the release and its reinforcements on retry. A manual save
     // on the silver carpet still records the exact formation and count.
     (b.scenario !== 'Judges' || b.phase <= 4) &&
+    // The stands can be cut off before the last party leaves the garden.
+    // Retry while they are both still safe, just before the cordon.
+    (b.scenario !== 'Crowd' || b.phase <= 3) &&
     // Rescue both from the same landing. Recovering a dropped book
     // should never be the player's only way out of a burning building.
     !b.postHouse?.found &&
@@ -195,7 +198,10 @@ export function saveStory(s: State, snapshot: (s: State, name: string) => string
   }
   x.world = snapshot(s, '')
   if (safe(b, s)) x.retry = { battle: structuredClone(b), world: x.world }
-  if (x.retry?.battle.pending !== b.pending) x.retry = undefined
+  if (x.retry && x.retry.battle.pending !== b.pending) {
+    if (b.scenario === 'Crowd' && x.retry.battle.phase === 3 && b.pending) x.retry.battle.pending = b.pending
+    else x.retry = undefined
+  }
   return commit(x)
 }
 export function rememberFrame(frame: number) {

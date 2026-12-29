@@ -165,6 +165,7 @@ type Pose =
   | 'rise'
   | 'bow'
   | 'sit'
+  | 'seating'
   | 'squint'
   | 'flinch'
   | 'shut'
@@ -336,7 +337,8 @@ export class Company {
               ? 1 - ease(t, postage.rise, postage.crown)
               : 0
       const dip = act === 'bow' ? 0.721 * beat : act === 'inspect' ? 0.236 * inView : 0.411 * kneel
-      const lower = act === 'sit' ? 0.379 : 0.322 * kneel
+      const seated = act === 'seating' ? ease(t, 0.148, 1.436) : act === 'sit' ? 1 : 0
+      const lower = 0.379 * seated + 0.322 * kneel
       upper.position.z = -Math.sin(dip) * 52
       upper.position.y += 52 * (1 - Math.cos(dip)) - lower * 53
       upper.rotation.x += dip
@@ -349,7 +351,7 @@ export class Company {
       for (const side of sides) {
         if (side.boot) {
           side.boot.position.z += lower * 34
-          if (act === 'sit') side.boot.position.y += 7
+          side.boot.position.y += 7 * seated
         }
         if (act === 'point' && side.s === -1) side.arm.rotation.z -= 0.64 * beat
         if (act === 'curl' && side.s === -1) {
@@ -407,6 +409,7 @@ export class Company {
     }
     const v = this.villagers.get(k)!
     this.place(v.root, x, z, size, turn, y)
+    if (role === 'child') for (const { hip } of v.joints) if (hip) hip.rotation.z = 0
     const shade = this.place(
       this.single('shadow', () => shadow(2, 1.122, 0.49)),
       x,

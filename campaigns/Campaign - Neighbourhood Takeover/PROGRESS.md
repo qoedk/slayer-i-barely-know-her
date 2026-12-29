@@ -1,5 +1,11 @@
 # Neighbourhood Takeover · implementation and trials
 
+## 29 December 2026 · First out, last bow
+
+- [Two stands and one rescue](../QUALIFICATION.md#first-out-last-bow). Repeated 288 wins at their original ticks. The fountain stays open until all three groups and the fan arrive. Named relief reached all 72 groups under attack. All 48 separated fans returned.
+- [Saved battles](../SAVES.md#first-out-last-bow) cover 204 earlier saves, 84 more timings and 16 retries. Four losses after commitment returned to the cordon with the rescue still chosen.
+- [Playing view and both films](../REVIEW.md#first-out-last-bow). Verified the knocks, both rescues, single clap, unlock, lift, fan orders and the two display sizes. Kept the existing voices and percussion. Street, earned replays and human checks remain.
+
 ## 29 December 2026 · Miss Conquest
 
 - [Both releases](../QUALIFICATION.md#miss-conquest) and all eight combinations from the road, bearer and palace. Ran 288 normal battles twice and checked 192 separated guards. The last orders now name the missing judge or fan and leave the rest of the party on the carpet.

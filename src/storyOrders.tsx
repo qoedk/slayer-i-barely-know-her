@@ -12,7 +12,8 @@ import {
   controlled,
   crownScout,
   dispatch,
-  regroupJudge,
+  returnEscort,
+  helpStand,
   objectiveHeld,
   point,
   limit,
@@ -87,14 +88,23 @@ function lockTimer(b: Battle) {
 // Clearing the square and bringing the two escorts are separate jobs.
 // Distinguish an ordinary march from a stopped or split party.
 function escortStatus(d: Desk, b: Battle, mark: Mark) {
+  if (mark === 'square' && b.flags[0] && !b.held) {
+    const fan = b.cargo[0]
+    if (fan && fan.id === undefined && !returnEscort(d.state, b, 0).length)
+      return { label: h.needTroop, alert: true }
+    if (b.parade.some((p) => !p.arrived && p.danger)) return { label: h.saveStand, alert: true }
+    if (fan && (fan.id === undefined || !closeTo(fan.at, locationOf('square'), field.arrival)))
+      return { label: h.bringFan, alert: fan.id === undefined || !!b.started }
+    return { label: b.parade.some((p) => !p.arrived) ? h.waitForAll : h.stopCordon, alert: false }
+  }
   if (b.scenario === 'Judges' && !b.held && b.flags[0]) {
     const s = d.state
     if (mark === 'score') {
       const away = b.cargo.filter(
-        (c) => c.id === undefined || !closeTo(c.at, locationOf('score'), field.arrival),
+        (c) => c.id === undefined || !closeTo(c.at, locationOf(mark), field.arrival),
       )
       const missing = away.find((c) => c.id === undefined)
-      if (missing && !regroupJudge(s, b, missing.serial).length) return { label: h.needTroop, alert: true }
+      if (missing && !returnEscort(s, b, missing.serial).length) return { label: h.needTroop, alert: true }
       if (away.length)
         return {
           label: away.some((c) => c.guest !== undefined) ? h.bringJudges : h.bringFan,
@@ -213,6 +223,23 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
   const queen = passage && mark === 'quay' && closeTo(s.position, locationOf('quay'), field.radius)
   const exposed = passage && firingBank(s, mark)
   const relief = river && callWatch(s, b)
+  function reliefOrder(p: Battle['parade'][number]) {
+    const index = b.parade.indexOf(p)
+    const ready = helpStand(s, b, index).length > 0
+    return (
+      <button
+        key={p.role}
+        class="warning"
+        title={ready ? h.supportStand : h.needTroop}
+        onClick={() => {
+          d.pan(p.at)
+          d.queue(helpStand(s, b, index))
+        }}
+      >
+        {ready ? h.saveStand : h.locate} · {retinue[p.role]} · {seconds(cue.escortDanger - p.danger)}
+      </button>
+    )
+  }
   function link(at: Point, text: string, danger = false) {
     return (
       <button class={danger ? 'warning' : ''} onClick={() => d.pan(at)}>
@@ -526,6 +553,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         s.tick >= (b.block ?? 0) &&
         link(pursuers[0]!.position, h.pursuers + ' · ' + pursuers.length, true)}
       {mark !== 'score' &&
+        mark !== 'square' &&
         prize?.id !== undefined &&
         b.bearerGuard?.includes(prize.id) &&
         link(prize.at, prize.source === 'fan' ? h.officialFan : h.royalFan)}
@@ -698,25 +726,42 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           {seconds((mark === 'ballroom' ? op.turn : op.drawers) - b.turns)}
         </span>
       ) : null}
-      {mark === 'score' && (
+      {id === 'Crowd' && mark === 'cordon' && <span>{h.lockedJudges}</span>}
+      {id === 'Crowd' && b.parade.length > 0 && (
+        <span>
+          {h.fountainCount} · {b.parade.filter((p) => p.arrived).length}/3
+        </span>
+      )}
+      {(mark === 'score' || mark === 'square') && (
         <>
-          <span>
-            {loads.ballroom} · {b.progress ?? 0}/{op.witnesses}
-          </span>
+          {mark === 'score' && (
+            <span>
+              {loads.ballroom} · {b.progress ?? 0}/{op.witnesses}
+            </span>
+          )}
           {b.cargo.map((c) => {
-            const arrived = c.id !== undefined && closeTo(c.at, locationOf('score'), field.arrival)
+            const arrived = c.id !== undefined && closeTo(c.at, locationOf(mark), field.arrival)
             const label = c.guest === undefined ? loads.fan : storyName(c.guest, r.story)
-            if (arrived) return c.guest === undefined ? link(c.at, h.fanSafe) : null
+            if (arrived)
+              return c.guest === undefined ? link(c.at, mark === 'score' ? h.fanSafe : h.fanAtPool) : null
             const dropped = c.id === undefined
-            const canSend = !dropped || regroupJudge(s, b, c.serial).length > 0
+            const canSend = !dropped || returnEscort(s, b, c.serial).length > 0
             return (
               <button
                 key={c.serial}
                 class={dropped || b.started ? 'warning' : ''}
-                title={canSend ? (dropped ? h.sendRelief : h.singleEscort) : h.needTroop}
+                title={
+                  canSend
+                    ? dropped
+                      ? h.sendRelief
+                      : mark === 'square'
+                        ? h.fanHome
+                        : h.singleEscort
+                    : h.needTroop
+                }
                 onClick={() => {
                   d.pan(c.at)
-                  d.queue(regroupJudge(s, b, c.serial))
+                  d.queue(returnEscort(s, b, c.serial))
                 }}
               >
                 {canSend ? (dropped ? t.dropped : h.splitJudge) : h.locate} · {label}
@@ -827,37 +872,39 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         </>
       )}
       {press.map((p) =>
-        link(
-          p.at,
-          retinue[p.role] +
-            ' · ' +
-            (p.role === 'barge'
-              ? b.block !== undefined
-                ? alongside(s, b)
-                  ? h.grappled
-                  : h.gateShut
-                : ((p.pause ?? 0) > s.tick
-                    ? h.waitingAt + ' ' + b.turns
-                    : h.lock + ' ' + ((b.turns ?? 0) + 1)) +
-                  '/' +
-                  cue.locks.length
-              : p.danger
-                ? h.halt
-                : p.waiting
-                  ? id === 'takeover1'
-                    ? h.waiting
-                    : b.train
-                      ? h.still
-                      : h.junction
-                  : p.arrived
-                    ? h.arrive
-                    : p.start > s.tick || (id === 'Street' && mark !== 'arch')
-                      ? h.still
-                      : h.procession),
-          !!p.danger,
-        ),
+        id === 'Crowd' && !p.arrived && p.danger > 0
+          ? reliefOrder(p)
+          : link(
+              p.at,
+              retinue[p.role] +
+                ' · ' +
+                (p.role === 'barge'
+                  ? b.block !== undefined
+                    ? alongside(s, b)
+                      ? h.grappled
+                      : h.gateShut
+                    : ((p.pause ?? 0) > s.tick
+                        ? h.waitingAt + ' ' + b.turns
+                        : h.lock + ' ' + ((b.turns ?? 0) + 1)) +
+                      '/' +
+                      cue.locks.length
+                  : p.danger && !p.arrived
+                    ? h.halt
+                    : p.waiting
+                      ? id === 'takeover1'
+                        ? h.waiting
+                        : b.train
+                          ? h.still
+                          : h.junction
+                      : p.arrived
+                        ? h.arrive
+                        : p.start > s.tick || (id === 'Street' && mark !== 'arch')
+                          ? h.still
+                          : h.procession),
+              !!p.danger,
+            ),
       )}
-      {mark !== 'score' && b.cargo.length > 0 && (
+      {mark !== 'score' && mark !== 'square' && b.cargo.length > 0 && (
         <button
           class={carried ? 'warning' : ''}
           onClick={() => {
@@ -925,7 +972,9 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   }
   const progress =
     (mark === 'throne' ? b.held + '/' + phase.ticks + ' ' + h.ticks + ' · ' : '') +
-    (b.held / cfg.tick).toFixed(mark === 'throne' || mark === 'score' || simultaneous ? 2 : 1) +
+    (b.held / cfg.tick).toFixed(
+      mark === 'throne' || mark === 'score' || mark === 'square' || simultaneous ? 2 : 1,
+    ) +
     ' / ' +
     phase.ticks / cfg.tick +
     t.tick

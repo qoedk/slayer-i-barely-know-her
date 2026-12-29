@@ -219,10 +219,18 @@ export const instruments = {
   bringJudges: 'Bring all three judges',
   bringFan: 'Bring the diamond fan',
   fanSafe: 'Fan on the carpet',
+  fountainCount: 'Groups at the fountain',
+  fanAtPool: 'Fan at the fountain',
+  waitForAll: 'Keep the way clear',
+  saveStand: 'Send relief',
+  supportStand: 'Send nearby guards to the group, then to the fountain',
+  stopCordon: 'Protect the fountain',
+  lockedJudges: 'Judges behind the door',
   stopRecount: 'Repel the counterattack',
   threeEscorts: 'Bring three free escorts',
   shieldPanel: 'Protect the judges',
   singleEscort: 'Bring this escort to the silver carpet',
+  fanHome: 'Bring this escort to the fountain',
   sendRelief: 'Send one guard to collect and return',
   intercept: 'Intercept the keys',
   otherLane: 'Second attack',
@@ -381,6 +389,10 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'Crowd' && lost === 'stand')
+    return 'The guard split the crowd. Break the cordon again. Send relief to the group under attack and get all three groups to the fountain.'
+  if (id === 'Crowd' && pending && (lost === 'routed' || lost === 'time'))
+    return 'Clear the cordon. Guard both stands, the fan and the last party. Keep the fountain clear for six seconds.'
   if (id === 'Judges' && lost === 'judges')
     return 'The door closed. Intercept the key bearer at the stair before the timer runs out.'
   if (id === 'Judges' && pending && (lost === 'time' || lost === 'routed'))

@@ -1,0 +1,17 @@
+scenario,seed,prefix,choice,failedPhase,failedTick,cause,pending,retryPhase,retryTick,winningTick,earned
+Crowd,9,AAAAAAAABBB,A,0,4800,time,-,0,0,1813,1
+Crowd,9,AAAAAAAABBB,B,0,4800,time,-,0,0,1822,1
+Crowd,9,AAAAAAAABBB,A,1,4856,time,-,1,56,1813,1
+Crowd,9,AAAAAAAABBB,B,1,4856,time,-,1,56,1822,1
+Crowd,9,AAAAAAAABBB,A,2,5012,time,-,2,212,1813,1
+Crowd,9,AAAAAAAABBB,B,2,5012,time,-,2,212,1822,1
+Crowd,9,AAAAAAAABBB,A,3,5343,time,-,3,543,1813,1
+Crowd,9,AAAAAAAABBB,B,3,5343,time,-,3,543,1822,1
+Crowd,9,AAAAAAAABBB,A,4,5615,time,-,3,543,1813,1
+Crowd,9,AAAAAAAABBB,B,4,5615,time,-,3,543,1822,1
+Crowd,9,AAAAAAAABBB,A,5,5759,time,-,3,543,1813,1
+Crowd,9,AAAAAAAABBB,B,5,5759,time,-,3,543,1822,1
+Crowd,9,AAAAAAAABBB,A,6,6052,time,A,3,543,1813,1
+Crowd,9,AAAAAAAABBB,B,6,6052,time,B,3,543,1822,1
+Crowd,9,AAAAAAAABBB,A,7,6204,time,A,3,543,1813,1
+Crowd,9,AAAAAAAABBB,B,7,6343,time,B,3,543,1822,1

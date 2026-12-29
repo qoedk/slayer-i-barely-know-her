@@ -1,4 +1,4 @@
-import { pageant, postage, reply } from '../data/storyFilm'
+import { festival, pageant, postage, reply } from '../data/storyFilm'
 import type { Choice, Scenario } from '../data/stories'
 import type { Shot } from '../render/storyDirection'
 import { resolve, type Run } from '../sim/stories'
@@ -1172,7 +1172,12 @@ export function curtain(r: Run, choice: Choice): Beat[] {
             winner +
             ' accept the official title to the sound of one person clapping.',
         ),
-        cut('moth', 'It’s the producer, trying to get a moth out of the speaking trumpet.', 'tor'),
+        cut(
+          'moth',
+          'It’s the producer, trying to get a moth out of the speaking trumpet.',
+          'tor',
+          festival.moth,
+        ),
         cut('smallAgain', 'Outside, ' + out + ' sits in the little chair.'),
         result.hostess === 'Shah'
           ? cut('tuck', 'Shah tucks her feet up exactly as she did at lunch.')
