@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Owner decisions and prioritised review plan
+
+- Saved the [full review plan](../independent%20review%20by%20claude/2026-12-29%20Slayer%20prioritised%20implementation%20plan.md) alongside Claude’s report and context. It includes the owner’s final decisions, deferred features, proposed batches and a separate read-only multiplayer research prompt.
+- Checked the 17 sections, Markdown links and prompt against the chat handover. Documentation only. No runtime, asset, configuration, save or data key changes. Implementation and multiplayer research remain unstarted. The earlier [release checkpoint](NEXT_CHAT.md) remains open.
+
 ## 2026-12-29 · Codex · Phase 5 pause after nine contested crossings
 
 - **[New chat handover](NEXT_CHAT.md).** Resume with the peaceful 300-guard crossing when asked. Updated the phase tracker, consolidated plan, public handoff, release status, performance notes, campaign checklist and campaign handover. The older private notes point to the restart instructions. No source, asset, data key or save changes.
