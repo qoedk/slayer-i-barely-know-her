@@ -35,7 +35,7 @@ export function rope(group: T.Group) {
     cord.lookAt(b.x, h, b.z)
   }
 }
-export function volley(group: T.Group, b: Battle, s: State) {
+export function volley(group: T.Group, b: Battle, s: State, muzzles?: T.Vector3[]) {
   const plume = glow(0, 0, 0, 5)
   const sparks = new Batch(true)
   for (let i = 0; i < 11; i++) {
@@ -49,7 +49,7 @@ export function volley(group: T.Group, b: Battle, s: State) {
     )
   }
   const impact = sparks.mesh()
-  const shots = [-1, 0, 1].map(() => {
+  const shots = (muzzles ?? [-1, 0, 1]).map(() => {
     const g = new Batch(true)
     g.rock([0, 0, 0], [0.219, 0.237, 0.235], bronze)
     g.rod([0, 0, -0.062], [0, 0, -1.198], 0.144, gold, 0.019)
@@ -67,11 +67,15 @@ export function volley(group: T.Group, b: Battle, s: State) {
       ball.visible = age <= 1
       if (!shot || !ball.visible) continue
       const { from, to } = shot
-      const q = Math.min(1, age + 0.056 * i)
+      // A paired shore battery fires one ball per barrel on the same
+      // tick. Other battles keep their staggered, three-shot broadside.
+      const port = muzzles?.[i]
+      const q = port ? age : Math.min(1, age + 0.056 * i)
+      const origin = port ?? from
       ball.position.set(
-        from.x + (to.x - from.x) * q + (i - 1) * 0.672,
-        1.299 + 16.27 * q * (1 - q),
-        from.z + (to.z - from.z) * q,
+        origin.x + (to.x - origin.x) * q + (port ? 0 : (i - 1) * 0.672),
+        1.299 + (port ? (port.y - 1.299) * (1 - q) : 0) + 16.27 * q * (1 - q),
+        origin.z + (to.z - origin.z) * q,
       )
       ball.lookAt(to.x, 0.786, to.z)
     }

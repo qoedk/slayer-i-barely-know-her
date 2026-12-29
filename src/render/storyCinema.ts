@@ -1,5 +1,5 @@
 import { ACESFilmicToneMapping, PCFShadowMap, type WebGLRenderer } from 'three'
-import { exposure } from '../data/storyFilm'
+import { exposure, stills } from '../data/storyFilm'
 import type { Run } from '../sim/stories'
 import { Company } from './storyStage'
 import { direction, type Shot } from './storyDirection'
@@ -76,7 +76,7 @@ export async function cinema(canvas: HTMLCanvasElement, run: Run) {
       ready = false
       resize()
       film.cut(shot)
-      elapsed = reduced ? exposure.wait : 0
+      elapsed = reduced ? (stills[shot] ?? exposure.wait) : 0
       ready = true
       film.draw(elapsed)
       if (!reduced) play()

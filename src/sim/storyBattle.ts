@@ -142,7 +142,8 @@ export function order(r: Run, b: Battle, key: string, c: Choice) {
     return false
   b.pending = c
   b.frame = 0
-  b.mode = plan(r, c, b).stages.length === b.phase ? 'won' : afterOrder.includes(b.scenario) ? 'pledge' : 'play'
+  b.mode =
+    plan(r, c, b).stages.length === b.phase ? 'won' : afterOrder.includes(b.scenario) ? 'pledge' : 'play'
   return true
 }
 function available(u: Fighter) {

@@ -1,5 +1,11 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · Crown 6 on integrated main
+
+- [Current results](../QUALIFICATION.md#escape-from-the-supper) include the three tables from `849b39e`. All 760 revised escapes succeeded. The quickest rescue party still had to travel to the winch. Every deliberate withdrawal led to a successful retry after the correct defeat. The integrated riding rules explain the timing changes.
+- [Fourteen field views and the Takeover gate](../QUALIFICATION.md#orders-on-the-field) passed on both desktop sizes. The keys, mirror, signed plate, captain, battery and hoist use the real cast and the earlier decisions. [Side-by-side review](../REVIEW.md#the-escape-on-integrated-main) includes grey action frames and loaded ships.
+- The [save guide](../SAVES.md) now covers the old five-stage and new six-stage operations. Both keep committed orders. A human listener should check the four knocks against the score.
+
 ## 28 December 2026 · first integration
 
 The branch began on 5b44e0b with the notes empty. The menu reload baseline in tests/menu.spec.ts passed in Chrome. The first implementation commit was replayed on a7e0fd2 after the movement, court and worker updates. No publishing.

@@ -12,6 +12,7 @@
 |---|---|---|---|
 | 1 | [61ccb5d](https://github.com/qoedk/slayer-i-barely-know-her/commit/61ccb5d13198c839a74daae94c38ea5d4006d7c6) | [Passed 1397 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52407811556) | Menu and licences, Hard Amazons versus Axiom on The Midnight Canopy, local name roll, dress choices and pause. The index matched the committed build. |
 | 2 | [563ad91](https://github.com/qoedk/slayer-i-barely-know-her/commit/563ad91d82ddc7a59d0f30364023b997892eef18) | [Passed 1397 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52415931232) | The index matched the committed build. Medium, Hard and Easy opened Axiom against Mali on Mistbound Mount, seed 141162, with the expected difficulty, wardrobe and pause. No page errors or failed HTTP requests. |
+| 3 | [849b39e](https://github.com/qoedk/slayer-i-barely-know-her/commit/849b39e55cf623e029f9b90a6d09e42cb9b2c1c8) | [Passed 1398 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52419244865) | The index matched the committed build. Started Medium and Hard on The Midnight Canopy, seed 2027. Checked the wardrobe, pause and a controlled half-health alert. The hint matched the Amazon order and Enter kept the selected worker. |
 
 ## Changes since the 28 December baseline
 

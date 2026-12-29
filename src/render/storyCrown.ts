@@ -1,5 +1,8 @@
-import {insignia} from './storyCaptain'
 import { PointLight, Vector3 } from 'three'
+import { escapeCues, exposure } from '../data/storyFilm'
+import { insignia } from './storyCaptain'
+import { shoreMuzzle } from './storyLandmarks'
+import { stagehands, throneLoaded } from './storyThrone'
 import { storyName } from '../i18n/storyCast'
 import { inscriptions as ink } from '../i18n/storyScript'
 import { enamel as p, loop } from './storyProps'
@@ -338,12 +341,12 @@ export function captain(
 ) {
   const root = d.folk('fisher', x, z, turn, receiving ? 'aim' : 'idle', size, y, 'friend')
   const person = d.performer(root)
-  const decoration=insignia(d.cast.friend)
-  const rank=detail(d,'captainStripes',decoration.cuff,x,z,size)
-  const position=new Vector3()
-  const medal=detail(d,'shipBadge',decoration.badge,x,z,size)
+  const decoration = insignia(d.cast.friend)
+  const rank = detail(d, 'captainStripes', decoration.cuff, x, z, size)
+  const position = new Vector3()
+  const medal = detail(d, 'shipBadge', decoration.badge, x, z, size)
   d.fit(() => {
-    root.localToWorld(medal.position.set(0.113, 0.684, 0.162))
+    root.localToWorld(medal.position.set(0.113, 0.684, decoration.depth))
     root.getWorldQuaternion(medal.quaternion)
     person.rightHand.localToWorld(rank.position.set(0, 5, 0))
     person.rightHand.getWorldQuaternion(rank.quaternion)
@@ -371,6 +374,25 @@ function entrust(d: Company, keys: boolean) {
     d.look(tween(8.017, 6.616, zoom), 0, tween(1.676, 1.588, zoom), 0, 0.126)
   })
 }
+// The dedication must already be on the reverse as the plate turns.
+// The close-up holds the same signature in the same position.
+function supperPlate(d: Company, close: boolean) {
+  const size = close ? 1.153 : 1.135
+  const plate = d.print('supper', 0, close ? 0.757 : 1.543, size, Math.PI, close ? 0.963 : 1.345)
+  const label = d.titling(
+    [ink.surrender.slice(0, 20), ink.surrender.slice(20), ink.signature + '   ' + storyName(d.cast.hero)],
+    [0, 0, 0],
+    size * 0.963,
+    0.472,
+  )
+  d.fit(() => {
+    plate.localToWorld(label.position.set(0, 0.62, -0.138))
+    label.rotation.y = plate.rotation.y - Math.PI
+    label.visible = Math.cos(plate.rotation.y) < 0
+  })
+  return plate
+}
+
 export function standards(d: Company) {
   d.set('lane', 11.682, 0, 1.928, 0, 0.194)
   for (let i = 0; i < 3; i++) {
@@ -1177,50 +1199,56 @@ export const crownShots = {
     }
   },
   handoverSketch(d) {
-    d.set('salon', 4.283, 0, 1.684)
+    d.set('salon', 4.61, 0, 1.684)
     d.print('sketch', 0, 0.073, 1.39, 0, 0.811)
     d.troop('friend', 'guard', 1.281, -0.425, -0.233)
   },
   backTurned(d) {
-    d.set('supper', 8.637, 0, 1.464, 0, 0.238)
-    d.prop('bells', 2.862, -1.776, 0.941)
+    d.set('supper', 9.323, 0, 1.579, 0, 0.204)
+    d.prop('bells', 2.862, -3.147, 0.882)
     const officer = captain(d, 0.153, 0.989, -0.65)
+    const { turn: start, beat, beats } = escapeCues
+    const end = start + beats * beat
     d.during((t) => {
-      officer.root.rotation.y = -0.65 + 3.117 * ease(t, 0.587, 1.603)
+      const away = ease(t, start, start + beat) - ease(t, end, end + beat)
+      officer.root.rotation.y = -0.65 + Math.PI * away
     })
-    for (let i = 0; i < 4; i++) {
-      const veteran = d.troop('hero', 'guard', -1.713 - 1.242 * i, -1.111, 1.444, true)
-      d.move(veteran, [4.029 - 1.182 * i, 0, -1.064], 1.272, 3.72)
+    // Let the whole column get clear before the captain looks back.
+    // They pass in front of the steps, never through the bell stand.
+    for (let i = 0; i < beats; i++) {
+      const x = -6.914 - i * 1.597
+      const veteran = d.troop('hero', 'guard', x, -1.011, 1.524, true)
+      d.during((t) => {
+        veteran.position.x = x + (3.592 * Math.min(t, end + beat)) / beat
+      })
     }
   },
   mirror(d) {
-    d.set('supper', 5.358, 0, 1.889)
+    d.set('supper', 5.891, 0, 2.049)
     const q = d.queen('friend', -0.69, 0, 0.413, 'smile')
-    const mirror = d.print('mirror', 0.699, 0.472, 0.947, Math.PI, 1.177)
+    const mirror = d.print('mirror', 0.832, 0.593, 0.947, Math.PI, 1.177)
+    const invitation = d.prop('letter', 0.832, 1.107, 1.486, 0, 1.407)
     d.during((t) => {
-      mirror.rotation.y = Math.PI * (1 - ease(t, 0.311, 2.025))
+      const open = ease(t, 0.327, 1.447)
+      invitation.rotation.z = -0.376 * open
+      invitation.position.y = 1.407 - 1.913 * open
+      mirror.rotation.y = Math.PI * (1 - ease(t, 0.702, 2.283))
       q.pose.head.rotation.y += 0.31 * ease(t, 0.381, 1.355)
     })
   },
   reversePlate(d) {
     const [hero, friend] = talk(d, 'hero', 'friend', 'supper', 'flinch', 'shut')
-    const plate = d.print('supper', 0.461, 0.68, 1.135, 0.145, 1.345)
+    const plate = supperPlate(d, false)
     d.during((t) => {
       const f = ease(t, 0.291, 1.586)
       plate.position.x = tween(d.hand(friend, -1).x, head(hero).x, f)
-      plate.rotation.y = 0.183 + Math.PI * ease(t, 1.566, 2.766)
+      plate.rotation.y = tween(0.183, Math.PI, ease(t, 1.566, 2.766))
       d.look(tween(7.31, 5.464, f), -0.537 * f, 1.976)
     })
   },
   dedication(d) {
     d.set('supper', 3.097, 0, 1.674)
-    d.print('supper', 0, 0.757, 1.153, Math.PI, 0.963)
-    d.titling(
-      [ink.surrender.slice(0, 20), ink.surrender.slice(20), ink.signature + '   ' + storyName(d.cast.hero)],
-      [0, 1.682, 0.936],
-      1.145,
-      0.472,
-    )
+    supperPlate(d, true)
   },
   tableCover(d) {
     d.set('supper', 11.042, 0, 1.704)
@@ -1236,11 +1264,32 @@ export const crownShots = {
     d.prop('seal', -0.473, 0.638, 1.749, 0.072, 1.585)
   },
   gunsHome(d) {
-    d.set('deck', 10.08, 0, 1.248)
+    d.set('deck', 10.221, 0, 1.48, 0, 0.187)
+    const shot = escapeCues.fire
+    // The last two riders have a clear lane beyond the rail. Keep them
+    // off the gun platform while the barrels swing out and recoil.
+    for (const x of [-7.362, -10.649]) {
+      const mount = d.animal(false, x, -4.5, Math.PI / 2, 1.369, true)
+      const rider = d.troop('hero', 'guard', x, -4.5, Math.PI / 2)
+      rider.scale.setScalar(1.015)
+      d.during((t) => {
+        mount.position.x = x + 4.231 * Math.min(t, exposure.wait)
+        rider.position.x = mount.position.x
+        rider.position.y = 1.016 + 0.039 * Math.sin(t * 16 + 2 * x)
+      })
+    }
     for (const i of sides) {
-      const engine = d.troop('hero', 'catapult', i * 2.087, -0.123)
-      d.during((t) => (engine.rotation.y = -i * turn * (1 - ease(t, 0, 1.213))))
-      flash(d, [i * 2.081, 1.76, 1.327], 2.359, p.flame, 1.344, 0.713)
+      const gun = d.prop('shoreGun', i * 2.091, -0.123, 1.19)
+      const flare = flash(d, [0, 0, 0], 3.417, p.flame, shot, 0.549)
+      const core = flash(d, [0, 0, 0], 1.877, p.light, shot, 0.299)
+      d.during((t) => {
+        gun.rotation.y = i * tween(turn * 0.894, -0.205, ease(t, 0, shot - 0.131))
+        gun.position.set(i * 2.091, 0, -0.123)
+        gun.localToWorld(flare.position.set(...shoreMuzzle))
+        core.position.copy(flare.position)
+        const recoil = ease(t, shot, shot + 0.109) - ease(t, shot + 0.143, shot + 0.91)
+        gun.translateZ(-0.641 * recoil)
+      })
     }
   },
   breachRide(d) {
@@ -1250,22 +1299,8 @@ export const crownShots = {
     d.prop('letter', 3.256, 0.14, 0.692, 0.137, 0.945)
     mounted(d, 'hero')
   },
-  throneLoaded(d) {
-    d.set('night', 11.562, 0, 1.977, 0, 0.214)
-    d.ship('friend', 0, 0, 0.043, 1.378, false, true)
-    d.queen('friend', -2.125, 0.48, 0.21, 'show', 2, 0.879, 1.207)
-    d.move(d.prop('throne', 1.226, 0, 1.182, 0, 4.057), [1.226, 1.181, 0.833], 0, 2.56)
-  },
-  stagehands(d) {
-    d.set('deck', 9.437, 0, 1.574)
-    for (let i = 0; i < 6; i++) {
-      const x = (i - 2.5) * 1.391
-      d.folk(i === 5 ? 'carpenter' : 'porter', x, -0.418, -0.184 * x, 'work', 1.289)
-      d.prop('shield', x, 0.33, 1.155, -0.125 * x, 0.132)
-      fire(d, x, -1.184, 2.265)
-      flash(d, [x, 1.321, 0.823], 1.07, p.light, 0.341 + i * 0.222, 0.703)
-    }
-  },
+  throneLoaded,
+  stagehands,
   homeFog(d) {
     home(d)
     const cord = detail(

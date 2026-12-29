@@ -1,8 +1,8 @@
 # Slayer… I Barely Know Her!
 
-## Both campaigns · 28 December 2026
+## Both campaigns · 29 December 2026
 
-**Continue on integrated local main.** The escape is committed locally in `e257903`. See the [handover for the next chat](HANDOVER.md).
+**Use existing main.** Read the [current checks](QUALIFICATION.md), [handover](HANDOVER.md) and [phase tracker](../docs/PROGRESS.md).
 
 ✓ Done and checked　 ○ Still to do
 
@@ -29,7 +29,10 @@
 
 ### Gameplay and polish
 
-- ○ **Crown 6** · Rerun the 760 cast cases after moving the riders and finish the browser, sound and visual review.
+- ✓ **Crown 6** · [760 wins after moving the riders](QUALIFICATION.md#escape-from-the-supper), 32 timing checks and eight successful retries.
+- ✓ **Crown 6** · Followed the four beats in Chrome and checked the signature, keyboard controls, reload and both tactics at the supper.
+- ✓ **Crown 6** · [Both field layouts, cast, ships and moving props](REVIEW.md#the-escape-on-integrated-main).
+- ○ **Listener** · Judge the beats and voices over the score.
 - ○ **Crown 7** · Test the occupied capital, both approaches, both relief forces and both mobilisation paths together.
 - ○ **Crown 1, 4 and 5** · Finish the rescue, lock pursuit and aviary review with varied casts and deliberate losses.
 - ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
@@ -55,6 +58,6 @@
 
 - ✓ Verify all 12 recordings against the manuscript and play them in Chrome. All 14 dialogue checks passed.
 
-All 12 lines have approval. The trailer sources stay private. Publishing and deployment stay with you.
+All 12 lines have approval. The trailer sources stay private. The [release checklist](../docs/RELEASE_STATUS.md) tracks the published beta. A wider release still needs field review.
 
 [Bring Your Own Crown](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md) · [Neighbourhood Takeover](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md) · [Visual review](REVIEW.md) · [Saves](SAVES.md)

@@ -45,8 +45,8 @@ export function engrave(run: Run, edition: Edition, renderer: T.WebGLRenderer) {
   }
   let aim = 1.54
   if (duo) {
-    sitter(run.hero, -0.934, 0.69, false)
-    sitter(run.friend, 0.905, -0.872, plate)
+    sitter(run.hero, -0.934, edition === 'sketch' ? 0.465 : 0.69, false)
+    sitter(run.friend, 0.905, edition === 'sketch' ? -0.463 : -0.872, plate)
     if (edition === 'blank') {
       const disk = new T.Mesh(
         new T.CircleGeometry(0.82, 32),
@@ -57,8 +57,14 @@ export function engrave(run: Run, edition: Edition, renderer: T.WebGLRenderer) {
     }
     if (edition === 'sketch') {
       const keys = propModel('keys')
-      keys.position.set(0, 1.058, 1.12)
-      room.add(keys)
+      // A printed shadow keeps the spare keys distinct from gold sleeves
+      // and the parchment, even on the smallest handover sketch.
+      keys.scale.setScalar(1.386)
+      keys.position.set(0, 0.877, 1.511)
+      const shadow = new T.Mesh(keys.geometry, new T.MeshBasicMaterial({ color: enamel.bark }))
+      shadow.scale.copy(keys.scale)
+      shadow.position.copy(keys.position).add(new T.Vector3(0.048, -0.045, -0.183))
+      room.add(shadow, keys)
     }
   } else {
     const q = sitter(run.friend, 0, 0.235, false)

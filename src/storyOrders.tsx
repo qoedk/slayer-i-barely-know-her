@@ -167,7 +167,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           {mark === 'orchestra' &&
             link(
               locationOf(mark),
-              h.shortCut + ' · ' + Math.floor(b.held / breakout.beat) + '/' + breakout.beats,
+              h.shortCut + ' · ' + Math.ceil(b.held / breakout.beat) + '/' + breakout.beats,
             )}
           {(['admirals', 'cavalry'] as const).map((key) => {
             const party = b.cargo.find((c) => c.source === key)

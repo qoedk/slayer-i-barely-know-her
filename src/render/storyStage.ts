@@ -380,13 +380,16 @@ export class Company {
     y = 0,
     id?: Character,
   ) {
-    const fabric = id ? courtFor(this.cast[id]).art.villagers : 'wool'
-    const k = this.key('v.' + role + '.' + fabric)
-    if (!this.villagers.has(k))
-      this.villagers.set(
-        k,
-        makeVillager(role, role === 'baker' ? 63 : role === 'carpenter' ? 32 : k.length, false, fabric),
-      )
+    const art = id ? courtFor(this.cast[id]).art : undefined
+    const fabric = art?.villagers ?? 'wool'
+    // Keep the original cast seed. Some courts share cloth but have different
+    // bodies, so their actors cannot share the same costume between shots.
+    const costume = 'v.' + role + '.' + fabric
+    const k = this.key(art ? costume + '.' + art.architecture : costume)
+    if (!this.villagers.has(k)) {
+      const seed = role === 'baker' ? 63 : role === 'carpenter' ? 32 : (costume + '.0').length
+      this.villagers.set(k, makeVillager(role, seed, false, fabric, false, art?.architecture))
+    }
     const v = this.villagers.get(k)!
     this.place(v.root, x, z, size, turn, y)
     const shade = this.place(

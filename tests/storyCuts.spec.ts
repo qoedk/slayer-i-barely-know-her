@@ -1,9 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
-import { commander } from './storyBrowser'
+import { commander, listenForEscape } from './storyBrowser'
 import { play, fromRoute } from './storyPlay'
 import { readRecord } from '../src/sim/storyRecords'
 import { decode, snapshot } from '../src/match'
-import type { Run } from '../src/sim/stories'
+import { setupFor, type Run } from '../src/sim/stories'
+import { start } from '../src/sim/harbour'
+import { prepare } from '../src/sim/storyBattle'
 
 const key = (r: Run) => 'ravenfjord.campaign.1.' + r.story
 // These fixtures go through tick-based movement, commands and the save reader.
@@ -456,3 +458,103 @@ for (const river of [true, false])
     await page.screenshot({ path: info.outputPath('march.jpg'), type: 'jpeg', quality: 94 })
     expect(errors).toEqual([])
   })
+
+test('The supper evidence and both ways out keep their cast, order and controls', async ({ page }, info) => {
+  test.setTimeout(235000)
+  await listenForEscape(page)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const film = page.locator('.story-film')
+  const canvas = film.locator('canvas[data-shot]')
+  const caption = film.locator('.film-caption .passage')
+  const next = film.locator('.film-controls .gold')
+  async function still(shot: string) {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(film.getByRole('button', { name: 'Pause scene' })).toHaveCount(0)
+    await expect(canvas).toHaveAttribute('data-shot', shot)
+    await page.screenshot({ path: info.outputPath(shot + '-still.jpg'), type: 'jpeg', quality: 93 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+  async function check(shot: string, text: RegExp, wait = 0) {
+    await expect(canvas).toHaveAttribute('data-shot', shot, { timeout: 50000 })
+    await expect(caption).toHaveText(text)
+    await expect(next).toBeFocused()
+    const blocked = await film.locator('button:enabled').evaluateAll((buttons) =>
+      buttons
+        .filter((b) => {
+          const r = b.getBoundingClientRect()
+          return !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        })
+        .map((b) => b.textContent),
+    )
+    expect(blocked).toEqual([])
+    if (wait) await page.waitForTimeout(wait)
+    await page.screenshot({
+      path: info.outputPath(shot + '-' + page.viewportSize()!.width + '.jpg'),
+      type: 'jpeg',
+      quality: 93,
+    })
+  }
+  for (const small of [false, true]) {
+    const r = small
+      ? { ...fromRoute('BAAABAB', 5), hero: 13, friend: 18 }
+      : { ...fromRoute('AAAAABB', 5), hero: 14, friend: 19 }
+    const choice = small ? 'B' : 'A'
+    await page.setViewportSize(small ? { width: 1024, height: 640 } : { width: 1280, height: 720 })
+    await page.emulateMedia({ reducedMotion: small ? 'reduce' : 'no-preference' })
+    const s = start(setupFor(r))
+    const b = prepare(s, r)
+    const file = JSON.stringify({
+      version: 1,
+      revision: 'start',
+      run: r,
+      battle: b,
+      world: snapshot(s, ''),
+      history: [],
+    })
+    expect(readRecord(file, r.story).battle?.mode).toBe('brief')
+    await page.goto('./?campaigns')
+    await page.evaluate(({ name, file }) => localStorage.setItem(name, file), { name: key(r), file })
+    await page.goto('./?story=byoc')
+    await check('turncoats', /turn their cloaks/)
+    await page.keyboard.press('ArrowRight')
+    await check('handoverSketch', /handing her the spare keys/)
+    await page.keyboard.press('ArrowRight')
+    await check('mirror', /Inside is a mirror/, small ? 0 : 2800)
+    await page.keyboard.press('ArrowRight')
+    await check('reversePlate', /original plate/, small ? 0 : 3150)
+    await page.keyboard.press('ArrowRight')
+    await check('dedication', /Your signature/)
+    await page.keyboard.press('ArrowLeft')
+    await expect(canvas).toHaveAttribute('data-shot', 'reversePlate')
+    await page.keyboard.press('ArrowRight')
+    await expect(canvas).toHaveAttribute('data-shot', 'dedication')
+    await page.reload()
+    await check('dedication', /You signed it/)
+    await page.keyboard.press('ArrowRight')
+    if (small) await check('sealPass', /through the gallery/)
+    else {
+      await check('tableCover', /guests hold the line/)
+      await page.keyboard.press('ArrowRight')
+      await check('backTurned', /exactly four beats/, 3900)
+      await expect(page.locator('html')).toHaveAttribute('data-turns', '++++')
+      await still('backTurned')
+    }
+    await closing(page, r, choice)
+    if (small) await check('breachRide', /stable court/)
+    else {
+      await check('gunsHome', /guns on the blockade/, 1500)
+      await expect(page.locator('html')).toHaveAttribute('data-shots', '+')
+      await still('gunsHome')
+    }
+    await page.keyboard.press('ArrowRight')
+    await check('throneLoaded', /Queenless Throne/, small ? 0 : 1950)
+    await page.keyboard.press('ArrowRight')
+    await check('stagehands', /turning the sun up/, small ? 0 : 4220)
+    const book = readRecord((await page.evaluate((k) => localStorage.getItem(k), key(r)))!, r.story)
+    expect(book.run.orders).toBe(r.orders + choice)
+    expect(book.run.friend).toBe(r.friend)
+    expect(book.history).toEqual([])
+  }
+  expect(errors).toEqual([])
+})

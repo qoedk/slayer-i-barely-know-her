@@ -805,6 +805,7 @@ function beacon(g: Batch) {
 }
 // The shore pieces pivot towards the ship. A wide blue carriage, open
 // bronze muzzle, trunnions and low wheels keep the barrel legible above.
+export const shoreMuzzle: V = [0, 1.591, 1.833]
 function shoreGun(g: Batch) {
   g.box([0, 0.453, 0], [1.28, 0.305, 1.843], teak)
   for (const d of both) {
@@ -821,7 +822,7 @@ function shoreGun(g: Batch) {
   g.ball([0, 0.963, -0.625], [0.484, 0.46, 0.484], iron)
   g.rod([0, 0.98, -0.621], [0, 1.543, 1.617], 0.438, iron, 0.292, 12)
   g.rod([0, 1.496, 1.454], [0, 1.567, 1.741], 0.37, gold, 0.454, 12)
-  g.rod([0, 1.569, 1.746], [0, 1.591, 1.833], 0.279, 0x15152b, 0.286, 12)
+  g.rod([0, 1.569, 1.746], shoreMuzzle, 0.279, 0x15152b, 0.286, 12)
   for (const z of [-0.621, 0.042, 0.97]) {
     const r = 0.427 - 0.064 * z
     g.rod([0, 1.137 + 0.25 * z, z], [0, 1.171 + 0.25 * z, z + 0.114], r, bronze, r, 12)

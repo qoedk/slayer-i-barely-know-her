@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · Crown 6 escape and fleet
+
+- [Phase 3 live](RELEASE_STATUS.md#verified-deployments) at `849b39e` with 1,398 tests. Both Canopy starts passed. The Hard player liked the challenge on the earlier beta. Keep the two human rematches on the revised Hall rules open.
+- [Escape and retry evidence](../campaigns/QUALIFICATION.md#escape-from-the-supper) adds three Crown tables. All 760 casts won after 15,751 checkpoint reads. Repeated 32 timing runs and eight deliberate losses with retries. An isolated comparison traced the differences to the fixed mounted speed. Resumed 54 old records. No changes to either book’s keys, save data or simulation rules. Only formatting changed in `src/sim/storyBattle.ts` and `storyRecords.ts`.
+- `src/data/storyFilm.ts`, `src/storyFilm.tsx`, `storyOrders.tsx` and `storyPercussion.ts` keep the four beats together. The display used to show zero on the first click and omit the fourth. In `src/render/`, `storyCaptain`, `storyStage`, `storyCrown`, `storyPrint`, `storyCinema`, `storyThrone`, `storyLandmarks`, `storyNaval` and `storyPrison` follow the actual court, keep the captain recognisable, show the signed plate and match both guns to their field models. New `escapeCues`, `stills` and `cargoDeck` control the stage. [Visual review](../campaigns/REVIEW.md#the-escape-on-integrated-main) records the roof and weapon corrections, moving props, all 20 ships, four ages and both widths.
+- `tools/storyFields.spec.ts` now prepares moving controls from actual holds and salvos. 30 field checks passed, including `galleryOpen` and `opened` at each size. The four focused test files passed 41 checks including real hull geometry in `tests/storyDeck.test.ts`. Checked types, lint, production build and both focused Chrome tests in `storyCuts` and `storyOrchestra` with the shared browser sound observer. Updated the campaign index, checklist, handover, Crown progress, plan and tracker.
+- Open in this phase are Crown 7, revisits, finales, recovery, both sets of journeys and publication. Keep the listener check for the four beats, approved voices and score. This is a local checkpoint on main.
+
 ## 2026-12-29 · Codex · Phase 3 · Hall warning and defence orders
 
 - Confirmed [Phase 2 live](RELEASE_STATUS.md#verified-deployments) at `563ad91` after 1,397 tests. Verified the served index and three starts on Mistbound Mount. The player confirmed that Hard on the earlier Canopy beta was a good challenge.

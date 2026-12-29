@@ -176,9 +176,12 @@ function validBreakout(s: State, b: Battle, r: Run) {
     // Original five-stop saves have no prison ownership, gates or timer.
     // A damaged new save with its prison record removed is not a legacy save.
     const rescued = b.heldSites.filter((m) => m === 'admirals' || m === 'cavalry')
-    const support = b.heldSites.filter((m) => m === 'tables' || m === 'seal' || m === 'orchestra' || m === rescued[0])
+    const support = b.heldSites.filter(
+      (m) => m === 'tables' || m === 'seal' || m === 'orchestra' || m === rescued[0],
+    )
     const entered = b.phase + Number(b.wave)
-    const entry = entered >= 2 && r.orders[0] === 'A' ? 'orchestra' : entered && r.orders[4] === 'B' ? 'seal' : undefined
+    const entry =
+      entered >= 2 && r.orders[0] === 'A' ? 'orchestra' : entered && r.orders[4] === 'B' ? 'seal' : undefined
     return (
       b.control === undefined &&
       b.deadline === undefined &&

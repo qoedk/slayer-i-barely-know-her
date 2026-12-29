@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { marchSounds } from './data/storyFilm'
+import { escapeCues, marchSounds } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
 import { performanceFor } from './i18n/storyVoices'
 import { storyText as t } from './i18n/stories'
@@ -84,6 +84,12 @@ export function Picture({ run, shot, take = 0, paused = false, staticPose = fals
   )
 }
 function effects(beat: Beat): readonly (readonly [number, string])[] {
+  if (beat.shot === 'backTurned')
+    return Array.from(
+      { length: escapeCues.beats },
+      (_, i) => [(escapeCues.turn + i * escapeCues.beat) * 1000, 'knock'] as const,
+    )
+  if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
   if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
   if (beat.shot === 'tapThree') return marchSounds.knocks
   return beat.effect ? [[0, beat.shot === 'cancel' ? 'knock' : beat.effect]] : []

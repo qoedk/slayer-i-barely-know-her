@@ -5,15 +5,15 @@ import type { Battle } from './sim/storyBattle'
 
 // Field sound is read only after the tick that caused it. No count
 // depends on playback, and a load never repeats the previous impact.
-export function fieldBeat(b: Battle,tick:number){
-  if(b.siege)return palaceBeat(b,tick)
-  if(b.departure?.shell?.tick===tick||b.postHouse?.shot?.tick===tick)return 'clash'
-  const prison=b.breakout
-  if(!prison)return
-  if(prison.shot?.tick===tick)return 'clash'
-  if(prison.sunk===tick)return 'splash'
-  if(prison.opened===tick||prison.freed===tick||prison.saved===tick)return 'knock'
-  if(b.phase===1&&b.control?.gallery===undefined&&b.held%breakout.beat===1)return 'knock'
+export function fieldBeat(b: Battle, tick: number) {
+  if (b.siege) return palaceBeat(b, tick)
+  if (b.departure?.shell?.tick === tick || b.postHouse?.shot?.tick === tick) return 'clash'
+  const prison = b.breakout
+  if (!prison) return
+  if (prison.shot?.tick === tick) return 'clash'
+  if (prison.sunk === tick) return 'splash'
+  if (prison.opened === tick || prison.freed === tick || prison.saved === tick) return 'knock'
+  if (b.phase === 1 && b.control?.gallery === undefined && b.held % breakout.beat === 1) return 'knock'
 }
 
 const drum = new Map<number, string>(

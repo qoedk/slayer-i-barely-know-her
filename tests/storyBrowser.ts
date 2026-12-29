@@ -1,4 +1,24 @@
 import { expect, type Page } from '@playwright/test'
+
+// Listen for each effect's high transient without replacing the oscillator,
+// its envelope or the real audio output. Separate the film from live orders.
+export async function listenForEscape(page: Page) {
+  await page.addInitScript(() => {
+    const pitch = AudioParam.prototype.setValueAtTime
+    AudioParam.prototype.setValueAtTime = function (hz, at) {
+      if (hz === 1177 || hz === 1530) {
+        const log = document.documentElement.dataset
+        const shot = document.querySelector<HTMLCanvasElement>('.story-film canvas')?.dataset.shot
+        if (shot === 'backTurned' && hz === 1177) log.turns = (log.turns ?? '') + '+'
+        if (shot === 'gunsHome' && hz === 1530) log.shots = (log.shots ?? '') + '+'
+        if (!shot && hz === 1177 && window.__game)
+          log.knocks = (log.knocks ? log.knocks + ' ' : '') + window.__game.stats().tick
+      }
+      return pitch.call(this, hz, at)
+    }
+  })
+}
+
 export function commander(page: Page) {
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const hud = page.locator('aside.chronicle.orders')

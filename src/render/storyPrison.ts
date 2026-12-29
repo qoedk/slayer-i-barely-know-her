@@ -1,4 +1,4 @@
-import type * as T from 'three'
+import * as T from 'three'
 import { settings as cfg, type Point } from '../data/harbour'
 import type { Scenic } from '../data/storyScenery'
 import { breakout as op, field } from '../data/stories'
@@ -11,6 +11,8 @@ import type { Run } from '../sim/stories'
 import { crossingHeight } from '../sim/terrain'
 import { model } from './war'
 import { Batch } from './craft'
+import { shoreMuzzle } from './storyLandmarks'
+import { enamel } from './storyProps'
 import { makeVillager } from './villagers'
 import { insignia } from './storyCaptain'
 import { makeQueen } from './queen'
@@ -20,7 +22,7 @@ type Artist = (kind: Scenic, p: Point, height?: number, scale?: number, angle?: 
 const y = cfg.height
 export function prisoners(group: T.Group, s: State, r: Run, b: Battle, make: Artist) {
   const x = b.breakout!
-  const actions: ((t: number) => void)[] = [volley(group, b, s)]
+  const actions: ((t: number) => void)[] = []
   const guard = (owner: number, p: Point, angle: number) => {
     const soldier = model('guard', owner === r.friend, 2, courtFor(owner).art, 0, true).rig.root
     soldier.position.set(p.x, y, p.z)
@@ -57,30 +59,62 @@ export function prisoners(group: T.Group, s: State, r: Run, b: Battle, make: Art
   if (r.orders[0] === 'A') {
     const p = at('orchestra')
     make('bells', { x: p.x, z: p.z - 3.585 }, y, 0.919)
-    const coat=courtFor(r.friend).art.villagers
-    const veteran=makeVillager('fisher',('v.fisher.'+coat+'.0').length,false,coat,true)
-    const captain=veteran.root
-    const bearing=insignia(r.friend),bars=new Batch(true),medal=new Batch(true)
+    const { villagers: coat, architecture } = courtFor(r.friend).art
+    const veteran = makeVillager(
+      'fisher',
+      ('v.fisher.' + coat + '.0').length,
+      false,
+      coat,
+      true,
+      architecture,
+    )
+    const captain = veteran.root
+    const bearing = insignia(r.friend),
+      bars = new Batch(true),
+      medal = new Batch(true)
     bearing.cuff(bars)
     bearing.badge(medal)
-    const rank=bars.mesh(),badge=medal.mesh()
+    const rank = bars.mesh(),
+      badge = medal.mesh()
     captain.scale.setScalar(1.678)
-    captain.position.set(p.x-2.268,y,p.z-1.812)
-    badge.position.set(.113,.684,.162)
+    captain.position.set(p.x - 3.59, y, p.z - 1.615)
+    badge.position.set(0.113, 0.684, bearing.depth)
     captain.add(badge)
     rank.scale.setScalar(1.678)
-    group.add(captain,rank)
-    const batons = Array.from({ length: op.beats }, (_, i) =>
-      make('trumpet', { x: p.x + 1.276 + i * 0.598, z: p.z - 2.169 }, y + 0.913, 0.648, 0.283),
-    )
+    group.add(captain, rank)
+    // Stand the horns on the river side, clear of the bandstand roof
+    // and the soldiers gathering on the marker. Each bell lifts on its cue.
+    const stand = new Batch(true)
+    const row = { x: p.x - 5.067, z: p.z - 0.229 }
+    const spacing = 1.126
+    stand.box([0, 0.415, 0], [0.867, 0.218, op.beats * spacing], enamel.teak)
+    for (const end of [-1, 1]) {
+      const z = (end * (op.beats - 1) * spacing) / 2
+      stand.box([0, 0.207, z], [0.696, 0.414, 0.297], enamel.bronze)
+    }
+    const horns = Array.from({ length: op.beats }, (_, i) => {
+      const z = (i - (op.beats - 1) / 2) * spacing
+      stand.rod([0, 0.521, z], [0, 1.281, z], 0.087, enamel.gold)
+      const horn = make('trumpet', { x: row.x, z: row.z + z }, y + 0.86, 1, 0.946)
+      horn.rotation.order = 'YXZ'
+      return horn
+    })
+    const rack = stand.mesh()
+    rack.position.set(row.x, y, row.z)
+    group.add(rack)
     actions.push((t) => {
       const f = b.phase >= 2 ? 1 : b.phase === 1 ? b.held / (op.beats * op.beat) : 0
-      captain.rotation.y = 0.13 + Math.PI * Math.min(1, f * 1.584)
-      veteran.animate(t,'idle')
-      veteran.rightHand.localToWorld(rank.position.set(0,5,0))
+      const turn =
+        b.phase === 1 ? Math.min(1, op.beats * f) : b.phase === 2 ? Math.max(0, 1 - b.elapsed / op.beat) : 0
+      captain.rotation.y = 0.13 + Math.PI * turn
+      veteran.animate(t, 'idle')
+      veteran.rightHand.localToWorld(rank.position.set(0, 5, 0))
       veteran.rightHand.getWorldQuaternion(rank.quaternion)
-      batons.forEach((horn, i) => {
-        horn.rotation.x = 0.622 - Math.min(1, Math.max(0, op.beats * f - i)) * 1.279
+      horns.forEach((horn, i) => {
+        horn.rotation.x = 0.575 - Math.min(1, Math.max(0, (op.beats * f - i) * 4)) * 1.643
+        // Hinge through the tube, 0.42 above the prop origin.
+        horn.position.set(row.x, y + 1.28, row.z + (i - (op.beats - 1) / 2) * spacing)
+        horn.translateY(-0.42)
       })
     })
   } else {
@@ -94,18 +128,31 @@ export function prisoners(group: T.Group, s: State, r: Run, b: Battle, make: Art
     })
   }
   const sea = at('turnGuns')
+  const muzzles: T.Vector3[] = []
   for (const i of [-1, 1]) {
     const p = { x: sea.x - 1.805, z: sea.z + 1.827 * i }
     const gun = make('shoreGun', p, y, 1.19)
+    const muzzle = new T.Vector3()
+    muzzles.push(muzzle)
     actions.push(() => {
       const age = x.shot ? s.tick - x.shot.tick : Infinity
       const f = x.cutter ? Math.min(1, (s.tick - x.freed!) / op.flight) : 0
-      const angle = Math.atan2(op.blockade.x - p.x, op.blockade.z - p.z) * f + 1.873 * (1 - f)
-      const kick = 0.668 * Math.max(0, 1 - age / op.flight) ** 2
+      const target = x.shot?.to ?? op.blockade
+      const angle = Math.atan2(target.x - p.x, target.z - p.z) * f + 1.873 * (1 - f)
+      const kick = 0.668 * Math.min(1, age / 2) * Math.max(0, 1 - age / op.flight) ** 2
       gun.rotation.y = angle
-      gun.position.set(p.x - kick * Math.sin(angle), y, p.z - kick * Math.cos(angle))
+      // Reconstruct the firing position before the recoil, even on a
+      // checkpoint loaded while the shot is already over the water.
+      gun.position.set(p.x, y, p.z)
+      muzzle
+        .set(...shoreMuzzle)
+        .multiply(gun.scale)
+        .applyQuaternion(gun.quaternion)
+        .add(gun.position)
+      gun.translateZ(-kick)
     })
   }
+  actions.push(volley(group, b, s, muzzles))
   const stable = at('stableCourt')
   make('stables', { x: stable.x - 4.796, z: stable.z + 1.114 }, y, 1.11, -0.269)
   const lever = make('capstan', { x: stable.x + 2.816, z: stable.z - 1.069 }, y, 1.11)

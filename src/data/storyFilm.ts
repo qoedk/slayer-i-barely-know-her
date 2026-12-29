@@ -1,4 +1,5 @@
-import type { Point } from './harbour'
+import { settings, type Point } from './harbour'
+import { breakout } from './stories'
 import { locationOf as at, properties } from './storyMaps'
 
 export const lighting = {
@@ -23,6 +24,47 @@ export const exposure = {
   far: 65,
   width: 9.1,
   angle: 0.133,
+}
+
+// The captain looks away for the same four beats as on the field. The
+// cannon strike belongs to the flash, after the barrels have swung round.
+export const escapeCues = {
+  turn: 0.6,
+  beat: breakout.beat / settings.tick,
+  beats: breakout.beats,
+  fire: 1.344,
+} as const
+
+// Keep the action described in the caption visible with reduced motion.
+// The riders and escort have left the scene by the usual closing frame.
+export const stills: Readonly<Partial<Record<string, number>>> = {
+  backTurned: escapeCues.turn + (escapeCues.beats * escapeCues.beat) / 2,
+  gunsHome: escapeCues.fire + 0.163,
+}
+
+// Local deck coordinates, measured on the moored warships. Leave the
+// stern pavilion standing, and put the queen on the forecastle where
+// there are raised structures at both ends.
+export function cargoDeck(hull: string) {
+  if (hull === 'junk' || hull === 'cog')
+    return {
+      fore: -0.85,
+      aft: 0.85,
+      height: hull === 'junk' ? 0.921 : 1.343,
+      chair: 0,
+      queen: -2,
+      bridge: hull === 'junk' ? 1.91 : 1.93,
+    }
+  if (hull === 'coaster' || hull === 'sun barge')
+    return { fore: -1.977, aft: 0.823, height: 1.313, chair: 0.029, queen: -1.468 }
+  const raised = ['canoe', 'nautilus', 'sambuk', 'riverBarge', 'triremeRace', 'skyLens']
+  return {
+    fore: -1.557,
+    aft: 1.513,
+    height: raised.includes(hull) ? 1.461 : 1.196,
+    chair: 0.686,
+    queen: -0.961,
+  }
 }
 
 // Offsets in milliseconds for the band’s percussion, using the existing

@@ -42,13 +42,23 @@
 - ✓ Reloaded a Hard breach · tested the Amazon defence order
 - ✓ All 20 warning hints · 76 focused checks and 8 browser tests
 - ○ Player needed · 2027, Amazons vs Axiom, Medium then Hard
-- ◉ Publishing and checking both live Canopy starts
+- ✓ [Live `849b39e`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52419244865) · 1,398 tests and both Canopy starts passed
 
 ## Phase 4 · Campaign checks
 
 - ✓ Finished 54 older campaign saves
-- ○ Check 760 escapes, retries and story views
-- ○ Finish both routes, finales and recovery
+- ✓ All 760 escapes · 15,751 checkpoint restores
+- ✓ [32 timings and eight retries](../campaigns/QUALIFICATION.md) · traced rider differences
+- ✓ Captain, shore guns, signed plate and throne · four clicks matched
+- ○ Listener needed · knocks and voices over the score
+- ✓ Both escape scenes · keyboard, captions and reload
+- ✓ 30 field checks · both sizes, both gates and March commands
+- ✓ All 20 ships and signatures · 654 animation frames
+- ✓ 41 focused tests · both escape endings and live cues
+- ◉ Crown 7 · check eight ways to retake the capital
+- ○ Crown 1, 4 and 5 · rescues, lock and aviary
+- ○ Both campaigns · six finales, both tactics and recovery
+- ○ Replay all six journeys from home in Chrome
 - ○ Commit, push and verify live
 
 ## Phase 5 · Release checks

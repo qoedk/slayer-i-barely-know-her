@@ -5,7 +5,7 @@ import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
 import { splitEscort } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
-import { evening } from '../src/data/stories'
+import { breakout, evening } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
 import { advance, filterCommands } from '../src/sim/storyBattle'
 import { plan } from '../src/sim/storyPlan'
@@ -56,18 +56,18 @@ const views: View[] = [
   ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
   ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
   ['cordon', 'AABAABB', 6, 'B', 'admirals', 57],
-  ['firstTable', 'AAAAABB', 6, 'A', 'tables', 86, 'Covering fire'],
+  ['firstTable', 'AAAAABB', 6, 'A', 'tables', 16, 'Covering fire'],
   ['ring', 'BAAABAB', 6, 'A', 'seal', 71, 'Show the signet'],
-  ['musicbox', 'AAAAABB', 6, 'A', 'orchestra', 70, 'Captain'],
+  ['musicbox', 'AAAAABB', 6, 'A', 'orchestra', 1, 'Captain'],
   ['sideGate', 'BAAAABB', 6, 'B', 'gallery', 85, 'Gallery doors'],
-  ['galleryOpen', 'BAAABAB', 6, 'A', 'gallery', 191],
+  ['galleryOpen', 'BAAABAB', 6, 'A', 'gallery', 1, 'Gallery doors'],
   ['admiralty', 'AAAAABB', 6, 'A', 'admirals', 38, 'Admirals'],
   ['saddle', 'AAAAABB', 6, 'B', 'cavalry', 63, 'Riders'],
   ['cutter', 'AAAAABB', 6, 'A', 'turnGuns', 58, 'Blockade'],
-  ['discharge', 'AAAAABB', 6, 'A', 'turnGuns', 72],
-  ['handle', 'BAAAABB', 6, 'B', 'stableCourt', 84],
+  ['discharge', 'AAAAABB', 6, 'A', 'turnGuns', 1],
+  ['handle', 'BAAAABB', 6, 'B', 'stableCourt', 1],
   ['lifted', 'AAAAABB', 6, 'B', 'admirals', 36, 'Riders'],
-  ['release', 'AAAAABB', 6, 'B', 'quay', 152, 'Admirals'],
+  ['release', 'AAAAABB', 6, 'B', 'quay', 1, 'Admirals'],
   ['rearguard', 'BAAABAB', 6, 'A', 'quay', 130],
   ['workers', 'AAAAABB', 7, 'B', 'barracks', 68],
   ['coffin', 'BAAAABB', 8, 'A', 'coffin', 47, 'Hull'],
@@ -175,6 +175,12 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
         !plan(r, b.pending).stages[b.phase]?.targets.includes(goal)
       )
         return
+      // Frame actual cues instead of guessing when every army will
+      // reach a post. Leave time to pan and issue a real HUD command.
+      if (name === 'galleryOpen' && b.held !== Math.floor(breakout.galleryHold / 2)) return
+      if (name === 'handle' && b.held !== Math.floor(breakout.stableHold / 3)) return
+      if (name === 'musicbox' && b.held !== 1) return
+      if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
       if (name === 'air' || name === 'banking' || name === 'garden') {
         // A live halt prevents the camera or slow screenshot from
         // outlasting the 16-tick window between unloading and capture.

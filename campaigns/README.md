@@ -1,8 +1,8 @@
-# WIP campaigns
+# Campaigns
 
-27 December 2026 · *Slayer… I Barely Know Her!* · Full spoilers
+29 December 2026 · *Slayer… I Barely Know Her!* · Full spoilers
 
-**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. The playable implementation is in review on `codex/both-campaigns`. [Build both campaigns](BUILD_BOTH.md) is the original commission. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md), [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md), [visual comparisons](REVIEW.md) and [save guide](SAVES.md) for current evidence. The owner has approved all 12 Takeover lines. See [dialogue checks](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md#28-december--approved-dialogue) for levels, cue conditions and playback tests.
+**Start here for campaign work.** These are two independent stories. Each folder holds the full treatment, the decisions and a brief for building that campaign. Both stories are on existing main and in the [public beta](../docs/RELEASE_STATUS.md#verified-deployments). Use the [current test results](QUALIFICATION.md) and [handover](HANDOVER.md). The earlier branch at `f615fa0` preserves the implementation before integration. [Build both campaigns](BUILD_BOTH.md) is the original commission. See the [Crown trials](Campaign%20-%20Bring%20Your%20Own%20Crown/PROGRESS.md), [Takeover trials](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md), [visual comparisons](REVIEW.md) and [save guide](SAVES.md) for current evidence. The owner has approved all 12 Takeover lines. See [dialogue checks](Campaign%20-%20Neighbourhood%20Takeover/PROGRESS.md#28-december--approved-dialogue) for levels, cue conditions and playback tests.
 
 | Campaign | Read the story | Work on the choices | Build just this one |
 | --- | --- | --- | --- |
