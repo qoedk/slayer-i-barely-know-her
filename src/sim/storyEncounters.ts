@@ -124,10 +124,7 @@ export function setPiece(s: State, r: Run, b: Battle) {
       break
     case 'byoc7':
       grant(b, 'hall', r.friend)
-      if (r.orders[0] === 'A') {
-        lineUp(s, b, at('workers'))
-        for (const w of s.workers.slice(0, fleet.passengers)) w.captive = true
-      }
+      if (r.orders[0] === 'A') lineUp(s, b, at('workers'), true)
       break
     case 'takeover1':
       guests(s, b)

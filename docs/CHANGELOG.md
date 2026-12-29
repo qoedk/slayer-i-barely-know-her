@@ -4,6 +4,14 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · Returning home in Crown 7
+
+- `src/sim/storyEvents.ts`, `storyEncounters.ts` and `storyRecords.ts` separate all six prisoners and track the relief, the paid barracks and the change of command. A manually placed barracks near the mark counts. Cancellation and demolition still allow a save. Reads accept the earlier empty `roll` and old positions. No new storage keys or data version. [296 records from the Phase 3 beta](../campaigns/QUALIFICATION.md#continuing-the-old-assault) kept their exact outcomes and victory ticks.
+- Shared `canOrderWorker` and `idleWorker` checks in `src/sim/settlement.ts`, `realm.ts`, `scouting.ts`, `src/strategy.ts`, controls, tutorial, technology tree and telemetry exclude captives from orders, sight, favour and idle work. `src/storyOrders.tsx`, `src/i18n/storyField.ts` and `storyScript.ts` show the real hull, correct route, occupied capital, rescue and construction. `src/game.ts`, `src/data/storyScenery.ts` and `src/render/storyField.ts` separate the approaches, grille and banner. See the [field review](../campaigns/REVIEW.md#the-occupied-capital).
+- `tools/storyCasting.ts`, `storyFields.spec.ts` and `tests/storyHome.test.ts` cover the eight routes and owner, rescue, control and cost checks. [All 760 casts](../campaigns/QUALIFICATION.md#return-to-the-capital) won twice, with 11,140 reads each time. The new walk changed 398 rescue finishing times. The 64 extended waits retained five slow ship losses. All eight intentional defeats retried successfully. Recorded five tables, eight comparisons, twelve field checks at two sizes and 2,332 sampled frames across all 20 homes. Updated the campaign and phase handovers.
+- The 33 focused tests, types, lint and build passed. One shared browser check in `tests/commands.spec.ts` selected the Hall after a previous harbour menu change. Choose the transport, warship and fishing boat by accessible name and check the actual hull in the queue. All 72 shared controls passed across the first run and the targeted rerun.
+- Local checkpoint on existing main. Next up are Crown 1, 4 and 5, the finales, recovery, both sets of journeys and publication. A player still needs to try a physical trackpad and assess the mix.
+
 ## 2026-12-29 · Codex · Phase 4 · Crown 6 escape and fleet
 
 - [Phase 3 live](RELEASE_STATUS.md#verified-deployments) at `849b39e` with 1,398 tests. Both Canopy starts passed. The Hard player liked the challenge on the earlier beta. Keep the two human rematches on the revised Hall rules open.

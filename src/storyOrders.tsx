@@ -1,3 +1,4 @@
+import { objectiveView } from './data/storyScenery'
 import { approaches } from './i18n/storyField'
 import { direct } from './sim/realm'
 import { checkpoint } from './match'
@@ -95,7 +96,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
     .filter((v, i, a) => v && a.indexOf(v) === i)
     .join(' + ')
   const roll =
-    b.roll && ship
+    b.roll && ship && id !== 'byoc7'
       ? (id === 'byoc1' ? storyName(r.friend) : b.pending === 'A' ? h.prisoners : h.families) +
         ' · ' +
         b.roll.length +
@@ -456,9 +457,12 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           )}
         </>
       )}
-      {work && (!f || b.engineer) && (!pit || site || b.engineer) && (
-        <span>{b.engineer ? h.provisions : pit ? h.buildingMine : events.building}</span>
-      )}
+      {work &&
+        (mark !== 'barracks' || site || b.engineer) &&
+        (!f || b.engineer) &&
+        (!pit || site || b.engineer) && (
+          <span>{b.engineer ? h.provisions : pit ? h.buildingMine : events.building}</span>
+        )}
       {team && b.cargo.length > 0 && (
         <>
           {b.phase === 1 &&
@@ -526,10 +530,27 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
           {ship && link(ship, h.aboard + ' · ' + ship.army.length + '/' + op.passageCrew)}
         </>
       )}
-      {mark === 'barracks' && (
-        <span>
-          {h.originals} · {b.saved?.length ?? 0}/6
-        </span>
+      {id === 'byoc7' && (
+        <>
+          {mark === 'battery' && <span class="warning">{h.chargeGuns}</span>}
+          {mark === 'breach' && <span>{h.through}</span>}
+          {mark === 'ovens' && <span>{h.takeArms}</span>}
+          {mark === 'workers' && (
+            <span>
+              {h.underGuard} · {s.workers.filter((w) => w.captive).length}
+            </span>
+          )}
+          {mark === 'barracks' && (
+            <span>
+              {h.originals} · {b.saved?.length ?? 0}/{fleet.passengers}
+            </span>
+          )}
+          {mark === 'hall' && b.control?.hall !== undefined && (
+            <span>
+              {h.heldBy} {storyName(b.control.hall)}
+            </span>
+          )}
+        </>
       )}
       {b.siege && (
         <>
@@ -586,6 +607,7 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         link(ship, h.marines + ' · ' + (b.landed?.length ?? ship.army.length))}
       {mark === 'keys' && <span class="warning">{h.intercept}</span>}
       {ship &&
+        (id !== 'byoc7' || mark === 'battery') &&
         !river &&
         !office &&
         link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
@@ -738,7 +760,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
     if (atSea(phase.targets[index]!) && b.flagship !== undefined) d.selectFleet([b.flagship])
     else d.selectArmy(commands.flatMap((o) => (o.type === 'march' ? o.ids : [])))
     d.queue(commands)
-    d.pan(point(b, phase.targets[index]!))
+    const target = phase.targets[index]!
+    d.pan(objectiveView(target, point(b, target)))
   }
   const progress =
     (mark === 'throne' ? b.held + '/' + phase.ticks + ' ' + h.ticks + ' · ' : '') +
@@ -819,7 +842,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                   data-post={m}
                   data-held={!!b.flags[i] ? 'held' : coming ? 'march' : 'open'}
                 >
-                  <button class="story-seek" title={h.ground} onClick={() => d.pan(p)}>
+                  <button class="story-seek" title={h.ground} onClick={() => d.pan(objectiveView(m, p))}>
                     <span class="ordinal">{i + 1}</span>{' '}
                     <span>
                       {b.river && m === 'outpost' && b.heldSites.includes('outpost')

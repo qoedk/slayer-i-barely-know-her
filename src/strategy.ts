@@ -18,7 +18,7 @@ import { soldierLabel, worksComment, worksLabel } from './i18n/storyRoster'
 import { targets } from './sim/rival'
 import { exposed, visibleHand, visibleOpponent, visibleOpponents } from './sim/courtCombat'
 import { cell, seat,sq } from './sim/terrain'
-import { durability } from './sim/settlement'
+import { canOrderWorker, idleWorker, durability } from './sim/settlement'
 import { areas, industry, requires, rules } from './data/expansion'
 import { refusal, type Decree } from './sim/court'
 import { text } from './i18n/court'
@@ -199,7 +199,7 @@ export function commandDesk(
     const enemySite = targets(w.town).find((v) => near(v, 1, 1.9, 2.1))
     if (enemySite) return { type: 'enemy', id: -1000 - enemySite.id }
     const id = people.pick(x, y, view.camera)
-    if (id !== undefined && state.workers[id] && !state.workers[id]!.aboard) return { type: 'worker', id }
+    if (id !== undefined && canOrderWorker(state.workers[id])) return { type: 'worker', id }
     const site = state.sites.find((v) => near(v, 1, 1.96, 2.13))
     if (site) return { type: 'site', id: site.id }
     const node = state.nodes.findIndex(
@@ -294,9 +294,9 @@ export function commandDesk(
     }
     tracking.value = false
     escort.value = false
-    ids.value = group
+    ids.value = group.filter((id) => canOrderWorker(state.workers[id]))
     plan.value = undefined
-    panel.value = group.length ? 'crew' : soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
+    panel.value = ids.value.length ? 'crew' : soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
     say('')
   }
   function selectFleet(group: number[], preserve = false) {
@@ -428,7 +428,7 @@ export function commandDesk(
     orders.push({ type: 'withdraw', site: siteId.value, index })
   }
   function idle() {
-    return state.workers.filter((w) => !w.aboard && w.job.type === 'idle').map((w) => w.id)
+    return state.workers.filter(idleWorker).map((w) => w.id)
   }
   function party() {
     if (!w.yrsa.hp || state.aboard) return
@@ -448,7 +448,7 @@ export function commandDesk(
     pan(state.workers[available[0]!]!.position)
   }
   function all() {
-    select(state.workers.filter((w) => !w.aboard).map((w) => w.id))
+    select(state.workers.filter(canOrderWorker).map((w) => w.id))
   }
   function ensureCrew() {
     if (!ids.value.length) {
@@ -462,7 +462,7 @@ export function commandDesk(
     releaseShift()
     setting.value=false
     plan.value=undefined
-    const eligible=ids.value.filter(id=>state.workers[id] && !state.workers[id]!.aboard)
+    const eligible=ids.value.filter(id=>canOrderWorker(state.workers[id]))
     if (eligible.length!==ids.value.length || soldiers.value.length || fleet.value.length) select(eligible)
     if (!ensureCrew()) return say(ui.choose)
     escort.value = false
@@ -510,7 +510,7 @@ export function commandDesk(
       const group = state.realm.ships.filter((v) => v.hp>0 && v.kind === source?.kind)
       selectFleet(merge(fleet.value, group.map((v) => v.id)), shift)
     } else if (hit.type === 'worker') {
-      const group = state.workers.filter((v) => !v.aboard && visible(people.project(v.id, view.camera)))
+      const group = state.workers.filter((v) => canOrderWorker(v) && visible(people.project(v.id, view.camera)))
       select(merge(ids.value, group.map((v) => v.id)), shift)
     } else {
       const source = w.army.find((a) => a.id === hit.id)
@@ -546,7 +546,7 @@ export function commandDesk(
     const boats=state.realm.ships.filter(v=>
       v.hp>0 && touches(bounds,project(v,shipBody.h),scale,shipBody))
     const workers = state.workers.flatMap((v) => {
-      const centre = !v.aboard && people.project(v.id, view.camera, workerBody.h)
+      const centre = canOrderWorker(v) && people.project(v.id, view.camera, workerBody.h)
       return centre ? [{ id: v.id, ...centre }] : []
     })
     selectUnits(workersInBox(bounds, workers, scale), army.map(u=>u.id), boats.map(v=>v.id), shift)
@@ -797,7 +797,7 @@ export function commandDesk(
     if ((state.aboard || !w.yrsa.hp) && queenSelected.value) select(ids.value)
     if (panel.value === 'site' && !state.sites.some((v) => v.id === siteId.value)) select([])
     if (ids.value.length) {
-      const live = ids.value.filter((id) => state.workers[id] && !state.workers[id]!.aboard)
+      const live = ids.value.filter((id) => canOrderWorker(state.workers[id]))
       if (live.length !== ids.value.length) {
         ids.value = live
         if (!live.length && panel.value === 'crew') panel.value = soldiers.value.length ? 'army' : fleet.value.length ? 'fleet' : 'none'
@@ -860,7 +860,7 @@ export function commandDesk(
   function markers() {
     const next: Pin[] = []
     for (const w of state.workers) {
-      if (w.aboard || w.job.type !== 'idle' || ids.value.includes(w.id)) continue
+      if (!idleWorker(w) || ids.value.includes(w.id)) continue
       const pt = people.project(w.id, view.camera, 1.58)
       if (pt) next.push({ ...pt, key: 'i' + w.id })
     }

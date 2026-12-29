@@ -49,10 +49,11 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 ### 4 · Finish campaign qualification on integrated main
 
-- [x] Separated the gallery and perimeter fixtures. Discovery finds 148 cases. Loaded and finished 54 generated legacy checkpoints on the original five-stop route with the saved order intact. Keep the [campaign handover](../campaigns/HANDOVER.md) for further play and visual checks.
+- [x] Separated the gallery and perimeter fixtures. First discovery found 148 cases. Loaded and finished 54 generated legacy checkpoints on the original five-stop route with the saved order intact. Keep the [campaign handover](../campaigns/HANDOVER.md) for further play and visual checks.
 - [x] [760 revised escapes](../campaigns/QUALIFICATION.md#escape-from-the-supper) passed with 15,751 checkpoint reads. Repeated 32 timing runs and eight deliberate losses followed by successful retries. Traced the 15 changed timing rows to the mounted movement fix. Reviewed 14 scenes and the separate Takeover gate at both sizes. [Compared the four beats, captain, plate, throne, all 20 ships and the four queen stages](../campaigns/REVIEW.md#the-escape-on-integrated-main).
 - [ ] **Listener needed.** Check the four knocks and approved dialogue against the score on both laptops and report any masking or distracting changes in volume.
-- [ ] Test Crown 7's eight combinations, revisit 1, 4 and 5, then both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
+- [x] [Tested all eight combinations in Crown 7](../campaigns/QUALIFICATION.md#return-to-the-capital) across 760 victories. The 64 extended waits and eight retries kept their outcomes. Spacing the six villagers changed the walk to the barracks. Captives no longer answer orders or reveal guard positions. The barracks accepts one paid site.
+- [ ] Revisit Crown 1, 4 and 5, then both tactics across six finales and all Takeover owner and Hostess combinations. Check spoilers, keyboard, replay, stale tabs, storage failure, save before and after commitment and true losses. The six earlier browser journeys predate this checkpoint. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 
 ### 5 · Qualify each candidate and decide on wider release

@@ -44,7 +44,7 @@ import { coast } from './i18n/coast'
 import { economy, resources, blueprints, groups, plans, meadow, type Plan } from './data/settlement'
 import { settings } from './data/harbour'
 import type { Desk } from './strategy'
-import { villagers, population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
+import { canOrderWorker, idleWorker, villagers, population, beds, complete, shortage, recruitError, crews } from './sim/settlement'
 import { cost, deficit, ui, nameOf, task } from './i18n/strategy'
 import { Icon } from './icons'
 import './large-type.css'
@@ -1190,7 +1190,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
   const s = d.state,
     which = d.panel.value,
     crew = s.workers.filter((w) => d.ids.value.includes(w.id))
-  const idle = s.workers.filter((w) => !w.aboard && w.job.type === 'idle').length
+  const idle = s.workers.filter(idleWorker).length
   const site = s.sites.find((v) => v.id === d.siteId.value)
   const plan = d.plan.value
   const progress = site && Math.floor((100 * site.progress) / (settings.tick * plans[site.kind].seconds))
@@ -1245,7 +1245,7 @@ export function Orders({ desk: d }: { desk: Desk }) {
             action={d.showIdle}
             reason={!idle ? ui.empty : undefined}
           />
-          <Action kind="workers" title={ui.all} action={d.all} />
+          <Action kind="workers" title={ui.all} action={d.all} reason={!s.workers.some(canOrderWorker) ? ui.empty : undefined} />
           <Action kind="build" voxel="build" title={ui.build} tip={hint('build',ui.build)} action={d.openBuild} />
           <Action kind="hall" title={ui.hall} tip={hint('hall',ui.hall)} action={() => d.openHall()} />
           <Action kind="barracks" title={ui.barracks} tip={ui.benefit.barracks} action={d.camp} />

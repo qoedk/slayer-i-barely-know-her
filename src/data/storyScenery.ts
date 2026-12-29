@@ -1,3 +1,4 @@
+import type { Point } from './harbour'
 import type { Landmark } from '../render/storyLandmarks'
 import type { Prop } from '../render/storyProps'
 import type { Mark, Theatre } from './storyMaps'
@@ -146,6 +147,11 @@ export const baggage: Partial<Record<Mark, Prop>> = {
   escort: 'fan',
   ballroom: 'score',
   chute: 'score',
+}
+// The occupied hall stands behind the hold ring. Keep its roof clear of
+// the orders panel without shifting the tactical marker or the troops.
+export function objectiveView(mark: Mark, point: Point): Point {
+  return mark === 'hall' ? { x: point.x + 0.6, z: point.z - 3.65 } : point
 }
 export const markers = {
   radius: 2.52,

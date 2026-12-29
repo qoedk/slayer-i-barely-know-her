@@ -33,7 +33,7 @@
 - ✓ **Crown 6** · Followed the four beats in Chrome and checked the signature, keyboard controls, reload and both tactics at the supper.
 - ✓ **Crown 6** · [Both field layouts, cast, ships and moving props](REVIEW.md#the-escape-on-integrated-main).
 - ○ **Listener** · Judge the beats and voices over the score.
-- ○ **Crown 7** · Test the occupied capital, both approaches, both relief forces and both mobilisation paths together.
+- ✓ **Crown 7** · [All eight routes and 760 wins](QUALIFICATION.md#return-to-the-capital), five delayed ship losses and eight successful retries.
 - ○ **Crown 1, 4 and 5** · Finish the rescue, lock pursuit and aviary review with varied casts and deliberate losses.
 - ○ **Crown 8** · Finish tuning The rightful ruler, First-class postage and The last boat with both tactics.
 - ○ **Takeover 12** · Finish tuning Judges, Crowd and Street with both tactics.

@@ -148,6 +148,12 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
   const seen = new Set<string>()
   function site(m: Mark) {
     if (b.breakout) return
+    if (b.scenario === 'byoc7') {
+      // The occupied city reflects decisions made in the earlier chapters.
+      // No spare cages on the veterans' road or intact battery at the breach.
+      if (m === 'workers' && r.orders[0] !== 'A') return
+      if (m === 'battery' || m === 'breach') return
+    }
     if ((b.navy || b.scenario === 'takeover11') && (m === 'gate' || m === 'perimeter')) return
     if (b.siege && (m === 'supply' || m === 'cover')) return
     if (b.departure && m === 'quay') return
@@ -176,6 +182,12 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
               : 1.55
       : 1
     const art = object(scene, p, y + (elevated ? 0.73 : 0), scale, scene === 'coffin' ? 1.15 : 0)
+    if (m === 'workers' && b.scenario === 'byoc7') {
+      // Leave both ranks visible above the bars at normal camera pitch.
+      art.position.x += 1.063
+      art.position.z += 1.515
+      art.scale.x *= 1.639
+    }
     if (m === 'tables') art.rotation.z = -1.396
     if (m === 'tables') art.position.y += 1.36
     if (m === 'cordon' || m === 'boom') art.rotation.y = Math.PI / 2
@@ -214,6 +226,22 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
     }
   }
   furnish()
+  if (b.scenario === 'byoc7') {
+    if (r.orders[5] === 'A') {
+      const bank = at('battery')
+      const gun = object('shoreGun', { x: bank.x + 0.472, z: bank.z - 2.814 }, y, 1.243, -1.329)
+      actors.push(() => {
+        gun.visible = !b.heldSites.includes('battery')
+      })
+    } else {
+      const gap = at('breach')
+      for (const side of [-1, 1]) {
+        const flank = { x: gap.x + side * 3.243 - 0.746, z: gap.z - 3.767 - side * 1.324 }
+        const stakes = object('barrier', flank, y, 0.918, 0.461 + side * 0.272)
+        stakes.rotation.z = side * 0.081
+      }
+    }
+  }
   if (b.breakout) actors.push(prisoners(group, s, r, b, object))
   if (b.postHouse) {
     const house = b.postHouse
@@ -890,6 +918,10 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
       const p = at(mark)
       p.x += 1.969
       p.z -= 1.991
+      if (b.scenario === 'byoc7' && mark === 'hall') {
+        p.x += 2.287
+        p.z += 0.749
+      }
       if (b.river) {
         const offset = colours[mark as keyof typeof colours]
         if (offset) {
@@ -897,7 +929,8 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
           Object.assign(p, { x: site.x + offset.x, z: site.z + offset.z })
         }
       }
-      owners.set(mark, { owner: court, mesh: place(emblem(court), p, y + crossingHeight(p.x, p.z)) })
+      const size = b.scenario === 'byoc7' && mark === 'hall' ? 1.311 : 1
+      owners.set(mark, { owner: court, mesh: place(emblem(court), p, y + crossingHeight(p.x, p.z), size) })
     }
     if (b.river)
       for (const [mark, { mesh }] of owners) {

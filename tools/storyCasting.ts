@@ -3,8 +3,9 @@
 // The two tactics share a seed, prefix and command delay for comparison.
 import { strict as assert } from 'node:assert'
 import { factions } from '../src/data/dynasty'
-import { departure } from '../src/data/stories'
-import { water } from '../src/sim/terrain'
+import { complete } from '../src/sim/settlement'
+import { departure, fleet } from '../src/data/stories'
+import { cell, water } from '../src/sim/terrain'
 import { crew } from '../src/sim/storyEvents'
 import { atCheckpoint, fromRoute, play, reference } from '../tests/storyPlay'
 
@@ -15,11 +16,13 @@ let cases = 0,
   restores = 0
 console.log(
   'scenario,hero,friend,rival,seed,delay,previous,order,result,tick,restores,army,' +
-    (chapter === 6
-      ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
-      : chapter === 3
-        ? 'entry,hits,opened,entered,found,rescued,escorts'
-        : 'board,launch,cleared,post,escort,health,shots'),
+    (chapter === 7
+      ? 'approach,relief,mobilisation,releaseTick,arrived,builtTick,hallOwner'
+      : chapter === 6
+        ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
+        : chapter === 3
+          ? 'entry,hits,opened,entered,found,rescued,escorts'
+          : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
@@ -28,7 +31,8 @@ for (const hero of factions)
     const seed = [9, 79468, 298784][(hero + 2 * friend) % 3]!
     // The low two bits of a casting index already pick the gate. Rotate
     // the delay independently so both landings include first-tick launches.
-    const offset = chapter === 3 || chapter === 6 ? Math.floor(hero / 5) + Math.floor(friend / 3) : 0
+    const offset =
+      chapter === 3 || chapter === 6 || chapter === 7 ? Math.floor(hero / 5) + Math.floor(friend / 3) : 0
     const wait = [0, 30, 60, 120][(hero + 3 * friend + offset) % 4]!
     const route =
       chapter === 8
@@ -37,8 +41,35 @@ for (const hero of factions)
     const r = { ...fromRoute(route, chapter - 1), seed, hero, friend, rival }
     for (const choice of ['A', 'B'] as const) {
       cases++
-      let extra = 0
+      let extra = 0,
+        releaseTick = 0,
+        builtTick = 0
       const { b, s, bookmarks } = play(r, choice, true, wait, (s, b) => {
+        if (chapter === 7) {
+          const freed = b.heldSites.includes('workers')
+          const jailed = r.orders[0] === 'A' && !freed
+          assert.equal(b.control?.hall, b.heldSites.includes('hall') ? hero : friend)
+          if (s.tick === 1 || (freed && !releaseTick)) {
+            const captives = s.workers.filter((w) => w.captive)
+            assert.equal(captives.length, jailed ? fleet.passengers : 0)
+            assert.equal(new Set(captives.map((w) => cell(w.position))).size, captives.length)
+          }
+          if (freed && !releaseTick) {
+            releaseTick = s.tick
+            atCheckpoint(s, b, r)
+            extra++
+          }
+          if (b.works?.barracks !== undefined && !builtTick) {
+            const site = s.sites.find((v) => v.id === b.works?.barracks)!
+            assert.equal(site.kind, 'barracks')
+            assert.equal(b.saved?.length, fleet.passengers)
+            if (complete(site)) {
+              builtTick = s.tick
+              atCheckpoint(s, b, r)
+              extra++
+            }
+          }
+        }
         const x = b.departure
         const house = b.postHouse
         const jail = b.breakout
@@ -102,32 +133,55 @@ for (const hero of factions)
           s.tick,
           bookmarks + extra,
           s.war.army.filter((u) => u.hp).length,
-          ...(jail
+          ...(chapter === 7
             ? [
-                b.entry,
-                r.orders[0] === 'A' ? 'orchestra' : 'gallery',
-                b.released[0],
-                jail.freed,
-                jail.opened,
-                jail.saved,
-                jail.shots,
-                jail.arrived?.length,
-                s.war.yrsa.hp,
+                b.heldSites[0],
+                b.heldSites[1],
+                b.heldSites[2],
+                releaseTick || '',
+                b.saved?.length,
+                builtTick || '',
+                b.control?.hall,
               ]
-            : house
+            : jail
               ? [
                   b.entry,
-                  house.hits,
-                  house.opened,
-                  house.entered,
-                  house.found,
-                  house.rescued,
-                  house.arrived?.length,
+                  r.orders[0] === 'A' ? 'orchestra' : 'gallery',
+                  b.released[0],
+                  jail.freed,
+                  jail.opened,
+                  jail.saved,
+                  jail.shots,
+                  jail.arrived?.length,
+                  s.war.yrsa.hp,
                 ]
-              : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
+              : house
+                ? [
+                    b.entry,
+                    house.hits,
+                    house.opened,
+                    house.entered,
+                    house.found,
+                    house.rescued,
+                    house.arrived?.length,
+                  ]
+                : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
+      if (chapter === 7) {
+        const rescue = r.orders[0] === 'A'
+        assert.deepEqual(b.heldSites, [
+          r.orders[1] === 'A' ? 'mill' : 'quarry',
+          r.orders[5] === 'A' ? 'battery' : 'breach',
+          ...(rescue ? ['workers', 'barracks'] : ['ovens']),
+          'hall',
+        ])
+        assert.equal(extra, rescue ? 2 : 0)
+        if (rescue) assert.ok(builtTick > releaseTick)
+        assert.equal(b.control?.hall, hero)
+        assert.equal(b.pending, choice)
+      }
       if (x) {
         assert.ok(x.board! < x.launch! && x.sailed! > x.launch!)
         assert.equal(extra, 2)

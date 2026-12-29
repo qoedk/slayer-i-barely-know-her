@@ -2,6 +2,7 @@ import { fieldBeat } from './storyPercussion'
 import { royalLift } from './sim/storyCarpet'
 import { captionFor, instruments as fieldHints } from './i18n/storyField'
 import { storyField } from './render/storyField'
+import { objectiveView } from './data/storyScenery'
 import { courtPalette } from './theme'
 import {storyName} from './i18n/storyCast'
 import {choreography} from './data/stories'
@@ -222,7 +223,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if(campaignBook?.battle){
       const current=campaignBook.battle
       const mark=chapterPlan(campaignBook.run,current.pending).stages[current.phase]?.targets[0]
-      if(mark)desk.pan(waypoint(current,mark),true,choreography.mapZoom)
+      if(mark)desk.pan(objectiveView(mark,waypoint(current,mark)),true,choreography.mapZoom)
       return
     }
     if (rivalView.value) {

@@ -54,3 +54,34 @@ The [comparisons](REVIEW.md#the-escape-on-integrated-main) follow the same model
 - Drove `prisoners` with the simulation through 7,424 ticks across four wins. With an Amazon lead, seed 9 and a 30-tick order delay, Axiom and Pelagia took the orchestra. Egypt and Morocco took the gallery. The horn pivots stayed fixed while the bells turned. The two gun runs fired six paired volleys in total. Restoring after 2, 8 and 14 ticks of each flight reproduced both positions in all 18 cases. The other two runs operated the winch and never fired. A separate in-game capture followed the Japanese lead’s second salvo from tick 560.
 - Drew eight shots for each ordered pair 14/19, 13/18, 19/17, 17/13 and 18/1. Inspected 654 frames, sampling every tenth of a second for the first pair and adding the firing and reduced-motion poses. Followed the cuff, ring, lettering, gun flashes, mounted escort, chair sling, deck and crank. The largest measured separation between paired points was under 0.0004 world units, at the crank. The first inspection script looked for the veterans in the prop inventory. Reading their actual troop models fixed that test.
 - Compared 20 signatures, all 20 moored ships and the clearance required on each. The first pass exposed collisions with stern roofs and raised decks. A removable wooden platform now sits over the benches. The queen has the forecastle on the junk and cog. The [deck test](../tests/storyDeck.test.ts) checks real hull triangles for obstructions over the platform and the queen’s place. Rechecked the hoist, approach and landing from both sides. None of these adjustments change skirmish boats or the cast selected by the player.
+
+## Return to the capital
+
+The buildings belong to the player's court. The banner and field orders identify the occupier until the six-second hold is complete. Then the player can give the seventh order. Losses leave all six earlier decisions intact. The direction, relief and mobilisation come from orders 2, 6 and 1 respectively.
+
+Run `bun tools/storyCasting.ts 7` on main. Each of the 380 ordered pairs played both choices. With seeds 9, 79468 and 298784 and delays of 0, 30, 60 and 120 ticks spread across the pairings, all [760 runs](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-cast.csv) reached the right capital and won. The 11,140 checkpoint reads include two extra checks for each rescue, one at release and one at completion of construction. Orders within a pair used the same map, earlier decisions and delay. The spread below measures time to victory with that mix of delays. It does not rank the tactics.
+
+| Way in | Relief | Rally | Wins | Ticks, min / median / max |
+|---|---|---|---:|---|
+| Mill | Ship | Ovens | 100 | 756 / 867.5 / 1,117 |
+| Mill | Ship | Builders | 98 | 1,076 / 1,236 / 1,430 |
+| Mill | Riders | Ovens | 100 | 715 / 838.5 / 1,249 |
+| Mill | Riders | Builders | 102 | 995 / 1,229 / 1,532 |
+| Quarry | Ship | Ovens | 80 | 650 / 709 / 877 |
+| Quarry | Ship | Builders | 98 | 976 / 1,034 / 1,212 |
+| Quarry | Riders | Ovens | 80 | 610 / 725.5 / 934 |
+| Quarry | Riders | Builders | 102 | 896 / 1,023 / 1,250 |
+
+The slowest pair used Egypt, Greece and the Vikings (courts 1, 8 and 0), seed 298784, earlier orders `AABAAB` and a six-second delay. The six villagers were freed at tick 893 and work ended at 1,129. The hall fell at tick 1,532 (76.6 seconds). Both orders became available after the hold.
+
+During the [first pass](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-first-pass.csv) a field inspection showed that map snapping put six captives on just two cells. The new rescue formation puts the six behind the grille on six separate cells. All 400 rescues freed the workers on the same tick as before. The walk changed 398 finishing times, from 52 ticks earlier to 5 ticks later. The median shift on these rescue routes was 20 ticks earlier. Both decisions remained available after every victory. The 360 veterans’ runs matched throughout.
+
+[An extra 64 trials](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-delays.csv) used seed 9 with the same eight combinations twice at each of four delays. The cast rotated from Amazons against Axiom with Japan as third court. The armies won 48 of 48 when waiting up to six seconds at each marker. Waiting twelve seconds cost five ships. The quarry can fall to the starting guard before the first order. The ship then starts its approach immediately. The revised briefing and live orders call for a rush on the guns and show the actual hull. The first revision matched every timing row from `f41bce4`, including all five losses. Giving each prisoner a separate square changed 29 finishing times, between 45 ticks earlier and five ticks later. All changes were on the rescue route. Every loss and all 32 veteran runs stayed the same.
+
+[Eight deliberate withdrawals](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-retries.csv) used the Japanese lead and Egyptian occupier. Try `bun tools/storyRetries.ts byoc7 1 ABAAAA`, then replace the last two arguments with `3 AAAAAA`, `3 BBAAAB` and `4 AAAAAB`. The two ship losses retried at tick 47. The building and two hall timeouts each retried at the start of their own objective. Moving the six workers advanced the last retry on the riders’ route by 30 ticks, exactly when the preceding objective now ends. Both possible seventh orders won in each case. No loss recorded a vote or an ending.
+
+[The focused tests](../tests/storyHome.test.ts) exercise the captive selection and vision rules, mismatched owners, invalid builder counts, the one supply grant, player placement, cancellation and the loss of an original worker. All six villagers must reach the barracks. A hand-placed building in the area counts once. The normal bill is 30 timber. The veterans rally at the ovens without a rescue or a building bill. The [field comparisons](REVIEW.md#the-occupied-capital) show the orders, workers and buildings in Chrome.
+
+### Continuing the old assault
+
+[The save checks](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-compatibility.csv) used the source from `849b39e`, the public Phase 3 beta, for the older side. The Amazons faced Axiom with Japan as third court, seed 9. Combined all eight routes with both final orders and sent March at 30 ticks. Wrote the version 1 records in memory on entering a phase, at elapsed ticks 1, 25 and 70 when available, at the reveal and at victory. Each side read the same record. The current reader retained every battle and attached retry. Continuing the actual orders matched the original victory tick in all 296 cases. This includes 84 starts with the old two-cell prisoner placement and empty roll, and 16 closing scenes. No personal saves were read or uploaded.

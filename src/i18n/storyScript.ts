@@ -1238,7 +1238,13 @@ export function battleBrief(r: Run) {
       'Escort the keeper to the cage. Bring them both to the postmistress before the bird reaches the kitchen.',
     byoc6:
       'March sends the guard ahead of your queen. Free one company and use its help to reach the other in 80 seconds. Bring both to the quay.',
-    byoc7: 'Follow the plan to the hall and retake it. Keep the six villagers alive.',
+    byoc7:
+      (r.orders[5] === 'A'
+        ? 'March on the guns before they sink the admirals’ ship. '
+        : 'Follow the riders through the breach. ') +
+      (r.orders[0] === 'A'
+        ? 'Escort all six villagers to rebuild the barracks, then retake the hall.'
+        : 'Rally your veterans at the ovens, then retake the hall.'),
     Crown:
       'Take the signal tower. Occupy the palace for twelve uninterrupted seconds while keeping the tower. If either falls, the count starts over.',
     Courts:

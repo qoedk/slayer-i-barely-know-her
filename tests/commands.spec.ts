@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { houses } from '../src/data/dynasty'
 import { berths } from '../src/data/expansion'
 import { text } from '../src/i18n/court'
+import { captions } from '../src/i18n/realm'
+import { transport, warship } from '../src/sim/realm'
 import { courtFor } from '../src/i18n/registry'
 import { ui } from '../src/i18n/strategy'
 import { enrol } from '../src/sim/haus'
@@ -220,15 +222,20 @@ test('hulls, blocked actions and mixed queues preserve the command bar', async (
   await open(page, 2)
   const acts = page.locator('.desk > .act')
   const bounds = await check(page)
-  for (const index of [2, 3]) {
-    await acts.nth(index).click()
+  // Collection has its own button group. Choose each hull by the name
+  // exposed to players, then verify the dock received that order.
+  const port = page.locator('.desk.site')
+  const launch = port.getByRole('button', { name: text.launch, exact: true })
+  for (const kind of [transport, warship]) {
+    await port.getByRole('button', { name: captions.kinds[kind]!, exact: true }).click()
     const cancel = page.locator('.unit-job button')
     await expect(cancel).toBeVisible()
-    await acts.first().focus()
-    await expect(acts.first()).not.toHaveAttribute('aria-disabled', 'true')
+    expect(await page.evaluate(() => window.__game.desk.state.sites[0]!.fleet!.hull)).toBe(kind)
+    await launch.focus()
+    await expect(launch).not.toHaveAttribute('aria-disabled', 'true')
     await page.keyboard.press('Enter')
     await expect(cancel).toHaveCount(2)
-    await expect(acts.first()).toHaveAttribute('aria-disabled', 'true')
+    await expect(launch).toHaveAttribute('aria-disabled', 'true')
     await page.keyboard.press('Enter')
     expect(await page.evaluate(() => window.__game.desk.state.production[1]!.order)).toEqual(['ship','ship'])
     expect(await check(page)).toEqual(bounds)
@@ -238,7 +245,7 @@ test('hulls, blocked actions and mixed queues preserve the command bar', async (
     await expect(cancel).toHaveCount(0)
     expect(await check(page)).toEqual(bounds)
   }
-  await acts.first().click()
+  await launch.click()
   await page.locator('.unit-job button').waitFor()
   await page.evaluate(() => (window.__game.desk.state.sites[0]!.fleet!.build = 2))
   await expect(page.locator('.unit-jobs')).toHaveCount(0)

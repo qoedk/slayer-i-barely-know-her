@@ -9,7 +9,7 @@ import { ranks } from './data/battle'
 import { rites } from './data/expansion'
 import { resources } from './data/settlement'
 import type { State, Order } from './sim/harbour'
-import { crews, complete, population, beds, type Site } from './sim/settlement'
+import { idleWorker, crews, complete, population, beds, type Site } from './sim/settlement'
 import { targets } from './sim/rival'
 import { rivalActivity, type RivalSnapshot } from './rivalActivity'
 import type { Fighter } from './sim/battle'
@@ -316,7 +316,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
       beds: beds(s),
       army: w.army.length,
       guards: w.guards.length,
-      idle: s.workers.filter((v) => !v.aboard && v.job.type === 'idle').length,
+      idle: s.workers.filter(idleWorker).length,
       crews: crews(s),
       sites: s.sites.filter(complete).length,
       rivalSites: targets(w.town).length,
@@ -485,7 +485,7 @@ export function recorder(s: State, performanceHistory?: typeof history, build?: 
     rivalConstruction()
     units()
     if (s.tick % settings.tick === 0)
-      log.idleSeconds += s.workers.filter((v) => !v.aboard && v.job.type === 'idle').length
+      log.idleSeconds += s.workers.filter(idleWorker).length
     if (s.tick % (settings.tick * every) === 0) sample()
     if (result && !log.result) {
       log.result = result

@@ -8,7 +8,7 @@ import { text as t } from './i18n/court'
 import { ui } from './i18n/strategy'
 import { dynastyText as lore } from './i18n/dynasty'
 import { courtFor } from './i18n/registry'
-import { type Site, complete } from './sim/settlement'
+import { idleWorker, type Site, complete } from './sim/settlement'
 import { table } from './realm'
 import { Crest, Icon } from './icons'
 import { portrait, Voxel } from './voxel-icon'
@@ -141,7 +141,7 @@ export function TechnologyTree({ d }: { d: Desk }) {
       : node.section === 'ages'
         ? t.title
         : lore.paths
-  const availableCrew = d.ids.value.length || s.workers.some((w) => !w.aboard && w.job.type === 'idle')
+  const availableCrew = d.ids.value.length || s.workers.some(idleWorker)
   return (
     <dialog
       ref={dialog}

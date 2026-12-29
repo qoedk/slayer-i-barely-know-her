@@ -36,6 +36,12 @@ The small chapter record keeps the last successful prefix, cast and archive. It 
 
 See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
 
+### Return to the capital
+
+The existing version 1 record keeps its keys. In Crown 7, `control.hall` names the occupier until the hold ends. The architecture always comes from the player’s court. Only the rescue route locks the six original villagers. Loading checks their `captive` flags, each distinct ID in `saved`, the supplies and reinforcements in `assists`, and the paid site in `works.barracks`. Arrivals can occur in any order. A cancelled site can be replaced. The veterans’ route has no rescue to complete. Older records with the empty `roll` from setting up the captives still work. [All 296 resumed positions](QUALIFICATION.md#continuing-the-old-assault) kept their original ticks. The earlier overlap stays visible in the 84 saves that already placed the captives. A new playthrough uses six separate cells.
+
+[The gate checks](QUALIFICATION.md#return-to-the-capital) cover successful restores, a lost ship and assaults that ran out of time. A loss leaves all six decisions in place. The seventh order is available only after retaking the hall.
+
 ### The rival settlement
 
 Chapter 4 keeps the earned supply route, the single delivery tick, kitchen receipts, works and their court IDs, the nine hopefuls, the mounted attack and the two withdrawals. Destruction of the Great Hall before the first hold restores the break before the convoy crosses. The unspent resources and the convoy come from that same world. After the order the checkpoint has the completed hall, a funded commission and the committed owner. The delivery cannot pay twice. A deleted kitchen stops contributing food. A hand-built replacement cannot silently undo the loss of the hall.

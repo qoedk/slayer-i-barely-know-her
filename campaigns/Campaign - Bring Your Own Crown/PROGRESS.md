@@ -1,5 +1,10 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The occupied capital
+
+- [Checked 760 victories](../QUALIFICATION.md#return-to-the-capital) after the change to the starting positions. All eight routes worked. The original builders start on six different squares. A local barracks placed through the ordinary build menu counts once. The admiral needs prompt relief. A delayed ship can still sink. None of the eight deliberate losses granted a seventh vote.
+- The [field comparisons](../REVIEW.md#the-occupied-capital) show the revised battery, breach, grille and banner. The hero's original hall remains in place. The occupier holds the standard until the end of the assault. Verified all twenty homes, both widths and the commands after rescue. A human trackpad check remains open.
+
 ## 29 December 2026 · Crown 6 on integrated main
 
 - [Current results](../QUALIFICATION.md#escape-from-the-supper) include the three tables from `849b39e`. All 760 revised escapes succeeded. The quickest rescue party still had to travel to the winch. Every deliberate withdrawal led to a successful retry after the correct defeat. The integrated riding rules explain the timing changes.

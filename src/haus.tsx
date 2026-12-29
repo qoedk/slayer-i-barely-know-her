@@ -7,7 +7,7 @@ import { mother, tuition as t } from './i18n/haus'
 import { ui } from './i18n/strategy'
 import type { Desk } from './strategy'
 import { achieved, goal, syllabus } from './sim/haus'
-import { complete, beds, population } from './sim/settlement'
+import { canOrderWorker, idleWorker, complete, beds, population } from './sim/settlement'
 import { narrate } from './sound'
 import { table } from './realm'
 import './haus.css'
@@ -50,7 +50,7 @@ export function Mother({ d, inactive }: { d: Desk; inactive: boolean }) {
     s.sites.some((v) => !complete(v) && s.workers.some((w) => w.job.type === 'build' && w.job.site === v.id))
   const blocked =
     !!k && ['worker', 'guards', 'mixed', 'wizard', 'siege', 'scout'].includes(k) && population(s) >= beds(s)
-  const idle = s.workers.filter((w) => !w.aboard && w.job.type === 'idle').length
+  const idle = s.workers.filter(idleWorker).length
   function play() {
     clip.current = narrate(line.id)
   }
@@ -98,7 +98,7 @@ export function Mother({ d, inactive }: { d: Desk; inactive: boolean }) {
   const scout = army.find((u) => u.kind === 'scout')
   const boat = s.realm.ships.find((v) => v.kind === 0)
   function crew() {
-    const free = s.workers.filter((w) => !w.aboard)
+    const free = s.workers.filter(canOrderWorker)
     const w = free.find((w) => w.job.type === 'idle') ?? free[0]
     if (w) d.select([w.id])
   }

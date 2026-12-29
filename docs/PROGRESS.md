@@ -55,8 +55,17 @@
 - ✓ 30 field checks · both sizes, both gates and March commands
 - ✓ All 20 ships and signatures · 654 animation frames
 - ✓ 41 focused tests · both escape endings and live cues
-- ◉ Crown 7 · check eight ways to retake the capital
-- ○ Crown 1, 4 and 5 · rescues, lock and aviary
+- ✓ Crown 7 · eight routes won at 0, 3 and 6 seconds
+- ✓ Eight failed assaults · all retried without an early vote
+- ✓ Crown 7 · 760 wins and 11,140 checkpoint reads
+- ✓ Hull warning, captive controls and manual building cost
+- ✓ Both screen sizes and building cancellation
+- ✓ Six separate villagers · all 760 outcomes repeated
+- ✓ Twelve field views, all 20 banners and 296 older saves
+- ✓ All 72 shared controls · harbour rerun passed
+- ○ Player needed · physical trackpad selection and order controls
+- ◉ Crown 1 · checking boarding, the baker and the chase
+- ○ Crown 4 and 5 · missed lock, keeper and pigeon
 - ○ Both campaigns · six finales, both tactics and recovery
 - ○ Replay all six journeys from home in Chrome
 - ○ Commit, push and verify live

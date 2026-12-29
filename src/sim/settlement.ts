@@ -213,10 +213,17 @@ export function recruitError(s: World) {
   if (population(s) >= beds(s)) return beds(s) >= populationLimit() ? 'limit' : 'full'
   if (s.stock.grain < rules.recruit) return 'grain'
 }
+// A prisoner still belongs to the settlement but cannot answer an order.
+export function canOrderWorker(w: Worker | undefined) {
+  return !!w && !w.aboard && !w.captive && w.hp !== 0
+}
+export function idleWorker(w: Worker) {
+  return canOrderWorker(w) && w.job.type === 'idle'
+}
 // Villagers working each resource, counting anyone hauling a load from that job.
 export function crews(s: Settlement) {
   const n: Stock = { grain: 0, timber: 0, ore: 0 }
-  for (const w of s.workers) if (!w.aboard && w.job.type === 'gather') n[w.job.resource]++
+  for (const w of s.workers) if (canOrderWorker(w) && w.job.type === 'gather') n[w.job.resource]++
   return n
 }
 export function shortage(stock: Stock, kind: Plan) {
@@ -646,7 +653,7 @@ export function settlementCommand(s: World, cmd: Command, trace?: MatchTrace) {
     finishSite(s, site)
     return
   }
-  const crew = s.workers.filter((w) => !w.aboard && !w.captive && cmd.ids.includes(w.id))
+  const crew = s.workers.filter((w) => canOrderWorker(w) && cmd.ids.includes(w.id))
   if (!crew.length) return
   for (const w of crew) w.board = undefined
   let job: Job = { type: 'idle' }

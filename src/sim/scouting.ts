@@ -11,7 +11,7 @@ import type { State } from './harbour'
 import type { Fighter, War } from './battle'
 import { settings as cfg, type Point } from '../data/harbour'
 import { homeX, homeZ, caches, posts, region as r } from '../data/realm'
-import { complete, type Settlement } from './settlement'
+import { canOrderWorker, complete, type Settlement } from './settlement'
 import { seek, cols, rows, length, cell, sq, centre, journey, nearest } from './terrain'
 import { walk, route } from './paths'
 
@@ -227,7 +227,7 @@ export function rideFrontier(s: State, rider: Fighter, court: { explored: number
 export const claimed = (s: ReturnType<typeof expedition>, index: number) =>
   s.forts[index]!.progress / (cfg.tick * r.capture)
 export function scout(s: World) {
-  const party = [...(!s.aboard && s.war.yrsa.hp ? [s] : []), ...s.workers.filter((v) => !v.aboard)]
+  const party = [...(!s.aboard && s.war.yrsa.hp ? [s] : []), ...s.workers.filter(canOrderWorker)]
   if (s.tick % r.cadence === 0) {
     // Copy remembered terrain and permanent sight in one pass. Stamping
     // only mobile vision avoids scanning the entire region for changes.
@@ -259,7 +259,7 @@ export function scout(s: World) {
         for (const unit of town.army) reveal(s.chart, unit.position, battle.sight, s.memory)
       }
     for (const v of s.realm.ships) reveal(s.chart, v, c.shipSight, s.memory)
-    for (const w of s.workers) if (!w.aboard) reveal(s.chart, w.position, r.workerSight, s.memory)
+    for (const w of s.workers) if (canOrderWorker(w)) reveal(s.chart, w.position, r.workerSight, s.memory)
     for (const [i, p] of caches.entries()) {
       if (s.taken[i]) continue
       const near = (u: { position: { x: number; z: number } }) => sq(u.position, p) <= r.guard ** 2

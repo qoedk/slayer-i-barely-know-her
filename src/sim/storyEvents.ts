@@ -2,6 +2,7 @@ import { choreography as cue, fleet, plots, offsets, staging, foundation, type M
 import { district, locationOf, properties, fieldLots } from '../data/storyMaps'
 import { settings as cfg, type Point } from '../data/harbour'
 import { campaignRules } from '../data/saga'
+import { region } from '../data/realm'
 import { plans, type Plan } from '../data/settlement'
 import { flying } from '../data/flight'
 import { factionSlug } from '../data/dynasty'
@@ -9,7 +10,7 @@ import type { State } from './harbour'
 import { voyage, sq, cell } from './terrain'
 import { landing, route, walk } from './paths'
 import { direct, type Ship } from './realm'
-import { complete, placement, snapPlot, settlementCommand } from './settlement'
+import { canOrderWorker, complete, placement, snapPlot, settlementCommand } from './settlement'
 import type { Run } from './stories'
 import { fighter, type Fighter } from './battle'
 import type { Battle } from './storyBattle'
@@ -180,13 +181,19 @@ export function funeralGuard(s: State, b: Battle, owner: number, strength: numbe
   }
   b.crewIds = ship.army.map((u) => u.id)
 }
-export function lineUp(s: State, b: Events, p: Point) {
-  b.roll = []
+export function lineUp(s: State, b: Events, p: Point, captive = false) {
+  if (!captive) b.roll = []
   for (const [i, w] of s.workers.slice(0, fleet.passengers).entries()) {
-    w.position = landing(
-      { x: p.x + (i % fleet.formation) - 1, z: p.z - Math.floor(i / fleet.formation) },
-      s.sites,
-    ).target
+    // The guard is in front of the grille. Leave a whole map cell
+    // between prisoners so landing cannot snap two to the same spot.
+    const place = captive
+      ? {
+          x: p.x + ((i % cue.narrow) - 1) * region.unit,
+          z: p.z - (2 + Math.floor(i / cue.narrow)) * region.unit,
+        }
+      : { x: p.x + (i % fleet.formation) - 1, z: p.z - Math.floor(i / fleet.formation) }
+    w.position = landing(place, s.sites).target
+    if (captive) w.captive = true
     w.job = { type: 'idle' }
     w.path = []
   }
@@ -372,7 +379,7 @@ export function replenish(s: State, b: Battle, m: Mark) {
   s.stock.grain += staging.freeBuild.grain
   s.stock.ore += staging.freeBuild.ore
 }
-export function localWork(s: State, key: 'settle' | 'stand' | 'build') {
+export function localWork(s: State, key: 'settle' | 'stand' | 'build' | 'barracks') {
   const centre = locationOf(key)
   return s.sites.find(
     (v) =>
@@ -389,22 +396,26 @@ export function found(s: State, b: Battle, key: Mark, p: Point) {
   const works = (b.works ??= {})
   // The ordinary build palette remains live. Credit a hand-placed building
   // on this estate, without requisitioning the player's distant settlement.
-  if (b.foundation && works[key] === undefined && (key === 'settle' || key === 'stand' || key === 'build')) {
-    const placed = localWork(s, key)
-    if (placed) {
-      works[key] = placed.id
-      placed.court = b.control?.[key]
+  let site = s.sites.find((a) => a.id === works[key] && a.kind === kind)
+  if (
+    !site &&
+    ((b.foundation && works[key] === undefined && (key === 'settle' || key === 'stand' || key === 'build')) ||
+      (b.scenario === 'byoc7' && key === 'barracks'))
+  ) {
+    site = localWork(s, key)
+    if (site) {
+      works[key] = site.id
+      if (b.foundation) site.court = b.control?.[key]
       b.engineer = undefined
     }
   }
-  const site = s.sites.find((a) => a.id === works[key] && a.kind === kind)
   if (b.river && key === 'outpost' && works.outpost !== undefined && !site) return false
   // A razed foundation fails the defence. Do not silently place a second
   // hall on the tick between demolition and the mission's loss check.
   if (key === 'settle' && works.settle !== undefined && !site) return false
   if (site && complete(site)) return true
   if (s.tick % staging.builderCheck) return false
-  const ids = s.workers.filter((w) => !w.aboard && w.hp !== 0).map((w) => w.id)
+  const ids = s.workers.filter(canOrderWorker).map((w) => w.id)
   if (!ids.length) return false
   if (site) {
     if (!s.workers.some((w) => w.job.type === 'build' && w.job.site === site.id))

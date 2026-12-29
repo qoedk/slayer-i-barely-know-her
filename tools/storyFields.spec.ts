@@ -69,7 +69,12 @@ const views: View[] = [
   ['lifted', 'AAAAABB', 6, 'B', 'admirals', 36, 'Riders'],
   ['release', 'AAAAABB', 6, 'B', 'quay', 1, 'Admirals'],
   ['rearguard', 'BAAABAB', 6, 'A', 'quay', 130],
+  ['shoreGuns', 'AAAAAAB', 7, 'A', 'battery', 55],
+  ['breach', 'BBAAABB', 7, 'A', 'breach', 70],
+  ['captives', 'AAAAABB', 7, 'B', 'workers', 39],
   ['workers', 'AAAAABB', 7, 'B', 'barracks', 68],
+  ['ovens', 'BBAAABB', 7, 'B', 'ovens', 38],
+  ['occupied', 'AAAAAAB', 7, 'A', 'hall', 103],
   ['coffin', 'BAAAABB', 8, 'A', 'coffin', 47, 'Hull'],
   ['masts', 'AAAAABB', 8, 'A', 'third', 40],
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
@@ -163,7 +168,11 @@ const narrow = process.env.SMALL === '1'
 for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] of views)
   test('live field ' + name, async ({ page }, info) => {
     test.setTimeout(90000)
-    const r = { ...fromRoute(route, chapter - 1), owner }
+    const r = {
+      ...fromRoute(route, chapter - 1),
+      owner,
+      ...(name === 'occupied' ? { hero: 14, friend: 19 } : {}),
+    }
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
@@ -248,6 +257,27 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     if (name === 'watchmen') {
       await expect(hud.getByText('Regroup the wharf guard')).toBeVisible({ timeout: 26000 })
       await shot('relief')
+    }
+    if (initial.battle?.scenario === 'byoc7') {
+      await expect(hud).not.toContainText(/Families|Prisoners/)
+      const all = page.getByRole('button', { name: 'Select all', exact: true })
+      const locked = goal === 'battery' || goal === 'workers'
+      if (locked) {
+        await expect(hud).toContainText(goal === 'battery' ? 'Rush the guns' : 'Held captive')
+        if (goal === 'battery') await expect(hud).toContainText(/Hull · [1-9]/)
+        await expect(all).toBeDisabled()
+        await expect(page.getByRole('button', { name: /^Idle\s*·\s*0$/ })).toBeDisabled()
+        await page.keyboard.press('i')
+        await expect(all).toBeDisabled()
+      } else {
+        await expect(all).toBeEnabled()
+        if (goal === 'hall') await expect(hud).toContainText('Occupied by')
+        if (goal === 'ovens') await expect(hud).toContainText('Rally the veterans')
+        if (goal === 'breach') await expect(hud).toContainText('Follow the riders')
+        if (goal === 'barracks') await expect(hud).toContainText('Original workers')
+        await all.click()
+        await expect(all).toHaveCount(0)
+      }
     }
     const bounds = await hud.boundingBox()
     expect(bounds!.y + bounds!.height).toBeLessThan(page.viewportSize()!.height / 2 - 24)

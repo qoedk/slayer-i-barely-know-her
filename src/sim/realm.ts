@@ -58,6 +58,8 @@ import {
   population,
   weight,
   complete,
+  canOrderWorker,
+  idleWorker,
 } from './settlement'
 export type Structure = keyof typeof c.building
 export type Turret = { lookout?: number; volley?: 'rapid' | 'heavy' }
@@ -923,7 +925,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
     }
   }
   if (action === 'patron' && r.patrons.length < s.court.era && !r.patrons.includes(i)) r.patrons.push(i)
-  if (action === 'build' && p && kind && d.crew?.some((id) => s.workers[id] && !s.workers[id]?.aboard)) {
+  if (action === 'build' && p && kind && d.crew?.some((id) => canOrderWorker(s.workers[id]))) {
     const cost = c.building[kind]
     const bonus = kind === 'wall' || kind === 'gate' ? r.path.fort * dyna.upgradeHP : 0
     for (const spot of workLine(s, kind, p, d.q ?? p)) {
@@ -1004,7 +1006,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         u.path = route(u.position, shore, s.sites)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.captive && !u.aboard) {
+      if (d.crew?.includes(u.id) && canOrderWorker(u)) {
         u.board = v.id
         u.pending = []
         u.job = { type: 'walk', target: shore }
@@ -1025,7 +1027,7 @@ export function direct(s: State, d: Directive, trace?: MatchTrace) {
         w.army.splice(w.army.indexOf(u), 1)
       }
     for (const u of s.workers)
-      if (d.crew?.includes(u.id) && !u.captive && !u.aboard && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
+      if (d.crew?.includes(u.id) && canOrderWorker(u) && sq(u.position, v) <= c.landing ** 2 && cargo(v) < max) {
         u.aboard = v.id
         u.job = { type: 'idle' }
         u.pending = []
@@ -1435,7 +1437,7 @@ export function councilTick(s: State) {
           change(
             r,
             'favour',
-            1 + s.workers.filter((u) => !u.aboard && sq(u.position, a) < 25 && u.job.type === 'idle').length,
+            1 + s.workers.filter((u) => idleWorker(u) && sq(u.position, a) < 25).length,
             'temple',
           )
       if (

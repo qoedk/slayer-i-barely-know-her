@@ -219,6 +219,11 @@ export const instruments = {
   break: 'Counterattack',
   clear: 'Hold together',
   originals: 'Original workers',
+  underGuard: 'Held captive',
+  chargeGuns: 'Rush the guns',
+  through: 'Follow the riders',
+  takeArms: 'Rally the veterans',
+  heldBy: 'Occupied by',
   ground: 'Go to the objective',
   reform: 'Regroup',
   hide: 'Hide field orders',
@@ -330,6 +335,8 @@ export const recoveryText: Record<Failure, string> = {
   judges: 'The judges were taken back inside. Shield all three on the silver carpet.',
 }
 export function cause(id: Scenario, lost?: Failure, pending?: Choice) {
+  if (id === 'byoc7' && lost === 'ship')
+    return 'The admirals’ ship went down. Use March as soon as the guns come into sight to clear the bank.'
   if (id === 'byoc6' && lost === 'royal')
     return 'Your queen fell in the escape. Clear the route with the guard before moving her.'
   if (id === 'byoc3' && lost === 'ship')

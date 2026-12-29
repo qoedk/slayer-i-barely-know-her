@@ -21,7 +21,7 @@ import type { Desk } from './strategy'
 import { clean, rollSeed } from './match'
 import { speak } from './sound'
 import { berthAvailable, shipOrders, canSummon, cargo, type Directive, type Setup, type Structure } from './sim/realm'
-import { complete } from './sim/settlement'
+import { idleWorker, complete } from './sim/settlement'
 import type { Turret, Work } from './sim/realm'
 
 type TurretTarget = Point & Turret & { id?: number }
@@ -181,7 +181,7 @@ export function Table({ d }: { d: Desk }) {
       ))}
     </div>
   )
-  const idle = s.workers.filter((v) => !v.aboard && v.job.type === 'idle').length
+  const idle = s.workers.filter(idleWorker).length
   if (aimOrder.value)
     return (
       <button

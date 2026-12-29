@@ -605,6 +605,43 @@ function validRiver(s: State, b: Battle, r: Run) {
     b.crewIds.join('/') === b.landed.join('/')
   )
 }
+// The gate, six prisoners and the one paid site all belong to this return
+// to the capital. The roll at the quay is a separate chapter's manifest.
+function validHome(s: State, b: Battle, r: Run) {
+  if (b.scenario !== 'byoc7') return !s.workers.some((w) => w.captive) && b.saved === undefined
+  const rescued = b.heldSites.includes('workers')
+  const jailed = r.orders[0] === 'A' && !rescued
+  const rebuilt = b.heldSites.includes('barracks')
+  const count = b.saved?.length ?? 0
+  const plot = b.works?.barracks
+  const building = s.sites.find((v) => v.id === plot)
+  if (
+    b.control?.hall !== (b.heldSites.includes('hall') ? r.hero : r.friend) ||
+    b.roll?.length ||
+    b.assists.includes('workers') !== rescued ||
+    b.assists.includes('barracks') !== rebuilt ||
+    b.assists.includes('ovens') !== b.heldSites.includes('ovens') ||
+    s.workers.some((w) =>
+      jailed && w.id < fleet.passengers
+        ? w.captive !== true || w.aboard !== undefined || w.hp === 0
+        : !!w.captive,
+    )
+  )
+    return false
+  if (!rescued) return b.saved === undefined && plot === undefined
+  if (
+    b.saved?.some((i) => i >= fleet.passengers) ||
+    (b.progress !== undefined && b.progress !== count) ||
+    (plot !== undefined && (count !== fleet.passengers || plot >= s.nextSite)) ||
+    (building && building.kind !== 'barracks') ||
+    (rebuilt && (plot === undefined || (building && !complete(building))))
+  )
+    return false
+  // The player can cancel the work or demolish a finished barracks.
+  // A stale site reference alone does not invalidate their checkpoint.
+  return true
+}
+
 function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   if (
     !b ||
@@ -852,6 +889,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   )
     return false
   if (
+    !validHome(s, b, r) ||
     !validAssault(s, b, r) ||
     !validRiver(s, b, r) ||
     !validDeparture(s, b, r) ||
