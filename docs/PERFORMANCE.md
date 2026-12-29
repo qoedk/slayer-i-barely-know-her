@@ -57,7 +57,7 @@ Side-by-side captures show the previous build on the left. Reviewed `persia.png`
 
 ## Phase B · 16 December 2026
 
-### Run on either laptop
+### Run on the Mac
 
 Use a checkout with dependencies installed, Bun, Node and local Chrome. Connect power, record the power mode and close other GPU-heavy programs. Run `bun run benchmark` in the repository root. This works from PowerShell or a Mac terminal. The command builds the game and launches a fresh Chrome context against a local preview. It writes `test-results/performance/report.json`, six PNGs and matching state snapshots. Copy the results out before another Playwright run. Never compare a live, battery-powered game with a different browser or resolution as a matched pair.
 

@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 uses the same game as `74d6ddd` for the release checks. Keep work on the existing main and verify each publication on the served beta. Keep earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
+**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd` and moved to `1e0f72a` for the opening menu fix. Only `src/menu.tsx` changed in the game. Keep work on the existing main and verify each publication on the served beta. Preserve earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -52,7 +52,7 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 
 - [x] Separated the gallery and perimeter fixtures. First discovery found 148 cases. Loaded and finished 54 generated legacy checkpoints on the original five-stop route with the saved order intact. Keep the [campaign handover](../campaigns/HANDOVER.md) for further play and visual checks.
 - [x] [760 revised escapes](../campaigns/QUALIFICATION.md#escape-from-the-supper) passed with 15,751 checkpoint reads. Repeated 32 timing runs and eight deliberate losses followed by successful retries. Traced the 15 changed timing rows to the mounted movement fix. Reviewed 14 scenes and the separate Takeover gate at both sizes. [Compared the four beats, captain, plate, throne, all 20 ships and the four queen stages](../campaigns/REVIEW.md#the-escape-on-integrated-main).
-- [ ] **Listener needed.** Check the four knocks and approved dialogue against the score on both laptops and report any masking or distracting changes in volume.
+- [ ] **Listener needed.** Check the four knocks and approved dialogue against the score on the Mac and report any masking or distracting changes in volume.
 - [x] [Tested all eight combinations in Crown 7](../campaigns/QUALIFICATION.md#return-to-the-capital) across 760 victories. The 64 extended waits and eight retries kept their outcomes. Spacing the six villagers changed the walk to the barracks. Captives no longer answer orders or reveal guard positions. The barracks accepts one paid site.
 - [x] [760 rescues and 96 old records](../campaigns/QUALIFICATION.md#rescue-at-the-quay) kept their original finish times. Retried all six withdrawals. Recovered a dropped crown, sent the scout after a stalled pursuit and brought in the delayed carrier. Reviewed the film on every hull and the Pact civilians at both landings.
 - [x] [760 lock pursuits](../campaigns/QUALIFICATION.md#the-procession-through-the-locks) cleared with late relief in the correct lanes. Tested 84 saved positions, 84 split parties, 72 delays and ten retries. [Reviewed controls at both widths, bridge, 20 barges, 20 portraits and the timed dive](../campaigns/REVIEW.md#the-procession-on-the-water).
@@ -87,11 +87,12 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [840 save reads and three repairs](RELEASE_REHEARSAL.md#save-and-repair-comparisons) checked. `849b39e` agreed on every field. Keep the older builds separate because their rival decisions differ.
 - [x] [Full Chrome repeat](RELEASE_REHEARSAL.md#the-two-harbour-test) passed 424 cases with no skips, including tutorial, restart, resume and rematch.
 - [x] [Production browser sample](RELEASE_REHEARSAL.md#production-browser-sample) · 30 cases across Chrome, Firefox and WebKit. All 30 large text cases passed in Firefox, with both screen sizes in every court.
+- [x] [Opening menu fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) published at `1e0f72a`. All eight live opening checks and a returning save passed. Repeated the expanded 36-case production sample and all 30 large-type checks.
+
 - [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
 - [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
-- [ ] Repeat unplugged trials on the Mac and IdeaPad, including physical trackpad input, battery and thermal conditions.
-- [ ] **Physical Xbox Edge can start now on the public build.** Save by name. Try `?x`, then `?x1` or `?w1`. Check harbour, fog, portraits, orders, pause and reload. Record revision, suffix, last step, pass, GL code and Basic shader result on failure. Keep driver details private. Desktop Chrome does not close this item.
-- [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on both laptops, spoken names, credits and rights. The short Medium attempt is useful evidence and leaves the paired trial open.
+- [ ] Repeat unplugged trials on the Mac, including physical trackpad input, battery and thermal conditions.
+- [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on the Mac, spoken names, credits and rights. The revised Medium win on `849b39e` left the Hall untouched. Use that same build for the Hard comparison and keep the earlier `050fa9f` pair separate.
 - [ ] Rebuild the offline package from the committed candidate. After authorised publication, verify the served revision, assets and live starts, then repeat public Chrome → offline Firefox → public WebKit transfers. Retain the previous build for rollback. Update release records and keep beta status until outstanding field evidence is reviewed.
 
 ### Later design work

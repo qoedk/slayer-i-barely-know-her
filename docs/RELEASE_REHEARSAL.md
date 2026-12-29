@@ -2,9 +2,44 @@
 
 [Play](https://qoedk.github.io/slayer-i-barely-know-her/) · [Feature checklist](RELEASE_STATUS.md) · [Player session guide](BETA_TEST.md) · [Report a problem](DIAGNOSTICS.md)
 
+## What counts as a pass
+
+A **pass** means that one check saw the result it was looking for. A small rule check might confirm that a Hall cannot lose more than its limit in a second. A browser check can play a whole sequence, such as buying a dress colour, changing it, reloading and putting the old colour back on for free. Both count as one check.
+
+- **Openings** count combinations. Twenty nations, nine maps, three player formats and three victory rules give 1,620 starts. Each start includes two reloads. These are short trials.
+- **Browser repeats** often run the same actions on different browsers or repeat a case after a fix. A three-browser sample of 12 cases gives 36 results.
+- **Timing runs** are measurements. Nine runs compare three settings three times. Look at delayed frames and missed inputs as well as whether the run finished.
+- **Player reports** describe what a person saw and how the match felt. Automatic checks cannot say whether the warning caught a player's eye or a win felt earned.
+
+The totals overlap. Keep the revision and the tested action with each result. The opening menu below is an example of a missing check. The film did stop as expected, but the original music test never tried to use the next screen.
+
 ## Integrated build · 29 December 2026
 
 **`74d6ddd`** · The GitHub build and the local Mac run each passed `bun run verify`, including 1,543 tests in 82 files, the court registry, type checking, lint and the production build. The [live record](RELEASE_STATUS.md#verified-deployments) covers both skirmish starts, the two campaigns and the 16 files checked byte for byte.
+
+### Compact graphics in Options
+
+The Mac is the hardware target for the current beta. The owner retired both the Xbox Edge and IdeaPad experiments on 29 December 2026. See the [archived results](XBOX_EDGE_HANDOVER.md) for what was observed on those devices. The lightweight renderer also works on desktop. Its Options button now reads **Compact**. The stored `ravenfjord.graphics` value `xbox` remains valid.
+
+| Earlier menu on the Mac | Current menu on the Mac |
+| --- | --- |
+| ![Old device label in the selected graphics setting](art/compact-before.jpg) | ![Compact selected in the same position](art/compact-after.jpg) |
+
+These are Chrome pictures at 1024 × 576 with the same stored setting. At this size and 1280 × 720, Chrome, Firefox and WebKit kept all five buttons on one row with no clipped text. Compact was 94 px wide, up from 67. The right edge stayed fixed. The [preference check](../tests/graphics-options.spec.ts) switches to Safe, chooses Compact with Enter, then starts a match and checks the actual renderer. It switches to Medium in the pause menu and resumes play. The first test expected focus on Resume after leaving Options. Focus correctly returns to the Options button. The revised check verified that control and then clicked Resume and checked that game time advanced.
+
+### Escape at the opening film
+
+On the public `74d6ddd` root address, Escape could leave only the harbour and the queen. Pressing the key while the score played stopped the film and mounted the title dialog in the same keyboard event. Chrome could then send the new dialog a close request. A held key or a second tap reproduced a request that could no longer be cancelled. Pressing Escape after returning from setup reproduced it too. The earlier music test only checked that the film was gone.
+
+The fix in [`1e0f72a`](https://github.com/qoedk/slayer-i-barely-know-her/commit/1e0f72a4eca411bf45c4197ba1852753a88c4b06) uses the skip key once, keeps Escape on the home screen and restores a closed title dialog while it is still mounted. The comparison shows the same 1280 × 720 Chrome view with the key held during the opening. The artwork, film, score and save format are unchanged.
+
+| Before · `74d6ddd` | After · `1e0f72a` |
+| --- | --- |
+| ![Only the harbour and queen after holding Escape](art/escape-before.jpg) | ![The home menu with New skirmish focused after holding Escape](art/escape-after.jpg) |
+
+The [menu test](../tests/menu.spec.ts) failed on the earlier release and passed after the change. It checks a tap, hold and double Escape with music on, the focused button, entering setup, Back and another Escape on the home screen. All three of the focused tests passed in Chrome, Firefox and WebKit, including blocked autoplay and reduced motion.
+
+The served root address passed eight Chrome checks on `1e0f72a`. These covered an immediate tap, early and late taps with the score playing, a held key, a double tap, the skip button, automatic completion and Escape after completion. Every case opened the skirmish form. In a separate 1024 × 576 profile with a synthetic `849b39e` save, Continue kept focus after the held key, the menu recovered from a forced dialog close, and the original four studies and first trained aircraft resumed. The entry page and 15 other public files matched the local production files. The expanded production sample passed 12 tests in each of Chrome, Firefox and WebKit. All 30 large-type cases passed again.
 
 ### The two harbour test
 
@@ -16,7 +51,7 @@ Running just the saved Amazon breach and the two-harbour case, in that order, re
 
 **Full repeat** · With the test correction in `e3e4254`, all 424 checks across 58 files passed in one run with no skips. Chrome 159.0.8154.113 used ANGLE Metal on the same local `74d6ddd` production files. The ordered run used `GAME_URL` pointing to the production directory and `bun run test:e2e --workers=1 --timeout=150000`. The two docks were visible, selected together and offered paired orders. The next frame showed the second Reading Room and the House upgrade at 30 Timber and 10 Ore.
 
-This included 40 royal cases, all 20 court wardrobe and local name cases, the two capital checks, four rebuilds, 27 harbour cases, the tutorial, vault, rematch and both campaigns. The seven console link, 28 graphics recovery and four Xbox renderer tests covered startup, both WebGL paths, shader failure reports, portrait changes and game continuity. Desktop tests leave [Xbox Edge on the console](XBOX_EDGE_HANDOVER.md) open.
+This included 40 royal cases, all 20 court wardrobe and local name cases, the two capital checks, four rebuilds, 27 harbour cases, the tutorial, vault, rematch and both campaigns. The seven console link, 28 graphics recovery and four Xbox renderer tests covered startup, both WebGL paths, shader failure reports, portrait changes and game continuity. The [console experiment](XBOX_EDGE_HANDOVER.md) is archived.
 
 ### Production browser sample
 
@@ -67,7 +102,6 @@ The checks below used isolated test profiles on macOS 26.4.1 on an 8 GB Mac with
 | Firefox, default renderer | fc86b19, Playwright, local build and public Library | Gameplay sample below. The public Library case queued three jobs, used two rooms and cancelled only the named study with its refund. | Physical device and browser combinations outside this sample. |
 | WebKit, default renderer | fc86b19, Playwright, local build and public URL | Gameplay sample below. The public Crown case saved in transit and finished after loading. The remapping test covered keyboard focus, conflicts, reset and pause wakeup. | Installed Safari, actual keyboard layouts and browser file support. |
 | Installed Safari 26.4 | Local automation unavailable | Safari declined to create a WebDriver session because remote automation was disabled. Browser settings were left as found. | Run [the manual input check](BETA_TEST.md#checks-with-the-person-holding-the-laptop) in Safari. The Playwright WebKit results above cover a separate browser. |
-| IdeaPad, each available renderer | No physical run | [Reproduction steps](PERFORMANCE.md) are available. | Rehearse all three rulesets, exercise recovery, record frame pacing, energy and low-battery play. |
 
 The ten-case gameplay sample covered mixed selection from a roof, a wall turret, multi-harbour production, the Library, House and Harbour retries, a Crown win after reload, tutorial graduation, key conflicts, reduced motion and credits, and encrypted recovery in a new browser context. The first combined run passed 28 of 30. A retry during heavy load had one success, a Chrome tutorial timeout, one interruption and nine cases left unrun. Separate reruns passed three Chrome and two Firefox checks, covering the original two failures. The full command is in [the production browser instructions](GRAPHICS.md#production-browser-checks). Each result applies to that engine and scenario only.
 
@@ -79,7 +113,7 @@ The second comparison used the complete 1280 × 720 frames, including the HUD. T
 
 The tests hid or rejected individual graphics features while leaving native drawing and shader compilation active. On separate runs they rejected the water fragment, fog vertex and scene fragment, then withheld all compiler and linker messages. Each identified the affected program on the Safe WebGL 2 attempt and on the Xbox WebGL 1 retry. The tests also checked interruption of the separate WebGL 1 download. The file retry kept the explicit WebGL 1 choice and restarted the same Crown duel.
 
-Failure text and the build code are visible immediately. The optional details may contain the two driver messages and stay on this device. The first review showed that adding a disclosure took keyboard focus from Try again. The revised dialogue starts on Try again, and Shift+Tab reaches the details. In the first WebKit run, ordinary Tab skipped the button on the return trip. Using the default macOS WebKit Option+Tab shortcut to include buttons completed the check. Chrome, Firefox and WebKit all passed the keyboard round trip. Reviewed the controls in colour and greyscale. [Xbox Edge on the console](BETA_TEST.md#xbox-edge) still needs an actual match.
+Failure text and the build code are visible immediately. The optional details may contain the two driver messages and stay on this device. The first review showed that adding a disclosure took keyboard focus from Try again. The revised dialogue starts on Try again, and Shift+Tab reaches the details. In the first WebKit run, ordinary Tab skipped the button on the return trip. Using the default macOS WebKit Option+Tab shortcut to include buttons completed the check. Chrome, Firefox and WebKit all passed the keyboard round trip. Reviewed the controls in colour and greyscale.
 
 In Chrome the first 27 graphics checks passed, including a complete WebGL 1 Crown duel. The first dedicated keyboard run passed eight of nine checks across the three engines. The WebKit return described above then passed on each engine. All 38 targeted Firefox and WebKit checks passed before the short-link integration. With the new short addresses from 600970c, Chrome passed all 35 console link and graphics tests. Firefox and WebKit each passed the 15 selected recovery and short-link tests. These runs used the production bundles on the Mac. The simulated driver responses do not establish console support.
 
@@ -102,7 +136,7 @@ Desktop Chrome at 1280 × 720, seed 73, Viking coast against Egypt. Each row cou
 
 [Compare simulated shader failures](art/xbox-shader-check.jpg). The first panel shows the earlier desktop advice. The centre panel shows the updated browser advice after the fog test rejected the fragment stage and the small independent program linked. On the right, the test rejected both stages in every program and deliberately left a separate invalid viewport error on WebGL 1. Both tests withheld driver logs. That reproduces the reported status without assuming the cause. The old Continue slot survived the two failed startup attempts.
 
-On both APIs a separate run confirmed changes to the sail and the animated ornaments for Greece, Atlantis, the Amazons and Pelagia. Also checked context loss during play and pause, the paid training order, worker selection, ship and aircraft selection, occupation and zoom. Physical Xbox confirmation is open.
+On both APIs a separate run confirmed changes to the sail and the animated ornaments for Greece, Atlantis, the Amazons and Pelagia. Also checked context loss during play and pause, the paid training order, worker selection, ship and aircraft selection, occupation and zoom.
 
 ## Input and combat
 
@@ -316,5 +350,5 @@ On be38708 the fourth verification ran type checking, lint and all 977 tests. Th
 
 - The opening revision 1e8a294 passed 733 simulation and unit checks. The first browser sample had 29 passes and five Workshop layout failures before interruption. The integrated layout fixed the overlap. An integration run also caught a naval party losing its target when the landing plot had been rebuilt. The correction verifies the same plot in sight before reacquiring it.
 - A complete Chrome run on 2477a34 passed 181 of 185. The subsequent input, pier and lookout corrections passed all 13 focused reruns. The public WebKit, Firefox, restart, visibility, vault and graphics tests above followed those fixes.
-- [Music evidence](MUSIC.md) includes two rendered cycles for all 20 masters on f0f6136, court switching, retry, pause, a muted start and three results paths. This leaves listening on each physical laptop with dialogue and warnings active, and owner review of distribution rights.
+- [Music evidence](MUSIC.md) includes two rendered cycles for all 20 masters on f0f6136, court switching, retry, pause, a muted start and three results paths. This leaves listening on the Mac with dialogue and warnings active, and owner review of distribution rights.
 - [Original saves](GRAPHICS.md#original-save-fixtures) cover four synthetic snapshots at the published base revision. Each is decoded and stepped against its expected state. Keep copies of player saves before trying a rollback.

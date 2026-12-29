@@ -10,6 +10,17 @@ Read the latest entries before starting, so you build on the current behaviour i
 - Report only. No source, data, text, art, recordings or tests changed. Type checking, lint and the production build passed during the review; the full test suite was not run.
 - Owner's directions recorded there: timed autosave first, multiplayer is a goal and needs a plan, Xbox is no longer a target, crude names stay as the default, accessibility items are tracked for later, and performance fixes must not lower visual quality.
 - Still open in the report: 13 undecided items, including whether 'Persianality Disorder' stays and whether 'Joan of Arse' gets a written exception to the content rules.
+## 2026-12-29 · Codex · Retire Xbox and IdeaPad trials
+
+- The owner closed both hardware experiments. Kept the [record](XBOX_EDGE_HANDOVER.md) and took the devices off the phase plan, player test card, tracker, release checklist, music, battery, worker, roadmap and campaign follow-ups. Mac trackpad, battery and listening trials stay open. The separate cloud test can use any compatible second device. The ignored scratch file retains the original header and remaining tasks.
+- Changed only the `xbox` display label in `src/i18n/en.ts` to **Compact**. Kept the working graphics fallback, existing links and `ravenfjord.graphics` key. See the [two images](RELEASE_REHEARSAL.md#compact-graphics-in-options) and `tests/graphics-options.spec.ts`. Measured both sizes in Chrome, Firefox and WebKit. The first test expected focus on Resume when leaving Options. Verified the correct return to Options, then Resume and advancing game time. Both this and Escape passed in Chrome. Type checking, targeted lint and formatting passed.
+- Updated the public handoff, integration status, graphics guide and [explanation of the counts](RELEASE_REHEARSAL.md#what-counts-as-a-pass). No game data or save migration. Kept the earlier `1e0f72a` run with 174 passes, one deliberate interruption and 250 unrun. Switching the single Chrome worker to all 426 cases across 59 files on the updated game. Performance, the final package, live transfers and remaining human checks follow.
+
+## 2026-12-29 · Codex · Escape fix verified on the public homepage
+
+- [GitHub Pages](RELEASE_STATUS.md#verified-deployments) deployed `1e0f72a` with 1,543 tests in 82 files. All 16 public files checked matched the production build. [The same held key](RELEASE_REHEARSAL.md#escape-at-the-opening-film) is shown before and after in `docs/art/escape-before.jpg` and `escape-after.jpg`.
+- On the plain public address, all eight opening scenarios led to a working New skirmish button. At 1024 × 576 a synthetic earlier game kept Continue through another key repeat and a forced dialog close. Four paid studies and an aircraft survived. All 36 expanded production browser cases and the 30 Firefox large-text cases passed on the updated game.
+- Updated the README, plan, test record, release table and progress panel. Documentation only. Save keys and assets shipped to players are unchanged. Repeating the complete Chrome suite with the new case. Keeping earlier timing samples separate. The remaining measured games, final offline transfer, public checks and physical trials are still open.
 
 ## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
 

@@ -58,7 +58,7 @@ local play logs, and prior balance and performance runs. See the [changelog](CHA
 
 | Recent update | Status and remaining verification |
 |---|---|
-| Camera and graphics | Edge pan, Space-drag, wheel controls and quality presets are in main. Newer changes stop camera tracking on orders, keep order controls in view and adjust the vertical edge zones. Check the physical dock and trackpad experience on the user's Mac, and frame rate on their IdeaPad. |
+| Camera and graphics | Edge pan, Space-drag, wheel controls and quality presets are in main. Newer changes stop camera tracking on orders, keep order controls in view and adjust the vertical edge zones. Check the physical dock and trackpad experience on the Mac. |
 | Queen recovery | The fallen queen is hidden and cannot be selected until her staged return. Check the timing in play. |
 | Workers and resource pacing | All six starting villagers gather at the meadow entrance idle. Wood and ore deposits start at 2,500; forests regrow and mined ore stays depleted. Late upgrades affect gathering pace on both sides. Fields hold 3,000 Grain. Automatic replanting costs 500 Grain once per plot and the standard farm price each cycle. Reassess the economy in real matches. |
 | Building menu and resource HUD | Build plans are grouped by purpose. Gold opens trade and Aether shows income and shrine steps. Verify compact-screen fit. The version and revision are shown in-game. |

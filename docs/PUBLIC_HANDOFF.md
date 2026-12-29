@@ -1,6 +1,17 @@
-# Slayer… I Barely Know Her! · Release handoff · 28 December 2026
+# Slayer… I Barely Know Her! · Public beta handoff
 
-**Update on local main.** Read [the integration record](INTEGRATION.md) and [capital tests](BALANCE.md). The pause, build references and Hall figures below describe the earlier public beta. Both local lines of work are already merged. Keep the public tests and release decision separate.
+## Current beta
+
+Use the [phase tracker](PROGRESS.md) and [deployment record](RELEASE_STATUS.md#verified-deployments) for current status. The [game](https://qoedk.github.io/slayer-i-barely-know-her/) runs from existing main. The release work and both campaigns have been merged. Read [the integration record](INTEGRATION.md) before returning to an older checkout. Leave the other copies, trial branches, stashes, personal notes and recordings in place.
+
+- **New players** can press Escape during the opening film or [go straight to the menu](https://qoedk.github.io/slayer-i-barely-know-her/?menu). See the [opening fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) if the title disappears. Note the version in the bottom corner.
+- **Returning players** should use the same address and browser profile for Continue. Use a named slot before a direct match link. See [returning to older builds](RELEASE_REHEARSAL.md#save-and-repair-comparisons) and [the campaign exception](../campaigns/SAVES.md#there-goes-the-neighbourhood).
+- **Balance trials** use the [revised Hall limits](BALANCE.md), [rival trials](RIVAL_BALANCE.md) and [Canopy comparison](BETA_TEST.md#return-to-the-canopy). The Hard game on `050fa9f` felt challenging. The Medium win on `849b39e` left all 1,920 Hall HP. Keep those experiences separate when judging the warning.
+- **Field testing** covers the Mac, player sessions, listening and a synced drive across two devices. The [retired hardware experiments](XBOX_EDGE_HANDOVER.md) remain in the record. Record observations using [the field guide](BETA_TEST.md). Keep reports private and leave [wider release](RELEASE_STATUS.md#wider-launch-decision) to the owner.
+
+## Historical pause on 28 December 2026
+
+The branch instructions, release numbers, initial performance results and proposed balance work below describe the position before integration. Read them as history.
 
 **Paused for one person to reconcile two changesets.** The [public beta](https://qoedk.github.io/slayer-i-barely-know-her/) served **050fa9f** at the pause. The player’s latest priority is **more protection for every main Hall, including opponents’**. The rising pressure near the final Medium attack and the visibility of warnings need review with the new rival behaviour. No new Hall rule or further difficulty change was applied here.
 
@@ -46,7 +57,7 @@ One returning-player attempt on 050fa9f lasted 10:32. The home Hall lost all 1,9
 | Later requests | `8cb8b9e` Fish, Wood or Balanced by harbour. `df14afb` safe disband with passenger and crown protections. `832ffca` fantasy workers. `17bd985` spreading gardens plus `610c269` grass clearing. `9204ae4` recovery after a siege. All five shipped. |
 | Saving and privacy | [Encrypted files on the player’s own synced drive](CLOUD_SAVES.md), password, independent recovery key, lock and cancellation of queued writes. Guest play stays local. No hosted account, Railway, email or game tracking cookie. Hosting and drive providers have their own policies. Retest real provider sync on two devices. |
 | Battle types and balance | They Came to Slay, Strike a Pose and Snatch Her Weave are live. [336 matched starts and stance controls](RELEASE_TRIALS.md) and [recovery trials](AFTER_RAIDS.md) predate 02831a0. In the staged loss, 40 of 40 Medium and Hard openings recovered, up from 17. These runs cannot predict a human win rate. |
-| Presentation and compatibility | [Audio checks](MUSIC.md), 20 scores, 1,350 spoken recordings decoded, [graphics fallback](GRAPHICS.md), [health bars](HEALTH_BARS.md), public and offline save travel. Listening, rights and physical Xbox Edge still need people. |
+| Presentation and compatibility | [Audio checks](MUSIC.md), 20 scores, 1,350 spoken recordings decoded, [graphics fallback](GRAPHICS.md), [health bars](HEALTH_BARS.md), public and offline save travel. Listening and rights still need people. |
 
 ## Work to resume after reconciliation
 
@@ -54,4 +65,4 @@ One returning-player attempt on 050fa9f lasted 10:32. The home Hall lost all 1,9
 2. **Laptop measurements.** Follow the [stopping point and exact commands](LAPTOP_REHEARSAL.md#where-testing-stopped-on-28-december). Use a new result directory for changed builds. The Fae and Atlantis simulations ran 72,000 ticks each with matching reloads and 100 subsequent ticks. Full hour-long browser games remain open. No energy saving has been established. Use one low-priority worker at a time and keep player sessions free of other workloads.
 3. **Candidate verification.** The full browser suites each passed 274 cases on 24d0dee and 5eaa085. The 9204ae4 local verification ran 1,076 tests including four meter checks. All 18 targeted public cases passed on that release across Chrome, Firefox and WebKit. Its 120 encrypted transfers with the previous build passed both unlock methods. Repeat `bun run verify`, `bun run test:e2e --workers=1`, [production checks](GRAPHICS.md#production-browser-checks) and [save compatibility](AFTER_RAIDS.md#checking-a-return-to-the-previous-release) on the combined candidate. Recheck old payments and in-progress jobs after the cost changes.
 4. **Release when resumed.** Update the changelog and checklist. Rebuild the [offline package](CLOUD_SAVES.md#playing-without-the-public-host) from the committed candidate. After an authorised Pages deployment, verify the served revision and assets, all three starts, an old save, tutorial, restart, resume and rematch. Repeat public Chrome → offline Firefox → public WebKit vault travel. No release was triggered by this handoff.
-5. **Independent checks.** Keep the beta label while physical Mac and IdeaPad input and power, Xbox Edge, actual synced-drive transfer, eight player sessions, five first Library visits, audio listening, credits and release rights remain open. See [the field checklist](BETA_TEST.md). Keep reports, match identifiers and recovery material out of Git.
+5. **Independent checks.** Keep the beta label while Mac trackpad and battery checks, actual synced-drive transfer, eight player sessions, five first Library visits, audio listening, credits and release rights remain open. See [the field checklist](BETA_TEST.md). Keep reports, match identifiers and recovery material out of Git.

@@ -34,7 +34,7 @@ export const en = {
   medium: 'Medium',
   low: 'Low',
   safe: 'Safe',
-  xbox: 'Xbox',
+  xbox: 'Compact',
 
   strategy: 'Strategy view (V)',
   closeUp: 'Harbour close-up (V)',
