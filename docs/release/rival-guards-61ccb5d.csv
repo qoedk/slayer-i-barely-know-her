@@ -1,0 +1,17 @@
+build,difficulty,orders,end_s,outcome,breach,first_damage_s,last_damage_s,initial_hp,remaining_hp,tier,troops,near_door,towers,nearest_tower,damage_records
+810b810,medium,forward,1193.05,defeat,1,121.45,155.25,1920,703,1,2,0,0,,76
+810b810,medium,forward,1193.05,defeat,2,1141.4,1142.45,703,663,1,55,0,10,32.73,2
+810b810,medium,forward,1193.05,defeat,3,1179.75,1193.0,663,0,1,55,0,11,32.73,24
+61ccb5d,medium,forward,1093.3,defeat,1,121.45,156.3,1920,709,1,2,0,0,,78
+61ccb5d,medium,forward,1093.3,defeat,2,984.5,996.8,709,273,1,58,0,9,32.73,23
+61ccb5d,medium,forward,1093.3,defeat,3,1087.55,1093.25,273,0,1,56,0,9,32.73,11
+61ccb5d,medium,guard,1859.15,defeat,1,121.45,156.3,1920,709,1,2,0,0,,78
+61ccb5d,medium,guard,1859.15,defeat,2,1844.3,1859.1,709,0,1,0,0,3,32.73,34
+810b810,hard,forward,969.5,defeat,1,121.45,155.25,1920,703,1,2,0,0,,76
+810b810,hard,forward,969.5,defeat,2,782.1,797.2,703,238,1,41,0,9,32.73,31
+810b810,hard,forward,969.5,defeat,3,963.25,969.45,238,0,1,26,0,0,,12
+61ccb5d,hard,forward,887.65,defeat,1,121.45,156.3,1920,709,1,2,0,0,,78
+61ccb5d,hard,forward,887.65,defeat,2,664.1,672.35,709,409,1,23,0,7,32.73,20
+61ccb5d,hard,forward,887.65,defeat,3,875.35,887.6,409,0,1,56,0,9,32.73,18
+61ccb5d,hard,guard,1481.15,defeat,1,121.45,156.3,1920,709,1,2,0,0,,78
+61ccb5d,hard,guard,1481.15,defeat,2,1462.5,1481.1,709,0,1,0,0,3,32.73,31

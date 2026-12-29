@@ -4,6 +4,14 @@
 
 **Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The original table records the live checks on 28 December at `050fa9f`. The [phase tracker](PROGRESS.md) and [publish runs](https://github.com/qoedk/slayer-i-barely-know-her/actions/workflows/pages.yml) cover the updated build. Match the menu revision to the deployed commit before recording a result.
 
+## Verified deployments
+
+29 December 2026 · Each row records a completed publication and a production check.
+
+| Phase | Revision | GitHub Pages | Checked on the served game |
+|---|---|---|---|
+| 1 | [61ccb5d](https://github.com/qoedk/slayer-i-barely-know-her/commit/61ccb5d13198c839a74daae94c38ea5d4006d7c6) | [Passed 1397 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52407811556) | Menu and licences, Hard Amazons versus Axiom on The Midnight Canopy, local name roll, dress choices and pause. The index matched the committed build. |
+
 ## Changes since the 28 December baseline
 
 - [Integrated main](INTEGRATION.md) includes public readiness, the [rival economy](RIVAL_BALANCE.md), [capital protection](BALANCE.md), [both campaigns](../campaigns/HANDOVER.md) and compatibility for older checkpoints.

@@ -1,6 +1,84 @@
 # Why the rival ran out of Grain
 
-**Update on local main.** [Capital defence and matched trials](BALANCE.md) continue this work. The original measurements below describe the earlier rival checkpoint. The full recorded switch and plain run now agree on both builds.
+## Phase 2 on integrated main
+
+**29 December 2026.** The [first integrated beta](RELEASE_STATUS.md#verified-deployments) includes the paid rival economy and the [new capital rules](BALANCE.md). The earlier reports below remain as the baseline. The human match on Mistbound Mount is still open.
+
+### Browser and recording checks
+
+- The first 11 passing cases on the integrated preview checked parallel research, production and reload, harbour queues and collection, Fae, Pelagia and Axiom workers and gardens, and mixed disband with transport protection. A builder was still working at the wall-clock timeout on the shared machine. The same test passed unchanged in isolation. The first run was stopped during the barracks case.
+- On `61ccb5d`, a single Chrome worker passed all 16 remaining and repeated cases on the production build. These included the house and barracks cases, Hilda, Great Hall training, a working harbour, saved queen, named save, defeat, restart, victory, a seeded team game, research, fresh starts and the Hall warning across three resolutions. The two difficulty links retained their levels after reload. The play log contained both changes and the rival economy. The actual ZIP and JSON agreed on the match ID even after starting another game.
+- The Vikings on Medium and Axiom on both difficulties recovered from losing the builder, a Grain worker and barracks through a save and reload. The earlier `17bd985` save started with eight Grain, 3,300 Timber and 639 Ore. Its Hard opponent reached the Banner ceremony.
+- The automated Easy to Hard switch occurred at tick 32,492. The merged game before Hall tuning reproduced the earlier result at tick 52,506. After tuning it ran to tick 52,721. Plain and recorded summaries agreed on each build. The new recording accounted for every decision tick, 1,871 events with no omissions, 88 economy samples and both stock accounts. Match log v2 and the optional rival activity v1 remain compatible.
+
+### Recovery across all 20 rivals
+
+On Blossom Sound, seed 981, a controlled attack at 2:30 removed a builder, a Grain worker and the barracks. Each of the 40 courts across Medium and Hard replaced both workers, paid the full 30 Timber once for the barracks and resumed training. Stock and cargo balanced throughout. The original slot and the first working builder are measured separately because a survivor can take the job.
+
+| Difficulty | Survivor reassigned | First working builder | Original builder slot filled | Barracks complete | Training resumed | Latest training |
+|---|---:|---:|---:|---:|---:|---:|
+| Medium | 19 of 20 | 60.05 s | 90.05 s | 90.45 s | 96.20 s | 124.55 s |
+| Hard | 1 of 20 | 40.05 s | 40.05 s | 73.75 s | 87.85 s | 123.00 s |
+
+Times are medians after the attack except in the final column. The slowest in both groups was Egypt. All recorded milestones matched the previous combined rival trial. Repeat with `bun tools/after-raid.ts output/integrated-recovery`. [The 40 records](release/rival-recovery-61ccb5d.csv) use difficulty 2 for Medium and 3 for Hard. An empty reassignment cell means no survivor took over. Worker Grain covers all hires during the observation window.
+
+### Matched openings on the integrated beta
+
+The [84 rows](release/rival-openings-61ccb5d.csv) cover 28 distinct duels, each with a 40-minute limit. Matched rows use the same seed, courts, terrain, placement, opening stance, personality, difficulty and player script. The three raid pairings and eleven strategic pairings on each difficulty include swapped starting courts. Seed 2027 here uses Japan against Mexicana on terrain 5. The [player’s Hard game](BALANCE.md#hard-on-the-same-public-opening) used Amazons against Axiom on terrain 4.
+
+| Rival difficulty | Build | Wins / losses / open | Median end | Median time from first Hall hit to rival win | Scouts bought |
+|---|---|---:|---:|---:|---:|
+| Medium | Earlier | 4 / 9 / 1 | 12:00.13 | 21.93 s | 223 |
+| Medium | Rival changes | 12 / 2 / 0 | 16:00.30 | 23.98 s | 37 |
+| Medium | Integrated | 12 / 2 / 0 | 16:37.95 | 40.80 s | 36 |
+| Hard | Earlier | 8 / 6 / 0 | 11:32.53 | 21.40 s | 225 |
+| Hard | Rival changes | 14 / 0 / 0 | 7:47.25 | 35.60 s | 24 |
+| Hard | Integrated | 14 / 0 / 0 | 8:36.60 | 47.28 s | 23 |
+
+The winners stayed the same in all 28 duels after the Hall changes. Hard matched the previous first contact and first Hall damage times in all 14 cases. Across three Medium raid cases, the first Hall hits came 104.65, 246.60 and 695.85 seconds later. Two of those games actually saw earlier contact. In 26 of 28 duels the match lasted longer. A strategic Hard game on seed 73 ended 86.70 seconds earlier, and a strategic Medium game on seed 981 ended 1.40 seconds earlier.
+
+Twelve Hard games ended before ten minutes. The scripts often leave the doorway unattended. These results call for a test against prepared defenders. They give no reason to increase Hard’s pressure. The two Medium player wins were Vikings against Egypt on seed 73 and Mali against the Fae on seed 1889.
+
+**Reading the data.** `earlier` is the recorded control at `610c269`. The `rival` trials were recorded in an edited checkout labelled `9204ae4`. Its game sources match `02831a0`, which is why the label alone cannot reproduce those trials. The integrated runs use `61ccb5d`. Each median end includes all starts, with unfinished games counted at the limit. The Hall interval includes only rival wins and can span several attacks. The CSV keeps the original game clock in seconds. Use the commands under [Repeating the checks](#repeating-the-checks) with a fresh directory for each build.
+
+### Mistbound Mount on the integrated beta
+
+The [three recorded tower trials](release/rival-towers-61ccb5d.csv) use the same paid Axiom opening against Mali on seed 141162. They are strategic duels. The timing of the switch and buildings comes from a player trial. Movement comes from [the script](../tools/fortified-trials.ts). It orders troops forward and delays the first Hall upgrade until minute 25. Times below are on the game clock.
+
+| Start | Earlier rival build | Integrated beta | Rival outposts | Scouts lost | Grain on scouts | Rival Grain left |
+|---|---:|---:|---:|---:|---:|---:|
+| Medium | 19:53.05 | 18:13.30 | 3 | 2 | 135 (2%) | 4,508 |
+| Hard | 16:09.50 | 14:47.65 | 4 | 1 | 90 (1%) | 2,623 |
+| Easy → Hard at 27:04.6 | 43:45.30 | 43:56.05 | 4 | 12 | 585 (3%) | 9,818 |
+
+Mali won all six. Its first party left at 1:15.75, the armies made contact at 1:55.10 and the first Hall hit landed at 2:01.45. On the integrated build all three Halls had 709 of 1,920 HP at 5:00. Both fixed difficulties reached nine simultaneous towers. In each, the Hall was the only building destroyed. These two defeats came earlier despite the longer defence against [a fixed attacking force](BALANCE.md#what-the-same-attackers-could-do).
+
+**Where the rival developed.** Mali founded its first outpost at (157, −72) on all three runs. Medium added (175, −42) and (63, −8). Hard added (51, −8), (175, −42) and (57, −98). With the change of difficulty, three further outposts opened 59.55, 134.15 and 196.50 seconds after the switch. The first new siege party of 20 launched after 54.45 seconds. Mali spent 843 seconds waiting for fresh information and 696.40 gathering troops across that game. The final stockpile coexisted with 61 completed studies, Legend, four outposts and a recruit finishing on the last tick. Medium instead spent 411 seconds without a viable attack, against 125 on Hard. These clocks describe the main army only.
+
+**Affordability.** In a separate 1,050-second run on Easy with `--earliest`, the three ceremonies were funded and eligible at 3:14.65, 6:54.90 and 11:03.25. They finished at 4:15.05, 8:25.05 and 13:04.05. Hall II and III prices were first in the wallet at 3:38.35 and 6:17.80. Actual work started at 5:32.05 and 8:58.05 and finished at 6:32.05 and 10:28.05. A later age, a prior study or an occupied Reading Room can still delay a purchase. Neither fixed difficulty in the table reached the script’s scheduled Hall upgrade.
+
+### What happened at the door
+
+[Six games, 16 damage windows](release/rival-guards-61ccb5d.csv) · [Trial code](../tools/fortified-trials.ts)
+
+The first three attackers are a useful check on the new damage budget. On both difficulties the first breach at `810b810` delivered 1,217 damage and left 703 HP. On `61ccb5d` the Hall went below half health at 2:27.80, two seconds later. Two extra guard hits landed. Of the 1,247 incoming damage, 36 were absorbed, leaving 709 HP. The first attack cost nearly as much because it was a small group. In the later assaults, the rival returned to the door sooner. Medium resumed damage at 16:24.50 instead of 19:01.40. Hard resumed at 11:04.10 instead of 13:02.10. A local damage limit cannot determine when an army arrives.
+
+For the next pair, leave the first five minutes unchanged. Every 20 seconds from then on, reserve up to 12 of the first trained non-scouts, sending idle ones more than four units away back via **Defend hall**. Keep the default stance. Other troops still follow the forward plan. No free recruits, map reveal or hidden target information.
+
+| Difficulty | Orders | Within 8 units at 10:00 | Next Hall damage after 5:00 | Defeat | Player sites lost |
+|---|---|---:|---:|---:|---:|
+| Medium | Forward | 0 of 31 | 16:24.50 | 18:13.30 | 1 |
+| Medium | Home guard | 12 of 29 | 30:44.30 | 30:59.15 | 54 |
+| Hard | Forward | 0 of 24 | 11:04.10 | 14:47.65 | 1 |
+| Hard | Home guard | 12 of 12 | 24:22.50 | 24:41.15 | 59 |
+
+In each forward game 56 non-scout troops were alive when the final breach began, none within eight units. The nearest completed tower was 32.73 units away. Reserves bought 12:45.85 on Medium and 9:53.50 on Hard. The cost was an exposed settlement. On Medium the Hall study started at 25:00.05 and the Reading Room fell at 25:17.85. On Hard the barracks fell at 6:44.90, the range at 8:11.65 and a Reading Room at 8:52.45. No field defenders remained at the second breach on either difficulty. A player can choose when to reinforce an outer line, rebuild or retreat. These scripts cannot.
+
+Use `--home-guard` for the reserve orders. With `--play-log`, the synthetic report’s `hallHits` lists the survivors, troop count within eight units of the door and nearest completed tower after combat, indexed by the same tick as the damage row. The CSV begins a new window after a gap longer than 15 seconds and gives positions at its first hit. A blank tower distance means no completed tower. Damage uses the tick inside the simulation step. The result is checked just after it, 0.05 seconds later. The ordinary player log and save schema are unchanged.
+
+### Player check
+
+Save your current game by name before using a direct link. Play **Axiom against Mali**, Strike a Pose, Mistbound Mount, seed 141162. Start with [Medium](https://qoedk.github.io/slayer-i-barely-know-her/?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali&difficulty=medium), repeat on [Hard](https://qoedk.github.io/slayer-i-barely-know-her/?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali&difficulty=hard) and try [Easy](https://qoedk.github.io/slayer-i-barely-know-her/?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali&difficulty=easy) with a switch to Hard at 27:04.6 game time. Record the first push that alters your plan, new building sites, workers returning after a barracks loss, ages versus Hall upgrades, waits and late stock. Keep your save and play log private. Record the exact build.
 
 ## A match with two tower lines
 
@@ -195,11 +273,13 @@ bun tools/pressure.ts output/balance/checks validation strategic-8803-
 bun tools/fortified-trials.ts switch
 bun tools/fortified-trials.ts medium
 bun tools/fortified-trials.ts hard
+bun tools/fortified-trials.ts medium --home-guard --play-log > output/balance/medium-guard.json
+bun tools/fortified-trials.ts hard --home-guard --play-log > output/balance/hard-guard.json
 bun tools/fortified-trials.ts switch 1050 --earliest
 bun tools/fortified-trials.ts switch --play-log > output/balance/example.json
 ```
 
-The optional `--play-log` flag uses the game recorder. The output includes `synthetic: true`, the recording and the same summary produced by a plain trial. The earlier recorded run, before integrating the builder fix, finished at the same tick (52,506) with identical final stock and spending by reason. Its 88 samples and 1,865 rival activity events included 540 grouped transactions, 43 changes in the outpost decision and 17 capital launches. No activity rows were omitted. The main army’s decision durations summed to all 52,506 ticks. Each sample agreed with the independent stock snapshot. The combined build without recording reproduced every field in the earlier summary. The final recorder command also matched all summary fields with and without recording through tick 1,200. A full recorded run of the combined build is still open.
+The optional `--play-log` flag uses the game recorder. The output includes `synthetic: true`, the recording and the same summary produced by a plain trial. The earlier recorded run, before integrating the builder fix, finished at the same tick (52,506) with identical final stock and spending by reason. Its 88 samples and 1,865 rival activity events included 540 grouped transactions, 43 changes in the outpost decision and 17 capital launches. No activity rows were omitted. The main army’s decision durations summed to all 52,506 ticks. Each sample agreed with the independent stock snapshot. The combined build without recording reproduced every field in the earlier summary. The final recorder command also matched all summary fields with and without recording through tick 1,200. The [integrated checks](#phase-2-on-integrated-main) now cover the full recorded run.
 
 See [Following the rival](DIAGNOSTICS.md#following-the-rival) to compare a human game. Try a fresh Medium and Hard game with the same map, then the late difficulty switch. Track when defenders have to turn back, how soon the rival rebuilds a damaged economy, and whether buying the next age leaves a real choice between expansion and defence.
 
@@ -221,11 +301,11 @@ The first full run had seven failures. Four original harbour saves exposed a cha
 
 ### Next checks after the pause
 
-1. Build from the checkpoint and test in a single browser worker on the shared machine. Use `tests/harbour.spec.ts` for direct Medium and Hard starts, reloading, difficulty changes, a named save and the actual downloaded JSON and matching performance ZIP. Use `tests/rebuilding.spec.ts` for Medium Vikings, both Axiom levels and the older stockpile save. Recheck `tests/court-workers.spec.ts`, `tests/gardens.spec.ts` and the selection, harbour and disband flows. The final browser passes remain open.
+1. Build from the checkpoint and test in a single browser worker on the shared machine. Use `tests/harbour.spec.ts` for direct Medium and Hard starts, reloading, difficulty changes, a named save and the actual downloaded JSON and matching performance ZIP. Use `tests/rebuilding.spec.ts` for Medium Vikings, both Axiom levels and the older stockpile save. Recheck `tests/court-workers.spec.ts`, `tests/gardens.spec.ts` and the selection, harbour and disband flows. See [the completed browser checks](#browser-and-recording-checks).
 2. Repeat the full switch case with `--play-log`. Compare its `summary` with the plain case, the event totals with retained rows plus omissions, and `decisionTicks` with elapsed game ticks. Historical games lack the new timeline.
 3. For an unscripted game, use `?battle=strategic&seed=141162&terrain=mount&faction=axiom&rival=mali&difficulty=medium`, then repeat with `hard`. Also try switching from Easy at 27:04.6. Test the first attack against a defended home, incoming siege engines and the response to a destroyed barracks. Check the first affordable age and hall separately. Keep the original human play log and the synthetic tower case separate.
 
-This is a local checkpoint. The scripted results do not replace human balance testing. No deployment, device performance claim or full browser pass is implied.
+This earlier checkpoint preceded publication. The scripted results leave human difficulty and real device performance open.
 
 ## Recognising reassigned workers
 

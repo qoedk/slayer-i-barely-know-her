@@ -4,6 +4,13 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 2 · Rival checks on integrated main
+
+- Confirmed [Phase 1 live](RELEASE_STATUS.md#verified-deployments) at `61ccb5d` after 1,397 tests. The served index matched the committed build. Started Hard on The Midnight Canopy and verified the wardrobe and pause. The separate offline copy matched all 1,424 game files and passed six launcher checks.
+- [Rival balance](RIVAL_BALANCE.md#phase-2-on-integrated-main), [recovery](AFTER_RAIDS.md), [plan](CONSOLIDATED_PLAN.md) and [tracker](PROGRESS.md) now separate fixed openings, human games and hardware. Added four synthetic tables in `docs/release/rival-*-61ccb5d.csv`. The 28 matched openings kept the same winners after Hall tuning, including 14 Hard games with identical first contacts and first Hall hits. All 40 post-raid recoveries resumed paid training in under 125 seconds. The integrated browser checks covered 11 cases on the preview and 16 on the production build. A timed-out builder case passed unchanged in isolation. The interrupted run was completed separately.
+- `tools/fortified-trials.ts` adds `--home-guard`, optional `reserveCount` and `nearDoor` in the summary, and `hallHits` in synthetic reports. A reserve of up to 12 delayed the last breach but exposed the outer settlement. Kept Hard at the pressure the player enjoyed. No change to game code, storage or player logs.
+- Typecheck passed. An initial comparison used the tick after the step for a hit stamped during it. Aligned the observer by one tick, verified the earlier controls against their stored summaries and matched the four new recordings to every independent door observation (449 hits), identical activity timelines and summaries. Repeat on the public beta with a player on Mistbound Mount. Check Phase 2 publication, then continue with Great Halls.
+
 ## 2026-12-29 · Codex · Phase 1 release candidate on existing main
 
 - [Phase tracker](PROGRESS.md), [plan](CONSOLIDATED_PLAN.md) and [release checklist](RELEASE_STATUS.md) now follow the five ordered phases. First publication includes the two integration merges, both campaigns, the rival and capital work, wardrobe fix `13c20ee` and title fix `66b8d00`. [Balance notes](BALANCE.md) distinguish the earlier human Hard win from a frozen damage comparison and fresh simulations. The raw player exports remain private.

@@ -4,7 +4,7 @@
 
 **28 December 2026.** A lost barracks removes ten beds. If the builder dies in the same attack the court can have enough grain for a replacement and still be unable to provide a bed. The test that reproduced this problem now ends with **40 of 40 rivals rebuilding, hiring and training**. The first run recovered in 17 cases.
 
-The prices, timings and results below describe the recovery update at `9204ae4`. See [the later balance check](RIVAL_BALANCE.md#recovery-after-the-same-raid) for the same attack with revised age costs, harvesting and worker assignments.
+The prices, timings and results below describe the recovery update at `9204ae4`. See [the later balance check](RIVAL_BALANCE.md#recovery-after-the-same-raid) for the same attack with revised age costs, harvesting and worker assignments. [The integrated recovery check](RIVAL_BALANCE.md#recovery-across-all-20-rivals) repeated every court on Medium and Hard and includes the time to resume training.
 
 ## What changes during play
 

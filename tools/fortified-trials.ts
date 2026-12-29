@@ -1,11 +1,11 @@
-// bun tools/fortified-trials.ts [switch|medium|hard] [seconds] [--earliest] [--play-log]
+// bun tools/fortified-trials.ts [switch|medium|hard] [seconds] [--earliest] [--play-log] [--home-guard]
 // A scripted economic opening and two forward tower lines on the December 28
 // map. The exports contain purchases and completions, not movement orders.
 // No starting grants, revealed map, edited saves or access to hidden enemies.
 import { start, step, type Order, type State } from '../src/sim/harbour'
 import { standard } from '../src/sim/realm'
 import { settings } from '../src/data/harbour'
-import { plans, resources, type Plan } from '../src/data/settlement'
+import { meadow, plans, resources, type Plan } from '../src/data/settlement'
 import { rites, hallUpgrades } from '../src/data/expansion'
 import { auditEconomy } from '../src/economy-audit'
 import { ranks } from '../src/data/battle'
@@ -77,7 +77,11 @@ const lines = [
 for (const [j, line] of lines.entries())
   for (const [i, [x, z]] of line.entries()) plots.push([(j ? 910 : 515) + i * 12, 'tower', x!, z!])
 plots.sort((a, b) => a[0] - b[0])
-function opening(s: State, earliest: boolean) {
+// Match the usual tower line for the first five minutes. Thereafter use
+// Defend hall on up to twelve trained troops every 20 seconds. They still
+// have to travel, fight and be replaced through ordinary paid recruitment.
+const reserveCount = 12
+function opening(s: State, earliest: boolean, homeGuard: boolean) {
   const built = new Set<number>()
   let scout = -1
   return (time: number) => {
@@ -198,15 +202,39 @@ function opening(s: State, earliest: boolean) {
     }
     if (time % 20 === 0 && army.length) {
       const centre = time < 425 ? { x: 30, z: -32 } : time < 920 ? { x: 51, z: -46 } : { x: 63, z: -32 }
+      const atHome = homeGuard && time >= 300 ? reserveCount : 0
+      const reserve = army
+        .slice(0, atHome)
+        .filter((a) => !a.path.length && !a.target && sq(a.position, meadow.drop) > 4 ** 2)
+        .map((a) => a.id)
+      if (reserve.length) orders.push({ type: 'march', ids: reserve, target: { ...meadow.drop } })
       const ids = army
-        .filter((a, i) => !a.path.length && !a.target && i % 3 !== 0 && sq(a.position, centre) > 12 ** 2)
+        .filter(
+          (a, i) =>
+            i >= atHome && !a.path.length && !a.target && i % 3 !== 0 && sq(a.position, centre) > 12 ** 2,
+        )
         .map((a) => a.id)
       if (ids.length) orders.push({ type: 'march', ids, target: centre })
     }
     return orders
   }
 }
-function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
+// Sample the survivors after combat. Use the same tick as the damage row
+// recorded inside step. A soldier in the field can be a long way from home.
+function doorway(s: State) {
+  const troops = s.war.army.filter((u) => u.kind !== 'scout' && u.hp)
+  const towers = s.sites.filter((v) => v.kind === 'tower' && complete(v))
+  return {
+    tick: s.tick - 1,
+    level: s.hallLevel,
+    troops: troops.length,
+    nearDoor: troops.filter((u) => sq(u.position, meadow.drop) <= 8 ** 2).length,
+    towers: towers.length,
+    nearestTower: towers.length ? Math.sqrt(Math.min(...towers.map((v) => sq(v, meadow.drop)))) : null,
+  }
+}
+
+function trial(level: string, cutoff: number, earliest: boolean, log: boolean, homeGuard: boolean) {
   const setup = {
     ...standard,
     seed: 141162,
@@ -221,7 +249,7 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
   const s = start(setup),
     w = s.war,
     t = w.town,
-    order = opening(s, earliest),
+    order = opening(s, earliest, homeGuard),
     recording = log ? recorder(s, undefined, 'scripted-tower-opening') : undefined
   // There can be only one account observer per wallet. Use the recorder's
   // own audit when exporting, then compare the summary against a plain run.
@@ -255,6 +283,7 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
     firstLaunch = 0
   let maxTowers = 0
   const towers = new Set<number>()
+  const hallHits: ReturnType<typeof doorway>[] = []
   const trace: MatchTrace = {
     difficulty() {},
     hit() {},
@@ -278,7 +307,9 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
     const rider = w.guards.find((u) => u.kind === 'scout')
     const launched = w.wave?.launched
     const balance = commands.length ? recording?.balances() : undefined
+    const home = w.homeHP
     step(s, commands, trace)
+    if (recording && w.homeHP < home) hallHits.push(doorway(s))
     recording?.observe(!w.homeHP ? 'defeat' : won() ? 'victory' : '', commands, balance)
     const time = s.tick / hz
     if (rider && !rider.hp) scouts++
@@ -330,6 +361,7 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
         ours: s.sites.filter(complete).length,
         towers: s.sites.filter((v) => v.kind === 'tower' && complete(v)).length,
         armyHome: w.army.length,
+        ...(homeGuard ? { nearDoor: doorway(s).nearDoor } : {}),
         home: w.homeHP,
         scouts,
         losses: w.defeated,
@@ -349,6 +381,7 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
     level,
     cutoff,
     earliest,
+    ...(homeGuard ? { reserveCount } : {}),
     result: !w.homeHP ? 'defeat' : won() ? 'victory' : 'unresolved',
     time: s.tick / hz,
     ages,
@@ -381,18 +414,27 @@ function trial(level: string, cutoff: number, earliest: boolean, log: boolean) {
   console.log(
     JSON.stringify({
       synthetic: true,
-      description: 'Scripted tower opening on Mistbound Mount',
+      description: 'Scripted tower opening on Mistbound Mount' + (homeGuard ? ' with a home guard' : ''),
       ranks,
+      hallHits,
       summary,
       matches: [{ ...report, insights: insights(report) }],
     }),
   )
 }
 const flags = process.argv.slice(2)
-const args = flags.filter((value) => value !== '--earliest' && value !== '--play-log')
+const args = flags.filter(
+  (value) => value !== '--earliest' && value !== '--play-log' && value !== '--home-guard',
+)
 const level = args[0] ?? 'switch'
 if (!['switch', 'medium', 'hard'].includes(level)) throw Error('Use switch, medium or hard')
 const cutoff = Number(args[1] ?? 3170)
 if (args.length > 2 || !Number.isInteger(cutoff) || cutoff <= 0)
   throw Error('Use a positive whole number of seconds')
-trial(level, cutoff, flags.includes('--earliest'), flags.includes('--play-log'))
+trial(
+  level,
+  cutoff,
+  flags.includes('--earliest'),
+  flags.includes('--play-log'),
+  flags.includes('--home-guard'),
+)

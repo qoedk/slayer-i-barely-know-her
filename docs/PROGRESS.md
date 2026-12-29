@@ -17,15 +17,21 @@
 - ✓ Integrated all 20 branch tips on main
 - ✓ Merged readiness and both campaigns
 - ✓ Integrated build passed 1,375 tests
-- ◉ Publishing the integrated build and checking the live game
+- ✓ [Live `61ccb5d`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52407811556) · 1,397 tests and Hard start passed
+- ✓ Offline copy verified · 1,424 game files and six launchers
 
 ## Phase 2 · Rival AI
 
 - ✓ Updated AI and checked the fortified switch
-- ○ Finish browser and save checks
-- ○ Compare all matched openings
-- ○ Play Mistbound Mount on Medium and Hard
-- ○ Commit, push and verify live
+- ✓ Difficulty links, named saves and matching JSON and ZIP
+- ✓ Recovery after reload · all 16 remaining browser checks
+- ✓ All 40 rivals rebuilt and resumed training within 125 seconds
+- ✓ Three tower games · timings, scout costs and expansion
+- ✓ All 28 openings · Hard kept every first contact and Hall hit time
+- ✓ A home guard bought 12:46 on Medium and 9:54 on Hard
+- ✓ Checked troops and towers at all 449 Hall hits
+- ○ Player needed · Mistbound Mount, Medium, Hard and Easy → Hard
+- ◉ Publishing and checking three live starts
 
 ## Phase 3 · Great Halls
 

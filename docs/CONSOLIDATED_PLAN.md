@@ -26,12 +26,16 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] Preserved outstanding files, both comparison repositories, all trial branches and seven stashes. Retained the original worktrees. See [the decisions by source](INTEGRATION.md#what-was-preserved-separately).
 - [x] Integrated readiness first. Kept both histories and both diagnostics sections. No runtime or asset differences in that merge. Validated 809 rows in 17 tables and checked that a mismatched report was rejected. Fresh performance measurements remain in step 5.
 - [x] Reconciled the campaign conflicts and included the earlier rival, capital and graphics work. Retained the original save identifiers. See [the wardrobe review](WARDROBE.md) for colour and name coverage and [release status](RELEASE_STATUS.md) for title and download changes.
+- [x] [Published and verified](RELEASE_STATUS.md#verified-deployments) `61ccb5d` after 1,397 tests. The public Hard start and the offline Medium and Hard starts used the same two courts, seed and speed.
 
-### 2 · Establish the rival baseline before tuning
+### 2 · Verify rival pressure and recovery
 
-- [ ] The recorded single-worker verification passed type checks, lint, 1,124 tests, 20 registrations and a build. Browser and full recording checks remain. Follow [the exact restart steps](RIVAL_BALANCE.md#next-checks-after-the-pause). Check direct difficulty links, named saves, older stockpiles, reload, disband, workers, gardens, harbour routes, builder recovery and actual JSON and ZIP downloads paired by match ID.
+- [x] Passed [the rival browser checks](RIVAL_BALANCE.md#phase-2-on-integrated-main) across the two runs. Verified direct difficulty links, named saves, older stockpiles, reload, disband, workers, gardens, harbour routes, builder recovery and actual JSON and ZIP downloads paired by match ID.
 - [x] Before tuning, the merged game reproduced the earlier fortified switch. Plain and recorded summaries matched at 52,506 ticks. All decision ticks, 1,865 events, 88 samples, no omissions, ledger totals and difficulty changes reconciled. Preserve match log v2 and optional rivalActivity v1, paid queues and old harvest clocks.
-- [ ] **Mistbound Mount, seed 141162.** Axiom against Mali, strategic, fresh Medium and Hard, then Easy to Hard at 27:04.6. Record when pressure changes the player's plan, new sites, return after a barracks loss, scout losses, Grain, waits, age versus Hall affordability and late surplus. Compare defended homes and tower lines. Scripted wins of 12/14 Medium and 14/14 Hard and 40/40 recoveries do not predict human difficulty.
+- [x] Repeated the [post-raid checks](RIVAL_BALANCE.md#recovery-across-all-20-rivals) for 20 courts on Medium and Hard. Every rival rebuilt its barracks and restarted training. Compared [timings, spending, upgrades and outpost sites](RIVAL_BALANCE.md#mistbound-mount-on-the-integrated-beta) in three tower games.
+- [x] [All 28 matched openings](RIVAL_BALANCE.md#matched-openings-on-the-integrated-beta) finished on the same side as the earlier rival update. Hard retained all 14 initial contact and Hall hit times. The three Medium raid cases gave more time before the first Hall damage.
+- [x] [A reserve of up to twelve](RIVAL_BALANCE.md#what-happened-at-the-door) extended the scripted Medium and Hard games by 12:45.85 and 9:53.50. Mali still won after destroying the outer production sites.
+- [ ] **Player on Mistbound Mount, seed 141162.** Axiom against Mali, strategic, fresh Medium and Hard, then Easy to Hard at 27:04.6. Record when pressure changes the player's plan, new sites, return after a barracks loss, scout losses, Grain, waits, age versus Hall affordability and late surplus. Compare defended homes and tower lines. Scripted games do not predict human difficulty.
 
 ### 3 · Defend every capital
 
