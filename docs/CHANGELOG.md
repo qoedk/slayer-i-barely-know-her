@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Full browser repeat and live review merge
+
+- Updated [release evidence](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f), [deployment results](RELEASE_STATUS.md#verified-deployments), the phase plan, tracker, [integration record](INTEGRATION.md#review-merged-during-testing) and campaign checklist. All 426 cases passed in Chrome on `6ef608f`, 39 in the sample across three engines and 30 with larger text. Both Pages runs passed 1,543 tests in 82 files.
+- The first live menu check stopped on a different revision. [PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3) had published `d67e4de`. Fast-forwarded to it and kept the tracker edits. Compared all 1,424 build files. Only the displayed version differed. Repeated the public check against the actual revision. Eight openings, a returning slot, Compact across a reload, both raid levels, two more match types, six earlier saves and both campaign starts passed. The served page and 16 sampled files matched each deployment.
+- No new source or save keys. Preserved the [independent review decisions](CONSOLIDATED_PLAN.md#independent-review--29-december) as follow-up work. Phase 5 still needs the Mac comparisons, two one-hour games, offline copy and final live transfer. Physical and player observations remain open.
+
 ## 2026-12-29 · Claude · Independent review report
 
 - Added `independent review by claude/2026-12-29 Slayer review report and owner decisions.md`. It records all 70 findings from the code review and the design review, the owner's decision and note on each, and a recommendation. The folder name is the owner's.

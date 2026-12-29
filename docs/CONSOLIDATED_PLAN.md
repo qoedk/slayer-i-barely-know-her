@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md)** · The player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd` and moved to `1e0f72a` for the opening menu fix. Only `src/menu.tsx` changed in the game. Keep work on the existing main and verify each publication on the served beta. Preserve earlier working copies and offline packages. Read [the integration record](INTEGRATION.md) before returning to an older checkout.
+**[Phase tracker](PROGRESS.md)** · Player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd`. The menu fix shipped in `1e0f72a` and the Compact graphics label in `6ef608f`. Neither changed the simulation. Keep work on the existing main and verify each publication on the game URL.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -88,12 +88,22 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Full Chrome repeat](RELEASE_REHEARSAL.md#the-two-harbour-test) passed 424 cases with no skips, including tutorial, restart, resume and rematch.
 - [x] [Production browser sample](RELEASE_REHEARSAL.md#production-browser-sample) · 30 cases across Chrome, Firefox and WebKit. All 30 large text cases passed in Firefox, with both screen sizes in every court.
 - [x] [Opening menu fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) published at `1e0f72a`. All eight live opening checks and a returning save passed. Repeated the expanded 36-case production sample and all 30 large-type checks.
+- [x] [Compact graphics and full repeat](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) · 426 in Chrome, all 39 in the production sample and all 30 in large text. The review merge `d67e4de` kept all 1,424 files the same apart from the revision text. Confirmed the live menu, all game types, six earlier saves and both campaigns.
 
 - [ ] Repeat matched idle, active, formation, full and peaceful 300-unit crossing and visual trials in fresh directories.
 - [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
 - [ ] Repeat unplugged trials on the Mac, including physical trackpad input, battery and thermal conditions.
 - [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on the Mac, spoken names, credits and rights. The revised Medium win on `849b39e` left the Hall untouched. Use that same build for the Hard comparison and keep the earlier `050fa9f` pair separate.
 - [ ] Rebuild the offline package from the committed candidate. After authorised publication, verify the served revision, assets and live starts, then repeat public Chrome → offline Firefox → public WebKit transfers. Retain the previous build for rollback. Update release records and keep beta status until outstanding field evidence is reviewed.
+
+### Independent review · 29 December
+
+[PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3) added a [decision record](../independent%20review%20by%20claude/2026-12-29%20Slayer%20review%20report%20and%20owner%20decisions.md) and [context](../independent%20review%20by%20claude/Context.md) during Phase 5. The report lists 47 items to address, nine set aside, one retired target and 13 unresolved decisions. It records proposals for subsequent work. Check the current game and outstanding branches before implementing each one.
+
+1. **Saving comes first.** For R3, check a running skirmish against a hard browser exit between saves. Compare the latest available checkpoint, work paid for and time lost. Plan R4 failure feedback and U8 ownership of Continue across tabs alongside this. Protect named slots, campaigns and the existing unload and visibility checkpoints.
+2. **Measure performance without losing detail.** Use the [Mac comparison](LAPTOP_REHEARSAL.md) for P1 and P3. Keep the 300-unit crossing separate from battles. Retain U2 as [historical evidence](XBOX_EDGE_HANDOVER.md) only. The Compact fallback still handles desktop graphics failures for both match types in [retryLegacy](../src/match.ts). Removing it is a separate P4 compatibility decision.
+3. **Test clarity with players.** Use the [field guide](BETA_TEST.md) and keep the first-match Crown suggestion separate from the matched raid games. Review names and the optional clean setting together. Track deferred accessibility items and hold unresolved content decisions for the owner.
+4. **Plan multiplayer separately.** Start with [the proposed steps](../independent%20review%20by%20claude/2026-12-29%20Slayer%20review%20report%20and%20owner%20decisions.md#multiplayer-plan). Shared map state, player-relative commands, replay agreement, connection choices and hosting need evidence before a cross-device match. The existing cloud save trial tests file transfer only.
 
 ### Later design work
 

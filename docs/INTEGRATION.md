@@ -9,6 +9,10 @@ Work from the existing main checkout. In the original project folder, run `git w
 - `git branch --no-merged main` checks the remaining local branch tips in the primary repository. Use `git status -sb` in each worktree for its separate working state. These checks do not cover the separate trial repositories.
 - The public revision at the start of this work was `050fa9f`. Local integration does not publish a release. Pushing main starts the Pages workflow.
 
+## Review merged during testing
+
+The [independent review](CONSOLIDATED_PLAN.md#independent-review--29-december) reached main through [PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3) at `d67e4de`. The diff from `6ef608f` contains two review documents and a changelog entry. A fast-forward retained the four local tracking edits. The production files match after replacing just the displayed revision. See the [live checks](RELEASE_STATUS.md#verified-deployments).
+
 ## What was preserved separately
 
 Before merging, all four local repositories were inventoried. Across 39 registered worktrees, 155 outstanding project files were copied from disk with SHA-256 checksums. These comprise 69 primary, 83 release and three earlier game files. Seven stashes added 54 file snapshots. The local archive includes 21 working, stash and index patches. Both incremental history bundles passed Git verification. They require their base history. Keep the original repositories and refs as well.

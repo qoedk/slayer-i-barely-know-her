@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 · publishing the Mac checklist and Compact label**
+◉ **4 phases live · Phase 5 · comparing first views, pause and resume on the Mac**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -9,7 +9,7 @@
 - ✓ [Dress colours](WARDROBE.md) · 240 outfits, four views
 - ✓ All 20 courts · local rolls, purchases and reload
 - ✓ Game title, downloads and earlier saves
-- ✓ [Compact graphics](RELEASE_REHEARSAL.md#compact-graphics-in-options) · checked locally · earlier settings retained
+- ✓ [Compact graphics](RELEASE_REHEARSAL.md#compact-graphics-in-options) · [live `6ef608f`](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52597659025) · earlier settings retained
 - ✓ [Escape fix](RELEASE_REHEARSAL.md#escape-at-the-opening-film) · live 1e0f72a · menu and Continue
 
 ## Phase 1 · Consolidation
@@ -72,16 +72,17 @@
 - ✓ Full local verification · 1,543 tests in 82 files
 - ✓ [Two harbours](RELEASE_REHEARSAL.md#the-two-harbour-test) · four focused checks after the fix
 - ✓ 424 Chrome checks passed · no skips on 74d6ddd
-- ◉ Full repeat · 426 cases including Escape and Compact
+- ✓ 426 of 426 in Chrome · `6ef608f` · Escape and Compact included
+- ✓ [Review merged](INTEGRATION.md#review-merged-during-testing) · `d67e4de` live · same game files
 - ✓ [1,620 openings](RELEASE_REHEARSAL.md#all-courts-maps-and-rules) · 3,240 reloads during paid jobs
-- ✓ Production checks · 36 passed in Chrome, Firefox and WebKit
+- ✓ Production checks · 39 passed in Chrome, Firefox and WebKit
 - ✓ Firefox · 30 larger text checks, all 20 courts
 - ✓ [840 save reads](RELEASE_REHEARSAL.md#save-and-repair-comparisons) · 849b39e matched · older rules differ
 - ✓ Three repairs · both Medium crews and paid Hard replacements
 - ✓ [Two fixed-tick controls](LAPTOP_REHEARSAL.md#fixed-tick-controls) · 72,000 ticks each, reload and continue
 - ✓ Fallback copy · six earlier saves and both graphics modes
 - ✓ Earlier first view · all 54 clicks selected the right worker
-- ○ First view and same saves · repeat after Escape fix
+- ◉ First view and same saves · nine default trials, then nine matched
 - ○ Active scenes · battles, formations and images
 - ○ Forest crossing · 300 troops with and without combat
 - ○ Fae forest · one hour, audio and reload
@@ -98,4 +99,4 @@
 - ○ [Listener](BETA_TEST.md#listen-on-the-mac) · music, names, effects and voices
 - ○ [Owner](RELEASE_STATUS.md#wider-launch-decision) · credits, permissions and wider launch
 
-[Campaign handover](../campaigns/HANDOVER.md) · [Field tests](BETA_TEST.md) · [Roadmap](ROADMAP.md) · [Art phases](ART_PHASES.md)
+[Review follow-ups](CONSOLIDATED_PLAN.md#independent-review--29-december) · [Campaign handover](../campaigns/HANDOVER.md) · [Field tests](BETA_TEST.md) · [Roadmap](ROADMAP.md) · [Art phases](ART_PHASES.md)

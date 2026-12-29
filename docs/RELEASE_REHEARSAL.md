@@ -7,7 +7,7 @@
 A **pass** means that one check saw the result it was looking for. A small rule check might confirm that a Hall cannot lose more than its limit in a second. A browser check can play a whole sequence, such as buying a dress colour, changing it, reloading and putting the old colour back on for free. Both count as one check.
 
 - **Openings** count combinations. Twenty nations, nine maps, three player formats and three victory rules give 1,620 starts. Each start includes two reloads. These are short trials.
-- **Browser repeats** often run the same actions on different browsers or repeat a case after a fix. A three-browser sample of 12 cases gives 36 results.
+- **Browser repeats** often run the same actions on different browsers or repeat a case after a fix. Running 13 cases in three browsers gives 39 results.
 - **Timing runs** are measurements. Nine runs compare three settings three times. Look at delayed frames and missed inputs as well as whether the run finished.
 - **Player reports** describe what a person saw and how the match felt. Automatic checks cannot say whether the warning caught a player's eye or a win felt earned.
 
@@ -16,6 +16,12 @@ The totals overlap. Keep the revision and the tested action with each result. Th
 ## Integrated build · 29 December 2026
 
 **`74d6ddd`** · The GitHub build and the local Mac run each passed `bun run verify`, including 1,543 tests in 82 files, the court registry, type checking, lint and the production build. The [live record](RELEASE_STATUS.md#verified-deployments) covers both skirmish starts, the two campaigns and the 16 files checked byte for byte.
+
+### Full repeat on `6ef608f`
+
+Chrome 159.0.8154.113 passed all 426 cases in 59 files, with no failures or skips. This was a fresh, single-worker run on the production files for [the Compact update](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52597659025). It includes the [two-harbour correction](#the-two-harbour-test), all 20 local name and dress cases and the new menu and Compact checks. The previous repeat on `1e0f72a` stopped after 174 passes and one interruption to switch to this version. We discarded those counts when starting the new run.
+
+The [production sample](#production-browser-sample) grew to 13 cases per engine, adding blocked music, Escape and Compact to the ten earlier cases. All 39 passed in Chrome, Firefox and WebKit. All 30 large-text checks also passed in Firefox with the same two window sizes and all 20 courts. These checks serve the production build on a local address under the Pages path. See the [deployment table](RELEASE_STATUS.md#verified-deployments) for separate checks on the live site.
 
 ### Compact graphics in Options
 
