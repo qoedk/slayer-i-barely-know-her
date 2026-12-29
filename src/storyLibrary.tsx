@@ -6,7 +6,7 @@ import { storyText as t, scenes, programme as p } from './i18n/stories'
 import { votes, type Story } from './data/stories'
 import { resolve, type Run } from './sim/stories'
 import { onStage, type RecordBook } from './sim/storyRecords'
-import { address, book, issue, launchStory, recovery, recover, problem, warning } from './storySave'
+import { address, book, issue, launchStory, recovery, recover } from './storySave'
 import { StoryFilm, Picture } from './storyFilm'
 import './stories.css'
 
@@ -16,7 +16,29 @@ function cast(r: Run) {
   return [t.fixed, t.owners[r.owner], hostess && t.out + ' · ' + hostess].filter(Boolean).join('   /   ')
 }
 type Overlay = { kind: 'new'; story: Story; revision: string } | { kind: 'review'; run: Run }
+// The Library shows two records at once. Keep the failed action with
+// its own volume and announce every attempt, including a repeated one.
+function useSaveAlert(story: Story) {
+  const [failure, set] = useState<{ message: string }>()
+  const ref = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    if (!failure) return
+    ref.current?.focus()
+    ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [failure])
+  const failed = () => {
+    const cause = issue(story)
+    set({ message: cause ? t.problems[cause] : t.error })
+  }
+  const notice = failure && (
+    <p role="alert" ref={ref} tabIndex={-1}>
+      {failure.message}
+    </p>
+  )
+  return { notice, failed }
+}
 function Casting({ story, revision }: { story: Story; revision: string }) {
+  const { notice, failed } = useSaveAlert(story)
   const [hero, lead] = useState(0),
     [friend, ally] = useState(1),
     [owner, own] = useState<Run['owner']>('Both')
@@ -86,11 +108,11 @@ function Casting({ story, revision }: { story: Story; revision: string }) {
               </p>
             </>
           )}
-          {warning.value && problem.value && <p role="alert">{t.problems[problem.value]}</p>}
+          {notice}
           <button
             class="gold"
             onClick={() => {
-              if (!revision || confirm(t.replace)) launchStory(cast, revision)
+              if ((!revision || confirm(t.replace)) && !launchStory(cast, revision)) failed()
             }}
           >
             {t.start}
@@ -149,6 +171,7 @@ function Modal({ mode, close }: { mode: Overlay; close: () => void }) {
 function Chapters({ x }: { x: RecordBook }) {
   const r = x.run,
     total = votes[r.story].length + 1
+  const { notice, failed } = useSaveAlert(r.story)
   const n = onStage(x).orders.length
   return (
     <details>
@@ -156,6 +179,7 @@ function Chapters({ x }: { x: RecordBook }) {
         {t.chapters} · {r.orders.length}/{total}
       </summary>
       <p>{p.replacing}</p>
+      {notice}
       {Array.from({ length: total }, (_, i) => {
         const prefix = { ...r, orders: r.orders.slice(0, i) },
           won = i < r.orders.length
@@ -170,7 +194,7 @@ function Chapters({ x }: { x: RecordBook }) {
                 location.assign(address(r.story))
                 return
               }
-              if (confirm(t.replace)) launchStory(prefix, x.revision)
+              if (confirm(t.replace) && !launchStory(prefix, x.revision)) failed()
             }}
           >
             <span>
@@ -190,14 +214,16 @@ function Chapters({ x }: { x: RecordBook }) {
   )
 }
 function Volume({ id, open }: { id: Story; open: (x: Overlay) => void }) {
+  const { notice, failed } = useSaveAlert(id)
   const x = book(id),
     r = x?.run,
     total = votes[id].length + 1
   const continueAt = x ? onStage(x) : undefined
   const current = continueAt && !resolve(continueAt).done ? resolve(continueAt) : undefined
-  const count = r?.orders.length ?? 0
   const byoc = id === 'byoc',
     fail = issue(id)
+  const fallback = x === null && fail === 'corrupt' ? recovery(id) : undefined
+  const count = r?.orders.length ?? fallback?.run.orders.length ?? 0
   return (
     <article class={'volume ' + id}>
       <div class="cover">
@@ -218,43 +244,52 @@ function Volume({ id, open }: { id: Story; open: (x: Overlay) => void }) {
           )}
         </h2>
         <p>{t.premise[id]}</p>
-        <small>{r ? cast(r) : byoc ? p.offers : t.fixed}</small>
-        {x === null && fail && <p role="alert">{t.problems[fail]}</p>}
-        {x === null && issue(id) === 'corrupt' && recovery(id) && (
-          <button
-            onClick={() => {
-              if (confirm(t.recoverPrompt) && recover(id)) location.reload()
-            }}
-          >
-            {t.recover}
-          </button>
+        <small>{r ? cast(r) : fallback ? cast(fallback.run) : byoc ? p.offers : t.fixed}</small>
+        {notice ?? (x === null && fail && <p role="alert">{t.problems[fail]}</p>)}
+        {(x !== null || fallback) && (
+          <>
+            <div class="progress-label">
+              {fallback ? (
+                t.lastRecord + ' · ' + count + '/' + total
+              ) : r ? (
+                current ? (
+                  <>
+                    {p.chapter} {current.n + 1} · {scenes[current.id].title}
+                  </>
+                ) : (
+                  p.completed
+                )
+              ) : (
+                p.unplayed
+              )}
+            </div>
+            <div
+              class="track"
+              role="progressbar"
+              aria-label={t.chapters}
+              aria-valuenow={count}
+              aria-valuemin={0}
+              aria-valuemax={total}
+            >
+              {Array.from({ length: total }, (_, i) => (
+                <i key={i} class={i < count ? 'filled' : i === current?.n ? 'active' : ''} />
+              ))}
+            </div>
+          </>
         )}
-        <div class="progress-label">
-          {r ? (
-            current ? (
-              <>
-                {p.chapter} {current.n + 1} · {scenes[current.id].title}
-              </>
-            ) : (
-              p.completed
-            )
-          ) : (
-            p.unplayed
-          )}
-        </div>
-        <div
-          class="track"
-          role="progressbar"
-          aria-label={t.chapters}
-          aria-valuenow={count}
-          aria-valuemin={0}
-          aria-valuemax={total}
-        >
-          {Array.from({ length: total }, (_, i) => (
-            <i key={i} class={i < count ? 'filled' : i === current?.n ? 'active' : ''} />
-          ))}
-        </div>
         <footer>
+          {fallback && (
+            <button
+              class="gold"
+              onClick={() => {
+                if (!confirm(t.recoverPrompt)) return
+                if (recover(id, fallback.revision)) location.reload()
+                else failed()
+              }}
+            >
+              {t.recover}
+            </button>
+          )}
           {current && (
             <button class="gold" onClick={() => location.assign(address(id))}>
               {x?.battle?.mode === 'won' ? t.unfinished : t.resume} · {current.n + 1}
@@ -262,13 +297,13 @@ function Volume({ id, open }: { id: Story; open: (x: Overlay) => void }) {
           )}
           <button
             disabled={x === null}
-            class={current ? '' : 'gold'}
+            class={current || x === null ? '' : 'gold'}
             onClick={() => open({ kind: 'new', story: id, revision: x?.revision ?? '' })}
           >
             {t.new}
           </button>
         </footer>
-        {x && <Chapters x={x} />}
+        {x && <Chapters key={x.revision} x={x} />}
         {!!x?.history.length && (
           <details>
             <summary>{t.review}</summary>

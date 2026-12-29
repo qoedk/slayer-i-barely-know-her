@@ -28,9 +28,17 @@ Open **Campaigns** from home. Pick **New campaign**, choose the cast or neighbou
 
 ### What happens on failure
 
-A write checks the current revision, validates the replacement and writes the complete envelope in one local storage operation. A stale tab reports the conflict. Reload to see the newer run. A failed write leaves the prior active entry intact. A warning on exit allows the player to stay, resolve storage trouble and retry. A quota failure updating only the chapter index can leave that fallback one chapter behind.
+A write checks the current revision, validates the replacement and writes the complete envelope in one local storage operation. A stale tab reports the conflict. Reload to see the newer run. A failed write leaves the prior active entry intact. A warning on exit allows the player to stay, resolve storage trouble and retry. If the battle was written and the chapter copy ran out of space, the next successful save compares the copy with the active run. It updates a missing or stale copy even after a reload.
 
-The small chapter record keeps the last successful prefix, cast and archive. It is updated at setup and on a change of prefix or token. If the active world cannot be read, **Restore chapter record** asks before replacing it with that prefix. This restarts the chapter and discards the damaged battle. A record from a future format is left alone. There is no automatic conversion from a skirmish or Academy save. The saga slots, preferences, wallet, profile and wardrobe remain separate.
+The small chapter record keeps the last successful prefix, cast and archive. It is updated at setup and on a change of prefix or token. If the active world is missing, empty or unreadable, **Restore chapter record** asks before replacing it with that prefix. Check the saved cast and **Chapters in backup** before confirming. The Library checks the backup revision again and refuses to replace a working record restored in another tab. This restarts the chapter and discards the damaged battle. A record from a future format is left alone. There is no automatic conversion from a skirmish or Academy save. The saga slots, preferences, wallet, profile and wardrobe remain separate.
+
+### Library recovery
+
+**29 December 2026.** [Library comparisons](REVIEW.md#library-recovery) use synthetic local records and the buttons in the game. A cancelled replacement keeps the old run. A failed replay, launch or restore moves focus to an explanation in the affected volume or dialogue. If another tab has made progress, reload to pick up that run. With a storage error, free space and retry. A newer format remains untouched, including a newer chapter copy. An expired campaign address returns to the Library.
+
+When two tabs are open, the checks catch a changed revision before a save. They do not make separate browser storage operations atomic. This is local progress on one origin. It stays separate from device sync, named matches, tutorial progress and the wallet.
+
+All eight Library cases in `tests/storyLibrary.spec.ts` passed separately in Chrome, Firefox and WebKit. Two tests used a second tab on the same origin. The mode-switch test made a named tutorial save, started Crown, made a named skirmish save and alternated between Crown and Takeover twice. The named slots, ordinary resume slot and other campaign kept their exact bytes while away. All 48 [retries](evidence/integration/retries.csv) matched the prior rows with the new chapter checks.
 
 ### Checks
 

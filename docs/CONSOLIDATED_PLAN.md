@@ -72,7 +72,8 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Evening wear](../campaigns/QUALIFICATION.md#evening-wear) stopped in twelve of the longer routes. The two files can now march together and can relieve the other post. Checked 362 timings, both sets of 180 staggered orders, 144 landings and 194 saves.
 
 - [x] [Both campaign paths](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main) passed with both tactics and all 36 Takeover finale combinations. Verified the full 4,352 histories for each deed, 968 immediate and delayed trials, 48 defeats with successful retries and 3,050 additional trials. Seven comparison files matched the public build exactly.
-- [ ] Check spoilers, keyboard, replay, stale tabs, storage failure and save before and after commitment. Repeat six journeys and six earned replays on main. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
+- [x] [Library and chapter records](../campaigns/SAVES.md#library-recovery) · 24 passes across Chrome, Firefox and WebKit. Protected newer records, chapter copies, separate modes and locked chapters. Repeated all 48 defeats on the new save code.
+- [ ] Check the story films and field controls, saving before and after commitment. Repeat six journeys and six earned replays on main. All 12 approved Takeover recordings are present. Preserve the manuscript IDs and check playback.
 - [x] Merged the campaign branch into existing main and reconciled all nine conflicts. Repeat the ordinary and story browser journeys, controls, graphics fallback, recovery and step 5 on the candidate.
 
 ### 5 · Qualify each candidate and decide on wider release

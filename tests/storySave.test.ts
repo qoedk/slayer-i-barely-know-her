@@ -582,3 +582,78 @@ test('graphics fallback resumes a campaign checkpoint and never issues a skirmis
   expect(slots.get(byoc)).toBe(before)
   expect([...slots.keys()].some(k => k.startsWith('ravenfjord.saga.2.'))).toBe(false)
 })
+
+test('a missing or empty battle keeps the sole surviving chapter record until explicit restore', () => {
+  const r = fromRoute('AAAAABB', 4)
+  begin(r)
+  const copy = slots.get(byoc + '.chapters')!
+  const revision = JSON.parse(copy).revision
+  for (const raw of [undefined, '']) {
+    if (raw === undefined) slots.delete(byoc)
+    else slots.set(byoc, raw)
+    expect(book('byoc')).toBeNull()
+    expect(problem.value).toBe('corrupt')
+    expect(launchStory(fixed)).toBe(false)
+    expect(slots.get(byoc)).toBe(raw)
+    expect(slots.get(byoc + '.chapters')).toBe(copy)
+    expect(recover('byoc', revision)).toBe(true)
+    expect(book('byoc')?.run.orders).toBe(r.orders)
+    expect(book('byoc')?.world).toBeUndefined()
+  }
+})
+
+test('recovery rechecks both versions if a different tab restored or replaced the chapter', () => {
+  begin(fromRoute('AAAAABB', 4))
+  const good = slots.get(byoc)!
+  const index = byoc + '.chapters'
+  const first = JSON.parse(slots.get(index)!)
+  slots.set(byoc, '{')
+  expect(book('byoc')).toBeNull()
+  slots.set(byoc, good)
+  expect(recover('byoc', first.revision)).toBe(false)
+  expect(problem.value).toBe('conflict')
+  expect(slots.get(byoc)).toBe(good)
+  slots.set(byoc, '{')
+  const later = JSON.stringify({ ...first, revision: 'later' })
+  slots.set(index, later)
+  expect(recover('byoc', first.revision)).toBe(false)
+  expect(problem.value).toBe('conflict')
+  expect(slots.get(byoc)).toBe('{')
+  expect(slots.get(index)).toBe(later)
+  slots.set(index, JSON.stringify({ ...first, version: 2 }))
+  expect(recover('byoc', 'later')).toBe(false)
+  expect(problem.value).toBe('future')
+  expect(slots.get(byoc)).toBe('{')
+  slots.set(byoc, good)
+  expect(launchStory(fixed)).toBe(false)
+  expect(slots.get(byoc)).toBe(good)
+  expect(JSON.parse(slots.get(index)!).version).toBe(2)
+})
+
+test('a failed index write preserves the saved battle and catches up on the next save after reload', () => {
+  const r = fromRoute('AAAAABB', 4)
+  begin(r)
+  const index = byoc + '.chapters'
+  const old = slots.get(index)!
+  const write = localStorage.setItem
+  localStorage.setItem = (key, value) => {
+    if (key === index) throw new DOMException('storage', 'QuotaExceededError')
+    write(key, value)
+  }
+  expect(launchStory({ ...r, orders: 'AA' })).toBe(true)
+  expect(book('byoc')?.run.orders).toBe('AA')
+  expect(slots.get(index)).toBe(old)
+  expect(problem.value).toBe('quota')
+  localStorage.setItem = write
+  const loaded = enterStory('byoc', decode)!
+  const s = start(loaded.setup)
+  openStory(s)
+  expect(saveStory(s, snapshot)).toBe(true)
+  expect(problem.value).toBe('')
+  const copy = readRecord(slots.get(index)!, 'byoc')
+  expect(copy.run).toEqual(book('byoc')?.run)
+  expect(copy.world).toBeUndefined()
+  const repaired = slots.get(index)
+  expect(saveStory(s, snapshot)).toBe(true)
+  expect(slots.get(index)).toBe(repaired)
+})

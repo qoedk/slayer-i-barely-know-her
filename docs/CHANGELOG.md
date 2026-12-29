@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · Phase 4 · Campaign Library recovery
+
+- `src/storyLibrary.tsx`, `src/stories.css` and `src/i18n/stories.ts` show and focus the failure for the affected campaign. No warning from the other volume. A surviving chapter record now shows the saved cast and `lastRecord` count. See [both screen comparisons](../campaigns/REVIEW.md#library-recovery).
+- `src/storySave.ts` checks both slots again on Restore and recognises an orphaned copy. Protect a newer format, distinguish quota from blocked storage and retry an out-of-date chapter copy on save. Retained version 1 and both keys including their `.chapters` suffixes. [Save notes](../campaigns/SAVES.md#library-recovery) cover the limits of local storage.
+- Four prior problems reproduced in Chrome. Corrected one test matching the archive explanation. All eight `tests/storyLibrary.spec.ts` cases passed in Chrome, Firefox and WebKit, including two real tabs and alternating campaign, tutorial and skirmish saves. Three new cases in `tests/storySave.test.ts`. All 34 focused tests passed. Repeated 48 defeats and recoveries with identical results. Types, lint and build passed. Next check films, controls, earned journeys and replays before publishing Phase 4.
+
 ## 2026-12-29 · Codex · Phase 4 · All campaign routes on integrated main
 
 - [Current results](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main), `campaigns/evidence/integration/*.csv`, `campaigns/CHECKLIST.md` and the phase tracker. No changes to the game, settings, save keys or format in this batch.

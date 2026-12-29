@@ -49,7 +49,8 @@
 
 - ✓ [All 4,352 histories](QUALIFICATION.md#both-campaign-paths-on-main) for each deed, 968 trials, 48 losses and victories on retry, 432 timings and 64 Lotus battles. Repeated 3,050 chapter trials including all Crown 2 and 3 pairings.
 - ○ Play all six earned routes again from the home menu in Chrome and replay all six alternate tactics.
-- ○ Check interruption, reload, stale tabs, storage failures, old saves and repeated mode switches.
+- ✓ [Library recovery](SAVES.md#library-recovery) · stale tabs, storage failures, protected chapter records and repeated mode switches in three engines.
+- ○ Confirm the uninterrupted journeys and reload each earned ending on replay.
 - ○ Run full project verification and browser regressions, including skirmish, Academy, court, options, pause, autosave and rematch.
 - ○ Compare performance against the base with matched maps, cameras and 300-unit marches.
 - ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.

@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **3 phases live · Phase 4 · testing Library saves across tabs**
+◉ **3 phases live · Phase 4 · Library passed in all three engines · checking films and controls**
 
 [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -56,7 +56,8 @@
 - ✓ [24 scenarios](../campaigns/QUALIFICATION.md#both-campaign-paths-on-main) · 968 trials and 48 successful retries
 - ✓ Six finales · both tactics and all 36 Takeover combinations
 - ✓ 4,352 decision histories and 3,050 chapter trials
-- ◉ Saves · stale tabs, storage limits and recovery
+- ✓ [Saves](../campaigns/SAVES.md#library-recovery) · eight checks in three browsers
+- ◉ Films, voices and controls · verifying the combined build
 - ○ Six journeys from home and six replays
 - ○ Commit, push and verify live
 - ○ Listener · sound effects and voices over the score

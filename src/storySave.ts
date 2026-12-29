@@ -24,6 +24,12 @@ function report(story: Story, error: typeof problem.value) {
   warning.value = !!problem.value
   return false
 }
+function reportWrite(story: Story, error: unknown) {
+  return report(
+    story,
+    error instanceof DOMException && error.name === 'QuotaExceededError' ? 'quota' : 'unavailable',
+  )
+}
 function future(raw: string) {
   try {
     return JSON.parse(raw).version > 1
@@ -31,49 +37,56 @@ function future(raw: string) {
     return false
   }
 }
-export function book(story: Story) {
-  let raw
-  try {
-    raw = localStorage.getItem(key(story))
-  } catch {
-    report(story, 'unavailable')
-    return null
-  }
+function stored(story: Story, slot: string): RecordBook | 'future' | 'corrupt' | undefined {
+  const raw = localStorage.getItem(slot)
   if (raw === null) return
   try {
     return readRecord(raw, story)
   } catch {
-    report(story, future(raw) ? 'future' : 'corrupt')
-    return null
+    return future(raw) ? 'future' : 'corrupt'
   }
+}
+export function book(story: Story) {
+  try {
+    const current = stored(story, key(story))
+    if (typeof current === 'object') return current
+    if (current === 'future') report(story, 'future')
+    else {
+      // Do not offer a fresh start over the only surviving chapter record.
+      const last = stored(story, backup(story))
+      if (!current && !last) return
+      report(story, last === 'future' ? 'future' : 'corrupt')
+    }
+  } catch {
+    report(story, 'unavailable')
+  }
+  return null
 }
 // A compact chapter index has no world. It is the fallback if the active
 // envelope is torn, and never replaces an unknown version automatically.
 export function recovery(story: Story) {
   try {
-    const raw = localStorage.getItem(backup(story))
-    return raw ? readRecord(raw, story) : undefined
+    const last = stored(story, backup(story))
+    return typeof last === 'object' ? last : undefined
   } catch {
     return
   }
 }
-export function recover(story: Story) {
-  const last = recovery(story)
-  if (!last || issue(story) !== 'corrupt') return false
+export function recover(story: Story, expected?: string) {
+  // A second tab may have restored a good chapter while the prompt was
+  // open. Recheck both slots before replacing even an unreadable battle.
   try {
-    const raw = localStorage.getItem(key(story))
-    if (!raw || future(raw)) return false
-    try {
-      readRecord(raw, story)
-      return false
-    } catch {
-      /* Confirmed bad envelope. */
-    }
+    const last = stored(story, backup(story))
+    const current = stored(story, key(story))
+    if (current === 'future' || last === 'future') return report(story, 'future')
+    if (typeof current === 'object' || !last) return report(story, 'conflict')
+    if (last === 'corrupt') return report(story, 'corrupt')
+    if (expected !== undefined && last.revision !== expected) return report(story, 'conflict')
     localStorage.setItem(key(story), JSON.stringify({ ...last, revision: crypto.randomUUID() }))
     report(story, '')
     return true
-  } catch {
-    return report(story, 'unavailable')
+  } catch (error) {
+    return reportWrite(story, error)
   }
 }
 function store(x: RecordBook) {
@@ -92,24 +105,27 @@ function store(x: RecordBook) {
     } catch {
       return report(story, 'invalid')
     }
+    // A previous write can have saved the battle but run out of space
+    // for the chapter copy. Retry it even after closing the original tab.
+    const last = stored(story, backup(story))
+    if (last === 'future') return report(story, 'future')
+    const updateIndex =
+      !last || last === 'corrupt' || last.run.orders !== row.run.orders || last.run.token !== row.run.token
     localStorage.setItem(key(story), raw)
     x.revision = revision
-    if (!current || current.run.orders !== row.run.orders || current.run.token !== row.run.token) {
+    if (updateIndex) {
       const { version, run, history, ledger, cast } = row
       try {
         localStorage.setItem(backup(story), JSON.stringify({ version, revision, run, history, ledger, cast }))
-      } catch {
-        report(story, 'quota')
+      } catch (error) {
+        reportWrite(story, error)
         return true
       }
     }
     report(story, '')
     return true
   } catch (error) {
-    return report(
-      story,
-      error instanceof DOMException && error.name === 'QuotaExceededError' ? 'quota' : 'unavailable',
-    )
+    return reportWrite(story, error)
   }
 }
 export const address = (story: Story) => '?story=' + story

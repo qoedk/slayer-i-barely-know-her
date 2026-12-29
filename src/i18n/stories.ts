@@ -496,6 +496,7 @@ export const storyText = {
     'Replace this run from here? Later orders and checkpoints will be erased. Discovered endings stay in the archive.',
   unfinished: 'Finish the scene',
   recover: 'Restore chapter record',
+  lastRecord: 'Chapters in backup',
   recoverPrompt: 'The battle is damaged. Restore the last intact chapter record and restart that chapter?',
   problems: {
     corrupt:

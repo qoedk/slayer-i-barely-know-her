@@ -736,6 +736,19 @@
   font-size: 15px;
   color: #e5d7ba;
 }
+.library .edition p[role='alert'],
+.library-detail .casting p[role='alert'] {
+  padding: 8px 12px;
+  background: #441c2b;
+  color: #fff1d2;
+  border-left: 4px solid #ffc680;
+  line-height: 1.35;
+  scroll-margin-block: 12px;
+}
+.chronicle p[role='alert']:focus-visible {
+  outline: 2px solid #ffe59f;
+  outline-offset: 2px;
+}
 .library details button span {
   display: block;
   padding-bottom: 3px;
