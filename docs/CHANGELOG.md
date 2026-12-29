@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Codex · B_00 House of Mother
+
+- Added the [Batch Bible](../independent%20review%20by%20claude/Mother/BATCH_BIBLE.md), [Mother 01 launch prompt](../independent%20review%20by%20claude/Mother/MOTHER.md), tracker, decisions, future ideas, handover, worker and verifier templates, research pointer and rehearsal records under `independent review by claude/Mother/`.
+- Checked the batch map, internal links and documentation diff. A fresh read-only [verifier](../independent%20review%20by%20claude/Mother/reviews/V_00.md) identified the existing Phase 5 worker, evidence checks and stop conditions. No game, save, configuration or data key changes. Phase 5 remains with its existing worker. B_01 requires a separate owner instruction.
+
 ## 2026-12-29 · Codex · Owner decisions and prioritised review plan
 
 - Saved the [full review plan](../independent%20review%20by%20claude/2026-12-29%20Slayer%20prioritised%20implementation%20plan.md) alongside Claude’s report and context. It includes the owner’s final decisions, deferred features, proposed batches and a separate read-only multiplayer research prompt.
