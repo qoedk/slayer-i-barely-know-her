@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-29 · Claude Code · Design review
+
+- Added [the design review](DESIGN_REVIEW-2026-12-29.md): gameplay and UX, then concept, story and content, each with a SWOT and five suggested first steps. Documentation only. No game code, data, strings, art, recordings or save keys changed.
+- Based on the design, UX, balance and playtest documents, both campaign treatments, the Royal Library and five screens from a local build at 1280 × 720. No full match was played. The root scratch notes file was not in this checkout.
+- Open for the owner: four names flagged against the content rules (Joan of Arse, Persianality Disorder, The Mingin' Dynasty, Mexicunt Dynasty), the unrun human difficulty sessions, and "Stone" appearing as a wall cost without a place in the resource bar.
+
 ## 2026-12-29 · Codex · Urgent opening menu fix during Phase 5
 
 - Reproduced the player's bare harbour and queen at the public game address on `74d6ddd` in Chrome. A held or second Escape during the film could send a non-cancellable close to the title dialog. The existing test with music checked that the film stopped and missed the closed menu.
