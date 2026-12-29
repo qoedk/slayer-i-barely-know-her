@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test'
 import { atCheckpoint, fromRoute, play } from '../tests/storyPlay'
 import { commander } from '../tests/storyBrowser'
-import { splitEscort } from '../tests/storyEscort'
+import { dropCrown, guardAtQuay, shortOfBridge, splitEscort } from '../tests/storyEscort'
 import { snapshot } from '../src/match'
 import { breakout, evening } from '../src/data/stories'
 import { step, type Order } from '../src/sim/harbour'
@@ -50,8 +50,16 @@ const views: View[] = [
   ['stove', 'AAAAAAABBBB', 3, 'A', 'kitchen', 92, undefined, 'Yrsa'],
   ['hedge', 'AAAAAAABBBB', 3, 'B', 'orchardGate', 13, undefined, 'Autumn'],
   ['pursuit', 'BAAAABB', 1, 'A', 'orchard', 47, 'Clear shot'],
+  ['waiting', 'BAAAABB', 1, 'A', 'orchard', 47, '0/6'],
+  ['lateThief', 'AAAAABB', 1, 'A', 'orchard', 310],
+  ['holdThief', 'AAAAABB', 1, 'A', 'orchard', 468],
   ['rescue', 'AAAAABB', 1, 'A', 'bridge', 90, 'Sail hit'],
+  ['lateCrown', 'AAAAABB', 1, 'A', 'bridge', 30],
+  ['lateQuay', 'AAAAABB', 1, 'A', 'quay', 1],
   ['overpass', 'AAAAABB', 1, 'A', 'bridge', 99],
+  ['lostCrown', 'AAAAABB', 1, 'B', 'bridge', 30, 'Recover · Crown'],
+  ['boarding', 'AAAAABB', 1, 'A', 'bridge', 99, '/6'],
+  ['embarked', 'AAAAABB', 1, 'A', 'bridge', 99, '6/6'],
   ['riders', 'AAAAABB', 4, 'A', 'lock', 140, 'Boarding party'],
   ['signal', 'AABAABB', 4, 'B', 'hawser', 48, 'Funeral barge'],
   ['keeper', 'BAAAABB', 5, 'A', 'bird', 52, 'Keeper'],
@@ -78,6 +86,8 @@ const views: View[] = [
   ['coffin', 'BAAAABB', 8, 'A', 'coffin', 47, 'Hull'],
   ['masts', 'AAAAABB', 8, 'A', 'third', 40],
   ['families', 'AABAABB', 8, 'B', 'landing', 55],
+  ['lastPrisoners', 'AABAABB', 8, 'A', 'landing', 0, 'Prisoners'],
+  ['lastFamilies', 'AABAABB', 8, 'B', 'landing', 0, 'Families'],
   ['rose', 'AAAAAAABBBB', 1, 'A', 'rose', 41],
   ['papers', 'AAAAAAABBBB', 1, 'A', 'invitations', 4],
   ['guests', 'AAAAAAABBBB', 1, 'A', 'rose', 126, 'Twelve queens'],
@@ -176,7 +186,8 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     const key = 'ravenfjord.campaign.1.' + r.story
     let record = '',
       atTick = -1
-    play(r, tactic, false, name === 'salvo' ? 240 : 30, (s, b) => {
+    const delay = name === 'salvo' || name === 'holdThief' ? 240 : name === 'lateThief' ? 360 : 30
+    play(r, tactic, false, delay, (s, b) => {
       if (
         record ||
         b.mode !== 'play' ||
@@ -190,6 +201,19 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       if (name === 'handle' && b.held !== Math.floor(breakout.stableHold / 3)) return
       if (name === 'musicbox' && b.held !== 1) return
       if (name === 'discharge' && b.breakout?.shot?.tick !== s.tick) return
+      if (name === 'boarding' && b.roll?.length !== 1) return
+      if (name === 'embarked' && b.roll?.length !== 6) return
+      if (name === 'lateQuay') {
+        const guard = guardAtQuay(s, b, r)
+        s = guard.s
+        b = guard.b
+      }
+      if (name === 'lostCrown' || name === 'lateCrown') {
+        const crossing = name === 'lostCrown' ? dropCrown(s, b, r) : shortOfBridge(r)
+        s = crossing.s
+        b = crossing.b
+      }
+      if ((name === 'lastPrisoners' || name === 'lastFamilies') && !b.roll) return
       if (name === 'air' || name === 'banking' || name === 'garden') {
         // A live halt prevents the camera or slow screenshot from
         // outlasting the 16-tick window between unloading and capture.
@@ -254,6 +278,42 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
       await page.screenshot({ path: info.outputPath(tag + '.jpg'), type: 'jpeg', quality: 94 })
     }
     await shot('survey')
+    if (name === 'lateThief') await expect(hud).toContainText('Crown thief escaping')
+    if (name === 'holdThief') {
+      await expect(hud).not.toContainText('Crown thief escaping')
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(page.locator('.story-pin')).toHaveCount(1)
+      await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+      await expect(target).toContainText('March again to send the scout · 0/1')
+      await expect(target.locator('.story-march')).toHaveAttribute('title', 'Bring the scout')
+    }
+    if (name === 'lateCrown' || name === 'lateQuay') {
+      await expect(target).toHaveAttribute('data-held', 'open')
+      await expect(target).toContainText('March again with the crown')
+      await expect(page.locator('.story-pin')).toHaveCount(1)
+      await expect(page.locator('.story-pin.taken')).toHaveCount(0)
+    }
+    if (name === 'waiting') {
+      const positions = await page.evaluate(() => {
+        const game = window.__game
+        return game.desk.state.workers.map((w) => {
+          const p = game.project(w.position)
+          return [p.x - innerWidth / 2, p.y - innerHeight / 2]
+        })
+      })
+      expect(positions).toHaveLength(6)
+      expect(Math.abs(positions[0]![0]!)).toBeLessThan(3)
+      expect(new Set(positions.map((p) => p.join(','))).size).toBe(6)
+      expect(positions.every(([x, y]) => Math.abs(x!) < 180 && Math.abs(y!) < 120)).toBe(true)
+    }
+    if (name === 'embarked') await expect(hud).toContainText('6/6')
+    if (name === 'lostCrown') {
+      await expect(page.locator('.story-drop')).toHaveText('Recover · Crown')
+      await expect(seek).toHaveCount(0, { timeout: 35000 })
+      await expect(hud).toContainText('Crown · Rally carriers')
+      await expect(page.locator('.story-drop')).toHaveCount(0)
+      await shot('recovered')
+    }
     if (name === 'watchmen') {
       await expect(hud.getByText('Regroup the wharf guard')).toBeVisible({ timeout: 26000 })
       await shot('relief')
@@ -305,6 +365,19 @@ for (const [name, route, chapter, tactic, goal, elapsed, trace, owner = 'Both'] 
     expect(blocked).toEqual([])
     await target.locator('.story-march').click({ timeout: 12000 })
     await shot('march')
+    if (name === 'lateQuay') {
+      await expect(page.locator('.story-film')).toHaveAttribute('data-part', 'reveal', { timeout: 35000 })
+      await shot('arrived')
+    }
+    if (name === 'lateCrown') {
+      await expect(hud).toHaveAttribute('data-phase', '2', { timeout: 26000 })
+      await shot('crossed')
+    }
+    if (name === 'holdThief') {
+      await expect(hud).toHaveAttribute('data-phase', '1', { timeout: 24000 })
+      await expect(hud).toContainText('Hold the bridge')
+      await shot('caught')
+    }
     if (name === 'goAround') {
       await expect(hud).toHaveAttribute('data-phase', '3', { timeout: 24000 })
       await expect(hud).toContainText('Hold inside with Shah and her guard')

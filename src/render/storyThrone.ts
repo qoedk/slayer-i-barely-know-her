@@ -7,12 +7,12 @@ import { enamel as p, loop } from './storyProps'
 
 // Lash a temporary load bed to the existing rowing benches. The crew
 // unloads it with the throne. No hull, sail or national fitting changes.
-function planks(d: Company, deck: ReturnType<typeof cargoDeck>) {
+export function planks(d: Company, deck: ReturnType<typeof cargoDeck>, key = 'cargoDeck') {
   const { fore, aft, height } = deck
   const width = (aft - fore) / 8
   return detail(
     d,
-    'cargoDeck',
+    key,
     (g) => {
       for (let i = 0; i < 8; i++) {
         const x = fore + (i + 0.5) * width

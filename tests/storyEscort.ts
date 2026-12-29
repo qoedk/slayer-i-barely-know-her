@@ -1,9 +1,58 @@
 import { interview } from '../src/data/stories'
 import { locationOf as at } from '../src/data/storyMaps'
 import { start, step, type State, type Order } from '../src/sim/harbour'
-import { advance, filterCommands, prepare, resume, type Battle } from '../src/sim/storyBattle'
-import { setupFor } from '../src/sim/stories'
-import { fromRoute, march } from './storyPlay'
+import { advance, dispatch, filterCommands, prepare, resume, type Battle } from '../src/sim/storyBattle'
+import { setupFor, type Run } from '../src/sim/stories'
+import { atCheckpoint, fromRoute, march } from './storyPlay'
+
+// Keep the reserve on the other side of the orchard for long enough to
+// recover the crown by hand. A normal march picks it up almost immediately.
+export function dropCrown(state: State, battle: Battle, r: Run) {
+  const { s, b } = atCheckpoint(state, battle, r)
+  const carrier = b.cargo[0]!.id!
+  const orders: Order[] = [
+    { type: 'march', ids: s.war.army.filter((u) => u.id !== carrier).map((u) => u.id), target: at('book') },
+    ...dispatch(s, r, b, 0, true),
+  ]
+  filterCommands(s, b, orders)
+  for (let i = 0; i < 300 && b.mode === 'play'; i++) {
+    step(s, i ? [] : orders)
+    advance(s, r, b)
+    if (b.cargo[0] && b.cargo[0].id === undefined) return atCheckpoint(s, b, r)
+  }
+  throw Error('The scout did not drop the crown')
+}
+
+// With the Japanese lead, a late chase catches the thief but leaves a
+// new carrier beyond the hold radius. Preserve the actual march and pickup.
+export function shortOfBridge(r: Run) {
+  const s = start(setupFor(r))
+  const b = prepare(s, r)
+  resume(r, b)
+  while (b.mode === 'play' && s.tick < 1600) {
+    if (b.phase === 1 && b.elapsed === 350) return atCheckpoint(s, b, r)
+    const chase = !b.phase && (b.elapsed === 360 || b.elapsed === 588)
+    const commands = chase || (b.phase === 1 && b.elapsed === 30) ? march(s, r, b) : []
+    filterCommands(s, b, commands)
+    step(s, commands)
+    advance(s, r, b)
+  }
+  throw Error('Could not reproduce a delayed crossing')
+}
+
+// Send only the guard ahead to the quay, leaving the crown on the bridge.
+export function guardAtQuay(state: State, battle: Battle, r: Run) {
+  const { s, b } = atCheckpoint(state, battle, r)
+  const carrier = b.cargo[0]!.id!
+  const commands = march(s, r, b).filter((o) => o.type === 'march' && !o.ids.includes(carrier))
+  filterCommands(s, b, commands)
+  for (let i = 0; i < 500 && b.mode === 'play'; i++) {
+    step(s, i ? [] : commands)
+    advance(s, r, b)
+    if (b.flags[0]) return atCheckpoint(s, b, r)
+  }
+  throw Error('The guard did not reach the quay')
+}
 
 export const silverEscort = fromRoute('AAAAAAABBBB', 6)
 export type Charge = 'bag' | 'witness'

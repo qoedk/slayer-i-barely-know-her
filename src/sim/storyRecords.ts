@@ -23,7 +23,7 @@ import {
   breakout,
   choreography as cue,
 } from '../data/stories'
-import { locations, locationOf, properties, type Mark } from '../data/storyMaps'
+import { district, locations, locationOf, properties, type Mark } from '../data/storyMaps'
 import {
   type Run,
   valid,
@@ -605,6 +605,38 @@ function validRiver(s: State, b: Battle, r: Run) {
     b.crewIds.join('/') === b.landed.join('/')
   )
 }
+function validRescue(s: State, b: Battle, r: Run) {
+  const first = b.scenario === 'byoc1'
+  if (!first && !(b.scenario === 'Pact' && b.phase >= 3)) return !b.roll?.length && !b.jetty
+  const ship = s.realm.ships.find((v) => v.id === b.flagship)
+  if (
+    !ship?.hp ||
+    ship.court !== (first ? r.friend : r.hero) ||
+    ship.kind !== (first ? cue.warship : cue.raft) ||
+    !b.jetty ||
+    sq(b.jetty, district.berth) !== 0 ||
+    !b.roll ||
+    (b.rescue !== undefined && (!b.rescue || b.rescue > s.tick)) ||
+    (b.roll.length && !b.rescue) ||
+    (b.phase >= (first ? 2 : 4) && b.roll.length !== fleet.passengers)
+  )
+    return false
+  if (first) {
+    // The first saves predate the rival's second ship and the timed volley.
+    const roles = b.parade.map((v) => v.role)
+    if (roles.at(-1) === 'rival') roles.pop()
+    if (roles.join('/') !== (b.phase === 0 ? 'thief' : '')) return false
+    if (b.salvo !== undefined && (!b.rescue || b.salvo < b.rescue || b.salvo > s.tick)) return false
+  }
+  // The next worker can reach the ship between boarding beats. In that
+  // case the crew leads the recorded roll by exactly one passenger.
+  return (
+    ship.crew.length >= b.roll.length &&
+    ship.crew.length <= Math.min(b.roll.length + 1, fleet.passengers) &&
+    ship.crew.every((id, i) => id === i && s.workers[id]?.aboard === ship.id)
+  )
+}
+
 // The gate, six prisoners and the one paid site all belong to this return
 // to the capital. The roll at the quay is a separate chapter's manifest.
 function validHome(s: State, b: Battle, r: Run) {
@@ -889,6 +921,7 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
   )
     return false
   if (
+    !validRescue(s, b, r) ||
     !validHome(s, b, r) ||
     !validAssault(s, b, r) ||
     !validRiver(s, b, r) ||
@@ -951,11 +984,6 @@ function inspectCheckpoint(r: Run, b: Battle, world: string, committed?: Run) {
           return false
       }
     }
-  }
-  if (b.roll?.length) {
-    const ship = s.realm.ships.find((v) => v.id === b.flagship)
-    if (!ship || !b.roll.every((id) => ship.crew.includes(id) && s.workers[id]!.aboard === ship.id))
-      return false
   }
   if (b.scenario === 'takeover1') {
     const [party, herd] = b.parade

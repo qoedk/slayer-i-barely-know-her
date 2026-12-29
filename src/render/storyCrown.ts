@@ -1,5 +1,6 @@
 import { PointLight, Vector3 } from 'three'
 import { escapeCues, exposure } from '../data/storyFilm'
+import { boarding, waitingPassengers } from './storyRescue'
 import { insignia } from './storyCaptain'
 import { shoreMuzzle } from './storyLandmarks'
 import { stagehands, throneLoaded } from './storyThrone'
@@ -32,22 +33,13 @@ import {
   turn,
 } from './storyBusiness'
 
-const six = ['fisher', 'weaver', 'porter', 'carpenter', 'child', 'baker'] as const
-function people(d: Company, board = false) {
-  for (const [i, role] of six.entries()) {
-    const x = -1.85 - (i % 3) * 1.046,
-      z = i < 3 ? -0.63 : 0.59
-    const root = d.folk(role, x, z, 1.12, board ? 'walk' : 'wave', 1.112, 0.269, 'hero')
-    if (board) d.move(root, [0.129 + (i % 3) * 1.015, 0.82, z * 0.6], i * 0.468, i * 0.468 + 1.527, 0.36)
-  }
-}
 // Match cut, down to the direction of the turn, position on deck and
 // interval between impacts. The second time the quay holds just one woman.
 export function about(d: Company, returning = false, still = false) {
   d.set(returning ? 'night' : 'river', 11.77, 0, 1.56, 0, 0.346)
   pier(d, -3.691)
   if (returning) d.queen('hero', -2.502, 0.37, 1.152, 'hesitate', 2, 0.848, 0.265)
-  else people(d)
+  else waitingPassengers(d)
   if (!returning) d.ship('rival', 5.51, -3.2, 0.091, 0.582)
   const ship = d.ship('friend', 2.571, -1.37, Math.PI, 0.78)
   const flag = d.prop('patch', 0, 0, 0.538)
@@ -446,14 +438,7 @@ export const crownShots = {
   volley(d) {
     shotThrough(d)
   },
-  rescue(d) {
-    d.set('river', 9.926, 0, 1.149, 0, 0.352)
-    pier(d, -3.698)
-    d.ship('friend', 1.212, -0.464, 0.071, 0.876, false, true)
-    people(d, true)
-    d.move(d.prop('shoe', -2.318, 0.766, 0.686, 0, 0.265), [-1.126, 0.164, 0.977], 2.83, 3.62, 0.532)
-    splash(d, -1.115, 1, 3.541)
-  },
+  rescue: boarding,
   shoeBack(d) {
     d.set('supper', 4.341, 0, 0.929, 0, 0.124)
     d.prop('little', -0.331, 0, 1.503)

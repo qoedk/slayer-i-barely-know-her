@@ -6,11 +6,12 @@ export async function listenForEscape(page: Page) {
   await page.addInitScript(() => {
     const pitch = AudioParam.prototype.setValueAtTime
     AudioParam.prototype.setValueAtTime = function (hz, at) {
-      if (hz === 1177 || hz === 1530) {
+      if (hz === 1177 || hz === 1530 || hz === 570) {
         const log = document.documentElement.dataset
         const shot = document.querySelector<HTMLCanvasElement>('.story-film canvas')?.dataset.shot
         if (shot === 'backTurned' && hz === 1177) log.turns = (log.turns ?? '') + '+'
         if (shot === 'gunsHome' && hz === 1530) log.shots = (log.shots ?? '') + '+'
+        if (shot === 'rescue' && hz === 570) log.splashes = (log.splashes ?? '') + '+'
         if (!shot && hz === 1177 && window.__game)
           log.knocks = (log.knocks ? log.knocks + ' ' : '') + window.__game.stats().tick
       }

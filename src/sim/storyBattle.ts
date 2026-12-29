@@ -23,7 +23,7 @@ import { centre, sq } from './terrain'
 import { scout } from './scouting'
 import { chapterKey, jointCommand, resolve, valid, type Run } from './stories'
 import { plan, beforeOrder, afterOrder, limit, type Phase } from './storyPlan'
-import { soldier, found, closeTo, crew, companyAt, mustering, type Events } from './storyEvents'
+import { soldier, found, closeTo, crew, crownAt, companyAt, mustering, type Events } from './storyEvents'
 import { followGuard } from './storyBreakout'
 import { garden } from './storyCarpet'
 import { throughHedge } from './storyBanks'
@@ -148,6 +148,17 @@ export function order(r: Run, b: Battle, key: string, c: Choice) {
 }
 function available(u: Fighter) {
   return u.hp > 0 && !u.tower && !flying(u.kind)
+}
+// A guard can pin the thief but the scout must collect the crown while
+// she is still in the field. The order panel needs the same rule.
+export function crownScout(s: State, b: Battle) {
+  if (b.scenario === 'byoc1' && b.phase === 0) return s.war.army.find((u) => u.id === b.lead && available(u))
+}
+export function objectiveHeld(s: State, b: Battle, index: number) {
+  if (!b.flags[index]) return false
+  if (b.scenario === 'byoc1' && b.phase > 0) return crownAt(b, b.phase === 1 ? 'bridge' : 'quay')
+  const runner = crownScout(s, b)
+  return !runner || closeTo(runner.position, point(b, 'orchard'), field.radius)
 }
 export function controlled(b: Battle, u: Fighter) {
   return (
@@ -371,9 +382,8 @@ export function advance(s: State, r: Run, b: Battle) {
         units.filter(
           (u) => u.court === factionSlug('woodland') && closeTo(u.position, targets[0]!, field.arrival),
         ).length >= op.dishes))
-  const enough =
-    (!stage.pick || ready.length >= stage.pick) &&
-    (stage.targets[0] !== 'orchard' || !units.some((u) => u.id === b.lead) || ready[0]?.id === b.lead)
+  const runner = crownScout(s, b)
+  const enough = (!stage.pick || ready.length >= stage.pick) && (!runner || ready[0] === runner)
   const built = stage.targets.every((m, i) => !b.flags[i] || found(s, b, m, targets[i]!))
   const qualifies = onField(s, r, b, stage, here) && built && arrived && enough && b.flags.every(Boolean)
   b.held = qualifies ? b.held + 1 : 0

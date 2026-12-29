@@ -35,9 +35,31 @@ export const escapeCues = {
   fire: 1.344,
 } as const
 
+// The last passenger is the baker. Keep her step, the falling shoe and
+// the burst of spray on the same timeline at each playback speed.
+export const embarking = {
+  head: 0.21,
+  gap: 0.425,
+  cross: 1.33,
+  settle: 0.443,
+  stride: 1.691,
+  shoe: 0.806,
+  fall: 0.72,
+  gangway: 0.89,
+  scale: 1.103,
+  mooring: { x: 0.495, z: -1.558 },
+  foot: { x: -0.695, y: 0.266, z: 2.282 },
+  rail: 0.61,
+  water: { x: -1.636, z: 0.571 },
+} as const
+export const bakerStep = embarking.head + 5 * embarking.gap
+export const shoeDrop = bakerStep + embarking.shoe * embarking.cross
+export const shoeSplash = shoeDrop + embarking.fall
+
 // Keep the action described in the caption visible with reduced motion.
 // The riders and escort have left the scene by the usual closing frame.
 export const stills: Readonly<Partial<Record<string, number>>> = {
+  rescue: shoeSplash - 0.166,
   backTurned: escapeCues.turn + (escapeCues.beats * escapeCues.beat) / 2,
   gunsHome: escapeCues.fire + 0.163,
 }
@@ -65,6 +87,23 @@ export function cargoDeck(hull: string) {
     chair: 0.686,
     queen: -0.961,
   }
+}
+
+// The moored hull keeps its own rails and rowing gear. The temporary
+// platform clears the ribs of the nautilus, the lanterns and the thwarts.
+export function passengerDeck(hull: string) {
+  const bed = cargoDeck(hull)
+  const height =
+    hull === 'nautilus' ? 3.14 : hull === 'junk' || hull === 'dugout' ? 2.43 : hull === 'dhow' ? 1.84 : 1.55
+  const centre = (bed.fore + bed.aft) / 2
+  const spacing = Math.min(0.809, (bed.aft - bed.fore) / 3)
+  return { ...bed, height, centre, spacing }
+}
+
+export function boardingSpot(deck: ReturnType<typeof passengerDeck>, index: number) {
+  // Clear the gangway before the next person reaches it.
+  const col = [-1, 1, 0][index % 3]!
+  return { x: deck.centre + col * deck.spacing, z: index < 3 ? -0.31 : 0.31 }
 }
 
 // Offsets in milliseconds for the band’s percussion, using the existing

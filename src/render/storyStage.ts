@@ -375,7 +375,7 @@ export class Company {
     x: number,
     z = 0,
     turn = 0,
-    act: Gesture | 'aim' | 'offer' = 'idle',
+    act: Gesture | 'aim' | 'offer' | ((time: number) => Gesture) = 'idle',
     size = 1.425,
     y = 0,
     id?: Character,
@@ -402,9 +402,10 @@ export class Company {
     )
     shade.rotation.x = -Math.PI / 2
     this.during((t) => {
-      if (act === 'offer') v.animate(t, 'carry', 0, undefined, false, false)
-      else v.animate(t, act)
-      if (act !== 'carry' && act !== 'work') v.cargo.visible = false
+      const action = typeof act === 'function' ? act(t) : act
+      if (action === 'offer') v.animate(t, 'carry', 0, undefined, false, false)
+      else v.animate(t, action)
+      if (action !== 'carry' && action !== 'work') v.cargo.visible = false
       shade.visible = v.root.visible
       shade.position.x = v.root.position.x
       shade.position.z = v.root.position.z

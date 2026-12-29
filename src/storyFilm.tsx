@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { escapeCues, marchSounds } from './data/storyFilm'
+import { escapeCues, marchSounds, shoeSplash } from './data/storyFilm'
 import { script, theatreText as copy, type Beat, type Part } from './i18n/storyScript'
 import { performanceFor } from './i18n/storyVoices'
 import { storyText as t } from './i18n/stories'
@@ -21,7 +21,12 @@ function motion() {
   }, [])
   return reduce
 }
+// The camera can advance more slowly than wall time on a busy GPU.
+// Effects tied to a gesture follow frames. Stills and caption-only scenes
+// keep a pausable timer so an unavailable picture never suppresses a cue.
+type FilmClock = { moving: boolean; frame?: (milliseconds: number) => void }
 type PictureProps = {
+  clock?: FilmClock
   run: Run
   shot: Shot
   take?: number
@@ -29,7 +34,15 @@ type PictureProps = {
   staticPose?: boolean
   exposed?: (cut: string) => void
 }
-export function Picture({ run, shot, take = 0, paused = false, staticPose = false, exposed }: PictureProps) {
+export function Picture({
+  run,
+  shot,
+  take = 0,
+  paused = false,
+  staticPose = false,
+  exposed,
+  clock,
+}: PictureProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [screen, set] = useState<Projector>()
   const [failed, fail] = useState(false)
@@ -61,14 +74,15 @@ export function Picture({ run, shot, take = 0, paused = false, staticPose = fals
     if (!screen && !failed) return
     try {
       if (!failed) {
-        screen!.show(shot, reduce)
+        screen!.show(shot, reduce, clock ? (time) => clock.frame?.(time * 1000) : undefined)
         canvas.current!.dataset.shot = shot
       }
     } catch {
       fail(true)
     }
+    if (clock) clock.moving = !failed && !reduce
     exposed?.(id)
-  }, [screen, shot, take, reduce, failed])
+  }, [screen, shot, take, reduce, failed, clock])
   useLayoutEffect(() => {
     if (screen && !failed) {
       if (paused || reduce) screen.pause()
@@ -90,16 +104,19 @@ function effects(beat: Beat): readonly (readonly [number, string])[] {
       (_, i) => [(escapeCues.turn + i * escapeCues.beat) * 1000, 'knock'] as const,
     )
   if (beat.shot === 'gunsHome' && beat.effect) return [[escapeCues.fire * 1000, beat.effect]]
+  if (beat.shot === 'rescue' && beat.effect) return [[shoeSplash * 1000, beat.effect]]
   if (beat.shot === 'secondBar') return [...marchSounds.first, ...marchSounds.next]
   if (beat.shot === 'tapThree') return marchSounds.knocks
   return beat.effect ? [[0, beat.shot === 'cancel' ? 'knock' : beat.effect]] : []
 }
 function Caption({
+  clock,
   beat,
   stop,
   reduce,
   ready,
 }: {
+  clock?: FilmClock
   beat: Beat
   stop: boolean
   reduce: boolean
@@ -142,22 +159,32 @@ function Caption({
   const sounded = useRef(0)
   useEffect(() => {
     if (!ready || stop) return
+    const cues = effects(beat)
+    const sound = (i: number, kind: string) => {
+      sounded.current = i + 1
+      if (!document.hidden && audible.peek()) harbourSound(kind)
+    }
+    if (clock?.moving && !reduce) {
+      clock.frame = (ms) => {
+        elapsed.current = ms
+        while (sounded.current < cues.length && ms >= cues[sounded.current]![0]) {
+          sound(sounded.current, cues[sounded.current]![1])
+        }
+      }
+      return () => {
+        clock.frame = undefined
+      }
+    }
     const began = performance.now()
-    const ids = effects(beat).map(([time, kind], i) => {
+    const ids = cues.map(([time, kind], i) => {
       if (i < sounded.current) return
-      return setTimeout(
-        () => {
-          sounded.current = i + 1
-          if (!document.hidden && audible.peek()) harbourSound(kind)
-        },
-        Math.max(0, time - elapsed.current),
-      )
+      return setTimeout(() => sound(i, kind), Math.max(0, time - elapsed.current))
     })
     return () => {
       elapsed.current += performance.now() - began
       ids.forEach(clearTimeout)
     }
-  }, [ready, stop])
+  }, [ready, stop, reduce, clock])
   return (
     <div class="film-caption" aria-live="polite" aria-atomic="true">
       {missed && <small role="alert">{copy.missed}</small>}
@@ -194,6 +221,13 @@ export function StoryFilm({ run, part, choice, frame = 0, remember, finish, labe
   const beat = lines[i]!
   const last = i + 1 === lines.length
   const cut = beat.shot + '.' + take
+  const clock = useMemo<FilmClock | undefined>(
+    () =>
+      beat.shot === 'rescue' || beat.shot === 'backTurned' || beat.shot === 'gunsHome'
+        ? { moving: false }
+        : undefined,
+    [cut],
+  )
   const cast = useMemo(
     () => (part === 'won' && choice ? { ...run, orders: run.orders + choice } : run),
     [id, part, choice],
@@ -253,9 +287,9 @@ export function StoryFilm({ run, part, choice, frame = 0, remember, finish, labe
           ready={() => show(cut)}
         />
       ) : (
-        <Picture run={cast} shot={beat.shot} take={take} paused={stop} exposed={show} />
+        <Picture clock={clock} run={cast} shot={beat.shot} take={take} paused={stop} exposed={show} />
       )}
-      <Caption key={cut} beat={beat} ready={exposed === cut} stop={stop} reduce={reduced} />
+      <Caption key={cut} clock={clock} beat={beat} ready={exposed === cut} stop={stop} reduce={reduced} />
       <footer class="film-controls">
         <small>
           {i + 1} / {lines.length}

@@ -36,6 +36,12 @@ The small chapter record keeps the last successful prefix, cast and archive. It 
 
 See `tests/storySave.test.ts`, `tests/storyLunch.test.ts`, `tests/storyRecovery.spec.ts`, `tests/storyCuts.spec.ts` and `tools/storyRetries.ts`. Checkpoints injected in the browser fixtures are labelled separately from the home-to-archive runs in `tools/storyJourney.spec.ts`.
 
+### Rescue at the quay
+
+The first Crown rescue and the last boat in Pact keep the same version 1 records. `battle.flagship` is the friend's warship on the island and the hero's transport at the last landing. Both use the same berth. The roll keeps the order of the six villagers, ending with the baker in chapter 1. The next walker may reach the water between the ten-tick roll calls. The ship can therefore have exactly one extra passenger, with the right worker ID and ship assignment.
+
+The island check accepts older positions, including several people on the same square. It also accepts the early pursuit without the second ship or a timed volley. The thief must be present until the scout takes the crown. After a drop, the position survives a save even if the carrier has died. Select **Recover · Crown**, then **March** when the company picks it up. A carrier can also be alive and just outside the bridge. Use **Rally carriers** or **March** again. The green marker on the bridge or at the last landing waits for the crown. A guard who stops the thief alone still needs the living scout to take it.
+
 ### Return to the capital
 
 The existing version 1 record keeps its keys. In Crown 7, `control.hall` names the occupier until the hold ends. The architecture always comes from the player’s court. Only the rescue route locks the six original villagers. Loading checks their `captive` flags, each distinct ID in `saved`, the supplies and reinforcements in `assists`, and the paid site in `works.barracks`. Arrivals can occur in any order. A cancelled site can be replaced. The veterans’ route has no rescue to complete. Older records with the empty `roll` from setting up the captives still work. [All 296 resumed positions](QUALIFICATION.md#continuing-the-old-assault) kept their original ticks. The earlier overlap stays visible in the 84 saves that already placed the captives. A new playthrough uses six separate cells.

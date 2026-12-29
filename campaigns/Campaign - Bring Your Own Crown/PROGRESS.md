@@ -1,5 +1,10 @@
 # Return to Sender · implementation and trials
 
+## 29 December 2026 · The woman who came back
+
+- [760 island runs](../QUALIFICATION.md#rescue-at-the-quay) kept their times with the six workers in separate places. All 96 earlier records from the island and three finales resumed successfully. The scout and the carrier both recovered with a second order after long delays.
+- [Playing views and camera comparisons](../REVIEW.md#six-at-the-quay) include both Pact landings and all twenty ship designs. The baker boards last. The splash waits for the shoe. The same saved battle still loads after the crown has fallen and before the company recovers it.
+
 ## 29 December 2026 · The occupied capital
 
 - [Checked 760 victories](../QUALIFICATION.md#return-to-the-capital) after the change to the starting positions. All eight routes worked. The original builders start on six different squares. A local barracks placed through the ordinary build menu counts once. The admiral needs prompt relief. A delayed ship can still sink. None of the eight deliberate losses granted a seventh vote.

@@ -25,6 +25,7 @@ import {
   companyAt,
   closeTo,
   crew,
+  crownAt,
   evade,
   flagship,
   funeralGuard,
@@ -627,10 +628,7 @@ function traffic(s: State, r: Run, b: Battle, stage: Phase, here: Fighter[][]) {
       return true
     }
     if (!safe) return false
-    if (mark === 'bridge') {
-      const item = b.cargo[0]
-      return item?.id !== undefined && closeTo(item.at, at(mark), field.arrival)
-    }
+    if (mark === 'bridge') return crownAt(b, mark)
   }
   if (b.departure) return departureWatch(s, b, mark, here)
   if (b.breakout) return breakoutWatch(s, b, mark)

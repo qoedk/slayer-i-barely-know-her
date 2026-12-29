@@ -85,3 +85,32 @@ During the [first pass](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-
 ### Continuing the old assault
 
 [The save checks](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/gate-compatibility.csv) used the source from `849b39e`, the public Phase 3 beta, for the older side. The Amazons faced Axiom with Japan as third court, seed 9. Combined all eight routes with both final orders and sent March at 30 ticks. Wrote the version 1 records in memory on entering a phase, at elapsed ticks 1, 25 and 70 when available, at the reveal and at victory. Each side read the same record. The current reader retained every battle and attached retry. Continuing the actual orders matched the original victory tick in all 296 cases. This includes 84 starts with the old two-cell prisoner placement and empty roll, and 16 closing scenes. No personal saves were read or uploaded.
+
+## Rescue at the quay
+
+Run `bun tools/storyCasting.ts 1`. Every one of the 380 ordered pairs played both choices. The first unused court played the rival. The seed and waits followed the same three seeds and four delays as the escape above. The wait applies at each new objective. The clock runs at 20 ticks a second.
+
+| Delay before each order | Wins | Final tick, min / median / max |
+|---|---:|---|
+| Immediate | 160 | 630 / 656 / 656 |
+| 1.5 seconds | 200 | 698 / 717 / 729 |
+| 3 seconds | 200 | 777 / 800 / 820 |
+| 6 seconds | 200 | 980 / 1,006 / 1,016 |
+
+The [first pass](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-first-pass.csv) on `bcd4651` found six workers sharing two squares. In [the repeat](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-cast.csv) every passenger has a separate square. That count was the only column that changed. Both passes made 16,712 checkpoint reads. All 760 rescues took the volley 94 ticks after the turn. The first passenger boarded 44 or 45 ticks later, the baker another 50 ticks after that. The ship finished with 118 to 163 HP.
+
+In 756 runs the scout dropped the crown and the escort picked it up two to four ticks later. For a longer interruption, [the separated escort](../tests/storyEscort.ts) sent the reserve back to the ledger. Only the carrier headed for the bridge. Loading at tick 284 restored the crown where it fell. **Recover · Crown** called the escort over and **March** continued the crossing. The browser check used Japan as lead, Egypt as friend and the Vikings as the enemy, with seed 9. The [six additional withdrawals](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-retries.csv) tested a thief escape and both timeouts in the same cast. Use `bun tools/storyRetries.ts '^byoc1$' 0 ''` and repeat with 1 and 2. Two retries started at tick 0, two at 211 and two at 522. All six finished at 740, with the original first choice still open until the ceremony.
+
+The [older records](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-compatibility.csv) used `849b39e`, Amazons, Axiom, Japan, seed 9 and a 30-tick wait. All 26 island records and 70 records from the three final battles resumed on the same tick and won on the original tick. That includes all 30 records from Pact, using both the prison and the harbour. Each final pair retains the chosen tactic. See [the record format](SAVES.md#rescue-at-the-quay).
+
+### When the scout falls behind
+
+[Longer waits on the island](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-delays.csv) used seed 9, the Amazons as lead, Axiom as friend and Japan as rival. Both choices won with waits through 120 ticks. In ten attempts with waits of 240 to 480 ticks a guard pinned the thief, but the scout stopped short and the minute ran out. At 600 and 780 ticks the thief escaped at tick 761. Neither loss earned a choice.
+
+The pursuit has two jobs. A guard can stop the thief. A living scout still has to take the crown. The earlier order panel showed a complete count while the scout was out of reach. The marker, map, count and **March again** instruction now follow the same condition as the objective. If the scout has fallen, a substitute can still take the crown.
+
+[The 48 interceptions](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-intercept.csv) used the same cast and a second run with Japan, Egypt and the Vikings. Both used seed 9, a wait of 210 to 600 ticks before March and 30 ticks at subsequent posts. Compare a single order, a reload and second order 80 ticks after a guard arrived alone, and orders every 80 ticks during the chase. In both casts, all six waits from 235 through 480 needed help. A second order after loading caught the thief in all twelve. At 210 ticks one order was enough. At 600 no order could reverse the escape. The guard could buy time without earning the crown.
+
+[A second set of 48 trials](Campaign%20-%20Bring%20Your%20Own%20Crown/evidence/island-bridge.csv) followed the reload policy to the bridge. The order was sent 30 ticks into the crossing. Five approaches left ten guards at the post and a carrier 5.66 units from the centre, just beyond the 5.25-unit delivery radius. Waiting let the clock expire. In each case loading at 350 ticks into the crossing and using either **Rally carriers** or **March** delivered the crown. No extra help or change of range was needed. A dropped crown still needs recovery. Only a carried crown at the crossing can mark the bridge held. [Regression tests](../tests/storyRescue.test.ts) exercise both orders and the separate scout rule.
+
+The guard can reach the last landing ahead of the carrier, too. Send the first March to the whole party at each of the first two posts after 30 ticks. At the quay leave the crown on the bridge and send the rest ahead. The guards arrived ten ticks later. The crown was still 11.60 units from the landing with Japan in front, 11.63 with the Amazons. Both older panels marked it held. After a reload 100 ticks later, either order brought the crown in. The ceremony began at tick 789 for Japan and tick 803 for the Amazons. The revised marker and panel keep this landing open until delivery. [The two fixtures](../tests/storyEscort.ts) use the ordinary march commands and real pickup and reload rules.

@@ -7,7 +7,16 @@ import { createPortal } from 'preact/compat'
 import type { Desk } from './strategy'
 import type { Run } from './sim/stories'
 import { landowner, resolve } from './sim/stories'
-import { type Battle, controlled, dispatch, point, limit, plan } from './sim/storyBattle'
+import {
+  type Battle,
+  controlled,
+  crownScout,
+  dispatch,
+  objectiveHeld,
+  point,
+  limit,
+  plan,
+} from './sim/storyBattle'
 import { closeTo, crew } from './sim/storyEvents'
 import { boardingParty, garden, royalLift } from './sim/storyCarpet'
 import { overBridge, rankAt } from './sim/storyReception'
@@ -103,6 +112,9 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         '/' +
         fleet.passengers
       : undefined
+  // The ship already has its own pursuit button. Find the next passenger
+  // until the last of the six is safely aboard.
+  const waiting = roll && b.roll && b.roll.length < fleet.passengers ? s.workers[b.roll.length] : undefined
   const carried = b.cargo.find((c) => c.id === undefined)
   const water = b.pools
   const enemy = water && guns(s, b)
@@ -352,7 +364,9 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
             ' · ' +
             s.war.army.filter((u) => u.hp && closeTo(u.position, locationOf('elephant'), cue.screen)).length,
         )}
-      {mark === 'orchard' && s.tick >= op.ahead - cue.tempo && <span class="warning">{h.escape}</span>}
+      {mark === 'orchard' && !b.flags[0] && s.tick >= op.ahead - cue.tempo && (
+        <span class="warning">{h.escape}</span>
+      )}
       {id === 'byoc1' &&
         ship &&
         !b.roll?.length &&
@@ -610,7 +624,11 @@ function extra(d: Desk, r: Run, b: Battle, mark: Mark) {
         (id !== 'byoc7' || mark === 'battery') &&
         !river &&
         !office &&
-        link(ship, roll ?? h.ship + ' · ' + Math.ceil(ship.hp), ship.hp <= fleet.shot)}
+        link(
+          waiting && !waiting.aboard ? waiting.position : ship,
+          roll ?? h.ship + ' · ' + Math.ceil(ship.hp),
+          ship.hp <= fleet.shot,
+        )}
       {b.activeCourt !== undefined && (
         <span>{b.simultaneous ? events.both : storyName(b.activeCourt, r.story)}</span>
       )}
@@ -731,6 +749,10 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
   )
   const mark = phase.targets[0]!
   const missing = b.cargo.find((c) => c.id === undefined)
+  const awaitingCrown = id === 'byoc1' && b.phase > 0 && b.flags[0] && !objectiveHeld(s, b, 0)
+  const carrier = awaitingCrown && !missing && s.war.army.find((u) => u.id === b.cargo[0]?.id)
+  const path = carrier ? carrier.path.at(-1) : undefined
+  const returning = path && closeTo(path, point(b, mark), field.arrival)
   const beacon = missing && d.project(missing.at, 0.675)
   const timer = building
     ? h.rafters
@@ -814,8 +836,18 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                       (u) => controlled(b, u) && u.path.length && closeTo(u.path.at(-1)!, p, field.radius),
                     )
               const silenced = !!phase.parallel && !!b.flags[i]
+              const runner = crownScout(s, b)
+              const missingScout = runner && !here.includes(runner)
+              const onCourse =
+                missingScout && runner.path.length > 0 && closeTo(runner.path.at(-1)!, p, field.radius)
+              const stalled = missingScout && b.flags[i] && !onCourse
+              const alert = stalled || (awaitingCrown && !returning)
               const bearers = phase.pick
-                ? Math.min(phase.pick, here.filter((u) => !b.cargo.some((c) => c.id === u.id)).length)
+                ? Math.min(
+                    phase.pick,
+                    here.filter((u) => (!runner || u === runner) && !b.cargo.some((c) => c.id === u.id))
+                      .length,
+                  )
                 : 0
               const state =
                 b.river?.waiting && m === 'ferry'
@@ -835,12 +867,25 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                         : b.started
                           ? h.lost
                           : h.idle
+              const status = awaitingCrown
+                ? missing
+                  ? h.lostCrown
+                  : returning
+                    ? h.crownComing
+                    : h.sendCrown
+                : stalled
+                  ? h.scoutMarch
+                  : missingScout && b.flags[i]
+                    ? h.advance
+                    : state
               return (
                 <div
                   class="story-target"
                   key={m}
                   data-post={m}
-                  data-held={!!b.flags[i] ? 'held' : coming ? 'march' : 'open'}
+                  data-held={
+                    objectiveHeld(s, b, i) ? 'held' : (coming || returning) && !alert ? 'march' : 'open'
+                  }
                 >
                   <button class="story-seek" title={h.ground} onClick={() => d.pan(objectiveView(m, p))}>
                     <span class="ordinal">{i + 1}</span>{' '}
@@ -852,8 +897,8 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                         : b.river && m === 'crossing' && r.owner === 'Both'
                           ? h.westBank
                           : captionFor(id, m)}
-                      <small class={b.contested?.[i] ? 'warning' : ''}>
-                        {state}
+                      <small class={b.contested?.[i] || alert ? 'warning' : ''}>
+                        {status}
                         {phase.pick
                           ? ' · ' + bearers + '/' + phase.pick
                           : here.length
@@ -866,15 +911,17 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
                     class="story-march"
                     disabled={silenced}
                     title={
-                      b.breakout && Object.hasOwn(breakout.guardPosts, m)
-                        ? h.bringingUp
-                        : afloat
-                          ? b.river
-                            ? r.owner === 'Both'
-                              ? h.bridgeOrders
-                              : h.ferryOrders
-                            : h.sailHint
-                          : h.ground
+                      stalled
+                        ? h.scoutHere
+                        : b.breakout && Object.hasOwn(breakout.guardPosts, m)
+                          ? h.bringingUp
+                          : afloat
+                            ? b.river
+                              ? r.owner === 'Both'
+                                ? h.bridgeOrders
+                                : h.ferryOrders
+                              : h.sailHint
+                            : h.ground
                     }
                     onClick={() => march(i)}
                   >
@@ -900,7 +947,7 @@ export function FieldOrders({ d, r, b, stamp }: { d: Desk; r: Run; b: Battle; st
           <b
             key={m}
             aria-hidden="true"
-            class={'story-pin' + (b.flags[i] ? ' taken' : '')}
+            class={'story-pin' + (objectiveHeld(s, b, i) ? ' taken' : '')}
             style={{ left: p.x, top: p.y }}
           >
             <span>{i + 1}</span>

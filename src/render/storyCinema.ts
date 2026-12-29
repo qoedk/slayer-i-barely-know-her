@@ -36,6 +36,7 @@ export async function cinema(canvas: HTMLCanvasElement, run: Run) {
   const renderer = await createRenderer(canvas)
   const film = project(renderer, run)
   const observer = new ResizeObserver(resize)
+  let painted: ((time: number) => void) | undefined
   let then = 0,
     raf = 0,
     elapsed = 0,
@@ -54,6 +55,7 @@ export async function cinema(canvas: HTMLCanvasElement, run: Run) {
       if (then) elapsed += Math.min(exposure.snap, gap * 0.001) * exposure.pace
       then = now
       film.draw(elapsed)
+      painted?.(elapsed)
       needsPaint = false
     }
     raf = requestAnimationFrame(frame)
@@ -71,8 +73,9 @@ export async function cinema(canvas: HTMLCanvasElement, run: Run) {
   }
   observer.observe(canvas)
   return {
-    show(shot: Shot, reduced: boolean) {
+    show(shot: Shot, reduced: boolean, afterFrame?: (seconds: number) => void) {
       pause()
+      painted = afterFrame
       ready = false
       resize()
       film.cut(shot)

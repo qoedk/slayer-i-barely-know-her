@@ -1,4 +1,13 @@
-import { choreography as cue, fleet, plots, offsets, staging, foundation, type Mark } from '../data/stories'
+import {
+  choreography as cue,
+  field,
+  fleet,
+  plots,
+  offsets,
+  staging,
+  foundation,
+  type Mark,
+} from '../data/stories'
 import { district, locationOf, properties, fieldLots } from '../data/storyMaps'
 import { settings as cfg, type Point } from '../data/harbour'
 import { campaignRules } from '../data/saga'
@@ -181,17 +190,21 @@ export function funeralGuard(s: State, b: Battle, owner: number, strength: numbe
   }
   b.crewIds = ship.army.map((u) => u.id)
 }
+export function crownAt(b: Events, post: 'bridge' | 'quay') {
+  const item = b.cargo[0]
+  return item?.id !== undefined && closeTo(item.at, locationOf(post), field.arrival)
+}
+
 export function lineUp(s: State, b: Events, p: Point, captive = false) {
   if (!captive) b.roll = []
   for (const [i, w] of s.workers.slice(0, fleet.passengers).entries()) {
-    // The guard is in front of the grille. Leave a whole map cell
-    // between prisoners so landing cannot snap two to the same spot.
-    const place = captive
-      ? {
-          x: p.x + ((i % cue.narrow) - 1) * region.unit,
-          z: p.z - (2 + Math.floor(i / cue.narrow)) * region.unit,
-        }
-      : { x: p.x + (i % fleet.formation) - 1, z: p.z - Math.floor(i / fleet.formation) }
+    // A village pace is half a campaign cell. Space the two ranks on
+    // the atlas so the quay stays clear of the cart and the bridge.
+    const row = Math.floor(i / fleet.formation)
+    const place = {
+      x: p.x + ((i % fleet.formation) - Math.floor(fleet.formation / 2)) * region.unit,
+      z: p.z + (captive ? -2 - row : row) * region.unit,
+    }
     w.position = landing(place, s.sites).target
     if (captive) w.captive = true
     w.job = { type: 'idle' }

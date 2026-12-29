@@ -206,7 +206,7 @@ export const reception = {
   beyond: { x: 37, z: -30 },
 } as const
 export type { Mark } from './storyMaps'
-export const fleet = { shot: 32, boarding: 10, passengers: 6, formation: 4 }
+export const fleet = { shot: 32, boarding: 10, passengers: 6, formation: 3 }
 export const plots = {
   settle: 'hall',
   barracks: 'barracks',

@@ -1,10 +1,65 @@
 import { test, expect } from '@playwright/test'
-import { fromRoute, play } from './storyPlay'
+import { fromRoute, march, play } from './storyPlay'
 import { snapshot, decode } from '../src/match'
-import { advance, type Battle } from '../src/sim/storyBattle'
-import { step } from '../src/sim/harbour'
+import { advance, filterCommands, order, prepare, resume, type Battle } from '../src/sim/storyBattle'
+import { setupFor } from '../src/sim/stories'
+import { start, step } from '../src/sim/harbour'
 import { readRecord, type Checkpoint } from '../src/sim/storyRecords'
 import { commander } from './storyBrowser'
+
+test('Find objective follows the old cavalry post in a five-stop escape', async ({ page }, info) => {
+  test.setTimeout(110000)
+  const r = fromRoute('AAAABAA', 5)
+  const s = start(setupFor(r))
+  const b = prepare(s, r)
+  resume(r, b)
+  // The earlier escape has neither the prison gate nor its extra stop.
+  delete b.breakout
+  delete b.entry
+  delete b.control
+  while (b.phase < 3 && s.tick < 3000 && b.mode !== 'lost') {
+    if (b.mode === 'order') {
+      expect(order(r, b, b.scenario, 'A')).toBe(true)
+      continue
+    }
+    const commands = b.elapsed === 30 ? march(s, r, b) : []
+    filterCommands(s, b, commands)
+    step(s, commands)
+    advance(s, r, b)
+  }
+  expect(b.phase).toBe(3)
+  expect(b.pending).toBe('A')
+  s.realm.setup.speed = 0
+  const record = JSON.stringify({
+    version: 1,
+    run: r,
+    revision: 'five-stop',
+    history: [],
+    battle: b,
+    world: snapshot(s, ''),
+  })
+  expect(readRecord(record, r.story).battle?.phase).toBe(3)
+  const key = 'ravenfjord.campaign.1.byoc'
+  await page.addInitScript(({ key, record }) => localStorage.setItem(key, record), { key, record })
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto('./?story=byoc')
+  const { hud } = commander(page)
+  const cavalry = hud.locator('[data-post="cavalry"]')
+  await expect(cavalry).toBeVisible({ timeout: 42000 })
+  // Begin off screen. The modern third stop would take us to the battery.
+  const old = { x: 63, z: -12 }
+  await page.evaluate(() => window.__game.desk.pan({ x: 35, z: -36 }, true))
+  await page.waitForFunction((p) => Math.abs(window.__game.project(p).x - innerWidth / 2) > 140, old)
+  await page.keyboard.press('r')
+  await page.waitForFunction((p) => Math.abs(window.__game.project(p).x - innerWidth / 2) < 3, old, {
+    timeout: 8500,
+  })
+  await page.screenshot({ path: info.outputPath('old-cavalry.jpg'), type: 'jpeg', quality: 94 })
+  await cavalry.locator('button.story-march').click()
+  await expect(hud.locator('[data-post="quay"]')).toBeVisible({ timeout: 35000 })
+  expect(errors).toEqual([])
+})
 
 test('Timed loss, real retry, interrupted order and chapter restart', async ({ page }, info) => {
   test.setTimeout(180000)

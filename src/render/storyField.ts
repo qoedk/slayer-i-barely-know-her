@@ -8,7 +8,7 @@ import { plans } from '../data/settlement'
 import { maps, field, palace, evening, operations as op, choreography as cue, silver } from '../data/stories'
 import { type State } from '../sim/harbour'
 import { type Run } from '../sim/stories'
-import { plan, point, type Battle } from '../sim/storyBattle'
+import { objectiveHeld, plan, point, type Battle } from '../sim/storyBattle'
 import { garden } from '../sim/storyCarpet'
 import { crew } from '../sim/storyEvents'
 import { barge } from '../sim/storyPost'
@@ -885,7 +885,7 @@ export function storyField(world: T.Object3D, s: State, r: Run, b: Battle) {
               ? evening.approach
               : field.radius
         q.root.scale.setScalar(radius / field.radius)
-        q.draw(point(b, m), !!b.flags[i], !!b.contested?.[i], b.held / stage.ticks, atSea(m))
+        q.draw(point(b, m), objectiveHeld(s, b, i), !!b.contested?.[i], b.held / stage.ticks, atSea(m))
       }
     }
     warning.visible = lane.visible = !!(b.warning && b.caution && !b.sent)

@@ -16,13 +16,15 @@ let cases = 0,
   restores = 0
 console.log(
   'scenario,hero,friend,rival,seed,delay,previous,order,result,tick,restores,army,' +
-    (chapter === 7
-      ? 'approach,relief,mobilisation,releaseTick,arrived,builtTick,hallOwner'
-      : chapter === 6
-        ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
-        : chapter === 3
-          ? 'entry,hits,opened,entered,found,rescued,escorts'
-          : 'board,launch,cleared,post,escort,health,shots'),
+    (chapter === 1
+      ? 'waitingCells,taken,dropped,recovered,rescue,salvo,first,baker,passengers,hull'
+      : chapter === 7
+        ? 'approach,relief,mobilisation,releaseTick,arrived,builtTick,hallOwner'
+        : chapter === 6
+          ? 'entrance,passage,first,freed,opened,saved,shots,escorts,queenHP'
+          : chapter === 3
+            ? 'entry,hits,opened,entered,found,rescued,escorts'
+            : 'board,launch,cleared,post,escort,health,shots'),
 )
 for (const hero of factions)
   for (const friend of factions) {
@@ -41,10 +43,39 @@ for (const hero of factions)
     const r = { ...fromRoute(route, chapter - 1), seed, hero, friend, rival }
     for (const choice of ['A', 'B'] as const) {
       cases++
+      let cells = 0,
+        taken = 0,
+        dropped = 0,
+        recovered = 0
+      const boarding: number[] = []
       let extra = 0,
         releaseTick = 0,
         builtTick = 0
       const { b, s, bookmarks } = play(r, choice, true, wait, (s, b) => {
+        if (chapter === 1) {
+          const ship = crew(s, b)!
+          if (s.tick === 1) {
+            cells = new Set(s.workers.slice(0, fleet.passengers).map((w) => cell(w.position))).size
+            assert.equal(cells, fleet.passengers)
+            assert.equal(ship.court, friend)
+          }
+          const crown = b.cargo[0]
+          const before = boarding.length
+          if (crown && !taken) taken = s.tick
+          if (crown && crown.id === undefined && !dropped) dropped = s.tick
+          if (dropped && !recovered && crown?.id !== undefined) recovered = s.tick
+          if (b.roll!.length !== before) {
+            assert.equal(b.roll!.length, before + 1)
+            assert.equal(b.roll!.at(-1), before)
+            assert.equal(s.workers[before]?.aboard, ship.id)
+            assert.deepEqual(ship.crew, b.roll)
+            boarding.push(s.tick)
+          }
+          if ([taken, dropped, recovered, b.rescue, b.salvo, boarding.at(-1)].includes(s.tick)) {
+            atCheckpoint(s, b, r)
+            extra++
+          }
+        }
         if (chapter === 7) {
           const freed = b.heldSites.includes('workers')
           const jailed = r.orders[0] === 'A' && !freed
@@ -133,42 +164,63 @@ for (const hero of factions)
           s.tick,
           bookmarks + extra,
           s.war.army.filter((u) => u.hp).length,
-          ...(chapter === 7
+          ...(chapter === 1
             ? [
-                b.heldSites[0],
-                b.heldSites[1],
-                b.heldSites[2],
-                releaseTick || '',
-                b.saved?.length,
-                builtTick || '',
-                b.control?.hall,
+                cells,
+                taken,
+                dropped || '',
+                recovered || '',
+                b.rescue,
+                b.salvo,
+                boarding[0],
+                boarding.at(-1),
+                boarding.length,
+                crew(s, b)?.hp,
               ]
-            : jail
+            : chapter === 7
               ? [
-                  b.entry,
-                  r.orders[0] === 'A' ? 'orchestra' : 'gallery',
-                  b.released[0],
-                  jail.freed,
-                  jail.opened,
-                  jail.saved,
-                  jail.shots,
-                  jail.arrived?.length,
-                  s.war.yrsa.hp,
+                  b.heldSites[0],
+                  b.heldSites[1],
+                  b.heldSites[2],
+                  releaseTick || '',
+                  b.saved?.length,
+                  builtTick || '',
+                  b.control?.hall,
                 ]
-              : house
+              : jail
                 ? [
                     b.entry,
-                    house.hits,
-                    house.opened,
-                    house.entered,
-                    house.found,
-                    house.rescued,
-                    house.arrived?.length,
+                    r.orders[0] === 'A' ? 'orchestra' : 'gallery',
+                    b.released[0],
+                    jail.freed,
+                    jail.opened,
+                    jail.saved,
+                    jail.shots,
+                    jail.arrived?.length,
+                    s.war.yrsa.hp,
                   ]
-                : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
+                : house
+                  ? [
+                      b.entry,
+                      house.hits,
+                      house.opened,
+                      house.entered,
+                      house.found,
+                      house.rescued,
+                      house.arrived?.length,
+                    ]
+                  : [x?.board, x?.launch, x?.sailed, x?.post, b.crewIds?.length, crew(s, b)?.hp, x?.shots]),
         ].join(','),
       )
       if (b.mode !== 'won') continue
+      if (chapter === 1) {
+        assert.deepEqual(b.heldSites, ['orchard', 'bridge', 'quay'])
+        assert.ok(taken < b.rescue! && b.rescue! < b.salvo! && b.salvo! < boarding[0]!)
+        if (dropped) assert.ok(dropped < recovered)
+        assert.equal(boarding.length, fleet.passengers)
+        assert.equal(crew(s, b)?.court, friend)
+        assert.equal(b.pending, choice)
+      }
       if (chapter === 7) {
         const rescue = r.orders[0] === 'A'
         assert.deepEqual(b.heldSites, [

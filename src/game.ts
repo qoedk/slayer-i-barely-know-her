@@ -8,7 +8,7 @@ import {storyName} from './i18n/storyCast'
 import {choreography} from './data/stories'
 import {atPools,pickBridge} from './data/storyMaps'
 import {active as campaignBook} from './storySave'
-import {filterCommands,plan as chapterPlan,point as waypoint} from './sim/storyBattle'
+import {filterCommands,objectiveHeld,plan as chapterPlan,point as waypoint} from './sim/storyBattle'
 import { secondary, secondaryInput, type ClickPoint } from './secondary'
 import { actionKey } from './bindings'
 import { controlText } from './i18n/keys'
@@ -200,8 +200,8 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
   function storyMarkers(){
     if(!campaignBook?.battle)return
     const {battle:b,run}=campaignBook
-    return chapterPlan(run,b.pending).stages[b.phase]?.targets.map((m,i)=>({
-      p:waypoint(b,m),held:!!b.flags[i],contested:!!b.contested?.[i],name:captionFor(b.scenario,m)
+    return chapterPlan(run,b.pending,b).stages[b.phase]?.targets.map((m,i)=>({
+      p:waypoint(b,m),held:objectiveHeld(state,b,i),contested:!!b.contested?.[i],name:captionFor(b.scenario,m)
     }))
   }
   const paintMap = cartographer()
@@ -222,7 +222,7 @@ export function play(canvas: HTMLCanvasElement, renderer: T.WebGLRenderer) {
     if (inspect.value) portrait(false)
     if(campaignBook?.battle){
       const current=campaignBook.battle
-      const mark=chapterPlan(campaignBook.run,current.pending).stages[current.phase]?.targets[0]
+      const mark=chapterPlan(campaignBook.run,current.pending,current).stages[current.phase]?.targets[0]
       if(mark)desk.pan(objectiveView(mark,waypoint(current,mark)),true,choreography.mapZoom)
       return
     }
