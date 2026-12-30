@@ -4,6 +4,12 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-30 · Codex · Phase 5 Mac evidence and release candidate
+
+- Updated [laptop evidence](LAPTOP_REHEARSAL.md#peaceful-crossing), performance, tracker, release status, consolidated plan, campaign checklist and handovers. Added six aggregate tables under docs/release/laptop. No runtime, asset, save or game data keys changed.
+- In tools/performance.mjs the peaceful fixture now keeps Attack-move farther from the rival workforce and reports failed samples. The original C1 repeat recorded one kill. In tools/paired-laptops.mjs the manifest marks the new route as `idle-105-137`. All 2,700 guards crossed in view and stopped without casualties. Shared load limits the timing comparison. The 60 FPS goal remains open.
+- Reviewed 270 captures, private sheets 0–4, fixed passes and three active cameras. Both browser hours passed 120 windows each and restored exactly. Checked aggregate tables, local links and original backups. Local verification passed 1,543 tests in 82 files. Next verify the committed offline build and production transfers. Keep [human and device checks](RELEASE_STATUS.md#wider-launch-decision) and [review priorities](CONSOLIDATED_PLAN.md#independent-review--29-december) separate.
+
 ## 2026-12-29 · Codex · B_00 House of Mother
 
 - Added the [Batch Bible](../independent%20review%20by%20claude/Mother/BATCH_BIBLE.md), [Mother 01 launch prompt](../independent%20review%20by%20claude/Mother/MOTHER.md), tracker, decisions, future ideas, handover, worker and verifier templates, research pointer and rehearsal records under `independent review by claude/Mother/`.

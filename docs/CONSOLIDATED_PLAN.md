@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her! · Consolidated plan · 28 December 2026
 
-**[Phase tracker](PROGRESS.md)** · Player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd`. The menu fix shipped in `1e0f72a` and the Compact graphics label in `6ef608f`. Neither changed the simulation. [Phase 5 paused after the contested crossings.](NEXT_CHAT.md) Keep work on the existing main and verify each publication on the game URL.
+**[Phase tracker](PROGRESS.md)** · Player fixes and Phases 1–4 are [live on GitHub Pages](RELEASE_STATUS.md#verified-deployments). Phase 5 began on `74d6ddd`. The menu fix shipped in `1e0f72a` and the Compact graphics label in `6ef608f`. Neither changed the simulation. [Phase 5 handover](NEXT_CHAT.md) covers the finished Mac runs and the remaining field checks.
 
 Flag checks requiring a player, physical device or provider and continue with the other checks and phases. Record only what actually passed. Deployment to the existing beta leaves the wider release decision open.
 
@@ -91,15 +91,15 @@ Snapshot before this document. Commit counts are relative to local main at `6107
 - [x] [Compact graphics and full repeat](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) · 426 in Chrome, all 39 in the production sample and all 30 in large text. The review merge `d67e4de` kept all 1,424 files the same apart from the revision text. Confirmed the live menu, all game types, six earlier saves and both campaigns.
 
 - [x] [Mac on AC](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) · 108 worker clicks, 36 active samples, 63 formations and nine contested crossings. All survivors arrived. One loss occurred on the earlier build. Preserved the eight tables and [restart prompt](NEXT_CHAT.md).
-- [ ] **Resume here.** Run the peaceful 300-guard crossing separately. Then compare 270 fixed-camera images, poses and rendering times.
-- [ ] Run separate one-hour Fae forest and Atlantis economy browser games. Check all 120 windows, audio, memory, movement or income and reload. Keep fixed-tick results separate.
+- [x] [Peaceful crossing](LAPTOP_REHEARSAL.md#peaceful-crossing) · 2,700 arrivals, no casualties on the revised route. Compared 270 images and recorded fixed and active rendering times.
+- [x] [Fae and Atlantis browser hours](LAPTOP_REHEARSAL.md#browser-hours-on-6ef608f) · 240 windows, audio progress, memory samples, movement and income, exact reload and continued play.
 - [ ] Repeat unplugged trials on the Mac, including physical trackpad input, battery and thermal conditions.
 - [ ] Complete [field checks](BETA_TEST.md) including eight 30–60 minute player sessions, five first Library visits, first tutorial, worker recognition, two-device provider sync with both unlock methods and divergent edits, two loops per score on the Mac, spoken names, credits and rights. The revised Medium win on `849b39e` left the Hall untouched. Use that same build for the Hard comparison and keep the earlier `050fa9f` pair separate.
 - [ ] Rebuild the offline package from the committed candidate. After authorised publication, verify the served revision, assets and live starts, then repeat public Chrome → offline Firefox → public WebKit transfers. Retain the previous build for rollback. Update release records and keep beta status until outstanding field evidence is reviewed.
 
 ### Independent review · 29 December
 
-[PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3) added a [decision record](../independent%20review%20by%20claude/2026-12-29%20Slayer%20review%20report%20and%20owner%20decisions.md) and [context](../independent%20review%20by%20claude/Context.md) during Phase 5. The report lists 47 items to address, nine set aside, one retired target and 13 unresolved decisions. It records proposals for subsequent work. Check the current game and outstanding branches before implementing each one.
+[PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3) added a [decision record](../independent%20review%20by%20claude/2026-12-29%20Slayer%20review%20report%20and%20owner%20decisions.md) and [context](../independent%20review%20by%20claude/Context.md) during Phase 5. The original report lists 47 items to address, nine set aside, one retired target and 13 unresolved decisions. Use the subsequent [owner priorities](../independent%20review%20by%20claude/2026-12-29%20Slayer%20prioritised%20implementation%20plan.md) and [Mother tracker](../independent%20review%20by%20claude/Mother/TRACKER.md) for current decisions and sequencing. These features remain separate from Phase 5.
 
 1. **Saving comes first.** For R3, check a running skirmish against a hard browser exit between saves. Compare the latest available checkpoint, work paid for and time lost. Plan R4 failure feedback and U8 ownership of Continue across tabs alongside this. Protect named slots, campaigns and the existing unload and visibility checkpoints.
 2. **Measure performance without losing detail.** Use the [Mac comparison](LAPTOP_REHEARSAL.md) for P1 and P3. Keep the 300-unit crossing separate from battles. Retain U2 as [historical evidence](XBOX_EDGE_HANDOVER.md) only. The Compact fallback still handles desktop graphics failures for both match types in [retryLegacy](../src/match.ts). Removing it is a separate P4 compatibility decision.

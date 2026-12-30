@@ -55,7 +55,7 @@
 - ✓ [Combined browser pass](QUALIFICATION.md#all-fields-on-one-build) · 241 fields and two escort checks. All 255 campaign cases passed on the same build.
 - ✓ [Full project checks](../docs/RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) · 1,543 tests, 426 in Chrome, 39 on the Pages path and 30 with larger text.
 - ✓ [Mac on AC](../docs/LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) · 36 active samples, 63 formations and nine contested crossings.
-- ○ [Resume](../docs/NEXT_CHAT.md) with the peaceful crossing, then compare fixed cameras, poses and rendering times.
+- ✓ [Peaceful crossing, cameras and both hours](../docs/LAPTOP_REHEARSAL.md#peaceful-crossing) · no casualties on the revised route, 270 captures and 240 windows.
 - ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
 
 ### Approved recordings

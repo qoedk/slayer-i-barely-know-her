@@ -1,6 +1,6 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 paused · next up is the peaceful forest crossing**
+◉ **4 phases live · Phase 5 in progress · release verification**
 
 [New chat prompt](NEXT_CHAT.md) · [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
 
@@ -87,10 +87,10 @@
 - ✓ Forest formations · 63 trials from 52 to 300 troops
 - ✓ [Nine contested crossings](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f) · every survivor arrived
 - ✓ [Backups and handover](NEXT_CHAT.md) · ready to resume
-- ○ Next · peaceful crossing with 300 guards
-- ○ Matched images and rendering times
-- ○ Fae forest · one hour, audio and reload
-- ○ Atlantis economy · one hour, audio and reload
+- ✓ [Peaceful crossing](LAPTOP_REHEARSAL.md#peaceful-crossing) · 2,700 arrivals, no casualties
+- ✓ 270 images and rendering times · 90 identical B and C canvases
+- ✓ Fae forest · 120 crossings, audio clock and exact reload
+- ✓ Atlantis economy · 120 windows, audio clock and exact reload
 - ○ Offline game and six launchers
 - ○ Final evidence and release records
 - ○ Commit, push and verify public save transfers

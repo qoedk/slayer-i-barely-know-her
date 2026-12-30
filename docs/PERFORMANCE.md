@@ -1,5 +1,9 @@
 # Slayer… I Barely Know Her! · Performance checks
 
+## 30 December 2026 · Phase 5 results
+
+The [peaceful control](LAPTOP_REHEARSAL.md#peaceful-crossing) finished all nine crossings without combat after moving the destinations clear of the rival workforce. The shipping configuration reached 46.73 FPS at the median, below the 60 FPS goal. Repeat under quiet conditions before comparing speed. [Camera and pass checks](LAPTOP_REHEARSAL.md#matched-views-on-6ef608f) found identical game pixels for both graphics hints on the current game. Both [browser hours](LAPTOP_REHEARSAL.md#browser-hours-on-6ef608f) passed activity and reload checks. Trackpad, battery and thermal observations remain open.
+
 ## 29 December 2026 · Phase 5 on the Mac
 
 The [current measurements](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) use Chrome 159 on AC at 1280 × 720 with Medium graphics on the same Mac. All 108 worker selections succeeded and the game made zero animation callbacks while paused and in Options. The [36 active samples](LAPTOP_REHEARSAL.md#active-scenes-on-6ef608f) and [63 formation samples](LAPTOP_REHEARSAL.md#seven-forest-formations) had no gaps of half a second. Individual runs were slower than the medians, including 50.48 fps at 64 guards on the current game. The cold local launch took another 91 ms at the median. Compare the [whole-formation crossing](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f) separately. These trials cannot establish unplugged endurance, a target for High graphics or a sustained frame rate in player matches.

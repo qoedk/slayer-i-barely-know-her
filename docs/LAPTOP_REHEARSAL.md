@@ -70,7 +70,46 @@ The [nine full crossings](release/laptop/6ef608f-crossing.csv) sent five groups 
 
 There were no gaps of 500 ms or more. Host load varied from 2.40 to 8.78. B's peak sampled JavaScript heap reached 529 MB and the retained heap after collection ranged from 35.40 to 36.00 MB. The load varied and combat outcomes differed, so these runs alone cannot establish a power preference advantage or explain the memory peaks.
 
-**Pause on 29 December.** Resume from the [Phase 5 handover](NEXT_CHAT.md). The next comparison uses the separate peaceful slot. Keep it separate from these results. The fixed-camera images, rendering passes and two hour-long browser games still need a run on this build.
+### Peaceful crossing
+
+On the original route two completed trials passed before C1 stopped at the casualty check. The first failure had no saved sample. After adding diagnostic output, C1 repeated with all 300 guards in view and stationary across the line, zero losses and **one kill**. Peaceful opponents can still come within range of Attack-move.
+
+For the [separate nine trials](release/laptop/6ef608f-peaceful-crossing.csv), the five groups aimed for x = 105, 113, 121, 129 and 137 at z = −58, keeping clear of the rival workforce. The contested route still targets 109 through 149. The manifest distinguishes the two peaceful routes. All 2,700 guards stayed in view, crossed x = 95 and stopped. Neither side lost anyone. Runs took 33.12–33.15 seconds.
+
+| Variant | Median FPS | Median p95 / p99, ms | Median final calls / triangles |
+|---|---:|---:|---:|
+| A | 37.50 | 50.0 / 50.1 | 780 / 4,476,281 |
+| B | 46.73 | 33.4 / 33.4 | 583 / 4,011,311 |
+| C | 46.48 | 33.4 / 50.0 | 583 / 4,011,311 |
+
+The longest frame took 133.3 ms. The one-minute host load ranged from 3.11 to 56.77, with the highest two readings in A2 and A3. Keep these results for movement and coverage. They cannot establish a speed advantage, and all three medians fell short of 60 FPS.
+
+### Matched views on 6ef608f
+
+The [270 captures](release/laptop/6ef608f-visual.csv) cover three rounds of 30 views per configuration. All compared simulation states agreed. In the first round, side-by-side sheets 0–4 show Coast, Delta, Egypt, Japan and Mexicana in A/B/C order. The earlier game shows different equipment and materials in the ranks, different waterfront structures and a different wardrobe pose and crop. All 75 non-portrait A/B views and poses agreed. The 15 wardrobe comparisons used each build’s own camera. None of the 90 A/B canvases were pixel identical.
+
+B and C matched on all 90 canvases, poses and cameras, including the crowded wide views and portraits. Only 70 full screenshots matched. Pixel differences in the other 20 fall on interface regions, including the top strip and bottom controls. Repeats within each variant also varied in full screenshots while the game canvases stayed identical.
+
+| 1280 × 720 pass | A CPU / GPU ms | B CPU / GPU ms | C CPU / GPU ms | B median calls / triangles |
+|---|---:|---:|---:|---:|
+| Harbour | 1.60 / 13.17 | 2.10 / 14.68 | 1.95 / 13.13 | 229 / 898,565 |
+| Forest | 1.65 / 13.39 | 1.85 / 14.04 | 2.55 / 12.72 | 215 / 1,655,847 |
+| Battle | 4.75 / 10.04 | 5.85 / 9.55 | 6.10 / 10.14 | 665.5 / 1,273,972 |
+
+The [active passes](release/laptop/6ef608f-active-passes.csv) matched camera and tick 25 in every round, with 300 allies in the forest and 53 against 57 in battle. The [separate fixed passes](release/laptop/6ef608f-passes.csv) took 12.71, 15.40 and 13.33 ms on the GPU at full viewport for A, B and C respectively. Both tables include the smaller and shadow passes. Timings are medians of run medians. CPU submission and GPU execution overlap. These measurements give no consistent reason to change the graphics hint.
+
+### Browser hours on 6ef608f
+
+Chrome ran one court at a time on AC with Medium graphics on 29–30 December. Both games completed 120 consecutive windows with one loop, an advancing audio clock and zero reported errors. No interval between recorded frames reached 500 ms. The clocks cannot establish sound quality.
+
+| Court | Measured seconds | Median p95 / p99, ms | Worst ms | Peak JS MB | First / last 20 window median heap MB | Final → saved → resumed tick |
+|---|---:|---:|---:|---:|---:|---|
+| [Fae](release/laptop/6ef608f-fae-windows.csv) | 3,609 | 33.2 / 33.4 | 216.7 | 194.86 | 52.61 / 58.48 | 72,400 → 72,402 → 72,409 |
+| [Atlantis](release/laptop/6ef608f-atlantis-windows.csv) | 3,601 | 16.7 / 16.8 | 33.3 | 170.41 | 50.00 / 45.84 | 72,048 → 72,050 → 72,055 |
+
+Every saved field agreed before the first tick after reload. All 52 Fae guards crossed the midpoint 120 times and remained visible at every camera sample. Window 48 lasted 34.74 seconds under shared load. Fae geometry and texture counts rose from 258 and 63 to 312 and 75. Atlantis held at 177 and 63. Process memory was unavailable. Heap samples alone cannot rule out a leak.
+
+Atlantis started with 1,400 Grain, 1,000 Timber and 600 Ore. At 60 windows it held 3,840, 3,500 and 1,110. It finished with 4,400, 6,000 and 1,625. Both the movement count and final stocks agree with the controls below. The wall-clock games ran for different tick counts.
 
 ### Fixed-tick controls
 

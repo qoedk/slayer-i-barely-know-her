@@ -42,7 +42,7 @@ if (existsSync(openings)) {
 }
 if (mode === '--peaceful') {
   if (!versions.openings) throw Error('The peaceful control needs the matched opening file')
-  versions.crossing = 'idle'
+  versions.crossing = 'idle-105-137'
 }
 if (discharge) versions.power = 'battery'
 if (stage) versions.stage = stage

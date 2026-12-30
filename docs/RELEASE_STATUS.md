@@ -4,7 +4,7 @@
 
 **Public beta.** The version number appears on the main menu. Open the URL to play immediately as a guest. The original table records the live checks on 28 December at `050fa9f`. The [phase tracker](PROGRESS.md) and [publish runs](https://github.com/qoedk/slayer-i-barely-know-her/actions/workflows/pages.yml) cover the updated build. Match the menu revision to the deployed commit before recording a result.
 
-**[Phase 5 handover](NEXT_CHAT.md)** · The [Mac evidence](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) covers the nine contested crossings. The peaceful control, fixed-camera comparison, two one-hour browser games and final offline transfer remain open.
+**[Phase 5 handover](NEXT_CHAT.md)** · The [Mac evidence](LAPTOP_REHEARSAL.md#peaceful-crossing) includes both crossings, 270 images and two browser hours. The [wider launch decision](#wider-launch-decision) stays open.
 
 ## Verified deployments
 
@@ -60,8 +60,8 @@
 | Area | Next decision |
 | --- | --- |
 | Main Hall protection and Medium pressure | [Capital limits and raid warnings](BALANCE.md) are integrated. [Medium on `849b39e`](BETA_TEST.md#return-to-the-canopy) ended with all 1,920 Hall HP. Repeat Hard on that copy and check the warning on a real hit. |
-| Laptop performance | [Matched samples and caveats](LAPTOP_REHEARSAL.md) are recorded. Repeat the busy samples on a quiet machine. Run the Fae forest and Atlantis economy for a real hour each with a reload. Both 72,000-tick simulation controls passed on 9204ae4. |
-| Release rehearsal | The [whole-build checks](RELEASE_REHEARSAL.md#whole-build-verification) passed on 24d0dee and 5eaa085. Rebuild and repeat the full browser suite after integration. Check previous saves and verify both the new public and offline copies. |
+| Laptop performance | Both [browser hours](LAPTOP_REHEARSAL.md#browser-hours-on-6ef608f) passed. Repeat busy scenes under quiet conditions. The 300-guard march fell short of 60 FPS. |
+| Release rehearsal | See the [full browser repeat](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) and [deployment record](#verified-deployments). Repeat affected checks when the game changes. |
 
 ## Wider launch decision
 

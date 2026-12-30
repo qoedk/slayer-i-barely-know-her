@@ -246,7 +246,7 @@ try {
     }
     const startCpu = await taskMs()
     const sample = await page.evaluate(
-      async ({ duration, crossing, zooming }) => {
+      async ({ duration, crossing, zooming, peaceful }) => {
         let peakHeap = 0,
           lastZoom = -1
         const times = [],
@@ -283,7 +283,8 @@ try {
                 const ids = desk.state.war.army.map((u) => u.id)
                 for (let i = 0; i < 5; i++) {
                   desk.soldiers.value = ids.slice(i * 60, i * 60 + 60)
-                  desk.march({ x: 109 + 10 * i, z: -58 })
+                  // Keep Attack-move clear of the Egyptian workers even on Peaceful.
+                  desk.march({ x: peaceful ? 105 + 8 * i : 109 + 10 * i, z: -58 })
                 }
                 desk.soldiers.value = []
               }
@@ -342,7 +343,12 @@ try {
           durationMs: times.at(-1) - times[0],
         }
       },
-      { duration: results.sampleMs, crossing: name === 'crossing', zooming: name === 'zoom' },
+      {
+        duration: results.sampleMs,
+        crossing: name === 'crossing',
+        zooming: name === 'zoom',
+        peaceful: process.env.PEACEFUL_CROSSING === '1',
+      },
     )
     sample.browserTaskMs = (await taskMs()) - startCpu
     sample.hostLoad = loadavg()[0]
@@ -365,7 +371,7 @@ try {
         sample.losses ||
         sample.kills)
     )
-      throw Error('Expected the entire peaceful formation to arrive together')
+      throw Error('Expected the entire peaceful formation to arrive together. Sample ' + JSON.stringify(sample))
     if ((forest || name === 'march300') && sample.army !== (forest || 300))
       throw Error('Unexpected crowd size in ' + name)
     if (process.env.PROFILE) {
