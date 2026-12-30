@@ -1,8 +1,8 @@
 # Slayer… I Barely Know Her!
 
-◉ **4 phases live · Phase 5 in progress · release verification**
+✓ **Phase 5 automated checks complete · [d7beedd live](RELEASE_STATUS.md#verified-deployments) · field checks open**
 
-[New chat prompt](NEXT_CHAT.md) · [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
+[Handover](NEXT_CHAT.md) · [Play the beta](https://qoedk.github.io/slayer-i-barely-know-her/) · [Live checks](RELEASE_STATUS.md) · [What counts as a pass](RELEASE_REHEARSAL.md#what-counts-as-a-pass) · [Full plan](CONSOLIDATED_PLAN.md)
 
 ## Player fixes
 
@@ -86,14 +86,15 @@
 - ✓ Active scenes · 36 samples · no gaps of half a second
 - ✓ Forest formations · 63 trials from 52 to 300 troops
 - ✓ [Nine contested crossings](LAPTOP_REHEARSAL.md#contested-crossing-on-6ef608f) · every survivor arrived
-- ✓ [Backups and handover](NEXT_CHAT.md) · ready to resume
+- ✓ [Backups and handover](NEXT_CHAT.md) · original inventory verified
 - ✓ [Peaceful crossing](LAPTOP_REHEARSAL.md#peaceful-crossing) · 2,700 arrivals, no casualties
 - ✓ 270 images and rendering times · 90 identical B and C canvases
 - ✓ Fae forest · 120 crossings, audio clock and exact reload
 - ✓ Atlantis economy · 120 windows, audio clock and exact reload
-- ○ Offline game and six launchers
-- ○ Final evidence and release records
-- ○ Commit, push and verify public save transfers
+- ✓ Offline game and six launchers · d7beedd
+- ✓ [Production evidence](RELEASE_REHEARSAL.md#phase-5-publication) · 1,543 tests and 16 served files
+- ✓ [Published d7beedd](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52645478733) · Chrome → offline Firefox → WebKit
+- ○ Follow-up · rapid pause after a name roll and the 60 FPS target
 
 ### Needs a person or device
 

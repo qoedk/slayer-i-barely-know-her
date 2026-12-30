@@ -56,7 +56,7 @@
 - ✓ [Full project checks](../docs/RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) · 1,543 tests, 426 in Chrome, 39 on the Pages path and 30 with larger text.
 - ✓ [Mac on AC](../docs/LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) · 36 active samples, 63 formations and nine contested crossings.
 - ✓ [Peaceful crossing, cameras and both hours](../docs/LAPTOP_REHEARSAL.md#peaceful-crossing) · no casualties on the revised route, 270 captures and 240 windows.
-- ○ Fix any failures, repeat affected checks and finish the evidence, changelog and handoff.
+- ✓ [Live d7beedd](../docs/RELEASE_REHEARSAL.md#phase-5-publication) · both campaigns through save and Continue, offline covers and synthetic transfer. First visits and listening remain open.
 
 ### Approved recordings
 

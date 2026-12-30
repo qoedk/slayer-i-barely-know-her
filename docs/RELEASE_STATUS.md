@@ -8,7 +8,7 @@
 
 ## Verified deployments
 
-29 December 2026 · Each row records a completed publication and a production check.
+Through 30 December 2026 · Each row records a completed publication and a production check.
 
 | Phase | Revision | GitHub Pages | Checked on the served game |
 |---|---|---|---|
@@ -19,6 +19,7 @@
 | Menu fix | [1e0f72a](https://github.com/qoedk/slayer-i-barely-know-her/commit/1e0f72a4eca411bf45c4197ba1852753a88c4b06) | [Passed 1543 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52590630366) | Opening with music, Escape tap, hold and repeat, automatic ending, mouse skip and Continue after a native close. All 16 files matched. |
 | Graphics | [6ef608f](https://github.com/qoedk/slayer-i-barely-know-her/commit/6ef608ff33a3362d9682f4c4d0bd2aa3e2aff9d1) | [Passed 1543 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52597659025) | The served HTML and 16 sampled files matched the Mac build. The next publication arrived during the full Chrome run. See the review row for the live menu and match checks. |
 | Review | [d67e4de](https://github.com/qoedk/slayer-i-barely-know-her/commit/d67e4deb93e1ab64b005080ad420f5710bce3795) | [Passed 1543 tests](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52604923548) | After [PR #3](https://github.com/qoedk/slayer-i-barely-know-her/pull/3), all 1,424 local files matched the preceding build except for the revision text. The served HTML and 16 sampled files matched this build. Passed the eight opening cases, Continue, Compact, both Canopy starts, strategy and crown starts, six older saves and both campaigns through their first march and reload. |
+| 5 | [d7beedd](https://github.com/qoedk/slayer-i-barely-know-her/commit/d7beedd0c34d3e50c6ad384dd132304b8d89de4a) | [Passed](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52645478733) | [Production checks](RELEASE_REHEARSAL.md#phase-5-publication) · openings, duels, both campaigns, six earlier saves and a three-browser transfer. One early profile mismatch is recorded. |
 
 ## Changes since the 28 December baseline
 

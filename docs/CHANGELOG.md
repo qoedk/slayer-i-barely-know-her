@@ -4,6 +4,11 @@ Several coding agents (Claude Code and ChatGPT/Codex) work on this repository in
 here when it finishes a batch, newest first: what changed, where it lives, what was checked and what is still open.
 Read the latest entries before starting, so you build on the current behaviour instead of undoing it.
 
+## 2026-12-30 · Codex · Phase 5 published and verified
+
+- [d7beedd](RELEASE_REHEARSAL.md#phase-5-publication) passed Pages, 16 production file comparisons, eight opening paths, both Canopy starts, six earlier saves, both campaign starts and Continue. The first rapid name-roll check failed. A traced repeat and an unchanged repeat passed. Retain the timing case for follow-up.
+- Matched all 1,424 files to the measured game apart from the revision. Checked the offline archive, six launchers and public Chrome → offline Firefox → public WebKit transfer. Updated release records, tracker, plan, campaign checklist and handover. This documentation receipt leaves the served revision unchanged. No data or save key changes. Field sessions, hardware, provider sync, rights and the [review backlog](CONSOLIDATED_PLAN.md#independent-review--29-december) remain separate.
+
 ## 2026-12-30 · Codex · Phase 5 Mac evidence and release candidate
 
 - Updated [laptop evidence](LAPTOP_REHEARSAL.md#peaceful-crossing), performance, tracker, release status, consolidated plan, campaign checklist and handovers. Added six aggregate tables under docs/release/laptop. No runtime, asset, save or game data keys changed.

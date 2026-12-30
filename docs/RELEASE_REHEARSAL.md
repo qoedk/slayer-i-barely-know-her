@@ -2,6 +2,14 @@
 
 [Play](https://qoedk.github.io/slayer-i-barely-know-her/) · [Feature checklist](RELEASE_STATUS.md) · [Player session guide](BETA_TEST.md) · [Report a problem](DIAGNOSTICS.md)
 
+## Phase 5 publication
+
+On 30 December 2026 [d7beedd](https://github.com/qoedk/slayer-i-barely-know-her/actions/runs/52645478733) passed local and Pages verification, including 1,543 tests in 82 files and all 20 courts. All 1,424 build files matched the measured `6ef608f` after normalising the displayed revision. Both the plain and revision URLs served the committed HTML. All 16 sampled files matched, totalling 3,317,997 bytes.
+
+- All eight film and Escape paths reached a clickable menu. Compact persisted through reload and switched back to High. Medium and Hard Canopy 2027 started with 1,920 Hall HP. A controlled hit exercised the warning and defence hint. Both additional battle types, six earlier saves and both campaigns through their first march, save and Continue passed.
+- The first Hard start showed the default Amazon name after a Medium roll followed by a rapid pause and navigation. In a separate trace the new name reached simulation at tick 19 and local storage at tick 20 on each roll. Waiting for the stored profile passed. A fresh repeat with the original timing also passed with zero page or HTTP errors. The initial timing was uninstrumented. Keep immediate pause and navigation in the saving follow-up. No profile behaviour changed.
+- The offline archive matched all web files. Six launchers passed their address and difficulty checks on port 49291. Both Canopy starts ran. Offline Chrome restored the Crown match with both campaign covers, opening film, vault and score available. A synthetic marching scout saved on public Chrome at tick 7 resumed on offline Firefox, which made a new backup at tick 18. Public WebKit restored that later save with the recovery key. All profiles were cookie-free. [Two-device sync](CLOUD_SAVES.md) still requires a provider and a second device.
+
 ## What counts as a pass
 
 A **pass** means that one check saw the result it was looking for. A small rule check might confirm that a Hall cannot lose more than its limit in a second. A browser check can play a whole sequence, such as buying a dress colour, changing it, reloading and putting the old colour back on for free. Both count as one check.

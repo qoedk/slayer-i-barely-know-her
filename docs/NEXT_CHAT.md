@@ -6,7 +6,7 @@ Use the existing main at `output/rival-balance/main`. Read the original root per
 
 - Check [served revisions](RELEASE_STATUS.md#verified-deployments) against Git and the menu. The [full browser repeat](RELEASE_REHEARSAL.md#full-repeat-on-6ef608f) and [Mac comparison](LAPTOP_REHEARSAL.md#comparison-on-29-december-2026) tested `6ef608f`. Repeat affected checks if game files change.
 - The [peaceful control](LAPTOP_REHEARSAL.md#peaceful-crossing) used a shorter route after a kill on the original. Keep both sets of results. All 270 captures and [both browser hours](LAPTOP_REHEARSAL.md#browser-hours-on-6ef608f) are recorded. The 60 FPS goal remains open.
-- Check the [release record](RELEASE_STATUS.md) for the offline build and public transfer. Preserve earlier packages for rollback. Keep the public game in beta.
+- [d7beedd passed production and offline checks](RELEASE_REHEARSAL.md#phase-5-publication), including the three-browser transfer. One rapid name-roll mismatch needs follow-up. The later documentation receipt skips deployment. Preserve older packages for rollback and keep the game in beta.
 
 ## Remaining work in order
 
